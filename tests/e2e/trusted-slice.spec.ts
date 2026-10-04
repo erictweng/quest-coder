@@ -196,13 +196,14 @@ test("hints and solutions come from the server", async ({ page, context }) => {
   await expect(page.getByTestId("completion-floating-panel")).toContainText("+25 XP");
   expect((await (await context.request.get("/api/progress")).json()).progress.rewards.xp).toBe(25);
 
-  // The line trace shows the code that ran, even after the editor changes.
+  // Editing after the run retires the old replay: it can't be viewed again until the code is re-run.
   await setCode(page, "# edited after the run");
   await expect(page.getByTestId("completion-floating-panel")).toHaveCount(0);
   await expect(page.getByText("Previous run.")).toBeVisible();
-  await page.getByRole("button", { name: "View Animation" }).click();
-  await expect(page.getByText("Line movement").locator("..")).toContainText("count_routes");
-  await expect(page.getByText("Line movement").locator("..")).not.toContainText("edited after the run");
+  await expect(page.getByRole("button", { name: "View Animation" })).toHaveCount(0);
+  // Undoing back to exactly the code that ran brings it back.
+  await setCode(page, path[0].solution.code);
+  await expect(page.getByRole("button", { name: "View Animation" })).toBeVisible();
 });
 
 test("delayed initial progress cannot replace code typed while the save loads", async ({ page, context }) => {
@@ -531,6 +532,8 @@ test("an idle solve screen stops saving once the draft is stored", async ({ page
   page.on("request", (request) => { if (request.method() === "PUT" && request.url().includes("/api/progress")) saves += 1; });
   await page.waitForTimeout(3_000);
   expect(saves).toBe(0);
+});
+
 test("solve screen keeps a plain monospace editor inside the game frame", async ({ page }) => {
   await signIn(page, "Frame Ranger");
   await page.getByRole("button", { name: "Continue Last Quest" }).click();
@@ -572,7 +575,7 @@ test("combat log replays in place, lines up with the action bar, and resizes hor
   await expect(page.getByText("Basic checks passed.")).toBeVisible();
   await page.getByRole("button", { name: "View Animation" }).click();
   await expect(log.getByTestId("replay-view")).toBeVisible();
-  await expect(log.getByText("Line movement")).toBeVisible();
+  await expect(page.getByTestId("editor-replay-line")).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Open quest notebook" })).toHaveAttribute("aria-expanded", "false");
   await log.getByRole("button", { name: "Play" }).click();
@@ -610,4 +613,66 @@ test("combat log replays in place, lines up with the action bar, and resizes hor
   await expect(page.getByText("Signed in as")).toBeVisible().catch(() => {});
   await page.getByRole("button", { name: "Continue Last Quest" }).click();
   await expect(page.getByRole("separator", { name: "Resize editor and combat log" })).toHaveAttribute("aria-valuenow", String(widest));
+});
+
+test("replay highlights the current line inside the editor, and editing pauses it until the next run", async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await signIn(page, "Trace Ranger");
+  await page.getByRole("button", { name: "Continue Last Quest" }).click();
+  // 60 comment lines push the executed code well below the fold, so the editor has to scroll to it.
+  const padded = "# note\n".repeat(60) + path[0].solution.code;
+  const firstCodeLine = 61;
+  await setCode(page, padded);
+  await page.getByRole("button", { name: "Run basic" }).click();
+  await expect(page.getByText("Basic checks passed.")).toBeVisible();
+  const editor = page.getByLabel("Python solution editor");
+  await editor.evaluate((element) => { element.scrollTop = 0; });
+  await page.getByRole("button", { name: "View Animation" }).click();
+
+  const log = page.getByTestId("combat-log");
+  const bar = page.getByTestId("editor-replay-line");
+  const status = page.getByTestId("editor-replay-status");
+  // No separate Line movement panel: the editor is the trace.
+  await expect(log.getByText("Line movement")).toHaveCount(0);
+  await expect(bar).toBeVisible();
+
+  const lineOf = async () => Number(await bar.getAttribute("data-line"));
+  await log.getByRole("button", { name: "Step" }).click();
+  await log.getByRole("button", { name: "Step" }).click();
+  const stepped = await lineOf();
+  expect(stepped).toBeGreaterThanOrEqual(firstCodeLine);
+  await expect(status).toContainText(`line ${stepped}`);
+
+  // The highlighted line is scrolled into view and sits on that line of text.
+  const box = (await editor.boundingBox())!;
+  const barBox = (await bar.boundingBox())!;
+  expect(await editor.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+  expect(barBox.y).toBeGreaterThanOrEqual(box.y - 1);
+  expect(barBox.y + barBox.height).toBeLessThanOrEqual(box.y + box.height + 1);
+  const textAtBar = await editor.evaluate((element, line) => (element as HTMLTextAreaElement).value.split("\n")[line - 1], stepped);
+  expect(textAtBar.trim().length).toBeGreaterThan(0);
+  expect(textAtBar.startsWith("# note")).toBe(false);
+
+  // Back moves the highlight with the cursor.
+  await log.getByRole("button", { name: "⏮" }).click();
+  await expect(status).toBeVisible();
+  const atStart = await lineOf();
+  // The last step (the return) has no line of its own; the last line that ran stays highlighted.
+  await log.getByRole("button", { name: "⏭" }).click();
+  expect(await lineOf()).toBeGreaterThanOrEqual(firstCodeLine);
+  await log.getByRole("button", { name: "⏮" }).click();
+  expect(await lineOf()).toBe(atStart);
+
+  // Typing pauses the replay: the highlight and the scene go away until the code is run again.
+  await log.getByRole("button", { name: "Play" }).click();
+  await editor.press("End");
+  await editor.pressSequentially("  # tweak");
+  await expect(bar).toHaveCount(0);
+  await expect(log.getByTestId("replay-paused")).toContainText("Run again");
+  await expect(log.getByTestId("replay-view")).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Run basic" }).click();
+  await expect(page.getByText("Basic checks passed.")).toBeVisible();
+  await page.getByRole("button", { name: "View Animation" }).click();
+  await expect(bar).toBeVisible();
 });
