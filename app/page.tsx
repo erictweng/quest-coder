@@ -8,119 +8,24 @@ import { CharacterSheet } from "../components/hub/character-sheet";
 import { QuestBoard } from "../components/hub/quest-board";
 import type { HubQuest, HubRegion } from "../components/hub/types";
 import { WorldMap } from "../components/hub/world-map";
+import type { Attempt, BaseChallenge, Challenge, Pack, ReviewRecord, RewardGrant, RewardWallet, RunResult, TimelineEvent } from "../lib/game-types";
+import { lineNumbers } from "../lib/format";
+import { SignInControls } from "../components/sign-in-controls";
+import { Metric, RewardPanel, StatBar, StatusPill, type StatBarData } from "../components/ui-bits";
+import { HintsPanel, ProblemDetails, SolutionGate } from "../components/solve/journal-panels";
+import { AttemptHistory, CasesPanel } from "../components/solve/results";
+import { CodeTrace, OutcomeBadge, PlaybackControls, SceneRenderer, VarsPanel } from "../components/replay/scenes";
 import climbingStairsPack from "../content/public/forest-of-patience-climbing-stairs.json";
-import { appendAttempt, attemptFromFailure, attemptFromResult, describeAttempt, type AttemptRecord } from "../lib/attempts";
+import { appendAttempt, attemptFromFailure, attemptFromResult } from "../lib/attempts";
 import { mergeRevisionRecord, mergeServerSnapshot, shouldApplyServerSnapshot, validLastChallengeId } from "../lib/client-progress";
 import { backspaceEdit, colonEdit, enterEdit, shiftTabEdit, tabEdit, type EditorEdit } from "../lib/python-editing";
 
-type Status =
-  | "passed"
-  | "wrong_answer"
-  | "compile_error"
-  | "runtime_error"
-  | "over_budget"
-  | "loop_guard"
-  | "off_end_read"
-  | "internal_error";
-
-type TimelineEvent = {
-  i: number;
-  t?: number;
-  kind: "line" | "read" | "write" | "compare" | "call" | "return" | "outcome" | "note";
-  line?: number;
-  vars?: Record<string, unknown>;
-  ref?: { structure: "array"; name: string; index?: number; nodeId?: string; field?: string };
-  value?: unknown;
-  readCount?: number;
-  status?: Status;
-  expected?: unknown;
-  actual?: unknown;
-  message?: string;
-  offEnd?: boolean;
-};
-
-type ReplayCase = {
-  caseId: string;
-  status: Status;
-  passed: boolean;
-  expected?: unknown;
-  actual?: unknown;
-  error?: { kind: Status; message: string; line?: number } | null;
-  budget: { enabled: boolean; limit?: number; used: number; unit: string; exceeded: boolean };
-  summary: { durationMs: number; eventCount: number; truncated: boolean; memoryKb?: number };
-  input: { structure: "array" | "linked_list"; values: number[]; target?: number; expectedIndex: unknown };
-  arguments?: Record<string, unknown>;
-  events: TimelineEvent[];
-};
-
-type RunResult = {
-  schemaVersion: "timeline.v0";
-  questId: string;
-  language: "python";
-  status: Status;
-  passed: boolean;
-  startedAt: string;
-  execution: { passes: string[]; replayCaseIndex: number; mode?: "run" | "submit"; suiteSize?: number; replayCaseId?: string | null };
-  cases: ReplayCase[];
-  replay: ReplayCase | null;
-  limits: { maxEvents: number; maxDurationMs: number; maxReads?: number };
-  security?: { profile: string; grading: string; fallback: string };
-};
 /** State only the server can change. Run and action responses return it so the client never computes it. */
 type ServerOwned = Pick<ProgressState, "version" | "cleared" | "solutionOpened" | "hintsOpened" | "reviews" | "rewards">;
 type RunResponse = RunResult & { reward: RewardGrant | null; progress: ServerOwned };
 /** Hint text and solutions the server has released for this player, keyed by challenge id. */
 type Revealed = { hints: Record<string, string[]>; solutions: Record<string, string> };
 
-type Hint = { id: string; cost: string };
-type ProblemExample = { input: string; output: string; explanation: string };
-type ProblemPrompt = { statement: string; gamifiedStatement: string; inputs: string[]; output: string; guarantees: string[]; examples: ProblemExample[] };
-type ReviewVariant = { id: string; title: string; mutation: string };
-type PackReview = { enabled: boolean; defaultSchedule: number[]; variants: ReviewVariant[]; rules?: Record<string, unknown> };
-type Pack = {
-  slug: string;
-  title: string;
-  metadata: { shortDescription: string; displayName?: string; category?: string; topic?: string };
-  concepts: string[];
-  scene: { type: "array" | "linked_list" };
-  quests: BaseChallenge[];
-  boss: BaseChallenge;
-  review?: PackReview;
-  rewards?: { xp?: { solutionAssistedMultiplier?: number; hintAssistedMultiplier?: number } };
-};
-type BaseChallenge = {
-  id: string;
-  order?: number;
-  title: string;
-  brief: string;
-  starterCode: string;
-  problem?: ProblemPrompt;
-  hints?: Hint[];
-  unlock: { requiresQuestIds: string[]; requiresPassed: boolean };
-  rewards?: { xp?: number; shards?: number };
-};
-type PackChallenge = BaseChallenge & {
-  packSlug: string;
-  packTitle: string;
-  packSceneType: "array" | "linked_list";
-  packConcepts: string[];
-  isBoss: boolean;
-};
-type Challenge = PackChallenge;
-type Attempt = AttemptRecord;
-type ReviewRecord = {
-  packSlug: string;
-  bossId: string;
-  topic: string;
-  intervalDays: number;
-  nextDueAt: string;
-  lastOutcome: Status;
-  streak: number;
-  rating: number;
-  snoozedUntil?: string;
-};
-type RewardGrant = { id: string; at: string; challengeId: string; xp: number; shards: number; reason: string };
-type RewardWallet = { xp: number; shards: number; grants: RewardGrant[]; shopPreviewUnlocked: boolean };
 type AppSurface = "hub" | "profile" | "campaigns" | "campaignDetail" | "questions" | "solve";
 type QuestionFilter = "All" | "Available" | "Cleared" | "Review" | "Boss";
 type SolveTab = "Question" | "Animation" | "Hints" | "Solution" | "Submissions";
@@ -172,17 +77,6 @@ const AUTH_ERROR_COPY: Record<string, string> = {
   confirmation_failed: "That sign-in link has expired or was already used. Request a new one."
 };
 const EMPTY_PROGRESS: ProgressState = { version: 0, cleared: {}, solutionOpened: {}, hintsOpened: {}, attempts: {}, savedCode: {}, savedCodeVersions: {}, reviews: {}, rewards: EMPTY_REWARDS, friendsEnabled: false, lastChallengeVersion: 0 };
-
-const OUTCOME_COPY: Record<Status, { title: string; visual: string; tone: string }> = {
-  passed: { title: "passed:", visual: "gold relic glow", tone: "text-emerald-200 bg-emerald-500/15 border-emerald-300/40" },
-  wrong_answer: { title: "wrong_answer:", visual: "red wrong room, green expected", tone: "text-rose-200 bg-rose-500/15 border-rose-300/40" },
-  compile_error: { title: "compile_error:", visual: "broken spell scroll", tone: "text-amber-200 bg-amber-500/15 border-amber-300/40" },
-  runtime_error: { title: "runtime_error:", visual: "spark burst", tone: "text-orange-200 bg-orange-500/15 border-orange-300/40" },
-  over_budget: { title: "over_budget:", visual: "empty chrono meter", tone: "text-fuchsia-200 bg-fuchsia-500/15 border-fuchsia-300/40" },
-  loop_guard: { title: "loop_guard:", visual: "spinning pathfinder", tone: "text-sky-200 bg-sky-500/15 border-sky-300/40" },
-  off_end_read: { title: "off_end_read:", visual: "ghost room fall", tone: "text-violet-200 bg-violet-500/15 border-violet-300/40" },
-  internal_error: { title: "internal_error:", visual: "theater lights out", tone: "text-slate-200 bg-slate-500/15 border-slate-300/40" }
-};
 
 export default function Home() {
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -849,144 +743,7 @@ export default function Home() {
   );
 }
 
-function ProblemDetails({ challenge, attempts, helpUsed }: { challenge: Challenge; attempts: number; helpUsed: number }) {
-  const problem = challenge.problem;
-  if (!problem) {
-    return <div className="terminal-card rounded-2xl p-4"><p className="text-xs uppercase tracking-[0.25em] text-cyan-200">Problem statement</p><p className="mt-3 text-base leading-7 text-slate-100">{challenge.brief}</p></div>;
-  }
-  return <div className="space-y-4">
-    <div className="terminal-card rounded-2xl p-4">
-      <p className="text-xs uppercase tracking-[0.25em] text-cyan-200">Problem statement</p>
-      <h3 className="mt-2 text-xl font-black">{challenge.title}</h3>
-      <p className="mt-3 text-base leading-7 text-slate-100">{problem.statement}</p>
-      <p className="mt-3 rounded-xl border border-purple-300/20 bg-purple-300/10 p-3 text-sm leading-6 text-purple-50">{problem.gamifiedStatement}</p>
-    </div>
-    <div className="grid gap-3 sm:grid-cols-2">
-      <Metric label="Runtime" value="Python 3 · CPython" />
-      <Metric label="Attempts" value={`${attempts}`} />
-      <Metric label="Help used" value={`${helpUsed} hints`} />
-      <Metric label="Goal" value={challenge.isBoss ? "final solve" : "learning quest"} />
-    </div>
-    <div className="grid gap-3 lg:grid-cols-2">
-      <div className="rounded-2xl border border-white/10 bg-white/5 p-4"><h4 className="font-bold text-cyan-100">Inputs</h4><ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-300">{problem.inputs.map((item) => <li key={item}>{item}</li>)}</ul></div>
-      <div className="rounded-2xl border border-white/10 bg-white/5 p-4"><h4 className="font-bold text-cyan-100">Output</h4><p className="mt-2 text-sm text-slate-300">{problem.output}</p></div>
-    </div>
-    <div className="rounded-2xl border border-white/10 bg-white/5 p-4"><h4 className="font-bold text-cyan-100">Guarantees</h4><ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-300">{problem.guarantees.map((item) => <li key={item}>{item}</li>)}</ul></div>
-    <div className="grid gap-3 lg:grid-cols-2">{problem.examples.map((example, index) => <div key={`${example.input}-${index}`} className="rounded-2xl border border-yellow-300/20 bg-yellow-300/5 p-4"><h4 className="font-bold text-yellow-100">Example {index + 1}</h4><pre className="mt-2 whitespace-pre-wrap rounded-xl bg-slate-950 p-3 text-xs text-slate-100">Input: {example.input}{"\n"}Output: {example.output}</pre><p className="mt-2 text-sm text-slate-300">{example.explanation}</p></div>)}</div>
-  </div>;
-}
-
-const SIGN_IN_FOR_HELP = "Sign in to open hints and solutions.";
-function percent(share: number) { return `${Math.round(share * 100)}%`; }
-
-function HintsPanel({ opened, total, signedIn, xpShare, onReveal }: { opened: string[]; total: number; signedIn: boolean; xpShare: number; onReveal: () => void }) {
-  const remaining = total - opened.length;
-  return <div className="rounded-2xl border border-amber-300/20 bg-amber-300/5 p-4 text-sm text-amber-50">
-    <h3 className="font-bold">Hints</h3>
-    <p className="mt-2">Opened {opened.length} of {total}. {xpShare < 1 ? `A clear after opening any hint earns ${percent(xpShare)} of the quest XP.` : "Hints do not reduce the quest XP."}</p>
-    {opened.length ? <ol className="mt-3 list-decimal space-y-2 pl-5 leading-6">{opened.map((text, index) => <li key={index}>{text}</li>)}</ol> : null}
-    {total === 0 ? <p className="mt-3">No hints for this quest yet.</p> : !signedIn ? <p className="mt-3 text-amber-200">{SIGN_IN_FOR_HELP}</p> : remaining > 0 ? <button className="control mt-4" onClick={onReveal}>{opened.length ? "Reveal another hint" : "Reveal a hint"}</button> : <p className="mt-3 text-amber-200">All hints are open.</p>}
-  </div>;
-}
-
-function SolutionGate({ solution, signedIn, xpShare, confirming, onAskConfirm, onCancel, onReveal }: { solution: string | undefined; signedIn: boolean; xpShare: number; confirming: boolean; onAskConfirm: () => void; onCancel: () => void; onReveal: () => void }) {
-  if (solution !== undefined) return <div className="rounded-2xl border border-amber-300/20 bg-amber-300/5 p-4"><h3 className="font-bold text-amber-100">Solution revealed — solution-assisted</h3><pre className="mt-3 max-h-[28rem] overflow-auto whitespace-pre-wrap rounded-xl bg-slate-950 p-3 font-mono text-xs text-amber-50">{solution}</pre></div>;
-  if (!signedIn) return <div className="rounded-2xl border border-white/10 bg-white/5 p-4 text-sm text-slate-300"><h3 className="font-bold text-amber-100">Solution is hidden</h3><p className="mt-2">{SIGN_IN_FOR_HELP}</p></div>;
-  if (confirming) return <div className="rounded-2xl border border-amber-300/30 bg-amber-300/10 p-4 text-sm text-amber-50"><h3 className="font-bold">Reveal solution?</h3><p className="mt-2 leading-6">This will show the reference solution and mark future clears as solution-assisted, which earns {percent(xpShare)} of the quest XP. Use it only if you want to study the answer.</p><div className="mt-4 flex flex-wrap gap-2"><button className="control" onClick={onCancel}>Cancel</button><button className="rounded-xl bg-amber-300 px-4 py-2 font-bold text-slate-950" onClick={onReveal}>Reveal solution</button></div></div>;
-  return <div className="rounded-2xl border border-white/10 bg-white/5 p-4 text-sm text-slate-300"><h3 className="font-bold text-amber-100">Solution is hidden</h3><p className="mt-2">Opening this tab does not reveal the answer. Confirm first if you want to view it.</p><button className="control mt-4" onClick={onAskConfirm}>I want to view the solution</button></div>;
-}
-
-/**
- * Supabase mode signs in with Google only; local/test mode keeps the display-name form.
- * Until /api/session reports the provider, show a disabled placeholder rather than the wrong form.
- */
-function SignInControls({ provider, loading, draft, onDraft, onSignIn, compact = false }: { provider: "local" | "supabase" | null; loading: boolean; draft: string; onDraft: (value: string) => void; onSignIn: () => void; compact?: boolean }) {
-  const size = compact ? "rounded-lg px-3 py-1" : "rounded-xl px-4 py-2 text-sm";
-  if (provider === "supabase") {
-    return <a className={`${size} inline-flex items-center gap-2 border border-white/20 bg-white font-bold text-slate-900 hover:bg-slate-100`} href="/auth/google">
-      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z" /><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.4-4.7 7l7.6 5.9c4.4-4.1 6.8-10.1 6.8-17.4z" /><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z" /><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z" /></svg>
-      Sign in with Google
-    </a>;
-  }
-  if (provider === null && loading) return <button className={`${size} bg-cyan-300 font-bold text-slate-950 opacity-60`} disabled>Sign in</button>;
-  return <>
-    <input className={`${compact ? "w-32 rounded-lg px-2 py-1" : "rounded-xl px-3 py-2 text-sm"} border border-white/10 bg-slate-950`} value={draft} placeholder="Display name" onChange={(event) => onDraft(event.target.value)} aria-label="User name" disabled={loading} />
-    <button className={`${size} bg-cyan-300 font-bold text-slate-950 disabled:opacity-60`} disabled={loading} onClick={onSignIn}>Sign in</button>
-  </>;
-}
-
-function StatusPill({ label, tone }: { label: string; tone: "cyan" | "gold" | "green" | "purple" | "pink" | "muted" }) {
-  const tones = {
-    cyan: "border-cyan-300/40 bg-cyan-300/10 text-cyan-100",
-    gold: "border-yellow-300/40 bg-yellow-300/10 text-yellow-100",
-    green: "border-emerald-300/40 bg-emerald-300/10 text-emerald-100",
-    purple: "border-purple-300/40 bg-purple-300/10 text-purple-100",
-    pink: "border-pink-300/40 bg-pink-300/10 text-pink-100",
-    muted: "border-slate-500/40 bg-slate-500/10 text-slate-300"
-  };
-  return <span className={`status-label rounded-xl border px-2 py-1 ${tones[tone]}`}>{label}</span>;
-}
-
 type ReviewItem = { pack: Pack; record: ReviewRecord; isDue: boolean; isSnoozed: boolean };
-function RewardPanel({ rewards, onSpend }: { rewards: RewardWallet; onSpend: () => void }) {
-  return <aside className="rounded-3xl border border-yellow-300/20 bg-yellow-950/20 p-4"><h2 className="text-xl font-bold">Rewards</h2><p className="text-sm text-slate-400">XP tracks effort. Shards come from boss clears only.</p><div className="mt-3 grid grid-cols-2 gap-2"><Metric label="XP" value={`${rewards.xp}`} /><Metric label="Shards" value={`${rewards.shards}`} /></div><button className="control mt-3" onClick={onSpend}>Spend 1 Shard: unlock cosmetic shop preview</button><p className="mt-2 text-xs text-yellow-100">{rewards.shopPreviewUnlocked ? "Shop preview unlocked." : "Shop preview locked."}</p><div className="mt-3 max-h-36 space-y-2 overflow-auto text-xs">{rewards.grants.length ? rewards.grants.map((grant) => <div key={grant.id} className="rounded-xl bg-white/5 p-2">+{grant.xp} XP · +{grant.shards} Shards · {grant.reason}</div>) : <p className="text-slate-400">Reward grant events appear after first-time quest or boss clears.</p>}</div></aside>;
-}
-
-
-function StatBar({ stat }: { stat: StatBarData }) {
-  return <div className="mt-4 rounded-2xl border border-cyan-300/20 bg-cyan-500/10 p-3"><div className="mb-2 flex items-center justify-between text-sm"><b>Stat bar</b><span>{stat.label}</span></div><div className="h-3 overflow-hidden rounded-full bg-slate-800"><div className="h-full rounded-full bg-cyan-300" style={{ width: `${stat.percent}%` }} /></div><p className="mt-2 text-xs text-cyan-100">{stat.detail}</p></div>;
-}
-
-function Metric({ label, value }: { label: string; value: string }) { return <div className="rounded-2xl border border-white/10 bg-white/5 p-3"><p className="text-[0.65rem] uppercase tracking-[0.2em] text-slate-500">{label}</p><p className="mt-1 truncate font-bold text-cyan-100">{value}</p></div>; }
-function OutcomeBadge({ status, passed }: { status: Status; passed: boolean }) { const copy = OUTCOME_COPY[status]; return <div className={`rounded-2xl border px-4 py-3 ${copy.tone}`}><p className="text-sm font-bold">{passed ? "Victory replay ready" : copy.title}</p></div>; }
-function PlaybackControls(props: { cursor: number; total: number; playing: boolean; speed: number; onBack: () => void; onStep: () => void; onSkipStart: () => void; onSkipEnd: () => void; onToggle: () => void; onSpeed: () => void }) { return <div className="flex flex-wrap items-center gap-2 text-sm"><button className="control" onClick={props.onSkipStart}>⏮</button><button className="control" onClick={props.onBack}>Back</button><button className="control bg-cyan-300 text-slate-950" onClick={props.onToggle}>{props.playing ? "Pause" : "Play"}</button><button className="control" onClick={props.onStep}>Step</button><button className="control" onClick={props.onSkipEnd}>⏭</button><button className="control" onClick={props.onSpeed}>{props.speed}×</button><span className="min-w-24 text-slate-400">{props.total ? props.cursor + 1 : 0}/{props.total}</span></div>; }
-
-function SceneRenderer(props: { replay: ReplayCase | null; activeReadIndex?: number; vars: Record<string, unknown>; mode: string }) {
-  if (props.replay?.input.structure === "linked_list") return <LinkedListScene replay={props.replay} vars={props.vars} />;
-  if (props.replay && props.replay.input.values.length === 0) return <CallScene replay={props.replay} />;
-  return <ArrayScene {...props} />;
-}
-/** Replay header for challenges whose inputs are plain values rather than a list to draw. */
-function CallScene({ replay }: { replay: ReplayCase }) {
-  return <div className="rounded-3xl border border-cyan-300/20 bg-gradient-to-b from-slate-900 to-slate-950 p-4">
-    <h2 className="text-xl font-bold">Replayed call</h2>
-    <p className="mt-2 font-mono text-sm text-cyan-100">{formatCaseArguments(replay)}</p>
-    <p className="mt-2 text-sm text-slate-300">expected <span className="font-mono text-emerald-200">{formatValue(replay.expected)}</span> · returned <span className={`font-mono ${replay.passed ? "text-emerald-200" : "text-rose-200"}`}>{formatValue(replay.actual)}</span></p>
-    <p className="mt-2 text-xs text-slate-400">Step through the line trace and variables below to follow this call.</p>
-  </div>;
-}
-function LinkedListScene({ replay, vars }: { replay: ReplayCase | null; vars: Record<string, unknown> }) { const values = replay?.input.values ?? []; return <div className="rounded-3xl border border-purple-300/20 bg-gradient-to-b from-slate-900 to-slate-950 p-4"><div className="mb-3 flex items-center justify-between"><h2 className="text-xl font-bold">Linked-list pointer scene</h2><p className="text-sm text-slate-400">pointer movement / relinking visible</p></div><div className="flex flex-wrap items-center gap-3">{values.map((value, index) => <div key={`${index}-${value}`} className="flex items-center gap-3"><div className="relative rounded-full border border-purple-200/50 bg-purple-300/15 px-4 py-3 text-center shadow-lg shadow-purple-950/40"><span className="block text-[0.65rem] text-purple-200">node {index}</span><b>{value}</b>{Object.values(vars).includes(index) ? <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded bg-yellow-300 px-1 text-[0.6rem] font-bold text-slate-950">ptr</span> : null}</div>{index < values.length - 1 ? <span className="text-purple-200">⟶ portal</span> : null}</div>)}</div><p className="mt-3 text-xs text-slate-400">Replay reads `.val` and `.next` through ListNode proxies so portal checks are counted and shown in the event stream.</p></div>; }
-function ArrayScene({ replay, activeReadIndex, vars, mode }: { replay: ReplayCase | null; activeReadIndex?: number; vars: Record<string, unknown>; mode: string }) { const values = replay?.input.values ?? []; const target = replay?.input.target; const expected = replay?.input.expectedIndex; const large = mode === "skyline"; const shown = large ? values.slice(0, 80) : values; return <div className="rounded-3xl border border-cyan-300/20 bg-gradient-to-b from-slate-900 to-slate-950 p-4"><div className="mb-3 flex items-center justify-between"><h2 className="text-xl font-bold">Array scene: {large ? "skyline" : "doors"}</h2><p className="text-sm text-slate-400">target relic: <span className="text-cyan-200">{String(target ?? "?")}</span></p></div><div className={`grid gap-2 ${large ? "grid-cols-[repeat(40,minmax(0,1fr))]" : "grid-cols-7"}`}>{shown.map((value, index) => { const isRead = index === activeReadIndex; const isExpected = index === expected; const hasPointer = Object.values(vars).includes(index); return <div key={`${index}-${value}`} className={`relative flex items-end justify-center rounded-xl border text-xs transition-all ${large ? "h-28" : "h-20"} ${isRead ? "border-cyan-200 bg-cyan-300/30 shadow-lg shadow-cyan-300/30" : "border-white/10 bg-white/5"} ${isExpected ? "ring-2 ring-emerald-300" : ""}`}>{large ? <div className="w-full rounded-t-lg bg-cyan-400/50" style={{ height: `${Math.max(8, (Number(value) / Math.max(1, values.length)) * 100)}%` }} /> : <><span className="absolute top-2 text-[0.65rem] text-slate-500">#{index}</span><span className="pb-4 font-bold">{value}</span></>}{hasPointer ? <span className="absolute -top-3 rounded bg-yellow-300 px-1 text-[0.6rem] font-bold text-slate-950">var</span> : null}</div>; })}</div>{large && values.length > shown.length ? <p className="mt-2 text-xs text-slate-500">Showing first {shown.length} of {values.length} skyline bars to keep 3,000-step replays responsive.</p> : null}</div>; }
-function CodeTrace({ code, activeLine }: { code: string; activeLine?: number }) { return <div className="rounded-2xl border border-white/10 bg-black/30 p-3"><h3 className="mb-2 font-bold">Line movement</h3><pre className="max-h-80 overflow-auto font-mono text-xs leading-6">{code.split("\n").map((line, index) => <div key={index} className={activeLine === index + 1 ? "rounded bg-cyan-300/20 text-cyan-100" : "text-slate-400"}><span className="mr-3 inline-block w-6 text-right text-slate-600">{index + 1}</span>{line || " "}</div>)}</pre></div>; }
-function VarsPanel({ vars, event }: { vars: Record<string, unknown>; event?: TimelineEvent }) { return <div className="rounded-2xl border border-white/10 bg-black/30 p-3"><h3 className="font-bold">Variables + event</h3><pre className="mt-2 overflow-auto text-xs text-slate-300">{JSON.stringify({ vars, event }, null, 2)}</pre></div>; }
-function CasesPanel({ result }: { result: RunResult | null }) {
-  const cases = result?.cases ?? [];
-  const passedCount = cases.filter((testCase) => testCase.passed).length;
-  return <div className="rounded-2xl border border-white/10 bg-black/30 p-3" data-testid="cases-panel">
-    <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-bold">Cases</h3>{result ? <span className={`text-xs ${result.passed ? "text-emerald-300" : "text-rose-300"}`}>{passedCount}/{cases.length} passed · {result.execution.mode ?? "run"} suite</span> : null}</div>
-    <div className="mt-2 space-y-2 text-sm">
-      {!result ? <p className="text-slate-500">Waiting for runner…</p> : cases.length === 0 ? <p className="text-slate-500">The runner returned no cases for this suite.</p> : cases.map((testCase) => (
-        <div key={testCase.caseId} className="rounded-xl bg-white/5 px-3 py-2" data-testid="case-row">
-          <div className="flex items-center justify-between gap-3"><span>{testCase.caseId === result.execution.replayCaseId ? "▶ " : ""}{testCase.caseId}</span><span className={testCase.passed ? "text-emerald-300" : "text-rose-300"}>{testCase.status}</span></div>
-          {result.execution.mode === "submit" && testCase.caseId.startsWith("hidden-") ? <p className="mt-1 text-xs text-slate-400">Hidden case · inputs and expected value stay server-side</p> : <p className="mt-1 font-mono text-xs text-slate-400">{formatCaseArguments(testCase)} → expected {formatValue(testCase.expected)}{testCase.passed ? "" : ` · got ${formatValue(testCase.actual)}`}</p>}
-          {testCase.error ? <p className="mt-1 text-xs text-rose-200">{testCase.error.message}{testCase.error.line ? ` (line ${testCase.error.line})` : ""}</p> : null}
-        </div>
-      ))}
-    </div>
-  </div>;
-}
-function AttemptHistory({ attempts }: { attempts: Attempt[] }) { return <div className="rounded-2xl border border-white/10 bg-black/30 p-3" data-testid="attempt-history"><h3 className="font-bold">Attempt history</h3><div className="mt-2 max-h-52 space-y-2 overflow-auto text-xs">{attempts.length ? attempts.map((attempt) => <div key={attempt.id} className="rounded-xl bg-white/5 p-2" data-testid="attempt-row"><b>{describeAttempt(attempt)}</b> · {formatTime(attempt.at)}<br />replay: {attempt.replayCaseId ?? "none"} · timeline: {attempt.timelinePointer}<br />{attempt.solutionAssisted ? "solution-assisted" : "unassisted"} · hints {attempt.hintCount}{attempt.message ? <><br /><span className="text-rose-200">{attempt.message}</span></> : null}</div>) : <p className="text-slate-500">No attempts yet. Run basic or Submit all to log one.</p>}</div></div>; }
-function formatValue(value: unknown) { if (value === undefined) return "—"; try { return JSON.stringify(value); } catch { return String(value); } }
-function formatCaseArguments(testCase: ReplayCase) {
-  const args = testCase.arguments;
-  if (args && Object.keys(args).length > 0) return Object.entries(args).map(([name, value]) => `${name}=${formatValue(value)}`).join(", ");
-  const parts: string[] = [];
-  if (testCase.input?.values?.length) parts.push(`${testCase.input.structure === "linked_list" ? "list" : "nums"}=${formatValue(testCase.input.values)}`);
-  if (testCase.input?.target !== undefined && testCase.input?.target !== null) parts.push(`target=${formatValue(testCase.input.target)}`);
-  return parts.length ? parts.join(", ") : "input";
-}
-function formatTime(value: string) { try { return new Date(value).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }); } catch { return value; } }
-
 function toHubQuest(challenge: Challenge, progress: ProgressState, reviewDue: boolean): HubQuest {
   const locked = !isUnlocked(challenge, progress);
   const cleared = Boolean(progress.cleared[challenge.id]);
@@ -997,7 +754,6 @@ function toHubQuest(challenge: Challenge, progress: ProgressState, reviewDue: bo
 }
 function isUnlocked(challenge: Challenge, progress: ProgressState) { return challenge.unlock.requiresQuestIds.every((id) => progress.cleared[id]); }
 function collectVars(events: TimelineEvent[], cursor: number) { const vars: Record<string, unknown> = {}; for (let i = 0; i <= cursor && i < events.length; i += 1) Object.assign(vars, events[i].vars ?? {}); return vars; }
-function lineNumbers(code: string) { return code.split("\n").map((_, index) => index + 1).join("\n"); }
 function normalizeProgress(value: unknown): ProgressState {
   if (!value || typeof value !== "object") return EMPTY_PROGRESS;
   const raw = value as Partial<ProgressState>;
@@ -1063,7 +819,6 @@ function buildTopicStats(progress: ProgressState): TopicStat[] {
 }
 
 
-type StatBarData = { label: string; percent: number; detail: string };
 function buildStatBar(progress: ProgressState): StatBarData {
   const totalBosses = PACKS.length;
   const defeated = PACKS.filter((pack) => progress.cleared[pack.boss.id]).length;
