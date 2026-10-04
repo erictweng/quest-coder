@@ -205,3 +205,26 @@
 .mq-ink-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; line-height: 1.5; background: #15141A; color: #E8E4DA; padding: 10px 12px; border: 2px solid var(--mq-ink); margin-bottom: 0; }
 .mq-journal { box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.55), inset var(--mq-px) var(--mq-px) 0 var(--mq-oakLight), inset calc(-1 * var(--mq-px)) calc(-1 * var(--mq-px)) 0 #3A2414; }
 .mq-tab:focus-visible { outline: 3px solid var(--mq-gold); outline-offset: -6px; }
+
+/* ---- Solve row: editor | drag handle | combat log (side by side from 1280px). ---- */
+.mq-resize-handle { display: none; }
+@media (min-width: 1280px) {
+  .mq-solve-grid { grid-template-columns: minmax(0, 1fr) 12px min(var(--log-w, 448px), 55%); column-gap: 4px; align-items: start; }
+  /* Same top as the action bar; scrolls inside itself instead of stretching the page. */
+  .mq-solve-grid > .mq-combat-log { max-height: calc(100dvh - 113px); overflow: auto; }
+  .mq-resize-handle { position: relative; display: flex; align-self: stretch; align-items: center; justify-content: center; cursor: col-resize; touch-action: none; }
+  .mq-resize-handle::before { content: ""; position: absolute; top: 0; bottom: 0; left: 5px; width: 2px; background: var(--mq-stone2); }
+}
+.mq-resize-handle__grip { position: relative; width: 8px; height: 56px; background: var(--mq-stoneLight); border: 2px solid var(--mq-stoneEdge); }
+.mq-resize-handle:hover .mq-resize-handle__grip, .mq-resizing .mq-resize-handle__grip { background: var(--mq-gold); }
+.mq-resize-handle:focus-visible { outline: 3px solid var(--mq-gold); outline-offset: 0; }
+.mq-resize-handle:focus-visible .mq-resize-handle__grip { background: var(--mq-gold); }
+body.mq-resizing { cursor: col-resize; user-select: none; }
+@media (min-width: 1280px) {
+  /* Editor column fills the window under the top bar; the editor takes whatever the action bar leaves. */
+  .mq-solve-grid > .mq-solve-main { height: calc(100dvh - 113px); min-height: 22rem; }
+  .mq-solve-main > .mq-editor-frame { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  .mq-editor-frame > .mq-code-surface { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  .mq-code-surface > .mq-code-grid { flex: 1 1 auto; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+  .mq-code-grid > .mq-editor-input { min-height: 0 !important; height: 100%; }
+}
