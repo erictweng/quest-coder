@@ -13,6 +13,10 @@ import { lineNumbers } from "../lib/format";
 import { SignInControls } from "../components/sign-in-controls";
 import { Metric, RewardPanel, StatBar, StatusPill, type StatBarData } from "../components/ui-bits";
 import { HintsPanel, ProblemDetails, SolutionGate } from "../components/solve/journal-panels";
+import { ActionBar, CodeEditor } from "../components/solve/action-bar";
+import { CombatLog } from "../components/solve/combat-log";
+import { SolveHud } from "../components/solve/hud";
+import { QuestJournal, StoneTray, type JournalPathNode } from "../components/solve/quest-journal";
 import { AttemptHistory, CasesPanel } from "../components/solve/results";
 import { CodeTrace, OutcomeBadge, PlaybackControls, SceneRenderer, VarsPanel } from "../components/replay/scenes";
 import climbingStairsPack from "../content/public/forest-of-patience-climbing-stairs.json";
@@ -143,6 +147,13 @@ export default function Home() {
   const hubQuests: HubQuest[] = hubPack.quests.map((quest) => toHubQuest(CHALLENGE_BY_ID[quest.id], progress, false));
   const hubBoss = hubRegions.find((region) => region.slug === hubPack.slug)?.boss ?? toHubQuest(CHALLENGE_BY_ID[hubPack.boss.id], progress, false);
   const isActiveLocked = !isUnlocked(activeChallenge, progress);
+  const journalPath: JournalPathNode[] = [...activePack.quests, activePack.boss].map((challenge) => {
+    const full = CHALLENGE_BY_ID[challenge.id];
+    const locked = full ? !isUnlocked(full, progress) : false;
+    const isBoss = challenge.id === activePack.boss.id;
+    const state = challenge.id === activeChallenge.id ? "current" : locked ? "locked" : progress.cleared[challenge.id] ? "cleared" : "open";
+    return { id: challenge.id, label: isBoss ? "Boss" : `Q${challenge.order ?? "?"}`, state, isBoss, lockedReason: locked ? LOCKED_REASON : undefined };
+  });
   const activePath = useMemo(() => [...activePack.quests, activePack.boss] as BaseChallenge[], [activePack]);
   const nextChallenge = useMemo(() => {
     const index = activePath.findIndex((challenge) => challenge.id === activeChallenge.id);
@@ -547,6 +558,8 @@ export default function Home() {
   }
 
   const closeNotebook = useCallback(() => setQuestNotebookOpen(false), []);
+  // Each surface is its own screen: start it at the top instead of keeping the previous screen's scroll.
+  useEffect(() => { window.scrollTo(0, 0); }, [surface]);
   useEffect(() => {
     if (!questNotebookOpen) return;
     notebookReturnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : notebookToggleRef.current;
@@ -584,19 +597,19 @@ export default function Home() {
   return (
     <main className="cyber-bit-world maze-grid-field pixel-console min-h-screen text-[var(--qc-text)]">
       <section className={surface === "solve" ? "relative z-10 flex w-full flex-col gap-3 px-2 pb-3 sm:px-3" : "relative z-10 mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 lg:px-8"}>
-        <header inert={questNotebookOpen ? true : undefined} className={surface === "solve" ? "sticky top-0 z-40 rounded-none border-b border-cyan-300/20 bg-slate-950/95 px-3 py-2 backdrop-blur" : "pixel-panel rounded-3xl p-6"}>
+        <header inert={questNotebookOpen ? true : undefined} className={surface === "solve" ? "mq-solve-header relative z-40 sm:sticky sm:top-0 -mx-2 px-2 pb-1 pt-2 sm:-mx-3 sm:px-3" : "pixel-panel rounded-3xl p-6"}>
           {surface === "solve" ? (
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div className="flex flex-wrap items-center gap-2">
-                <button className="control px-3 py-1" onClick={() => setSurface("hub")}>Home</button>
-                <span className="rounded-lg border border-cyan-300/30 bg-cyan-300/10 px-2 py-1 text-cyan-100">Quest Coder</span>
-                <span className="max-w-[40vw] truncate text-slate-300">{activeChallenge.title}</span>
-                <StatusPill label={result?.execution.mode ? (resultMatchesCode ? `${result.execution.mode} · ${result.cases.length} cases` : "previous run") : "compiler ready"} tone={result?.passed && resultMatchesCode ? "green" : "cyan"} />
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                {userName ? <><span className="text-slate-400">{userName}</span><button className="control px-3 py-1" onClick={() => void signOut()}>Log out</button></> : <SignInControls compact provider={authProvider} loading={sessionLoading} draft={userNameDraft} onDraft={setUserNameDraft} onSignIn={() => void signIn()} />}
-              </div>
-            </div>
+            <SolveHud
+              playerName={userName}
+              xp={progress.rewards.xp}
+              questTitle={activeChallenge.title}
+              regionTitle={activePack.title}
+              isBoss={activeChallenge.isBoss}
+              statusLabel={result?.execution.mode ? (resultMatchesCode ? `${result.execution.mode} · ${result.cases.length} cases` : "previous run") : "compiler ready"}
+              statusGood={Boolean(result?.passed && resultMatchesCode)}
+              onHome={() => setSurface("hub")}
+              account={userName ? <button className="mq-btn mq-btn--secondary mq-notch !min-h-[36px] !px-3 !py-1 text-xs" onClick={() => void signOut()}>Log out</button> : <SignInControls compact provider={authProvider} loading={sessionLoading} draft={userNameDraft} onDraft={setUserNameDraft} onSignIn={() => void signIn()} />}
+            />
           ) : (
             <>
               <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -668,73 +681,70 @@ export default function Home() {
         ) : surface === "questions" ? (
           <section className="rounded-3xl border border-white/10 bg-slate-950/80 p-5"><div className="mb-4 flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-2xl font-black">Questions list</h2><p className="text-sm text-slate-400">Select a question to open the focused solve screen.</p></div><div className="flex flex-wrap gap-2 text-xs">{(["All", "Available", "Cleared", "Review", "Boss"] as QuestionFilter[]).map((filter) => <button key={filter} className={questionFilter === filter ? "rounded-xl bg-cyan-300 px-3 py-2 font-bold text-slate-950" : "control"} onClick={() => setQuestionFilter(filter)}>{filter}</button>)}</div></div><div className="grid gap-3 md:grid-cols-2">{CHALLENGES.filter((challenge) => { const locked = !isUnlocked(challenge, progress); const cleared = Boolean(progress.cleared[challenge.id]); const reviewDue = dueReviews.some((item) => item.record.bossId === challenge.id); if (questionFilter === "Available") return !locked && !cleared && !challenge.isBoss; if (questionFilter === "Cleared") return cleared; if (questionFilter === "Review") return reviewDue; if (questionFilter === "Boss") return challenge.isBoss; return true; }).map((challenge) => { const locked = !isUnlocked(challenge, progress); const cleared = Boolean(progress.cleared[challenge.id]); const reviewDue = dueReviews.some((item) => item.record.bossId === challenge.id); const status = reviewDue ? "review due" : cleared ? "cleared" : locked ? "locked" : challenge.isBoss ? "boss" : "available"; return <button key={challenge.id} className={`rounded-2xl border border-white/10 bg-white/5 p-4 text-left ${locked ? "cursor-not-allowed opacity-60" : "hover:border-cyan-300"}`} onClick={() => selectChallenge(challenge.id)} disabled={locked} title={locked ? LOCKED_REASON : undefined}><b>{challenge.isBoss ? "Boss" : `Quest ${challenge.order ?? ""}`}: {challenge.title}</b><p className="mt-1 text-xs text-slate-400">{challenge.packTitle} · {(progress.attempts[challenge.id] ?? []).length} attempts</p><div className="mt-3 flex flex-wrap gap-2"><StatusPill label={status} tone={reviewDue ? "purple" : cleared ? "green" : locked ? "muted" : challenge.isBoss ? "pink" : "cyan"} />{challenge.packConcepts.slice(0, 2).map((concept) => <StatusPill key={concept} label={concept} tone="purple" />)}</div></button>; })}</div></section>
         ) : (
-          <section className="one-question-workspace relative min-h-[calc(100vh-4rem)]" aria-label="Full-screen compiler workspace">
-            <section inert={questNotebookOpen ? true : undefined} className="pixel-panel rounded-2xl p-3 shadow-xl" aria-label="Code editor">
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
-                <div>
-                  <p className="text-xs uppercase tracking-[0.25em] text-emerald-300">Python 3</p>
-                  <h2 className="text-xl font-black">{activeChallenge.title}</h2>
-                  <p className="text-xs text-slate-400">Run basic checks the example cases. Submit runs the full suite and clears the quest.</p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {resetConfirmOpen ? <><span className="self-center text-xs text-amber-100">Replace your code with the starter code?</span><button className="rounded-xl bg-amber-300 px-3 py-2 text-sm font-bold text-slate-950" onClick={() => { setCode(activeChallenge.starterCode); setResetConfirmOpen(false); }}>Reset code</button><button className="control" onClick={() => setResetConfirmOpen(false)}>Keep my code</button></> : <button className="rounded-xl border border-white/10 px-3 py-2 text-sm hover:bg-white/10" onClick={() => setResetConfirmOpen(true)}>Reset</button>}
-                  <button className="control px-4 py-2 text-sm font-bold disabled:opacity-60" disabled={sessionLoading || isRunning || isActiveLocked || !userName} onClick={() => void submit("run")}>{isRunning ? "Running…" : <span className="inline-flex items-center gap-2"><PixelSprite name="sword" scale={2} />Run basic</span>}</button>
-                  <button className="rounded-xl bg-yellow-300 px-4 py-2 text-sm font-bold text-slate-950 hover:bg-yellow-200 disabled:opacity-60" disabled={sessionLoading || isRunning || isActiveLocked || !userName} onClick={() => void submit("submit")}><span className="inline-flex items-center gap-2"><PixelSprite name="banner" scale={2} />{activeChallenge.isBoss ? "Submit Boss" : "Submit all"}</span></button>
-                </div>
+          <section className="one-question-workspace relative min-h-[calc(100vh-4rem)] pb-20 2xl:pb-0" aria-label="Full-screen compiler workspace">
+            <section inert={questNotebookOpen ? true : undefined} className="grid grid-cols-1 gap-3 2xl:grid-cols-[minmax(0,1fr)_minmax(24rem,30rem)]" aria-label="Code editor">
+              <div className="flex min-w-0 flex-col gap-3">
+                <ActionBar
+                  title={activeChallenge.title}
+                  isBoss={activeChallenge.isBoss}
+                  disabled={sessionLoading || isRunning || isActiveLocked || !userName}
+                  running={isRunning}
+                  resetConfirmOpen={resetConfirmOpen}
+                  onAskReset={() => setResetConfirmOpen(true)}
+                  onReset={() => { setCode(activeChallenge.starterCode); setResetConfirmOpen(false); }}
+                  onKeep={() => setResetConfirmOpen(false)}
+                  onRun={() => void submit("run")}
+                  onSubmit={() => void submit("submit")}
+                />
+                <CodeEditor gutterRef={gutterRef} gutter={lineNumbers(code)}>
+                  <textarea ref={textareaRef} aria-label="Python solution editor" className="mq-editor-input min-h-[max(16rem,calc(100dvh-14.5rem))] resize-y bg-transparent font-mono text-sm leading-6 outline-none [font-feature-settings:'liga'_0,'calt'_0]" spellCheck={false} wrap="off" value={code} onChange={(event) => { editorGenerationRef.current += 1; setCode(event.target.value); }} onKeyDown={handleEditorKeyDown} onScroll={(event) => { if (gutterRef.current) gutterRef.current.scrollTop = event.currentTarget.scrollTop; }} />
+                </CodeEditor>
               </div>
-              <div className="rounded-2xl border border-slate-700 bg-slate-950/95 p-3">
-                <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400"><span>solution.py</span><span>Tab/Shift+Tab indent · Ctrl/Cmd+Enter runs basic cases</span></div>
-                <div className="grid grid-cols-[3rem_1fr] gap-3">
-                  <pre ref={gutterRef} aria-hidden="true" className="select-none overflow-hidden text-right font-mono text-sm leading-6 text-slate-500">{lineNumbers(code)}</pre>
-                  <textarea ref={textareaRef} aria-label="Python solution editor" className="min-h-[max(16rem,calc(100dvh-15rem))] resize-y bg-transparent font-mono text-sm leading-6 text-slate-100 outline-none [font-feature-settings:'liga'_0,'calt'_0]" spellCheck={false} wrap="off" value={code} onChange={(event) => { editorGenerationRef.current += 1; setCode(event.target.value); }} onKeyDown={handleEditorKeyDown} onScroll={(event) => { if (gutterRef.current) gutterRef.current.scrollTop = event.currentTarget.scrollTop; }} />
-                </div>
-              </div>
-              <div className="mt-3 rounded-2xl border border-emerald-300/20 bg-black/40 p-4" aria-label="Console result drawer">
-                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="font-bold">Combat log</h3>
-                  <div className="flex flex-wrap items-center gap-2"><StatusPill label={result?.execution.mode ? (resultMatchesCode ? `${result.execution.mode} suite` : "previous run") : runError ? "runner message" : "waiting for run"} tone={result?.passed && resultMatchesCode ? "green" : runError ? "cyan" : "muted"} />{result?.execution.replayCaseId ? <StatusPill label={`animation ${result.execution.replayCaseId}`} tone="purple" /> : null}<button className="control px-3 py-1 text-xs" onClick={() => { setQuestNotebookOpen(true); setSolveTab("Submissions"); }}>Submissions ({activeAttempts.length})</button></div>
-                </div>
-                {!userName ? <p className="mb-3 rounded-xl border border-yellow-300/40 bg-yellow-300/10 p-3 text-sm text-yellow-50" data-testid="signed-out-prompt"><b>Sign in to run code.</b> {authProvider === "supabase" ? "Use Sign in with Google in the top bar" : "Enter a display name in the top bar"}; your drafts and clears are saved to that account.</p> : isActiveLocked ? <p className="mb-3 rounded-xl border border-slate-500/40 bg-slate-500/10 p-3 text-sm text-slate-200">This quest is locked. {LOCKED_REASON}.</p> : null}
-                {runError ? <p className="mb-3 rounded-xl border border-cyan-300/40 bg-cyan-500/10 p-3 text-sm text-cyan-100" role="alert">{runError}</p> : null}
-                {result && !resultMatchesCode ? <p className="mb-3 rounded-xl border border-purple-300/30 bg-purple-300/10 p-3 text-sm text-purple-50" role="status"><b>Previous run.</b> The editor has changed; run the current code to refresh this result.</p> : null}
-                {result?.passed && result.execution.mode === "run" && resultMatchesCode ? <p className="mb-3 rounded-xl border border-cyan-300/40 bg-cyan-300/10 p-3 text-sm text-cyan-50" role="status"><b>Basic checks passed.</b> Submit all to clear this quest and unlock the next stage.</p> : null}
+              <CombatLog
+                className="2xl:sticky 2xl:top-[5.5rem] 2xl:max-h-[calc(100dvh-6.5rem)] 2xl:overflow-auto"
+                statusLabel={result?.execution.mode ? (resultMatchesCode ? `${result.execution.mode} suite` : "previous run") : runError ? "runner message" : "waiting for run"}
+                statusGood={Boolean(result?.passed && resultMatchesCode)}
+                replayLabel={result?.execution.replayCaseId ? `animation ${result.execution.replayCaseId}` : null}
+                attemptsCount={activeAttempts.length}
+                onOpenSubmissions={() => { setQuestNotebookOpen(true); setSolveTab("Submissions"); }}
+                notices={<>
+                  {!userName ? <p className="mq-notice-line mq-notice-line--gold" data-testid="signed-out-prompt"><b>Sign in to run code.</b> {authProvider === "supabase" ? "Use Sign in with Google in the top bar" : "Enter a display name in the top bar"}; your drafts and clears are saved to that account.</p> : isActiveLocked ? <p className="mq-notice-line"><PixelSprite name="lock" scale={2} /> This quest is locked. {LOCKED_REASON}.</p> : null}
+                  {runError ? <p className="mq-notice-line mq-notice-line--sapphire" role="alert">{runError}</p> : null}
+                  {result && !resultMatchesCode ? <p className="mq-notice-line mq-notice-line--amethyst" role="status"><b>Previous run.</b> The editor has changed; run the current code to refresh this result.</p> : null}
+                  {result?.passed && result.execution.mode === "run" && resultMatchesCode ? <p className="mq-notice-line mq-notice-line--emerald" role="status"><b>Basic checks passed.</b> Submit all to clear this quest and unlock the next stage.</p> : null}
+                </>}
+              >
                 {result ? <ResultSummary result={result} onHint={() => { setQuestNotebookOpen(true); setSolveTab("Hints"); }} /> : null}
-                {result ? <CasesPanel result={result} /> : <p className="text-sm text-slate-400">Run basic cases or submit the full suite. Open the Quest Notebook if you need the prompt, examples, hints, animation, or solution gate.</p>}
-                {result?.replay ? <button className="control mt-3" onClick={() => { setQuestNotebookOpen(true); setSolveTab("Animation"); }}>View Animation</button> : null}
-              </div>
+                {result ? <CasesPanel result={result} /> : <p className="m-0 text-sm text-[var(--mq-textMuted)]">Run basic cases or submit the full suite. Open the Quest Notebook for the prompt, examples, hints, animation, or solution gate.</p>}
+                {result?.replay ? <button className="mq-btn mq-btn--secondary mq-notch mt-3 !min-h-[40px] text-sm" onClick={() => { setQuestNotebookOpen(true); setSolveTab("Animation"); }}>View Animation</button> : null}
+              </CombatLog>
             </section>
 
             {result?.passed && result.execution.mode === "submit" && resultMatchesCode ? <div inert={questNotebookOpen ? true : undefined} className="fixed bottom-24 left-1/2 z-40 w-[min(42rem,calc(100vw-2rem))] -translate-x-1/2" data-testid="completion-floating-panel"><CompletionMoment showFireworks={passMoment} reward={recentReward} isBoss={activeChallenge.isBoss} assisted={completionAssistance} nextTitle={nextChallenge?.title ?? null} onNext={moveToNextQuest} /></div> : null}
 
-            <button ref={notebookToggleRef} tabIndex={questNotebookOpen ? -1 : 0} className="quest-notebook-toggle fixed bottom-5 right-5 z-50 rounded-2xl border-2 border-yellow-200/60 bg-yellow-300 px-4 py-3 font-black text-slate-950 shadow-2xl shadow-yellow-500/20" aria-label={questNotebookOpen ? "Close quest notebook" : "Open quest notebook"} aria-expanded={questNotebookOpen} aria-controls="quest-notebook-dialog" onClick={() => setQuestNotebookOpen((value) => !value)}><span className="inline-flex items-center gap-2"><PixelSprite name="scroll" scale={2} />Quest Notebook</span></button>
+            <button ref={notebookToggleRef} tabIndex={questNotebookOpen ? -1 : 0} className="quest-notebook-toggle mq-btn mq-btn--primary mq-notch fixed bottom-5 right-3 z-50 sm:right-5" aria-label={questNotebookOpen ? "Close quest notebook" : "Open quest notebook"} aria-expanded={questNotebookOpen} aria-controls="quest-notebook-dialog" onClick={() => setQuestNotebookOpen((value) => !value)}><span className="inline-flex items-center gap-2"><PixelSprite name="scroll" scale={2} />Quest Notebook</span></button>
 
             {questNotebookOpen ? (
-              <aside ref={notebookRef} id="quest-notebook-dialog" role="dialog" aria-modal="true" aria-labelledby="quest-notebook-title" aria-describedby="quest-notebook-description" onKeyDown={handleNotebookKeyDown} className="quest-notebook-panel fixed bottom-24 right-5 z-50 max-h-[78vh] w-[min(42rem,calc(100vw-2.5rem))] overflow-auto rounded-3xl border-2 border-cyan-300/40 bg-slate-950/98 p-5 shadow-2xl shadow-cyan-950/40">
-                <div className="mb-4 flex items-start justify-between gap-3">
-                  <div><p className="text-xs uppercase tracking-[0.3em] text-cyan-300">Quest Notebook</p><h2 id="quest-notebook-title" className="mt-1 text-2xl font-black">{activeChallenge.title}</h2><p id="quest-notebook-description" className="text-sm text-slate-400">{activePack.title} · {isActiveLocked ? "locked" : activeChallenge.isBoss ? "boss fight" : "available"}</p></div>
-                  <button className="control" onClick={closeNotebook}>Close</button>
-                </div>
-
-                <div className="neon-maze-panel mb-4 rounded-2xl p-3" aria-label="Mini quest path">
-                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><p className="text-xs uppercase tracking-[0.25em] text-purple-200">Quest path</p><span className="text-xs text-slate-400">one question at a time</span></div>
-                  <div className="flex flex-wrap gap-2">{[...activePack.quests, activePack.boss].map((challenge) => { const full = CHALLENGE_BY_ID[challenge.id]; const locked = full ? !isUnlocked(full, progress) : false; const cleared = Boolean(progress.cleared[challenge.id]); const isCurrent = challenge.id === activeChallenge.id; const isBoss = challenge.id === activePack.boss.id; return <button key={challenge.id} className={`pellet-node rounded-xl border px-3 py-2 text-xs font-bold ${isCurrent ? "border-cyan-200 bg-cyan-300 text-slate-950" : cleared ? "border-emerald-300/40 bg-emerald-300/10 text-emerald-100" : locked ? "border-slate-600 bg-slate-800/60 text-slate-400" : isBoss ? "border-pink-300/40 bg-pink-300/10 text-pink-100" : "border-white/10 bg-white/5 text-slate-200"}`} onClick={() => { if (!locked) selectChallenge(challenge.id); }} disabled={locked} aria-disabled={locked} title={locked ? LOCKED_REASON : undefined}>{isBoss ? "Boss" : `Q${challenge.order ?? "?"}`}</button>; })}</div>
-                </div>
-
-                <div className="mb-4 flex flex-wrap gap-2 text-xs" role="tablist" aria-label="Quest notebook tabs">
-                  {SOLVE_TABS.map((tab, index) => (
-                    <button ref={(element) => { tabRefs.current[index] = element; }} key={tab} id={`quest-notebook-tab-${tab.toLowerCase()}`} role="tab" aria-selected={solveTab === tab} aria-controls={`quest-notebook-panel-${tab.toLowerCase()}`} tabIndex={solveTab === tab ? 0 : -1} className={solveTab === tab ? "rounded-xl bg-cyan-300 px-3 py-2 font-bold text-slate-950" : "control"} onClick={() => { if (tab !== "Solution") setSolutionConfirmOpen(false); setSolveTab(tab); }}>{tab}</button>
-                  ))}
-                </div>
-
-                <div id={`quest-notebook-panel-${solveTab.toLowerCase()}`} role="tabpanel" aria-labelledby={`quest-notebook-tab-${solveTab.toLowerCase()}`} tabIndex={0}>
-                  {solveTab === "Question" ? <ProblemDetails challenge={activeChallenge} attempts={activeAttempts.length} helpUsed={progress.hintsOpened[activeChallenge.id] ?? 0} /> : null}
-                  {solveTab === "Animation" && !replay ? <div className="rounded-2xl border border-white/10 bg-white/5 p-4 text-sm text-slate-300"><h3 className="font-bold text-cyan-100">No replay yet</h3><p className="mt-2">Run basic or Submit all, then come back here to step through one test case line by line.</p></div> : null}
-                  {solveTab === "Animation" && replay ? <div className="space-y-4">{!resultMatchesCode ? <p className="rounded-xl border border-purple-300/30 bg-purple-300/10 p-3 text-sm text-purple-50">Replay from the previous run; it does not describe the current editor source.</p> : null}<div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/5 p-3"><OutcomeBadge status={replay.status} passed={replay.passed} /><p className="rounded-xl border border-slate-600 bg-slate-900/80 px-3 py-2 text-xs text-slate-300">Replay case: {result?.execution.replayCaseId ?? result?.replay?.caseId ?? "run code first"}</p><PlaybackControls cursor={cursor} total={events.length} playing={playing} speed={speed} onBack={() => setCursor((value) => Math.max(0, value - 1))} onStep={() => setCursor((value) => Math.min(events.length - 1, value + 1))} onSkipStart={() => setCursor(0)} onSkipEnd={() => setCursor(Math.max(events.length - 1, 0))} onToggle={() => setPlaying((value) => !value)} onSpeed={() => setSpeed((value) => PLAY_SPEEDS[(PLAY_SPEEDS.indexOf(value) + 1) % PLAY_SPEEDS.length])} /></div><SceneRenderer replay={replay} activeReadIndex={activeReadIndex} vars={latestVars} mode={sceneMode} /><div className="grid gap-4 lg:grid-cols-2"><CodeTrace code={ranSource} activeLine={activeLine} /><VarsPanel vars={latestVars} event={activeEvent} /></div></div> : null}
-                  {solveTab === "Hints" ? <HintsPanel opened={revealed.hints[activeChallenge.id] ?? []} total={activeChallenge.hints?.length ?? 0} signedIn={userName !== null} xpShare={activePack.rewards?.xp?.hintAssistedMultiplier ?? 1} onReveal={() => void progressAction("open_hint", activeChallenge.id)} /> : null}
-                  {solveTab === "Solution" ? <SolutionGate solution={revealed.solutions[activeChallenge.id]} signedIn={userName !== null} xpShare={activePack.rewards?.xp?.solutionAssistedMultiplier ?? 0.5} confirming={solutionConfirmOpen} onAskConfirm={() => setSolutionConfirmOpen(true)} onCancel={() => setSolutionConfirmOpen(false)} onReveal={() => { void progressAction("open_solution", activeChallenge.id); setSolutionConfirmOpen(false); }} /> : null}
-                  {solveTab === "Submissions" ? <div className="space-y-4">{runError ? <p className="rounded-xl border border-cyan-300/40 bg-cyan-500/10 p-3 text-sm text-cyan-100">{runError}</p> : null}<CasesPanel result={result} /><AttemptHistory attempts={activeAttempts} /></div> : null}
-                </div>
-              </aside>
+              <QuestJournal
+                dialogRef={notebookRef}
+                onKeyDown={handleNotebookKeyDown}
+                title={activeChallenge.title}
+                subtitle={`${activePack.title} · ${isActiveLocked ? "locked" : activeChallenge.isBoss ? "boss fight" : "available"}`}
+                onClose={closeNotebook}
+                path={journalPath}
+                onSelect={selectChallenge}
+                tabs={SOLVE_TABS}
+                activeTab={solveTab}
+                tabRefs={tabRefs}
+                onTab={(tab) => { if (tab !== "Solution") setSolutionConfirmOpen(false); setSolveTab(tab as SolveTab); }}
+              >
+                {solveTab === "Question" ? <ProblemDetails challenge={activeChallenge} attempts={activeAttempts.length} helpUsed={progress.hintsOpened[activeChallenge.id] ?? 0} /> : null}
+                {solveTab === "Animation" && !replay ? <div className="text-[var(--mq-ink)]"><h3 className="text-base font-bold">No replay yet</h3><p className="mq-reading mt-2">Run basic or Submit all, then come back here to step through one test case line by line.</p></div> : null}
+                {solveTab === "Animation" && replay ? <StoneTray><div className="space-y-4">{!resultMatchesCode ? <p className="mq-notice-line mq-notice-line--amethyst">Replay from the previous run; it does not describe the current editor source.</p> : null}<div className="flex flex-wrap items-center justify-between gap-3"><OutcomeBadge status={replay.status} passed={replay.passed} /><p className="mq-hud-chip text-xs">Replay case: {result?.execution.replayCaseId ?? result?.replay?.caseId ?? "run code first"}</p><PlaybackControls cursor={cursor} total={events.length} playing={playing} speed={speed} onBack={() => setCursor((value) => Math.max(0, value - 1))} onStep={() => setCursor((value) => Math.min(events.length - 1, value + 1))} onSkipStart={() => setCursor(0)} onSkipEnd={() => setCursor(Math.max(events.length - 1, 0))} onToggle={() => setPlaying((value) => !value)} onSpeed={() => setSpeed((value) => PLAY_SPEEDS[(PLAY_SPEEDS.indexOf(value) + 1) % PLAY_SPEEDS.length])} /></div><SceneRenderer replay={replay} activeReadIndex={activeReadIndex} vars={latestVars} mode={sceneMode} /><div className="grid gap-4 lg:grid-cols-2"><CodeTrace code={ranSource} activeLine={activeLine} /><VarsPanel vars={latestVars} event={activeEvent} /></div></div></StoneTray> : null}
+                {solveTab === "Hints" ? <HintsPanel opened={revealed.hints[activeChallenge.id] ?? []} total={activeChallenge.hints?.length ?? 0} signedIn={userName !== null} xpShare={activePack.rewards?.xp?.hintAssistedMultiplier ?? 1} onReveal={() => void progressAction("open_hint", activeChallenge.id)} /> : null}
+                {solveTab === "Solution" ? <SolutionGate solution={revealed.solutions[activeChallenge.id]} signedIn={userName !== null} xpShare={activePack.rewards?.xp?.solutionAssistedMultiplier ?? 0.5} confirming={solutionConfirmOpen} onAskConfirm={() => setSolutionConfirmOpen(true)} onCancel={() => setSolutionConfirmOpen(false)} onReveal={() => { void progressAction("open_solution", activeChallenge.id); setSolutionConfirmOpen(false); }} /> : null}
+                {solveTab === "Submissions" ? <StoneTray><div className="space-y-4">{runError ? <p className="mq-notice-line mq-notice-line--sapphire">{runError}</p> : null}<CasesPanel result={result} /><AttemptHistory attempts={activeAttempts} /></div></StoneTray> : null}
+              </QuestJournal>
             ) : null}
           </section>
         )}
