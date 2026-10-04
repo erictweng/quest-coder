@@ -181,3 +181,27 @@
 /* Editor preview: deliberately plain. No pixel font, no texture behind code. */
 .mq-editor { background: #15141A; color: #E8E4DA; border: var(--mq-px) solid var(--mq-stoneEdge); padding: 14px 16px; font-size: 15px; line-height: 1.6; overflow-x: auto; margin: 0; }
 .mq-editor .kw { color: #F5A05A; } .mq-editor .fn { color: #7FB2F0; } .mq-editor .num { color: #C29BF0; } .mq-editor .cm { color: #9A948A; }
+
+/* ---- Solve screen (M4). ---- */
+.mq-solve-header { background: var(--mq-stoneEdge); }
+.mq-hud-chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; background: var(--mq-stoneEdge); color: var(--mq-text); border: 2px solid #000; }
+.mq-hud-bar > div > div:first-child { font-size: 12px; margin-bottom: 2px; }
+.mq-hud-bar .mq-bar { height: 12px; border-width: 2px; }
+.mq-hud-bar .mq-bar__fill::after { height: 2px; }
+/* The editor surface is plain: no texture, no pixel font, light text on near-black. */
+.mq-code-surface { background: #15141A; background-image: none; color: #E8E4DA; border: var(--mq-px) solid var(--mq-stoneEdge); }
+.mq-editor-input { color: #E8E4DA; caret-color: var(--mq-gold); }
+.mq-editor-input:focus-visible { outline: 2px solid var(--mq-gold); outline-offset: 2px; }
+.mq-log li.mq-log__row, .mq-log .mq-log__row { display: block; padding: 6px 0; border-bottom: 2px dashed #2E2B36; }
+.mq-log .mq-log__row:last-child { border-bottom: 0; }
+.mq-log + .mq-log { margin-top: 12px; }
+.mq-notice-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 12px; padding: 8px 12px; background: var(--mq-stone2); color: var(--mq-text); border-left: var(--mq-px) solid var(--mq-stoneLight); font-size: 15px; }
+.mq-notice-line--gold { border-left-color: var(--mq-gold); }
+.mq-notice-line--emerald { border-left-color: var(--mq-emerald); }
+.mq-notice-line--sapphire { border-left-color: var(--mq-sapphire); }
+.mq-notice-line--amethyst { border-left-color: var(--mq-amethyst); }
+/* Reading text on parchment: at least 17px with generous line height. */
+.mq-reading { font-size: 17px; line-height: 1.6; margin-bottom: 0; }
+.mq-ink-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; line-height: 1.5; background: #15141A; color: #E8E4DA; padding: 10px 12px; border: 2px solid var(--mq-ink); margin-bottom: 0; }
+.mq-journal { box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.55), inset var(--mq-px) var(--mq-px) 0 var(--mq-oakLight), inset calc(-1 * var(--mq-px)) calc(-1 * var(--mq-px)) 0 #3A2414; }
+.mq-tab:focus-visible { outline: 3px solid var(--mq-gold); outline-offset: -6px; }

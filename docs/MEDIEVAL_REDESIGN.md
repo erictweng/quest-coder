@@ -1,6 +1,6 @@
 # Medieval Pixel MMO Redesign — Implementation Plan
 
-> Each milestone is its own PR with desktop and mobile screenshots, and stops for review before the next one starts. Status: **M0 approved; app-wide look applied (§6); M3 town hub built (§7).** Next: M4 solve screen.
+> Each milestone is its own PR with desktop and mobile screenshots, and stops for review before the next one starts. Status: **M0 approved; app-wide look applied (§6); M3 town hub (§7); M2 split and M4 solve screen (§8).** Next: M5 moments + cleanup.
 
 **Goal:** Reskin Quest Coder as a medieval, pixel-art MMO RPG (town hub, world map, quest board, character sheet, action-bar HUD, loot and level-up moments) without making reading problems or writing code harder.
 
@@ -147,3 +147,17 @@ The hub is now the screen from the style tile, built from real progress data:
 - **Quest board** (`components/hub/quest-board.tsx`): parchment notices with status (icon and word: Available, Cleared, Locked, Rematch due), brief, XP reward, and the unlock reason when locked. The boss encounter card sits beneath them.
 - The header no longer carries the metric grid and stat bar; they moved to the Profile page, so nothing was lost. Nav and button names are unchanged.
 - Hub components are presentational (`components/hub/types.ts` view models); the page computes them with `toHubQuest`. This is the first piece of the M2 split.
+
+## 8. M2 + M4: page split and solve screen (built)
+
+**M2 (pure move, no visual change):** types in `lib/game-types.ts`, formatting in `lib/format.ts`, and the problem, hints, solution, results and replay panels in `components/solve/*`, `components/replay/scenes.tsx`, `components/ui-bits.tsx` and `components/sign-in-controls.tsx`. `app/page.tsx` keeps state and wiring.
+
+**M4 solve screen** (`components/solve/*`):
+- **HUD** (`hud.tsx`): Home (castle), quest and region, run status, portrait with name, level and XP bar, account controls. On phones the region, status chip and bar collapse to one line of text (header 217px → 112px).
+- **Action bar** (`action-bar.tsx`): Reset (wood), Run basic (stone), Submit all / Submit Boss (gold). Labels unchanged.
+- **Editor** (`CodeEditor`): oak frame around a plain `#15141A` surface, monospace, no background image (asserted by e2e). Height follows the window.
+- **Combat log** (`combat-log.tsx`, `results.tsx`): ✔/✖ sprite plus status word on every case. Beside the editor from 1536px wide, below it on smaller screens.
+- **Quest Notebook** (`quest-journal.tsx`): oak-bound journal, clickable quest path with icons, ribbon tabs, parchment pages. Problem and hint text is 17px ink on parchment; replays and logs sit in a stone tray.
+- Switching screens now starts at the top of the page.
+
+**Decision still open:** problem text currently uses Pixelify Sans (one font everywhere). Switch to a plain font if long statements prove tiring.

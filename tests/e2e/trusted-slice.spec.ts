@@ -529,4 +529,24 @@ test("an idle solve screen stops saving once the draft is stored", async ({ page
   page.on("request", (request) => { if (request.method() === "PUT" && request.url().includes("/api/progress")) saves += 1; });
   await page.waitForTimeout(3_000);
   expect(saves).toBe(0);
+test("solve screen keeps a plain monospace editor inside the game frame", async ({ page }) => {
+  await signIn(page, "Frame Ranger");
+  await page.getByRole("button", { name: "Continue Last Quest" }).click();
+  const editor = page.getByLabel("Python solution editor");
+  await expect(editor).toBeVisible();
+  await expect(page.getByTestId("solve-hud")).toContainText("Lv 1");
+  const styles = await editor.evaluate((element) => {
+    const surface = element.closest("[data-testid=code-surface]") as HTMLElement;
+    const own = getComputedStyle(element);
+    return { font: own.fontFamily, editorImage: own.backgroundImage, surfaceImage: getComputedStyle(surface).backgroundImage };
+  });
+  expect(styles.font).toMatch(/mono/i);
+  expect(styles.font).not.toMatch(/pixelify/i);
+  expect(styles.editorImage).toBe("none");
+  expect(styles.surfaceImage).toBe("none");
+  // Every case in the combat log has a pass/fail word, not just a colour.
+  await setCode(page, path[0].solution.code);
+  await page.getByRole("button", { name: "Run basic" }).click();
+  await expect(page.getByText("Basic checks passed.")).toBeVisible();
+  for (const row of await page.getByTestId("case-row").all()) await expect(row).toContainText(/passed|wrong_answer|error|guard|budget|read/);
 });

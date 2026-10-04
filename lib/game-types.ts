@@ -1,0 +1,106 @@
+import type { AttemptRecord } from "./attempts";
+
+/** Shapes shared by the page and its components. */
+export type Status =
+  | "passed"
+  | "wrong_answer"
+  | "compile_error"
+  | "runtime_error"
+  | "over_budget"
+  | "loop_guard"
+  | "off_end_read"
+  | "internal_error";
+
+export type TimelineEvent = {
+  i: number;
+  t?: number;
+  kind: "line" | "read" | "write" | "compare" | "call" | "return" | "outcome" | "note";
+  line?: number;
+  vars?: Record<string, unknown>;
+  ref?: { structure: "array"; name: string; index?: number; nodeId?: string; field?: string };
+  value?: unknown;
+  readCount?: number;
+  status?: Status;
+  expected?: unknown;
+  actual?: unknown;
+  message?: string;
+  offEnd?: boolean;
+};
+
+export type ReplayCase = {
+  caseId: string;
+  status: Status;
+  passed: boolean;
+  expected?: unknown;
+  actual?: unknown;
+  error?: { kind: Status; message: string; line?: number } | null;
+  budget: { enabled: boolean; limit?: number; used: number; unit: string; exceeded: boolean };
+  summary: { durationMs: number; eventCount: number; truncated: boolean; memoryKb?: number };
+  input: { structure: "array" | "linked_list"; values: number[]; target?: number; expectedIndex: unknown };
+  arguments?: Record<string, unknown>;
+  events: TimelineEvent[];
+};
+
+export type RunResult = {
+  schemaVersion: "timeline.v0";
+  questId: string;
+  language: "python";
+  status: Status;
+  passed: boolean;
+  startedAt: string;
+  execution: { passes: string[]; replayCaseIndex: number; mode?: "run" | "submit"; suiteSize?: number; replayCaseId?: string | null };
+  cases: ReplayCase[];
+  replay: ReplayCase | null;
+  limits: { maxEvents: number; maxDurationMs: number; maxReads?: number };
+  security?: { profile: string; grading: string; fallback: string };
+};
+
+export type Hint = { id: string; cost: string };
+export type ProblemExample = { input: string; output: string; explanation: string };
+export type ProblemPrompt = { statement: string; gamifiedStatement: string; inputs: string[]; output: string; guarantees: string[]; examples: ProblemExample[] };
+export type ReviewVariant = { id: string; title: string; mutation: string };
+export type PackReview = { enabled: boolean; defaultSchedule: number[]; variants: ReviewVariant[]; rules?: Record<string, unknown> };
+export type Pack = {
+  slug: string;
+  title: string;
+  metadata: { shortDescription: string; displayName?: string; category?: string; topic?: string };
+  concepts: string[];
+  scene: { type: "array" | "linked_list" };
+  quests: BaseChallenge[];
+  boss: BaseChallenge;
+  review?: PackReview;
+  rewards?: { xp?: { solutionAssistedMultiplier?: number; hintAssistedMultiplier?: number } };
+};
+export type BaseChallenge = {
+  id: string;
+  order?: number;
+  title: string;
+  brief: string;
+  starterCode: string;
+  problem?: ProblemPrompt;
+  hints?: Hint[];
+  unlock: { requiresQuestIds: string[]; requiresPassed: boolean };
+  rewards?: { xp?: number; shards?: number };
+};
+export type PackChallenge = BaseChallenge & {
+  packSlug: string;
+  packTitle: string;
+  packSceneType: "array" | "linked_list";
+  packConcepts: string[];
+  isBoss: boolean;
+};
+export type Challenge = PackChallenge;
+export type Attempt = AttemptRecord;
+export type ReviewRecord = {
+  packSlug: string;
+  bossId: string;
+  topic: string;
+  intervalDays: number;
+  nextDueAt: string;
+  lastOutcome: Status;
+  streak: number;
+  rating: number;
+  snoozedUntil?: string;
+};
+export type RewardGrant = { id: string; at: string; challengeId: string; xp: number; shards: number; reason: string };
+export type RewardWallet = { xp: number; shards: number; grants: RewardGrant[]; shopPreviewUnlocked: boolean };
