@@ -17,8 +17,9 @@ import { ActionBar, CodeEditor } from "../components/solve/action-bar";
 import { CombatLog } from "../components/solve/combat-log";
 import { SolveHud } from "../components/solve/hud";
 import { QuestJournal, StoneTray, type JournalPathNode } from "../components/solve/quest-journal";
+import { ReplayView, type ReplayPlayback } from "../components/solve/replay-view";
+import { LOG_WIDTH_DEFAULT, LOG_WIDTH_MIN, ResizeHandle } from "../components/solve/resize-handle";
 import { AttemptHistory, CasesPanel } from "../components/solve/results";
-import { CodeTrace, OutcomeBadge, PlaybackControls, SceneRenderer, VarsPanel } from "../components/replay/scenes";
 import climbingStairsPack from "../content/public/forest-of-patience-climbing-stairs.json";
 import { appendAttempt, attemptFromFailure, attemptFromResult } from "../lib/attempts";
 import { mergeRevisionRecord, mergeServerSnapshot, shouldApplyServerSnapshot, validLastChallengeId } from "../lib/client-progress";
@@ -68,6 +69,7 @@ const EMPTY_REVEALED: Revealed = { hints: {}, solutions: {} };
 const SESSION_NAME_KEY = "quest-coder:session";
 const SIGNED_OUT_KEY = "quest-coder:signed-out";
 const SAVE_DEBOUNCE_MS = 400;
+const LOG_WIDTH_KEY = "quest-coder:log-width";
 // Chromium rejects keepalive request bodies somewhere under 64 KiB; stay well below it.
 const KEEPALIVE_MAX_BYTES = 48_000;
 const LOCKED_REASON = "Clear the previous quest with Submit all first";
@@ -119,6 +121,10 @@ export default function Home() {
   const [runError, setRunError] = useState<string | null>(null);
   const [cursor, setCursor] = useState(0);
   const [playing, setPlaying] = useState(false);
+  // The combat log shows either the per-case results or the step-through replay, in place.
+  const [logView, setLogView] = useState<"cases" | "animation">("cases");
+  const [logWidth, setLogWidth] = useState(LOG_WIDTH_DEFAULT);
+  const solveRowRef = useRef<HTMLElement | null>(null);
   const [speed, setSpeed] = useState(1);
   const [recentReward, setRecentReward] = useState<RewardGrant | null>(null);
   const [passMoment, setPassMoment] = useState(false);
@@ -147,6 +153,19 @@ export default function Home() {
   const hubQuests: HubQuest[] = hubPack.quests.map((quest) => toHubQuest(CHALLENGE_BY_ID[quest.id], progress, false));
   const hubBoss = hubRegions.find((region) => region.slug === hubPack.slug)?.boss ?? toHubQuest(CHALLENGE_BY_ID[hubPack.boss.id], progress, false);
   const isActiveLocked = !isUnlocked(activeChallenge, progress);
+  const playback: ReplayPlayback = {
+    cursor,
+    total: events.length,
+    playing,
+    speed,
+    onBack: () => setCursor((value) => Math.max(0, value - 1)),
+    onStep: () => setCursor((value) => Math.min(events.length - 1, value + 1)),
+    onSkipStart: () => setCursor(0),
+    onSkipEnd: () => setCursor(Math.max(events.length - 1, 0)),
+    onToggle: () => setPlaying((value) => !value),
+    onSpeed: () => setSpeed((value) => PLAY_SPEEDS[(PLAY_SPEEDS.indexOf(value) + 1) % PLAY_SPEEDS.length])
+  };
+  const replayCaseLabel = result?.execution.replayCaseId ?? result?.replay?.caseId ?? "run code first";
   const journalPath: JournalPathNode[] = [...activePack.quests, activePack.boss].map((challenge) => {
     const full = CHALLENGE_BY_ID[challenge.id];
     const locked = full ? !isUnlocked(full, progress) : false;
@@ -310,6 +329,14 @@ export default function Home() {
     window.addEventListener("pagehide", onPageHide);
     return () => window.removeEventListener("pagehide", onPageHide);
   }, [flushSave]);
+
+  // A new result (or a new quest) always opens on the case list.
+  useEffect(() => { setLogView("cases"); }, [result]);
+  useEffect(() => {
+    const stored = Number(safeLocalStorageGet(LOG_WIDTH_KEY));
+    if (Number.isFinite(stored) && stored >= LOG_WIDTH_MIN) setLogWidth(stored);
+  }, []);
+  const changeLogWidth = useCallback((width: number) => { setLogWidth(width); safeLocalStorageSet(LOG_WIDTH_KEY, String(width)); }, []);
 
   useEffect(() => {
     setCode(progress.savedCode[activeChallenge.id] ?? activeChallenge.starterCode);
@@ -681,9 +708,9 @@ export default function Home() {
         ) : surface === "questions" ? (
           <section className="rounded-3xl border border-white/10 bg-slate-950/80 p-5"><div className="mb-4 flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-2xl font-black">Questions list</h2><p className="text-sm text-slate-400">Select a question to open the focused solve screen.</p></div><div className="flex flex-wrap gap-2 text-xs">{(["All", "Available", "Cleared", "Review", "Boss"] as QuestionFilter[]).map((filter) => <button key={filter} className={questionFilter === filter ? "rounded-xl bg-cyan-300 px-3 py-2 font-bold text-slate-950" : "control"} onClick={() => setQuestionFilter(filter)}>{filter}</button>)}</div></div><div className="grid gap-3 md:grid-cols-2">{CHALLENGES.filter((challenge) => { const locked = !isUnlocked(challenge, progress); const cleared = Boolean(progress.cleared[challenge.id]); const reviewDue = dueReviews.some((item) => item.record.bossId === challenge.id); if (questionFilter === "Available") return !locked && !cleared && !challenge.isBoss; if (questionFilter === "Cleared") return cleared; if (questionFilter === "Review") return reviewDue; if (questionFilter === "Boss") return challenge.isBoss; return true; }).map((challenge) => { const locked = !isUnlocked(challenge, progress); const cleared = Boolean(progress.cleared[challenge.id]); const reviewDue = dueReviews.some((item) => item.record.bossId === challenge.id); const status = reviewDue ? "review due" : cleared ? "cleared" : locked ? "locked" : challenge.isBoss ? "boss" : "available"; return <button key={challenge.id} className={`rounded-2xl border border-white/10 bg-white/5 p-4 text-left ${locked ? "cursor-not-allowed opacity-60" : "hover:border-cyan-300"}`} onClick={() => selectChallenge(challenge.id)} disabled={locked} title={locked ? LOCKED_REASON : undefined}><b>{challenge.isBoss ? "Boss" : `Quest ${challenge.order ?? ""}`}: {challenge.title}</b><p className="mt-1 text-xs text-slate-400">{challenge.packTitle} · {(progress.attempts[challenge.id] ?? []).length} attempts</p><div className="mt-3 flex flex-wrap gap-2"><StatusPill label={status} tone={reviewDue ? "purple" : cleared ? "green" : locked ? "muted" : challenge.isBoss ? "pink" : "cyan"} />{challenge.packConcepts.slice(0, 2).map((concept) => <StatusPill key={concept} label={concept} tone="purple" />)}</div></button>; })}</div></section>
         ) : (
-          <section className="one-question-workspace relative min-h-[calc(100vh-4rem)] pb-20 2xl:pb-0" aria-label="Full-screen compiler workspace">
-            <section inert={questNotebookOpen ? true : undefined} className="grid grid-cols-1 gap-3 2xl:grid-cols-[minmax(0,1fr)_minmax(24rem,30rem)]" aria-label="Code editor">
-              <div className="flex min-w-0 flex-col gap-3">
+          <section className="one-question-workspace relative min-h-[calc(100vh-4rem)] pb-20 xl:min-h-0 xl:pb-0" aria-label="Full-screen compiler workspace">
+            <section ref={solveRowRef} inert={questNotebookOpen ? true : undefined} className="mq-solve-grid grid grid-cols-1 gap-3" style={{ ["--log-w" as string]: `${logWidth}px` }} aria-label="Code editor">
+              <div className="mq-solve-main flex min-w-0 flex-col gap-3">
                 <ActionBar
                   title={activeChallenge.title}
                   isBoss={activeChallenge.isBoss}
@@ -697,16 +724,17 @@ export default function Home() {
                   onSubmit={() => void submit("submit")}
                 />
                 <CodeEditor gutterRef={gutterRef} gutter={lineNumbers(code)}>
-                  <textarea ref={textareaRef} aria-label="Python solution editor" className="mq-editor-input min-h-[max(16rem,calc(100dvh-14.5rem))] resize-y bg-transparent font-mono text-sm leading-6 outline-none [font-feature-settings:'liga'_0,'calt'_0]" spellCheck={false} wrap="off" value={code} onChange={(event) => { editorGenerationRef.current += 1; setCode(event.target.value); }} onKeyDown={handleEditorKeyDown} onScroll={(event) => { if (gutterRef.current) gutterRef.current.scrollTop = event.currentTarget.scrollTop; }} />
+                  <textarea ref={textareaRef} aria-label="Python solution editor" className="mq-editor-input min-h-[max(16rem,calc(100dvh-15.25rem))] resize-none bg-transparent font-mono text-sm leading-6 outline-none [font-feature-settings:'liga'_0,'calt'_0]" spellCheck={false} wrap="off" value={code} onChange={(event) => { editorGenerationRef.current += 1; setCode(event.target.value); }} onKeyDown={handleEditorKeyDown} onScroll={(event) => { if (gutterRef.current) gutterRef.current.scrollTop = event.currentTarget.scrollTop; }} />
                 </CodeEditor>
               </div>
+              <ResizeHandle rowRef={solveRowRef} width={logWidth} onChange={changeLogWidth} />
               <CombatLog
-                className="2xl:sticky 2xl:top-[5.5rem] 2xl:max-h-[calc(100dvh-6.5rem)] 2xl:overflow-auto"
                 statusLabel={result?.execution.mode ? (resultMatchesCode ? `${result.execution.mode} suite` : "previous run") : runError ? "runner message" : "waiting for run"}
                 statusGood={Boolean(result?.passed && resultMatchesCode)}
                 replayLabel={result?.execution.replayCaseId ? `animation ${result.execution.replayCaseId}` : null}
                 attemptsCount={activeAttempts.length}
                 onOpenSubmissions={() => { setQuestNotebookOpen(true); setSolveTab("Submissions"); }}
+                headerAction={logView === "animation" ? <button type="button" className="mq-btn mq-btn--wood mq-notch !min-h-[36px] !px-3 !py-1 text-xs" onClick={() => { setPlaying(false); setLogView("cases"); }}>Back to cases</button> : null}
                 notices={<>
                   {!userName ? <p className="mq-notice-line mq-notice-line--gold" data-testid="signed-out-prompt"><b>Sign in to run code.</b> {authProvider === "supabase" ? "Use Sign in with Google in the top bar" : "Enter a display name in the top bar"}; your drafts and clears are saved to that account.</p> : isActiveLocked ? <p className="mq-notice-line"><PixelSprite name="lock" scale={2} /> This quest is locked. {LOCKED_REASON}.</p> : null}
                   {runError ? <p className="mq-notice-line mq-notice-line--sapphire" role="alert">{runError}</p> : null}
@@ -714,9 +742,15 @@ export default function Home() {
                   {result?.passed && result.execution.mode === "run" && resultMatchesCode ? <p className="mq-notice-line mq-notice-line--emerald" role="status"><b>Basic checks passed.</b> Submit all to clear this quest and unlock the next stage.</p> : null}
                 </>}
               >
-                {result ? <ResultSummary result={result} onHint={() => { setQuestNotebookOpen(true); setSolveTab("Hints"); }} /> : null}
-                {result ? <CasesPanel result={result} /> : <p className="m-0 text-sm text-[var(--mq-textMuted)]">Run basic cases or submit the full suite. Open the Quest Notebook for the prompt, examples, hints, animation, or solution gate.</p>}
-                {result?.replay ? <button className="mq-btn mq-btn--secondary mq-notch mt-3 !min-h-[40px] text-sm" onClick={() => { setQuestNotebookOpen(true); setSolveTab("Animation"); }}>View Animation</button> : null}
+                {logView === "animation" && replay ? (
+                  <ReplayView stacked replay={replay} stale={!resultMatchesCode} caseLabel={replayCaseLabel} playback={playback} activeReadIndex={activeReadIndex} vars={latestVars} mode={sceneMode} ranSource={ranSource} activeLine={activeLine} activeEvent={activeEvent} />
+                ) : (
+                  <>
+                    {result ? <ResultSummary result={result} onHint={() => { setQuestNotebookOpen(true); setSolveTab("Hints"); }} /> : null}
+                    {result ? <CasesPanel result={result} /> : <p className="m-0 text-sm text-[var(--mq-textMuted)]">Run basic cases or submit the full suite. Open the Quest Notebook for the prompt, examples, hints, or solution gate.</p>}
+                    {result?.replay ? <button type="button" className="mq-btn mq-btn--secondary mq-notch mt-3 !min-h-[40px] text-sm" onClick={() => { setCursor(0); setLogView("animation"); }}>View Animation</button> : null}
+                  </>
+                )}
               </CombatLog>
             </section>
 
@@ -740,7 +774,7 @@ export default function Home() {
               >
                 {solveTab === "Question" ? <ProblemDetails challenge={activeChallenge} attempts={activeAttempts.length} helpUsed={progress.hintsOpened[activeChallenge.id] ?? 0} /> : null}
                 {solveTab === "Animation" && !replay ? <div className="text-[var(--mq-ink)]"><h3 className="text-base font-bold">No replay yet</h3><p className="mq-reading mt-2">Run basic or Submit all, then come back here to step through one test case line by line.</p></div> : null}
-                {solveTab === "Animation" && replay ? <StoneTray><div className="space-y-4">{!resultMatchesCode ? <p className="mq-notice-line mq-notice-line--amethyst">Replay from the previous run; it does not describe the current editor source.</p> : null}<div className="flex flex-wrap items-center justify-between gap-3"><OutcomeBadge status={replay.status} passed={replay.passed} /><p className="mq-hud-chip text-xs">Replay case: {result?.execution.replayCaseId ?? result?.replay?.caseId ?? "run code first"}</p><PlaybackControls cursor={cursor} total={events.length} playing={playing} speed={speed} onBack={() => setCursor((value) => Math.max(0, value - 1))} onStep={() => setCursor((value) => Math.min(events.length - 1, value + 1))} onSkipStart={() => setCursor(0)} onSkipEnd={() => setCursor(Math.max(events.length - 1, 0))} onToggle={() => setPlaying((value) => !value)} onSpeed={() => setSpeed((value) => PLAY_SPEEDS[(PLAY_SPEEDS.indexOf(value) + 1) % PLAY_SPEEDS.length])} /></div><SceneRenderer replay={replay} activeReadIndex={activeReadIndex} vars={latestVars} mode={sceneMode} /><div className="grid gap-4 lg:grid-cols-2"><CodeTrace code={ranSource} activeLine={activeLine} /><VarsPanel vars={latestVars} event={activeEvent} /></div></div></StoneTray> : null}
+                {solveTab === "Animation" && replay ? <StoneTray><ReplayView replay={replay} stale={!resultMatchesCode} caseLabel={replayCaseLabel} playback={playback} activeReadIndex={activeReadIndex} vars={latestVars} mode={sceneMode} ranSource={ranSource} activeLine={activeLine} activeEvent={activeEvent} /></StoneTray> : null}
                 {solveTab === "Hints" ? <HintsPanel opened={revealed.hints[activeChallenge.id] ?? []} total={activeChallenge.hints?.length ?? 0} signedIn={userName !== null} xpShare={activePack.rewards?.xp?.hintAssistedMultiplier ?? 1} onReveal={() => void progressAction("open_hint", activeChallenge.id)} /> : null}
                 {solveTab === "Solution" ? <SolutionGate solution={revealed.solutions[activeChallenge.id]} signedIn={userName !== null} xpShare={activePack.rewards?.xp?.solutionAssistedMultiplier ?? 0.5} confirming={solutionConfirmOpen} onAskConfirm={() => setSolutionConfirmOpen(true)} onCancel={() => setSolutionConfirmOpen(false)} onReveal={() => { void progressAction("open_solution", activeChallenge.id); setSolutionConfirmOpen(false); }} /> : null}
                 {solveTab === "Submissions" ? <StoneTray><div className="space-y-4">{runError ? <p className="mq-notice-line mq-notice-line--sapphire">{runError}</p> : null}<CasesPanel result={result} /><AttemptHistory attempts={activeAttempts} /></div></StoneTray> : null}

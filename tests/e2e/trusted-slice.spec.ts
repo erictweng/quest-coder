@@ -186,8 +186,10 @@ test("hints and solutions come from the server", async ({ page, context }) => {
   await page.getByRole("button", { name: "Run basic" }).click();
   await expect(page.getByText("Basic checks passed.")).toBeVisible();
   await page.getByRole("button", { name: "View Animation" }).click();
-  await expect(page.getByRole("heading", { name: "Replayed call" })).toBeVisible();
-  await page.getByRole("button", { name: "Close", exact: true }).click();
+  // The replay plays inside the combat log; the notebook stays closed.
+  await expect(page.getByTestId("combat-log").getByRole("heading", { name: "Replayed call" })).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.getByRole("button", { name: "Back to cases" }).click();
 
   await page.getByRole("button", { name: "Submit all" }).click();
   // The pack marks hints as free, so the clear still earns the full reward.
@@ -540,4 +542,63 @@ test("solve screen keeps a plain monospace editor inside the game frame", async 
   await page.getByRole("button", { name: "Run basic" }).click();
   await expect(page.getByText("Basic checks passed.")).toBeVisible();
   for (const row of await page.getByTestId("case-row").all()) await expect(row).toContainText(/passed|wrong_answer|error|guard|budget|read/);
+});
+
+test("combat log replays in place, lines up with the action bar, and resizes horizontally", async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await signIn(page, "Resize Ranger");
+  await page.getByRole("button", { name: "Continue Last Quest" }).click();
+  const log = page.getByTestId("combat-log");
+  const actions = page.getByRole("group", { name: "Quest actions" });
+  await expect(log).toBeVisible();
+
+  // The log's top edge matches the action bar panel above the editor.
+  const logTop = (await log.boundingBox())!.y;
+  const barTop = (await actions.locator("xpath=..").boundingBox())!.y;
+  expect(Math.abs(logTop - barTop)).toBeLessThanOrEqual(2);
+
+  // View Animation swaps the log to the replay without opening the notebook.
+  await setCode(page, path[0].solution.code);
+  await page.getByRole("button", { name: "Run basic" }).click();
+  await expect(page.getByText("Basic checks passed.")).toBeVisible();
+  await page.getByRole("button", { name: "View Animation" }).click();
+  await expect(log.getByTestId("replay-view")).toBeVisible();
+  await expect(log.getByText("Line movement")).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Open quest notebook" })).toHaveAttribute("aria-expanded", "false");
+  await log.getByRole("button", { name: "Play" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.getByRole("button", { name: "Back to cases" }).click();
+  await expect(log.getByTestId("cases-panel")).toBeVisible();
+
+  // Dragging the handle widens the log and narrows the editor; nothing moves vertically.
+  const handle = page.getByRole("separator", { name: "Resize editor and combat log" });
+  const editor = page.getByLabel("Python solution editor");
+  const before = { log: (await log.boundingBox())!, editor: (await editor.boundingBox())! };
+  const grip = (await handle.boundingBox())!;
+  await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(grip.x - 200, grip.y + grip.height / 2 + 120, { steps: 8 });
+  await page.mouse.up();
+  const after = { log: (await log.boundingBox())!, editor: (await editor.boundingBox())! };
+  expect(after.log.width).toBeGreaterThan(before.log.width + 150);
+  expect(after.editor.width).toBeLessThan(before.editor.width - 150);
+  expect(after.log.y).toBeCloseTo(before.log.y, 0);
+  expect(after.editor.height).toBeCloseTo(before.editor.height, 0);
+
+  // Keyboard: arrows resize, the editor never drops below 45% of the row.
+  await handle.focus();
+  await handle.press("End");
+  expect(Number(await handle.getAttribute("aria-valuenow"))).toBe(288);
+  await handle.press("ArrowLeft");
+  expect(Number(await handle.getAttribute("aria-valuenow"))).toBe(320);
+  await handle.press("Home");
+  const widest = Number(await handle.getAttribute("aria-valuenow"));
+  expect((await editor.boundingBox())!.width).toBeGreaterThan(widest * 0.6);
+
+  // The chosen width survives a reload.
+  await page.reload();
+  await expect(page.getByText("Signed in as")).toBeVisible().catch(() => {});
+  await page.getByRole("button", { name: "Continue Last Quest" }).click();
+  await expect(page.getByRole("separator", { name: "Resize editor and combat log" })).toHaveAttribute("aria-valuenow", String(widest));
 });

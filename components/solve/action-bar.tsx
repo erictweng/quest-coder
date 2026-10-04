@@ -44,13 +44,13 @@ export function ActionBar({ title, isBoss, disabled, running, resetConfirmOpen, 
 /** The editor keeps a plain dark, monospace surface; the game frame is only the oak border around it. */
 export function CodeEditor({ gutterRef, gutter, children }: { gutterRef: RefObject<HTMLPreElement | null>; gutter: string; children: ReactNode }) {
   return (
-    <div className="mq-panel mq-panel--oak mq-notch !p-2">
+    <div className="mq-editor-frame mq-panel mq-panel--oak mq-notch !p-2">
       <div className="mq-code-surface p-3" data-testid="code-surface">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--mq-textMuted)]">
           <span className="font-mono">solution.py</span>
           <span>Tab/Shift+Tab indent · <kbd className="mq-kbd">Ctrl/Cmd+Enter</kbd> runs basic cases</span>
         </div>
-        <div className="grid grid-cols-[3rem_minmax(0,1fr)] gap-3">
+        <div className="mq-code-grid grid grid-cols-[3rem_minmax(0,1fr)] gap-3">
           <pre ref={gutterRef} aria-hidden="true" className="m-0 select-none overflow-hidden text-right font-mono text-sm leading-6 text-[#9A948A]">{gutter}</pre>
           {children}
         </div>
