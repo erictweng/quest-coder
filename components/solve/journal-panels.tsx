@@ -1,0 +1,58 @@
+import type { Challenge } from "../../lib/game-types";
+
+/* Journal pages are parchment: every text colour here is an ink token (see MEDIEVAL_TEXT_PAIRS). */
+const PAGE_HEADING = "text-base font-bold text-[var(--mq-ink)]";
+const INK = "text-[var(--mq-ink)]";
+const INK_MUTED = "text-[var(--mq-inkMuted)]";
+const CARD = "border-2 border-[var(--mq-parchmentEdge)] bg-[var(--mq-parchment2)] p-3";
+
+export function ProblemDetails({ challenge, attempts, helpUsed }: { challenge: Challenge; attempts: number; helpUsed: number }) {
+  const problem = challenge.problem;
+  if (!problem) {
+    return <div><p className={`m-0 text-xs uppercase tracking-[0.2em] ${INK_MUTED}`}>Problem statement</p><p className={`mq-reading mt-2 ${INK}`}>{challenge.brief}</p></div>;
+  }
+  return <div className="space-y-4">
+    <div>
+      <p className={`m-0 text-xs uppercase tracking-[0.2em] ${INK_MUTED}`}>Problem statement</p>
+      <h3 className={`mt-1 text-xl font-bold ${INK}`}>{challenge.title}</h3>
+      <p className={`mq-reading mt-2 ${INK}`}>{problem.statement}</p>
+      <p className="mq-reading mt-3 border-l-4 border-[var(--mq-inkRuby)] pl-3 text-[var(--mq-inkRuby)]">{problem.gamifiedStatement}</p>
+    </div>
+    <dl className="m-0 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
+      <InkStat label="Runtime" value="Python 3" />
+      <InkStat label="Attempts" value={`${attempts}`} />
+      <InkStat label="Help used" value={`${helpUsed} hints`} />
+      <InkStat label="Goal" value={challenge.isBoss ? "final solve" : "learning quest"} />
+    </dl>
+    <div className="grid gap-3 lg:grid-cols-2">
+      <div className={CARD}><h4 className={PAGE_HEADING}>Inputs</h4><ul className={`mq-reading mt-1 list-disc space-y-1 pl-5 ${INK}`}>{problem.inputs.map((item) => <li key={item}>{item}</li>)}</ul></div>
+      <div className={CARD}><h4 className={PAGE_HEADING}>Output</h4><p className={`mq-reading mt-1 ${INK}`}>{problem.output}</p></div>
+    </div>
+    <div className={CARD}><h4 className={PAGE_HEADING}>Guarantees</h4><ul className={`mq-reading mt-1 list-disc space-y-1 pl-5 ${INK}`}>{problem.guarantees.map((item) => <li key={item}>{item}</li>)}</ul></div>
+    <div className="grid gap-3 lg:grid-cols-2">{problem.examples.map((example, index) => <div key={`${example.input}-${index}`} className={CARD}><h4 className={PAGE_HEADING}>Example {index + 1}</h4><pre className="mq-ink-code mt-2 whitespace-pre-wrap">Input: {example.input}{"\n"}Output: {example.output}</pre><p className={`mq-reading mt-2 ${INK}`}>{example.explanation}</p></div>)}</div>
+  </div>;
+}
+
+function InkStat({ label, value }: { label: string; value: string }) {
+  return <div className={CARD}><dt className={`text-xs ${INK_MUTED}`}>{label}</dt><dd className={`m-0 truncate font-bold ${INK}`}>{value}</dd></div>;
+}
+
+export const SIGN_IN_FOR_HELP = "Sign in to open hints and solutions.";
+export function percent(share: number) { return `${Math.round(share * 100)}%`; }
+
+export function HintsPanel({ opened, total, signedIn, xpShare, onReveal }: { opened: string[]; total: number; signedIn: boolean; xpShare: number; onReveal: () => void }) {
+  const remaining = total - opened.length;
+  return <div className={INK}>
+    <h3 className={PAGE_HEADING}>Hints</h3>
+    <p className="mq-reading mt-2">Opened {opened.length} of {total}. {xpShare < 1 ? `A clear after opening any hint earns ${percent(xpShare)} of the quest XP.` : "Hints do not reduce the quest XP."}</p>
+    {opened.length ? <ol className="mq-reading mt-3 list-decimal space-y-2 pl-5">{opened.map((text, index) => <li key={index}>{text}</li>)}</ol> : null}
+    {total === 0 ? <p className="mt-3">No hints for this quest yet.</p> : !signedIn ? <p className={`mt-3 ${INK_MUTED}`}>{SIGN_IN_FOR_HELP}</p> : remaining > 0 ? <button type="button" className="mq-btn mq-btn--wood mq-notch mt-4 text-sm" onClick={onReveal}>{opened.length ? "Reveal another hint" : "Reveal a hint"}</button> : <p className={`mt-3 ${INK_MUTED}`}>All hints are open.</p>}
+  </div>;
+}
+
+export function SolutionGate({ solution, signedIn, xpShare, confirming, onAskConfirm, onCancel, onReveal }: { solution: string | undefined; signedIn: boolean; xpShare: number; confirming: boolean; onAskConfirm: () => void; onCancel: () => void; onReveal: () => void }) {
+  if (solution !== undefined) return <div className={INK}><h3 className={PAGE_HEADING}>Solution revealed — solution-assisted</h3><pre className="mq-ink-code mt-3 max-h-[28rem] overflow-auto whitespace-pre-wrap" tabIndex={0} aria-label="Reference solution">{solution}</pre></div>;
+  if (!signedIn) return <div className={INK}><h3 className={PAGE_HEADING}>Solution is hidden</h3><p className="mq-reading mt-2">{SIGN_IN_FOR_HELP}</p></div>;
+  if (confirming) return <div className={INK}><h3 className={PAGE_HEADING}>Reveal solution?</h3><p className="mq-reading mt-2">This will show the reference solution and mark future clears as solution-assisted, which earns {percent(xpShare)} of the quest XP. Use it only if you want to study the answer.</p><div className="mt-4 flex flex-wrap gap-2"><button type="button" className="mq-btn mq-btn--wood mq-notch text-sm" onClick={onCancel}>Cancel</button><button type="button" className="mq-btn mq-btn--primary mq-notch text-sm" onClick={onReveal}>Reveal solution</button></div></div>;
+  return <div className={INK}><h3 className={PAGE_HEADING}>Solution is hidden</h3><p className="mq-reading mt-2">Opening this tab does not reveal the answer. Confirm first if you want to view it.</p><button type="button" className="mq-btn mq-btn--wood mq-notch mt-4 text-sm" onClick={onAskConfirm}>I want to view the solution</button></div>;
+}
