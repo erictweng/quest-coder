@@ -3,6 +3,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CompletionMoment } from "../components/completion-moment";
 import { ResultSummary } from "../components/result-summary";
+import { PixelSprite } from "../components/medieval/sprites";
+import { CharacterSheet } from "../components/hub/character-sheet";
+import { QuestBoard } from "../components/hub/quest-board";
+import type { HubQuest, HubRegion } from "../components/hub/types";
+import { WorldMap } from "../components/hub/world-map";
 import climbingStairsPack from "../content/public/forest-of-patience-climbing-stairs.json";
 import { appendAttempt, attemptFromFailure, attemptFromResult, describeAttempt, type AttemptRecord } from "../lib/attempts";
 import { mergeRevisionRecord, mergeServerSnapshot, shouldApplyServerSnapshot, validLastChallengeId } from "../lib/client-progress";
@@ -236,6 +241,13 @@ export default function Home() {
   const activePack = PACK_BY_SLUG[activeChallenge.packSlug];
   const selectedPack = PACK_BY_SLUG[selectedPackSlug] ?? DEFAULT_PACK;
   const bossUnlocked = activePack.boss.unlock.requiresQuestIds.every((id) => progress.cleared[id]);
+  const hubRegions: HubRegion[] = PACKS.map((pack) => {
+    const challenges = [...pack.quests, pack.boss];
+    return { slug: pack.slug, title: pack.title, cleared: challenges.filter((challenge) => progress.cleared[challenge.id]).length, total: challenges.length, boss: toHubQuest(CHALLENGE_BY_ID[pack.boss.id], progress, dueReviews.some((item) => item.record.bossId === pack.boss.id)) };
+  });
+  const hubPack = PACK_BY_SLUG[activeChallenge.packSlug] ?? DEFAULT_PACK;
+  const hubQuests: HubQuest[] = hubPack.quests.map((quest) => toHubQuest(CHALLENGE_BY_ID[quest.id], progress, false));
+  const hubBoss = hubRegions.find((region) => region.slug === hubPack.slug)?.boss ?? toHubQuest(CHALLENGE_BY_ID[hubPack.boss.id], progress, false);
   const isActiveLocked = !isUnlocked(activeChallenge, progress);
   const activePath = useMemo(() => [...activePack.quests, activePack.boss] as BaseChallenge[], [activePack]);
   const nextChallenge = useMemo(() => {
@@ -696,7 +708,7 @@ export default function Home() {
               <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                 <div>
                   <p className="text-xs uppercase tracking-[0.35em] text-cyan-300">Quest Coder</p>
-                  <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-5xl">Choose your node path</h1><p className="mt-3 max-w-3xl text-sm leading-6 text-slate-300 sm:text-base">Boot the Cyberpunk Bit terminal: choose Profile, Campaign, or Questions, then open the compiler when the quest starts.</p>
+                  <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-5xl">Choose your next quest</h1><p className="mt-3 max-w-3xl text-sm leading-6 text-slate-300 sm:text-base">Check your character sheet, explore the world map, or take a quest from the board. The code editor opens when your quest begins.</p>
                 </div>
                 <div className="rounded-2xl border border-white/10 bg-white/5 p-3">
                   {userName ? (
@@ -713,16 +725,6 @@ export default function Home() {
                 <button className={surface === "questions" ? "rounded-xl bg-cyan-300 px-3 py-2 font-bold text-slate-950" : "control"} onClick={() => setSurface("questions")}>Questions</button>
                 <button className="control" onClick={() => setSurface("solve")}>Solve</button>
               </nav>
-              <div className="mt-4 grid gap-2 text-sm sm:grid-cols-4">
-                <Metric label="Streak/rating" value={`${topicStats[0]?.streak ?? 0}/${topicStats[0]?.rating ?? 1000}`} />
-                <Metric label="Bosses defeated" value={statBar.label} />
-                <Metric label="Active quest" value={activeChallenge.title} />
-                <Metric label="Boss" value={bossUnlocked ? "unlocked" : "locked"} />
-                <Metric label="Reviews due" value={`${dueReviews.length}`} />
-                <Metric label="XP" value={`${progress.rewards.xp}`} />
-                <Metric label="Shards" value={`${progress.rewards.shards}`} />
-              </div>
-              <StatBar stat={statBar} />
             </>
           )}
           {sessionLoading ? <p className="mt-2 text-xs text-cyan-200" role="status" data-testid="session-loading">Loading save…</p> : null}
@@ -730,34 +732,45 @@ export default function Home() {
         </header>
 
         {surface === "hub" ? (
-          <section className="space-y-5">
-            <div className="pixel-dialogue terminal-card rounded-3xl p-5 shadow-xl">
-              <div className="flex items-start gap-4"><img className="cyber-asset bit-sprite h-14 w-14 border border-cyan-300/30 bg-slate-950 p-1" src="/art/cyberpunk-bit/operator.svg" alt="" aria-hidden="true" /><div><h2 className="text-xl font-black text-[var(--qc-pac-yellow)]">Pixel operator</h2><p className="mt-1 text-slate-200">“Pick a maze node first. I’ll open the compiler when the quest starts.”</p></div></div>
+          <section className="space-y-5" aria-label="Town hub">
+            <div className="pixel-dialogue flex items-center gap-4 p-4">
+              <div className="terminal-card grid h-14 w-14 flex-none place-items-center p-1"><PixelSprite name="knight" scale={3} /></div>
+              <div><h2 className="text-lg font-black text-[var(--qc-gold)]">Sir Patience, your guide</h2><p className="mt-1 text-sm text-slate-200">“Pick a quest from the board, brave coder. Your code editor opens when the quest begins.”</p></div>
             </div>
-            <div className="grid gap-4 lg:grid-cols-3">
-              <button className="neon-maze-panel pixel-button rounded-3xl p-6 text-left shadow-xl hover:bg-cyan-300/10" onClick={() => setSurface("profile")}>
-                <div className="flex items-start justify-between gap-3"><div><p className="text-xs uppercase tracking-[0.3em] text-cyan-300">Profile</p><h2 className="mt-3 text-2xl font-black">Score file</h2></div><div className="pellet-node grid h-10 w-10 place-items-center border border-yellow-200/30 bg-yellow-300/10 p-1" aria-hidden="true"><img className="cyber-asset h-7 w-7" src="/art/cyberpunk-bit/rematch-ping.svg" alt="" /></div></div><p className="mt-2 text-sm text-slate-300">XP, Shards, rematch pings, recent attempts, and solo/social settings.</p><p className="mt-4 text-xs text-cyan-100">{progress.rewards.xp} XP · {progress.rewards.shards} Shards · {dueReviews.length} rematches</p>
-              </button>
-              <button className="neon-maze-panel pixel-button rounded-3xl p-6 text-left shadow-xl hover:bg-purple-300/10" onClick={() => setSurface("campaigns")}>
-                <div className="flex items-start justify-between gap-3"><div><p className="text-xs uppercase tracking-[0.3em] text-purple-300">Campaign</p><h2 className="mt-3 text-2xl font-black">Neon districts</h2></div><div className="power-node grid h-10 w-10 place-items-center border border-cyan-200/30 bg-cyan-300/10 p-1" aria-hidden="true"><img className="cyber-asset h-7 w-7" src="/art/cyberpunk-bit/power-node.svg" alt="" /></div></div><p className="mt-2 text-sm text-slate-300">Pick a topic district before the compiler appears.</p><p className="mt-4 text-xs text-purple-100">{PACKS.length} districts · {statBar.label}</p>
-              </button>
-              <button className="terminal-card pixel-button rounded-3xl p-6 text-left shadow-xl hover:bg-yellow-300/10" onClick={() => setSurface("questions")}>
-                <div className="flex items-start justify-between gap-3"><div><p className="text-xs uppercase tracking-[0.3em] text-yellow-300">Questions</p><h2 className="mt-3 text-2xl font-black">Encounter board</h2></div><div className="firewall-gate grid h-10 w-10 place-items-center border bg-pink-300/10 p-1" aria-hidden="true"><img className="cyber-asset h-7 w-7" src="/art/cyberpunk-bit/firewall-gate.svg" alt="" /></div></div><p className="mt-2 text-sm text-slate-300">Choose an available pellet quest, review ping, or firewall boss.</p><p className="mt-4 text-xs text-yellow-100">{CHALLENGES.length} quests and bosses</p>
-              </button>
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-[340px_minmax(0,1fr)]">
+              <div className="space-y-4">
+                <CharacterSheet character={{ name: userName, xp: progress.rewards.xp, shards: progress.rewards.shards, questsCleared: CHALLENGES.filter((challenge) => progress.cleared[challenge.id]).length, questsTotal: CHALLENGES.length, bossesLabel: statBar.label, rematchesDue: dueReviews.length }} onOpenProfile={() => setSurface("profile")} />
+                <button className="pixel-button terminal-card w-full p-5 text-left" onClick={() => selectChallenge(activeChallenge.id)}><b className="flex items-center gap-2"><PixelSprite name="sword" scale={2} />Continue Last Quest</b><p className="mt-1 text-sm text-emerald-100">{activeChallenge.title} · pick up where you left off</p></button>
+              </div>
+              <div className="min-w-0 space-y-5">
+                <WorldMap regions={hubRegions} onOpenRegion={openCampaign} onOpenBoss={selectChallenge} />
+                <QuestBoard regionTitle={hubPack.title} quests={hubQuests} boss={hubBoss} onOpen={selectChallenge} />
+              </div>
             </div>
-            <button className="pixel-button terminal-card w-full rounded-3xl p-5 text-left shadow-xl" onClick={() => selectChallenge(activeChallenge.id)}><b>Continue Last Quest</b><p className="mt-1 text-sm text-emerald-100">{activeChallenge.title} · opens the encounter console</p></button>
           </section>
         ) : surface === "profile" ? (
           <section className="grid gap-4 lg:grid-cols-[1fr_1fr]">
+            <div className="lg:col-span-2">
+                <div className="mt-4 grid gap-2 text-sm sm:grid-cols-4">
+                  <Metric label="Streak/rating" value={`${topicStats[0]?.streak ?? 0}/${topicStats[0]?.rating ?? 1000}`} />
+                  <Metric label="Bosses defeated" value={statBar.label} />
+                  <Metric label="Active quest" value={activeChallenge.title} />
+                  <Metric label="Boss" value={bossUnlocked ? "unlocked" : "locked"} />
+                  <Metric label="Reviews due" value={`${dueReviews.length}`} />
+                  <Metric label="XP" value={`${progress.rewards.xp}`} />
+                  <Metric label="Shards" value={`${progress.rewards.shards}`} />
+                </div>
+                <StatBar stat={statBar} />
+            </div>
             <div className="rounded-3xl border border-cyan-300/20 bg-slate-950/80 p-5"><h2 className="text-2xl font-black">Profile save file</h2><p className="mt-2 text-slate-300">{userName ?? "Guest"} · {progress.rewards.xp} XP · {progress.rewards.shards} Shards · {dueReviews.length} reviews due</p><div className="mt-4 grid gap-2 sm:grid-cols-2"><Metric label="Bosses defeated" value={statBar.label} /><Metric label="Attempts logged" value={`${Object.values(progress.attempts).flat().length}`} /></div><div className="mt-4 rounded-2xl border border-white/10 bg-white/5 p-3"><h3 className="font-bold">Recent attempts</h3><div className="mt-2 space-y-2 text-xs">{Object.values(progress.attempts).flat().slice(0, 4).length ? Object.values(progress.attempts).flat().slice(0, 4).map((attempt) => <p key={attempt.id} className="rounded-xl bg-slate-950/70 p-2">{attempt.challengeId} · {attempt.status} · {attempt.solutionAssisted ? "solution-assisted" : "unassisted"}</p>) : <p className="text-slate-400">No attempts logged yet.</p>}</div></div><div className="mt-4 rounded-2xl border border-purple-300/20 bg-purple-300/5 p-3"><h3 className="font-bold">Review reminders</h3><p className="mt-1 text-sm text-slate-300">{dueReviews.length ? `${dueReviews.length} rematch queued.` : "No reviews due. Beat a boss to start spaced rematches."}</p></div></div>
             <div className="space-y-4"><RewardPanel rewards={progress.rewards} onSpend={() => void progressAction("unlock_shop_preview")} /></div>
           </section>
         ) : surface === "campaigns" ? (
           <section className="grid gap-4 lg:grid-cols-2">
-            {PACKS.map((pack) => { const cleared = [...pack.quests, pack.boss].filter((challenge) => progress.cleared[challenge.id]).length; const total = pack.quests.length + 1; const bossOpen = pack.boss.unlock.requiresQuestIds.every((id) => progress.cleared[id]); const reviewDue = dueReviews.some((item) => item.pack.slug === pack.slug); return <button key={pack.slug} className="neon-maze-panel rounded-3xl p-5 text-left hover:bg-purple-300/10" onClick={() => openCampaign(pack.slug)}><div className="flex items-start justify-between gap-3"><div><p className="text-xs uppercase tracking-[0.3em] text-purple-300">Neon district</p><h2 className="mt-2 text-2xl font-black">{pack.title}</h2></div><div className="power-node cyber-asset-soft grid h-12 w-12 place-items-center border border-cyan-200/30 bg-cyan-300/10 p-1" aria-hidden="true"><img className="cyber-asset h-8 w-8" src="/art/cyberpunk-bit/glitch-patrol.svg" alt="" /></div></div><p className="mt-2 text-sm text-slate-300">{pack.metadata.shortDescription}</p><div className="mt-4 flex flex-wrap gap-2 text-xs"><StatusPill label={`${cleared}/${total} cleared`} tone="cyan" /><StatusPill label={bossOpen ? "firewall open" : "firewall locked"} tone={bossOpen ? "gold" : "muted"} />{reviewDue ? <StatusPill label="review due" tone="purple" /> : null}</div><p className="mt-3 text-xs text-slate-400">Concepts: {pack.concepts.join(" · ")}</p></button>; })}
+            {PACKS.map((pack) => { const cleared = [...pack.quests, pack.boss].filter((challenge) => progress.cleared[challenge.id]).length; const total = pack.quests.length + 1; const bossOpen = pack.boss.unlock.requiresQuestIds.every((id) => progress.cleared[id]); const reviewDue = dueReviews.some((item) => item.pack.slug === pack.slug); return <button key={pack.slug} className="neon-maze-panel rounded-3xl p-5 text-left hover:bg-purple-300/10" onClick={() => openCampaign(pack.slug)}><div className="flex items-start justify-between gap-3"><div><p className="text-xs uppercase tracking-[0.3em] text-purple-300">Region</p><h2 className="mt-2 text-2xl font-black">{pack.title}</h2></div><div className="terminal-card grid h-14 w-14 place-items-center p-1" aria-hidden="true"><PixelSprite name="tree" scale={3} /></div></div><p className="mt-2 text-sm text-slate-300">{pack.metadata.shortDescription}</p><div className="mt-4 flex flex-wrap gap-2 text-xs"><StatusPill label={`${cleared}/${total} cleared`} tone="cyan" /><StatusPill label={bossOpen ? "boss gate open" : "boss gate locked"} tone={bossOpen ? "gold" : "muted"} />{reviewDue ? <StatusPill label="review due" tone="purple" /> : null}</div><p className="mt-3 text-xs text-slate-400">Concepts: {pack.concepts.join(" · ")}</p></button>; })}
           </section>
         ) : surface === "campaignDetail" ? (
-          <section className="neon-maze-panel rounded-3xl p-5"><div className="mb-5 flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs uppercase tracking-[0.3em] text-purple-300">Neon maze route</p><h2 className="mt-2 text-3xl font-black">{selectedPack.title}</h2><p className="mt-2 max-w-3xl text-sm text-slate-300">{selectedPack.metadata.shortDescription}</p><div className="mt-3 flex flex-wrap gap-2 text-xs">{selectedPack.concepts.map((concept) => <StatusPill key={concept} label={concept} tone="purple" />)}</div></div><button className="control" onClick={() => setSurface("campaigns")}>Back to campaigns</button></div><div className="grid gap-3 md:grid-cols-[repeat(auto-fit,minmax(180px,1fr))]">{[...selectedPack.quests, selectedPack.boss].map((challenge) => { const full = CHALLENGE_BY_ID[challenge.id]; const locked = full ? !isUnlocked(full, progress) : false; const cleared = Boolean(progress.cleared[challenge.id]); const isBoss = challenge.id === selectedPack.boss.id; const reviewDue = dueReviews.some((item) => item.record.bossId === challenge.id); const status = reviewDue ? "review due" : cleared ? "cleared" : locked ? "locked" : isBoss ? "boss" : "available"; return <button key={challenge.id} className={`rounded-2xl border p-4 text-left transition ${locked ? "cursor-not-allowed opacity-60" : "hover:-translate-y-0.5"} ${isBoss ? "firewall-gate" : "terminal-card"}`} onClick={() => selectChallenge(challenge.id)} disabled={locked} title={locked ? LOCKED_REASON : undefined}><div className="flex items-start justify-between gap-3"><div><p className="text-xs uppercase tracking-[0.25em] text-slate-400">{isBoss ? "Firewall gate" : `Pellet node ${challenge.order ?? ""}`}</p><h3 className="mt-2 font-bold">{challenge.title}</h3></div><div className={`cyber-asset-soft grid h-9 w-9 place-items-center border p-1 ${isBoss ? "firewall-gate" : "pellet-node border-yellow-200/30 bg-yellow-300/10"}`} aria-hidden="true"><img className="cyber-asset h-6 w-6" src={isBoss ? "/art/cyberpunk-bit/firewall-gate.svg" : "/art/cyberpunk-bit/pellet-node.svg"} alt="" /></div></div><p className="mt-2 text-xs text-slate-400">{challenge.brief}</p><div className="mt-3 flex flex-wrap gap-2"><StatusPill label={status} tone={reviewDue ? "purple" : cleared ? "green" : locked ? "muted" : isBoss ? "pink" : "cyan"} />{isBoss ? <StatusPill label={locked ? "firewall locked" : "firewall open"} tone={locked ? "muted" : "gold"} /> : null}</div></button>; })}</div></section>
+          <section className="neon-maze-panel rounded-3xl p-5"><div className="mb-5 flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs uppercase tracking-[0.3em] text-purple-300">Region route</p><h2 className="mt-2 text-3xl font-black">{selectedPack.title}</h2><p className="mt-2 max-w-3xl text-sm text-slate-300">{selectedPack.metadata.shortDescription}</p><div className="mt-3 flex flex-wrap gap-2 text-xs">{selectedPack.concepts.map((concept) => <StatusPill key={concept} label={concept} tone="purple" />)}</div></div><button className="control" onClick={() => setSurface("campaigns")}>Back to campaigns</button></div><div className="grid gap-3 md:grid-cols-[repeat(auto-fit,minmax(180px,1fr))]">{[...selectedPack.quests, selectedPack.boss].map((challenge) => { const full = CHALLENGE_BY_ID[challenge.id]; const locked = full ? !isUnlocked(full, progress) : false; const cleared = Boolean(progress.cleared[challenge.id]); const isBoss = challenge.id === selectedPack.boss.id; const reviewDue = dueReviews.some((item) => item.record.bossId === challenge.id); const status = reviewDue ? "review due" : cleared ? "cleared" : locked ? "locked" : isBoss ? "boss" : "available"; return <button key={challenge.id} className={`rounded-2xl border p-4 text-left transition ${locked ? "cursor-not-allowed opacity-60" : "hover:-translate-y-0.5"} ${isBoss ? "firewall-gate" : "terminal-card"}`} onClick={() => selectChallenge(challenge.id)} disabled={locked} title={locked ? LOCKED_REASON : undefined}><div className="flex items-start justify-between gap-3"><div><p className="text-xs uppercase tracking-[0.25em] text-slate-400">{isBoss ? "Boss gate" : `Quest ${challenge.order ?? ""}`}</p><h3 className="mt-2 font-bold">{challenge.title}</h3></div><div className="grid h-10 w-10 flex-none place-items-center" aria-hidden="true"><PixelSprite name={isBoss ? "castle" : locked ? "lock" : cleared ? "check" : "scroll"} scale={isBoss ? 3 : 3} /></div></div><p className="mt-2 text-xs text-slate-400">{challenge.brief}</p><div className="mt-3 flex flex-wrap gap-2"><StatusPill label={status} tone={reviewDue ? "purple" : cleared ? "green" : locked ? "muted" : isBoss ? "pink" : "cyan"} />{isBoss ? <StatusPill label={locked ? "boss gate locked" : "boss gate open"} tone={locked ? "muted" : "gold"} /> : null}</div></button>; })}</div></section>
         ) : surface === "questions" ? (
           <section className="rounded-3xl border border-white/10 bg-slate-950/80 p-5"><div className="mb-4 flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-2xl font-black">Questions list</h2><p className="text-sm text-slate-400">Select a question to open the focused solve screen.</p></div><div className="flex flex-wrap gap-2 text-xs">{(["All", "Available", "Cleared", "Review", "Boss"] as QuestionFilter[]).map((filter) => <button key={filter} className={questionFilter === filter ? "rounded-xl bg-cyan-300 px-3 py-2 font-bold text-slate-950" : "control"} onClick={() => setQuestionFilter(filter)}>{filter}</button>)}</div></div><div className="grid gap-3 md:grid-cols-2">{CHALLENGES.filter((challenge) => { const locked = !isUnlocked(challenge, progress); const cleared = Boolean(progress.cleared[challenge.id]); const reviewDue = dueReviews.some((item) => item.record.bossId === challenge.id); if (questionFilter === "Available") return !locked && !cleared && !challenge.isBoss; if (questionFilter === "Cleared") return cleared; if (questionFilter === "Review") return reviewDue; if (questionFilter === "Boss") return challenge.isBoss; return true; }).map((challenge) => { const locked = !isUnlocked(challenge, progress); const cleared = Boolean(progress.cleared[challenge.id]); const reviewDue = dueReviews.some((item) => item.record.bossId === challenge.id); const status = reviewDue ? "review due" : cleared ? "cleared" : locked ? "locked" : challenge.isBoss ? "boss" : "available"; return <button key={challenge.id} className={`rounded-2xl border border-white/10 bg-white/5 p-4 text-left ${locked ? "cursor-not-allowed opacity-60" : "hover:border-cyan-300"}`} onClick={() => selectChallenge(challenge.id)} disabled={locked} title={locked ? LOCKED_REASON : undefined}><b>{challenge.isBoss ? "Boss" : `Quest ${challenge.order ?? ""}`}: {challenge.title}</b><p className="mt-1 text-xs text-slate-400">{challenge.packTitle} · {(progress.attempts[challenge.id] ?? []).length} attempts</p><div className="mt-3 flex flex-wrap gap-2"><StatusPill label={status} tone={reviewDue ? "purple" : cleared ? "green" : locked ? "muted" : challenge.isBoss ? "pink" : "cyan"} />{challenge.packConcepts.slice(0, 2).map((concept) => <StatusPill key={concept} label={concept} tone="purple" />)}</div></button>; })}</div></section>
         ) : (
@@ -771,8 +784,8 @@ export default function Home() {
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {resetConfirmOpen ? <><span className="self-center text-xs text-amber-100">Replace your code with the starter code?</span><button className="rounded-xl bg-amber-300 px-3 py-2 text-sm font-bold text-slate-950" onClick={() => { setCode(activeChallenge.starterCode); setResetConfirmOpen(false); }}>Reset code</button><button className="control" onClick={() => setResetConfirmOpen(false)}>Keep my code</button></> : <button className="rounded-xl border border-white/10 px-3 py-2 text-sm hover:bg-white/10" onClick={() => setResetConfirmOpen(true)}>Reset</button>}
-                  <button className="rounded-xl bg-cyan-300 px-4 py-2 text-sm font-bold text-slate-950 hover:bg-cyan-200 disabled:opacity-60" disabled={sessionLoading || isRunning || isActiveLocked || !userName} onClick={() => void submit("run")}>{isRunning ? "Running…" : "Run basic ▶"}</button>
-                  <button className="rounded-xl bg-yellow-300 px-4 py-2 text-sm font-bold text-slate-950 hover:bg-yellow-200 disabled:opacity-60" disabled={sessionLoading || isRunning || isActiveLocked || !userName} onClick={() => void submit("submit")}>{activeChallenge.isBoss ? "Submit Boss" : "Submit all"}</button>
+                  <button className="control px-4 py-2 text-sm font-bold disabled:opacity-60" disabled={sessionLoading || isRunning || isActiveLocked || !userName} onClick={() => void submit("run")}>{isRunning ? "Running…" : <span className="inline-flex items-center gap-2"><PixelSprite name="sword" scale={2} />Run basic</span>}</button>
+                  <button className="rounded-xl bg-yellow-300 px-4 py-2 text-sm font-bold text-slate-950 hover:bg-yellow-200 disabled:opacity-60" disabled={sessionLoading || isRunning || isActiveLocked || !userName} onClick={() => void submit("submit")}><span className="inline-flex items-center gap-2"><PixelSprite name="banner" scale={2} />{activeChallenge.isBoss ? "Submit Boss" : "Submit all"}</span></button>
                 </div>
               </div>
               <div className="rounded-2xl border border-slate-700 bg-slate-950/95 p-3">
@@ -784,7 +797,7 @@ export default function Home() {
               </div>
               <div className="mt-3 rounded-2xl border border-emerald-300/20 bg-black/40 p-4" aria-label="Console result drawer">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="font-bold">Console</h3>
+                  <h3 className="font-bold">Combat log</h3>
                   <div className="flex flex-wrap items-center gap-2"><StatusPill label={result?.execution.mode ? (resultMatchesCode ? `${result.execution.mode} suite` : "previous run") : runError ? "runner message" : "waiting for run"} tone={result?.passed && resultMatchesCode ? "green" : runError ? "cyan" : "muted"} />{result?.execution.replayCaseId ? <StatusPill label={`animation ${result.execution.replayCaseId}`} tone="purple" /> : null}<button className="control px-3 py-1 text-xs" onClick={() => { setQuestNotebookOpen(true); setSolveTab("Submissions"); }}>Submissions ({activeAttempts.length})</button></div>
                 </div>
                 {!userName ? <p className="mb-3 rounded-xl border border-yellow-300/40 bg-yellow-300/10 p-3 text-sm text-yellow-50" data-testid="signed-out-prompt"><b>Sign in to run code.</b> {authProvider === "supabase" ? "Use Sign in with Google in the top bar" : "Enter a display name in the top bar"}; your drafts and clears are saved to that account.</p> : isActiveLocked ? <p className="mb-3 rounded-xl border border-slate-500/40 bg-slate-500/10 p-3 text-sm text-slate-200">This quest is locked. {LOCKED_REASON}.</p> : null}
@@ -799,7 +812,7 @@ export default function Home() {
 
             {result?.passed && result.execution.mode === "submit" && resultMatchesCode ? <div inert={questNotebookOpen ? true : undefined} className="fixed bottom-24 left-1/2 z-40 w-[min(42rem,calc(100vw-2rem))] -translate-x-1/2" data-testid="completion-floating-panel"><CompletionMoment showFireworks={passMoment} reward={recentReward} isBoss={activeChallenge.isBoss} assisted={completionAssistance} nextTitle={nextChallenge?.title ?? null} onNext={moveToNextQuest} /></div> : null}
 
-            <button ref={notebookToggleRef} tabIndex={questNotebookOpen ? -1 : 0} className="quest-notebook-toggle fixed bottom-5 right-5 z-50 rounded-2xl border-2 border-yellow-200/60 bg-yellow-300 px-4 py-3 font-black text-slate-950 shadow-2xl shadow-yellow-500/20" aria-label={questNotebookOpen ? "Close quest notebook" : "Open quest notebook"} aria-expanded={questNotebookOpen} aria-controls="quest-notebook-dialog" onClick={() => setQuestNotebookOpen((value) => !value)}>📓 Quest Notebook</button>
+            <button ref={notebookToggleRef} tabIndex={questNotebookOpen ? -1 : 0} className="quest-notebook-toggle fixed bottom-5 right-5 z-50 rounded-2xl border-2 border-yellow-200/60 bg-yellow-300 px-4 py-3 font-black text-slate-950 shadow-2xl shadow-yellow-500/20" aria-label={questNotebookOpen ? "Close quest notebook" : "Open quest notebook"} aria-expanded={questNotebookOpen} aria-controls="quest-notebook-dialog" onClick={() => setQuestNotebookOpen((value) => !value)}><span className="inline-flex items-center gap-2"><PixelSprite name="scroll" scale={2} />Quest Notebook</span></button>
 
             {questNotebookOpen ? (
               <aside ref={notebookRef} id="quest-notebook-dialog" role="dialog" aria-modal="true" aria-labelledby="quest-notebook-title" aria-describedby="quest-notebook-description" onKeyDown={handleNotebookKeyDown} className="quest-notebook-panel fixed bottom-24 right-5 z-50 max-h-[78vh] w-[min(42rem,calc(100vw-2.5rem))] overflow-auto rounded-3xl border-2 border-cyan-300/40 bg-slate-950/98 p-5 shadow-2xl shadow-cyan-950/40">
@@ -974,6 +987,14 @@ function formatCaseArguments(testCase: ReplayCase) {
 }
 function formatTime(value: string) { try { return new Date(value).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }); } catch { return value; } }
 
+function toHubQuest(challenge: Challenge, progress: ProgressState, reviewDue: boolean): HubQuest {
+  const locked = !isUnlocked(challenge, progress);
+  const cleared = Boolean(progress.cleared[challenge.id]);
+  const state = reviewDue ? "review" : cleared ? "cleared" : locked ? "locked" : "available";
+  const required = challenge.unlock.requiresQuestIds.length;
+  const lockedReason = challenge.isBoss ? `Clear all ${required} quests to open the gate` : LOCKED_REASON;
+  return { id: challenge.id, title: challenge.title, brief: challenge.brief, xp: challenge.rewards?.xp ?? 0, shards: challenge.rewards?.shards ?? 0, isBoss: challenge.isBoss, state, lockedReason: locked ? lockedReason : undefined };
+}
 function isUnlocked(challenge: Challenge, progress: ProgressState) { return challenge.unlock.requiresQuestIds.every((id) => progress.cleared[id]); }
 function collectVars(events: TimelineEvent[], cursor: number) { const vars: Record<string, unknown> = {}; for (let i = 0; i <= cursor && i < events.length; i += 1) Object.assign(vars, events[i].vars ?? {}); return vars; }
 function lineNumbers(code: string) { return code.split("\n").map((_, index) => index + 1).join("\n"); }
