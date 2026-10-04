@@ -25,10 +25,16 @@ export function mergeServerSnapshot<T extends VersionedServerProgress>(current: 
   } as T;
 }
 
+/** Newest revision per key. Returns `current` itself when nothing is newer, so React effects keyed on it don't re-fire. */
 export function mergeRevisionRecord(current: Record<string, number>, incoming: Record<string, number>) {
-  const merged = { ...current };
-  for (const [key, revision] of Object.entries(incoming)) merged[key] = Math.max(merged[key] ?? 0, revision);
-  return merged;
+  let merged: Record<string, number> | null = null;
+  for (const [key, revision] of Object.entries(incoming)) {
+    if (revision > (current[key] ?? 0) || !(key in current)) {
+      merged ??= { ...current };
+      merged[key] = Math.max(current[key] ?? 0, revision);
+    }
+  }
+  return merged ?? current;
 }
 
 export function validLastChallengeId(value: unknown, knownIds: ReadonlySet<string>) {

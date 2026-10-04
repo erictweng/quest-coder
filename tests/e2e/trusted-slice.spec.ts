@@ -522,6 +522,15 @@ test("solve screen fills a wide browser edge to edge and the editor fills the he
   expect(layout.editorBottom).toBeGreaterThan(layout.vh - 80);
 });
 
+test("an idle solve screen stops saving once the draft is stored", async ({ page }) => {
+  await signIn(page, "Idle Ranger");
+  await page.getByRole("button", { name: "Continue Last Quest" }).click();
+  await setCode(page, "# idle draft\n");
+  await page.waitForTimeout(2_000);
+  let saves = 0;
+  page.on("request", (request) => { if (request.method() === "PUT" && request.url().includes("/api/progress")) saves += 1; });
+  await page.waitForTimeout(3_000);
+  expect(saves).toBe(0);
 test("solve screen keeps a plain monospace editor inside the game frame", async ({ page }) => {
   await signIn(page, "Frame Ranger");
   await page.getByRole("button", { name: "Continue Last Quest" }).click();
