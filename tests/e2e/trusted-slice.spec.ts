@@ -500,3 +500,22 @@ test("town hub: notices open quests, locks are explained, and the character shee
   await map.getByRole("button", { name: new RegExp(pack.title) }).click();
   await expect(page.getByRole("button", { name: "Back to campaigns" })).toBeVisible();
 });
+
+test("solve screen fills a wide browser edge to edge and the editor fills the height", async ({ page }) => {
+  await page.setViewportSize({ width: 2560, height: 1440 });
+  await signIn(page, "Wide Ranger");
+  await page.getByRole("button", { name: "Continue Last Quest" }).click();
+  await expect(page.getByLabel("Python solution editor")).toBeVisible();
+  const layout = await page.evaluate(() => {
+    const vw = document.documentElement.clientWidth;
+    const rect = (el: Element | null) => el!.getBoundingClientRect();
+    const header = rect(document.querySelector("header"));
+    const panel = rect(document.querySelector('[aria-label="Code editor"]'));
+    const editor = rect(document.querySelector("textarea"));
+    return { vw, vh: window.innerHeight, headerWidth: header.width, panelWidth: panel.width, editorBottom: editor.bottom, overflow: document.documentElement.scrollWidth - vw };
+  });
+  expect(layout.overflow).toBe(0);
+  expect(layout.headerWidth).toBeGreaterThan(layout.vw - 40);
+  expect(layout.panelWidth).toBeGreaterThan(layout.vw - 40);
+  expect(layout.editorBottom).toBeGreaterThan(layout.vh - 80);
+});
