@@ -9,7 +9,6 @@ import { QuestBoard } from "../components/hub/quest-board";
 import type { HubQuest, HubRegion } from "../components/hub/types";
 import { WorldMap } from "../components/hub/world-map";
 import type { Attempt, BaseChallenge, Challenge, Pack, ReviewRecord, RewardGrant, RewardWallet, RunResult, TimelineEvent } from "../lib/game-types";
-import { lineNumbers } from "../lib/format";
 import { SignInControls } from "../components/sign-in-controls";
 import { Metric, RewardPanel, StatBar, StatusPill, type StatBarData } from "../components/ui-bits";
 import { HintsPanel, ProblemDetails, SolutionGate } from "../components/solve/journal-panels";
@@ -180,6 +179,13 @@ export default function Home() {
     return activePath[index + 1] ? CHALLENGE_BY_ID[activePath[index + 1].id] : null;
   }, [activePath, activeChallenge.id]);
   const resultMatchesCode = result !== null && ranSource === code;
+  // The editor highlights the replay line only while it still holds exactly the code that ran.
+  // Steps without a line (e.g. the final return) keep the last line that ran highlighted.
+  const lastRanLine = useMemo(() => {
+    for (let index = Math.min(cursor, events.length - 1); index >= 0; index -= 1) if (events[index]?.line) return events[index].line;
+    return undefined;
+  }, [cursor, events]);
+  const editorReplayLine = logView === "animation" && replay && resultMatchesCode ? lastRanLine : undefined;
 
   const activeChallengeRef = useRef(activeChallenge);
   activeChallengeRef.current = activeChallenge;
@@ -332,6 +338,8 @@ export default function Home() {
 
   // A new result (or a new quest) always opens on the case list.
   useEffect(() => { setLogView("cases"); }, [result]);
+  // Editing pauses the replay; it can't play again until the code is run (or undone back exactly).
+  useEffect(() => { if (!resultMatchesCode) setPlaying(false); }, [resultMatchesCode]);
   useEffect(() => {
     const stored = Number(safeLocalStorageGet(LOG_WIDTH_KEY));
     if (Number.isFinite(stored) && stored >= LOG_WIDTH_MIN) setLogWidth(stored);
@@ -723,7 +731,7 @@ export default function Home() {
                   onRun={() => void submit("run")}
                   onSubmit={() => void submit("submit")}
                 />
-                <CodeEditor gutterRef={gutterRef} gutter={lineNumbers(code)}>
+                <CodeEditor gutterRef={gutterRef} textareaRef={textareaRef} lineCount={code.split("\n").length} replayLine={editorReplayLine}>
                   <textarea ref={textareaRef} aria-label="Python solution editor" className="mq-editor-input min-h-[max(16rem,calc(100dvh-15.25rem))] resize-none bg-transparent font-mono text-sm leading-6 outline-none [font-feature-settings:'liga'_0,'calt'_0]" spellCheck={false} wrap="off" value={code} onChange={(event) => { editorGenerationRef.current += 1; setCode(event.target.value); }} onKeyDown={handleEditorKeyDown} onScroll={(event) => { if (gutterRef.current) gutterRef.current.scrollTop = event.currentTarget.scrollTop; }} />
                 </CodeEditor>
               </div>
@@ -742,13 +750,15 @@ export default function Home() {
                   {result?.passed && result.execution.mode === "run" && resultMatchesCode ? <p className="mq-notice-line mq-notice-line--emerald" role="status"><b>Basic checks passed.</b> Submit all to clear this quest and unlock the next stage.</p> : null}
                 </>}
               >
-                {logView === "animation" && replay ? (
-                  <ReplayView stacked replay={replay} stale={!resultMatchesCode} caseLabel={replayCaseLabel} playback={playback} activeReadIndex={activeReadIndex} vars={latestVars} mode={sceneMode} ranSource={ranSource} activeLine={activeLine} activeEvent={activeEvent} />
+                {logView === "animation" && replay && !resultMatchesCode ? (
+                  <p className="mq-notice-line mq-notice-line--amethyst" role="status" data-testid="replay-paused"><b>Replay paused: code changed.</b> Run again to replay this quest line by line.</p>
+                ) : logView === "animation" && replay ? (
+                  <ReplayView stacked showTrace={false} replay={replay} stale={false} caseLabel={replayCaseLabel} playback={playback} activeReadIndex={activeReadIndex} vars={latestVars} mode={sceneMode} ranSource={ranSource} activeLine={activeLine} activeEvent={activeEvent} />
                 ) : (
                   <>
                     {result ? <ResultSummary result={result} onHint={() => { setQuestNotebookOpen(true); setSolveTab("Hints"); }} /> : null}
                     {result ? <CasesPanel result={result} /> : <p className="m-0 text-sm text-[var(--mq-textMuted)]">Run basic cases or submit the full suite. Open the Quest Notebook for the prompt, examples, hints, or solution gate.</p>}
-                    {result?.replay ? <button type="button" className="mq-btn mq-btn--secondary mq-notch mt-3 !min-h-[40px] text-sm" onClick={() => { setCursor(0); setLogView("animation"); }}>View Animation</button> : null}
+                    {result?.replay && resultMatchesCode ? <button type="button" className="mq-btn mq-btn--secondary mq-notch mt-3 !min-h-[40px] text-sm" onClick={() => { setCursor(0); setLogView("animation"); }}>View Animation</button> : null}
                   </>
                 )}
               </CombatLog>

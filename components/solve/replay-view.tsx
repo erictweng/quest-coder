@@ -15,7 +15,7 @@ export type ReplayPlayback = {
 };
 
 /** Step-through replay of one test case. `stacked` lays it out for a narrow column such as the combat log. */
-export function ReplayView({ replay, stale, caseLabel, playback, activeReadIndex, vars, mode, ranSource, activeLine, activeEvent, stacked = false }: {
+export function ReplayView({ replay, stale, caseLabel, playback, activeReadIndex, vars, mode, ranSource, activeLine, activeEvent, stacked = false, showTrace = true }: {
   replay: ReplayCase;
   stale: boolean;
   caseLabel: string;
@@ -27,6 +27,8 @@ export function ReplayView({ replay, stale, caseLabel, playback, activeReadIndex
   activeLine?: number;
   activeEvent?: TimelineEvent;
   stacked?: boolean;
+  /** Off when the editor itself highlights the current line. */
+  showTrace?: boolean;
 }) {
   return (
     <div className="space-y-4" data-testid="replay-view">
@@ -37,10 +39,12 @@ export function ReplayView({ replay, stale, caseLabel, playback, activeReadIndex
         <PlaybackControls {...playback} />
       </div>
       <SceneRenderer replay={replay} activeReadIndex={activeReadIndex} vars={vars} mode={mode} />
-      <div className={stacked ? "grid gap-4" : "grid gap-4 lg:grid-cols-2"}>
-        <CodeTrace code={ranSource} activeLine={activeLine} />
-        <VarsPanel vars={vars} event={activeEvent} />
-      </div>
+      {showTrace ? (
+        <div className={stacked ? "grid gap-4" : "grid gap-4 lg:grid-cols-2"}>
+          <CodeTrace code={ranSource} activeLine={activeLine} />
+          <VarsPanel vars={vars} event={activeEvent} />
+        </div>
+      ) : <VarsPanel vars={vars} event={activeEvent} />}
     </div>
   );
 }

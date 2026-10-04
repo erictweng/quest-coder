@@ -226,5 +226,14 @@ body.mq-resizing { cursor: col-resize; user-select: none; }
   .mq-solve-main > .mq-editor-frame { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
   .mq-editor-frame > .mq-code-surface { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
   .mq-code-surface > .mq-code-grid { flex: 1 1 auto; min-height: 0; grid-template-rows: minmax(0, 1fr); }
-  .mq-code-grid > .mq-editor-input { min-height: 0 !important; height: 100%; }
+  .mq-code-grid > .mq-editor-well { min-height: 0; height: 100%; display: flex; }
+  .mq-editor-well > .mq-editor-input { min-height: 0 !important; height: 100%; }
 }
+
+/* ---- Replay line inside the editor: a bar behind the transparent textarea + a gutter marker. ---- */
+.mq-editor-well > .mq-editor-input { position: relative; z-index: 1; width: 100%; }
+.mq-replay-bar { position: absolute; left: 0; right: 0; top: 0; height: 24px; z-index: 0; pointer-events: none;
+  background: rgba(242, 193, 78, 0.16); border-left: 3px solid var(--mq-gold); }
+.mq-gutter-active { color: var(--mq-gold); font-weight: 700; }
+.mq-replay-chip { color: var(--mq-gold); border: 1px solid var(--mq-goldDark); padding: 0 6px; }
+@media (prefers-reduced-motion: no-preference) { .mq-replay-bar { transition: transform 120ms steps(3); } }
