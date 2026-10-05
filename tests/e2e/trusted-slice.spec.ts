@@ -658,7 +658,7 @@ test("town hub: notices open quests, locks are explained, and the character shee
   await page.getByRole("button", { name: "Unroll map" }).click();
   await map.getByRole("button", { name: new RegExp(pack.title) }).click();
   await page.getByTestId("map-card").getByRole("button", { name: "Open campaign" }).click();
-  await expect(page.getByRole("button", { name: "Back to campaigns" })).toBeVisible();
+  await expect(page.getByTestId("campaign-detail")).toContainText(pack.title);
 });
 
 test("solve screen fills a wide browser edge to edge and the editor fills the height", async ({ page }) => {

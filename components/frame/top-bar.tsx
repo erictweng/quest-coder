@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { levelFromXp } from "../../lib/levels";
 import { PixelSprite, type SpriteName } from "../medieval/sprites";
 
-/** Where the main nav can take you. Campaign detail counts as Campaigns. */
+/** Where the main nav can take you. */
 export type NavTarget = "hub" | "campaigns" | "questions" | "profile";
 
 type NavItem = { target: NavTarget | null; label: string; icon: SpriteName; soon?: boolean };
@@ -17,7 +17,6 @@ export const NAV_ITEMS: NavItem[] = [
 ];
 
 function isCurrent(target: NavTarget | null, current: string) {
-  if (target === "campaigns") return current === "campaigns" || current === "campaignDetail";
   return target === current;
 }
 

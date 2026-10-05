@@ -10,12 +10,16 @@ import { buildStairsFrames } from "../lib/stairs-beats";
 import { ResultSummary } from "../components/result-summary";
 import { PixelSprite } from "../components/medieval/sprites";
 import { HomeView, type MapRegion } from "../components/hub/home-view";
+import { CampaignsView, type CampaignRegion } from "../components/campaigns/campaigns-view";
+import { QuestsView } from "../components/quests/quests-view";
+import { difficultyOf, type QuestRow } from "../lib/quest-list";
+import { FOG_SIGNS } from "../lib/world-map";
 import { QuestBoard } from "../components/hub/quest-board";
 import type { HubQuest, HubRegion } from "../components/hub/types";
 import type { Attempt, BaseChallenge, Challenge, Pack, ReviewRecord, RewardGrant, RewardWallet, RunResult, TimelineEvent } from "../lib/game-types";
 import { SignInControls } from "../components/sign-in-controls";
 import { AvatarButton, TabBar, TopBar, type NavTarget } from "../components/frame/top-bar";
-import { Metric, RewardPanel, StatBar, StatusPill, type StatBarData } from "../components/ui-bits";
+import { Metric, RewardPanel, StatBar, type StatBarData } from "../components/ui-bits";
 import { HintsPanel, ProblemDetails, SolutionGate } from "../components/solve/journal-panels";
 import { ActionBar, CodeEditor } from "../components/solve/action-bar";
 import { CombatLog } from "../components/solve/combat-log";
@@ -36,8 +40,7 @@ type RunResponse = RunResult & { reward: RewardGrant | null; progress: ServerOwn
 /** Hint text and solutions the server has released for this player, keyed by challenge id. */
 type Revealed = { hints: Record<string, string[]>; solutions: Record<string, string> };
 
-type AppSurface = "hub" | "profile" | "campaigns" | "campaignDetail" | "questions" | "solve";
-type QuestionFilter = "All" | "Available" | "Cleared" | "Review" | "Boss";
+type AppSurface = "hub" | "profile" | "campaigns" | "questions" | "solve";
 // The replay lives in the combat log, so the notebook has no Animation tab.
 type SolveTab = "Question" | "Notes" | "Hints" | "Solution" | "Log";
 const SOLVE_TABS: SolveTab[] = ["Question", "Notes", "Hints", "Solution", "Log"];
@@ -121,7 +124,7 @@ export default function Home() {
   const [surface, setSurface] = useState<AppSurface>("hub");
   const navigate = (target: NavTarget) => setSurface(target);
   const [selectedPackSlug, setSelectedPackSlug] = useState(DEFAULT_PACK.slug);
-  const [questionFilter, setQuestionFilter] = useState<QuestionFilter>("All");
+  const [mapFocus, setMapFocus] = useState<string | null>(null);
   const [solveTab, setSolveTab] = useState<SolveTab>("Question");
   const [questNotebookOpen, setQuestNotebookOpen] = useState(false);
   // Phones show the notebook full screen as a modal; wider screens float it over the page.
@@ -186,7 +189,6 @@ export default function Home() {
   const topicStats = useMemo(() => buildTopicStats(progress), [progress]);
   const statBar = useMemo(() => buildStatBar(progress), [progress]);
   const activePack = PACK_BY_SLUG[activeChallenge.packSlug];
-  const selectedPack = PACK_BY_SLUG[selectedPackSlug] ?? DEFAULT_PACK;
   const bossUnlocked = activePack.boss.unlock.requiresQuestIds.every((id) => progress.cleared[id]);
   const hubRegions: HubRegion[] = PACKS.map((pack) => {
     const challenges = [...pack.quests, pack.boss];
@@ -196,6 +198,16 @@ export default function Home() {
     const quests = [...pack.quests.map((quest) => toHubQuest(CHALLENGE_BY_ID[quest.id], progress, false)), hubRegions[index].boss];
     return { slug: pack.slug, title: pack.title, topic: pack.metadata.topic ?? pack.concepts[0] ?? "", cleared: hubRegions[index].cleared, total: hubRegions[index].total, quests };
   });
+  const questRowsByPack = PACKS.map((pack) => [...pack.quests, pack.boss].map((item): QuestRow => {
+    const challenge = CHALLENGE_BY_ID[item.id];
+    const hub = toHubQuest(challenge, progress, dueReviews.some((review) => review.record.bossId === item.id));
+    return { id: hub.id, title: hub.title, brief: hub.brief, regionSlug: pack.slug, regionTitle: pack.title, topic: pack.metadata.topic ?? pack.concepts[0] ?? "", concepts: pack.concepts, difficulty: difficultyOf(challenge.difficulty, challenge.isBoss), isBoss: challenge.isBoss, xp: hub.xp, gold: hub.gold, shards: hub.shards, tries: (progress.attempts[item.id] ?? []).length, state: hub.state, lockedReason: hub.lockedReason };
+  }));
+  const campaignRegions: CampaignRegion[] = PACKS.map((pack, index) => {
+    const quests = questRowsByPack[index];
+    return { slug: pack.slug, title: pack.title, topic: pack.metadata.topic ?? "", description: pack.metadata.shortDescription, concepts: pack.concepts, cleared: hubRegions[index].cleared, total: hubRegions[index].total, rewards: quests.reduce((sum, q) => ({ xp: sum.xp + q.xp, gold: sum.gold + q.gold, shards: sum.shards + q.shards }), { xp: 0, gold: 0, shards: 0 }), quests };
+  });
+  const firstBossName = DEFAULT_PACK.boss.title.replace(/^Boss:\s*/, "");
   const hubPack = PACK_BY_SLUG[activeChallenge.packSlug] ?? DEFAULT_PACK;
   const hubQuests: HubQuest[] = hubPack.quests.map((quest) => toHubQuest(CHALLENGE_BY_ID[quest.id], progress, false));
   const hubBoss = hubRegions.find((region) => region.slug === hubPack.slug)?.boss ?? toHubQuest(CHALLENGE_BY_ID[hubPack.boss.id], progress, false);
@@ -617,7 +629,7 @@ export default function Home() {
     const pack = PACK_BY_SLUG[packSlug] ?? DEFAULT_PACK;
     setSelectedPackSlug(pack.slug);
     setActiveId(pack.quests[0]?.id ?? pack.boss.id);
-    setSurface("campaignDetail");
+    setSurface("campaigns");
   }
 
   function selectChallenge(id: string) {
@@ -641,7 +653,7 @@ export default function Home() {
 
   function moveToNextQuest() {
     if (!nextChallenge) {
-      setSurface("campaignDetail");
+      setSurface("campaigns");
       setResult(null);
       return;
     }
@@ -800,6 +812,8 @@ export default function Home() {
             regions={mapRegions}
             currentQuestId={activeChallenge.id}
             ready={!sessionLoading}
+            focusRegion={mapFocus}
+            onFocused={() => setMapFocus(null)}
             player={{ name: userName, xp: progress.rewards.xp, shards: progress.rewards.shards, questsCleared: CHALLENGES.filter((challenge) => progress.cleared[challenge.id]).length, bossesLabel: statBar.label, bestSkill: bestSkillName(progress.rewards.skills) }}
             onOpenQuest={selectChallenge}
             onOpenRegion={openCampaign}
@@ -838,13 +852,17 @@ export default function Home() {
             </section>
           </section>
         ) : surface === "campaigns" ? (
-          <section className="grid gap-4 lg:grid-cols-2">
-            {PACKS.map((pack) => { const cleared = [...pack.quests, pack.boss].filter((challenge) => progress.cleared[challenge.id]).length; const total = pack.quests.length + 1; const bossOpen = pack.boss.unlock.requiresQuestIds.every((id) => progress.cleared[id]); const reviewDue = dueReviews.some((item) => item.pack.slug === pack.slug); return <button key={pack.slug} className="mq-legacy-panel rounded-3xl p-5 text-left hover:bg-amethyst-300/10" onClick={() => openCampaign(pack.slug)}><div className="flex items-start justify-between gap-3"><div><p className="text-xs uppercase tracking-[0.3em] text-amethyst-300">Region</p><h2 className="mt-2 text-2xl font-black">{pack.title}</h2></div><div className="mq-note-card grid h-14 w-14 place-items-center p-1" aria-hidden="true"><PixelSprite name="tree" scale={3} /></div></div><p className="mt-2 text-sm text-stone-300">{pack.metadata.shortDescription}</p><div className="mt-4 flex flex-wrap gap-2 text-xs"><StatusPill label={`${cleared}/${total} cleared`} tone="cyan" /><StatusPill label={bossOpen ? "boss gate open" : "boss gate locked"} tone={bossOpen ? "gold" : "muted"} />{reviewDue ? <StatusPill label="review due" tone="purple" /> : null}</div><p className="mt-3 text-xs text-stone-400">Concepts: {pack.concepts.join(" · ")}</p></button>; })}
-          </section>
-        ) : surface === "campaignDetail" ? (
-          <section className="mq-legacy-panel rounded-3xl p-5"><div className="mb-5 flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs uppercase tracking-[0.3em] text-amethyst-300">Region route</p><h2 className="mt-2 text-3xl font-black">{selectedPack.title}</h2><p className="mt-2 max-w-3xl text-sm text-stone-300">{selectedPack.metadata.shortDescription}</p><div className="mt-3 flex flex-wrap gap-2 text-xs">{selectedPack.concepts.map((concept) => <StatusPill key={concept} label={concept} tone="purple" />)}</div></div><button className="control" onClick={() => setSurface("campaigns")}>Back to campaigns</button></div><div className="grid gap-3 md:grid-cols-[repeat(auto-fit,minmax(180px,1fr))]">{[...selectedPack.quests, selectedPack.boss].map((challenge) => { const full = CHALLENGE_BY_ID[challenge.id]; const locked = full ? !isUnlocked(full, progress) : false; const cleared = Boolean(progress.cleared[challenge.id]); const isBoss = challenge.id === selectedPack.boss.id; const reviewDue = dueReviews.some((item) => item.record.bossId === challenge.id); const status = reviewDue ? "review due" : cleared ? "cleared" : locked ? "locked" : isBoss ? "boss" : "available"; return <button key={challenge.id} className={`rounded-2xl border p-4 text-left transition ${locked ? "cursor-not-allowed opacity-60" : "hover:-translate-y-0.5"} ${isBoss ? "firewall-gate" : "mq-note-card"}`} onClick={() => selectChallenge(challenge.id)} disabled={locked} title={locked ? LOCKED_REASON : undefined}><div className="flex items-start justify-between gap-3"><div><p className="text-xs uppercase tracking-[0.25em] text-stone-400">{isBoss ? "Boss gate" : `Quest ${challenge.order ?? ""}`}</p><h3 className="mt-2 font-bold">{challenge.title}</h3></div><div className="grid h-10 w-10 flex-none place-items-center" aria-hidden="true"><PixelSprite name={isBoss ? "castle" : locked ? "lock" : cleared ? "check" : "scroll"} scale={isBoss ? 3 : 3} /></div></div><p className="mt-2 text-xs text-stone-400">{challenge.brief}</p><div className="mt-3 flex flex-wrap gap-2"><StatusPill label={status} tone={reviewDue ? "purple" : cleared ? "green" : locked ? "muted" : isBoss ? "pink" : "cyan"} />{isBoss ? <StatusPill label={locked ? "boss gate locked" : "boss gate open"} tone={locked ? "muted" : "gold"} /> : null}</div></button>; })}</div></section>
+          <CampaignsView
+            regions={campaignRegions}
+            selected={selectedPackSlug}
+            fogNames={FOG_SIGNS.slice(PACKS.length - 1).map((sign) => sign.name)}
+            revealHint={`Beat ${firstBossName} to reveal new regions.`}
+            onSelect={setSelectedPackSlug}
+            onOpenQuest={selectChallenge}
+            onViewOnMap={(slug) => { setMapFocus(slug); setSurface("hub"); }}
+          />
         ) : surface === "questions" ? (
-          <section className="rounded-3xl border border-white/10 bg-stone-950/80 p-5"><div className="mb-4 flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-2xl font-black">Questions list</h2><p className="text-sm text-stone-400">Select a question to open the focused solve screen.</p></div><div className="flex flex-wrap gap-2 text-xs">{(["All", "Available", "Cleared", "Review", "Boss"] as QuestionFilter[]).map((filter) => <button key={filter} className={questionFilter === filter ? "rounded-xl bg-gold-300 px-3 py-2 font-bold text-stone-950" : "control"} onClick={() => setQuestionFilter(filter)}>{filter}</button>)}</div></div><div className="grid gap-3 md:grid-cols-2">{CHALLENGES.filter((challenge) => { const locked = !isUnlocked(challenge, progress); const cleared = Boolean(progress.cleared[challenge.id]); const reviewDue = dueReviews.some((item) => item.record.bossId === challenge.id); if (questionFilter === "Available") return !locked && !cleared && !challenge.isBoss; if (questionFilter === "Cleared") return cleared; if (questionFilter === "Review") return reviewDue; if (questionFilter === "Boss") return challenge.isBoss; return true; }).map((challenge) => { const locked = !isUnlocked(challenge, progress); const cleared = Boolean(progress.cleared[challenge.id]); const reviewDue = dueReviews.some((item) => item.record.bossId === challenge.id); const status = reviewDue ? "review due" : cleared ? "cleared" : locked ? "locked" : challenge.isBoss ? "boss" : "available"; return <button key={challenge.id} className={`rounded-2xl border border-white/10 bg-white/5 p-4 text-left ${locked ? "cursor-not-allowed opacity-60" : "hover:border-gold-300"}`} onClick={() => selectChallenge(challenge.id)} disabled={locked} title={locked ? LOCKED_REASON : undefined}><b>{challenge.title}</b><p className="mt-1 text-xs text-stone-400">{challenge.packTitle} · {(progress.attempts[challenge.id] ?? []).length} attempts</p><div className="mt-3 flex flex-wrap gap-2"><StatusPill label={status} tone={reviewDue ? "purple" : cleared ? "green" : locked ? "muted" : challenge.isBoss ? "pink" : "cyan"} />{challenge.packConcepts.slice(0, 2).map((concept) => <StatusPill key={concept} label={concept} tone="purple" />)}</div></button>; })}</div></section>
+          <QuestsView rows={questRowsByPack.flat()} regions={PACKS.map((pack) => ({ slug: pack.slug, title: pack.title }))} onOpenQuest={selectChallenge} />
         ) : (
           <section className="one-question-workspace relative min-h-[calc(100vh-4rem)] pb-20 xl:min-h-0 xl:pb-0" aria-label="Full-screen compiler workspace">
             <section ref={solveRowRef} inert={questNotebookOpen && notebookDocked ? true : undefined} className="mq-solve-grid grid grid-cols-1 gap-3" style={{ ["--log-w" as string]: `${logWidth}px` }} aria-label="Code editor">

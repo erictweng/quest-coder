@@ -1,0 +1,80 @@
+import { expect, test, type Page } from "@playwright/test";
+
+/** F3: Campaigns (every region, its questline) and Quests (one searchable, filterable table). */
+
+async function signIn(page: Page, name: string) {
+  await page.goto("/");
+  await expect(page.getByTestId("session-loading")).toHaveCount(0);
+  await page.getByLabel("User name").fill(name);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page.getByText("Signed in as").first()).toContainText(name);
+}
+
+const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1280) < 640;
+const nav = (page: Page) => page.getByRole("navigation", { name: isPhone(page) ? "Main (phone)" : "Main", exact: true });
+
+test("campaigns show the region, its questline in order, and lock reasons in words", async ({ page }) => {
+  await signIn(page, "Campaign Ranger");
+  await nav(page).getByRole("button", { name: "Campaigns" }).click();
+  const detail = page.getByTestId("campaign-detail");
+  await expect(detail.getByRole("heading", { name: "Forest of Patience" })).toBeVisible();
+  await expect(detail).toContainText("0 of 4 cleared");
+  await expect(detail).toContainText("300 XP · 100 Gold · 1 Shard");
+
+  const trail = page.getByRole("list", { name: /Forest of Patience.*questline/ });
+  await expect(trail.getByRole("listitem")).toHaveCount(4);
+  await expect(trail.getByRole("listitem").nth(0)).toContainText("Not started");
+  await expect(trail.getByRole("listitem").nth(1)).toContainText("Locked");
+  await expect(trail.getByRole("listitem").nth(3)).toContainText("Locked: Clear all 3 quests to open the gate");
+  await expect(trail.getByRole("button", { name: /Old Bramblehorn/ })).toHaveCount(0);
+
+  // A fogged region says how to reveal it.
+  const fog = page.getByRole("navigation", { name: "Regions" }).getByRole("button", { name: /\?\?\?/ }).first();
+  await expect(fog).toHaveAttribute("aria-disabled", "true");
+  await fog.press("Enter"); // Playwright won't click aria-disabled; keyboard still reaches it
+  await expect(page.getByRole("status").filter({ hasText: "undiscovered" })).toContainText("Beat Old Bramblehorn");
+
+  // The main button starts the next quest.
+  await detail.getByRole("button", { name: /Start: The last jump/ }).click();
+  await expect(page.getByLabel("Python solution editor")).toBeVisible();
+  await expect(page.getByTestId("solve-hud")).toContainText("Quest 1: The last jump");
+});
+
+test("View on map flies home and opens the region's card", async ({ page }) => {
+  await signIn(page, "Atlas Ranger");
+  await nav(page).getByRole("button", { name: "Campaigns" }).click();
+  await page.getByRole("button", { name: "View on map" }).click();
+  await expect(page.getByRole("region", { name: "World map" })).toBeVisible();
+  await expect(page.getByTestId("map-card")).toContainText("Forest of Patience");
+});
+
+test("the quest table searches and filters, and says when nothing matches", async ({ page }) => {
+  await signIn(page, "Table Ranger");
+  await nav(page).getByRole("button", { name: "Quests" }).click();
+  await expect(page.getByRole("heading", { name: "All quests" })).toBeVisible();
+  const table = page.getByRole("table");
+  const rows = table.locator("tbody tr:not(.mq-qtable__empty)");
+  await expect(rows).toHaveCount(4);
+  await expect(page.getByTestId("quest-summary")).toContainText("0 of 4 cleared");
+  await expect(rows.nth(1)).toContainText("Locked");
+  await expect(rows.nth(1)).toContainText("Clear the previous quest with Submit all first");
+
+  await page.getByRole("searchbox", { name: "Search quests" }).fill("bramble");
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toContainText("Old Bramblehorn");
+
+  await page.getByRole("searchbox", { name: "Search quests" }).fill("");
+  await page.getByRole("group", { name: "Status" }).getByRole("button", { name: "Cleared" }).click();
+  await expect(page.getByRole("group", { name: "Status" }).getByRole("button", { name: "Cleared" })).toHaveAttribute("aria-pressed", "true");
+  await expect(rows).toHaveCount(0);
+  await expect(table).toContainText("No quests match.");
+  await table.getByRole("button", { name: "Clear filters" }).click();
+  await expect(rows).toHaveCount(4);
+
+  await page.getByLabel("Difficulty").selectOption("3");
+  await expect(rows).toHaveCount(2);
+
+  await page.getByLabel("Difficulty").selectOption("all");
+  await rows.first().getByRole("button", { name: "Start: Quest 1: The last jump" }).click();
+  await expect(page.getByLabel("Python solution editor")).toBeVisible();
+});
