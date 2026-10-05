@@ -1036,6 +1036,8 @@ test("the Q shortcut can be switched off, and stays off after a reload", async (
   await page.getByRole("button", { name: "Close", exact: true }).click();
   await page.locator("body").press("q");
   await expect(dialog).toBeVisible();
+});
+
 test("loop replay plays each step as four beats you can pause and step through", async ({ page }) => {
   await signIn(page, "Beat Ranger");
   await page.getByRole("button", { name: "Continue Last Quest" }).click();
