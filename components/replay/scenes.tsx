@@ -1,5 +1,6 @@
 import { formatCaseArguments, formatValue } from "../../lib/format";
 import type { ReplayCase, Status, TimelineEvent } from "../../lib/game-types";
+import type { StairsFrame } from "../../lib/stairs-beats";
 import { StairsScene } from "./stairs-scene";
 
 const OUTCOME_COPY: Record<Status, { title: string; visual: string; tone: string }> = {
@@ -14,9 +15,24 @@ const OUTCOME_COPY: Record<Status, { title: string; visual: string; tone: string
 };
 
 export function OutcomeBadge({ status, passed }: { status: Status; passed: boolean }) { const copy = OUTCOME_COPY[status]; return <div className={`rounded-2xl border px-4 py-3 ${copy.tone}`}><p className="text-sm font-bold">{passed ? "Victory replay ready" : copy.title}</p></div>; }
-export function PlaybackControls(props: { cursor: number; total: number; playing: boolean; speed: number; onBack: () => void; onStep: () => void; onSkipStart: () => void; onSkipEnd: () => void; onToggle: () => void; onSpeed: () => void }) { return <div className="flex flex-wrap items-center gap-2 text-sm"><button className="control" onClick={props.onSkipStart}>⏮</button><button className="control" onClick={props.onBack}>Back</button><button className="control bg-gold-300 text-stone-950" onClick={props.onToggle}>{props.playing ? "Pause" : "Play"}</button><button className="control" onClick={props.onStep}>Step</button><button className="control" onClick={props.onSkipEnd}>⏭</button><button className="control" onClick={props.onSpeed}>{props.speed}×</button><span className="min-w-24 text-stone-400">{props.total ? props.cursor + 1 : 0}/{props.total}</span></div>; }
-export function SceneRenderer(props: { replay: ReplayCase | null; activeReadIndex?: number; vars: Record<string, unknown>; mode: string; stairs?: boolean; events?: TimelineEvent[]; cursor?: number }) {
-  if (props.stairs && props.replay && props.replay.input.values.length === 0) return <StairsScene replay={props.replay} events={props.events ?? props.replay.events} cursor={props.cursor ?? 0} />;
+/** Replay controls. ← / → step and Space plays or pauses while the replay has focus (see ReplayView). */
+export function PlaybackControls(props: { cursor: number; total: number; playing: boolean; speed: number; speeds: number[]; onBack: () => void; onStep: () => void; onSkipStart: () => void; onSkipEnd: () => void; onToggle: () => void; onSpeedSet: (speed: number) => void }) {
+  return (
+    <div className="mq-playback" data-testid="playback">
+      <button type="button" className="mq-playback__btn" onClick={props.onSkipStart}>⏮ Restart</button>
+      <button type="button" className="mq-playback__btn" onClick={props.onBack} aria-keyshortcuts="ArrowLeft">◀ Back</button>
+      <button type="button" className="mq-playback__btn mq-playback__btn--main" onClick={props.onToggle} aria-keyshortcuts="Space">{props.playing ? "⏸ Pause" : "▶ Play"}</button>
+      <button type="button" className="mq-playback__btn" onClick={props.onStep} aria-keyshortcuts="ArrowRight">Step ▶</button>
+      <button type="button" className="mq-playback__btn" onClick={props.onSkipEnd}>⏭ End</button>
+      <span className="mq-playback__speeds" role="group" aria-label="Replay speed">
+        {props.speeds.map((value) => <button key={value} type="button" className="mq-playback__btn mq-playback__speed" aria-pressed={props.speed === value} onClick={() => props.onSpeedSet(value)}>{value}×</button>)}
+      </span>
+      <span className="mq-playback__count">{props.total ? props.cursor + 1 : 0}/{props.total}</span>
+    </div>
+  );
+}
+export function SceneRenderer(props: { replay: ReplayCase | null; activeReadIndex?: number; vars: Record<string, unknown>; mode: string; stairs?: boolean; events?: TimelineEvent[]; cursor?: number; frames?: StairsFrame[]; frameIndex?: number; source?: string }) {
+  if (props.stairs && props.replay && props.replay.input.values.length === 0) return <StairsScene replay={props.replay} events={props.events ?? props.replay.events} cursor={props.cursor ?? 0} frames={props.frames} frameIndex={props.frameIndex} source={props.source} />;
   if (props.replay?.input.structure === "linked_list") return <LinkedListScene replay={props.replay} vars={props.vars} />;
   if (props.replay && props.replay.input.values.length === 0) return <CallScene replay={props.replay} />;
   return <ArrayScene {...props} />;

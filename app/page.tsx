@@ -6,7 +6,7 @@ import { RewardToasts, TOAST_STAGGER_MS } from "../components/reward-toasts";
 import { BossFinale, BossIntro, LevelUpToast, type Finale } from "../components/big-moments";
 import { levelUpBetween, type LevelUp } from "../lib/levels";
 import { isNotebookShortcut } from "../lib/shortcuts";
-import { stairsPace } from "../lib/stairs-replay";
+import { buildStairsFrames } from "../lib/stairs-beats";
 import { ResultSummary } from "../components/result-summary";
 import { PixelSprite } from "../components/medieval/sprites";
 import { CharacterSheet } from "../components/hub/character-sheet";
@@ -167,10 +167,15 @@ export default function Home() {
   const events = replay?.events ?? [];
   // Climbing Stairs packs draw the castle staircase and pace the replay to about 20 seconds.
   const stairsScene = PACK_BY_SLUG[activeChallenge.packSlug]?.scene.smallInputMode === "stairs";
-  const activeEvent = events[Math.min(cursor, Math.max(events.length - 1, 0))];
+  // The staircase plays a beat plan (four beats per loop step); the cursor walks its frames, each pointing at an event.
+  const stairsFrames = useMemo(() => (stairsScene && replay && replay.input.values.length === 0 ? buildStairsFrames(replay, replay.events) : undefined), [stairsScene, replay]);
+  const frameCount = stairsFrames?.length ?? events.length;
+  const activeFrame = stairsFrames?.[Math.min(cursor, stairsFrames.length - 1)];
+  const eventCursor = activeFrame ? activeFrame.event : cursor;
+  const activeEvent = events[Math.min(eventCursor, Math.max(events.length - 1, 0))];
   const activeLine = activeEvent?.line;
   const activeReadIndex = activeEvent?.kind === "read" ? activeEvent.ref?.index : undefined;
-  const latestVars = useMemo(() => collectVars(events, cursor), [events, cursor]);
+  const latestVars = useMemo(() => collectVars(events, eventCursor), [events, eventCursor]);
   const sceneMode = replay?.input.structure === "linked_list" ? "portals" : (replay?.input.values.length ?? 0) > 24 ? "skyline" : "doors";
   const activeAttempts = progress.attempts[activeChallenge.id] ?? [];
   const reviewItems = useMemo(() => buildReviewItems(progress), [progress]);
@@ -190,15 +195,21 @@ export default function Home() {
   const isActiveLocked = !isUnlocked(activeChallenge, progress);
   const playback: ReplayPlayback = {
     cursor,
-    total: events.length,
+    total: frameCount,
     playing,
     speed,
-    onBack: () => setCursor((value) => Math.max(0, value - 1)),
-    onStep: () => setCursor((value) => Math.min(events.length - 1, value + 1)),
+    speeds: PLAY_SPEEDS,
+    // Stepping pauses, so each press moves exactly one beat.
+    onBack: () => { setPlaying(false); setCursor((value) => Math.max(0, value - 1)); },
+    onStep: () => { setPlaying(false); setCursor((value) => Math.min(frameCount - 1, value + 1)); },
     onSkipStart: () => setCursor(0),
-    onSkipEnd: () => setCursor(Math.max(events.length - 1, 0)),
-    onToggle: () => setPlaying((value) => !value),
-    onSpeed: () => setSpeed((value) => PLAY_SPEEDS[(PLAY_SPEEDS.indexOf(value) + 1) % PLAY_SPEEDS.length])
+    onSkipEnd: () => { setPlaying(false); setCursor(Math.max(frameCount - 1, 0)); },
+    onToggle: () => {
+      // Play from the end starts over.
+      if (!playing && cursor >= frameCount - 1) setCursor(0);
+      setPlaying((value) => !value);
+    },
+    onSpeedSet: (value) => setSpeed(value)
   };
   const replayCaseLabel = result?.execution.replayCaseId ?? result?.replay?.caseId ?? "run code first";
   const journalPath: JournalPathNode[] = [...activePack.quests, activePack.boss].map((challenge) => {
@@ -218,9 +229,10 @@ export default function Home() {
   // The editor highlights the replay line only while it still holds exactly the code that ran.
   // Steps without a line (e.g. the final return) keep the last line that ran highlighted.
   const lastRanLine = useMemo(() => {
-    for (let index = Math.min(cursor, events.length - 1); index >= 0; index -= 1) if (events[index]?.line) return events[index].line;
+    if (activeFrame?.line) return activeFrame.line;
+    for (let index = Math.min(eventCursor, events.length - 1); index >= 0; index -= 1) if (events[index]?.line) return events[index].line;
     return undefined;
-  }, [cursor, events]);
+  }, [activeFrame, eventCursor, events]);
   const editorReplayLine = logView === "animation" && replay && resultMatchesCode ? lastRanLine : undefined;
 
   const activeChallengeRef = useRef(activeChallenge);
@@ -514,19 +526,13 @@ export default function Home() {
     }
   }, [activeChallenge, activePack, adoptServerOwned, beginRequest, code, endRequest, handleAuthResponse, isActiveLocked, progress.hintsOpened, progress.solutionOpened, requestIsCurrent, sessionLoading, userName]);
 
+  // Each frame has its own duration (slow first beats, faster later), so play with a timeout per frame.
   useEffect(() => {
-    if (!playing || events.length === 0) return;
-    const id = window.setInterval(() => {
-      setCursor((current) => {
-        if (current >= events.length - 1) {
-          setPlaying(false);
-          return current;
-        }
-        return current + 1;
-      });
-    }, (stairsScene ? stairsPace(events.length) : 450) / speed);
-    return () => window.clearInterval(id);
-  }, [events.length, playing, speed, stairsScene]);
+    if (!playing || frameCount === 0) return;
+    if (cursor >= frameCount - 1) { setPlaying(false); return; }
+    const id = window.setTimeout(() => setCursor((current) => Math.min(current + 1, frameCount - 1)), (stairsFrames?.[cursor]?.ms ?? 450) / speed);
+    return () => window.clearTimeout(id);
+  }, [cursor, frameCount, playing, speed, stairsFrames]);
 
   async function signIn() {
     const identifier = userNameDraft.trim();
@@ -867,7 +873,7 @@ export default function Home() {
                 {logView === "animation" && replay && !resultMatchesCode ? (
                   <p className="mq-notice-line mq-notice-line--amethyst" role="status" data-testid="replay-paused"><b>Replay paused: code changed.</b> Run again to replay this quest line by line.</p>
                 ) : logView === "animation" && replay ? (
-                  <ReplayView stacked showTrace={false} stairs={stairsScene} events={events} replay={replay} stale={false} caseLabel={replayCaseLabel} playback={playback} activeReadIndex={activeReadIndex} vars={latestVars} mode={sceneMode} ranSource={ranSource} activeLine={activeLine} activeEvent={activeEvent} />
+                  <ReplayView stacked showTrace={false} stairs={stairsScene} stairsFrames={stairsFrames} events={events} replay={replay} stale={false} caseLabel={replayCaseLabel} playback={playback} activeReadIndex={activeReadIndex} vars={latestVars} mode={sceneMode} ranSource={ranSource} activeLine={activeLine} activeEvent={activeEvent} />
                 ) : (
                   <>
                     {result ? <ResultSummary result={result} onHint={() => { setQuestNotebookOpen(true); setSolveTab("Hints"); }} /> : null}
