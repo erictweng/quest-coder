@@ -197,7 +197,7 @@ test("hints and solutions come from the server", async ({ page, context }) => {
   await expect(page.getByText("Basic checks passed.")).toBeVisible();
   await page.getByRole("button", { name: "View Animation" }).click();
   // The replay plays inside the combat log; the notebook stays closed.
-  await expect(page.getByTestId("combat-log").getByRole("heading", { name: "Replayed call" })).toBeVisible();
+  await expect(page.getByTestId("combat-log").getByTestId("stairs-scene")).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.getByRole("button", { name: "Back to cases" }).click();
 
@@ -802,4 +802,44 @@ test("big moments: level-up pop-up, first-time boss intro, and the three boss fi
   await expect(finale).toContainText("Next region: ???");
   await finale.getByRole("button", { name: "Return to campaign" }).click();
   await expect(finale).toHaveCount(0);
+});
+
+test("castle staircase replays the real run: split knights for recursion, and it fails where the code fails", async ({ page }) => {
+  await signIn(page, "Stairs Ranger");
+  await page.getByRole("button", { name: "Continue Last Quest" }).click();
+  const log = page.getByTestId("combat-log");
+  const scene = log.getByTestId("stairs-scene");
+
+  // Correct recursive solution (n = 5).
+  await setCode(page, path[0].solution.code);
+  await page.getByRole("button", { name: "Run basic" }).click();
+  await expect(page.getByText("Basic checks passed.")).toBeVisible();
+  await page.getByRole("button", { name: "View Animation" }).click();
+  await expect(scene).toHaveAttribute("data-mode", "recursion");
+  await expect(scene.getByTestId("stairs-knight")).toBeVisible();
+  // Step until the first merge: 1 + 1 = 2 on step 2.
+  for (let i = 0; i < 40 && !(await scene.getByTestId("stairs-merge").isVisible()); i += 1) await log.getByRole("button", { name: "Step" }).click();
+  await expect(scene.getByTestId("stairs-merge")).toHaveText("1 + 1 = 2");
+  await expect(scene.getByTestId("stair-2")).toHaveAttribute("data-value", "2");
+  await expect(scene.getByTestId("stairs-caption")).toContainText("Step 2: a 1-hop from step 1 (1) + a 2-jump from step 0 (1) = 2 routes.");
+
+  // Playing paces the climb (about 20 s in total), so it is not over after a second.
+  await log.getByRole("button", { name: "⏮" }).click();
+  await log.getByRole("button", { name: "Play" }).click();
+  await page.waitForTimeout(1_000);
+  await expect(scene.getByTestId("stairs-outcome")).toHaveCount(0);
+  await log.getByRole("button", { name: "Pause" }).click();
+  await log.getByRole("button", { name: "⏭" }).click();
+  await expect(scene.getByTestId("stairs-outcome")).toContainText("Summit reached: 8 routes");
+  await expect(scene.getByTestId("stairs-calls")).toHaveText("15 calls");
+
+  // A wrong base case: the climb is marked at the step that went wrong and the summit shows the mismatch.
+  await setCode(page, path[0].solution.code.replace("return 1", "return n"));
+  await page.getByRole("button", { name: "Run basic" }).click();
+  await expect(log.getByTestId("cases-panel")).toBeVisible();
+  await page.getByRole("button", { name: "View Animation" }).click();
+  await log.getByRole("button", { name: "⏭" }).click();
+  await expect(scene.getByTestId("stairs-outcome")).toContainText("Returned 5, expected 8");
+  await expect(scene.getByTestId("stair-0")).toHaveAttribute("data-wrong", "true");
+  await expect(scene.getByTestId("stair-0")).toContainText("should be 1");
 });

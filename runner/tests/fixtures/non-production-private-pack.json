@@ -85,6 +85,25 @@
               5,
               8
             ]
+          },
+          {
+            "id": "scroll-10",
+            "input": {
+              "n": 10
+            },
+            "expected": [
+              1,
+              1,
+              2,
+              3,
+              5,
+              8,
+              13,
+              21,
+              34,
+              55,
+              89
+            ]
           }
         ],
         "submit": [
@@ -112,9 +131,28 @@
               5,
               8
             ]
+          },
+          {
+            "id": "scroll-10",
+            "input": {
+              "n": 10
+            },
+            "expected": [
+              1,
+              1,
+              2,
+              3,
+              5,
+              8,
+              13,
+              21,
+              34,
+              55,
+              89
+            ]
           }
         ],
-        "replayCaseId": "scroll-5"
+        "replayCaseId": "scroll-10"
       }
     },
     {
@@ -200,6 +238,13 @@
               "n": 5
             },
             "expected": 8
+          },
+          {
+            "id": "boss-10",
+            "input": {
+              "n": 10
+            },
+            "expected": 89
           }
         ],
         "submit": [
@@ -216,9 +261,16 @@
               "n": 5
             },
             "expected": 8
+          },
+          {
+            "id": "boss-10",
+            "input": {
+              "n": 10
+            },
+            "expected": 89
           }
         ],
-        "replayCaseId": "boss-5"
+        "replayCaseId": "boss-10"
       }
     }
   ]

@@ -25,6 +25,9 @@ export type TimelineEvent = {
   actual?: unknown;
   message?: string;
   offEnd?: boolean;
+  /** call/return events: the user function's name; a return that exited by raising sets `raised`. */
+  fn?: string;
+  raised?: boolean;
 };
 
 export type ReplayCase = {
@@ -65,7 +68,7 @@ export type Pack = {
   title: string;
   metadata: { shortDescription: string; displayName?: string; category?: string; topic?: string };
   concepts: string[];
-  scene: { type: "array" | "linked_list" };
+  scene: { type: "array" | "linked_list"; renderer?: string; smallInputMode?: string };
   quests: BaseChallenge[];
   boss: BaseChallenge;
   review?: PackReview;

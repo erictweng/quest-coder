@@ -15,7 +15,7 @@ export type ReplayPlayback = {
 };
 
 /** Step-through replay of one test case. `stacked` lays it out for a narrow column such as the combat log. */
-export function ReplayView({ replay, stale, caseLabel, playback, activeReadIndex, vars, mode, ranSource, activeLine, activeEvent, stacked = false, showTrace = true }: {
+export function ReplayView({ replay, stale, caseLabel, playback, activeReadIndex, vars, mode, ranSource, activeLine, activeEvent, stacked = false, showTrace = true, stairs = false, events }: {
   replay: ReplayCase;
   stale: boolean;
   caseLabel: string;
@@ -29,6 +29,9 @@ export function ReplayView({ replay, stale, caseLabel, playback, activeReadIndex
   stacked?: boolean;
   /** Off when the editor itself highlights the current line. */
   showTrace?: boolean;
+  /** Draw the castle staircase (Climbing Stairs packs). */
+  stairs?: boolean;
+  events?: TimelineEvent[];
 }) {
   return (
     <div className="space-y-4" data-testid="replay-view">
@@ -38,7 +41,7 @@ export function ReplayView({ replay, stale, caseLabel, playback, activeReadIndex
         <p className="mq-hud-chip m-0 text-xs">Replay case: {caseLabel}</p>
         <PlaybackControls {...playback} />
       </div>
-      <SceneRenderer replay={replay} activeReadIndex={activeReadIndex} vars={vars} mode={mode} />
+      <SceneRenderer replay={replay} activeReadIndex={activeReadIndex} vars={vars} mode={mode} stairs={stairs} events={events} cursor={playback.cursor} />
       {showTrace ? (
         <div className={stacked ? "grid gap-4" : "grid gap-4 lg:grid-cols-2"}>
           <CodeTrace code={ranSource} activeLine={activeLine} />

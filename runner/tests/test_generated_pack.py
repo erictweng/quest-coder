@@ -78,7 +78,7 @@ class GeneratedPrivatePackTests(unittest.TestCase):
                 self.assertTrue(payload["passed"], payload.get("status"))
 
     def test_hard_coding_the_public_examples_fails_submit(self):
-        hardcoded = "class Solution:\n    def climbStairs(self, n: int) -> int:\n        return {2: 2, 5: 8}.get(n, 0)\n"
+        hardcoded = "class Solution:\n    def climbStairs(self, n: int) -> int:\n        return {2: 2, 5: 8, 10: 89}.get(n, 0)\n"
         self.assertTrue(self.run_cli(hardcoded, "boss-old-bramblehorn", mode="run")["passed"])
         self.assertFalse(self.run_cli(hardcoded, "boss-old-bramblehorn")["passed"])
 

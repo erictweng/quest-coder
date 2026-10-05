@@ -10,14 +10,14 @@ export function CompletionMoment({ showFireworks, reward, isBoss, assisted, next
     </div> : null}
     <div className="relative flex flex-wrap items-center justify-between gap-3">
       <div className="flex items-center gap-3">
-        <span className="grid h-10 w-10 place-items-center rounded-full border border-emerald-200 bg-emerald-300 text-2xl font-black text-slate-950 shadow-lg shadow-emerald-300/20" aria-label="Passed">✓</span>
+        <span className="grid h-10 w-10 place-items-center rounded-full border border-emerald-200 bg-emerald-300 text-2xl font-black text-stone-950 shadow-lg shadow-emerald-300/20" aria-label="Passed">✓</span>
         <div>
           <p className="text-xs uppercase tracking-[0.25em] text-emerald-200">{isBoss ? "Boss cleared" : "Quest passed"}</p>
           <b>{clearLabel}</b>
           <p className="mt-1 text-xs text-emerald-100">{reward ? `+${reward.xp} XP${reward.gold ? ` · +${reward.gold} Gold` : ""}${reward.shards ? ` · +${reward.shards} Shard` : ""}` : "Progress saved."} {nextTitle ? `Next up: ${nextTitle}` : "Path complete."}</p>
         </div>
       </div>
-      <button className="rounded-xl bg-emerald-300 px-4 py-2 text-sm font-bold text-slate-950 hover:bg-emerald-200" onClick={onNext}>{nextTitle ? "Move to next quest" : "Return to campaign"}</button>
+      <button className="rounded-xl bg-emerald-300 px-4 py-2 text-sm font-bold text-stone-950 hover:bg-emerald-200" onClick={onNext}>{nextTitle ? "Move to next quest" : "Return to campaign"}</button>
     </div>
   </div>;
 }

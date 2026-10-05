@@ -24,8 +24,8 @@ export function ResultSummary({ result, onHint }: { result: ResultLike; onHint: 
   if (result.passed) return null;
   const failed = result.cases.find((item) => !item.passed);
   const status = failed?.status ?? result.status;
-  return <div className="mb-3 rounded-xl border border-rose-300/35 bg-rose-400/10 p-3 text-sm text-rose-50" role="alert" data-testid="result-summary">
-    <div className="flex flex-wrap items-center justify-between gap-2"><b>{result.execution.mode === "submit" ? "Submit did not clear the quest" : "Basic checks need another pass"}</b><span className="text-xs uppercase tracking-wider text-rose-200">{status}</span></div>
+  return <div className="mb-3 rounded-xl border border-ruby-300/35 bg-ruby-400/10 p-3 text-sm text-ruby-50" role="alert" data-testid="result-summary">
+    <div className="flex flex-wrap items-center justify-between gap-2"><b>{result.execution.mode === "submit" ? "Submit did not clear the quest" : "Basic checks need another pass"}</b><span className="text-xs uppercase tracking-wider text-ruby-200">{status}</span></div>
     <p className="mt-2">{GUIDANCE[status]}</p>
     {failed?.error?.message ? <p className="mt-2 font-mono text-xs">{failed.error.message}{failed.error.line ? ` · line ${failed.error.line}` : ""}</p> : null}
     <button className="control mt-3" onClick={onHint}>Open a hint</button>

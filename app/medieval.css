@@ -316,3 +316,58 @@ body.mq-resizing { cursor: col-resize; user-select: none; }
   .mq-ledger__row { animation: mq-ink 360ms steps(4) both; }
   @keyframes mq-ink { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
 }
+
+/* ---- Castle staircase replay (Climbing Stairs). ---- */
+.mq-stairs { display: grid; gap: 10px; padding: 12px; background: var(--mq-stone2); border: 3px solid var(--mq-stoneEdge); color: var(--mq-text); }
+.mq-stairs__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.mq-stairs__call { font-family: ui-monospace, Menlo, monospace; font-size: 13px; color: var(--mq-textMuted); }
+.mq-stairs__calls { margin-left: auto; font-size: 14px; color: var(--mq-gold); }
+.mq-stairs__stage { position: relative; display: grid; grid-template-columns: repeat(var(--steps), minmax(0, 1fr)); align-items: end; gap: 2px;
+  min-height: 250px; padding: 40px 4px 0; background: linear-gradient(to bottom, #2A2735 0 60%, #33303C 60%); border: 2px solid var(--mq-stoneEdge); overflow: hidden; }
+.mq-step { display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; }
+.mq-step__slot { position: relative; height: 34px; display: flex; align-items: flex-end; justify-content: center; }
+.mq-step__block { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  height: calc(36px + var(--k) * (120px / max(var(--steps) - 1, 1))); padding: 3px 0 2px;
+  background: linear-gradient(to bottom, var(--mq-stoneLight) 0 6px, #5A5566 6px); border: 2px solid var(--mq-stoneEdge); border-bottom: 0; }
+.mq-step__value { font-size: 15px; font-weight: 700; color: var(--mq-gold); line-height: 1; text-shadow: 0 1px 0 #000; }
+.mq-step__number { font-size: 12px; color: var(--mq-text); opacity: .8; }
+.mq-step[data-new] .mq-step__block { box-shadow: inset 0 0 0 2px var(--mq-gold); }
+.mq-step[data-wrong] .mq-step__block { box-shadow: inset 0 0 0 3px var(--mq-ruby); background: linear-gradient(to bottom, var(--mq-ruby) 0 6px, #5A3540 6px); }
+.mq-step[data-wrong] .mq-step__value { color: #FFB3B6; text-decoration: line-through; }
+.mq-step__should { font-size: 10px; line-height: 1; color: #FFD9DA; text-align: center; }
+.mq-step__knight, .mq-step__ghost, .mq-step__flag { position: absolute; bottom: 0; }
+.mq-step__ghost { opacity: .45; filter: grayscale(.4); }
+.mq-step__ghost--hop, .mq-step__ghost--jump { opacity: 1; filter: none; bottom: 6px; padding: 0 4px; font-size: 13px; font-weight: 700; color: var(--mq-ink); background: var(--mq-parchment); border: 2px solid var(--mq-oakEdge); }
+.mq-step__flag { right: 0; bottom: 14px; }
+.mq-step__thorns { position: absolute; bottom: 4px; font-size: 22px; color: var(--mq-ruby); text-shadow: 0 0 0 #000; }
+.mq-stairs__merge { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); margin: 0; padding: 2px 10px; white-space: nowrap;
+  background: var(--mq-parchment); color: var(--mq-ink); border: 2px solid var(--mq-oakEdge); font-size: 16px; }
+.mq-stairs__merge b { color: var(--mq-ink); }
+.mq-stairs__summit { position: absolute; top: 6px; right: 6px; left: 6px; margin: 0; display: flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 3px 8px; font-size: 15px; border: 2px solid var(--mq-stoneEdge); }
+.mq-stairs__routes .mq-stairs__summit { position: static; margin-top: 6px; }
+.mq-stairs__summit--ok { background: #1E3A2A; color: #CFF5DC; border-color: var(--mq-emerald); }
+.mq-stairs__summit--bad { background: #3A1E24; color: #FFD9DA; border-color: var(--mq-ruby); }
+.mq-ledger__row[data-wrong] .mq-ledger__amount { color: var(--mq-inkRuby); text-decoration: line-through; }
+.mq-pouch { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 10px; background: #5A3A22; border: 3px solid var(--mq-oakEdge); color: var(--mq-parchment); border-radius: 0 0 14px 14px; }
+.mq-pouch__label { font-size: 14px; letter-spacing: .1em; text-transform: uppercase; }
+.mq-pouch__slot { display: inline-flex; align-items: baseline; gap: 6px; min-width: 4.5rem; padding: 2px 8px; background: var(--mq-parchment); color: var(--mq-ink); border: 2px solid var(--mq-oakEdge); font-size: 17px; }
+.mq-pouch__slot b { font-family: ui-monospace, Menlo, monospace; color: var(--mq-inkMuted); }
+.mq-stairs__caption { margin: 0; min-height: 2.6em; font-size: 15px; line-height: 1.35; color: var(--mq-text); }
+/* Numbers are the point of this scene: plain digits (the pixel font draws 5 like S and 3 like 8). */
+.mq-step__value, .mq-step__number, .mq-step__ghost--hop, .mq-step__ghost--jump, .mq-stairs__merge, .mq-pouch__slot, .mq-stairs__summit, .mq-stairs__caption, .mq-stairs__calls, .mq-stairs__routes .mq-ledger__amount {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+.mq-stairs__caption { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+@media (prefers-reduced-motion: no-preference) {
+  .mq-step__knight { animation: mq-hop 260ms steps(3) both; }
+  .mq-step__ghost--hop { animation: mq-hop 360ms steps(3) both; }
+  .mq-step__ghost--jump { animation: mq-leap 420ms steps(4) both; }
+  .mq-stairs__merge { animation: mq-pop 300ms steps(3) both; }
+  .mq-pouch[data-shift] .mq-pouch__slot--a { animation: mq-slide-left 320ms steps(4) both; }
+  .mq-pouch[data-shift] .mq-pouch__slot--b { animation: mq-drop 360ms steps(4) both; }
+  .mq-step__thorns { animation: mq-flash 500ms steps(4) both; }
+  @keyframes mq-hop { 0% { transform: translateY(0); } 50% { transform: translateY(-10px); } 100% { transform: none; } }
+  @keyframes mq-leap { 0% { transform: translateY(0); } 50% { transform: translateY(-18px); } 100% { transform: none; } }
+  @keyframes mq-slide-left { from { transform: translateX(40px); opacity: .3; } to { transform: none; opacity: 1; } }
+  @keyframes mq-drop { from { transform: translateY(-14px); opacity: 0; } to { transform: none; opacity: 1; } }
+}

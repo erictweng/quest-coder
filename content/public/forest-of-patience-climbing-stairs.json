@@ -49,7 +49,7 @@
   },
   "scene": {
     "type": "array",
-    "renderer": "cyber-stairs-v0",
+    "renderer": "castle-stairs-v1",
     "smallInputMode": "stairs",
     "largeInputMode": "route-scroll",
     "visualTokens": {
@@ -210,9 +210,28 @@
               5,
               8
             ]
+          },
+          {
+            "id": "scroll-10",
+            "input": {
+              "n": 10
+            },
+            "expected": [
+              1,
+              1,
+              2,
+              3,
+              5,
+              8,
+              13,
+              21,
+              34,
+              55,
+              89
+            ]
           }
         ],
-        "replayCaseId": "scroll-8"
+        "replayCaseId": "scroll-10"
       },
       "budget": {
         "enabled": false,
@@ -388,6 +407,13 @@
             "n": 5
           },
           "expected": 8
+        },
+        {
+          "id": "boss-10",
+          "input": {
+            "n": 10
+          },
+          "expected": 89
         }
       ],
       "replayCaseId": "boss-10"

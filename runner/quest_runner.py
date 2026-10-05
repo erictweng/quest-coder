@@ -291,9 +291,29 @@ def first_user_frame() -> Optional[FrameType]:
 
 
 def trace_factory(recorder: Recorder) -> Callable[[FrameType, str, Any], Any]:
+    """Records each executed user line, plus call/return around user functions.
+
+    Call and return events let a replay draw recursion honestly: which call made which,
+    and what each one returned. A frame that exits by raising records ``raised`` instead
+    of a value.
+    """
+    raising: set[int] = set()
+
     def tracer(frame: FrameType, event: str, arg: Any):
-        if frame.f_code.co_filename == USER_FILENAME and event == "line":
+        if frame.f_code.co_filename != USER_FILENAME:
+            return tracer
+        if event == "line":
             recorder.line(frame)
+        elif event == "call":
+            recorder.add({"kind": "call", "line": frame.f_lineno, "fn": frame.f_code.co_name, "vars": capture_vars(frame)})
+        elif event == "exception":
+            raising.add(id(frame))
+        elif event == "return":
+            if id(frame) in raising:
+                raising.discard(id(frame))
+                recorder.add({"kind": "return", "line": frame.f_lineno, "fn": frame.f_code.co_name, "raised": True})
+            else:
+                recorder.add({"kind": "return", "line": frame.f_lineno, "fn": frame.f_code.co_name, "value": make_jsonable(arg)})
         return tracer
 
     return tracer
