@@ -950,7 +950,11 @@ test("castle staircase replays the real run: split knights for recursion, and it
   for (let i = 0; i < 40 && !(await scene.getByTestId("stairs-merge").isVisible()); i += 1) await log.getByRole("button", { name: "Step" }).click();
   await expect(scene.getByTestId("stairs-merge")).toHaveText("1 + 1 = 2");
   await expect(scene.getByTestId("stair-2")).toHaveAttribute("data-value", "2");
-  await expect(scene.getByTestId("stairs-caption")).toContainText("Step 2: a 1-hop from step 1 (1) + a 2-jump from step 0 (1) = 2 routes.");
+  // The call tree names the call that just finished and where its answer goes.
+  await expect(scene.getByTestId("stairs-caption")).toContainText("count_routes(2) returns 1 + 1 = 2 → back up to count_routes(3).");
+  await expect(scene.getByTestId("call-coin")).toHaveText("2");
+  await expect(scene.getByTestId("call-node").first()).toContainText("count_routes(5)");
+  await expect(scene.getByTestId("call-node").first()).toHaveAttribute("data-status", "waiting");
 
   // Playing paces the climb (about 20 s in total), so it is not over after a second.
   await log.getByRole("button", { name: "⏮" }).click();
@@ -961,6 +965,9 @@ test("castle staircase replays the real run: split knights for recursion, and it
   await log.getByRole("button", { name: "⏭" }).click();
   await expect(scene.getByTestId("stairs-outcome")).toContainText("Summit reached: 8 routes");
   await expect(scene.getByTestId("stairs-calls")).toHaveText("15 calls");
+  // Repeated work is flagged: count_routes(3) is computed twice.
+  await expect(scene.getByTestId("call-seen").first()).toBeVisible();
+  await expect(scene.getByTestId("call-node")).toHaveCount(15);
 
   // A wrong base case: the climb is marked at the step that went wrong and the summit shows the mismatch.
   await setCode(page, path[0].solution.code.replace("return 1", "return n"));
@@ -1029,4 +1036,56 @@ test("the Q shortcut can be switched off, and stays off after a reload", async (
   await page.getByRole("button", { name: "Close", exact: true }).click();
   await page.locator("body").press("q");
   await expect(dialog).toBeVisible();
+test("loop replay plays each step as four beats you can pause and step through", async ({ page }) => {
+  await signIn(page, "Beat Ranger");
+  await page.getByRole("button", { name: "Continue Last Quest" }).click();
+  const log = page.getByTestId("combat-log");
+  const scene = log.getByTestId("stairs-scene");
+  await setCode(page, "def count_routes(n):\n    prev, curr = 1, 1\n    for i in range(2, n + 1):\n        prev, curr = curr, prev + curr\n    return curr\n");
+  await page.getByRole("button", { name: "Run basic" }).click();
+  await expect(page.getByText("Basic checks passed.")).toBeVisible();
+  await page.getByRole("button", { name: "View Animation" }).click();
+  await expect(scene).toHaveAttribute("data-mode", "loop");
+
+  // Step to loop step 3 (step 4 = 2 + 3) and walk its beats with the keyboard.
+  const label = log.getByTestId("beat-label");
+  for (let i = 0; i < 40 && !(await label.innerText()).startsWith("Loop step 3 of 4 · beat 1"); i += 1) await log.getByRole("button", { name: "Step ▶" }).click();
+  await expect(scene).toHaveAttribute("data-beat", "add");
+  await expect(scene.getByTestId("stairs-merge")).toHaveText("2 + 3 = 5");
+  // The pouch uses the player's own names.
+  await expect(scene.getByTestId("pouch-slot-a")).toContainText("prev");
+  await expect(scene.getByTestId("pouch-slot-b")).toContainText("curr");
+  await expect(scene.getByTestId("beat-code")).toContainText("prev, curr = curr, prev + curr");
+  await expect(scene.getByTestId("stairs-caption")).toContainText("Beat 1 · Add");
+
+  await scene.locator("..").focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(scene).toHaveAttribute("data-beat", "slide");
+  await expect(scene.getByTestId("stair-2")).toHaveAttribute("data-state", "crack");
+  await page.keyboard.press("ArrowRight");
+  await expect(scene).toHaveAttribute("data-beat", "forget");
+  await expect(scene.getByTestId("stair-2")).toHaveAttribute("data-state", "falling");
+  await expect(scene.getByTestId("stair-4")).toHaveAttribute("data-state", "building");
+  await expect(scene.getByTestId("pouch-forgotten")).toContainText("2");
+  await page.keyboard.press("ArrowRight");
+  await expect(scene).toHaveAttribute("data-beat", "store");
+  await expect(scene.getByTestId("stair-2")).toHaveAttribute("data-state", "gone");
+  await expect(scene.getByTestId("stair-3")).toHaveAttribute("data-state", "held");
+  await expect(scene.getByTestId("stair-4")).toHaveAttribute("data-state", "held");
+  await expect(scene.getByTestId("change-prev")).toHaveText("prev 2 → 3");
+  await expect(scene.getByTestId("change-curr")).toHaveText("curr 3 → 5");
+  await page.keyboard.press("ArrowLeft");
+  await expect(scene).toHaveAttribute("data-beat", "forget");
+
+  // Space plays and pauses; it doesn't finish in a second (about 40 s at 1×).
+  await page.keyboard.press(" ");
+  await expect(log.getByRole("button", { name: "Pause" })).toBeVisible();
+  await page.waitForTimeout(1_000);
+  await expect(scene.getByTestId("stairs-outcome")).toHaveCount(0);
+  await page.keyboard.press(" ");
+  await expect(log.getByRole("button", { name: "Play" })).toBeVisible();
+  await log.getByRole("button", { name: "2×" }).click();
+  await expect(log.getByRole("button", { name: "2×" })).toHaveAttribute("aria-pressed", "true");
+  await log.getByRole("button", { name: "⏭" }).click();
+  await expect(scene.getByTestId("stairs-outcome")).toContainText("Summit reached: 8 routes");
 });

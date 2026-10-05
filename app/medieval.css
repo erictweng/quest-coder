@@ -358,6 +358,94 @@ body.mq-resizing { cursor: col-resize; user-select: none; }
 .mq-step__value, .mq-step__number, .mq-step__ghost--hop, .mq-step__ghost--jump, .mq-stairs__merge, .mq-pouch__slot, .mq-stairs__summit, .mq-stairs__caption, .mq-stairs__calls, .mq-stairs__routes .mq-ledger__amount {
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
 .mq-stairs__caption { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+/* ---- Replay controls ---- */
+.mq-playback { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 14px; }
+.mq-playback__btn { min-height: 34px; padding: 0 10px; color: var(--mq-text); background: var(--mq-stone); border: 2px solid var(--mq-stoneEdge); box-shadow: inset 0 0 0 2px var(--mq-stoneLight); cursor: pointer; font: inherit; }
+.mq-playback__btn:hover { background: var(--mq-stone2); }
+.mq-playback__btn:focus-visible, .mq-replay-focus:focus-visible, .mq-calltree__scroll:focus-visible { outline: 3px solid var(--mq-gold); outline-offset: 2px; }
+.mq-playback__btn--main { min-width: 92px; color: var(--mq-stone); background: var(--mq-gold); box-shadow: inset -3px -3px 0 var(--mq-goldDark), inset 3px 3px 0 #FFE6A0; font-weight: 700; }
+.mq-playback__btn--main:hover { background: var(--mq-gold); filter: brightness(1.06); }
+.mq-playback__speeds { display: inline-flex; gap: 2px; }
+.mq-playback__speed[aria-pressed="true"] { color: var(--mq-stone); background: var(--mq-gold); font-weight: 700; }
+.mq-playback__count { min-width: 4.5rem; color: var(--mq-textMuted); font-family: ui-monospace, Menlo, monospace; }
+
+/* ---- Crumbling staircase (loop solutions): gold = in the pouch, rubble = forgotten, dashed = not built yet ---- */
+.mq-crumble .mq-step[data-state="held"] .mq-step__block { background: linear-gradient(to bottom, #8A6A22 0 6px, #6B5420 6px); border-color: var(--mq-gold); box-shadow: 0 0 0 2px rgba(242, 193, 78, .35), 0 0 14px rgba(242, 193, 78, .45); }
+.mq-crumble .mq-step[data-state="future"] .mq-step__block { background: transparent; border: 2px dashed var(--mq-stoneLight); border-bottom: 0; }
+.mq-crumble .mq-step[data-state="building"] .mq-step__block { background: rgba(95, 211, 131, .14); border: 2px dashed var(--mq-emerald); border-bottom: 0; }
+.mq-crumble .mq-step[data-state="building"] .mq-step__value { color: var(--mq-emerald); }
+.mq-crumble .mq-step[data-state="crack"] .mq-step__block { border-color: var(--mq-ruby);
+  background: linear-gradient(115deg, transparent 0 40%, var(--mq-stoneEdge) 40% 46%, transparent 46%), linear-gradient(60deg, transparent 0 62%, var(--mq-stoneEdge) 62% 67%, transparent 67%), #5A5566; }
+.mq-crumble .mq-step[data-state="falling"] .mq-step__block { border-color: var(--mq-ruby); transform: translateY(14px) rotate(-10deg); }
+.mq-crumble .mq-step[data-state="gone"] .mq-step__block { height: 10px; padding: 0; border: 0; background: repeating-linear-gradient(90deg, #3A3640 0 6px, #2A2730 6px 9px, #4A4452 9px 14px); }
+.mq-step__dust { position: absolute; left: 50%; bottom: -6px; width: 4px; height: 4px; background: #8B8494; box-shadow: -10px -4px 0 #8B8494, 8px -8px 0 #6E6878, -4px -14px 0 #6E6878, 12px 2px 0 #8B8494; }
+
+/* Loop-step progress: one tick per loop step, four segments (beats) each. */
+.mq-beats { display: grid; gap: 4px; }
+.mq-beats__ticks { display: flex; gap: 3px; }
+.mq-beats__tick { flex: 1; display: flex; gap: 1px; height: 12px; padding: 2px; background: var(--mq-stone); border: 1px solid var(--mq-stoneEdge); }
+.mq-beats__tick[data-now] { outline: 2px solid var(--mq-gold); }
+.mq-beats__tick i { flex: 1; background: var(--mq-stoneLight); }
+.mq-beats__tick i[data-on] { background: var(--mq-gold); }
+.mq-beats__label { margin: 0; font-size: 13px; color: var(--mq-textMuted); }
+
+/* The assignment line, with the part the beat acts out lit up. */
+.mq-beatcode { margin: 0; padding: 6px 10px; overflow-x: auto; font: 15px/1.5 ui-monospace, Menlo, monospace; color: var(--mq-text); background: var(--mq-code, #15141A); border-left: 3px solid var(--mq-gold); }
+.mq-beatcode mark { padding: 0 2px; color: var(--mq-text); background: rgba(242, 193, 78, .25); outline: 2px solid var(--mq-gold); }
+.mq-beatcode__dim { color: var(--mq-textMuted); }
+.mq-beatcode__note { color: var(--mq-textMuted); font-size: 13px; }
+
+/* Pouch with coins: a floating row above (the value being worked out), two slots below. */
+.mq-bpouch { display: grid; gap: 6px; }
+.mq-bpouch__air { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; color: var(--mq-gold); font: 700 20px ui-monospace, Menlo, monospace; }
+.mq-bpouch__bag { position: relative; display: grid; grid-template-columns: auto 1fr 1fr; align-items: stretch; gap: 8px; padding: 10px 12px 12px; background: #7A4B26; border: 3px solid var(--mq-oakEdge); border-radius: 0 0 28px 28px; box-shadow: inset 0 -8px 0 rgba(0, 0, 0, .25), inset 0 5px 0 var(--mq-oakLight, #8A5E37); }
+.mq-bpouch__label { align-self: center; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--mq-text); writing-mode: vertical-rl; transform: rotate(180deg); }
+.mq-bpouch__slot { position: relative; display: grid; justify-items: center; align-content: start; gap: 4px; min-height: 92px; padding: 4px 6px; background: rgba(15, 14, 19, .45); border: 2px dashed rgba(241, 226, 191, .45); }
+.mq-bpouch__slot b { font: 700 15px ui-monospace, Menlo, monospace; color: var(--mq-text); }
+.mq-bpouch__slot small { font-size: 12px; color: var(--mq-text); text-align: center; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+.mq-bpouch__coins { display: flex; align-items: center; gap: 6px; min-height: 44px; }
+.mq-bpouch__empty { font-size: 12px; font-style: italic; color: var(--mq-text); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+.mq-bpouch__fall { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+.mq-bpouch__tag { padding: 0 5px; font-size: 12px; color: var(--mq-ruby); background: var(--mq-stone); border: 2px solid var(--mq-ruby); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+.mq-bpouch__arrow { color: var(--mq-gold); }
+.mq-coin { display: inline-grid; place-items: center; min-width: 40px; height: 40px; padding: 0 6px; border-radius: 50%; font: 700 16px ui-monospace, Menlo, monospace; color: var(--mq-stone);
+  background: var(--mq-gold); box-shadow: inset -3px -3px 0 var(--mq-goldDark), inset 3px 3px 0 #FFE6A0, 0 0 0 3px var(--mq-oakEdge); }
+.mq-coin--new { background: var(--mq-emerald); box-shadow: inset -3px -3px 0 #2F8A4F, inset 3px 3px 0 #B6F2C8, 0 0 0 3px var(--mq-oakEdge), 0 0 14px rgba(95, 211, 131, .55); }
+.mq-coin--ghost { color: var(--mq-gold); background: transparent; box-shadow: 0 0 0 3px var(--mq-gold); border: 0; }
+.mq-coin--drop { background: #A79FB2; box-shadow: inset -3px -3px 0 #6E6878, inset 3px 3px 0 #D6D0DE, 0 0 0 3px var(--mq-oakEdge); transform: rotate(-25deg); }
+
+/* Change chips: old → new for every variable the loop step changed. */
+.mq-chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 30px; }
+.mq-chip { padding: 2px 8px; font: 14px ui-monospace, Menlo, monospace; color: var(--mq-text); background: var(--mq-stone); border: 2px solid var(--mq-stoneLight); }
+.mq-chip s { color: var(--mq-textMuted); }
+.mq-chip em { font-style: normal; font-weight: 700; color: var(--mq-emerald); }
+.mq-chip--same { color: var(--mq-textMuted); border-style: dashed; }
+
+/* ---- Recursion call tree: named knights, ropes for splits, answers climb back up ---- */
+.mq-calltree { display: grid; gap: 6px; }
+.mq-calltree__legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--mq-textMuted); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+.mq-calltree__key { display: inline-block; width: 18px; height: 0; border-top: 4px solid var(--mq-sapphire); vertical-align: middle; }
+.mq-calltree__key[data-side="1"] { border-top-color: var(--mq-amethyst); border-top-style: dashed; }
+.mq-calltree__seenkey { color: var(--mq-ember); }
+.mq-calltree__scroll { max-height: 360px; overflow: auto; padding: 8px 10px; background: var(--mq-stone); border: 2px solid var(--mq-stoneEdge); }
+.mq-calltree__stage { position: relative; }
+.mq-calltree__ropes { position: absolute; inset: 0; overflow: visible; }
+.mq-calltree__ropes path { fill: none; stroke: var(--mq-sapphire); stroke-width: 4; stroke-dasharray: 12 4; }
+.mq-calltree__ropes path[data-side="1"] { stroke: var(--mq-amethyst); stroke-dasharray: 6 5; }
+.mq-callnode { position: absolute; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.mq-callnode__knight { display: inline-grid; width: 28px; justify-items: center; }
+.mq-callnode__name { padding: 2px 6px; font: 700 13px ui-monospace, Menlo, monospace; color: var(--mq-text); background: var(--mq-stone2); border: 3px solid var(--mq-gold); }
+.mq-callnode[data-side="0"] .mq-callnode__name { border-color: var(--mq-sapphire); }
+.mq-callnode[data-side="1"] .mq-callnode__name { border-color: var(--mq-amethyst); }
+.mq-callnode[data-status="running"] .mq-callnode__name { color: var(--mq-gold); box-shadow: 0 0 0 2px var(--mq-gold), 0 0 12px rgba(242, 193, 78, .5); }
+.mq-callnode[data-status="waiting"] .mq-callnode__name { border-style: dashed; }
+.mq-callnode[data-status="crashed"] .mq-callnode__name { border-color: var(--mq-ruby); color: var(--mq-ruby); }
+.mq-callnode__sub { font: 12px ui-monospace, Menlo, monospace; color: var(--mq-textMuted); }
+.mq-callnode[data-status="done"] .mq-callnode__sub { color: var(--mq-emerald); }
+.mq-callnode__seen { padding: 0 4px; font-size: 12px; color: var(--mq-ember); border: 2px solid var(--mq-ember); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+.mq-calltree__coin { position: absolute; z-index: 2; transform: translate(calc(-50% + var(--dx)), var(--dy)); min-width: 32px; height: 32px; font-size: 14px; }
+.mq-beats__label, .mq-stairs__call { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; }
+
 @media (prefers-reduced-motion: no-preference) {
   .mq-step__knight { animation: mq-hop 260ms steps(3) both; }
   .mq-step__ghost--hop { animation: mq-hop 360ms steps(3) both; }
@@ -366,6 +454,22 @@ body.mq-resizing { cursor: col-resize; user-select: none; }
   .mq-pouch[data-shift] .mq-pouch__slot--a { animation: mq-slide-left 320ms steps(4) both; }
   .mq-pouch[data-shift] .mq-pouch__slot--b { animation: mq-drop 360ms steps(4) both; }
   .mq-step__thorns { animation: mq-flash 500ms steps(4) both; }
+  .mq-coin--lift { animation: mq-lift 420ms steps(4) both; }
+  .mq-coin--slide { animation: mq-coin-slide 520ms steps(5) both; }
+  .mq-coin--drop { animation: mq-coin-drop 560ms steps(5) both; }
+  .mq-coin--store { animation: mq-drop 420ms steps(4) both; }
+  .mq-bpouch[data-beat="add"] .mq-coin--new { animation: mq-pop 420ms steps(4) 200ms both; }
+  .mq-crumble .mq-step[data-state="crack"] .mq-step__block { animation: mq-shake 300ms steps(3) 2; }
+  .mq-crumble .mq-step[data-state="falling"] .mq-step__block { animation: mq-crumble 620ms steps(5) both; }
+  .mq-crumble .mq-step[data-state="building"] .mq-step__block { animation: mq-build 600ms steps(4) both; }
+  .mq-calltree__coin { animation: mq-climb-rope 700ms steps(7) both; }
+  @keyframes mq-lift { from { transform: translateY(46px); } to { transform: none; } }
+  @keyframes mq-coin-slide { from { transform: translateX(110px); } to { transform: none; } }
+  @keyframes mq-coin-drop { from { transform: translate(40px, -30px) rotate(0); } to { transform: rotate(-25deg); } }
+  @keyframes mq-shake { 0%, 100% { transform: none; } 33% { transform: translateX(-2px); } 66% { transform: translateX(2px); } }
+  @keyframes mq-crumble { from { transform: none; opacity: 1; } to { transform: translateY(14px) rotate(-10deg); opacity: 1; } }
+  @keyframes mq-build { from { transform: scaleY(.2); transform-origin: bottom; } to { transform: none; } }
+  @keyframes mq-climb-rope { from { transform: translate(-50%, 0); } to { transform: translate(calc(-50% + var(--dx)), var(--dy)); } }
   @keyframes mq-hop { 0% { transform: translateY(0); } 50% { transform: translateY(-10px); } 100% { transform: none; } }
   @keyframes mq-leap { 0% { transform: translateY(0); } 50% { transform: translateY(-18px); } 100% { transform: none; } }
   @keyframes mq-slide-left { from { transform: translateX(40px); opacity: .3; } to { transform: none; opacity: 1; } }
