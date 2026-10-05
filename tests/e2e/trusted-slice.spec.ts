@@ -439,7 +439,12 @@ test("Quest Notebook drags by its binding, resizes from the dog-ear, and remembe
   await page.getByRole("button", { name: /Move notebook/ }).focus();
   for (let i = 0; i < 6; i += 1) await page.keyboard.press("Shift+ArrowRight");
   const kept = (await notebook.boundingBox())!;
-  await page.waitForTimeout(800);
+  // Wait until the server actually holds this spot (a fixed sleep was flaky on slow CI machines).
+  const width = await page.evaluate(() => window.innerWidth);
+  await expect.poll(async () => {
+    const saved = await page.evaluate(async () => (await (await fetch("/api/progress")).json()).progress?.notebookLayout ?? null);
+    return saved ? Math.round(saved.x * width) : null;
+  }, { timeout: 10_000 }).toBe(Math.round(kept.x));
   await page.reload();
   await page.getByRole("button", { name: "Continue Last Quest" }).click();
   await page.getByRole("button", { name: "Open quest notebook" }).click();
