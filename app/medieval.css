@@ -372,21 +372,56 @@ body.mq-resizing { cursor: col-resize; user-select: none; }
   @keyframes mq-drop { from { transform: translateY(-14px); opacity: 0; } to { transform: none; opacity: 1; } }
 }
 
-/* ---- Quest Notebook: a pocket notebook that floats over the page (desktop) or fills it (phones). ---- */
-.mq-notebook.mq-panel { position: fixed; z-index: 50; display: flex; flex-direction: column; padding: 0 !important; overflow: hidden; }
-.mq-notebook[data-docked] { inset: 0; width: auto; height: auto; border-width: 0; z-index: 60; }
-.mq-notebook__binding { position: relative; flex: none; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 10px;
-  background: linear-gradient(to bottom, #6B3F22, #4A2A15); border-bottom: 3px solid #2A1A0E; cursor: grab; touch-action: none; user-select: none; }
-.mq-notebook__binding::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: 4px; border-bottom: 2px dashed rgba(242, 193, 78, 0.45); pointer-events: none; }
-.mq-notebook[data-docked] .mq-notebook__binding { cursor: default; }
+/* ---- Quest Notebook: a side-bound leather field journal. Floats over the page (desktop) or fills it (phones). ---- */
+.mq-notebook { position: fixed; z-index: 50; color: var(--mq-ink); filter: drop-shadow(6px 8px 0 rgba(0, 0, 0, 0.5)); }
+.mq-notebook[data-docked] { inset: 0; z-index: 60; filter: none; }
+.mq-notebook__cover { position: absolute; inset: 0; border: 3px solid var(--mq-leatherEdge);
+  background: var(--leather, none) 0 0 / 128px 128px, var(--mq-leather); image-rendering: pixelated;
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.05), inset 0 -8px 0 rgba(0, 0, 0, 0.25); }
+.mq-notebook__spine { position: absolute; left: 3px; top: 3px; bottom: 3px; width: 31px; background: rgba(0, 0, 0, 0.28); border-right: 3px solid var(--mq-leatherEdge); }
+.mq-notebook__spine::before { content: ""; position: absolute; top: 8px; bottom: 8px; left: 12px; border-left: 3px dashed rgba(242, 193, 78, 0.5); }
+.mq-notebook__elastic { position: absolute; right: 12px; top: 58px; bottom: 3px; width: 12px; background: var(--mq-leatherDark); border-left: 3px solid #120904; border-right: 3px solid #4A2A15; }
+.mq-notebook__ribbon { position: absolute; left: 34%; bottom: -40px; width: 14px; height: 56px; background: #B83A3F;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%); box-shadow: inset 3px 0 0 #E05A60, inset -3px 0 0 #8A2328; }
+.mq-notebook__binding { position: absolute; left: 34px; right: 3px; top: 3px; height: 55px; display: flex; align-items: center; gap: 10px; padding: 0 12px;
+  cursor: grab; touch-action: none; user-select: none; }
+.mq-notebook__binding::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: 4px; border-bottom: 3px dashed rgba(242, 193, 78, 0.45); pointer-events: none; }
 .mq-notebook__binding:active { cursor: grabbing; }
-.mq-notebook__grip { flex: none; display: grid; place-items: center; width: 32px; height: 32px; color: var(--mq-parchment); background: transparent; border: 2px solid rgba(242, 193, 78, 0.5); cursor: grab; font-size: 18px; line-height: 1; }
-.mq-notebook__grip:focus-visible, .mq-notebook__dogear:focus-visible { outline: 3px solid var(--mq-gold); outline-offset: 2px; }
-/* Bookmark ribbon hangs from the binding into the page's right margin. */
-.mq-notebook__ribbon { position: absolute; top: 100%; right: 3px; width: 9px; height: 40px; background: var(--mq-ruby); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); pointer-events: none; z-index: 1; }
-.mq-notebook__body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 10px 12px 18px; }
-.mq-notebook__dogear { position: absolute; right: 0; bottom: 0; width: 26px; height: 26px; padding: 0; border: 0; cursor: nwse-resize; touch-action: none;
-  background: linear-gradient(135deg, transparent 0 50%, var(--mq-parchment2) 50% 58%, var(--mq-parchmentEdge) 58% 64%, var(--mq-parchment) 64%); }
-.mq-notes { display: block; width: 100%; min-height: 12rem; resize: vertical; padding: 4px 8px; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 16px; line-height: 28px; color: var(--mq-ink);
+.mq-notebook[data-docked] .mq-notebook__binding { cursor: default; }
+.mq-notebook__label { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--mq-gold); text-shadow: 0 2px 0 var(--mq-leatherEdge); }
+.mq-notebook__title { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 19px; font-weight: 700; color: var(--mq-text); text-shadow: 0 2px 0 var(--mq-leatherEdge); }
+.mq-notebook__grip { flex: none; display: grid; place-items: center; width: 30px; height: 30px; color: var(--mq-parchment); background: transparent; border: 2px solid rgba(242, 193, 78, 0.5); cursor: grab; font-size: 18px; line-height: 1; }
+.mq-notebook__clasp { flex: none; display: grid; place-items: center; width: 36px; height: 32px; color: var(--mq-oakEdge); font-weight: 700; font-size: 16px; cursor: pointer;
+  background: var(--mq-gold); border: 0; box-shadow: inset -3px -3px 0 var(--mq-goldDark), inset 3px 3px 0 #FFE6A0, 0 0 0 3px var(--mq-oakEdge); }
+.mq-notebook__clasp:hover { filter: brightness(1.08); }
+.mq-notebook__grip:focus-visible, .mq-notebook__clasp:focus-visible, .mq-notebook__dogear:focus-visible, .mq-journal-tab:focus-visible { outline: 3px solid var(--mq-gold); outline-offset: 2px; }
+.mq-notebook__pages { position: absolute; left: 46px; right: 40px; top: 62px; bottom: 14px; background: var(--mq-parchment);
+  border: 3px solid var(--mq-parchmentEdge); box-shadow: 4px 4px 0 #D9BF89, 8px 8px 0 #C9AE78; }
+/* Red margin line, like a real notebook page. */
+.mq-notebook__pages::before { content: ""; position: absolute; top: 0; bottom: 0; left: 30px; width: 3px; background: rgba(158, 31, 42, 0.4); pointer-events: none; }
+.mq-notebook__body { position: absolute; inset: 0; overflow: auto; padding: 12px 16px 26px 44px; }
+.mq-notebook__panel { margin-top: 2px; }
+.mq-notebook__panel:focus-visible { outline: 3px solid var(--mq-goldDark); outline-offset: 2px; }
+.mq-notebook__dogear { position: absolute; right: -3px; bottom: -3px; width: 28px; height: 28px; padding: 0; border: 0; cursor: nwse-resize; touch-action: none;
+  background: linear-gradient(135deg, transparent 0 50%, var(--mq-parchmentEdge) 50% 56%, var(--mq-parchment2) 56%); }
+.mq-notebook[data-docked] .mq-notebook__pages { left: 40px; right: 12px; bottom: 10px; }
+/* Short journal: no side tabs, so the page takes the width the elastic and tabs used. */
+.mq-notebook[data-tabs="row"]:not([data-docked]) .mq-notebook__pages { right: 14px; }
+.mq-notebook[data-tabs="row"] .mq-notebook__elastic { display: none; }
+.mq-notebook[data-tabs="row"] .mq-journal-tabs--row .mq-journal-tab { padding: 3px 7px; font-size: 13px; }
+.mq-notebook[data-docked] .mq-notebook__elastic, .mq-notebook[data-docked] .mq-notebook__ribbon { display: none; }
+
+/* Index tabs: down the right edge when tall, a row on the page when short. */
+.mq-journal-tabs--side { position: absolute; right: 6px; top: 82px; z-index: 2; display: grid; gap: 6px; }
+.mq-journal-tabs--side .mq-journal-tab { width: 36px; padding: 10px 0; writing-mode: vertical-rl; border-left-width: 0; }
+.mq-journal-tabs--side .mq-journal-tab[aria-selected="true"] { width: 42px; margin-left: -6px; }
+/* Pinned to the top of the page so the tabs stay reachable while the page scrolls. */
+.mq-journal-tabs--row { position: sticky; top: -12px; z-index: 1; display: flex; flex-wrap: wrap; gap: 4px; margin: -12px -16px 8px -14px; padding: 8px 16px 0 14px; background: var(--mq-parchment); border-bottom: 3px solid var(--mq-parchmentEdge); }
+.mq-journal-tabs--row .mq-journal-tab { padding: 4px 10px; border-bottom-width: 0; }
+.mq-journal-tabs--row .mq-journal-tab[aria-selected="true"] { position: relative; top: 3px; padding-bottom: 7px; }
+.mq-journal-tab { font-size: 14px; color: var(--mq-ink); background: var(--mq-parchment2); border: 3px solid var(--mq-parchmentEdge); cursor: pointer; }
+.mq-journal-tab[aria-selected="true"] { background: var(--mq-parchment); font-weight: 700; }
+.mq-journal-tab:hover { background: #EBD7AC; }
+.mq-notes { display: block; width: 100%; min-height: 12rem; resize: vertical; padding: 4px 8px; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 16px; line-height: 28px; color: var(--mq-inkBlue);
   background: repeating-linear-gradient(to bottom, transparent 0 27px, rgba(168, 134, 90, 0.45) 27px 28px), var(--mq-parchment); border: 2px solid var(--mq-parchmentEdge); }
 .mq-notes:focus-visible { outline: 3px solid var(--mq-goldDark); outline-offset: 2px; }

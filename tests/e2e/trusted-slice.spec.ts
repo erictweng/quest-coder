@@ -363,7 +363,7 @@ test("Quest Notebook floats over the page and you can keep coding while it is op
   // Tabs: Question → Notes (no Animation tab; the replay lives in the combat log).
   const question = page.getByRole("tab", { name: "Question" });
   await expect(question).toBeFocused();
-  await expect(page.getByRole("tab")).toHaveText(["Question", "Notes", "Hints", "Solution", "Submissions"]);
+  await expect(page.getByRole("tab")).toHaveText(["Question", "Notes", "Hints", "Solution", "Log"]);
   await question.press("ArrowRight");
   await expect(page.getByRole("tab", { name: "Notes" })).toHaveAttribute("aria-selected", "true");
 
@@ -392,6 +392,8 @@ test("Quest Notebook drags by its binding, resizes from the dog-ear, and remembe
   await page.getByRole("button", { name: "Open quest notebook" }).click();
   const notebook = page.getByTestId("quest-notebook");
   const start = (await notebook.boundingBox())!;
+  // A tall journal carries its index tabs down the right edge.
+  await expect(page.getByRole("tablist", { name: "Quest notebook tabs" })).toHaveAttribute("data-layout", "side");
 
   const binding = page.getByTestId("notebook-binding");
   const handle = (await binding.boundingBox())!;
@@ -416,6 +418,9 @@ test("Quest Notebook drags by its binding, resizes from the dog-ear, and remembe
   const small = (await notebook.boundingBox())!;
   expect(Math.round(small.width)).toBe(320);
   expect(Math.round(small.height)).toBe(280);
+  // Too short for side tabs: they become a row on the page, all still reachable.
+  await expect(page.getByRole("tablist", { name: "Quest notebook tabs" })).toHaveAttribute("data-layout", "row");
+  await expect(page.getByRole("tab")).toHaveCount(5);
 
   // Keyboard: Shift+ArrowRight on the resize grip grows it by 64px.
   await page.getByRole("button", { name: /Resize notebook/ }).press("Shift+ArrowRight");

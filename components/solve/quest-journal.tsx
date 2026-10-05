@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from "react";
 import { clampNotebookRect, keyNudge, layoutToRect, rectToLayout, type Rect } from "../../lib/notebook-layout";
 import { MAX_NOTE_CHARS, type NotebookLayout } from "../../lib/progress";
+import { leatherTile } from "../medieval/leather";
 import { PixelSprite } from "../medieval/sprites";
 
 export type JournalPathNode = { id: string; label: string; state: "current" | "cleared" | "open" | "locked"; isBoss: boolean; lockedReason?: string };
@@ -93,7 +94,28 @@ export function QuestJournal({ dialogRef, onKeyDown, title, subtitle, onClose, p
     return () => { document.body.style.overflow = previous; };
   }, [docked]);
 
+  // Tall journals carry index tabs down the right edge; short ones (and phones) put them in a row on the page.
+  const sideTabs = !docked && (rect?.h ?? 0) >= SIDE_TABS_MIN_HEIGHT;
+  const leather = useLeather();
   const style = docked || !rect ? undefined : { left: rect.x, top: rect.y, width: rect.w, height: rect.h };
+  const tabList = (
+    <div className={sideTabs ? "mq-journal-tabs mq-journal-tabs--side" : "mq-journal-tabs mq-journal-tabs--row"} role="tablist" aria-label="Quest notebook tabs" data-layout={sideTabs ? "side" : "row"}>
+      {tabs.map((tab, index) => (
+        <button
+          type="button"
+          ref={(element) => { tabRefs.current[index] = element; }}
+          key={tab}
+          id={`quest-notebook-tab-${tab.toLowerCase()}`}
+          role="tab"
+          aria-selected={activeTab === tab}
+          aria-controls={`quest-notebook-panel-${tab.toLowerCase()}`}
+          tabIndex={activeTab === tab ? 0 : -1}
+          className="mq-journal-tab"
+          onClick={() => onTab(tab)}
+        >{tab}</button>
+      ))}
+    </div>
+  );
   return (
     <aside
       ref={dialogRef}
@@ -105,9 +127,15 @@ export function QuestJournal({ dialogRef, onKeyDown, title, subtitle, onClose, p
       onKeyDown={onKeyDown}
       data-testid="quest-notebook"
       data-docked={docked || undefined}
-      className="quest-notebook-panel mq-notebook mq-journal mq-panel mq-panel--oak"
-      style={{ ...style, visibility: !docked && !rect ? "hidden" : undefined }}
+      data-tabs={sideTabs ? "side" : "row"}
+      className="quest-notebook-panel mq-notebook"
+      style={{ ...style, visibility: !docked && !rect ? "hidden" : undefined, ["--leather" as string]: leather ? `url(${leather})` : undefined }}
     >
+      <span className="mq-notebook__cover" aria-hidden="true" />
+      <span className="mq-notebook__spine" aria-hidden="true" />
+      <span className="mq-notebook__elastic" aria-hidden="true" />
+      <span className="mq-notebook__ribbon" aria-hidden="true" />
+
       <div
         className="mq-notebook__binding"
         data-testid="notebook-binding"
@@ -122,73 +150,67 @@ export function QuestJournal({ dialogRef, onKeyDown, title, subtitle, onClose, p
           </button>
         )}
         <div className="min-w-0 flex-1">
-          <p className="m-0 flex items-center gap-2 text-xs uppercase tracking-[0.25em] text-[var(--mq-gold)]"><PixelSprite name="scroll" scale={2} />Quest Notebook</p>
-          <h2 id="quest-notebook-title" className="m-0 truncate text-lg font-bold text-[var(--mq-text)]">{title}</h2>
+          <p className="mq-notebook__label">Quest Notebook</p>
+          <h2 id="quest-notebook-title" className="mq-notebook__title">{title}</h2>
         </div>
-        <button type="button" className="mq-btn mq-btn--secondary mq-notch !min-h-[36px] !px-3 !py-1 text-sm" onClick={onClose}>Close</button>
-        <span className="mq-notebook__ribbon" aria-hidden="true" />
+        <button type="button" className="mq-notebook__clasp" aria-label="Close" title="Close notebook" onClick={onClose}><span aria-hidden="true">✕</span></button>
       </div>
 
-      <div className="mq-notebook__body">
-        <p id="quest-notebook-description" className="m-0 mb-2 text-sm text-[var(--mq-textMuted)]">{subtitle}</p>
-        <div className="mb-3" aria-label="Mini quest path" role="group">
-          <div className="flex flex-wrap items-center gap-2">
-            {path.map((node, index) => (
-              <span key={node.id} className="flex items-center gap-2">
-                {index > 0 ? <span aria-hidden="true" className="text-[var(--mq-textMuted)]">›</span> : null}
-                <button
-                  type="button"
-                  className={`mq-btn mq-notch !min-h-[36px] !gap-2 !px-3 !py-1 text-sm ${node.state === "current" ? "mq-btn--primary" : "mq-btn--secondary"}`}
-                  onClick={() => { if (node.state !== "locked") onSelect(node.id); }}
-                  disabled={node.state === "locked"}
-                  aria-disabled={node.state === "locked"}
-                  aria-current={node.state === "current" ? "step" : undefined}
-                  title={node.state === "locked" ? node.lockedReason : undefined}
-                >
-                  <PixelSprite name={node.state === "locked" ? "lock" : node.state === "cleared" ? "check" : node.isBoss ? "castle" : "scroll"} scale={2} />
-                  {node.label}
-                </button>
-              </span>
-            ))}
+      <div className="mq-notebook__pages">
+        <div className="mq-notebook__body">
+          {sideTabs ? null : tabList}
+          <p id="quest-notebook-description" className="m-0 mb-2 text-sm text-[var(--mq-inkMuted)]">{subtitle}</p>
+          <div className="mb-3" aria-label="Mini quest path" role="group">
+            <div className="flex flex-wrap items-center gap-2">
+              {path.map((node, index) => (
+                <span key={node.id} className="flex items-center gap-2">
+                  {index > 0 ? <span aria-hidden="true" className="text-[var(--mq-inkMuted)]">›</span> : null}
+                  <button
+                    type="button"
+                    className={`mq-btn mq-notch !min-h-[36px] !gap-2 !px-3 !py-1 text-sm ${node.state === "current" ? "mq-btn--primary" : "mq-btn--secondary"}`}
+                    onClick={() => { if (node.state !== "locked") onSelect(node.id); }}
+                    disabled={node.state === "locked"}
+                    aria-disabled={node.state === "locked"}
+                    aria-current={node.state === "current" ? "step" : undefined}
+                    title={node.state === "locked" ? node.lockedReason : undefined}
+                  >
+                    <PixelSprite name={node.state === "locked" ? "lock" : node.state === "cleared" ? "check" : node.isBoss ? "castle" : "scroll"} scale={2} />
+                    {node.label}
+                  </button>
+                </span>
+              ))}
+            </div>
+          </div>
+          <div id={`quest-notebook-panel-${activeTab.toLowerCase()}`} role="tabpanel" aria-labelledby={`quest-notebook-tab-${activeTab.toLowerCase()}`} tabIndex={0} className="mq-notebook__panel">
+            {children}
           </div>
         </div>
-
-        <div className="mq-tabs" role="tablist" aria-label="Quest notebook tabs">
-          {tabs.map((tab, index) => (
-            <button
-              type="button"
-              ref={(element) => { tabRefs.current[index] = element; }}
-              key={tab}
-              id={`quest-notebook-tab-${tab.toLowerCase()}`}
-              role="tab"
-              aria-selected={activeTab === tab}
-              aria-controls={`quest-notebook-panel-${tab.toLowerCase()}`}
-              tabIndex={activeTab === tab ? 0 : -1}
-              className="mq-tab mq-notch"
-              onClick={() => onTab(tab)}
-            >{tab}</button>
-          ))}
-        </div>
-        <div id={`quest-notebook-panel-${activeTab.toLowerCase()}`} role="tabpanel" aria-labelledby={`quest-notebook-tab-${activeTab.toLowerCase()}`} tabIndex={0} className="mq-panel mq-panel--parchment !mt-0 !p-4">
-          {children}
-        </div>
+        {docked ? null : (
+          <button
+            type="button"
+            className="mq-notebook__dogear"
+            data-testid="notebook-resize"
+            aria-label="Resize notebook (arrow keys; Shift for bigger steps)"
+            onPointerDown={(event) => onPointerDown(event, "resize")}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onPointerCancel={onPointerUp}
+            onKeyDown={(event) => onGripKey(event, "resize")}
+          />
+        )}
       </div>
-
-      {docked ? null : (
-        <button
-          type="button"
-          className="mq-notebook__dogear"
-          data-testid="notebook-resize"
-          aria-label="Resize notebook (arrow keys; Shift for bigger steps)"
-          onPointerDown={(event) => onPointerDown(event, "resize")}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerCancel={onPointerUp}
-          onKeyDown={(event) => onGripKey(event, "resize")}
-        />
-      )}
+      {sideTabs ? tabList : null}
     </aside>
   );
+}
+
+const SIDE_TABS_MIN_HEIGHT = 520;
+
+/** Leather grain is drawn on a canvas, so it only exists in the browser. */
+function useLeather() {
+  const [url, setUrl] = useState("");
+  useEffect(() => { setUrl(leatherTile("mid")); }, []);
+  return url;
 }
 
 export type NotesStatus = "idle" | "saving" | "saved" | "retry" | "local";

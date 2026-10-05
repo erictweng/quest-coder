@@ -38,8 +38,8 @@ type Revealed = { hints: Record<string, string[]>; solutions: Record<string, str
 type AppSurface = "hub" | "profile" | "campaigns" | "campaignDetail" | "questions" | "solve";
 type QuestionFilter = "All" | "Available" | "Cleared" | "Review" | "Boss";
 // The replay lives in the combat log, so the notebook has no Animation tab.
-type SolveTab = "Question" | "Notes" | "Hints" | "Solution" | "Submissions";
-const SOLVE_TABS: SolveTab[] = ["Question", "Notes", "Hints", "Solution", "Submissions"];
+type SolveTab = "Question" | "Notes" | "Hints" | "Solution" | "Log";
+const SOLVE_TABS: SolveTab[] = ["Question", "Notes", "Hints", "Solution", "Log"];
 const GUEST_NOTES_KEY = "quest-coder:guest-notes";
 const GUEST_LAYOUT_KEY = "quest-coder:notebook-layout";
 const PHONE_QUERY = "(max-width: 639px)";
@@ -502,7 +502,7 @@ export default function Home() {
         setResult(null);
       }
       // A failed bridge call is still an attempt the player made; keep it in the history so the
-      // Submissions tab never silently stays empty after Run basic / Submit all.
+      // Log tab never silently stays empty after Run basic / Submit all.
       recordAttempt(attemptFromFailure(message, context));
     } finally {
       endRequest(controller);
@@ -842,7 +842,7 @@ export default function Home() {
                 statusGood={Boolean(result?.passed && resultMatchesCode)}
                 replayLabel={result?.execution.replayCaseId ? `animation ${result.execution.replayCaseId}` : null}
                 attemptsCount={activeAttempts.length}
-                onOpenSubmissions={() => { setQuestNotebookOpen(true); setSolveTab("Submissions"); }}
+                onOpenSubmissions={() => { setQuestNotebookOpen(true); setSolveTab("Log"); }}
                 headerAction={logView === "animation" ? <button type="button" className="mq-btn mq-btn--wood mq-notch !min-h-[36px] !px-3 !py-1 text-xs" onClick={() => { setPlaying(false); setLogView("cases"); }}>Back to cases</button> : null}
                 notices={<>
                   {!userName ? <p className="mq-notice-line mq-notice-line--gold" data-testid="signed-out-prompt"><b>Sign in to run code.</b> {authProvider === "supabase" ? "Use Sign in with Google in the top bar" : "Enter a display name in the top bar"}; your drafts and clears are saved to that account.</p> : isActiveLocked ? <p className="mq-notice-line"><PixelSprite name="lock" scale={2} /> This quest is locked. {LOCKED_REASON}.</p> : null}
@@ -893,7 +893,7 @@ export default function Home() {
                 {solveTab === "Notes" ? <NotesPanel questTitle={activeChallenge.title} value={(userName ? progress.notes : guestNotes)[activeChallenge.id] ?? ""} status={userName ? saveStatus : "local"} onChange={(value) => updateNote(activeChallenge.id, value)} /> : null}
                 {solveTab === "Hints" ? <HintsPanel opened={revealed.hints[activeChallenge.id] ?? []} total={activeChallenge.hints?.length ?? 0} signedIn={userName !== null} xpShare={activePack.rewards?.xp?.hintAssistedMultiplier ?? 1} onReveal={() => void progressAction("open_hint", activeChallenge.id)} /> : null}
                 {solveTab === "Solution" ? <SolutionGate solution={revealed.solutions[activeChallenge.id]} signedIn={userName !== null} xpShare={activePack.rewards?.xp?.solutionAssistedMultiplier ?? 0.5} confirming={solutionConfirmOpen} onAskConfirm={() => setSolutionConfirmOpen(true)} onCancel={() => setSolutionConfirmOpen(false)} onReveal={() => { void progressAction("open_solution", activeChallenge.id); setSolutionConfirmOpen(false); }} /> : null}
-                {solveTab === "Submissions" ? <StoneTray><div className="space-y-4">{runError ? <p className="mq-notice-line mq-notice-line--sapphire">{runError}</p> : null}<CasesPanel result={result} /><AttemptHistory attempts={activeAttempts} /></div></StoneTray> : null}
+                {solveTab === "Log" ? <StoneTray><div className="space-y-4">{runError ? <p className="mq-notice-line mq-notice-line--sapphire">{runError}</p> : null}<CasesPanel result={result} /><AttemptHistory attempts={activeAttempts} /></div></StoneTray> : null}
               </QuestJournal>
             ) : null}
           </section>
