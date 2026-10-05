@@ -184,3 +184,12 @@ The hub is now the screen from the style tile, built from real progress data:
 - **Runner:** records `call`/`return` events (with return values) so recursion is drawn from real data. Without them, the scene falls back to following `n`.
 - **Numbers** in the staircase use plain monospace digits; the pixel font draws 5 like S.
 - **Theme cleanup:** Tailwind colours use medieval names (stone, gold, brass, ember, emerald, ruby, amethyst, sapphire) with the same hex values; the borrowed cyan/slate/purple/... palettes and the cyberpunk class/variable names are gone. Six classes that fell back to stock Tailwind colours (e.g. `amber-500`) now use the theme. `tests/unit/theme-names.test.ts` keeps them out.
+
+## 12. Pocket Quest Notebook
+
+- **Bug:** `.mq-panel { position: relative }` (unlayered) beat Tailwind `fixed`, so the notebook was inserted into the page and pushed everything down (1080 → 1932px). `.mq-notebook.mq-panel` now sets `position: fixed`, and a test checks that the page height and editor position don't change when it opens.
+- **Desktop (Eric):** floats over the page and isn't modal, so you can keep coding with it open. Drag it by the leather binding (or the ⠿ grip + arrow keys), resize it from the dog-ear (mouse or arrow keys; Shift for 64px steps). Minimum 320 × 280; at least 48px of the binding always stays on screen.
+- **Phones (< 640px):** full screen and modal (focus stays inside, page inert); close it to return to the editor.
+- **Synced layout:** saved as fractions of the screen (`lib/notebook-layout.ts`) so it lands in the same relative spot on any device; saved when a drag ends, not while dragging. Guests keep it in localStorage.
+- **Tabs:** Question · Notes · Hints · Solution · Submissions. The Animation tab is gone (the replay lives in the combat log).
+- **Notes:** one per quest, up to 4,000 characters, saved to the account with per-quest revisions (an old device can't overwrite newer notes). The status is shown in words. Guests: this browser only. Database: `quest_coder_merge_notebook` (migration 202610050001).

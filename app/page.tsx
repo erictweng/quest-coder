@@ -19,13 +19,14 @@ import { HintsPanel, ProblemDetails, SolutionGate } from "../components/solve/jo
 import { ActionBar, CodeEditor } from "../components/solve/action-bar";
 import { CombatLog } from "../components/solve/combat-log";
 import { SolveHud } from "../components/solve/hud";
-import { QuestJournal, StoneTray, type JournalPathNode } from "../components/solve/quest-journal";
+import { NotesPanel, QuestJournal, StoneTray, type JournalPathNode, type NotesStatus } from "../components/solve/quest-journal";
 import { ReplayView, type ReplayPlayback } from "../components/solve/replay-view";
 import { LOG_WIDTH_DEFAULT, LOG_WIDTH_MIN, ResizeHandle } from "../components/solve/resize-handle";
 import { AttemptHistory, CasesPanel } from "../components/solve/results";
 import climbingStairsPack from "../content/public/forest-of-patience-climbing-stairs.json";
 import { appendAttempt, attemptFromFailure, attemptFromResult } from "../lib/attempts";
 import { mergeRevisionRecord, mergeServerSnapshot, shouldApplyServerSnapshot, validLastChallengeId } from "../lib/client-progress";
+import { normalizeNotebookLayout, type NotebookLayout } from "../lib/progress";
 import { backspaceEdit, colonEdit, enterEdit, shiftTabEdit, tabEdit, type EditorEdit } from "../lib/python-editing";
 
 /** State only the server can change. Run and action responses return it so the client never computes it. */
@@ -36,8 +37,12 @@ type Revealed = { hints: Record<string, string[]>; solutions: Record<string, str
 
 type AppSurface = "hub" | "profile" | "campaigns" | "campaignDetail" | "questions" | "solve";
 type QuestionFilter = "All" | "Available" | "Cleared" | "Review" | "Boss";
-type SolveTab = "Question" | "Animation" | "Hints" | "Solution" | "Submissions";
-const SOLVE_TABS: SolveTab[] = ["Question", "Animation", "Hints", "Solution", "Submissions"];
+// The replay lives in the combat log, so the notebook has no Animation tab.
+type SolveTab = "Question" | "Notes" | "Hints" | "Solution" | "Submissions";
+const SOLVE_TABS: SolveTab[] = ["Question", "Notes", "Hints", "Solution", "Submissions"];
+const GUEST_NOTES_KEY = "quest-coder:guest-notes";
+const GUEST_LAYOUT_KEY = "quest-coder:notebook-layout";
+const PHONE_QUERY = "(max-width: 639px)";
 type ProgressState = {
   version: number;
   cleared: Record<string, boolean>;
@@ -51,6 +56,9 @@ type ProgressState = {
   friendsEnabled: boolean;
   lastChallengeId?: string;
   lastChallengeVersion: number;
+  notes: Record<string, string>;
+  notesVersions: Record<string, number>;
+  notebookLayout?: NotebookLayout;
 };
 
 const PACKS = [climbingStairsPack] as Pack[];
@@ -85,7 +93,7 @@ const AUTH_ERROR_COPY: Record<string, string> = {
   invalid_confirmation: "That sign-in link is invalid. Request a new one.",
   confirmation_failed: "That sign-in link has expired or was already used. Request a new one."
 };
-const EMPTY_PROGRESS: ProgressState = { version: 0, cleared: {}, solutionOpened: {}, hintsOpened: {}, attempts: {}, savedCode: {}, savedCodeVersions: {}, reviews: {}, rewards: EMPTY_REWARDS, friendsEnabled: false, lastChallengeVersion: 0 };
+const EMPTY_PROGRESS: ProgressState = { version: 0, cleared: {}, solutionOpened: {}, hintsOpened: {}, attempts: {}, savedCode: {}, savedCodeVersions: {}, reviews: {}, rewards: EMPTY_REWARDS, friendsEnabled: false, lastChallengeVersion: 0, notes: {}, notesVersions: {} };
 
 export default function Home() {
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -112,6 +120,22 @@ export default function Home() {
   const [questionFilter, setQuestionFilter] = useState<QuestionFilter>("All");
   const [solveTab, setSolveTab] = useState<SolveTab>("Question");
   const [questNotebookOpen, setQuestNotebookOpen] = useState(false);
+  // Phones show the notebook full screen as a modal; wider screens float it over the page.
+  const [notebookDocked, setNotebookDocked] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia(PHONE_QUERY);
+    const sync = () => setNotebookDocked(query.matches);
+    sync();
+    query.addEventListener("change", sync);
+    return () => query.removeEventListener("change", sync);
+  }, []);
+  const [saveStatus, setSaveStatus] = useState<NotesStatus>("idle");
+  const [guestNotes, setGuestNotes] = useState<Record<string, string>>({});
+  const [guestLayout, setGuestLayout] = useState<NotebookLayout | undefined>(undefined);
+  useEffect(() => {
+    try { setGuestNotes(JSON.parse(safeLocalStorageGet(GUEST_NOTES_KEY) ?? "{}") ?? {}); } catch { setGuestNotes({}); }
+    try { setGuestLayout(normalizeNotebookLayout(JSON.parse(safeLocalStorageGet(GUEST_LAYOUT_KEY) ?? "null"))); } catch { setGuestLayout(undefined); }
+  }, []);
   const [solutionConfirmOpen, setSolutionConfirmOpen] = useState(false);
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
   const [activeId, setActiveId] = useState(DEFAULT_PACK.quests[0]?.id ?? DEFAULT_PACK.boss.id);
@@ -304,7 +328,7 @@ export default function Home() {
   }, []);
 
   // Drafts, attempts, resume position and preferences are the only client-owned fields.
-  const { attempts, savedCode, savedCodeVersions, friendsEnabled, lastChallengeId, lastChallengeVersion } = progress;
+  const { attempts, savedCode, savedCodeVersions, friendsEnabled, lastChallengeId, lastChallengeVersion, notes, notesVersions, notebookLayout } = progress;
   const flushSave = useCallback((closing = false) => {
     const body = unsavedRef.current;
     if (body === null || !userName) return;
@@ -315,7 +339,7 @@ export default function Home() {
     fetch("/api/progress", { method: "PUT", headers: { "content-type": "application/json" }, body, keepalive, signal: controller.signal })
       .then(async (response) => {
         if (handleAuthResponse(response) || !requestIsCurrent(generation)) return;
-        if (!response.ok) { keepForRetry(); return; }
+        if (!response.ok) { keepForRetry(); setSaveStatus("retry"); return; }
         const saved = await readApiPayload(response, "Could not save your latest changes. They will retry automatically.") as { progress?: unknown; revealed?: Revealed };
         if (!requestIsCurrent(generation)) return;
         const normalized = normalizeProgress(saved.progress);
@@ -327,20 +351,22 @@ export default function Home() {
             ...base,
             version: Math.max(base.version, normalized.version),
             savedCodeVersions: mergeRevisionRecord(base.savedCodeVersions, normalized.savedCodeVersions),
+            notesVersions: mergeRevisionRecord(base.notesVersions, normalized.notesVersions),
             lastChallengeVersion: Math.max(base.lastChallengeVersion, normalized.lastChallengeVersion)
           };
         });
         if (appliesServerState && saved.revealed) setRevealed(saved.revealed);
+        if (unsavedRef.current === null) setSaveStatus((status) => (status === "idle" ? status : "saved"));
       })
-      .catch((error) => { if (!isAbortError(error) && requestIsCurrent(generation)) keepForRetry(); })
+      .catch((error) => { if (!isAbortError(error) && requestIsCurrent(generation)) { keepForRetry(); setSaveStatus("retry"); } })
       .finally(() => endRequest(controller));
   }, [beginRequest, endRequest, handleAuthResponse, requestIsCurrent, userName]);
   useEffect(() => {
     if (!userName) return;
-    unsavedRef.current = JSON.stringify({ progress: { attempts, savedCode, savedCodeVersions, friendsEnabled, lastChallengeId, lastChallengeVersion } });
+    unsavedRef.current = JSON.stringify({ progress: { attempts, savedCode, savedCodeVersions, friendsEnabled, lastChallengeId, lastChallengeVersion, notes, notesVersions, ...(notebookLayout ? { notebookLayout } : {}) } });
     const timer = window.setTimeout(() => flushSave(), SAVE_DEBOUNCE_MS);
     return () => window.clearTimeout(timer);
-  }, [attempts, savedCode, savedCodeVersions, friendsEnabled, lastChallengeId, lastChallengeVersion, userName, flushSave]);
+  }, [attempts, savedCode, savedCodeVersions, friendsEnabled, lastChallengeId, lastChallengeVersion, notes, notesVersions, notebookLayout, userName, flushSave]);
   useEffect(() => {
     const onPageHide = () => flushSave(true);
     window.addEventListener("pagehide", onPageHide);
@@ -646,6 +672,26 @@ export default function Home() {
   }
 
   const closeNotebook = useCallback(() => setQuestNotebookOpen(false), []);
+  function updateNote(challengeId: string, value: string) {
+    if (userName) {
+      setSaveStatus("saving");
+      setProgress((current) => ({ ...current, notes: { ...current.notes, [challengeId]: value } }));
+      return;
+    }
+    setGuestNotes((current) => {
+      const next = { ...current, [challengeId]: value };
+      safeLocalStorageSet(GUEST_NOTES_KEY, JSON.stringify(next));
+      return next;
+    });
+  }
+  const commitNotebookLayout = useCallback((layout: NotebookLayout) => {
+    if (userName) {
+      setProgress((current) => (JSON.stringify(current.notebookLayout) === JSON.stringify(layout) ? current : { ...current, notebookLayout: layout }));
+      return;
+    }
+    setGuestLayout(layout);
+    safeLocalStorageSet(GUEST_LAYOUT_KEY, JSON.stringify(layout));
+  }, [userName]);
   // Each surface is its own screen: start it at the top instead of keeping the previous screen's scroll.
   useEffect(() => { window.scrollTo(0, 0); }, [surface]);
   useEffect(() => {
@@ -673,7 +719,8 @@ export default function Home() {
       tabRefs.current[next]?.focus();
       return;
     }
-    if (event.key !== "Tab" || !notebookRef.current) return;
+    // Only the full-screen phone notebook keeps Tab inside; on desktop the page stays reachable.
+    if (event.key !== "Tab" || !notebookRef.current || !notebookDocked) return;
     const focusable = [...notebookRef.current.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), textarea:not([disabled]), [href], [tabindex]:not([tabindex="-1"])')];
     if (!focusable.length) return;
     const first = focusable[0];
@@ -685,7 +732,7 @@ export default function Home() {
   return (
     <main className="mq-world mq-world-grid pixel-console min-h-screen text-[var(--mq-text)]">
       <section className={surface === "solve" ? "relative z-10 flex w-full flex-col gap-3 px-2 pb-3 sm:px-3" : "relative z-10 mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 lg:px-8"}>
-        <header inert={questNotebookOpen ? true : undefined} className={surface === "solve" ? "mq-solve-header relative z-40 sm:sticky sm:top-0 -mx-2 px-2 pb-1 pt-2 sm:-mx-3 sm:px-3" : "pixel-panel rounded-3xl p-6"}>
+        <header inert={questNotebookOpen && notebookDocked ? true : undefined} className={surface === "solve" ? "mq-solve-header relative z-40 sm:sticky sm:top-0 -mx-2 px-2 pb-1 pt-2 sm:-mx-3 sm:px-3" : "pixel-panel rounded-3xl p-6"}>
           {surface === "solve" ? (
             <SolveHud
               playerName={userName}
@@ -770,7 +817,7 @@ export default function Home() {
           <section className="rounded-3xl border border-white/10 bg-stone-950/80 p-5"><div className="mb-4 flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-2xl font-black">Questions list</h2><p className="text-sm text-stone-400">Select a question to open the focused solve screen.</p></div><div className="flex flex-wrap gap-2 text-xs">{(["All", "Available", "Cleared", "Review", "Boss"] as QuestionFilter[]).map((filter) => <button key={filter} className={questionFilter === filter ? "rounded-xl bg-gold-300 px-3 py-2 font-bold text-stone-950" : "control"} onClick={() => setQuestionFilter(filter)}>{filter}</button>)}</div></div><div className="grid gap-3 md:grid-cols-2">{CHALLENGES.filter((challenge) => { const locked = !isUnlocked(challenge, progress); const cleared = Boolean(progress.cleared[challenge.id]); const reviewDue = dueReviews.some((item) => item.record.bossId === challenge.id); if (questionFilter === "Available") return !locked && !cleared && !challenge.isBoss; if (questionFilter === "Cleared") return cleared; if (questionFilter === "Review") return reviewDue; if (questionFilter === "Boss") return challenge.isBoss; return true; }).map((challenge) => { const locked = !isUnlocked(challenge, progress); const cleared = Boolean(progress.cleared[challenge.id]); const reviewDue = dueReviews.some((item) => item.record.bossId === challenge.id); const status = reviewDue ? "review due" : cleared ? "cleared" : locked ? "locked" : challenge.isBoss ? "boss" : "available"; return <button key={challenge.id} className={`rounded-2xl border border-white/10 bg-white/5 p-4 text-left ${locked ? "cursor-not-allowed opacity-60" : "hover:border-gold-300"}`} onClick={() => selectChallenge(challenge.id)} disabled={locked} title={locked ? LOCKED_REASON : undefined}><b>{challenge.isBoss ? "Boss" : `Quest ${challenge.order ?? ""}`}: {challenge.title}</b><p className="mt-1 text-xs text-stone-400">{challenge.packTitle} · {(progress.attempts[challenge.id] ?? []).length} attempts</p><div className="mt-3 flex flex-wrap gap-2"><StatusPill label={status} tone={reviewDue ? "purple" : cleared ? "green" : locked ? "muted" : challenge.isBoss ? "pink" : "cyan"} />{challenge.packConcepts.slice(0, 2).map((concept) => <StatusPill key={concept} label={concept} tone="purple" />)}</div></button>; })}</div></section>
         ) : (
           <section className="one-question-workspace relative min-h-[calc(100vh-4rem)] pb-20 xl:min-h-0 xl:pb-0" aria-label="Full-screen compiler workspace">
-            <section ref={solveRowRef} inert={questNotebookOpen ? true : undefined} className="mq-solve-grid grid grid-cols-1 gap-3" style={{ ["--log-w" as string]: `${logWidth}px` }} aria-label="Code editor">
+            <section ref={solveRowRef} inert={questNotebookOpen && notebookDocked ? true : undefined} className="mq-solve-grid grid grid-cols-1 gap-3" style={{ ["--log-w" as string]: `${logWidth}px` }} aria-label="Code editor">
               <div className="mq-solve-main relative flex min-w-0 flex-col gap-3">
                 {bossIntro && activeChallenge.isBoss ? <BossIntro title={activeChallenge.title.replace(/^Boss:\s*/, "")} brief={activeChallenge.brief} onDone={() => setBossIntro(false)} /> : null}
                 <ActionBar
@@ -821,9 +868,9 @@ export default function Home() {
             <RewardToasts grant={toastGrant} skillName={activePack.rewards?.skill?.name} />
             <LevelUpToast levelUp={levelUp?.info ?? null} delayMs={levelUp?.delayMs ?? 0} stackCount={levelUp?.stackCount ?? 0} />
             {finale ? <BossFinale finale={finale} onDone={() => { setFinale(null); moveToNextQuest(); }} /> : null}
-            {result?.passed && result.execution.mode === "submit" && resultMatchesCode && !finale ? <div inert={questNotebookOpen ? true : undefined} className="fixed bottom-24 left-1/2 z-40 w-[min(42rem,calc(100vw-2rem))] -translate-x-1/2" data-testid="completion-floating-panel"><CompletionMoment showFireworks={passMoment} reward={recentReward} isBoss={activeChallenge.isBoss} assisted={completionAssistance} nextTitle={nextChallenge?.title ?? null} onNext={moveToNextQuest} /></div> : null}
+            {result?.passed && result.execution.mode === "submit" && resultMatchesCode && !finale ? <div inert={questNotebookOpen && notebookDocked ? true : undefined} className="fixed bottom-24 left-1/2 z-40 w-[min(42rem,calc(100vw-2rem))] -translate-x-1/2" data-testid="completion-floating-panel"><CompletionMoment showFireworks={passMoment} reward={recentReward} isBoss={activeChallenge.isBoss} assisted={completionAssistance} nextTitle={nextChallenge?.title ?? null} onNext={moveToNextQuest} /></div> : null}
 
-            <button ref={notebookToggleRef} tabIndex={questNotebookOpen ? -1 : 0} className="quest-notebook-toggle mq-btn mq-btn--primary mq-notch fixed bottom-5 right-3 z-50 sm:right-5" aria-label={questNotebookOpen ? "Close quest notebook" : "Open quest notebook"} aria-expanded={questNotebookOpen} aria-controls="quest-notebook-dialog" onClick={() => setQuestNotebookOpen((value) => !value)}><span className="inline-flex items-center gap-2"><PixelSprite name="scroll" scale={2} />Quest Notebook</span></button>
+            <button ref={notebookToggleRef} tabIndex={questNotebookOpen && notebookDocked ? -1 : 0} className="quest-notebook-toggle mq-btn mq-btn--primary mq-notch fixed bottom-5 right-3 z-[55] sm:right-5" aria-label={questNotebookOpen ? "Close quest notebook" : "Open quest notebook"} aria-expanded={questNotebookOpen} aria-controls="quest-notebook-dialog" onClick={() => setQuestNotebookOpen((value) => !value)}><span className="inline-flex items-center gap-2"><PixelSprite name="scroll" scale={2} />Quest Notebook</span></button>
 
             {questNotebookOpen ? (
               <QuestJournal
@@ -838,10 +885,12 @@ export default function Home() {
                 activeTab={solveTab}
                 tabRefs={tabRefs}
                 onTab={(tab) => { if (tab !== "Solution") setSolutionConfirmOpen(false); setSolveTab(tab as SolveTab); }}
+                docked={notebookDocked}
+                layout={userName ? progress.notebookLayout : guestLayout}
+                onLayoutCommit={commitNotebookLayout}
               >
                 {solveTab === "Question" ? <ProblemDetails challenge={activeChallenge} attempts={activeAttempts.length} helpUsed={progress.hintsOpened[activeChallenge.id] ?? 0} /> : null}
-                {solveTab === "Animation" && !replay ? <div className="text-[var(--mq-ink)]"><h3 className="text-base font-bold">No replay yet</h3><p className="mq-reading mt-2">Run basic or Submit all, then come back here to step through one test case line by line.</p></div> : null}
-                {solveTab === "Animation" && replay ? <StoneTray><ReplayView stairs={stairsScene} events={events} replay={replay} stale={!resultMatchesCode} caseLabel={replayCaseLabel} playback={playback} activeReadIndex={activeReadIndex} vars={latestVars} mode={sceneMode} ranSource={ranSource} activeLine={activeLine} activeEvent={activeEvent} /></StoneTray> : null}
+                {solveTab === "Notes" ? <NotesPanel questTitle={activeChallenge.title} value={(userName ? progress.notes : guestNotes)[activeChallenge.id] ?? ""} status={userName ? saveStatus : "local"} onChange={(value) => updateNote(activeChallenge.id, value)} /> : null}
                 {solveTab === "Hints" ? <HintsPanel opened={revealed.hints[activeChallenge.id] ?? []} total={activeChallenge.hints?.length ?? 0} signedIn={userName !== null} xpShare={activePack.rewards?.xp?.hintAssistedMultiplier ?? 1} onReveal={() => void progressAction("open_hint", activeChallenge.id)} /> : null}
                 {solveTab === "Solution" ? <SolutionGate solution={revealed.solutions[activeChallenge.id]} signedIn={userName !== null} xpShare={activePack.rewards?.xp?.solutionAssistedMultiplier ?? 0.5} confirming={solutionConfirmOpen} onAskConfirm={() => setSolutionConfirmOpen(true)} onCancel={() => setSolutionConfirmOpen(false)} onReveal={() => { void progressAction("open_solution", activeChallenge.id); setSolutionConfirmOpen(false); }} /> : null}
                 {solveTab === "Submissions" ? <StoneTray><div className="space-y-4">{runError ? <p className="mq-notice-line mq-notice-line--sapphire">{runError}</p> : null}<CasesPanel result={result} /><AttemptHistory attempts={activeAttempts} /></div></StoneTray> : null}

@@ -371,3 +371,22 @@ body.mq-resizing { cursor: col-resize; user-select: none; }
   @keyframes mq-slide-left { from { transform: translateX(40px); opacity: .3; } to { transform: none; opacity: 1; } }
   @keyframes mq-drop { from { transform: translateY(-14px); opacity: 0; } to { transform: none; opacity: 1; } }
 }
+
+/* ---- Quest Notebook: a pocket notebook that floats over the page (desktop) or fills it (phones). ---- */
+.mq-notebook.mq-panel { position: fixed; z-index: 50; display: flex; flex-direction: column; padding: 0 !important; overflow: hidden; }
+.mq-notebook[data-docked] { inset: 0; width: auto; height: auto; border-width: 0; z-index: 60; }
+.mq-notebook__binding { position: relative; flex: none; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 10px;
+  background: linear-gradient(to bottom, #6B3F22, #4A2A15); border-bottom: 3px solid #2A1A0E; cursor: grab; touch-action: none; user-select: none; }
+.mq-notebook__binding::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: 4px; border-bottom: 2px dashed rgba(242, 193, 78, 0.45); pointer-events: none; }
+.mq-notebook[data-docked] .mq-notebook__binding { cursor: default; }
+.mq-notebook__binding:active { cursor: grabbing; }
+.mq-notebook__grip { flex: none; display: grid; place-items: center; width: 32px; height: 32px; color: var(--mq-parchment); background: transparent; border: 2px solid rgba(242, 193, 78, 0.5); cursor: grab; font-size: 18px; line-height: 1; }
+.mq-notebook__grip:focus-visible, .mq-notebook__dogear:focus-visible { outline: 3px solid var(--mq-gold); outline-offset: 2px; }
+/* Bookmark ribbon hangs from the binding into the page's right margin. */
+.mq-notebook__ribbon { position: absolute; top: 100%; right: 3px; width: 9px; height: 40px; background: var(--mq-ruby); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); pointer-events: none; z-index: 1; }
+.mq-notebook__body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 10px 12px 18px; }
+.mq-notebook__dogear { position: absolute; right: 0; bottom: 0; width: 26px; height: 26px; padding: 0; border: 0; cursor: nwse-resize; touch-action: none;
+  background: linear-gradient(135deg, transparent 0 50%, var(--mq-parchment2) 50% 58%, var(--mq-parchmentEdge) 58% 64%, var(--mq-parchment) 64%); }
+.mq-notes { display: block; width: 100%; min-height: 12rem; resize: vertical; padding: 4px 8px; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 16px; line-height: 28px; color: var(--mq-ink);
+  background: repeating-linear-gradient(to bottom, transparent 0 27px, rgba(168, 134, 90, 0.45) 27px 28px), var(--mq-parchment); border: 2px solid var(--mq-parchmentEdge); }
+.mq-notes:focus-visible { outline: 3px solid var(--mq-goldDark); outline-offset: 2px; }
