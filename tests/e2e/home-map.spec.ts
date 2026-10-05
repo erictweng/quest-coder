@@ -80,13 +80,13 @@ test("scrolling rolls the map up into the top bar and uncovers the bulletin; scr
   await expect.poll(() => sheetTop(page)).toBeLessThan(top0 - mapHeight / 2 + 4);
   await expect(page.locator(".mq-hm-sheet")).toBeVisible();
 
-  // All the way: the map is wound away, the bulletin is uncovered and the Unroll tab appears.
+  // All the way: the map is wound away and the bulletin is uncovered. Scrolling back up unrolls it.
   // (Measured at scroll time: the top bar can still change height right after signing in.)
   await page.evaluate(() => window.scrollTo(0, (document.querySelector(".mq-hm-map") as HTMLElement).offsetHeight + 20));
   await expect(page.locator(".mq-hm-sheet")).toBeHidden();
   await expect(bulletinTitle).toBeInViewport();
-  await page.getByRole("button", { name: "Unroll map" }).click();
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(page.getByRole("button", { name: "Unroll map" })).toHaveCount(0);
+  await page.evaluate(() => window.scrollTo(0, 0));
   await expect(page.locator(".mq-hm-sheet")).toBeVisible();
 });
 

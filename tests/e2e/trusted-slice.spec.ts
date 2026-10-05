@@ -655,7 +655,7 @@ test("town hub: notices open quests, locks are explained, and the character shee
   await expect(sheet).toContainText(`${path[0].rewards.xp} XP total`);
 
   // The map's region sign opens the region's card, which links to the region page.
-  await page.getByRole("button", { name: "Unroll map" }).click();
+  await page.evaluate(() => window.scrollTo(0, 0)); // scrolling back up unrolls the map
   await map.getByRole("button", { name: new RegExp(pack.title) }).click();
   await page.getByTestId("map-card").getByRole("button", { name: "Open campaign" }).click();
   await expect(page.getByTestId("campaign-detail")).toContainText(pack.title);
