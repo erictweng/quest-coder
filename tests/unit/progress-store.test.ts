@@ -217,3 +217,24 @@ test("notebook migration is service-only, row-locked, and enforces the note size
   assert.match(sql, /revoke all on function quest_coder\.quest_coder_merge_notebook\(uuid, jsonb\) from public, anon, authenticated/i);
   assert.match(sql, /char_length\(incoming_value #>> '\{\}'\) > 4000/);
 });
+
+test("training activity: local store counts runs per day; Supabase calls the activity function; browsers can't write it", async () => {
+  const local = new LocalProgressStore(":memory:");
+  const session = local.createSession("Activity Ranger");
+  await local.recordActivity(session.tokenHash, "2026-10-06");
+  const after = await local.recordActivity(session.tokenHash, "2026-10-06");
+  assert.deepEqual(after.activeDays, { "2026-10-06": 2 });
+  const merged = await local.writeClient(session.tokenHash, { activeDays: { "2026-01-01": 99 } });
+  assert.deepEqual(merged.activeDays, { "2026-10-06": 2 }, "client saves cannot touch activity");
+
+  const calls: Array<{ name: string; args: Record<string, unknown> }> = [];
+  const client = { schema: () => ({ rpc: async (name: string, args: Record<string, unknown>) => { calls.push({ name, args }); return { data: { version: 1, activeDays: { "2026-10-06": 1 } }, error: null }; } }) };
+  const supabase = new SupabaseProgressStore(client as never);
+  const saved = await supabase.recordActivity("11111111-1111-1111-1111-111111111111", "2026-10-06");
+  assert.deepEqual(calls[0], { name: "quest_coder_record_activity", args: { p_user_id: "11111111-1111-1111-1111-111111111111", p_day: "2026-10-06" } });
+  assert.deepEqual(saved.activeDays, { "2026-10-06": 1 });
+  const sql = readFileSync(resolve("supabase/migrations/202610060001_quest_coder_training_activity.sql"), "utf8");
+  assert.match(sql, /for update/i);
+  assert.match(sql, /revoke all on function quest_coder\.quest_coder_record_activity\(uuid, date\) from public, anon, authenticated/i);
+  assert.match(sql, /grant execute on function quest_coder\.quest_coder_record_activity\(uuid, date\) to service_role/i);
+});

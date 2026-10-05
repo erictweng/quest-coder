@@ -79,6 +79,10 @@ export const SPRITES = {
     rows: ["..ii...ii..", ".iIIi.iIIi.", ".ikki.ikki.", ".iIIi.iIIi.", "..ii...ii..", ".rRRr.bBBb.", "rRRRRbBBBBb", "rRRRRbBBBBb"],
     palette: { i: C.stoneEdge, I: "#B9BEC9", k: "#111014", r: "#7A1E25", R: "#B8323C", b: "#1F4F99", B: C.sapphire }
   },
+  flame: {
+    rows: ["...r....", "..rr....", "..ror.r.", ".roor.r.", ".rooorr.", "royyoor.", "royyyor.", ".ryyyr..", "..rrr..."],
+    palette: { r: "#B8323C", o: C.ember, y: C.gold }
+  },
   house: {
     rows: ["....rr....", "...rRRr...", "..rRRRRr..", ".rRRRRRRr.", "rrrrrrrrrr", ".wWWWWWWw.", ".wWdWWbWw.", ".wWdWWWWw.", ".wwwwwwww."],
     palette: { r: "#7A1E25", R: "#B8323C", w: C.oak, W: "#E4CD9C", d: C.ink, b: C.sapphire }
