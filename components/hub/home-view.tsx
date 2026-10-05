@@ -36,12 +36,15 @@ type Card = { region: number; quest: string | null } | null;
  * Home: the world map is a parchment sheet hanging from the top bar, over a cork bulletin board. Dragging moves the
  * map; scrolling the page winds the sheet up into the top bar and uncovers the board (stop anywhere in between).
  */
-export function HomeView({ regions, currentQuestId, player, ready, onOpenQuest, onOpenRegion, onOpenProfile, children }: {
+export function HomeView({ regions, currentQuestId, player, ready, focusRegion = null, onFocused, onOpenQuest, onOpenRegion, onOpenProfile, children }: {
   regions: MapRegion[];
   currentQuestId: string;
   player: MapPlayer;
   /** False while the save is loading: the top bar may still change height, so the layers wait (no layout shift). */
   ready: boolean;
+  /** Fly to this region and open its card once the map is shown ("View on map" from Campaigns). */
+  focusRegion?: string | null;
+  onFocused?: () => void;
   onOpenQuest: (id: string) => void;
   onOpenRegion: (slug: string) => void;
   onOpenProfile: () => void;
@@ -245,6 +248,14 @@ export function HomeView({ regions, currentQuestId, player, ready, onOpenQuest, 
 
   const openStop = (p: Placed, quest: HubQuest, at: Point) => { setNotice(""); setExpanded(false); setCard({ region: p.index, quest: quest.id }); flyTo({ x: at.x + 120, y: at.y }); };
   const openRegion = (p: Placed) => { setNotice(""); setExpanded(false); setCard({ region: p.index, quest: null }); flyTo(p.slot.centre, Math.max(cam.current.zoom, 1)); };
+
+  useEffect(() => {
+    if (!shown || !focusRegion) return;
+    const target = placed.find((p) => p.region.slug === focusRegion);
+    if (target) openRegion(target);
+    onFocused?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once per focus request
+  }, [shown, focusRegion]);
 
   const level = levelFromXp(player.xp);
   const levelPct = level.xpForNext ? Math.round((level.xpIntoLevel / level.xpForNext) * 100) : 100;
