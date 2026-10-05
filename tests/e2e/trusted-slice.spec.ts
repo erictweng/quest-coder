@@ -91,6 +91,7 @@ test("trusted Climbing Stairs journey is submit-gated and durable", async ({ pag
 
   await page.reload();
   await expect(page.getByText("Signed in as")).toContainText("E2E Ranger");
+  await page.getByRole("button", { name: /Player card/ }).click();
   await expect(page.getByText("1/1 bosses defeated").first()).toBeVisible();
   const reloaded = (await (await context.request.get("/api/progress")).json()).progress;
   expect(reloaded.rewards.xp).toBe(300);
@@ -231,7 +232,7 @@ test("delayed initial progress cannot replace code typed while the save loads", 
     await route.fulfill({ response });
   });
   await page.goto("/");
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("button", { name: "Continue Last Quest" }).click();
   await setCode(page, "# typed while loading");
   await fetched.promise;
   gate.resolve();
@@ -331,7 +332,9 @@ test("last quest resumes after reload and assisted completion is labeled", async
   await page.getByRole("button", { name: "Home" }).click();
   await page.reload();
   await expect(page.getByText("Signed in as")).toContainText("Resume Ranger");
-  await expect(page.getByRole("button", { name: "Continue Last Quest" })).toContainText(path[1].title);
+  // The bulletin's "Up next" notice and the map both point at the resumed quest.
+  await expect(page.getByRole("button", { name: /Up next/ })).toContainText(path[1].title);
+  await expect(page.getByRole("button", { name: `${path[1].title}: available` })).toBeVisible();
   await page.getByRole("button", { name: "Continue Last Quest" }).click();
   await expect(page.getByRole("heading", { name: path[1].title })).toBeVisible();
 
@@ -594,7 +597,7 @@ test("Supabase mode offers only Sign in with Google, with no email form", async 
   await expect(page.getByRole("textbox")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Sign in", exact: true })).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("button", { name: "Continue Last Quest" }).click();
   await expect(page.getByRole("link", { name: "Sign in with Google" })).toHaveCount(1);
   await expect(page.getByTestId("signed-out-prompt")).toContainText("Sign in with Google");
 });
@@ -626,26 +629,35 @@ test("town hub: notices open quests, locks are explained, and the character shee
   await expect(sheet).toContainText("Level 1 · Squire");
   await expect(sheet).toContainText("0/1 bosses defeated");
 
-  const board = page.getByRole("region", { name: "Quest board" });
+  // The map's locked boss gate explains how to open it.
   const map = page.getByRole("region", { name: "World map" });
+  await map.getByRole("button", { name: `${pack.boss.title}: boss gate locked` }).click();
+  await expect(page.getByTestId("map-card")).toContainText("Locked: Clear all 3 quests to open the gate");
+  await page.getByRole("button", { name: "Close map card" }).click();
+
+  // The quest board lives on the bulletin under the map: roll the map away first.
+  await page.getByRole("link", { name: "Skip to Quest Bulletin" }).press("Enter");
+  const board = page.getByRole("region", { name: "Quest board" });
   // Quest 2 and the boss are locked, show the word "Locked" and explain why.
   await expect(board.getByRole("button", { name: new RegExp(path[1].title) })).toBeDisabled();
   await expect(board.getByRole("button", { name: new RegExp(path[1].title) })).toContainText("Locked");
   await expect(board.getByRole("button", { name: /Boss encounter/ })).toBeDisabled();
   await expect(board.getByRole("button", { name: /Boss encounter/ })).toContainText("Clear all 3 quests to open the gate");
-  await expect(map.getByRole("button", { name: `${pack.boss.title}: boss gate locked` })).toBeDisabled();
 
   // The available notice opens its quest; clearing it unlocks the next notice and adds XP.
   await board.getByRole("button", { name: new RegExp(path[0].title) }).click();
   await expect(page.getByRole("heading", { name: path[0].title })).toBeVisible();
   await submitAndAdvance(page, path[0]);
-  await page.getByRole("button", { name: "Home" }).click();
+  await page.getByRole("button", { name: "Quest Coder home" }).click();
+  await page.getByRole("link", { name: "Skip to Quest Bulletin" }).press("Enter");
   await expect(board.getByRole("button", { name: new RegExp(path[0].title) })).toContainText("Cleared");
   await expect(board.getByRole("button", { name: new RegExp(path[1].title) })).toBeEnabled();
   await expect(sheet).toContainText(`${path[0].rewards.xp} XP total`);
 
-  // The map's region node opens the region page.
+  // The map's region sign opens the region's card, which links to the region page.
+  await page.getByRole("button", { name: "Unroll map" }).click();
   await map.getByRole("button", { name: new RegExp(pack.title) }).click();
+  await page.getByTestId("map-card").getByRole("button", { name: "Open campaign" }).click();
   await expect(page.getByRole("button", { name: "Back to campaigns" })).toBeVisible();
 });
 
@@ -847,9 +859,9 @@ test("a clear announces its rewards in pop-ups that fade on their own", async ({
   const progress = (await (await context.request.get("/api/progress")).json()).progress;
   expect(progress.rewards).toMatchObject({ xp: 15, gold: 5, shards: 0, skills: { "dynamic-programming": 15 } });
 
-  // The character sheet shows the Gold balance.
+  // The top bar shows the Gold balance.
   await page.goto("/");
-  await expect(page.getByTestId("character-sheet")).toContainText(/Gold\s*5/);
+  await expect(page.getByTestId("top-bar")).toContainText(/Gold\s*5/);
 });
 
 test("reward pop-ups don't slide under reduced motion", async ({ page }) => {

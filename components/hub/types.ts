@@ -20,14 +20,3 @@ export type HubRegion = {
   total: number;
   boss: HubQuest;
 };
-
-export type HubCharacter = {
-  name: string | null;
-  xp: number;
-  shards: number;
-  gold: number;
-  questsCleared: number;
-  questsTotal: number;
-  bossesLabel: string; // e.g. "1/1 bosses defeated"
-  rematchesDue: number;
-};
