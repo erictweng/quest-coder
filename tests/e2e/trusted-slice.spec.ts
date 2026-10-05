@@ -967,3 +967,34 @@ test("castle staircase replays the real run: split knights for recursion, and it
   await expect(scene.getByTestId("stair-0")).toHaveAttribute("data-wrong", "true");
   await expect(scene.getByTestId("stair-0")).toContainText("should be 1");
 });
+
+test("Q opens and closes the Quest Notebook, but types a q in the editor and in notes", async ({ page }) => {
+  await signIn(page, "Shortcut Ranger");
+  await page.getByRole("button", { name: "Continue Last Quest" }).click();
+  const dialog = page.getByRole("dialog", { name: path[0].title });
+  await expect(page.getByRole("button", { name: "Open quest notebook" })).toHaveAttribute("aria-keyshortcuts", "Q");
+
+  await page.locator("body").press("q");
+  await expect(dialog).toBeVisible();
+  // Focus is on a tab (not a text field), so Q again closes it.
+  await page.keyboard.press("q");
+  await expect(dialog).toHaveCount(0);
+
+  // Typing in the editor: q is just a letter.
+  const editor = page.getByLabel("Python solution editor");
+  await editor.click();
+  await page.keyboard.press("End");
+  await page.keyboard.type("# quick q");
+  await expect(editor).toHaveValue(/# quick q/);
+  await expect(dialog).toHaveCount(0);
+
+  // Typing in notes: q is just a letter, and the notebook stays open.
+  await page.locator("body").click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press("Q");
+  await expect(dialog).toBeVisible();
+  await page.getByRole("tab", { name: "Notes" }).click();
+  await page.getByLabel(`Notes for ${path[0].title}`).fill("");
+  await page.getByLabel(`Notes for ${path[0].title}`).type("quiet queue");
+  await expect(page.getByLabel(`Notes for ${path[0].title}`)).toHaveValue("quiet queue");
+  await expect(dialog).toBeVisible();
+});

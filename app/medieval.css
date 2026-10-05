@@ -425,3 +425,7 @@ body.mq-resizing { cursor: col-resize; user-select: none; }
 .mq-notes { display: block; width: 100%; min-height: 12rem; resize: vertical; padding: 4px 8px; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 16px; line-height: 28px; color: var(--mq-inkBlue);
   background: repeating-linear-gradient(to bottom, transparent 0 27px, rgba(168, 134, 90, 0.45) 27px 28px), var(--mq-parchment); border: 2px solid var(--mq-parchmentEdge); }
 .mq-notes:focus-visible { outline: 3px solid var(--mq-goldDark); outline-offset: 2px; }
+
+/* Keyboard hint on a button, e.g. the Q on Quest Notebook. Hidden on touch-only screens. */
+.mq-kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 4px; font: 700 12px/1 ui-monospace, Menlo, monospace; color: var(--mq-stone); background: var(--mq-parchment); border: 2px solid var(--mq-goldDark); box-shadow: 0 2px 0 var(--mq-goldDark); }
+@media (hover: none) { .mq-kbd { display: none; } }
