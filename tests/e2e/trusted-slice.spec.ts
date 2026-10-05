@@ -150,6 +150,8 @@ test("drafts survive a reload and logging out keeps the save", async ({ page, co
 
   await submitAndAdvance(page, path[0]);
   await page.getByRole("button", { name: "Home" }).click();
+  // Log out lives in Profile › Settings (opened from the avatar).
+  await page.getByRole("button", { name: "Your profile" }).click();
   await page.getByRole("button", { name: "Log out" }).click();
   await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
   await page.reload();
@@ -163,7 +165,7 @@ test("drafts survive a reload and logging out keeps the save", async ({ page, co
   expect(resumed.cleared[path[0].id]).toBe(true);
   expect(resumed.rewards.xp).toBe(15);
   // The second quest is unlocked in the UI and on the server alike.
-  await page.getByRole("button", { name: "Questions", exact: true }).click();
+  await page.getByRole("button", { name: "Quests", exact: true }).click();
   await page.getByRole("button", { name: new RegExp(path[1].title) }).click();
   await setCode(page, path[1].solution.code);
   await page.getByRole("button", { name: "Submit all" }).click();
@@ -229,7 +231,7 @@ test("delayed initial progress cannot replace code typed while the save loads", 
     await route.fulfill({ response });
   });
   await page.goto("/");
-  await page.getByRole("button", { name: "Solve", exact: true }).click();
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
   await setCode(page, "# typed while loading");
   await fetched.promise;
   gate.resolve();
@@ -275,6 +277,7 @@ test("delayed hint cannot roll back a newer submit and delayed submit cannot sur
   });
   await page.getByRole("button", { name: "Submit all" }).click();
   await runFetched.promise;
+  await page.getByRole("button", { name: "Your profile" }).click();
   await page.getByRole("button", { name: "Log out" }).click();
   runGate.resolve();
   await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
@@ -591,7 +594,7 @@ test("Supabase mode offers only Sign in with Google, with no email form", async 
   await expect(page.getByRole("textbox")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Sign in", exact: true })).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Solve", exact: true }).click();
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
   await expect(page.getByRole("link", { name: "Sign in with Google" })).toHaveCount(1);
   await expect(page.getByTestId("signed-out-prompt")).toContainText("Sign in with Google");
 });

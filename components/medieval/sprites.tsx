@@ -62,6 +62,23 @@ export const SPRITES = {
     rows: [".......h", "......hI", ".....hI.", "....hI..", ".g.hI...", "..gI....", "..bg....", ".b..g..."],
     palette: { h: "#E3E6EC", I: "#9AA0AD", g: C.gold, b: C.oak }
   },
+  // Nav icons (top bar + phone tab bar).
+  helm: {
+    rows: ["....gg....", "...iiii...", "..iIIhIi..", ".iIIIIIIi.", ".ikkkkkki.", ".iIkIIkIi.", ".iIIIIIIi.", "..iIIIIi..", "...iiii..."],
+    palette: { ...IRON, k: "#111014", g: C.gold }
+  },
+  map: {
+    rows: ["oooooooooo", "oPpPPpPPpo", "oPgPPPbPPo", "oPggPbbPPo", "oPPgPPbrPo", "oPPPPPPrro", "oPpPPpPPPo", "oooooooooo"],
+    palette: { o: C.oak, P: C.parchment, p: "#C9AF7C", g: "#4E6B34", b: "#6F95A3", r: "#B8323C" }
+  },
+  board: {
+    rows: ["bbbbbbbbbb", "bOOOOOOOOb", "bOPPOOPPOb", "bOPPOOPPOb", "bOOOOOOOOb", "bOPPOOPPOb", "bOPPOOPPOb", "bOOOOOOOOb", "bbbbbbbbbb", ".b......b."],
+    palette: { b: C.stoneEdge, O: C.oakLight, P: C.parchment }
+  },
+  party: {
+    rows: ["..ii...ii..", ".iIIi.iIIi.", ".ikki.ikki.", ".iIIi.iIIi.", "..ii...ii..", ".rRRr.bBBb.", "rRRRRbBBBBb", "rRRRRbBBBBb"],
+    palette: { i: C.stoneEdge, I: "#B9BEC9", k: "#111014", r: "#7A1E25", R: "#B8323C", b: "#1F4F99", B: C.sapphire }
+  },
   banner: {
     rows: ["kRRRRRR.", "kRRGRRRR", "kRRRRRR.", "kRRRR...", "kRR.....", "k.......", "k.......", "kk......"],
     palette: { k: C.oakLight, R: "#B8323C", G: C.gold }
