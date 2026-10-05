@@ -170,3 +170,9 @@ The hub is now the screen from the style tile, built from real progress data:
 - **No backfill:** earlier clears keep what they earned. A "solved it a different way" easter-egg reward is a later milestone.
 - **Pop-ups:** one per reward (framed icon tile + parchment bar), staggered 350ms, held 4s, fading on their own; bottom-left on desktop, compact at the top on phones. No slide under reduced motion; screen readers hear one summary sentence.
 - **Supabase:** `202610040001_quest_coder_rewards_gold_skills.sql` must be applied to production for Gold and skill XP to be saved there.
+
+## 10. M5: big moments (level up, boss intro, boss finale)
+
+- **Level up (Eric, revised):** a pop-up in the same tile + bar style as the rewards, bottom-right above the notebook button, after the reward pop-ups; it holds 4s and fades. On phones it joins the reward stack at the top.
+- **Boss intro (Eric):** shown only the first time an account opens an unlocked, uncleared boss on this browser (localStorage). It sits at the bottom of the editor column, never takes focus or blocks typing, and fades after 4.5s or closes with ✕.
+- **Boss finale (Eric):** three cards after a first boss clear: **Boss cleared!**, then **Rewards** as one parchment scroll between wooden rollers, "Spoils of <region>", one line per reward with its icon (level up, Gold, Shards, Experience, skill XP, as region totals), then **Next region** (fogged until a second region exists). Next → advances, Escape jumps to the last card, and Return to campaign closes it. It replaces the pop-ups, the banner and the floating panel for that clear; rematches use the normal panel.

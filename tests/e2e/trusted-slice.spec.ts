@@ -25,9 +25,19 @@ async function setCode(page: Page, code: string) {
 async function submitAndAdvance(page: Page, challenge: any, final = false) {
   await setCode(page, challenge.solution.code);
   await page.getByRole("button", { name: final ? "Submit Boss" : "Submit all" }).click();
+  if (final) {
+    // A first boss clear plays the three finale cards instead of the floating panel.
+    const finale = page.getByTestId("boss-finale");
+    await expect(finale.getByRole("heading", { name: "Boss cleared!" })).toBeVisible();
+    await finale.getByRole("button", { name: "Next →" }).click();
+    await finale.getByRole("button", { name: "Next →" }).click();
+    await finale.getByRole("button", { name: "Return to campaign" }).click();
+    await expect(finale).toHaveCount(0);
+    return;
+  }
   await expect(page.getByTestId("completion-floating-panel")).toBeVisible();
-  await expect(page.getByText(final ? "Boss cleared" : "Quest passed", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: final ? "Return to campaign" : "Move to next quest" }).click();
+  await expect(page.getByText("Quest passed", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Move to next quest" }).click();
 }
 
 test("trusted Climbing Stairs journey is submit-gated and durable", async ({ page, context }) => {
@@ -721,4 +731,75 @@ test("reward pop-ups don't slide under reduced motion", async ({ page }) => {
   const motion = await first.evaluate((element) => ({ transform: getComputedStyle(element).transform, transition: getComputedStyle(element).transitionDuration }));
   expect(motion.transform).toBe("none");
   expect(parseFloat(motion.transition)).toBeLessThan(0.01);
+});
+
+test("big moments: level-up pop-up, first-time boss intro, and the three boss finale cards", async ({ page }) => {
+  await signIn(page, "Finale Ranger");
+  await page.getByRole("button", { name: "Continue Last Quest" }).click();
+  const banner = page.getByTestId("level-up-toast");
+
+  // Quests 1 and 2 (15 + 30 XP) stay in Lv 1: no banner.
+  await submitAndAdvance(page, path[0]);
+  await submitAndAdvance(page, path[1]);
+  await expect(banner).toHaveCount(0);
+
+  // Quest 3 (+45 = 90 XP) reaches Lv 2: the banner follows the pop-ups, then fades by itself.
+  await setCode(page, path[2].solution.code);
+  await page.getByRole("button", { name: "Submit all" }).click();
+  await expect(page.getByTestId("reward-toast").first()).toBeVisible();
+  await expect(banner).toContainText("Level up! Lv 2 · Apprentice", { timeout: 3_000 });
+  await expect(banner).toContainText("Next: Journeyman at 140 XP");
+  // It sits bottom-right, like a reward pop-up, not across the top.
+  const box = (await banner.locator(".mq-loot").boundingBox())!;
+  const viewport = page.viewportSize()!;
+  expect(box.x + box.width).toBeGreaterThan(viewport.width - 40);
+  expect(box.y).toBeGreaterThan(viewport.height / 2);
+  await expect(banner).toHaveCount(0, { timeout: 8_000 });
+  await page.getByRole("button", { name: "Move to next quest" }).click();
+
+  // The boss intro shows over the editor without blocking it.
+  const intro = page.getByTestId("boss-intro");
+  await expect(intro).toContainText("Old Bramblehorn");
+  const editor = page.getByLabel("Python solution editor");
+  await editor.click();
+  await editor.pressSequentially("# ready");
+  await expect(editor).toHaveValue(/# ready/);
+  await expect(editor).toBeFocused();
+  await page.getByRole("button", { name: "Close boss intro" }).click();
+  await expect(intro).toHaveCount(0);
+
+  // Only the first time: leaving and coming back doesn't replay it.
+  await page.getByRole("button", { name: /home/i }).first().click();
+  await page.getByRole("button", { name: "Continue Last Quest" }).click();
+  await expect(page.getByRole("button", { name: "Submit Boss" })).toBeVisible();
+  await page.waitForTimeout(500);
+  await expect(intro).toHaveCount(0);
+
+  // First boss clear: three cards, no small pop-ups and no separate banner.
+  await setCode(page, pack.boss.solution.code);
+  await page.getByRole("button", { name: "Submit Boss" }).click();
+  const finale = page.getByTestId("boss-finale");
+  await expect(finale.getByRole("heading", { name: "Boss cleared!" })).toBeVisible();
+  await expect(finale).toContainText("Old Bramblehorn defeated!");
+  await expect(finale).toContainText("4/4 quests");
+  await expect(finale.getByRole("button", { name: "Next →" })).toBeFocused();
+  await expect(page.getByTestId("reward-toast")).toHaveCount(0);
+  await expect(page.getByTestId("completion-floating-panel")).toHaveCount(0);
+  await finale.getByRole("button", { name: "Next →" }).click();
+
+  await expect(finale.getByRole("heading", { name: "Rewards" })).toBeVisible();
+  // One scroll, one written line per reward, each with its icon.
+  await expect(finale.locator(".mq-scroll .mq-ledger")).toHaveCount(1);
+  await expect(finale.locator(".mq-ledger__icon svg")).toHaveCount(5);
+  await expect(finale.locator(".mq-loot")).toHaveCount(0);
+  const loot = finale.getByRole("list", { name: "Rewards earned" }).getByRole("listitem");
+  await expect(loot).toHaveText([/Level up.*Lv 4 · Adept/, /Gold.*\+100/, /Shard.*\+1/, /Experience.*\+300 XP/, /Dynamic Programming skill.*\+300 XP/]);
+  await expect(banner).toHaveCount(0);
+
+  // Escape jumps to the last card.
+  await page.keyboard.press("Escape");
+  await expect(finale.getByRole("heading", { name: "Next region" })).toBeVisible();
+  await expect(finale).toContainText("Next region: ???");
+  await finale.getByRole("button", { name: "Return to campaign" }).click();
+  await expect(finale).toHaveCount(0);
 });

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { levelFromXp, xpForLevel } from "../../lib/levels.ts";
+import { levelUpBetween, levelFromXp, xpForLevel } from "../../lib/levels.ts";
 
 test("level thresholds follow 10·(L−1)·(L+4)", () => {
   assert.deepEqual([1, 2, 3, 4, 5].map(xpForLevel), [0, 60, 140, 240, 360]);
@@ -21,4 +21,11 @@ test("bad XP values are treated as zero, and very high levels keep the top title
   assert.equal(levelFromXp(12.9).totalXp, 12);
   assert.equal(levelFromXp(xpForLevel(20)).title, "Legend");
   assert.equal(levelFromXp(xpForLevel(20)).level, 20);
+});
+
+test("level-ups are detected only when the level changes", () => {
+  assert.equal(levelUpBetween(15, 45), null);
+  assert.deepEqual(levelUpBetween(45, 90), { level: 2, title: "Apprentice", nextTitle: "Journeyman", nextAt: 140 });
+  // Skipping levels reports the level reached.
+  assert.deepEqual(levelUpBetween(90, 300), { level: 4, title: "Adept", nextTitle: "Knight", nextAt: 360 });
 });
