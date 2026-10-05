@@ -788,8 +788,9 @@ test("big moments: level-up pop-up, first-time boss intro, and the three boss fi
   await finale.getByRole("button", { name: "Next →" }).click();
 
   await expect(finale.getByRole("heading", { name: "Rewards" })).toBeVisible();
-  // One ledger sheet, one written line per reward.
-  await expect(finale.locator(".mq-ledger")).toHaveCount(1);
+  // One scroll, one written line per reward, each with its icon.
+  await expect(finale.locator(".mq-scroll .mq-ledger")).toHaveCount(1);
+  await expect(finale.locator(".mq-ledger__icon svg")).toHaveCount(5);
   await expect(finale.locator(".mq-loot")).toHaveCount(0);
   const loot = finale.getByRole("list", { name: "Rewards earned" }).getByRole("listitem");
   await expect(loot).toHaveText([/Level up.*Lv 4 · Adept/, /Gold.*\+100/, /Shard.*\+1/, /Experience.*\+300 XP/, /Dynamic Programming skill.*\+300 XP/]);

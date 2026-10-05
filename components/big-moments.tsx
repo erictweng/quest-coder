@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { PixelSprite } from "./medieval/sprites";
+import { PixelSprite, type SpriteName } from "./medieval/sprites";
 import { TOAST_STAGGER_MS } from "./reward-toasts";
 
 export type { LevelUp } from "../lib/levels";
@@ -78,7 +78,7 @@ export type Finale = {
   levelUp: LevelUp | null;
 };
 
-type Entry = { key: string; item: string; amount: string };
+type Entry = { key: string; icon: SpriteName; item: string; amount: string };
 
 /** The three cards after a first boss clear: Boss cleared → Rewards → Next region. Click Next to advance; Escape jumps to the last card. */
 export function BossFinale({ finale, onDone }: { finale: Finale; onDone: () => void }) {
@@ -86,11 +86,11 @@ export function BossFinale({ finale, onDone }: { finale: Finale; onDone: () => v
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   useEffect(() => { buttonRef.current?.focus(); }, [step]);
   const entries: Entry[] = [
-    ...(finale.levelUp ? [{ key: "level", item: "Level up", amount: `Lv ${finale.levelUp.level} · ${finale.levelUp.title}` }] : []),
-    { key: "gold", item: "Gold", amount: `+${finale.gold}` },
-    ...(finale.shards ? [{ key: "shards", item: finale.shards === 1 ? "Shard" : "Shards", amount: `+${finale.shards}` }] : []),
-    { key: "xp", item: "Experience", amount: `+${finale.xp} XP` },
-    ...(finale.skillName && finale.skillXp ? [{ key: "skill", item: `${finale.skillName} skill`, amount: `+${finale.skillXp} XP` }] : [])
+    ...(finale.levelUp ? [{ key: "level", icon: "banner" as const, item: "Level up", amount: `Lv ${finale.levelUp.level} · ${finale.levelUp.title}` }] : []),
+    { key: "gold", icon: "coin", item: "Gold", amount: `+${finale.gold}` },
+    ...(finale.shards ? [{ key: "shards", icon: "gem" as const, item: finale.shards === 1 ? "Shard" : "Shards", amount: `+${finale.shards}` }] : []),
+    { key: "xp", icon: "sword", item: "Experience", amount: `+${finale.xp} XP` },
+    ...(finale.skillName && finale.skillXp ? [{ key: "skill", icon: "scroll" as const, item: `${finale.skillName} skill`, amount: `+${finale.skillXp} XP` }] : [])
   ];
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => { if (event.key === "Escape" && step < 2) { event.preventDefault(); setStep(2); } };
   const headings = ["Boss cleared!", "Rewards", "Next region"];
@@ -106,17 +106,21 @@ export function BossFinale({ finale, onDone }: { finale: Finale; onDone: () => v
             <p>{finale.regionTitle} cleared · {finale.questsCleared}/{finale.questsTotal} quests</p>
           </div>
         ) : step === 1 ? (
-          <div className="mq-ledger">
+          <div className="mq-scroll">
+            <span className="mq-scroll__rod" aria-hidden="true" />
+            <div className="mq-ledger">
             <p className="mq-ledger__head">Spoils of {finale.regionTitle}</p>
             <ul className="mq-ledger__list" aria-label="Rewards earned">
               {entries.map((entry, index) => (
                 <li key={entry.key} className="mq-ledger__row" style={{ animationDelay: `${index * TOAST_STAGGER_MS}ms` }}>
+                  <span className="mq-ledger__icon"><PixelSprite name={entry.icon} scale={2} /></span>
                   <span className="mq-ledger__item">{entry.item}</span>
-                  <span className="mq-ledger__dots" aria-hidden="true" />
                   <span className="mq-ledger__amount">{entry.amount}</span>
                 </li>
               ))}
             </ul>
+            </div>
+            <span className="mq-scroll__rod" aria-hidden="true" />
           </div>
         ) : (
           <div className="mq-finale__body">
