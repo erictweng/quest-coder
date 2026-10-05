@@ -58,7 +58,7 @@ test("focused signed-in solve flow works without viewport overflow", async ({ pa
   const isolatedPage = await isolated.newPage();
   await isolatedPage.goto("/");
   await expect(isolatedPage.getByTestId("session-loading")).toHaveCount(0);
-  await isolatedPage.getByRole("button", { name: "Solve", exact: true }).click();
+  await isolatedPage.getByRole("button", { name: "Continue", exact: true }).click();
   await expect(isolatedPage.getByLabel("Python solution editor")).not.toHaveValue(marker);
   expect((await isolatedPage.request.get("/api/progress")).status()).toBe(401);
   await isolated.close();
@@ -74,7 +74,7 @@ test("numbers use the plain digit font in every browser, and quest titles aren't
   const stack = await page.evaluate(() => getComputedStyle(document.body).fontFamily);
   expect(stack.split(",")[0]).toMatch(/digits/i);
 
-  await page.getByRole("button", { name: "Questions", exact: true }).first().click();
+  await page.getByRole("button", { name: "Quests", exact: true }).first().click();
   await expect(page.getByText(`${firstQuest.title}`, { exact: true })).toBeVisible();
   await expect(page.getByText(/Quest 1: Quest 1|Boss: Boss/)).toHaveCount(0);
 });

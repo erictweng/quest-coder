@@ -216,3 +216,12 @@ Eric: "it's not clear how the variables move and how it's being stored." Picked:
 - **Favicon:** code-drawn pixel helm (`app/icon.svg`); the missing `/favicon.ico` was the only console error.
 - **Lighthouse** (local `next start`, signed-out hub): desktop performance 100, accessibility 100, best practices 100, LCP 0.5 s, CLS 0; mobile 98 / 100 / 100, LCP 2.4 s, CLS 0, TBT 30 ms. Page weight 225 KiB (main: 221 KiB; +3 KiB is the digit fonts). LCP unchanged from `main`.
 - **Every screen** (hub, profile, campaigns, campaign detail, questions, solve, notebook) on desktop 1440×900 and Pixel 7 with reduced motion: axe WCAG 2.1 A/AA 0 violations, no horizontal overflow, no console errors. Cross-browser smoke: Chromium, Firefox, WebKit, Pixel 7.
+
+## 15. Frame redesign (F1–F4)
+
+Eric (2026-10-05): restructure the product to feel more professional before adding features. Top module (the in-game header) / middle (the home world map) / bottom (a quest bulletin under the map). Mockups: home `home-v3.html`, other pages `pages.html` (scratch). Milestones, one PR each:
+
+1. **F1 · Frame (built).** `components/frame/top-bar.tsx`: brand mark ("Quest Coder home") on every screen; Campaigns / Quests / Co-op "Soon" (aria-disabled); gold **Continue** opens the current quest; profile box (Signed in as, Lv bar, Gold, avatar "Your profile"); fixed size so loading doesn't shift the page. Solve keeps a slim header (`SolveHud`: brand, quest, status, level, avatar; no nav, no Continue). Phones (<640px): slim header (logo, Continue, avatar; name/level kept for screen readers) and a bottom tab bar (Home / Campaigns / Quests / Co-op), hidden on solve; a signed-out sign-in form takes its own row. **Log out** moved to Profile › Settings. Old "Hub / Profile / Campaign / Questions / Solve" buttons and the hub title/blurb removed. e2e: `tests/e2e/frame.spec.ts` (desktop + Pixel 7).
+2. **F2 · Home map**: the parchment map layer (drag, zoom, arrows, centre on me, region/quest cards, public player card) hanging from the header, rolling up into it on scroll over the cork bulletin; skip link; bulletin = Continue + current questline placeholder.
+3. **F3 · Campaigns + Quests**: region list + questline trail; searchable/filterable quest table on cork.
+4. **F4 · Profile**: private profile (character sheet, stat tiles, submissions, skills preview, settings), public card, streak + training calendar (needs a saved list of active days → one migration). Time coding and trophies: `docs/LATER_FEATURES.md`.

@@ -15,6 +15,7 @@ import type { HubQuest, HubRegion } from "../components/hub/types";
 import { WorldMap } from "../components/hub/world-map";
 import type { Attempt, BaseChallenge, Challenge, Pack, ReviewRecord, RewardGrant, RewardWallet, RunResult, TimelineEvent } from "../lib/game-types";
 import { SignInControls } from "../components/sign-in-controls";
+import { AvatarButton, TabBar, TopBar, type NavTarget } from "../components/frame/top-bar";
 import { Metric, RewardPanel, StatBar, StatusPill, type StatBarData } from "../components/ui-bits";
 import { HintsPanel, ProblemDetails, SolutionGate } from "../components/solve/journal-panels";
 import { ActionBar, CodeEditor } from "../components/solve/action-bar";
@@ -119,6 +120,7 @@ export default function Home() {
   const [progress, setProgress] = useState<ProgressState>(EMPTY_PROGRESS);
   const [revealed, setRevealed] = useState<Revealed>(EMPTY_REVEALED);
   const [surface, setSurface] = useState<AppSurface>("hub");
+  const navigate = (target: NavTarget) => setSurface(target);
   const [selectedPackSlug, setSelectedPackSlug] = useState(DEFAULT_PACK.slug);
   const [questionFilter, setQuestionFilter] = useState<QuestionFilter>("All");
   const [solveTab, setSolveTab] = useState<SolveTab>("Question");
@@ -760,8 +762,8 @@ export default function Home() {
 
   return (
     <main className="mq-world mq-world-grid pixel-console min-h-screen text-[var(--mq-text)]">
-      <section className={surface === "solve" ? "relative z-10 flex w-full flex-col gap-3 px-2 pb-3 sm:px-3" : "relative z-10 mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 lg:px-8"}>
-        <header inert={questNotebookOpen && notebookDocked ? true : undefined} className={surface === "solve" ? "mq-solve-header relative z-40 sm:sticky sm:top-0 -mx-2 px-2 pb-1 pt-2 sm:-mx-3 sm:px-3" : "pixel-panel rounded-3xl p-6"}>
+      <section className={surface === "solve" ? "relative z-10 flex w-full flex-col gap-3 px-2 pb-3 sm:px-3" : "mq-page relative z-10 flex w-full flex-col gap-6"}>
+        <header inert={questNotebookOpen && notebookDocked ? true : undefined} className={surface === "solve" ? "mq-solve-header relative z-40 sm:sticky sm:top-0 -mx-2 px-2 pb-1 pt-2 sm:-mx-3 sm:px-3" : "mq-topbar-wrap"}>
           {surface === "solve" ? (
             <SolveHud
               playerName={userName}
@@ -772,34 +774,19 @@ export default function Home() {
               statusLabel={result?.execution.mode ? (resultMatchesCode ? `${result.execution.mode} · ${result.cases.length} cases` : "previous run") : "compiler ready"}
               statusGood={Boolean(result?.passed && resultMatchesCode)}
               onHome={() => setSurface("hub")}
-              account={userName ? <button className="mq-btn mq-btn--secondary mq-notch !min-h-[36px] !px-3 !py-1 text-xs" onClick={() => void signOut()}>Log out</button> : <SignInControls compact provider={authProvider} loading={sessionLoading} draft={userNameDraft} onDraft={setUserNameDraft} onSignIn={() => void signIn()} />}
+              account={userName ? <AvatarButton onOpen={() => setSurface("profile")} current={false} /> : <SignInControls compact provider={authProvider} loading={sessionLoading} draft={userNameDraft} onDraft={setUserNameDraft} onSignIn={() => void signIn()} />}
             />
           ) : (
-            <>
-              <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                <div>
-                  <p className="text-xs uppercase tracking-[0.35em] text-gold-300">Quest Coder</p>
-                  <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-5xl">Choose your next quest</h1><p className="mt-3 max-w-3xl text-sm leading-6 text-stone-300 sm:text-base">Check your character sheet, explore the world map, or take a quest from the board. The code editor opens when your quest begins.</p>
-                </div>
-                {/* Fixed width and height, so the page doesn't jump when the save finishes loading (CLS). */}
-                <div className="flex min-h-[66px] items-center rounded-2xl border border-white/10 bg-white/5 p-3 lg:w-[24rem] lg:flex-none">
-                  {sessionLoading && !userName ? (
-                    <p className="m-0 text-sm text-gold-200" role="status" data-testid="session-loading">Loading save…</p>
-                  ) : userName ? (
-                    <div className="flex flex-wrap items-center gap-3"><span className="text-sm text-stone-300">Signed in as <b className="text-gold-200">{userName}</b></span><button className="control" onClick={() => void signOut()}>Log out</button></div>
-                  ) : (
-                    <div className="flex flex-wrap items-center gap-2"><SignInControls provider={authProvider} loading={sessionLoading} draft={userNameDraft} onDraft={setUserNameDraft} onSignIn={() => void signIn()} /></div>
-                  )}
-                </div>
-              </div>
-              <nav className="mt-5 flex flex-wrap gap-2 text-sm" aria-label="Quest Coder primary surfaces">
-                <button className={surface === "hub" ? "rounded-xl bg-gold-300 px-3 py-2 font-bold text-stone-950" : "control"} onClick={() => setSurface("hub")}>Hub</button>
-                <button className={surface === "profile" ? "rounded-xl bg-gold-300 px-3 py-2 font-bold text-stone-950" : "control"} onClick={() => setSurface("profile")}>Profile</button>
-                <button className={surface === "campaigns" || surface === "campaignDetail" ? "rounded-xl bg-gold-300 px-3 py-2 font-bold text-stone-950" : "control"} onClick={() => setSurface("campaigns")}>Campaign</button>
-                <button className={surface === "questions" ? "rounded-xl bg-gold-300 px-3 py-2 font-bold text-stone-950" : "control"} onClick={() => setSurface("questions")}>Questions</button>
-                <button className="control" onClick={() => setSurface("solve")}>Solve</button>
-              </nav>
-            </>
+            <TopBar
+              surface={surface}
+              onNavigate={navigate}
+              onContinue={() => selectChallenge(activeChallenge.id)}
+              playerName={userName}
+              xp={progress.rewards.xp}
+              gold={progress.rewards.gold}
+              sessionLoading={sessionLoading}
+              signIn={<SignInControls provider={authProvider} loading={sessionLoading} draft={userNameDraft} onDraft={setUserNameDraft} onSignIn={() => void signIn()} />}
+            />
           )}
           {sessionLoading && surface === "solve" ? <p className="mt-2 text-xs text-gold-200" role="status" data-testid="session-loading">Loading save…</p> : null}
           {sessionError ? <p className="mt-2 text-xs text-ruby-200" role="alert">{sessionError}</p> : null}
@@ -838,6 +825,16 @@ export default function Home() {
             </div>
             <div className="rounded-3xl border border-gold-300/20 bg-stone-950/80 p-5"><h2 className="text-2xl font-black">Profile save file</h2><p className="mt-2 text-stone-300">{userName ?? "Guest"} · {progress.rewards.xp} XP · {progress.rewards.shards} Shards · {dueReviews.length} reviews due</p><div className="mt-4 grid gap-2 sm:grid-cols-2"><Metric label="Bosses defeated" value={statBar.label} /><Metric label="Attempts logged" value={`${Object.values(progress.attempts).flat().length}`} /></div><div className="mt-4 rounded-2xl border border-white/10 bg-white/5 p-3"><h3 className="font-bold">Recent attempts</h3><div className="mt-2 space-y-2 text-xs">{Object.values(progress.attempts).flat().slice(0, 4).length ? Object.values(progress.attempts).flat().slice(0, 4).map((attempt) => <p key={attempt.id} className="rounded-xl bg-stone-950/70 p-2">{attempt.challengeId} · {attempt.status} · {attempt.solutionAssisted ? "solution-assisted" : "unassisted"}</p>) : <p className="text-stone-400">No attempts logged yet.</p>}</div></div><div className="mt-4 rounded-2xl border border-amethyst-300/20 bg-amethyst-300/5 p-3"><h3 className="font-bold">Review reminders</h3><p className="mt-1 text-sm text-stone-300">{dueReviews.length ? `${dueReviews.length} rematch queued.` : "No reviews due. Beat a boss to start spaced rematches."}</p></div></div>
             <div className="space-y-4"><RewardPanel rewards={progress.rewards} onSpend={() => void progressAction("unlock_shop_preview")} /></div>
+            <section className="mq-panel mq-panel--stone lg:col-span-2" aria-labelledby="settings-title" data-testid="profile-settings">
+              <h2 id="settings-title" className="m-0 text-xl font-black">Settings</h2>
+              <div className="mq-setting">
+                {userName ? (
+                  <><span>Account: <b className="text-gold-200">{userName}</b>{authProvider === "supabase" ? " (Google)" : null}</span><button type="button" className="mq-btn mq-btn--secondary mq-notch" onClick={() => void signOut()}>Log out</button></>
+                ) : (
+                  <span>You're playing as a guest. Sign in at the top of the page to save your progress to an account.</span>
+                )}
+              </div>
+            </section>
           </section>
         ) : surface === "campaigns" ? (
           <section className="grid gap-4 lg:grid-cols-2">
@@ -938,6 +935,7 @@ export default function Home() {
           </section>
         )}
       </section>
+      {surface !== "solve" ? <TabBar surface={surface} onNavigate={navigate} /> : null}
     </main>
   );
 }
