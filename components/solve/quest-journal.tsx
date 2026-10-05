@@ -24,7 +24,7 @@ function useViewport() {
  * Desktop: floats over the page; drag it by the leather binding, resize it from the dog-ear, and keep
  * coding while it's open. Phones (`docked`): full screen and modal; close it to get back to the editor.
  */
-export function QuestJournal({ dialogRef, onKeyDown, title, subtitle, onClose, path, onSelect, tabs, activeTab, tabRefs, onTab, children, docked, layout, onLayoutCommit }: {
+export function QuestJournal({ dialogRef, onKeyDown, title, subtitle, onClose, path, onSelect, tabs, activeTab, tabRefs, onTab, children, footer, docked, layout, onLayoutCommit }: {
   dialogRef: RefObject<HTMLElement | null>;
   onKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
   title: string;
@@ -37,6 +37,8 @@ export function QuestJournal({ dialogRef, onKeyDown, title, subtitle, onClose, p
   tabRefs: RefObject<Array<HTMLButtonElement | null>>;
   onTab: (tab: string) => void;
   children: ReactNode;
+  /** Small settings line under the page content (e.g. the Q shortcut switch). */
+  footer?: ReactNode;
   docked: boolean;
   layout?: NotebookLayout;
   onLayoutCommit: (layout: NotebookLayout) => void;
@@ -184,6 +186,7 @@ export function QuestJournal({ dialogRef, onKeyDown, title, subtitle, onClose, p
           <div id={`quest-notebook-panel-${activeTab.toLowerCase()}`} role="tabpanel" aria-labelledby={`quest-notebook-tab-${activeTab.toLowerCase()}`} tabIndex={0} className="mq-notebook__panel">
             {children}
           </div>
+          {footer ? <div className="mq-notebook__footer">{footer}</div> : null}
         </div>
         {docked ? null : (
           <button

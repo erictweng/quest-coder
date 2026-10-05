@@ -439,7 +439,12 @@ test("Quest Notebook drags by its binding, resizes from the dog-ear, and remembe
   await page.getByRole("button", { name: /Move notebook/ }).focus();
   for (let i = 0; i < 6; i += 1) await page.keyboard.press("Shift+ArrowRight");
   const kept = (await notebook.boundingBox())!;
-  await page.waitForTimeout(800);
+  // Wait until the server actually holds this spot (a fixed sleep was flaky on slow CI machines).
+  const width = await page.evaluate(() => window.innerWidth);
+  await expect.poll(async () => {
+    const saved = await page.evaluate(async () => (await (await fetch("/api/progress")).json()).progress?.notebookLayout ?? null);
+    return saved ? Math.round(saved.x * width) : null;
+  }, { timeout: 10_000 }).toBe(Math.round(kept.x));
   await page.reload();
   await page.getByRole("button", { name: "Continue Last Quest" }).click();
   await page.getByRole("button", { name: "Open quest notebook" }).click();
@@ -1003,6 +1008,33 @@ test("Q opens and closes the Quest Notebook, but types a q in the editor and in 
   await page.getByLabel(`Notes for ${path[0].title}`).fill("");
   await page.getByLabel(`Notes for ${path[0].title}`).type("quiet queue");
   await expect(page.getByLabel(`Notes for ${path[0].title}`)).toHaveValue("quiet queue");
+  await expect(dialog).toBeVisible();
+});
+
+test("the Q shortcut can be switched off, and stays off after a reload", async ({ page }) => {
+  await signIn(page, "Quiet Ranger");
+  await page.getByRole("button", { name: "Continue Last Quest" }).click();
+  const dialog = page.getByRole("dialog", { name: path[0].title });
+  await page.locator("body").press("q");
+  await expect(dialog).toBeVisible();
+  const toggle = page.getByRole("checkbox", { name: /Press Q to open and close this notebook/ });
+  await expect(toggle).toBeChecked();
+  await toggle.uncheck();
+  // Focus is on the checkbox, not a text field, yet Q no longer closes the notebook.
+  await page.keyboard.press("q");
+  await expect(dialog).toBeVisible();
+  await expect(page.getByRole("button", { name: "Close quest notebook" })).not.toHaveAttribute("aria-keyshortcuts", /.+/);
+  await page.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+
+  await page.reload();
+  await page.getByRole("button", { name: "Continue Last Quest" }).click();
+  await page.locator("body").press("q");
+  await expect(dialog).toHaveCount(0);
+  await page.getByRole("button", { name: "Open quest notebook" }).click();
+  await page.getByRole("checkbox", { name: /Press Q/ }).check();
+  await page.getByRole("button", { name: "Close", exact: true }).click();
+  await page.locator("body").press("q");
   await expect(dialog).toBeVisible();
 });
 

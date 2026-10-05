@@ -43,6 +43,8 @@ type SolveTab = "Question" | "Notes" | "Hints" | "Solution" | "Log";
 const SOLVE_TABS: SolveTab[] = ["Question", "Notes", "Hints", "Solution", "Log"];
 const GUEST_NOTES_KEY = "quest-coder:guest-notes";
 const GUEST_LAYOUT_KEY = "quest-coder:notebook-layout";
+/** Per-browser setting: single-key shortcuts can be switched off (WCAG 2.1.4, e.g. for voice control users). */
+const Q_SHORTCUT_KEY = "quest-coder:q-shortcut";
 const PHONE_QUERY = "(max-width: 639px)";
 type ProgressState = {
   version: number;
@@ -679,10 +681,18 @@ export default function Home() {
   }
 
   const closeNotebook = useCallback(() => setQuestNotebookOpen(false), []);
+  const [qShortcut, setQShortcut] = useState(true);
+  useEffect(() => {
+    try { if (window.localStorage.getItem(Q_SHORTCUT_KEY) === "off") setQShortcut(false); } catch { /* storage blocked: keep default */ }
+  }, []);
+  const changeQShortcut = useCallback((on: boolean) => {
+    setQShortcut(on);
+    try { window.localStorage.setItem(Q_SHORTCUT_KEY, on ? "on" : "off"); } catch { /* storage blocked: applies this visit only */ }
+  }, []);
   // Q opens and closes the Quest Notebook on the solve screen, except while typing (code, notes, name)
   // or while a boss-cleared card is up.
   useEffect(() => {
-    if (surface !== "solve" || finale) return;
+    if (surface !== "solve" || finale || !qShortcut) return;
     const onKey = (event: KeyboardEvent) => {
       if (!isNotebookShortcut(event, event.target as HTMLElement | null)) return;
       event.preventDefault();
@@ -690,7 +700,7 @@ export default function Home() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [surface, finale]);
+  }, [surface, finale, qShortcut]);
   function updateNote(challengeId: string, value: string) {
     if (userName) {
       setSaveStatus("saving");
@@ -889,7 +899,7 @@ export default function Home() {
             {finale ? <BossFinale finale={finale} onDone={() => { setFinale(null); moveToNextQuest(); }} /> : null}
             {result?.passed && result.execution.mode === "submit" && resultMatchesCode && !finale ? <div inert={questNotebookOpen && notebookDocked ? true : undefined} className="fixed bottom-24 left-1/2 z-40 w-[min(42rem,calc(100vw-2rem))] -translate-x-1/2" data-testid="completion-floating-panel"><CompletionMoment showFireworks={passMoment} reward={recentReward} isBoss={activeChallenge.isBoss} assisted={completionAssistance} nextTitle={nextChallenge?.title ?? null} onNext={moveToNextQuest} /></div> : null}
 
-            <button ref={notebookToggleRef} tabIndex={questNotebookOpen && notebookDocked ? -1 : 0} className="quest-notebook-toggle mq-btn mq-btn--primary mq-notch fixed bottom-5 right-3 z-[55] sm:right-5" aria-label={questNotebookOpen ? "Close quest notebook" : "Open quest notebook"} aria-expanded={questNotebookOpen} aria-controls="quest-notebook-dialog" aria-keyshortcuts="Q" title="Quest Notebook (Q)" onClick={() => setQuestNotebookOpen((value) => !value)}><span className="inline-flex items-center gap-2"><PixelSprite name="scroll" scale={2} />Quest Notebook<kbd className="mq-kbd" aria-hidden="true">Q</kbd></span></button>
+            <button ref={notebookToggleRef} tabIndex={questNotebookOpen && notebookDocked ? -1 : 0} className="quest-notebook-toggle mq-btn mq-btn--primary mq-notch fixed bottom-5 right-3 z-[55] sm:right-5" aria-label={questNotebookOpen ? "Close quest notebook" : "Open quest notebook"} aria-expanded={questNotebookOpen} aria-controls="quest-notebook-dialog" aria-keyshortcuts={qShortcut ? "Q" : undefined} title={qShortcut ? "Quest Notebook (Q)" : "Quest Notebook"} onClick={() => setQuestNotebookOpen((value) => !value)}><span className="inline-flex items-center gap-2"><PixelSprite name="scroll" scale={2} />Quest Notebook{qShortcut ? <kbd className="mq-kbd" aria-hidden="true">Q</kbd> : null}</span></button>
 
             {questNotebookOpen ? (
               <QuestJournal
@@ -907,6 +917,13 @@ export default function Home() {
                 docked={notebookDocked}
                 layout={userName ? progress.notebookLayout : guestLayout}
                 onLayoutCommit={commitNotebookLayout}
+                footer={
+                  <label className="mq-switch">
+                    <input type="checkbox" checked={qShortcut} onChange={(event) => changeQShortcut(event.target.checked)} />
+                    <span>Press <kbd className="mq-kbd mq-kbd--ink">Q</kbd> to open and close this notebook</span>
+                    <span className="mq-switch__state" aria-hidden="true">{qShortcut ? "On" : "Off"}</span>
+                  </label>
+                }
               >
                 {solveTab === "Question" ? <ProblemDetails challenge={activeChallenge} attempts={activeAttempts.length} helpUsed={progress.hintsOpened[activeChallenge.id] ?? 0} /> : null}
                 {solveTab === "Notes" ? <NotesPanel questTitle={activeChallenge.title} value={(userName ? progress.notes : guestNotes)[activeChallenge.id] ?? ""} status={userName ? saveStatus : "local"} onChange={(value) => updateNote(activeChallenge.id, value)} /> : null}

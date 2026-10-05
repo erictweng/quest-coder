@@ -533,3 +533,11 @@ body.mq-resizing { cursor: col-resize; user-select: none; }
 /* Keyboard hint on a button, e.g. the Q on Quest Notebook. Hidden on touch-only screens. */
 .mq-kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 4px; font: 700 12px/1 ui-monospace, Menlo, monospace; color: var(--mq-stone); background: var(--mq-parchment); border: 2px solid var(--mq-goldDark); box-shadow: 0 2px 0 var(--mq-goldDark); }
 @media (hover: none) { .mq-kbd { display: none; } }
+
+/* Notebook footer: settings line at the bottom of the page. */
+.mq-notebook__footer { margin-top: 14px; padding-top: 8px; border-top: 2px dashed var(--mq-parchmentEdge); }
+.mq-switch { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--mq-ink); cursor: pointer; }
+.mq-switch input { width: 18px; height: 18px; margin: 0; accent-color: var(--mq-goldDark); cursor: pointer; }
+.mq-switch input:focus-visible { outline: 3px solid var(--mq-goldDark); outline-offset: 2px; }
+.mq-switch__state { margin-left: auto; font-weight: 700; color: var(--mq-inkMuted); }
+.mq-kbd--ink { display: inline-grid; color: var(--mq-ink); background: var(--mq-parchment2); border-color: var(--mq-parchmentEdge); box-shadow: 0 2px 0 var(--mq-parchmentEdge); }
