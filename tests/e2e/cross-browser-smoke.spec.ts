@@ -63,3 +63,18 @@ test("focused signed-in solve flow works without viewport overflow", async ({ pa
   expect((await isolatedPage.request.get("/api/progress")).status()).toBe(401);
   await isolated.close();
 });
+
+test("numbers use the plain digit font in every browser, and quest titles aren't doubled", async ({ page }, testInfo) => {
+  await signIn(page, `Digits ${testInfo.project.name}`);
+  // The digits-only face (unicode-range 0-9) loads and is first in the UI font stack.
+  await expect.poll(() => page.evaluate(async () => {
+    await document.fonts.ready;
+    return [...document.fonts].some((face) => /U\+3[0-9]-39|U\+30-39/i.test(face.unicodeRange) && face.status === "loaded");
+  })).toBe(true);
+  const stack = await page.evaluate(() => getComputedStyle(document.body).fontFamily);
+  expect(stack.split(",")[0]).toMatch(/digits/i);
+
+  await page.getByRole("button", { name: "Questions", exact: true }).first().click();
+  await expect(page.getByText(`${firstQuest.title}`, { exact: true })).toBeVisible();
+  await expect(page.getByText(/Quest 1: Quest 1|Boss: Boss/)).toHaveCount(0);
+});
