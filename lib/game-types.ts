@@ -69,7 +69,12 @@ export type Pack = {
   quests: BaseChallenge[];
   boss: BaseChallenge;
   review?: PackReview;
-  rewards?: { xp?: { solutionAssistedMultiplier?: number; hintAssistedMultiplier?: number } };
+  rewards?: {
+    xp?: { solutionAssistedMultiplier?: number; hintAssistedMultiplier?: number };
+    /** Whole-questline totals: quests share `questShare` (0.3), the boss gets the rest. */
+    questline?: { xp: number; gold: number; questShare: number };
+    skill?: { id: string; name: string };
+  };
 };
 export type BaseChallenge = {
   id: string;
@@ -80,7 +85,9 @@ export type BaseChallenge = {
   problem?: ProblemPrompt;
   hints?: Hint[];
   unlock: { requiresQuestIds: string[]; requiresPassed: boolean };
-  rewards?: { xp?: number; shards?: number };
+  /** 1 = easiest; harder quests earn a larger slice of the questline's 30%. */
+  difficulty?: number;
+  rewards?: { xp?: number; gold?: number; shards?: number };
 };
 export type PackChallenge = BaseChallenge & {
   packSlug: string;
@@ -102,5 +109,6 @@ export type ReviewRecord = {
   rating: number;
   snoozedUntil?: string;
 };
-export type RewardGrant = { id: string; at: string; challengeId: string; xp: number; shards: number; reason: string };
-export type RewardWallet = { xp: number; shards: number; grants: RewardGrant[]; shopPreviewUnlocked: boolean };
+export type RewardGrant = { id: string; at: string; challengeId: string; xp: number; shards: number; gold?: number; skill?: string; skillXp?: number; reason: string };
+/** `skills` maps a skill id (e.g. "dynamic-programming") to the XP earned in it; shown on the profile in a later milestone. */
+export type RewardWallet = { xp: number; shards: number; gold: number; skills: Record<string, number>; grants: RewardGrant[]; shopPreviewUnlocked: boolean };

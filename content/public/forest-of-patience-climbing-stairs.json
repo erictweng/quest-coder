@@ -131,7 +131,8 @@
         "requiresPassed": true
       },
       "rewards": {
-        "xp": 25
+        "xp": 15,
+        "gold": 5
       },
       "problem": {
         "statement": "Given a ledge number n, count how many distinct routes reach ledge n when each move can climb either 1 ledge or 2 ledges.",
@@ -157,7 +158,8 @@
             "explanation": "The route count follows 1, 1, 2, 3, 5, 8 from ledge 0 through ledge 5."
           }
         ]
-      }
+      },
+      "difficulty": 1
     },
     {
       "id": "patience-route-scroll",
@@ -224,7 +226,8 @@
         "requiresPassed": true
       },
       "rewards": {
-        "xp": 30
+        "xp": 30,
+        "gold": 10
       },
       "problem": {
         "statement": "Given n, build a scroll/list where index i stores the number of distinct ways to reach ledge i.",
@@ -250,7 +253,8 @@
             "explanation": "Each new scroll mark is the sum of the previous two marks."
           }
         ]
-      }
+      },
+      "difficulty": 2
     },
     {
       "id": "patience-two-slot-pouch",
@@ -314,7 +318,8 @@
         "requiresPassed": true
       },
       "rewards": {
-        "xp": 30
+        "xp": 45,
+        "gold": 15
       },
       "problem": {
         "statement": "Given two consecutive route counts a and b, return the next pair after climbing one more ledge.",
@@ -341,7 +346,8 @@
             "explanation": "Shift the pouch up one ledge: keep 21, then create 13 + 21 = 34."
           }
         ]
-      }
+      },
+      "difficulty": 3
     }
   ],
   "boss": {
@@ -400,7 +406,8 @@
       "requiresPassed": true
     },
     "rewards": {
-      "xp": 125,
+      "xp": 210,
+      "gold": 70,
       "shards": 1
     },
     "problem": {
@@ -453,14 +460,26 @@
     }
   },
   "rewards": {
+    "questline": {
+      "xp": 300,
+      "gold": 100,
+      "questShare": 0.3
+    },
+    "skill": {
+      "id": "dynamic-programming",
+      "name": "Dynamic Programming"
+    },
     "xp": {
-      "questClear": 25,
-      "bossClear": 125,
       "solutionAssistedMultiplier": 0.5
     },
     "currency": {
-      "name": "Shards",
-      "bossClear": 1,
+      "gold": {
+        "name": "Gold"
+      },
+      "shards": {
+        "name": "Shards",
+        "bossOnly": true
+      },
       "shopEnabled": false
     }
   },

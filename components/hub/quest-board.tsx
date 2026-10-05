@@ -23,7 +23,7 @@ export function QuestBoard({ regionTitle, quests, boss, onOpen }: { regionTitle:
               <QuestStatus state={quest.state} />
               <span className="mt-1 block text-[17px] font-bold">{quest.title}</span>
               <span className="mt-1 block text-sm text-[var(--mq-inkMuted)]">{quest.brief}</span>
-              <span className="mt-2 flex items-center gap-2 text-sm font-bold"><PixelSprite name="gem" scale={2} />{quest.xp} XP</span>
+              <span className="mt-2 flex items-center gap-2 text-sm font-bold"><PixelSprite name="sword" scale={2} />{quest.xp} XP<PixelSprite name="coin" scale={2} />{quest.gold} Gold</span>
               {quest.state === "locked" && quest.lockedReason ? <span className="mt-1 block text-xs text-[var(--mq-inkMuted)]">{quest.lockedReason}.</span> : null}
             </button>
           </li>
@@ -42,8 +42,9 @@ export function QuestBoard({ regionTitle, quests, boss, onOpen }: { regionTitle:
           <span className="block text-2xl font-bold">{boss.title}</span>
           <span className="block text-sm text-[var(--mq-textMuted)]">{boss.brief}</span>
           <span className="mt-1 flex flex-wrap items-center gap-3 text-sm">
-            <span className="flex items-center gap-1"><PixelSprite name="gem" scale={2} />{boss.xp} XP</span>
-            {boss.shards ? <span className="flex items-center gap-1"><PixelSprite name="coin" scale={2} />{boss.shards} {boss.shards === 1 ? "shard" : "shards"}</span> : null}
+            <span className="flex items-center gap-1"><PixelSprite name="sword" scale={2} />{boss.xp} XP</span>
+            {boss.gold ? <span className="flex items-center gap-1"><PixelSprite name="coin" scale={2} />{boss.gold} Gold</span> : null}
+            {boss.shards ? <span className="flex items-center gap-1"><PixelSprite name="gem" scale={2} />{boss.shards} {boss.shards === 1 ? "shard" : "shards"}</span> : null}
           </span>
           {boss.state === "locked" && boss.lockedReason ? <span className="mt-1 block text-xs text-[var(--mq-textMuted)]">{boss.lockedReason}.</span> : null}
         </span>

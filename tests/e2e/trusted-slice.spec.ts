@@ -74,7 +74,7 @@ test("trusted Climbing Stairs journey is submit-gated and durable", async ({ pag
 
   const saved = (await (await context.request.get("/api/progress")).json()).progress;
   expect(Object.keys(saved.cleared).filter((id) => saved.cleared[id])).toHaveLength(4);
-  expect(saved.rewards.xp).toBe(210);
+  expect(saved.rewards.xp).toBe(300);
   expect(saved.rewards.shards).toBe(1);
   // The boss clear schedules a spaced review on the server, so it survives a reload.
   expect(saved.reviews[pack.slug].bossId).toBe(pack.boss.id);
@@ -83,7 +83,7 @@ test("trusted Climbing Stairs journey is submit-gated and durable", async ({ pag
   await expect(page.getByText("Signed in as")).toContainText("E2E Ranger");
   await expect(page.getByText("1/1 bosses defeated").first()).toBeVisible();
   const reloaded = (await (await context.request.get("/api/progress")).json()).progress;
-  expect(reloaded.rewards.xp).toBe(210);
+  expect(reloaded.rewards.xp).toBe(300);
   expect(reloaded.reviews[pack.slug].bossId).toBe(pack.boss.id);
 });
 
@@ -151,7 +151,7 @@ test("drafts survive a reload and logging out keeps the save", async ({ page, co
   await expect(page.getByText("Signed in as")).toContainText("Renamed Ranger");
   const resumed = (await (await context.request.get("/api/progress")).json()).progress;
   expect(resumed.cleared[path[0].id]).toBe(true);
-  expect(resumed.rewards.xp).toBe(25);
+  expect(resumed.rewards.xp).toBe(15);
   // The second quest is unlocked in the UI and on the server alike.
   await page.getByRole("button", { name: "Questions", exact: true }).click();
   await page.getByRole("button", { name: new RegExp(path[1].title) }).click();
@@ -193,8 +193,8 @@ test("hints and solutions come from the server", async ({ page, context }) => {
 
   await page.getByRole("button", { name: "Submit all" }).click();
   // The pack marks hints as free, so the clear still earns the full reward.
-  await expect(page.getByTestId("completion-floating-panel")).toContainText("+25 XP");
-  expect((await (await context.request.get("/api/progress")).json()).progress.rewards.xp).toBe(25);
+  await expect(page.getByTestId("completion-floating-panel")).toContainText("+15 XP");
+  expect((await (await context.request.get("/api/progress")).json()).progress.rewards.xp).toBe(15);
 
   // Editing after the run retires the old replay: it can't be viewed again until the code is re-run.
   await setCode(page, "# edited after the run");
@@ -250,7 +250,7 @@ test("delayed hint cannot roll back a newer submit and delayed submit cannot sur
   await expect(page.getByTestId("completion-floating-panel")).toBeVisible();
   hintGate.resolve();
   await expect(page.getByTestId("completion-floating-panel")).toBeVisible();
-  await expect(page.getByTestId("completion-floating-panel")).toContainText("+25 XP");
+  await expect(page.getByTestId("completion-floating-panel")).toContainText("+15 XP");
   await page.unroute("**/api/progress");
 
   await page.getByRole("button", { name: "Move to next quest" }).click();
@@ -290,9 +290,9 @@ test("401 cleanup removes profile, help, result, reward and attempt state", asyn
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.getByTestId("completion-floating-panel")).toHaveCount(0);
   await expect(page.getByText("Expired Ranger")).toHaveCount(0);
-  // Earned XP is gone. (Quest notices legitimately show fixed reward labels such as "25 XP" and "125 XP".)
-  await expect(page.getByText(/\+25 XP/)).toHaveCount(0);
-  await expect(page.getByText("25 XP total")).toHaveCount(0);
+  // Earned XP is gone. (Quest notices legitimately show fixed reward labels such as "15 XP" and "210 XP".)
+  await expect(page.getByText(/\+15 XP/)).toHaveCount(0);
+  await expect(page.getByText("15 XP total")).toHaveCount(0);
   await expect(page.getByTestId("character-sheet")).toContainText("0 XP total");
 });
 
@@ -413,12 +413,15 @@ test("runner boundary fails closed and hides submit fixtures", async ({ request 
   expect(submit.ok()).toBeTruthy();
   const payload = await submit.json();
   expect(payload.cases.every((item: any) => item.caseId.startsWith("hidden-") && item.expected === null && Object.keys(item.arguments).length === 0)).toBeTruthy();
-  expect(payload.reward.xp).toBe(13);
-  expect(payload.progress.rewards.xp).toBe(13);
+  expect(payload.reward.xp).toBe(8);
+  // Gold and skill XP are scaled by the same solution-assisted multiplier as XP.
+  expect(payload.reward).toMatchObject({ gold: 3, shards: 0, skill: "dynamic-programming", skillXp: 8 });
+  expect(payload.progress.rewards).toMatchObject({ gold: 3, skills: { "dynamic-programming": 8 } });
+  expect(payload.progress.rewards.xp).toBe(8);
   const repeated = await request.post("/api/run", { data: { ...run, mode: "submit" } });
   expect(repeated.ok()).toBeTruthy();
   expect((await repeated.json()).reward).toBeNull();
-  expect((await (await request.get("/api/progress")).json()).progress.rewards.xp).toBe(13);
+  expect((await (await request.get("/api/progress")).json()).progress.rewards.xp).toBe(8);
 });
 
 test("Google sign-in is hidden and fails closed without Supabase, and auth errors are shown once", async ({ page }) => {
@@ -675,4 +678,47 @@ test("replay highlights the current line inside the editor, and editing pauses i
   await expect(page.getByText("Basic checks passed.")).toBeVisible();
   await page.getByRole("button", { name: "View Animation" }).click();
   await expect(bar).toBeVisible();
+});
+
+test("a clear announces its rewards in pop-ups that fade on their own", async ({ page, context }) => {
+  await signIn(page, "Loot Ranger");
+  await page.getByRole("button", { name: "Continue Last Quest" }).click();
+  await setCode(page, path[0].solution.code);
+  await page.getByRole("button", { name: "Submit all" }).click();
+
+  const toasts = page.getByTestId("reward-toast");
+  await expect(toasts).toHaveCount(3);
+  await expect(toasts.nth(0)).toContainText("+15 XP");
+  await expect(toasts.nth(1)).toContainText("+15 Dynamic Programming XP");
+  await expect(toasts.nth(2)).toContainText("+5 Gold");
+  await expect(toasts.nth(2)).toHaveAttribute("data-phase", /in|hold/);
+  // Screen readers get one sentence; the pop-ups themselves are decorative.
+  await expect(page.getByRole("status").filter({ hasText: "Rewards: +15 XP, +15 Dynamic Programming XP, +5 Gold." })).toHaveCount(1);
+  await expect(page.getByTestId("reward-toasts")).toHaveAttribute("aria-hidden", "true");
+  // The "Quest passed" panel (with the next-quest button) stays alongside them.
+  await expect(page.getByTestId("completion-floating-panel")).toContainText("+15 XP · +5 Gold");
+
+  // They leave without any click.
+  await expect(page.getByTestId("reward-toasts")).toHaveCount(0, { timeout: 7_000 });
+  await expect(page.getByTestId("completion-floating-panel")).toBeVisible();
+
+  const progress = (await (await context.request.get("/api/progress")).json()).progress;
+  expect(progress.rewards).toMatchObject({ xp: 15, gold: 5, shards: 0, skills: { "dynamic-programming": 15 } });
+
+  // The character sheet shows the Gold balance.
+  await page.goto("/");
+  await expect(page.getByTestId("character-sheet")).toContainText(/Gold\s*5/);
+});
+
+test("reward pop-ups don't slide under reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await signIn(page, "Calm Ranger");
+  await page.getByRole("button", { name: "Continue Last Quest" }).click();
+  await setCode(page, path[0].solution.code);
+  await page.getByRole("button", { name: "Submit all" }).click();
+  const first = page.getByTestId("reward-toast").first();
+  await expect(first).toBeVisible();
+  const motion = await first.evaluate((element) => ({ transform: getComputedStyle(element).transform, transition: getComputedStyle(element).transitionDuration }));
+  expect(motion.transform).toBe("none");
+  expect(parseFloat(motion.transition)).toBeLessThan(0.01);
 });

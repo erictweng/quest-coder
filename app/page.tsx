@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CompletionMoment } from "../components/completion-moment";
+import { RewardToasts } from "../components/reward-toasts";
 import { ResultSummary } from "../components/result-summary";
 import { PixelSprite } from "../components/medieval/sprites";
 import { CharacterSheet } from "../components/hub/character-sheet";
@@ -63,7 +64,7 @@ const CHALLENGES: Challenge[] = PACKS.flatMap((pack) => [...pack.quests, pack.bo
 const CHALLENGE_BY_ID = Object.fromEntries(CHALLENGES.map((challenge) => [challenge.id, challenge]));
 const CHALLENGE_IDS = new Set(CHALLENGES.map((challenge) => challenge.id));
 const PLAY_SPEEDS = [0.5, 1, 2, 4];
-const EMPTY_REWARDS: RewardWallet = { xp: 0, shards: 0, grants: [], shopPreviewUnlocked: false };
+const EMPTY_REWARDS: RewardWallet = { xp: 0, shards: 0, gold: 0, skills: {}, grants: [], shopPreviewUnlocked: false };
 const EMPTY_REVEALED: Revealed = { hints: {}, solutions: {} };
 const SESSION_NAME_KEY = "quest-coder:session";
 const SIGNED_OUT_KEY = "quest-coder:signed-out";
@@ -681,7 +682,7 @@ export default function Home() {
             </div>
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-[340px_minmax(0,1fr)]">
               <div className="space-y-4">
-                <CharacterSheet character={{ name: userName, xp: progress.rewards.xp, shards: progress.rewards.shards, questsCleared: CHALLENGES.filter((challenge) => progress.cleared[challenge.id]).length, questsTotal: CHALLENGES.length, bossesLabel: statBar.label, rematchesDue: dueReviews.length }} onOpenProfile={() => setSurface("profile")} />
+                <CharacterSheet character={{ name: userName, xp: progress.rewards.xp, shards: progress.rewards.shards, gold: progress.rewards.gold, questsCleared: CHALLENGES.filter((challenge) => progress.cleared[challenge.id]).length, questsTotal: CHALLENGES.length, bossesLabel: statBar.label, rematchesDue: dueReviews.length }} onOpenProfile={() => setSurface("profile")} />
                 <button className="pixel-button terminal-card w-full p-5 text-left" onClick={() => selectChallenge(activeChallenge.id)}><b className="flex items-center gap-2"><PixelSprite name="sword" scale={2} />Continue Last Quest</b><p className="mt-1 text-sm text-emerald-100">{activeChallenge.title} · pick up where you left off</p></button>
               </div>
               <div className="min-w-0 space-y-5">
@@ -764,6 +765,7 @@ export default function Home() {
               </CombatLog>
             </section>
 
+            <RewardToasts grant={recentReward} skillName={activePack.rewards?.skill?.name} />
             {result?.passed && result.execution.mode === "submit" && resultMatchesCode ? <div inert={questNotebookOpen ? true : undefined} className="fixed bottom-24 left-1/2 z-40 w-[min(42rem,calc(100vw-2rem))] -translate-x-1/2" data-testid="completion-floating-panel"><CompletionMoment showFireworks={passMoment} reward={recentReward} isBoss={activeChallenge.isBoss} assisted={completionAssistance} nextTitle={nextChallenge?.title ?? null} onNext={moveToNextQuest} /></div> : null}
 
             <button ref={notebookToggleRef} tabIndex={questNotebookOpen ? -1 : 0} className="quest-notebook-toggle mq-btn mq-btn--primary mq-notch fixed bottom-5 right-3 z-50 sm:right-5" aria-label={questNotebookOpen ? "Close quest notebook" : "Open quest notebook"} aria-expanded={questNotebookOpen} aria-controls="quest-notebook-dialog" onClick={() => setQuestNotebookOpen((value) => !value)}><span className="inline-flex items-center gap-2"><PixelSprite name="scroll" scale={2} />Quest Notebook</span></button>
@@ -804,7 +806,7 @@ function toHubQuest(challenge: Challenge, progress: ProgressState, reviewDue: bo
   const state = reviewDue ? "review" : cleared ? "cleared" : locked ? "locked" : "available";
   const required = challenge.unlock.requiresQuestIds.length;
   const lockedReason = challenge.isBoss ? `Clear all ${required} quests to open the gate` : LOCKED_REASON;
-  return { id: challenge.id, title: challenge.title, brief: challenge.brief, xp: challenge.rewards?.xp ?? 0, shards: challenge.rewards?.shards ?? 0, isBoss: challenge.isBoss, state, lockedReason: locked ? lockedReason : undefined };
+  return { id: challenge.id, title: challenge.title, brief: challenge.brief, xp: challenge.rewards?.xp ?? 0, gold: challenge.rewards?.gold ?? 0, shards: challenge.rewards?.shards ?? 0, isBoss: challenge.isBoss, state, lockedReason: locked ? lockedReason : undefined };
 }
 function isUnlocked(challenge: Challenge, progress: ProgressState) { return challenge.unlock.requiresQuestIds.every((id) => progress.cleared[id]); }
 function collectVars(events: TimelineEvent[], cursor: number) { const vars: Record<string, unknown> = {}; for (let i = 0; i <= cursor && i < events.length; i += 1) Object.assign(vars, events[i].vars ?? {}); return vars; }

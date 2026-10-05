@@ -1,6 +1,6 @@
 "use client";
 
-type RewardGrant = { xp: number; shards: number };
+type RewardGrant = { xp: number; shards: number; gold?: number };
 
 export function CompletionMoment({ showFireworks, reward, isBoss, assisted, nextTitle, onNext }: { showFireworks: boolean; reward: RewardGrant | null; isBoss: boolean; assisted: "solution" | "hint" | null; nextTitle: string | null; onNext: () => void }) {
   const clearLabel = assisted === "solution" ? "Solution-assisted clear." : assisted === "hint" ? "Hint-assisted clear." : isBoss ? "The gate is open!" : "Clean clear.";
@@ -14,7 +14,7 @@ export function CompletionMoment({ showFireworks, reward, isBoss, assisted, next
         <div>
           <p className="text-xs uppercase tracking-[0.25em] text-emerald-200">{isBoss ? "Boss cleared" : "Quest passed"}</p>
           <b>{clearLabel}</b>
-          <p className="mt-1 text-xs text-emerald-100">{reward ? `+${reward.xp} XP${reward.shards ? ` · +${reward.shards} Shard` : ""}` : "Progress saved."} {nextTitle ? `Next up: ${nextTitle}` : "Path complete."}</p>
+          <p className="mt-1 text-xs text-emerald-100">{reward ? `+${reward.xp} XP${reward.gold ? ` · +${reward.gold} Gold` : ""}${reward.shards ? ` · +${reward.shards} Shard` : ""}` : "Progress saved."} {nextTitle ? `Next up: ${nextTitle}` : "Path complete."}</p>
         </div>
       </div>
       <button className="rounded-xl bg-emerald-300 px-4 py-2 text-sm font-bold text-slate-950 hover:bg-emerald-200" onClick={onNext}>{nextTitle ? "Move to next quest" : "Return to campaign"}</button>

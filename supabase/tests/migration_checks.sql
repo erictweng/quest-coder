@@ -4,7 +4,8 @@
 
 insert into auth.users(id) values
   ('00000000-0000-0000-0000-00000000000a'),
-  ('00000000-0000-0000-0000-00000000000b')
+  ('00000000-0000-0000-0000-00000000000b'),
+  ('00000000-0000-0000-0000-00000000000c')
 on conflict do nothing;
 
 do $$
@@ -24,6 +25,19 @@ begin
   assert result->'grant' = 'null'::jsonb, format('repeat clear must not grant: %s', result->'grant');
   assert (result->'progress'->'rewards'->>'xp')::int = 25, 'xp granted once';
   assert jsonb_array_length(result->'progress'->'rewards'->'grants') = 1, 'one grant recorded';
+
+  -- Gold and skill XP: granted once, scaled like XP, and the skill total accumulates.
+  result := quest_coder.quest_coder_apply_clear(b, '{"challengeId":"patience-last-jump","baseXp":15,"gold":5,"shards":0,"skill":"dynamic-programming"}');
+  assert result->'grant'->>'gold' = '5' and result->'grant'->>'skill' = 'dynamic-programming' and result->'grant'->>'skillXp' = '15', format('gold/skill grant: %s', result->'grant');
+  result := quest_coder.quest_coder_apply_clear(b, '{"challengeId":"patience-last-jump","baseXp":15,"gold":5,"shards":0,"skill":"dynamic-programming"}');
+  assert result->'grant' = 'null'::jsonb, 'repeat clear grants no gold';
+  perform quest_coder.quest_coder_record_solution(b, 'patience-route-scroll');
+  result := quest_coder.quest_coder_apply_clear(b, '{"challengeId":"patience-route-scroll","baseXp":30,"gold":10,"shards":0,"skill":"dynamic-programming","solutionMultiplier":0.5}');
+  assert (result->'progress'->'rewards'->>'gold')::int = 10, format('gold total: %s', result->'progress'->'rewards');
+  assert (result->'progress'->'rewards'->'skills'->>'dynamic-programming')::int = 30, format('skill total: %s', result->'progress'->'rewards');
+  -- Client saves cannot write gold or skills.
+  p := quest_coder.quest_coder_merge_client_progress(b, '{"rewards":{"gold":99999,"skills":{"dynamic-programming":99999}}}');
+  assert (p->'rewards'->>'gold')::int = 10 and (p->'rewards'->'skills'->>'dynamic-programming')::int = 30, 'client cannot set gold/skills';
 
   -- Solution-assisted clear is scaled by the multiplier.
   perform quest_coder.quest_coder_record_solution(a, 'patience-route-scroll');
@@ -55,8 +69,8 @@ begin
   assert p->'savedCode'->>'patience-last-jump' = '# draft', 'stale draft rejected';
 
   -- Users are isolated.
-  p := quest_coder.quest_coder_read_progress(b);
-  assert (p->'rewards'->>'xp')::int = 0 and p->'cleared' = '{}'::jsonb, 'user b starts empty';
+  p := quest_coder.quest_coder_read_progress('00000000-0000-0000-0000-00000000000c');
+  assert (p->'rewards'->>'xp')::int = 0 and (p->'rewards'->>'gold')::int = 0 and p->'cleared' = '{}'::jsonb, 'new user starts empty';
 end
 $$;
 

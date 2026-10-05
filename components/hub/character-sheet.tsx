@@ -1,6 +1,6 @@
 import { levelFromXp } from "../../lib/levels";
 import { StatBar } from "../medieval/primitives";
-import { PixelSprite } from "../medieval/sprites";
+import { PixelSprite, type SpriteName } from "../medieval/sprites";
 import { MEDIEVAL } from "../medieval/tokens";
 import type { HubCharacter } from "./types";
 
@@ -21,8 +21,9 @@ export function CharacterSheet({ character, onOpenProfile }: { character: HubCha
         <p className="m-0 mt-1 text-xs text-[var(--mq-textMuted)]">{character.xp} XP total</p>
       </div>
       <dl className="m-0 mt-4 grid grid-cols-2 gap-2 text-sm">
-        <Stat label="Shards" icon="coin" value={String(character.shards)} />
-        <Stat label="Quests cleared" icon="gem" value={`${character.questsCleared} / ${character.questsTotal}`} />
+        <Stat label="Gold" icon="coin" value={String(character.gold)} />
+        <Stat label="Shards" icon="gem" value={String(character.shards)} />
+        <Stat label="Quests cleared" icon="check" value={`${character.questsCleared} / ${character.questsTotal}`} />
         <Stat label="Bosses" icon="castle" value={character.bossesLabel} />
         <Stat label="Rematches due" icon="banner" value={String(character.rematchesDue)} />
       </dl>
@@ -31,7 +32,7 @@ export function CharacterSheet({ character, onOpenProfile }: { character: HubCha
   );
 }
 
-function Stat({ label, icon, value }: { label: string; icon: "coin" | "gem" | "castle" | "banner"; value: string }) {
+function Stat({ label, icon, value }: { label: string; icon: SpriteName; value: string }) {
   return (
     <div className="mq-panel mq-panel--raised mq-panel--stone mq-notch !p-2">
       <dt className="text-xs text-[var(--mq-textMuted)]">{label}</dt>

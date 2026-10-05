@@ -6,6 +6,7 @@ export type HubQuest = {
   title: string;
   brief: string;
   xp: number;
+  gold: number;
   shards: number;
   isBoss: boolean;
   state: QuestState;
@@ -24,6 +25,7 @@ export type HubCharacter = {
   name: string | null;
   xp: number;
   shards: number;
+  gold: number;
   questsCleared: number;
   questsTotal: number;
   bossesLabel: string; // e.g. "1/1 bosses defeated"

@@ -15,7 +15,12 @@ export type QuestPack = {
   quests: QuestChallenge[];
   boss: QuestChallenge;
   review?: { enabled: boolean; defaultSchedule: number[] };
-  rewards?: { xp?: { solutionAssistedMultiplier?: number; hintAssistedMultiplier?: number } };
+  rewards?: {
+    xp?: { solutionAssistedMultiplier?: number; hintAssistedMultiplier?: number };
+    /** Whole-questline totals: quests share `questShare` (0.3), the boss gets the rest. */
+    questline?: { xp: number; gold: number; questShare: number };
+    skill?: { id: string; name: string };
+  };
 };
 
 export type QuestChallenge = {
@@ -24,7 +29,8 @@ export type QuestChallenge = {
   hints?: Array<{ id: string; text: string; cost: string }>;
   solution: { code: string };
   unlock?: { requiresQuestIds?: string[] };
-  rewards?: { xp?: number; shards?: number };
+  difficulty?: number;
+  rewards?: { xp?: number; gold?: number; shards?: number };
 };
 
 const PACKS: Record<string, QuestPack> = { [serverPack.slug]: serverPack };
