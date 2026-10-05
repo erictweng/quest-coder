@@ -343,27 +343,151 @@ test("last quest resumes after reload and assisted completion is labeled", async
   await expect(page.getByTestId("completion-floating-panel")).toContainText("Solution-assisted clear.");
 });
 
-test("Quest Notebook behaves as a keyboard-contained modal tab interface", async ({ page }) => {
+test("Quest Notebook floats over the page and you can keep coding while it is open", async ({ page }) => {
   await signIn(page, "Keyboard Ranger");
   await page.getByRole("button", { name: "Continue Last Quest" }).click();
+  const editor = page.getByLabel("Python solution editor");
+  const before = await page.evaluate(() => ({ height: document.documentElement.scrollHeight, top: document.querySelector("[data-testid=code-surface]")!.getBoundingClientRect().top }));
   const toggle = page.getByRole("button", { name: "Open quest notebook" });
   await toggle.focus();
   await toggle.press("Enter");
   const dialog = page.getByRole("dialog", { name: path[0].title });
   await expect(dialog).toBeVisible();
-  await expect(dialog).toHaveAttribute("aria-modal", "true");
-  await expect(page.locator('section[aria-label="Code editor"]')).toHaveAttribute("inert", "");
+  // The notebook is a layer on top: the page doesn't grow or move.
+  await expect(dialog).toHaveCSS("position", "fixed");
+  const after = await page.evaluate(() => ({ height: document.documentElement.scrollHeight, top: document.querySelector("[data-testid=code-surface]")!.getBoundingClientRect().top }));
+  expect(after).toEqual(before);
+  await expect(dialog).toHaveAttribute("aria-modal", "false");
+  await expect(page.locator('section[aria-label="Code editor"]')).not.toHaveAttribute("inert", "");
+
+  // Tabs: Question → Notes (no Animation tab; the replay lives in the combat log).
   const question = page.getByRole("tab", { name: "Question" });
   await expect(question).toBeFocused();
+  await expect(page.getByRole("tab")).toHaveText(["Question", "Notes", "Hints", "Solution", "Log"]);
   await question.press("ArrowRight");
-  const animation = page.getByRole("tab", { name: "Animation" });
-  await expect(animation).toBeFocused();
-  await expect(animation).toHaveAttribute("aria-selected", "true");
-  for (let index = 0; index < 12; index += 1) await page.keyboard.press("Tab");
-  expect(await dialog.evaluate((element) => element.contains(document.activeElement))).toBe(true);
+  await expect(page.getByRole("tab", { name: "Notes" })).toHaveAttribute("aria-selected", "true");
+
+  // Move the notebook off the editor, then keep coding with it open.
+  const binding = page.getByTestId("notebook-binding");
+  const box = (await binding.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 200, box.y + 60, { steps: 5 });
+  await page.mouse.up();
+  await editor.click({ position: { x: 40, y: 20 } });
+  await page.keyboard.type("# still coding");
+  await expect(editor).toHaveValue(/# still coding/);
+  await expect(dialog).toBeVisible();
+
+  // Escape inside the notebook closes it and returns focus to the toggle.
+  await page.getByRole("tab", { name: "Notes" }).focus();
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Open quest notebook" })).toBeFocused();
+});
+
+test("Quest Notebook drags by its binding, resizes from the dog-ear, and remembers its place", async ({ page }) => {
+  await signIn(page, "Notebook Carrier");
+  await page.getByRole("button", { name: "Continue Last Quest" }).click();
+  await page.getByRole("button", { name: "Open quest notebook" }).click();
+  const notebook = page.getByTestId("quest-notebook");
+  const start = (await notebook.boundingBox())!;
+  // A tall journal carries its index tabs down the right edge.
+  await expect(page.getByRole("tablist", { name: "Quest notebook tabs" })).toHaveAttribute("data-layout", "side");
+
+  const binding = page.getByTestId("notebook-binding");
+  const handle = (await binding.boundingBox())!;
+  await page.mouse.move(handle.x + 120, handle.y + 12);
+  await page.mouse.down();
+  await page.mouse.move(handle.x + 120 - 300, handle.y + 12 + 40, { steps: 6 });
+  await page.mouse.up();
+  const moved = (await notebook.boundingBox())!;
+  expect(Math.round(moved.x)).toBe(Math.round(start.x) - 300);
+  expect(Math.round(moved.y)).toBe(Math.round(start.y) + 40);
+
+  // Clicking a tab is not a drag.
+  await page.getByRole("tab", { name: "Hints" }).click();
+  expect((await notebook.boundingBox())!.x).toBe(moved.x);
+
+  // The dog-ear can't shrink it below 320 × 280.
+  const grip = (await page.getByTestId("notebook-resize").boundingBox())!;
+  await page.mouse.move(grip.x + 10, grip.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(grip.x - 2000, grip.y - 2000, { steps: 6 });
+  await page.mouse.up();
+  const small = (await notebook.boundingBox())!;
+  expect(Math.round(small.width)).toBe(320);
+  expect(Math.round(small.height)).toBe(280);
+  // Too short for side tabs: they become a row on the page, all still reachable.
+  await expect(page.getByRole("tablist", { name: "Quest notebook tabs" })).toHaveAttribute("data-layout", "row");
+  await expect(page.getByRole("tab")).toHaveCount(5);
+
+  // Keyboard: Shift+ArrowRight on the resize grip grows it by 64px.
+  await page.getByRole("button", { name: /Resize notebook/ }).press("Shift+ArrowRight");
+  expect(Math.round((await notebook.boundingBox())!.width)).toBe(384);
+
+  // Dragging it far away leaves the binding reachable.
+  const binding2 = (await binding.boundingBox())!;
+  await page.mouse.move(binding2.x + 60, binding2.y + 12);
+  await page.mouse.down();
+  await page.mouse.move(-3000, binding2.y + 12, { steps: 6 });
+  await page.mouse.up();
+  const parked = (await notebook.boundingBox())!;
+  expect(Math.round(parked.x + parked.width)).toBe(48);
+
+  // Back on screen, then it comes back at the same place and size after a reload.
+  await page.getByRole("button", { name: /Move notebook/ }).focus();
+  for (let i = 0; i < 6; i += 1) await page.keyboard.press("Shift+ArrowRight");
+  const kept = (await notebook.boundingBox())!;
+  await page.waitForTimeout(800);
+  await page.reload();
+  await page.getByRole("button", { name: "Continue Last Quest" }).click();
+  await page.getByRole("button", { name: "Open quest notebook" }).click();
+  const restored = (await page.getByTestId("quest-notebook").boundingBox())!;
+  expect(Math.abs(restored.x - kept.x)).toBeLessThanOrEqual(2);
+  expect(Math.abs(restored.y - kept.y)).toBeLessThanOrEqual(2);
+  expect(Math.abs(restored.width - kept.width)).toBeLessThanOrEqual(2);
+  expect(Math.abs(restored.height - kept.height)).toBeLessThanOrEqual(2);
+});
+
+test("Notes save to the account and come back on another device", async ({ page, browser }) => {
+  await signIn(page, "Note Taker");
+  await page.getByRole("button", { name: "Continue Last Quest" }).click();
+  await page.getByRole("button", { name: "Open quest notebook" }).click();
+  await page.getByRole("tab", { name: "Notes" }).click();
+  const notes = page.getByLabel(`Notes for ${path[0].title}`);
+  await notes.fill("base case first: ways(0) = ways(1) = 1");
+  await expect(page.getByTestId("notes-status")).toHaveText("Saved to your account");
+
+  // A fresh browser with the same account (cookies only, no local storage) is "another device".
+  const { cookies } = await page.context().storageState();
+  const other = await browser.newContext({ storageState: { cookies, origins: [] } });
+  const second = await other.newPage();
+  await second.goto("/");
+  await second.getByRole("button", { name: "Continue Last Quest" }).click();
+  await second.getByRole("button", { name: "Open quest notebook" }).click();
+  await second.getByRole("tab", { name: "Notes" }).click();
+  await expect(second.getByLabel(`Notes for ${path[0].title}`)).toHaveValue("base case first: ways(0) = ways(1) = 1");
+  await other.close();
+});
+
+test("on a phone the notebook fills the screen and keeps focus until it is closed", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const page = await context.newPage();
+  await signIn(page, "Phone Ranger");
+  await page.getByRole("button", { name: "Continue Last Quest" }).click();
+  await page.getByRole("button", { name: "Open quest notebook" }).click();
+  const dialog = page.getByRole("dialog", { name: path[0].title });
+  await expect(dialog).toHaveAttribute("aria-modal", "true");
+  const box = (await dialog.boundingBox())!;
+  expect(box).toEqual({ x: 0, y: 0, width: 390, height: 844 });
+  await expect(page.getByTestId("notebook-resize")).toHaveCount(0);
+  await expect(page.locator('section[aria-label="Code editor"]')).toHaveAttribute("inert", "");
+  for (let index = 0; index < 12; index += 1) await page.keyboard.press("Tab");
+  expect(await dialog.evaluate((element) => element.contains(document.activeElement))).toBe(true);
+  await dialog.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  await context.close();
 });
 
 test("runner boundary fails closed and hides submit fixtures", async ({ request }) => {

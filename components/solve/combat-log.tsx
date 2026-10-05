@@ -21,7 +21,7 @@ export function CombatLog({ statusLabel, statusGood, replayLabel, attemptsCount,
           <span className="mq-hud-chip"><PixelSprite name={statusGood ? "check" : "scroll"} scale={2} />{statusLabel}</span>
           {replayLabel ? <span className="mq-hud-chip">{replayLabel}</span> : null}
           {headerAction}
-          <button type="button" className="mq-btn mq-btn--secondary mq-notch !min-h-[36px] !px-3 !py-1 text-xs" onClick={onOpenSubmissions}>Submissions ({attemptsCount})</button>
+          <button type="button" className="mq-btn mq-btn--secondary mq-notch !min-h-[36px] !px-3 !py-1 text-xs" onClick={onOpenSubmissions}>Log ({attemptsCount})</button>
         </div>
       </div>
       {notices}

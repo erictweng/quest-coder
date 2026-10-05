@@ -186,7 +186,11 @@ export class SupabaseProgressStore implements ProgressStore {
   }
 
   async writeClient(userId: string, payload: unknown): Promise<StoredProgress> {
-    return normalizeProgress(await this.rpc("quest_coder_merge_client_progress", { p_user_id: userId, p_client: payload }));
+    const merged = await this.rpc("quest_coder_merge_client_progress", { p_user_id: userId, p_client: payload });
+    // Notes and the notebook layout are merged by their own function (migration 202610050001).
+    const client = (payload && typeof payload === "object" ? payload : {}) as Record<string, unknown>;
+    if (!("notes" in client) && !("notebookLayout" in client)) return normalizeProgress(merged);
+    return normalizeProgress(await this.rpc("quest_coder_merge_notebook", { p_user_id: userId, p_client: payload }));
   }
 
   async recordHintOpened(userId: string, challengeId: string, hintTotal: number): Promise<StoredProgress> {

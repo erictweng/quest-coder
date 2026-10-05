@@ -68,6 +68,21 @@ begin
   p := quest_coder.quest_coder_merge_client_progress(a, '{"savedCode":{"patience-last-jump":"# stale"},"savedCodeVersions":{"patience-last-jump":0}}');
   assert p->'savedCode'->>'patience-last-jump' = '# draft', 'stale draft rejected';
 
+  -- Notebook: notes save with revisions (stale devices can't overwrite), size limits hold, layout syncs.
+  p := quest_coder.quest_coder_merge_notebook(a, '{"notes":{"patience-last-jump":"base case first"},"notesVersions":{"patience-last-jump":0},"notebookLayout":{"x":0.6,"y":0.1,"w":0.3,"h":0.7}}');
+  assert p->'notes'->>'patience-last-jump' = 'base case first', format('note saved: %s', p->'notes');
+  assert (p->'notesVersions'->>'patience-last-jump')::int = 1, 'note revision';
+  assert p->'notebookLayout' = '{"x":0.6,"y":0.1,"w":0.3,"h":0.7}'::jsonb, format('layout saved: %s', p->'notebookLayout');
+  p := quest_coder.quest_coder_merge_notebook(a, '{"notes":{"patience-last-jump":"stale"},"notesVersions":{"patience-last-jump":0}}');
+  assert p->'notes'->>'patience-last-jump' = 'base case first', 'stale note rejected';
+  p := quest_coder.quest_coder_merge_notebook(a, jsonb_build_object('notes', jsonb_build_object('patience-route-scroll', repeat('x', 4001)), 'notebookLayout', '{"x":5,"y":0,"w":0.3,"h":0.5}'::jsonb));
+  assert not (p->'notes' ? 'patience-route-scroll'), 'oversized note rejected';
+  assert (p->'notebookLayout'->>'x')::numeric = 0.6, format('out-of-range layout rejected: %s', p->'notebookLayout');
+  p := quest_coder.quest_coder_merge_notebook(a, '{"rewards":{"xp":999999},"cleared":{"boss-old-bramblehorn":false}}');
+  assert (p->'rewards'->>'xp')::int = 165 and p->'cleared'->>'boss-old-bramblehorn' = 'true', 'notebook merge cannot touch rewards or clears';
+  p := quest_coder.quest_coder_read_progress(b);
+  assert not (p ? 'notes') or not (p->'notes' ? 'patience-last-jump'), 'notes are per user';
+
   -- Users are isolated.
   p := quest_coder.quest_coder_read_progress('00000000-0000-0000-0000-00000000000c');
   assert (p->'rewards'->>'xp')::int = 0 and (p->'rewards'->>'gold')::int = 0 and p->'cleared' = '{}'::jsonb, 'new user starts empty';
@@ -89,6 +104,11 @@ begin
   begin
     perform quest_coder.quest_coder_apply_clear('00000000-0000-0000-0000-00000000000b', '{"challengeId":"x","baseXp":1}');
     raise exception 'authenticated RPC unexpectedly allowed';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform quest_coder.quest_coder_merge_notebook('00000000-0000-0000-0000-00000000000b', '{"notes":{"x":"y"}}');
+    raise exception 'authenticated notebook RPC unexpectedly allowed';
   exception when insufficient_privilege then null;
   end;
 end

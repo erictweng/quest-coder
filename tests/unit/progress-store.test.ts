@@ -195,3 +195,25 @@ test("migration structurally enforces RLS, ownership, row locks, and service-onl
   assert.match(sql, /grant execute on function quest_coder\.quest_coder_apply_clear.*service_role/i);
   assert.match(sql, /references auth\.users\(id\) on delete cascade/i);
 });
+
+test("Supabase saves notes and the notebook layout through the notebook function; plain saves skip it", async () => {
+  const calls: string[] = [];
+  const client = {
+    schema: () => ({
+      rpc: async (name: string) => { calls.push(name); return { data: { version: calls.length }, error: null }; }
+    })
+  };
+  const supabase = new SupabaseProgressStore(client as never);
+  await supabase.writeClient("11111111-1111-1111-1111-111111111111", { savedCode: {} });
+  assert.deepEqual(calls, ["quest_coder_merge_client_progress"]);
+  await supabase.writeClient("11111111-1111-1111-1111-111111111111", { notes: { q1: "hi" }, notesVersions: { q1: 0 } });
+  assert.deepEqual(calls.slice(1), ["quest_coder_merge_client_progress", "quest_coder_merge_notebook"]);
+});
+
+test("notebook migration is service-only, row-locked, and enforces the note size limit", () => {
+  const sql = readFileSync(resolve("supabase/migrations/202610050001_quest_coder_notebook_notes_layout.sql"), "utf8");
+  assert.match(sql, /for update/i);
+  assert.match(sql, /security definer/i);
+  assert.match(sql, /revoke all on function quest_coder\.quest_coder_merge_notebook\(uuid, jsonb\) from public, anon, authenticated/i);
+  assert.match(sql, /char_length\(incoming_value #>> '\{\}'\) > 4000/);
+});

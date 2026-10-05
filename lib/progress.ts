@@ -2,6 +2,11 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export const MAX_GRANTS = 20;
 export const MAX_ATTEMPTS_PER_CHALLENGE = 15;
 export const MAX_SAVED_CODE_BYTES = 24_000;
+export const MAX_NOTE_CHARS = 4_000;
+const MAX_NOTED_QUESTS = 200;
+
+/** Quest notebook position and size as fractions of the screen, so it lands in the same relative spot on any device. */
+export type NotebookLayout = { x: number; y: number; w: number; h: number };
 
 export type RewardGrant = { id: string; at: string; challengeId: string; xp: number; shards: number; gold?: number; skill?: string; skillXp?: number; reason: string };
 /** `skills` maps a skill id (e.g. "dynamic-programming") to the XP earned in it; shown on the profile in a later milestone. */
@@ -36,6 +41,10 @@ export type ClientOwnedProgress = {
   /** Last quest explicitly opened by this account, with an optimistic revision. */
   lastChallengeId?: string;
   lastChallengeVersion: number;
+  /** Player's own notes per quest (Quest Notebook → Notes); never affects grading. */
+  notes: Record<string, string>;
+  notesVersions: Record<string, number>;
+  notebookLayout?: NotebookLayout;
 };
 
 export type StoredProgress = ServerOwnedProgress & ClientOwnedProgress & { version: number };
@@ -63,6 +72,8 @@ export function emptyProgress(): StoredProgress {
     savedCodeVersions: {},
     lastChallengeId: undefined,
     lastChallengeVersion: 0,
+    notes: {},
+    notesVersions: {},
     reviews: {},
     rewards: { xp: 0, shards: 0, gold: 0, skills: {}, grants: [], shopPreviewUnlocked: false },
     friendsEnabled: false
@@ -100,9 +111,16 @@ export function normalizeClientProgress(value: unknown): ClientOwnedProgress {
   for (const [id, code] of Object.entries(isRecord(raw.savedCode) ? raw.savedCode : {})) {
     if (typeof code === "string" && Buffer.byteLength(code, "utf8") <= MAX_SAVED_CODE_BYTES) savedCode[id] = code;
   }
+  const notes: Record<string, string> = {};
+  for (const [id, note] of Object.entries(isRecord(raw.notes) ? raw.notes : {})) {
+    if (typeof note === "string" && [...note].length <= MAX_NOTE_CHARS && id.length <= 200 && Object.keys(notes).length < MAX_NOTED_QUESTS) notes[id] = note;
+  }
   return {
     attempts,
     savedCode,
+    notes,
+    notesVersions: numberRecord(raw.notesVersions),
+    notebookLayout: normalizeNotebookLayout(raw.notebookLayout),
     friendsEnabled: raw.friendsEnabled === true,
     savedCodeVersions: numberRecord(raw.savedCodeVersions),
     lastChallengeId: typeof raw.lastChallengeId === "string" && raw.lastChallengeId.length <= 200 ? raw.lastChallengeId : undefined,
@@ -142,6 +160,22 @@ export function mergeClientProgress(current: StoredProgress, payload: unknown): 
     changed = true;
   }
 
+  const notes = { ...current.notes };
+  const notesVersions = { ...current.notesVersions };
+  for (const [challengeId, note] of Object.entries(incoming.notes)) {
+    const currentRevision = notesVersions[challengeId] ?? 0;
+    if ((incoming.notesVersions[challengeId] ?? 0) !== currentRevision || notes[challengeId] === note) continue;
+    if (!(challengeId in notes) && Object.keys(notes).length >= MAX_NOTED_QUESTS) continue;
+    notes[challengeId] = note;
+    notesVersions[challengeId] = currentRevision + 1;
+    changed = true;
+  }
+  let notebookLayout = current.notebookLayout;
+  if (incoming.notebookLayout && JSON.stringify(incoming.notebookLayout) !== JSON.stringify(current.notebookLayout)) {
+    notebookLayout = incoming.notebookLayout;
+    changed = true;
+  }
+
   if (current.friendsEnabled !== incoming.friendsEnabled) changed = true;
 
   let lastChallengeId = current.lastChallengeId;
@@ -159,6 +193,9 @@ export function mergeClientProgress(current: StoredProgress, payload: unknown): 
     attempts,
     savedCode,
     savedCodeVersions,
+    notes,
+    notesVersions,
+    notebookLayout,
     friendsEnabled: incoming.friendsEnabled,
     lastChallengeId,
     lastChallengeVersion
@@ -260,6 +297,16 @@ export function serverOwned(progress: StoredProgress): ServerOwnedProgress {
 function booleanRecord(value: unknown): Record<string, boolean> {
   if (!isRecord(value)) return {};
   return Object.fromEntries(Object.entries(value).filter((entry): entry is [string, boolean] => typeof entry[1] === "boolean"));
+}
+
+export function normalizeNotebookLayout(value: unknown): NotebookLayout | undefined {
+  if (!isRecord(value)) return undefined;
+  const [x, y, w, h] = ["x", "y", "w", "h"].map((key) => value[key]);
+  if (![x, y, w, h].every((part) => typeof part === "number" && Number.isFinite(part))) return undefined;
+  const layout = { x, y, w, h } as NotebookLayout;
+  if (layout.x < -1 || layout.x > 1 || layout.y < 0 || layout.y > 1 || layout.w <= 0 || layout.w > 1 || layout.h <= 0 || layout.h > 1) return undefined;
+  const round = (part: number) => Math.round(part * 10_000) / 10_000;
+  return { x: round(layout.x), y: round(layout.y), w: round(layout.w), h: round(layout.h) };
 }
 
 function numberRecord(value: unknown): Record<string, number> {

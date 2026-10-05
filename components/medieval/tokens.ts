@@ -27,7 +27,13 @@ export const MEDIEVAL = {
   inkMuted: "#5B4632",
   inkRuby: "#9E1F2A",
   inkEmerald: "#1A5C32",
-  inkSapphire: "#1F4F99"
+  inkSapphire: "#1F4F99",
+  // Quest Notebook leather and the blue ink for the player's own notes.
+  leather: "#5A3218",
+  leatherLight: "#744623",
+  leatherDark: "#2A160A",
+  leatherEdge: "#1E1008",
+  inkBlue: "#22305A"
 } as const;
 
 export type MedievalToken = keyof typeof MEDIEVAL;
@@ -39,7 +45,11 @@ export const MEDIEVAL_TEXT_PAIRS = [
   ...(["text", "textMuted", "gold", "emerald", "ruby", "sapphire", "amethyst", "ember"] as const).flatMap((fg) => [pair(fg, "stone"), pair(fg, "stone2")]),
   ...(["text", "textMuted", "gold", "emerald"] as const).map((fg) => pair(fg, "oak")),
   ...(["ink", "inkMuted", "inkRuby", "inkEmerald", "inkSapphire"] as const).flatMap((fg) => [pair(fg, "parchment"), pair(fg, "parchment2")]),
-  pair("stone", "gold") // primary button label
+  pair("stone", "gold"), // primary button label
+  // Notebook binding text on the lightest leather grain, and notes ink on paper.
+  ...(["text", "gold"] as const).flatMap((fg) => [pair(fg, "leather"), pair(fg, "leatherLight")]),
+  pair("inkBlue", "parchment"),
+  pair("inkBlue", "parchment2")
 ];
 
 /** Swatches shown on the style tile, with the background each one is checked against. */
