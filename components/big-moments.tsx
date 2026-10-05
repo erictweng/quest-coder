@@ -1,39 +1,41 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { PixelSprite, type SpriteName } from "./medieval/sprites";
+import { PixelSprite } from "./medieval/sprites";
 import { TOAST_STAGGER_MS } from "./reward-toasts";
 
 export type { LevelUp } from "../lib/levels";
 import type { LevelUp } from "../lib/levels";
 
-const BANNER_HOLD_MS = 3500;
-const BANNER_FADE_MS = 600;
+const LEVEL_HOLD_MS = 4000;
+const LEVEL_FADE_MS = 600;
 
 /**
- * Quiet level-up ribbon across the top. Waits `delayMs` (so it follows the reward pop-ups), holds, then fades.
- * No click, no sound, no flashing.
+ * Level-up notice in the same style as the reward pop-ups (icon tile + parchment bar), bottom-right.
+ * Waits `delayMs` so it follows the reward pop-ups, holds, then fades. No click, no sound.
  */
-export function LevelUpBanner({ levelUp, delayMs }: { levelUp: LevelUp | null; delayMs: number }) {
-  const [phase, setPhase] = useState<"hidden" | "in" | "out">("hidden");
+export function LevelUpToast({ levelUp, delayMs, stackCount = 0 }: { levelUp: LevelUp | null; delayMs: number; stackCount?: number }) {
+  const [phase, setPhase] = useState<"pending" | "in" | "out">("pending");
   const [shown, setShown] = useState<LevelUp | null>(null);
   useEffect(() => {
-    if (!levelUp) { setShown(null); setPhase("hidden"); return; }
+    if (!levelUp) { setShown(null); return; }
     setShown(levelUp);
-    setPhase("hidden");
+    setPhase("pending");
     const timers = [
       window.setTimeout(() => setPhase("in"), delayMs),
-      window.setTimeout(() => setPhase("out"), delayMs + BANNER_HOLD_MS),
-      window.setTimeout(() => { setPhase("hidden"); setShown(null); }, delayMs + BANNER_HOLD_MS + BANNER_FADE_MS)
+      window.setTimeout(() => setPhase("out"), delayMs + LEVEL_HOLD_MS),
+      window.setTimeout(() => setShown(null), delayMs + LEVEL_HOLD_MS + LEVEL_FADE_MS)
     ];
     return () => timers.forEach((id) => window.clearTimeout(id));
   }, [levelUp, delayMs]);
-  if (!shown || phase === "hidden") return null;
+  if (!shown || phase === "pending") return null;
   return (
-    <div className="mq-levelup" data-phase={phase} role="status" aria-live="polite" data-testid="level-up-banner">
-      <PixelSprite name="banner" scale={2} />
-      <span><b>Level up!</b> Lv {shown.level} · {shown.title}</span>
-      <span className="mq-levelup__next">Next: {shown.nextTitle} at {shown.nextAt} XP</span>
+    <div className="mq-levelup-toast" data-testid="level-up-toast" style={{ ["--loot-count" as string]: stackCount }}>
+      <p className="sr-only" role="status" aria-live="polite">Level up! Level {shown.level}, {shown.title}. Next: {shown.nextTitle} at {shown.nextAt} XP.</p>
+      <div className="mq-loot" data-phase={phase} aria-hidden="true">
+        <span className="mq-loot__tile"><PixelSprite name="banner" scale={3} /></span>
+        <span className="mq-loot__bar"><b>Level up!</b> Lv {shown.level} · {shown.title}<span className="mq-loot__sub">Next: {shown.nextTitle} at {shown.nextAt} XP</span></span>
+      </div>
     </div>
   );
 }
@@ -76,19 +78,19 @@ export type Finale = {
   levelUp: LevelUp | null;
 };
 
-type Line = { key: string; icon: SpriteName; text: string };
+type Entry = { key: string; item: string; amount: string };
 
 /** The three cards after a first boss clear: Boss cleared → Rewards → Next region. Click Next to advance; Escape jumps to the last card. */
 export function BossFinale({ finale, onDone }: { finale: Finale; onDone: () => void }) {
   const [step, setStep] = useState(0);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   useEffect(() => { buttonRef.current?.focus(); }, [step]);
-  const lines: Line[] = [
-    ...(finale.levelUp ? [{ key: "level", icon: "banner" as const, text: `Level up! Lv ${finale.levelUp.level} · ${finale.levelUp.title}` }] : []),
-    { key: "gold", icon: "coin", text: `+${finale.gold} Gold` },
-    ...(finale.shards ? [{ key: "shards", icon: "gem" as const, text: `+${finale.shards} ${finale.shards === 1 ? "Shard" : "Shards"}` }] : []),
-    { key: "xp", icon: "sword", text: `+${finale.xp} XP` },
-    ...(finale.skillName && finale.skillXp ? [{ key: "skill", icon: "scroll" as const, text: `+${finale.skillXp} ${finale.skillName} XP` }] : [])
+  const entries: Entry[] = [
+    ...(finale.levelUp ? [{ key: "level", item: "Level up", amount: `Lv ${finale.levelUp.level} · ${finale.levelUp.title}` }] : []),
+    { key: "gold", item: "Gold", amount: `+${finale.gold}` },
+    ...(finale.shards ? [{ key: "shards", item: finale.shards === 1 ? "Shard" : "Shards", amount: `+${finale.shards}` }] : []),
+    { key: "xp", item: "Experience", amount: `+${finale.xp} XP` },
+    ...(finale.skillName && finale.skillXp ? [{ key: "skill", item: `${finale.skillName} skill`, amount: `+${finale.skillXp} XP` }] : [])
   ];
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => { if (event.key === "Escape" && step < 2) { event.preventDefault(); setStep(2); } };
   const headings = ["Boss cleared!", "Rewards", "Next region"];
@@ -104,14 +106,18 @@ export function BossFinale({ finale, onDone }: { finale: Finale; onDone: () => v
             <p>{finale.regionTitle} cleared · {finale.questsCleared}/{finale.questsTotal} quests</p>
           </div>
         ) : step === 1 ? (
-          <ul className="mq-finale__loot" aria-label="Rewards earned">
-            {lines.map((line, index) => (
-              <li key={line.key} className="mq-loot" data-phase="in" style={{ animationDelay: `${index * TOAST_STAGGER_MS}ms` }}>
-                <span className="mq-loot__tile"><PixelSprite name={line.icon} scale={3} /></span>
-                <span className="mq-loot__bar">{line.text}</span>
-              </li>
-            ))}
-          </ul>
+          <div className="mq-ledger">
+            <p className="mq-ledger__head">Spoils of {finale.regionTitle}</p>
+            <ul className="mq-ledger__list" aria-label="Rewards earned">
+              {entries.map((entry, index) => (
+                <li key={entry.key} className="mq-ledger__row" style={{ animationDelay: `${index * TOAST_STAGGER_MS}ms` }}>
+                  <span className="mq-ledger__item">{entry.item}</span>
+                  <span className="mq-ledger__dots" aria-hidden="true" />
+                  <span className="mq-ledger__amount">{entry.amount}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         ) : (
           <div className="mq-finale__body">
             <div className="mq-finale__fog" aria-hidden="true"><PixelSprite name="tree" scale={4} /><PixelSprite name="lock" scale={3} /></div>

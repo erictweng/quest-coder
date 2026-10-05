@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CompletionMoment } from "../components/completion-moment";
 import { RewardToasts, TOAST_STAGGER_MS } from "../components/reward-toasts";
-import { BossFinale, BossIntro, LevelUpBanner, type Finale } from "../components/big-moments";
+import { BossFinale, BossIntro, LevelUpToast, type Finale } from "../components/big-moments";
 import { levelUpBetween, type LevelUp } from "../lib/levels";
 import { ResultSummary } from "../components/result-summary";
 import { PixelSprite } from "../components/medieval/sprites";
@@ -131,7 +131,7 @@ export default function Home() {
   const [recentReward, setRecentReward] = useState<RewardGrant | null>(null);
   // Big moments: small pop-ups for quest clears, a quiet level-up banner, and the three-card finale for a first boss clear.
   const [toastGrant, setToastGrant] = useState<RewardGrant | null>(null);
-  const [levelUp, setLevelUp] = useState<{ info: LevelUp; delayMs: number } | null>(null);
+  const [levelUp, setLevelUp] = useState<{ info: LevelUp; delayMs: number; stackCount: number } | null>(null);
   const [finale, setFinale] = useState<Finale | null>(null);
   const [bossIntro, setBossIntro] = useState(false);
   const [passMoment, setPassMoment] = useState(false);
@@ -460,7 +460,7 @@ export default function Home() {
           } else {
             setToastGrant(grant);
             const toastCount = 1 + (grant.skillXp ? 1 : 0) + (grant.gold ? 1 : 0) + (grant.shards ? 1 : 0);
-            if (gained) setLevelUp({ info: gained, delayMs: toastCount * TOAST_STAGGER_MS + 300 });
+            if (gained) setLevelUp({ info: gained, delayMs: toastCount * TOAST_STAGGER_MS + 300, stackCount: toastCount });
           }
         }
       }
@@ -816,7 +816,7 @@ export default function Home() {
             </section>
 
             <RewardToasts grant={toastGrant} skillName={activePack.rewards?.skill?.name} />
-            <LevelUpBanner levelUp={levelUp?.info ?? null} delayMs={levelUp?.delayMs ?? 0} />
+            <LevelUpToast levelUp={levelUp?.info ?? null} delayMs={levelUp?.delayMs ?? 0} stackCount={levelUp?.stackCount ?? 0} />
             {finale ? <BossFinale finale={finale} onDone={() => { setFinale(null); moveToNextQuest(); }} /> : null}
             {result?.passed && result.execution.mode === "submit" && resultMatchesCode && !finale ? <div inert={questNotebookOpen ? true : undefined} className="fixed bottom-24 left-1/2 z-40 w-[min(42rem,calc(100vw-2rem))] -translate-x-1/2" data-testid="completion-floating-panel"><CompletionMoment showFireworks={passMoment} reward={recentReward} isBoss={activeChallenge.isBoss} assisted={completionAssistance} nextTitle={nextChallenge?.title ?? null} onNext={moveToNextQuest} /></div> : null}
 

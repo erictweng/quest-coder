@@ -173,6 +173,6 @@ The hub is now the screen from the style tile, built from real progress data:
 
 ## 10. M5: big moments (level up, boss intro, boss finale)
 
-- **Level up (Eric):** a quiet parchment ribbon at the top that fades on its own (3.5s). It follows the reward pop-ups, and on phones it's one line with the pop-ups starting below it.
+- **Level up (Eric, revised):** a pop-up in the same tile + bar style as the rewards, bottom-right above the notebook button, after the reward pop-ups; it holds 4s and fades. On phones it joins the reward stack at the top.
 - **Boss intro (Eric):** shown only the first time an account opens an unlocked, uncleared boss on this browser (localStorage). It sits at the bottom of the editor column, never takes focus or blocks typing, and fades after 4.5s or closes with ✕.
-- **Boss finale (Eric):** three cards after a first boss clear: **Boss cleared!**, then **Rewards** (level up, Gold, Shards, XP, skill XP, as region totals), then **Next region** (fogged until a second region exists). Next → advances, Escape jumps to the last card, and Return to campaign closes it. It replaces the pop-ups, the banner and the floating panel for that clear; rematches use the normal panel.
+- **Boss finale (Eric):** three cards after a first boss clear: **Boss cleared!**, then **Rewards** as one parchment ledger, "Spoils of <region>", with ruled lines and dotted leaders (level up, Gold, Shards, Experience, skill XP, as region totals), then **Next region** (fogged until a second region exists). Next → advances, Escape jumps to the last card, and Return to campaign closes it. It replaces the pop-ups, the banner and the floating panel for that clear; rematches use the normal panel.

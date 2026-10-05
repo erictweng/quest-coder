@@ -733,10 +733,10 @@ test("reward pop-ups don't slide under reduced motion", async ({ page }) => {
   expect(parseFloat(motion.transition)).toBeLessThan(0.01);
 });
 
-test("big moments: quiet level-up banner, first-time boss intro, and the three boss finale cards", async ({ page }) => {
+test("big moments: level-up pop-up, first-time boss intro, and the three boss finale cards", async ({ page }) => {
   await signIn(page, "Finale Ranger");
   await page.getByRole("button", { name: "Continue Last Quest" }).click();
-  const banner = page.getByTestId("level-up-banner");
+  const banner = page.getByTestId("level-up-toast");
 
   // Quests 1 and 2 (15 + 30 XP) stay in Lv 1: no banner.
   await submitAndAdvance(page, path[0]);
@@ -749,6 +749,11 @@ test("big moments: quiet level-up banner, first-time boss intro, and the three b
   await expect(page.getByTestId("reward-toast").first()).toBeVisible();
   await expect(banner).toContainText("Level up! Lv 2 · Apprentice", { timeout: 3_000 });
   await expect(banner).toContainText("Next: Journeyman at 140 XP");
+  // It sits bottom-right, like a reward pop-up, not across the top.
+  const box = (await banner.locator(".mq-loot").boundingBox())!;
+  const viewport = page.viewportSize()!;
+  expect(box.x + box.width).toBeGreaterThan(viewport.width - 40);
+  expect(box.y).toBeGreaterThan(viewport.height / 2);
   await expect(banner).toHaveCount(0, { timeout: 8_000 });
   await page.getByRole("button", { name: "Move to next quest" }).click();
 
@@ -783,8 +788,11 @@ test("big moments: quiet level-up banner, first-time boss intro, and the three b
   await finale.getByRole("button", { name: "Next →" }).click();
 
   await expect(finale.getByRole("heading", { name: "Rewards" })).toBeVisible();
+  // One ledger sheet, one written line per reward.
+  await expect(finale.locator(".mq-ledger")).toHaveCount(1);
+  await expect(finale.locator(".mq-loot")).toHaveCount(0);
   const loot = finale.getByRole("list", { name: "Rewards earned" }).getByRole("listitem");
-  await expect(loot).toHaveText(["Level up! Lv 4 · Adept", "+100 Gold", "+1 Shard", "+300 XP", "+300 Dynamic Programming XP"]);
+  await expect(loot).toHaveText([/Level up.*Lv 4 · Adept/, /Gold.*\+100/, /Shard.*\+1/, /Experience.*\+300 XP/, /Dynamic Programming skill.*\+300 XP/]);
   await expect(banner).toHaveCount(0);
 
   // Escape jumps to the last card.

@@ -261,18 +261,12 @@ body.mq-resizing { cursor: col-resize; user-select: none; }
   .mq-loot[data-phase="out"] { transition-duration: 600ms; }
 }
 
-/* ---- Level-up ribbon: quiet, top centre, fades on its own. ---- */
-.mq-levelup { position: fixed; top: 10px; left: 50%; z-index: 65; transform: translateX(-50%); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px;
-  max-width: calc(100vw - 24px); padding: 6px 20px; background: var(--mq-parchment); color: var(--mq-ink); border: 3px solid var(--mq-oakEdge);
-  box-shadow: inset 0 0 0 2px var(--mq-goldDark), 0 3px 0 rgba(0,0,0,.35); font-size: 18px; pointer-events: none; opacity: 1; }
-.mq-levelup b { color: var(--mq-ink); }
-.mq-levelup__next { color: var(--mq-inkMuted); font-size: 15px; }
-.mq-levelup[data-phase="out"] { opacity: 0; }
-/* Phones: one line on the top edge; the reward pop-ups start below it. */
-@media (max-width: 639px) { .mq-levelup { top: 6px; flex-wrap: nowrap; padding: 3px 12px; font-size: 15px; white-space: nowrap; } .mq-levelup__next { display: none; } .mq-loot-stack { top: 46px; } }
-@media (prefers-reduced-motion: no-preference) {
-  .mq-levelup { animation: mq-ribbon 320ms steps(4) both; transition: opacity 600ms ease-out; }
-  @keyframes mq-ribbon { from { transform: translate(-50%, -16px); opacity: 0; } to { transform: translateX(-50%); opacity: 1; } }
+/* ---- Level-up pop-up: same tile + bar as the rewards, bottom-right above the notebook button. ---- */
+.mq-levelup-toast { position: fixed; right: 16px; bottom: 84px; z-index: 60; pointer-events: none; }
+.mq-loot__sub { display: block; font-size: 14px; color: var(--mq-inkMuted); }
+/* Phones: the reward stack is at the top, so the level-up joins it underneath. */
+@media (max-width: 639px) {
+  .mq-levelup-toast { right: auto; left: 8px; bottom: auto; top: calc(8px + var(--loot-count, 3) * 48px); }
 }
 
 /* ---- Boss intro: over the top of the editor column, never intercepts typing. ---- */
@@ -298,10 +292,20 @@ body.mq-resizing { cursor: col-resize; user-select: none; }
 .mq-finale__body { display: grid; justify-items: center; gap: 6px; font-size: 18px; }
 .mq-finale__body p { margin: 0; }
 .mq-finale__fog { display: flex; align-items: center; gap: 10px; padding: 18px 26px; background: var(--mq-stoneLight); border: 3px solid var(--mq-stoneEdge); opacity: .75; }
-.mq-finale__loot { list-style: none; margin: 0 auto; padding: 0; display: grid; gap: 8px; justify-content: center; text-align: left; }
-.mq-finale__loot .mq-loot { opacity: 1; }
+/* Rewards ledger: one sheet of parchment, ruled lines, dotted leaders, like a written list. */
+.mq-ledger { margin: 0 auto; width: min(26rem, 100%); padding: 10px 16px 14px 34px; text-align: left; position: relative;
+  background: repeating-linear-gradient(to bottom, transparent 0 34px, var(--mq-parchment2) 34px 36px) 0 34px / 100% calc(100% - 34px) no-repeat, var(--mq-parchment);
+  border: 3px solid var(--mq-parchmentEdge); box-shadow: 0 3px 0 rgba(0,0,0,.25); }
+.mq-ledger::before { content: ""; position: absolute; top: 0; bottom: 0; left: 22px; width: 2px; background: var(--mq-inkRuby); opacity: .45; }
+.mq-ledger__head { margin: 0 0 4px; font-size: 15px; letter-spacing: .12em; text-transform: uppercase; color: var(--mq-inkMuted); }
+.mq-ledger__list { list-style: none; margin: 0; padding: 0; }
+.mq-ledger__row { display: flex; align-items: baseline; gap: 8px; height: 36px; padding-top: 8px; font-size: 19px; color: var(--mq-ink); }
+.mq-ledger__item { white-space: nowrap; }
+.mq-ledger__dots { flex: 1 1 auto; min-width: 16px; border-bottom: 3px dotted var(--mq-inkMuted); transform: translateY(-5px); opacity: .7; }
+.mq-ledger__amount { white-space: nowrap; font-weight: 700; }
 .mq-finale__actions { margin-top: 18px; display: flex; justify-content: center; }
 @media (prefers-reduced-motion: no-preference) {
   .mq-finale { animation: mq-pop 320ms steps(4) both; }
-  .mq-finale__loot .mq-loot { animation: mq-pop 300ms steps(4) both; transform: none; transition: none; }
+  .mq-ledger__row { animation: mq-ink 360ms steps(4) both; }
+  @keyframes mq-ink { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
 }
