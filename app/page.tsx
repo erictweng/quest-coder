@@ -5,6 +5,7 @@ import { CompletionMoment } from "../components/completion-moment";
 import { RewardToasts, TOAST_STAGGER_MS } from "../components/reward-toasts";
 import { BossFinale, BossIntro, LevelUpToast, type Finale } from "../components/big-moments";
 import { levelUpBetween, type LevelUp } from "../lib/levels";
+import { isNotebookShortcut } from "../lib/shortcuts";
 import { stairsPace } from "../lib/stairs-replay";
 import { ResultSummary } from "../components/result-summary";
 import { PixelSprite } from "../components/medieval/sprites";
@@ -672,6 +673,18 @@ export default function Home() {
   }
 
   const closeNotebook = useCallback(() => setQuestNotebookOpen(false), []);
+  // Q opens and closes the Quest Notebook on the solve screen, except while typing (code, notes, name)
+  // or while a boss-cleared card is up.
+  useEffect(() => {
+    if (surface !== "solve" || finale) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (!isNotebookShortcut(event, event.target as HTMLElement | null)) return;
+      event.preventDefault();
+      setQuestNotebookOpen((open) => !open);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [surface, finale]);
   function updateNote(challengeId: string, value: string) {
     if (userName) {
       setSaveStatus("saving");
@@ -870,7 +883,7 @@ export default function Home() {
             {finale ? <BossFinale finale={finale} onDone={() => { setFinale(null); moveToNextQuest(); }} /> : null}
             {result?.passed && result.execution.mode === "submit" && resultMatchesCode && !finale ? <div inert={questNotebookOpen && notebookDocked ? true : undefined} className="fixed bottom-24 left-1/2 z-40 w-[min(42rem,calc(100vw-2rem))] -translate-x-1/2" data-testid="completion-floating-panel"><CompletionMoment showFireworks={passMoment} reward={recentReward} isBoss={activeChallenge.isBoss} assisted={completionAssistance} nextTitle={nextChallenge?.title ?? null} onNext={moveToNextQuest} /></div> : null}
 
-            <button ref={notebookToggleRef} tabIndex={questNotebookOpen && notebookDocked ? -1 : 0} className="quest-notebook-toggle mq-btn mq-btn--primary mq-notch fixed bottom-5 right-3 z-[55] sm:right-5" aria-label={questNotebookOpen ? "Close quest notebook" : "Open quest notebook"} aria-expanded={questNotebookOpen} aria-controls="quest-notebook-dialog" onClick={() => setQuestNotebookOpen((value) => !value)}><span className="inline-flex items-center gap-2"><PixelSprite name="scroll" scale={2} />Quest Notebook</span></button>
+            <button ref={notebookToggleRef} tabIndex={questNotebookOpen && notebookDocked ? -1 : 0} className="quest-notebook-toggle mq-btn mq-btn--primary mq-notch fixed bottom-5 right-3 z-[55] sm:right-5" aria-label={questNotebookOpen ? "Close quest notebook" : "Open quest notebook"} aria-expanded={questNotebookOpen} aria-controls="quest-notebook-dialog" aria-keyshortcuts="Q" title="Quest Notebook (Q)" onClick={() => setQuestNotebookOpen((value) => !value)}><span className="inline-flex items-center gap-2"><PixelSprite name="scroll" scale={2} />Quest Notebook<kbd className="mq-kbd" aria-hidden="true">Q</kbd></span></button>
 
             {questNotebookOpen ? (
               <QuestJournal
