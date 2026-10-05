@@ -260,3 +260,48 @@ body.mq-resizing { cursor: col-resize; user-select: none; }
   .mq-loot[data-phase="in"], .mq-loot[data-phase="hold"] { transform: none; }
   .mq-loot[data-phase="out"] { transition-duration: 600ms; }
 }
+
+/* ---- Level-up ribbon: quiet, top centre, fades on its own. ---- */
+.mq-levelup { position: fixed; top: 10px; left: 50%; z-index: 65; transform: translateX(-50%); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px;
+  max-width: calc(100vw - 24px); padding: 6px 20px; background: var(--mq-parchment); color: var(--mq-ink); border: 3px solid var(--mq-oakEdge);
+  box-shadow: inset 0 0 0 2px var(--mq-goldDark), 0 3px 0 rgba(0,0,0,.35); font-size: 18px; pointer-events: none; opacity: 1; }
+.mq-levelup b { color: var(--mq-ink); }
+.mq-levelup__next { color: var(--mq-inkMuted); font-size: 15px; }
+.mq-levelup[data-phase="out"] { opacity: 0; }
+/* Phones: one line on the top edge; the reward pop-ups start below it. */
+@media (max-width: 639px) { .mq-levelup { top: 6px; flex-wrap: nowrap; padding: 3px 12px; font-size: 15px; white-space: nowrap; } .mq-levelup__next { display: none; } .mq-loot-stack { top: 46px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .mq-levelup { animation: mq-ribbon 320ms steps(4) both; transition: opacity 600ms ease-out; }
+  @keyframes mq-ribbon { from { transform: translate(-50%, -16px); opacity: 0; } to { transform: translateX(-50%); opacity: 1; } }
+}
+
+/* ---- Boss intro: over the top of the editor column, never intercepts typing. ---- */
+.mq-boss-intro { position: absolute; bottom: 20px; left: 50%; z-index: 30; transform: translateX(-50%); width: min(34rem, calc(100% - 24px));
+  display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; background: var(--mq-stone2); color: var(--mq-text);
+  border: 3px solid var(--mq-stoneEdge); box-shadow: inset 0 0 0 2px var(--mq-ruby), 0 4px 0 rgba(0,0,0,.4); pointer-events: none; opacity: 1; }
+.mq-boss-intro[data-phase="out"] { opacity: 0; }
+.mq-boss-intro__kicker { margin: 0; font-size: 13px; letter-spacing: .2em; text-transform: uppercase; color: var(--mq-ruby); }
+.mq-boss-intro__title { margin: 0; font-size: 22px; font-weight: 700; }
+.mq-boss-intro__brief { margin: 2px 0 0; font-size: 16px; color: var(--mq-textMuted); }
+.mq-boss-intro__close { pointer-events: auto; margin-left: auto; flex: none; min-width: 32px; min-height: 32px; color: var(--mq-text); background: transparent; border: 2px solid var(--mq-stoneLight); }
+.mq-boss-intro__close:focus-visible { outline: 3px solid var(--mq-gold); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .mq-boss-intro { animation: mq-ribbon-down 320ms steps(4) both; transition: opacity 600ms ease-out; }
+  @keyframes mq-ribbon-down { from { transform: translate(-50%, 12px); opacity: 0; } to { transform: translateX(-50%); opacity: 1; } }
+}
+
+/* ---- Boss finale: three cards in sequence. ---- */
+.mq-finale-backdrop { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 16px; background: rgba(15, 14, 19, 0.6); }
+.mq-finale { width: min(32rem, 100%); color: var(--mq-ink); text-align: center; }
+.mq-finale__step { margin: 0; font-size: 14px; color: var(--mq-inkMuted); }
+.mq-finale__title { margin: 4px 0 12px; font-size: 30px; font-weight: 700; color: var(--mq-ink); }
+.mq-finale__body { display: grid; justify-items: center; gap: 6px; font-size: 18px; }
+.mq-finale__body p { margin: 0; }
+.mq-finale__fog { display: flex; align-items: center; gap: 10px; padding: 18px 26px; background: var(--mq-stoneLight); border: 3px solid var(--mq-stoneEdge); opacity: .75; }
+.mq-finale__loot { list-style: none; margin: 0 auto; padding: 0; display: grid; gap: 8px; justify-content: center; text-align: left; }
+.mq-finale__loot .mq-loot { opacity: 1; }
+.mq-finale__actions { margin-top: 18px; display: flex; justify-content: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .mq-finale { animation: mq-pop 320ms steps(4) both; }
+  .mq-finale__loot .mq-loot { animation: mq-pop 300ms steps(4) both; transform: none; transition: none; }
+}

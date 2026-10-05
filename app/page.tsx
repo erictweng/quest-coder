@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CompletionMoment } from "../components/completion-moment";
-import { RewardToasts } from "../components/reward-toasts";
+import { RewardToasts, TOAST_STAGGER_MS } from "../components/reward-toasts";
+import { BossFinale, BossIntro, LevelUpBanner, type Finale } from "../components/big-moments";
+import { levelUpBetween, type LevelUp } from "../lib/levels";
 import { ResultSummary } from "../components/result-summary";
 import { PixelSprite } from "../components/medieval/sprites";
 import { CharacterSheet } from "../components/hub/character-sheet";
@@ -127,6 +129,11 @@ export default function Home() {
   const solveRowRef = useRef<HTMLElement | null>(null);
   const [speed, setSpeed] = useState(1);
   const [recentReward, setRecentReward] = useState<RewardGrant | null>(null);
+  // Big moments: small pop-ups for quest clears, a quiet level-up banner, and the three-card finale for a first boss clear.
+  const [toastGrant, setToastGrant] = useState<RewardGrant | null>(null);
+  const [levelUp, setLevelUp] = useState<{ info: LevelUp; delayMs: number } | null>(null);
+  const [finale, setFinale] = useState<Finale | null>(null);
+  const [bossIntro, setBossIntro] = useState(false);
   const [passMoment, setPassMoment] = useState(false);
   const [completionAssistance, setCompletionAssistance] = useState<"solution" | "hint" | null>(null);
 
@@ -337,6 +344,15 @@ export default function Home() {
     return () => window.removeEventListener("pagehide", onPageHide);
   }, [flushSave]);
 
+  // The boss intro plays the first time this account opens an unlocked, uncleared boss on this browser.
+  useEffect(() => {
+    if (surface !== "solve" || !activeChallenge.isBoss || isActiveLocked || progress.cleared[activeChallenge.id] || sessionLoading) return;
+    const key = `quest-coder:boss-intro:${userName ?? "guest"}:${activeChallenge.id}`;
+    if (safeLocalStorageGet(key)) return;
+    safeLocalStorageSet(key, "seen");
+    setBossIntro(true);
+  }, [surface, activeChallenge.id, activeChallenge.isBoss, isActiveLocked, progress.cleared, sessionLoading, userName]);
+
   // A new result (or a new quest) always opens on the case list.
   useEffect(() => { setLogView("cases"); }, [result]);
   // Editing pauses the replay; it can't play again until the code is run (or undone back exactly).
@@ -416,6 +432,37 @@ export default function Home() {
           window.setTimeout(() => { if (requestIsCurrent(generation)) setPassMoment(false); }, 1800);
         }
         setRecentReward(runResult.reward);
+        const grant = runResult.reward;
+        if (grant && mode === "submit" && runResult.passed) {
+          const rewardsAfter = runResult.progress.rewards;
+          const gained = levelUpBetween(rewardsAfter.xp - grant.xp, rewardsAfter.xp);
+          if (context.challengeId === activePack.boss.id) {
+            // First boss clear: the finale cards announce everything, so no pop-ups or banner.
+            const packIds = new Set([...activePack.quests.map((quest) => quest.id), activePack.boss.id]);
+            const regionGrants = rewardsAfter.grants.filter((item) => packIds.has(item.challengeId));
+            const sum = (pick: (item: RewardGrant) => number | undefined) => regionGrants.reduce((total, item) => total + (pick(item) ?? 0), 0);
+            setBossIntro(false);
+            // Clear anything still fading from the previous quest so the cards stand alone.
+            setToastGrant(null);
+            setLevelUp(null);
+            setFinale({
+              bossTitle: activePack.boss.title.replace(/^Boss:\s*/, ""),
+              regionTitle: activePack.title,
+              questsCleared: [...packIds].filter((id) => runResult.progress.cleared[id]).length,
+              questsTotal: packIds.size,
+              xp: sum((item) => item.xp),
+              gold: sum((item) => item.gold),
+              shards: sum((item) => item.shards),
+              skillName: activePack.rewards?.skill?.name,
+              skillXp: sum((item) => item.skillXp),
+              levelUp: gained
+            });
+          } else {
+            setToastGrant(grant);
+            const toastCount = 1 + (grant.skillXp ? 1 : 0) + (grant.gold ? 1 : 0) + (grant.shards ? 1 : 0);
+            if (gained) setLevelUp({ info: gained, delayMs: toastCount * TOAST_STAGGER_MS + 300 });
+          }
+        }
       }
       recordAttempt(attemptFromResult(runResult, context));
     } catch (error) {
@@ -435,7 +482,7 @@ export default function Home() {
         setIsRunning(false);
       }
     }
-  }, [activeChallenge, activePack.rewards?.xp?.hintAssistedMultiplier, adoptServerOwned, beginRequest, code, endRequest, handleAuthResponse, isActiveLocked, progress.hintsOpened, progress.solutionOpened, requestIsCurrent, sessionLoading, userName]);
+  }, [activeChallenge, activePack, adoptServerOwned, beginRequest, code, endRequest, handleAuthResponse, isActiveLocked, progress.hintsOpened, progress.solutionOpened, requestIsCurrent, sessionLoading, userName]);
 
   useEffect(() => {
     if (!playing || events.length === 0) return;
@@ -533,6 +580,8 @@ export default function Home() {
   function selectChallenge(id: string) {
     const challenge = CHALLENGE_BY_ID[id];
     if (!challenge) return;
+    setFinale(null);
+    setBossIntro(false);
     editorGenerationRef.current += 1;
     setSelectedPackSlug(challenge.packSlug);
     setActiveId(id);
@@ -719,7 +768,8 @@ export default function Home() {
         ) : (
           <section className="one-question-workspace relative min-h-[calc(100vh-4rem)] pb-20 xl:min-h-0 xl:pb-0" aria-label="Full-screen compiler workspace">
             <section ref={solveRowRef} inert={questNotebookOpen ? true : undefined} className="mq-solve-grid grid grid-cols-1 gap-3" style={{ ["--log-w" as string]: `${logWidth}px` }} aria-label="Code editor">
-              <div className="mq-solve-main flex min-w-0 flex-col gap-3">
+              <div className="mq-solve-main relative flex min-w-0 flex-col gap-3">
+                {bossIntro && activeChallenge.isBoss ? <BossIntro title={activeChallenge.title.replace(/^Boss:\s*/, "")} brief={activeChallenge.brief} onDone={() => setBossIntro(false)} /> : null}
                 <ActionBar
                   title={activeChallenge.title}
                   isBoss={activeChallenge.isBoss}
@@ -765,8 +815,10 @@ export default function Home() {
               </CombatLog>
             </section>
 
-            <RewardToasts grant={recentReward} skillName={activePack.rewards?.skill?.name} />
-            {result?.passed && result.execution.mode === "submit" && resultMatchesCode ? <div inert={questNotebookOpen ? true : undefined} className="fixed bottom-24 left-1/2 z-40 w-[min(42rem,calc(100vw-2rem))] -translate-x-1/2" data-testid="completion-floating-panel"><CompletionMoment showFireworks={passMoment} reward={recentReward} isBoss={activeChallenge.isBoss} assisted={completionAssistance} nextTitle={nextChallenge?.title ?? null} onNext={moveToNextQuest} /></div> : null}
+            <RewardToasts grant={toastGrant} skillName={activePack.rewards?.skill?.name} />
+            <LevelUpBanner levelUp={levelUp?.info ?? null} delayMs={levelUp?.delayMs ?? 0} />
+            {finale ? <BossFinale finale={finale} onDone={() => { setFinale(null); moveToNextQuest(); }} /> : null}
+            {result?.passed && result.execution.mode === "submit" && resultMatchesCode && !finale ? <div inert={questNotebookOpen ? true : undefined} className="fixed bottom-24 left-1/2 z-40 w-[min(42rem,calc(100vw-2rem))] -translate-x-1/2" data-testid="completion-floating-panel"><CompletionMoment showFireworks={passMoment} reward={recentReward} isBoss={activeChallenge.isBoss} assisted={completionAssistance} nextTitle={nextChallenge?.title ?? null} onNext={moveToNextQuest} /></div> : null}
 
             <button ref={notebookToggleRef} tabIndex={questNotebookOpen ? -1 : 0} className="quest-notebook-toggle mq-btn mq-btn--primary mq-notch fixed bottom-5 right-3 z-50 sm:right-5" aria-label={questNotebookOpen ? "Close quest notebook" : "Open quest notebook"} aria-expanded={questNotebookOpen} aria-controls="quest-notebook-dialog" onClick={() => setQuestNotebookOpen((value) => !value)}><span className="inline-flex items-center gap-2"><PixelSprite name="scroll" scale={2} />Quest Notebook</span></button>
 

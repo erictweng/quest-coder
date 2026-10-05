@@ -30,7 +30,7 @@ export function RewardToasts({ grant, skillName }: { grant: Grant | null; skillN
   const [phases, setPhases] = useState<Phase[]>([]);
 
   useEffect(() => {
-    if (!grant) return;
+    if (!grant) { setShown(null); return; }
     const lines = rewardLines(grant, skillName);
     setShown({ id: `${grant.id}@${grant.at}`, lines, summary: `Rewards: ${lines.map((line) => `${line.amount} ${line.label}`).join(", ")}.` });
     setPhases(lines.map(() => "pending"));
