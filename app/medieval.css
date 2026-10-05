@@ -10,7 +10,7 @@
     linear-gradient(90deg, rgba(0, 0, 0, 0.25) 2px, transparent 2px);
   background-size: 48px 24px, 48px 48px; /* faint stone-block wall */
   color: var(--mq-text);
-  font-family: var(--mq-font), system-ui, sans-serif;
+  font-family: var(--mq-digits), var(--mq-font), system-ui, sans-serif;
   font-size: 18px;
   line-height: 1.5;
   -webkit-font-smoothing: none;
@@ -253,7 +253,7 @@ body.mq-resizing { cursor: col-resize; user-select: none; }
 .mq-loot__bar { margin-left: -6px; min-width: 15rem; max-width: calc(100vw - 92px); padding: 8px 22px 8px 16px;
   background: var(--mq-parchment); border: 4px solid var(--mq-oakEdge); border-left-width: 0; border-radius: 0 18px 18px 0;
   box-shadow: inset 0 3px 0 var(--mq-oakLight), inset 0 -3px 0 var(--mq-oakLight), inset -3px 0 0 var(--mq-oakLight), 0 3px 0 rgba(0,0,0,.35);
-  color: var(--mq-ink); font-family: var(--mq-font), system-ui, sans-serif; font-size: 18px; line-height: 1.2; white-space: nowrap; }
+  color: var(--mq-ink); font-family: var(--mq-digits), var(--mq-font), system-ui, sans-serif; font-size: 18px; line-height: 1.2; white-space: nowrap; }
 .mq-loot__bar b { color: var(--mq-ink); }
 @media (prefers-reduced-motion: no-preference) {
   .mq-loot { transform: translateX(-24px); transition: opacity 260ms ease-out, transform 260ms steps(4); }

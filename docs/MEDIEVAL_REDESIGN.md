@@ -1,6 +1,6 @@
 # Medieval Pixel MMO Redesign — Implementation Plan
 
-> Each milestone is its own PR with desktop and mobile screenshots, and stops for review before the next one starts. Status: **M0 approved; app-wide look applied (§6); M3 town hub (§7); M2 split and M4 solve screen (§8).** Next: M5 moments + cleanup.
+> Each milestone is its own PR with desktop and mobile screenshots, and stops for review before the next one starts. Status: **M0–M6 done** (§6–§14). The medieval redesign is complete; next work is new features (replay any test case, second region, skills panel, cosmetics).
 
 **Goal:** Reskin Quest Coder as a medieval, pixel-art MMO RPG (town hub, world map, quest board, character sheet, action-bar HUD, loot and level-up moments) without making reading problems or writing code harder.
 
@@ -207,3 +207,12 @@ Eric: "it's not clear how the variables move and how it's being stored." Picked:
 - **Controls:** Restart, ◀ Back (←), Play/Pause (Space), Step ▶ (→), End, speeds 0.5/1/2/4×. Stepping pauses, so each press is one beat. Keys work while the replay has focus, never while typing.
 - **Recursion:** a sideways call tree under the staircase. Calls are listed in the order they happen, indented by depth; every call is named (`count_routes(4)`), ropes run from a caller to its calls (sapphire = first call, amethyst = second, also dashed differently), status in words (▶ running, ⏳ waiting, ✓ with "3 + 2 = 5"), "seen before ×N" on repeated calls, and a coin climbs the rope when a call returns. Sideways rather than top-down because a top-down tree for n = 5 is ~1,300px wide and the combat log is ~450px.
 - **Reduced motion:** no movement; every beat still shows its end state and a text caption.
+
+## 14. M6: release pass
+
+- **Plain digits app-wide (Eric):** Pixelify draws 5 like S and 3 like 8. A digits-only face (0–9 from JetBrains Mono, OFL, `app/fonts/`, ~1.6 KB per weight) is first in the UI font stack with `unicode-range: U+0030-0039`, so letters stay pixel and numbers are plain. Checked with Chrome's platform-fonts API (digits → JetBrains Mono, letters → Pixelify) and an e2e in all four browsers.
+- **Bug fixed:** the Questions list doubled titles ("Quest 1: Quest 1: The last jump", "Boss: Boss: …"); titles already carry the label. Guarded by the cross-browser smoke.
+- **Layout shift fixed:** the hub header grew 51px when the save finished loading (CLS 0.101 on desktop, already on `main`). The account box now has a fixed width and height and shows "Loading save…" inside it. CLS 0.
+- **Favicon:** code-drawn pixel helm (`app/icon.svg`); the missing `/favicon.ico` was the only console error.
+- **Lighthouse** (local `next start`, signed-out hub): desktop performance 100, accessibility 100, best practices 100, LCP 0.5 s, CLS 0; mobile 98 / 100 / 100, LCP 2.4 s, CLS 0, TBT 30 ms. Page weight 225 KiB (main: 221 KiB; +3 KiB is the digit fonts). LCP unchanged from `main`.
+- **Every screen** (hub, profile, campaigns, campaign detail, questions, solve, notebook) on desktop 1440×900 and Pixel 7 with reduced motion: axe WCAG 2.1 A/AA 0 violations, no horizontal overflow, no console errors. Cross-browser smoke: Chromium, Firefox, WebKit, Pixel 7.

@@ -9,7 +9,7 @@
  * (cyan, slate, purple, ...) are not used; tests/unit/theme-names.test.ts keeps them out.
  */
 @theme {
-  --font-sans: var(--mq-font), system-ui, sans-serif;
+  --font-sans: var(--mq-digits), var(--mq-font), system-ui, sans-serif;
 
   --color-stone-50: #FBF6EA;
   --color-stone-100: #F7EFDD;
@@ -103,7 +103,7 @@
 
 body {
   margin: 0;
-  font-family: var(--mq-font), system-ui, sans-serif;
+  font-family: var(--mq-digits), var(--mq-font), system-ui, sans-serif;
   background: var(--mq-void);
   color: var(--mq-text);
 }
