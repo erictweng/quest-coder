@@ -1,4 +1,7 @@
+import type { KeyboardEvent } from "react";
 import type { ReplayCase, TimelineEvent } from "../../lib/game-types";
+import { isTypingTarget } from "../../lib/shortcuts";
+import type { StairsFrame } from "../../lib/stairs-beats";
 import { CodeTrace, OutcomeBadge, PlaybackControls, SceneRenderer, VarsPanel } from "../replay/scenes";
 
 export type ReplayPlayback = {
@@ -11,11 +14,12 @@ export type ReplayPlayback = {
   onSkipStart: () => void;
   onSkipEnd: () => void;
   onToggle: () => void;
-  onSpeed: () => void;
+  speeds: number[];
+  onSpeedSet: (speed: number) => void;
 };
 
 /** Step-through replay of one test case. `stacked` lays it out for a narrow column such as the combat log. */
-export function ReplayView({ replay, stale, caseLabel, playback, activeReadIndex, vars, mode, ranSource, activeLine, activeEvent, stacked = false, showTrace = true, stairs = false, events }: {
+export function ReplayView({ replay, stale, caseLabel, playback, activeReadIndex, vars, mode, ranSource, activeLine, activeEvent, stacked = false, showTrace = true, stairs = false, events, stairsFrames }: {
   replay: ReplayCase;
   stale: boolean;
   caseLabel: string;
@@ -32,16 +36,29 @@ export function ReplayView({ replay, stale, caseLabel, playback, activeReadIndex
   /** Draw the castle staircase (Climbing Stairs packs). */
   stairs?: boolean;
   events?: TimelineEvent[];
+  /** Beat plan for the staircase: the playback cursor walks frames, each pointing at a timeline event. */
+  stairsFrames?: StairsFrame[];
 }) {
+  const frame = stairsFrames?.[Math.min(playback.cursor, stairsFrames.length - 1)];
+  const sceneCursor = frame ? frame.event : playback.cursor;
+  // ← / → step one beat and Space plays or pauses, but only inside the replay and never while typing.
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.ctrlKey || event.metaKey || event.altKey || isTypingTarget(event.target as HTMLElement)) return;
+    if (event.key === "ArrowLeft") { event.preventDefault(); playback.onBack(); }
+    else if (event.key === "ArrowRight") { event.preventDefault(); playback.onStep(); }
+    else if (event.key === " " && !(event.target as HTMLElement).closest("button")) { event.preventDefault(); playback.onToggle(); }
+  };
   return (
-    <div className="space-y-4" data-testid="replay-view">
+    <div className="space-y-4" data-testid="replay-view" onKeyDown={onKeyDown}>
       {stale ? <p className="mq-notice-line mq-notice-line--amethyst">Replay from the previous run; it does not describe the current editor source.</p> : null}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <OutcomeBadge status={replay.status} passed={replay.passed} />
         <p className="mq-hud-chip m-0 text-xs">Replay case: {caseLabel}</p>
         <PlaybackControls {...playback} />
       </div>
-      <SceneRenderer replay={replay} activeReadIndex={activeReadIndex} vars={vars} mode={mode} stairs={stairs} events={events} cursor={playback.cursor} />
+      <div tabIndex={0} className="mq-replay-focus" aria-label="Replay scene. Space plays or pauses; left and right arrows step.">
+        <SceneRenderer replay={replay} activeReadIndex={activeReadIndex} vars={vars} mode={mode} stairs={stairs} events={events} cursor={sceneCursor} frames={stairsFrames} frameIndex={stairsFrames ? playback.cursor : undefined} source={ranSource} />
+      </div>
       {showTrace ? (
         <div className={stacked ? "grid gap-4" : "grid gap-4 lg:grid-cols-2"}>
           <CodeTrace code={ranSource} activeLine={activeLine} />
