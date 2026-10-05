@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { findChallenge, loadQuestPack } from "../../../lib/quests";
-import { applyAuthoritativeClear, readServerProgress, serverOwned, type RewardGrant } from "../../../lib/progress-store";
+import { applyAuthoritativeClear, readServerProgress, recordRunActivity, serverOwned, type RewardGrant } from "../../../lib/progress-store";
+import { activityDay } from "../../../lib/activity";
 import { createRateLimiter, createUsageLimiter } from "../../../lib/rate-limit";
 import { parseRunRequest, RunValidationError } from "../../../lib/run-contract";
 import { RunnerBoundaryError, submitToRunner } from "../../../lib/runner-client";
@@ -25,7 +26,10 @@ export async function POST(request: Request) {
     if (!limit.allowed) {
       return NextResponse.json({ error: `Too many runs. Try again in ${limit.retryAfterSeconds}s.`, code: "rate_limited" }, { status: 429, headers: { "retry-after": String(limit.retryAfterSeconds) } });
     }
-    const payload = parseRunRequest(await readCappedJson(request, MAX_RUN_BODY_BYTES));
+    // `localDate` (the browser's "YYYY-MM-DD") only dates the streak; it never reaches the runner.
+    const body = await readCappedJson(request, MAX_RUN_BODY_BYTES);
+    const { localDate, ...runBody } = (body && typeof body === "object" && !Array.isArray(body) ? body : {}) as Record<string, unknown>;
+    const payload = parseRunRequest(body && typeof body === "object" && !Array.isArray(body) ? runBody : body);
     const pack = loadQuestPack(payload.packSlug);
     const challenge = findChallenge(pack, payload.challengeId);
     const required = challenge.unlock?.requiresQuestIds ?? [];
@@ -45,6 +49,14 @@ export async function POST(request: Request) {
       result = await submitToRunner(payload);
     } finally {
       runnerTime.end(session.rateLimitKey, Date.now() - startedAt);
+    }
+
+    // Every run that reached the runner counts as training today (streak + training calendar).
+    // Never fails the run: e.g. before migration 202610060001 is applied the streak simply doesn't advance.
+    try {
+      await recordRunActivity(session.progressKey, activityDay(localDate, new Date()));
+    } catch (error) {
+      console.error("quest-coder: could not record training activity", error instanceof Error ? error.message : error);
     }
 
     let reward: RewardGrant | null = null;

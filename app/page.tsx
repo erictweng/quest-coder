@@ -13,13 +13,15 @@ import { HomeView, type MapRegion } from "../components/hub/home-view";
 import { CampaignsView, type CampaignRegion } from "../components/campaigns/campaigns-view";
 import { QuestsView } from "../components/quests/quests-view";
 import { difficultyOf, type QuestRow } from "../lib/quest-list";
+import { localDayKey, normalizeActiveDays, withAttemptDays } from "../lib/activity";
+import { ProfileView, type ProfileSubmission } from "../components/profile/profile-view";
 import { FOG_SIGNS } from "../lib/world-map";
 import { QuestBoard } from "../components/hub/quest-board";
 import type { HubQuest, HubRegion } from "../components/hub/types";
 import type { Attempt, BaseChallenge, Challenge, Pack, ReviewRecord, RewardGrant, RewardWallet, RunResult, TimelineEvent } from "../lib/game-types";
 import { SignInControls } from "../components/sign-in-controls";
 import { AvatarButton, TabBar, TopBar, type NavTarget } from "../components/frame/top-bar";
-import { Metric, RewardPanel, StatBar, type StatBarData } from "../components/ui-bits";
+import type { StatBarData } from "../components/ui-bits";
 import { HintsPanel, ProblemDetails, SolutionGate } from "../components/solve/journal-panels";
 import { ActionBar, CodeEditor } from "../components/solve/action-bar";
 import { CombatLog } from "../components/solve/combat-log";
@@ -35,7 +37,7 @@ import { normalizeNotebookLayout, type NotebookLayout } from "../lib/progress";
 import { backspaceEdit, colonEdit, enterEdit, shiftTabEdit, tabEdit, type EditorEdit } from "../lib/python-editing";
 
 /** State only the server can change. Run and action responses return it so the client never computes it. */
-type ServerOwned = Pick<ProgressState, "version" | "cleared" | "solutionOpened" | "hintsOpened" | "reviews" | "rewards">;
+type ServerOwned = Pick<ProgressState, "version" | "cleared" | "solutionOpened" | "hintsOpened" | "reviews" | "rewards"> & { activeDays?: Record<string, number> };
 type RunResponse = RunResult & { reward: RewardGrant | null; progress: ServerOwned };
 /** Hint text and solutions the server has released for this player, keyed by challenge id. */
 type Revealed = { hints: Record<string, string[]>; solutions: Record<string, string> };
@@ -65,6 +67,8 @@ type ProgressState = {
   notes: Record<string, string>;
   notesVersions: Record<string, number>;
   notebookLayout?: NotebookLayout;
+  /** Server-owned: runs per local day (streak + training calendar). */
+  activeDays: Record<string, number>;
 };
 
 const PACKS = [climbingStairsPack] as Pack[];
@@ -99,7 +103,7 @@ const AUTH_ERROR_COPY: Record<string, string> = {
   invalid_confirmation: "That sign-in link is invalid. Request a new one.",
   confirmation_failed: "That sign-in link has expired or was already used. Request a new one."
 };
-const EMPTY_PROGRESS: ProgressState = { version: 0, cleared: {}, solutionOpened: {}, hintsOpened: {}, attempts: {}, savedCode: {}, savedCodeVersions: {}, reviews: {}, rewards: EMPTY_REWARDS, friendsEnabled: false, lastChallengeVersion: 0, notes: {}, notesVersions: {} };
+const EMPTY_PROGRESS: ProgressState = { version: 0, cleared: {}, solutionOpened: {}, hintsOpened: {}, attempts: {}, savedCode: {}, savedCodeVersions: {}, reviews: {}, rewards: EMPTY_REWARDS, friendsEnabled: false, lastChallengeVersion: 0, notes: {}, notesVersions: {}, activeDays: {} };
 
 export default function Home() {
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -186,10 +190,8 @@ export default function Home() {
   const activeAttempts = progress.attempts[activeChallenge.id] ?? [];
   const reviewItems = useMemo(() => buildReviewItems(progress), [progress]);
   const dueReviews = reviewItems.filter((item) => item.isDue && !item.isSnoozed);
-  const topicStats = useMemo(() => buildTopicStats(progress), [progress]);
   const statBar = useMemo(() => buildStatBar(progress), [progress]);
   const activePack = PACK_BY_SLUG[activeChallenge.packSlug];
-  const bossUnlocked = activePack.boss.unlock.requiresQuestIds.every((id) => progress.cleared[id]);
   const hubRegions: HubRegion[] = PACKS.map((pack) => {
     const challenges = [...pack.quests, pack.boss];
     return { slug: pack.slug, title: pack.title, cleared: challenges.filter((challenge) => progress.cleared[challenge.id]).length, total: challenges.length, boss: toHubQuest(CHALLENGE_BY_ID[pack.boss.id], progress, dueReviews.some((item) => item.record.bossId === pack.boss.id)) };
@@ -207,6 +209,12 @@ export default function Home() {
     const quests = questRowsByPack[index];
     return { slug: pack.slug, title: pack.title, topic: pack.metadata.topic ?? "", description: pack.metadata.shortDescription, concepts: pack.concepts, cleared: hubRegions[index].cleared, total: hubRegions[index].total, rewards: quests.reduce((sum, q) => ({ xp: sum.xp + q.xp, gold: sum.gold + q.gold, shards: sum.shards + q.shards }), { xp: 0, gold: 0, shards: 0 }), quests };
   });
+  const publicPlayer = { name: userName, xp: progress.rewards.xp, shards: progress.rewards.shards, questsCleared: CHALLENGES.filter((challenge) => progress.cleared[challenge.id]).length, bossesLabel: statBar.label, bestSkill: bestSkillName(progress.rewards.skills) };
+  const allAttempts = Object.values(progress.attempts).flat();
+  const submissions: ProfileSubmission[] = allAttempts
+    .filter((attempt) => attempt && typeof attempt.at === "string" && CHALLENGE_BY_ID[attempt.challengeId])
+    .map((attempt) => ({ ...attempt, questTitle: CHALLENGE_BY_ID[attempt.challengeId].title }))
+    .sort((a, b) => (a.at < b.at ? 1 : -1));
   const firstBossName = DEFAULT_PACK.boss.title.replace(/^Boss:\s*/, "");
   const hubPack = PACK_BY_SLUG[activeChallenge.packSlug] ?? DEFAULT_PACK;
   const hubQuests: HubQuest[] = hubPack.quests.map((quest) => toHubQuest(CHALLENGE_BY_ID[quest.id], progress, false));
@@ -472,7 +480,7 @@ export default function Home() {
       const response = await fetch("/api/run", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ source: code, challengeId: context.challengeId, packSlug: context.packSlug, mode }),
+        body: JSON.stringify({ source: code, challengeId: context.challengeId, packSlug: context.packSlug, mode, localDate: localDayKey(new Date()) }),
         signal: controller.signal
       });
       if (handleAuthResponse(response) || !requestIsCurrent(generation)) return;
@@ -814,7 +822,7 @@ export default function Home() {
             ready={!sessionLoading}
             focusRegion={mapFocus}
             onFocused={() => setMapFocus(null)}
-            player={{ name: userName, xp: progress.rewards.xp, shards: progress.rewards.shards, questsCleared: CHALLENGES.filter((challenge) => progress.cleared[challenge.id]).length, bossesLabel: statBar.label, bestSkill: bestSkillName(progress.rewards.skills) }}
+            player={publicPlayer}
             onOpenQuest={selectChallenge}
             onOpenRegion={openCampaign}
             onOpenProfile={() => setSurface("profile")}
@@ -825,32 +833,38 @@ export default function Home() {
             </div>
           </HomeView>
         ) : surface === "profile" ? (
-          <section className="grid gap-4 lg:grid-cols-[1fr_1fr]">
-            <div className="lg:col-span-2">
-                <div className="mt-4 grid gap-2 text-sm sm:grid-cols-4">
-                  <Metric label="Streak/rating" value={`${topicStats[0]?.streak ?? 0}/${topicStats[0]?.rating ?? 1000}`} />
-                  <Metric label="Bosses defeated" value={statBar.label} />
-                  <Metric label="Active quest" value={activeChallenge.title} />
-                  <Metric label="Boss" value={bossUnlocked ? "unlocked" : "locked"} />
-                  <Metric label="Reviews due" value={`${dueReviews.length}`} />
-                  <Metric label="XP" value={`${progress.rewards.xp}`} />
-                  <Metric label="Shards" value={`${progress.rewards.shards}`} />
+          <ProfileView
+            player={publicPlayer}
+            gold={progress.rewards.gold}
+            questsTotal={CHALLENGES.length}
+            bossesBeaten={PACKS.filter((pack) => progress.cleared[pack.boss.id]).length}
+            activeDays={withAttemptDays(progress.activeDays, allAttempts.map((attempt) => attempt.at))}
+            submissions={submissions}
+            skills={[
+              ...PACKS.flatMap((pack) => pack.rewards?.skill ? [{ name: pack.rewards.skill.name, xp: progress.rewards.skills[pack.rewards.skill.id] ?? 0, locked: false }] : []),
+              { name: "??? skill", xp: 0, locked: true }
+            ]}
+            grants={progress.rewards.grants.map((grant) => ({ id: grant.id, at: grant.at, xp: grant.xp, gold: grant.gold ?? 0, shards: grant.shards, reason: CHALLENGE_BY_ID[grant.challengeId] ? `${CHALLENGE_BY_ID[grant.challengeId].isBoss ? "Defeated" : "Cleared"} ${CHALLENGE_BY_ID[grant.challengeId].title}` : grant.reason }))}
+            rematchesDue={dueReviews.length}
+            shopPreviewUnlocked={progress.rewards.shopPreviewUnlocked}
+            onSpendShard={() => void progressAction("unlock_shop_preview")}
+            onOpenQuest={selectChallenge}
+            settings={
+              <>
+                <label className="mq-setting mq-setting--toggle">
+                  <span>Press <b className="text-gold-200">Q</b> to open the Quest Notebook</span>
+                  <span className="mq-toggle"><input type="checkbox" checked={qShortcut} onChange={(event) => changeQShortcut(event.target.checked)} /><b>{qShortcut ? "On" : "Off"}</b></span>
+                </label>
+                <div className="mq-setting">
+                  {userName ? (
+                    <><span>Account: <b className="text-gold-200">{userName}</b>{authProvider === "supabase" ? " (Google)" : null}</span><button type="button" className="mq-btn mq-btn--secondary mq-notch" onClick={() => void signOut()}>Log out</button></>
+                  ) : (
+                    <span>You&apos;re playing as a guest. Sign in at the top of the page to save your progress to an account.</span>
+                  )}
                 </div>
-                <StatBar stat={statBar} />
-            </div>
-            <div className="rounded-3xl border border-gold-300/20 bg-stone-950/80 p-5"><h2 className="text-2xl font-black">Profile save file</h2><p className="mt-2 text-stone-300">{userName ?? "Guest"} · {progress.rewards.xp} XP · {progress.rewards.shards} Shards · {dueReviews.length} reviews due</p><div className="mt-4 grid gap-2 sm:grid-cols-2"><Metric label="Bosses defeated" value={statBar.label} /><Metric label="Attempts logged" value={`${Object.values(progress.attempts).flat().length}`} /></div><div className="mt-4 rounded-2xl border border-white/10 bg-white/5 p-3"><h3 className="font-bold">Recent attempts</h3><div className="mt-2 space-y-2 text-xs">{Object.values(progress.attempts).flat().slice(0, 4).length ? Object.values(progress.attempts).flat().slice(0, 4).map((attempt) => <p key={attempt.id} className="rounded-xl bg-stone-950/70 p-2">{attempt.challengeId} · {attempt.status} · {attempt.solutionAssisted ? "solution-assisted" : "unassisted"}</p>) : <p className="text-stone-400">No attempts logged yet.</p>}</div></div><div className="mt-4 rounded-2xl border border-amethyst-300/20 bg-amethyst-300/5 p-3"><h3 className="font-bold">Review reminders</h3><p className="mt-1 text-sm text-stone-300">{dueReviews.length ? `${dueReviews.length} rematch queued.` : "No reviews due. Beat a boss to start spaced rematches."}</p></div></div>
-            <div className="space-y-4"><RewardPanel rewards={progress.rewards} onSpend={() => void progressAction("unlock_shop_preview")} /></div>
-            <section className="mq-panel mq-panel--stone lg:col-span-2" aria-labelledby="settings-title" data-testid="profile-settings">
-              <h2 id="settings-title" className="m-0 text-xl font-black">Settings</h2>
-              <div className="mq-setting">
-                {userName ? (
-                  <><span>Account: <b className="text-gold-200">{userName}</b>{authProvider === "supabase" ? " (Google)" : null}</span><button type="button" className="mq-btn mq-btn--secondary mq-notch" onClick={() => void signOut()}>Log out</button></>
-                ) : (
-                  <span>You're playing as a guest. Sign in at the top of the page to save your progress to an account.</span>
-                )}
-              </div>
-            </section>
-          </section>
+              </>
+            }
+          />
         ) : surface === "campaigns" ? (
           <CampaignsView
             regions={campaignRegions}
@@ -991,6 +1005,7 @@ function normalizeProgress(value: unknown): ProgressState {
     savedCodeVersions: raw.savedCodeVersions && typeof raw.savedCodeVersions === "object" ? raw.savedCodeVersions : {},
     reviews: raw.reviews && typeof raw.reviews === "object" ? raw.reviews : {},
     rewards: { ...EMPTY_REWARDS, ...(raw.rewards ?? {}) },
+    activeDays: normalizeActiveDays(raw.activeDays),
     friendsEnabled: Boolean(raw.friendsEnabled),
     lastChallengeId: validLastChallengeId(raw.lastChallengeId, CHALLENGE_IDS),
     lastChallengeVersion: Number.isFinite(raw.lastChallengeVersion) ? Math.max(0, Math.floor(raw.lastChallengeVersion ?? 0)) : 0
@@ -1019,28 +1034,6 @@ function buildReviewItems(progress: ProgressState): ReviewItem[] {
     return { pack, record, isDue: new Date(record.nextDueAt).getTime() <= now, isSnoozed: snoozedUntil > now };
   }).filter((item): item is ReviewItem => item.pack !== undefined);
 }
-type TopicStat = { topic: string; defeated: number; attempts: number; hints: number; solutions: number; streak: number; rating: number };
-function buildTopicStats(progress: ProgressState): TopicStat[] {
-  const byTopic: Record<string, TopicStat> = {};
-  for (const pack of PACKS) {
-    const topic = pack.concepts[0] ?? pack.title;
-    byTopic[topic] ??= { topic, defeated: 0, attempts: 0, hints: 0, solutions: 0, streak: 0, rating: 1000 };
-    if (progress.cleared[pack.boss.id]) byTopic[topic].defeated += 1;
-    const review = progress.reviews[pack.slug];
-    if (review) { byTopic[topic].streak += review.streak; byTopic[topic].rating = Math.max(byTopic[topic].rating, review.rating); }
-  }
-  for (const attempts of Object.values(progress.attempts)) for (const attempt of attempts) {
-    const challenge = CHALLENGE_BY_ID[attempt.challengeId];
-    const topic = challenge?.packConcepts[0] ?? "mixed";
-    byTopic[topic] ??= { topic, defeated: 0, attempts: 0, hints: 0, solutions: 0, streak: 0, rating: 1000 };
-    byTopic[topic].attempts += 1;
-    byTopic[topic].hints += attempt.hintCount;
-    if (attempt.solutionAssisted) byTopic[topic].solutions += 1;
-  }
-  return Object.values(byTopic);
-}
-
-
 function buildStatBar(progress: ProgressState): StatBarData {
   const totalBosses = PACKS.length;
   const defeated = PACKS.filter((pack) => progress.cleared[pack.boss.id]).length;

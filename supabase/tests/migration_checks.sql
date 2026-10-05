@@ -83,6 +83,20 @@ begin
   p := quest_coder.quest_coder_read_progress(b);
   assert not (p ? 'notes') or not (p->'notes' ? 'patience-last-jump'), 'notes are per user';
 
+  -- Training activity: one count per run on the given day, far-off dates fall back to today, browsers can't write it.
+  p := quest_coder.quest_coder_record_activity(a, current_date);
+  p := quest_coder.quest_coder_record_activity(a, current_date);
+  assert (p->'activeDays'->>to_char(current_date, 'YYYY-MM-DD'))::int = 2, format('two runs today: %s', p->'activeDays');
+  p := quest_coder.quest_coder_record_activity(a, current_date - 1);
+  assert (p->'activeDays'->>to_char(current_date - 1, 'YYYY-MM-DD'))::int = 1, 'yesterday (another time zone) accepted';
+  p := quest_coder.quest_coder_record_activity(a, date '2001-01-01');
+  assert not (p->'activeDays' ? '2001-01-01') and (p->'activeDays'->>to_char(current_date, 'YYYY-MM-DD'))::int = 3, format('far-off date counts as today: %s', p->'activeDays');
+  assert (p->'rewards'->>'xp')::int = 165, 'activity does not touch rewards';
+  p := quest_coder.quest_coder_merge_client_progress(a, '{"activeDays":{"2026-01-01":99}}');
+  assert not (p->'activeDays' ? '2026-01-01'), 'client merge cannot write activity';
+  p := quest_coder.quest_coder_read_progress(b);
+  assert not (p ? 'activeDays') or p->'activeDays' = '{}'::jsonb, 'activity is per user';
+
   -- Users are isolated.
   p := quest_coder.quest_coder_read_progress('00000000-0000-0000-0000-00000000000c');
   assert (p->'rewards'->>'xp')::int = 0 and (p->'rewards'->>'gold')::int = 0 and p->'cleared' = '{}'::jsonb, 'new user starts empty';
@@ -109,6 +123,11 @@ begin
   begin
     perform quest_coder.quest_coder_merge_notebook('00000000-0000-0000-0000-00000000000b', '{"notes":{"x":"y"}}');
     raise exception 'authenticated notebook RPC unexpectedly allowed';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform quest_coder.quest_coder_record_activity('00000000-0000-0000-0000-00000000000b', current_date);
+    raise exception 'authenticated activity RPC unexpectedly allowed';
   exception when insufficient_privilege then null;
   end;
 end

@@ -5,6 +5,8 @@ export type VersionedServerProgress = {
   hintsOpened: Record<string, number>;
   reviews: Record<string, unknown>;
   rewards: unknown;
+  /** Older servers may not send it yet. */
+  activeDays?: Record<string, number>;
 };
 
 /** Server-owned snapshots are monotonic. Late responses may not roll them back. */
@@ -21,7 +23,8 @@ export function mergeServerSnapshot<T extends VersionedServerProgress>(current: 
     solutionOpened: incoming.solutionOpened,
     hintsOpened: incoming.hintsOpened,
     reviews: incoming.reviews,
-    rewards: incoming.rewards
+    rewards: incoming.rewards,
+    activeDays: incoming.activeDays ?? (current as VersionedServerProgress).activeDays ?? {}
   } as T;
 }
 

@@ -1,3 +1,5 @@
+import { addActivity, normalizeActiveDays, type ActiveDays } from "./activity.ts";
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 export const MAX_GRANTS = 20;
 export const MAX_ATTEMPTS_PER_CHALLENGE = 15;
@@ -30,6 +32,8 @@ export type ServerOwnedProgress = {
   hintsOpened: Record<string, number>;
   reviews: Record<string, ReviewRecord>;
   rewards: RewardWallet;
+  /** Runs per local day ("YYYY-MM-DD"), recorded by the server on every run: streak + training calendar. */
+  activeDays: ActiveDays;
 };
 
 export type ClientOwnedProgress = {
@@ -76,6 +80,7 @@ export function emptyProgress(): StoredProgress {
     notesVersions: {},
     reviews: {},
     rewards: { xp: 0, shards: 0, gold: 0, skills: {}, grants: [], shopPreviewUnlocked: false },
+    activeDays: {},
     friendsEnabled: false
   };
 }
@@ -97,6 +102,7 @@ export function normalizeProgress(value: unknown): StoredProgress {
       grants: Array.isArray(rewards.grants) ? rewards.grants.slice(0, MAX_GRANTS) as RewardGrant[] : [],
       shopPreviewUnlocked: rewards.shopPreviewUnlocked === true
     },
+    activeDays: normalizeActiveDays(raw.activeDays),
     ...normalizeClientProgress(raw)
   };
 }
@@ -202,6 +208,10 @@ export function mergeClientProgress(current: StoredProgress, payload: unknown): 
   };
 }
 
+export function recordActivity(current: StoredProgress, day: string): StoredProgress {
+  return { ...current, version: current.version + 1, activeDays: addActivity(current.activeDays, day) };
+}
+
 export function recordHint(current: StoredProgress, challengeId: string, hintTotal: number): StoredProgress {
   const opened = Math.min(Math.max(0, hintTotal), (current.hintsOpened[challengeId] ?? 0) + 1);
   return { ...current, version: current.version + 1, hintsOpened: { ...current.hintsOpened, [challengeId]: opened } };
@@ -290,8 +300,8 @@ export function nextReview(
 }
 
 export function serverOwned(progress: StoredProgress): ServerOwnedProgress {
-  const { cleared, solutionOpened, hintsOpened, reviews, rewards } = progress;
-  return { version: progress.version, cleared, solutionOpened, hintsOpened, reviews, rewards };
+  const { cleared, solutionOpened, hintsOpened, reviews, rewards, activeDays } = progress;
+  return { version: progress.version, cleared, solutionOpened, hintsOpened, reviews, rewards, activeDays };
 }
 
 function booleanRecord(value: unknown): Record<string, boolean> {

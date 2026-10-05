@@ -8,9 +8,10 @@ import {
 } from "../../lib/world-map";
 import { PixelSprite } from "../medieval/sprites";
 import type { HubQuest } from "./types";
+import { PublicCardBody, type PublicPlayer } from "../profile/public-card";
 
 export type MapRegion = { slug: string; title: string; topic: string; cleared: number; total: number; quests: HubQuest[] };
-export type MapPlayer = { name: string | null; xp: number; shards: number; questsCleared: number; bossesLabel: string; bestSkill: string | null };
+export type MapPlayer = PublicPlayer;
 
 const HINT_KEY = "quest-coder:map-rolled-once";
 const PHONE_QUERY = "(max-width: 639px)";
@@ -358,15 +359,7 @@ export function HomeView({ regions, currentQuestId, player, ready, focusRegion =
               <span className="sr-only">Player card</span>
             </button>
             <div id="player-card" className="mq-hm-card" hidden={!expanded}>
-              <p className="mq-hm-card__pub"><span>Public player card</span><span>Level {level.level} · {level.title}</span></p>
-              <div className="mq-hm-stats">
-                <span><b>{player.questsCleared}</b>Quests</span>
-                <span><b>{player.bossesLabel.split(" ")[0]}</b>Bosses</span>
-                <span><b>{player.shards}</b>Shards</span>
-              </div>
-              <p className="mq-hm-kv"><span>Bosses</span><b>{player.bossesLabel}</b></p>
-              <p className="mq-hm-kv"><span>Best skill</span><b>{player.bestSkill ?? "None yet"}</b></p>
-              <p className="mq-hm-kv"><span>Experience</span><b>{player.xp} XP total</b></p>
+              <PublicCardBody player={player} />
               <button type="button" className="mq-btn mq-btn--secondary mq-hm-card__open" onClick={onOpenProfile}>Open my profile →</button>
             </div>
           </div>
