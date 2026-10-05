@@ -56,7 +56,8 @@ begin
      and jsonb_typeof(layout->'w') = 'number' and jsonb_typeof(layout->'h') = 'number' then
     x := (layout->>'x')::numeric; y := (layout->>'y')::numeric; w := (layout->>'w')::numeric; h := (layout->>'h')::numeric;
     if x between -1 and 1 and y between 0 and 1 and w > 0 and w <= 1 and h > 0 and h <= 1 then
-      layout := jsonb_build_object('x', round(x, 4), 'y', round(y, 4), 'w', round(w, 4), 'h', round(h, 4));
+      -- float8 keeps the JSON short (0.6, not 0.6000).
+      layout := jsonb_build_object('x', round(x, 4)::float8, 'y', round(y, 4)::float8, 'w', round(w, 4)::float8, 'h', round(h, 4)::float8);
       if row_payload->'notebookLayout' is distinct from layout then
         row_payload := jsonb_set(row_payload, '{notebookLayout}', layout, true);
         changed := true;

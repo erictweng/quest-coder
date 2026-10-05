@@ -77,7 +77,7 @@ begin
   assert p->'notes'->>'patience-last-jump' = 'base case first', 'stale note rejected';
   p := quest_coder.quest_coder_merge_notebook(a, jsonb_build_object('notes', jsonb_build_object('patience-route-scroll', repeat('x', 4001)), 'notebookLayout', '{"x":5,"y":0,"w":0.3,"h":0.5}'::jsonb));
   assert not (p->'notes' ? 'patience-route-scroll'), 'oversized note rejected';
-  assert p->'notebookLayout'->>'x' = '0.6', 'out-of-range layout rejected';
+  assert (p->'notebookLayout'->>'x')::numeric = 0.6, format('out-of-range layout rejected: %s', p->'notebookLayout');
   p := quest_coder.quest_coder_merge_notebook(a, '{"rewards":{"xp":999999},"cleared":{"boss-old-bramblehorn":false}}');
   assert (p->'rewards'->>'xp')::int = 165 and p->'cleared'->>'boss-old-bramblehorn' = 'true', 'notebook merge cannot touch rewards or clears';
   p := quest_coder.quest_coder_read_progress(b);
