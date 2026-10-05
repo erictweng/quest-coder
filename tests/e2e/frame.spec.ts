@@ -36,7 +36,7 @@ test("the top bar takes you everywhere, and Co-op is marked coming soon", async 
 
 test("Continue opens your current quest, and the solve screen keeps a slim header", async ({ page }) => {
   await signIn(page, "Continue Ranger");
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("button", { name: "Continue Last Quest" }).click();
   await expect(page.getByLabel("Python solution editor")).toBeVisible();
   const hud = page.getByTestId("solve-hud");
   await expect(hud).toContainText("Quest 1: The last jump");
@@ -68,7 +68,7 @@ test("phones get a slim header and a bottom tab bar that doesn't cover the page"
   await expect(tabs.getByRole("button", { name: "Home" })).toHaveAttribute("aria-current", "page");
   // The desktop nav is hidden; Continue and the avatar stay in the header.
   await expect(page.getByRole("navigation", { name: "Main", exact: true })).toBeHidden();
-  await expect(page.getByRole("button", { name: "Continue", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Continue Last Quest" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Your profile" })).toBeVisible();
   // The last thing on the page can scroll clear of the tab bar.
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));

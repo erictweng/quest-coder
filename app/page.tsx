@@ -9,10 +9,9 @@ import { isNotebookShortcut } from "../lib/shortcuts";
 import { buildStairsFrames } from "../lib/stairs-beats";
 import { ResultSummary } from "../components/result-summary";
 import { PixelSprite } from "../components/medieval/sprites";
-import { CharacterSheet } from "../components/hub/character-sheet";
+import { HomeView, type MapRegion } from "../components/hub/home-view";
 import { QuestBoard } from "../components/hub/quest-board";
 import type { HubQuest, HubRegion } from "../components/hub/types";
-import { WorldMap } from "../components/hub/world-map";
 import type { Attempt, BaseChallenge, Challenge, Pack, ReviewRecord, RewardGrant, RewardWallet, RunResult, TimelineEvent } from "../lib/game-types";
 import { SignInControls } from "../components/sign-in-controls";
 import { AvatarButton, TabBar, TopBar, type NavTarget } from "../components/frame/top-bar";
@@ -192,6 +191,10 @@ export default function Home() {
   const hubRegions: HubRegion[] = PACKS.map((pack) => {
     const challenges = [...pack.quests, pack.boss];
     return { slug: pack.slug, title: pack.title, cleared: challenges.filter((challenge) => progress.cleared[challenge.id]).length, total: challenges.length, boss: toHubQuest(CHALLENGE_BY_ID[pack.boss.id], progress, dueReviews.some((item) => item.record.bossId === pack.boss.id)) };
+  });
+  const mapRegions: MapRegion[] = PACKS.map((pack, index) => {
+    const quests = [...pack.quests.map((quest) => toHubQuest(CHALLENGE_BY_ID[quest.id], progress, false)), hubRegions[index].boss];
+    return { slug: pack.slug, title: pack.title, topic: pack.metadata.topic ?? pack.concepts[0] ?? "", cleared: hubRegions[index].cleared, total: hubRegions[index].total, quests };
   });
   const hubPack = PACK_BY_SLUG[activeChallenge.packSlug] ?? DEFAULT_PACK;
   const hubQuests: HubQuest[] = hubPack.quests.map((quest) => toHubQuest(CHALLENGE_BY_ID[quest.id], progress, false));
@@ -793,22 +796,20 @@ export default function Home() {
         </header>
 
         {surface === "hub" ? (
-          <section className="space-y-5" aria-label="Town hub">
-            <div className="pixel-dialogue flex items-center gap-4 p-4">
-              <div className="mq-note-card grid h-14 w-14 flex-none place-items-center p-1"><PixelSprite name="knight" scale={3} /></div>
-              <div><h2 className="text-lg font-black text-[var(--mq-gold)]">Sir Patience, your guide</h2><p className="mt-1 text-sm text-stone-200">“Pick a quest from the board, brave coder. Your code editor opens when the quest begins.”</p></div>
+          <HomeView
+            regions={mapRegions}
+            currentQuestId={activeChallenge.id}
+            ready={!sessionLoading}
+            player={{ name: userName, xp: progress.rewards.xp, shards: progress.rewards.shards, questsCleared: CHALLENGES.filter((challenge) => progress.cleared[challenge.id]).length, bossesLabel: statBar.label, bestSkill: bestSkillName(progress.rewards.skills) }}
+            onOpenQuest={selectChallenge}
+            onOpenRegion={openCampaign}
+            onOpenProfile={() => setSurface("profile")}
+          >
+            <div className="grid gap-5">
+              <button className="pixel-button mq-note-card w-full p-5 text-left" onClick={() => selectChallenge(activeChallenge.id)}><span className="block text-xs uppercase tracking-[0.25em] text-[var(--mq-gold)]">Up next · {hubPack.title}</span><b className="mt-1 flex items-center gap-2 text-lg"><PixelSprite name="sword" scale={2} />{activeChallenge.title}</b><p className="mt-1 text-sm text-emerald-100">Pick up where you left off.</p></button>
+              <QuestBoard regionTitle={hubPack.title} quests={hubQuests} boss={hubBoss} onOpen={selectChallenge} />
             </div>
-            <div className="grid grid-cols-1 gap-5 lg:grid-cols-[340px_minmax(0,1fr)]">
-              <div className="space-y-4">
-                <CharacterSheet character={{ name: userName, xp: progress.rewards.xp, shards: progress.rewards.shards, gold: progress.rewards.gold, questsCleared: CHALLENGES.filter((challenge) => progress.cleared[challenge.id]).length, questsTotal: CHALLENGES.length, bossesLabel: statBar.label, rematchesDue: dueReviews.length }} onOpenProfile={() => setSurface("profile")} />
-                <button className="pixel-button mq-note-card w-full p-5 text-left" onClick={() => selectChallenge(activeChallenge.id)}><b className="flex items-center gap-2"><PixelSprite name="sword" scale={2} />Continue Last Quest</b><p className="mt-1 text-sm text-emerald-100">{activeChallenge.title} · pick up where you left off</p></button>
-              </div>
-              <div className="min-w-0 space-y-5">
-                <WorldMap regions={hubRegions} onOpenRegion={openCampaign} onOpenBoss={selectChallenge} />
-                <QuestBoard regionTitle={hubPack.title} quests={hubQuests} boss={hubBoss} onOpen={selectChallenge} />
-              </div>
-            </div>
-          </section>
+          </HomeView>
         ) : surface === "profile" ? (
           <section className="grid gap-4 lg:grid-cols-[1fr_1fr]">
             <div className="lg:col-span-2">
@@ -948,6 +949,12 @@ function toHubQuest(challenge: Challenge, progress: ProgressState, reviewDue: bo
   const required = challenge.unlock.requiresQuestIds.length;
   const lockedReason = challenge.isBoss ? `Clear all ${required} quests to open the gate` : LOCKED_REASON;
   return { id: challenge.id, title: challenge.title, brief: challenge.brief, xp: challenge.rewards?.xp ?? 0, gold: challenge.rewards?.gold ?? 0, shards: challenge.rewards?.shards ?? 0, isBoss: challenge.isBoss, state, lockedReason: locked ? lockedReason : undefined };
+}
+function bestSkillName(skills: Record<string, number>) {
+  const best = Object.entries(skills).sort((a, b) => b[1] - a[1])[0];
+  if (!best || best[1] <= 0) return null;
+  const words = best[0].replace(/[-_]+/g, " ").trim();
+  return `${words.charAt(0).toUpperCase()}${words.slice(1)} · ${best[1]} XP`;
 }
 function isUnlocked(challenge: Challenge, progress: ProgressState) { return challenge.unlock.requiresQuestIds.every((id) => progress.cleared[id]); }
 function collectVars(events: TimelineEvent[], cursor: number) { const vars: Record<string, unknown> = {}; for (let i = 0; i <= cursor && i < events.length; i += 1) Object.assign(vars, events[i].vars ?? {}); return vars; }

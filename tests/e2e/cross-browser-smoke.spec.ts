@@ -58,7 +58,7 @@ test("focused signed-in solve flow works without viewport overflow", async ({ pa
   const isolatedPage = await isolated.newPage();
   await isolatedPage.goto("/");
   await expect(isolatedPage.getByTestId("session-loading")).toHaveCount(0);
-  await isolatedPage.getByRole("button", { name: "Continue", exact: true }).click();
+  await isolatedPage.getByRole("button", { name: "Continue Last Quest" }).click();
   await expect(isolatedPage.getByLabel("Python solution editor")).not.toHaveValue(marker);
   expect((await isolatedPage.request.get("/api/progress")).status()).toBe(401);
   await isolated.close();

@@ -1,0 +1,412 @@
+"use client";
+
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { levelFromXp } from "../../lib/levels";
+import {
+  FOG_SIGNS, GRID_H, GRID_W, REGION_SLOTS, WORLD_H, WORLD_W, clampCamera, drawTerrain, questlinePoints, rollMetrics, rollState,
+  toScreen, tornEdge, treesAround, type Camera, type Point
+} from "../../lib/world-map";
+import { PixelSprite } from "../medieval/sprites";
+import type { HubQuest } from "./types";
+
+export type MapRegion = { slug: string; title: string; topic: string; cleared: number; total: number; quests: HubQuest[] };
+export type MapPlayer = { name: string | null; xp: number; shards: number; questsCleared: number; bossesLabel: string; bestSkill: string | null };
+
+const HINT_KEY = "quest-coder:map-rolled-once";
+const PHONE_QUERY = "(max-width: 639px)";
+const TAB_BAR = 64;
+
+function stateWord(quest: HubQuest) {
+  if (quest.isBoss) return quest.state === "locked" ? "boss gate locked" : quest.state === "cleared" ? "boss defeated" : quest.state === "review" ? "rematch due" : "boss gate open";
+  return quest.state === "cleared" ? "cleared" : quest.state === "locked" ? "locked" : quest.state === "review" ? "rematch due" : "available";
+}
+function stopLabel(quest: HubQuest) {
+  return quest.title.replace(/^(Quest \d+|Boss):\s*/, "");
+}
+function actionLabel(quest: HubQuest) {
+  if (quest.state === "cleared") return "Replay";
+  if (quest.state === "review") return "Rematch";
+  return quest.isBoss ? "Fight the boss" : "Start quest";
+}
+
+type Placed = { region: MapRegion; index: number; points: Point[]; slot: (typeof REGION_SLOTS)[number] };
+type Card = { region: number; quest: string | null } | null;
+
+/**
+ * Home: the world map is a parchment sheet hanging from the top bar, over a cork bulletin board. Dragging moves the
+ * map; scrolling the page winds the sheet up into the top bar and uncovers the board (stop anywhere in between).
+ */
+export function HomeView({ regions, currentQuestId, player, ready, onOpenQuest, onOpenRegion, onOpenProfile, children }: {
+  regions: MapRegion[];
+  currentQuestId: string;
+  player: MapPlayer;
+  /** False while the save is loading: the top bar may still change height, so the layers wait (no layout shift). */
+  ready: boolean;
+  onOpenQuest: (id: string) => void;
+  onOpenRegion: (slug: string) => void;
+  onOpenProfile: () => void;
+  /** The quest bulletin (under the map). */
+  children: ReactNode;
+}) {
+  const placed: Placed[] = useMemo(() => regions.slice(0, REGION_SLOTS.length).map((region, index) => ({
+    region, index, slot: REGION_SLOTS[index], points: questlinePoints(REGION_SLOTS[index], region.quests.length)
+  })), [regions]);
+  const discovered = useMemo(() => placed.filter((p) => p.region.quests.some((q) => q.state !== "locked") || p.index === 0).map((p) => p.slot.centre), [placed]);
+  const playerAt = useMemo(() => {
+    for (const p of placed) {
+      const i = p.region.quests.findIndex((q) => q.id === currentQuestId);
+      if (i >= 0) return { x: p.points[i].x - 70, y: p.points[i].y - 40 };
+    }
+    return placed[0] ? { x: placed[0].slot.town.x + 60, y: placed[0].slot.town.y - 40 } : { x: WORLD_W / 2, y: WORLD_H / 2 };
+  }, [placed, currentQuestId]);
+
+  const rootRef = useRef<HTMLElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const worldRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const bulletinRef = useRef<HTMLDivElement>(null);
+  const spacerRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+
+  const [phone, setPhone] = useState(false);
+  const [layout, setLayout] = useState({ navH: 110, mapH: 600, mapW: 1200, roll: 614, scrollHeight: 2000 });
+  const [shown, setShown] = useState(false);
+  const measureRef = useRef<() => void>(() => {});
+  const [expanded, setExpanded] = useState(false);
+  const [card, setCard] = useState<Card>(null);
+  const [notice, setNotice] = useState("");
+  const cam = useRef<Camera>({ cx: playerAt.x, cy: playerAt.y, zoom: 1 });
+  const drag = useRef<{ x: number; y: number; cx: number; cy: number; moved: number } | null>(null);
+  const metrics = useRef(layout);
+  metrics.current = layout;
+
+  // ── camera ────────────────────────────────────────────────────────────
+  const apply = useCallback((animate: boolean) => {
+    const vp = viewportRef.current, world = worldRef.current;
+    if (!vp || !world) return;
+    const w = vp.clientWidth, h = metrics.current.mapH;
+    cam.current = clampCamera(cam.current, w, h);
+    const { cx, cy, zoom } = cam.current;
+    world.classList.toggle("is-animating", animate);
+    world.style.transform = `translate(${w / 2 - cx * zoom}px, ${h / 2 - cy * zoom}px) scale(${zoom})`;
+    const el = cardRef.current;
+    if (el && el.dataset.anchorX && !window.matchMedia(PHONE_QUERY).matches) {
+      const s = toScreen({ x: Number(el.dataset.anchorX), y: Number(el.dataset.anchorY) }, cam.current, w, h);
+      let left = s.x + 60;
+      if (left + 360 > w) left = s.x - 420;
+      el.style.left = `${Math.max(12, left)}px`;
+      el.style.top = `${Math.max(96, Math.min(h - el.offsetHeight - 40, s.y - 140))}px`;
+    }
+  }, []);
+  const flyTo = useCallback((p: Point, zoom?: number) => {
+    cam.current = { cx: p.x, cy: p.y, zoom: zoom ?? cam.current.zoom };
+    apply(true);
+  }, [apply]);
+  const zoomBy = useCallback((f: number) => { cam.current = { ...cam.current, zoom: cam.current.zoom * f }; apply(true); }, [apply]);
+  const centreOnMe = useCallback(() => flyTo(playerAt, Math.max(cam.current.zoom, window.matchMedia(PHONE_QUERY).matches ? 0.8 : 1)), [flyTo, playerAt]);
+
+  // ── layout: header height, map size, scroll length ────────────────────
+  useLayoutEffect(() => {
+    const mq = window.matchMedia(PHONE_QUERY);
+    const measure = () => {
+      const isPhone = mq.matches;
+      setPhone(isPhone);
+      const nav = document.querySelector(".mq-topbar-wrap") as HTMLElement | null;
+      const navH = nav?.offsetHeight ?? 110;
+      const bulletinH = bulletinRef.current?.offsetHeight ?? 0;
+      const m = rollMetrics({ viewportH: window.innerHeight, navH, peek: isPhone ? 34 : 46, tabBar: isPhone ? TAB_BAR : 0, bulletinH });
+      // The page also holds the sticky top bar and padding; the spacer makes up the rest of the scroll length.
+      const spacerH = spacerRef.current?.offsetHeight ?? 0;
+      const other = Math.max(0, document.documentElement.scrollHeight - spacerH);
+      setLayout({ navH, mapH: m.mapH, mapW: viewportRef.current?.offsetWidth ?? window.innerWidth, roll: m.roll, scrollHeight: Math.max(0, m.scrollHeight - other) });
+    };
+    measureRef.current = measure;
+    measure();
+    const ro = new ResizeObserver(measure);
+    const nav = document.querySelector(".mq-topbar-wrap");
+    if (nav) ro.observe(nav);
+    if (bulletinRef.current) ro.observe(bulletinRef.current);
+    if (viewportRef.current) ro.observe(viewportRef.current);
+    window.addEventListener("resize", measure);
+    mq.addEventListener("change", measure);
+    return () => { ro.disconnect(); window.removeEventListener("resize", measure); mq.removeEventListener("change", measure); };
+  }, []);
+
+  // Show the layers only once the save has loaded and the top bar has its final height (no layout shift).
+  useLayoutEffect(() => {
+    if (!ready) return;
+    measureRef.current();
+    setShown(true);
+  }, [ready]);
+
+  // First frame: phones start zoomed out a little.
+  useLayoutEffect(() => {
+    if (window.matchMedia(PHONE_QUERY).matches) cam.current = { ...cam.current, zoom: 0.62 };
+    apply(false);
+  }, [apply]);
+  useLayoutEffect(() => { apply(false); }, [layout, card, apply]);
+
+  // ── terrain ───────────────────────────────────────────────────────────
+  useEffect(() => {
+    const ctx = canvasRef.current?.getContext("2d");
+    if (!ctx) return;
+    const pixels = drawTerrain(discovered);
+    ctx.putImageData(new ImageData(pixels, GRID_W, GRID_H), 0, 0);
+  }, [discovered]);
+
+  // ── the roll ──────────────────────────────────────────────────────────
+  useEffect(() => {
+    const root = rootRef.current;
+    let hintSeen = false;
+    try { hintSeen = window.localStorage.getItem(HINT_KEY) === "1"; } catch { /* storage blocked */ }
+    const onScroll = () => {
+      const { roll } = metrics.current;
+      const s = rollState(window.scrollY, roll);
+      const rollH = Math.round(10 + s.progress * 18);
+      if (sheetRef.current) {
+        sheetRef.current.style.transform = `translateY(${-s.rolled}px)`;
+        sheetRef.current.classList.toggle("is-gone", s.progress >= 1);
+      }
+      if (bulletinRef.current) bulletinRef.current.style.transform = `translateY(${-s.bulletinOffset + (s.progress >= 1 ? rollH - 6 : 0)}px)`;
+      if (root) {
+        root.style.setProperty("--mq-roll-h", `${rollH}px`);
+        root.style.setProperty("--mq-wind", `${9 - s.progress * 5}px`);
+        root.classList.toggle("is-rolled", s.progress >= 0.98);
+        if (s.progress > 0.3 && !hintSeen) {
+          hintSeen = true;
+          try { window.localStorage.setItem(HINT_KEY, "1"); } catch { /* storage blocked */ }
+        }
+        root.classList.toggle("hint-hidden", hintSeen || window.scrollY > 10);
+      }
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [layout]);
+
+  const smooth = () => (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth") as ScrollBehavior;
+  const rollAway = () => window.scrollTo({ top: metrics.current.roll, behavior: smooth() });
+  const unroll = () => window.scrollTo({ top: 0, behavior: smooth() });
+  const skipToBulletin = () => { window.scrollTo({ top: metrics.current.roll }); titleRef.current?.focus({ preventScroll: true }); };
+
+  // ── input ─────────────────────────────────────────────────────────────
+  useEffect(() => {
+    const vp = viewportRef.current;
+    if (!vp) return;
+    // Ctrl/⌘ + wheel (and trackpad pinch) zooms; a plain wheel scrolls the page, which rolls the map.
+    const onWheel = (event: WheelEvent) => {
+      if (!event.ctrlKey && !event.metaKey) return;
+      event.preventDefault();
+      cam.current = { ...cam.current, zoom: cam.current.zoom * (event.deltaY < 0 ? 1.08 : 0.93) };
+      apply(false);
+    };
+    vp.addEventListener("wheel", onWheel, { passive: false });
+    return () => vp.removeEventListener("wheel", onWheel);
+  }, [apply]);
+
+  const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if ((event.target as HTMLElement).closest("button, a, .mq-hm-ov")) return;
+    drag.current = { x: event.clientX, y: event.clientY, cx: cam.current.cx, cy: cam.current.cy, moved: 0 };
+    event.currentTarget.setPointerCapture(event.pointerId);
+    event.currentTarget.classList.add("is-dragging");
+  };
+  const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    if (!d) return;
+    const z = cam.current.zoom;
+    cam.current = { ...cam.current, cx: d.cx - (event.clientX - d.x) / z, cy: d.cy - (event.clientY - d.y) / z };
+    d.moved = Math.abs(event.clientX - d.x) + Math.abs(event.clientY - d.y);
+    apply(false);
+  };
+  const onPointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    drag.current = null;
+    event.currentTarget.classList.remove("is-dragging");
+    if (d && d.moved < 4) setCard(null);
+  };
+  const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.target !== event.currentTarget) return;
+    const step = 80 / cam.current.zoom;
+    const moves: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+    if (moves[event.key]) {
+      event.preventDefault();
+      cam.current = { ...cam.current, cx: cam.current.cx + moves[event.key][0], cy: cam.current.cy + moves[event.key][1] };
+      apply(true);
+    } else if (event.key === "+" || event.key === "=") { event.preventDefault(); zoomBy(1.25); }
+    else if (event.key === "-") { event.preventDefault(); zoomBy(0.8); }
+  };
+  useEffect(() => {
+    const onEsc = (event: KeyboardEvent) => { if (event.key === "Escape") { setCard(null); setExpanded(false); } };
+    window.addEventListener("keydown", onEsc);
+    return () => window.removeEventListener("keydown", onEsc);
+  }, []);
+
+  const openStop = (p: Placed, quest: HubQuest, at: Point) => { setNotice(""); setExpanded(false); setCard({ region: p.index, quest: quest.id }); flyTo({ x: at.x + 120, y: at.y }); };
+  const openRegion = (p: Placed) => { setNotice(""); setExpanded(false); setCard({ region: p.index, quest: null }); flyTo(p.slot.centre, Math.max(cam.current.zoom, 1)); };
+
+  const level = levelFromXp(player.xp);
+  const levelPct = level.xpForNext ? Math.round((level.xpIntoLevel / level.xpForNext) * 100) : 100;
+  const open = card ? placed[card.region] : null;
+  const openQuest = open && card?.quest ? open.region.quests.find((q) => q.id === card.quest) ?? null : null;
+  const nextQuest = open ? open.region.quests.find((q) => q.state === "available" || q.state === "review") ?? null : null;
+  const anchor = open ? (openQuest ? open.points[open.region.quests.indexOf(openQuest)] : open.slot.sign) : null;
+  const regionNumber = open ? open.index + 1 : 0;
+  const fogSigns = FOG_SIGNS.filter((f) => !placed.some((p) => Math.hypot(p.slot.sign.x - f.at.x, p.slot.sign.y - f.at.y) < 200));
+  const firstBoss = placed[0]?.region.quests[placed[0].region.quests.length - 1];
+  const hideAtTop = { top: `${layout.navH - 4}px` };
+
+  return (
+    <section ref={rootRef} className={shown ? "mq-home" : "mq-home is-measuring"} aria-label="Town hub" style={{ ["--mq-nav-h" as string]: `${layout.navH}px` }}>
+      <a className="mq-skip" href="#quest-bulletin" onClick={(event) => { event.preventDefault(); skipToBulletin(); }}>Skip to Quest Bulletin</a>
+
+      {/* The paper wound up under the top bar; it thickens as you scroll. */}
+      <div className="mq-hm-roll" style={hideAtTop} aria-hidden="true"><span className="mq-hm-roll__paper" /><span className="mq-hm-roll__cap mq-hm-roll__cap--l" /><span className="mq-hm-roll__cap mq-hm-roll__cap--r" /></div>
+      <button type="button" className="mq-hm-unroll" onClick={unroll}>▼ Unroll map</button>
+
+      {/* Bottom layer: the bulletin board. */}
+      <div ref={bulletinRef} className="mq-hm-bulletin" style={hideAtTop}>
+        <div className="mq-hm-board">
+          <h2 id="quest-bulletin" ref={titleRef} tabIndex={-1} className="mq-hm-board__title">Quest Bulletin</h2>
+          {children}
+        </div>
+      </div>
+
+      {/* Top layer: the map sheet. */}
+      <div ref={sheetRef} className="mq-hm-sheet" style={hideAtTop}>
+        <section className={card ? "mq-hm-map has-card" : "mq-hm-map"} aria-label="World map" style={{ height: layout.mapH, clipPath: tornEdge(layout.mapW, layout.mapH) }}>
+          <div
+            ref={viewportRef}
+            className="mq-hm-viewport"
+            role="application"
+            aria-label="Map. Drag or use the arrow keys to move, plus and minus to zoom."
+            aria-roledescription="map"
+            tabIndex={0}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onPointerCancel={onPointerUp}
+            onKeyDown={onKeyDown}
+          >
+            <div ref={worldRef} className="mq-hm-world" style={{ width: WORLD_W, height: WORLD_H }} data-testid="map-world">
+              <canvas ref={canvasRef} width={GRID_W} height={GRID_H} className="mq-hm-terrain" aria-hidden="true" />
+              <svg className="mq-hm-paths" width={WORLD_W} height={WORLD_H} viewBox={`0 0 ${WORLD_W} ${WORLD_H}`} aria-hidden="true">
+                {placed.map((p) => {
+                  const pts = [p.slot.town, ...p.points];
+                  return <polyline key={p.region.slug} points={pts.map((pt) => `${pt.x},${pt.y}`).join(" ")} fill="none" stroke="#5B4632" strokeWidth="5" strokeDasharray="12 10" />;
+                })}
+              </svg>
+              {placed.map((p) => treesAround(p.slot, p.points).map((t, i) => (
+                <span key={`${p.region.slug}-tree-${i}`} className="mq-hm-node mq-hm-tree" style={{ left: t.x, top: t.y }} aria-hidden="true"><PixelSprite name="tree" scale={4} /></span>
+              )))}
+              {placed.map((p) => (
+                <span key={`${p.region.slug}-town`} className="mq-hm-node mq-hm-node--town" style={{ left: p.slot.town.x, top: p.slot.town.y }} aria-hidden="true">
+                  <span className="mq-hm-pin"><PixelSprite name="house" scale={3} /></span><span className="mq-hm-tag">Haven Town</span>
+                </span>
+              ))}
+              {placed.map((p) => p.region.quests.map((quest, i) => {
+                const at = p.points[i];
+                const current = quest.id === currentQuestId;
+                return (
+                  <span key={quest.id} className={`mq-hm-node mq-hm-node--${quest.state}${quest.isBoss ? " mq-hm-node--boss" : ""}${current ? " is-current" : ""}`} style={{ left: at.x, top: at.y }}>
+                    <button type="button" className="mq-hm-pin" aria-label={`${quest.title}: ${stateWord(quest)}`} onClick={() => openStop(p, quest, at)}>
+                      {quest.isBoss ? <PixelSprite name={quest.state === "locked" ? "lock" : "castle"} scale={4} /> : <span aria-hidden="true">{i + 1}</span>}
+                    </button>
+                    <span className="mq-hm-tag" aria-hidden="true">{quest.state === "cleared" ? "✓ " : quest.state === "locked" ? "Locked · " : current ? "▶ " : ""}{quest.isBoss ? `Boss: ${stopLabel(quest)}` : stopLabel(quest)}</span>
+                  </span>
+                );
+              }))}
+              <span className="mq-hm-player" style={{ left: playerAt.x, top: playerAt.y }} aria-hidden="true">
+                <span className="mq-hm-player__name">{player.name ?? "You"}</span><PixelSprite name="knight" scale={4} /><span className="mq-hm-player__ring" />
+              </span>
+              {placed.map((p) => (
+                <button key={`${p.region.slug}-sign`} type="button" className="mq-hm-sign" style={{ left: p.slot.sign.x, top: p.slot.sign.y }} onClick={() => openRegion(p)}>
+                  {p.region.title}<small>Region {p.index + 1} · {p.region.topic}</small>
+                </button>
+              ))}
+              {fogSigns.map((f) => (
+                <button key={f.name} type="button" className="mq-hm-sign mq-hm-sign--fog" style={{ left: f.at.x, top: f.at.y }}
+                  onClick={() => { setCard(null); flyTo(f.at, 0.9); setNotice(firstBoss ? `Undiscovered. Beat ${firstBoss.title.replace(/^Boss:\s*/, "")} to reveal new regions.` : "Undiscovered."); }}>
+                  {f.name}<small>Undiscovered</small>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Overlays: public player card, controls, questline card, hint, legend. */}
+          <div className="mq-hm-ov mq-hm-badge" data-testid="character-sheet">
+            <button type="button" className="mq-hm-badge__toggle" aria-expanded={expanded} aria-controls="player-card" onClick={() => { setCard(null); setExpanded((v) => !v); }}>
+              <span className="mq-hm-badge__av"><PixelSprite name="knight" scale={3} /></span>
+              <span className="mq-hm-badge__name">{player.name ?? "Wandering guest"} <small>Lv {level.level}</small></span>
+              <span className="mq-hm-badge__chev" aria-hidden="true">▼</span>
+              <span className="mq-hm-badge__xp">
+                <span className="mq-hm-bar" role="img" aria-label={`${level.xpIntoLevel} of ${level.xpForNext} XP`}><i style={{ width: `${levelPct}%` }} /></span>
+                <span>{level.xpIntoLevel} / {level.xpForNext} XP to Lv {level.level + 1}</span>
+              </span>
+              <span className="sr-only">Player card</span>
+            </button>
+            <div id="player-card" className="mq-hm-card" hidden={!expanded}>
+              <p className="mq-hm-card__pub"><span>Public player card</span><span>Level {level.level} · {level.title}</span></p>
+              <div className="mq-hm-stats">
+                <span><b>{player.questsCleared}</b>Quests</span>
+                <span><b>{player.bossesLabel.split(" ")[0]}</b>Bosses</span>
+                <span><b>{player.shards}</b>Shards</span>
+              </div>
+              <p className="mq-hm-kv"><span>Bosses</span><b>{player.bossesLabel}</b></p>
+              <p className="mq-hm-kv"><span>Best skill</span><b>{player.bestSkill ?? "None yet"}</b></p>
+              <p className="mq-hm-kv"><span>Experience</span><b>{player.xp} XP total</b></p>
+              <button type="button" className="mq-btn mq-btn--secondary mq-hm-card__open" onClick={onOpenProfile}>Open my profile →</button>
+            </div>
+          </div>
+
+          <div className="mq-hm-ov mq-hm-ctrls" role="group" aria-label="Map controls">
+            <button type="button" aria-label="Zoom in" onClick={() => zoomBy(1.25)}>+</button>
+            <button type="button" aria-label="Zoom out" onClick={() => zoomBy(0.8)}>−</button>
+            <button type="button" aria-label="Centre on me" onClick={centreOnMe}><PixelSprite name="target" scale={3} /></button>
+          </div>
+
+          {open && anchor ? (
+            <div ref={cardRef} className="mq-hm-ov mq-hm-pop" role="dialog" aria-labelledby="map-card-title" data-anchor-x={anchor.x} data-anchor-y={anchor.y} data-testid="map-card">
+              <button type="button" className="mq-hm-pop__x" aria-label="Close map card" onClick={() => setCard(null)}>✕</button>
+              <p className="mq-hm-pop__eb">{open.region.title}</p>
+              <h3 id="map-card-title">{openQuest ? openQuest.title : open.region.title}</h3>
+              <p className="mq-hm-pop__sub">Region {regionNumber} · {open.region.topic} · {open.region.cleared} of {open.region.total} cleared</p>
+              <ul className="mq-hm-pop__list">
+                {open.region.quests.map((q) => (
+                  <li key={q.id} className={q.id === openQuest?.id ? "is-selected" : undefined}>
+                    <span aria-hidden="true" className={q.state === "cleared" ? "text-emerald-300" : q.state === "locked" ? "" : "text-gold-300"}>{q.state === "cleared" ? "✓" : q.state === "locked" ? "■" : "▶"}</span>
+                    <span>{q.title}</span>
+                    <span className="mq-hm-pop__st">{q.state === "cleared" ? "Cleared" : q.state === "locked" ? "Locked" : q.state === "review" ? "Rematch due" : `${q.xp} XP`}</span>
+                  </li>
+                ))}
+              </ul>
+              {openQuest ? (
+                openQuest.state === "locked"
+                  ? <p className="mq-hm-pop__locked">Locked: {openQuest.lockedReason}</p>
+                  : <button type="button" className="mq-btn mq-btn--primary mq-hm-pop__go" onClick={() => onOpenQuest(openQuest.id)}>{actionLabel(openQuest)}</button>
+              ) : nextQuest ? (
+                <button type="button" className="mq-btn mq-btn--primary mq-hm-pop__go" onClick={() => onOpenQuest(nextQuest.id)}>{actionLabel(nextQuest)}: {stopLabel(nextQuest)}</button>
+              ) : null}
+              <button type="button" className="mq-btn mq-btn--secondary mq-hm-pop__go" onClick={() => onOpenRegion(open.region.slug)}>Open campaign</button>
+            </div>
+          ) : null}
+
+          <p className="mq-hm-notice" role="status">{notice}</p>
+          <button type="button" className="mq-hm-ov mq-hm-hint" onClick={rollAway}>
+            <span className="mq-hm-hint__arrow" aria-hidden="true">▼</span>{phone ? "Quest Board" : "Scroll to roll up the map"}
+          </button>
+          {phone ? null : (
+            <div className="mq-hm-ov mq-hm-legend" aria-hidden="true">
+              <span><i style={{ background: "#CDEBC9" }} />Cleared</span><span><i style={{ background: "var(--mq-gold)" }} />Up next</span><span><i style={{ background: "#837D72" }} />Undiscovered</span>
+            </div>
+          )}
+        </section>
+        <span className="mq-hm-flap" aria-hidden="true" />
+      </div>
+
+      {/* Gives the page its scroll length: the roll, then the bulletin. */}
+      <div ref={spacerRef} className="mq-hm-spacer" style={{ height: layout.scrollHeight }} aria-hidden="true" />
+    </section>
+  );
+}

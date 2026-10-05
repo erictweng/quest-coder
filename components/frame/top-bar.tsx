@@ -76,11 +76,12 @@ export function TopBar({ surface, onNavigate, onContinue, playerName, xp, gold, 
         ))}
       </nav>
       <div className="mq-topbar__right">
-        <button type="button" className="mq-btn mq-btn--primary mq-continue" onClick={onContinue}>
+        <button type="button" className="mq-btn mq-btn--primary mq-continue" onClick={onContinue} aria-label="Continue Last Quest">
           <PixelSprite name="sword" scale={3} />Continue
         </button>
         {/* Fixed size, so the page doesn't jump when the save finishes loading (CLS). */}
-        <div className={playerName || sessionLoading ? "mq-profilebox" : "mq-profilebox mq-profilebox--signin"}>
+        {/* Phones give sign-in its own row; it is reserved while loading too, so the header never jumps. */}
+        <div key={playerName ? "player" : "guest"} className={playerName ? "mq-profilebox" : "mq-profilebox mq-profilebox--signin"}>
           {sessionLoading && !playerName ? (
             <p className="m-0 text-sm text-gold-200" role="status" data-testid="session-loading">Loading save…</p>
           ) : playerName ? (
