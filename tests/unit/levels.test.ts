@@ -12,8 +12,8 @@ test("levels are derived from XP with progress toward the next level", () => {
   assert.deepEqual(levelFromXp(0), { level: 1, title: "Squire", xpIntoLevel: 0, xpForNext: 60, totalXp: 0 });
   assert.equal(levelFromXp(59).level, 1);
   assert.deepEqual(levelFromXp(60), { level: 2, title: "Apprentice", xpIntoLevel: 0, xpForNext: 80, totalXp: 60 });
-  // Clearing the whole Forest of Patience pack (25 + 30 + 30 + 125 XP).
-  assert.deepEqual(levelFromXp(210), { level: 3, title: "Journeyman", xpIntoLevel: 70, xpForNext: 100, totalXp: 210 });
+  // Clearing the whole Forest of Patience pack (15 + 30 + 45 quests + 210 boss = 300 XP).
+  assert.deepEqual(levelFromXp(300), { level: 4, title: "Adept", xpIntoLevel: 60, xpForNext: 120, totalXp: 300 });
 });
 
 test("bad XP values are treated as zero, and very high levels keep the top title", () => {

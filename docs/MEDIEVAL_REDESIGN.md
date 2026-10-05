@@ -161,3 +161,12 @@ The hub is now the screen from the style tile, built from real progress data:
 - Switching screens now starts at the top of the page.
 
 **Decision still open:** problem text currently uses Pixelify Sans (one font everywhere). Switch to a plain font if long statements prove tiring.
+
+## 9. M5a: rewards and reward pop-ups
+
+- **Questline split (Eric):** a region's quests share 30% of its XP and Gold, the boss gets 70%. Harder quests (higher `difficulty`) pay more, and every quest pays a different amount. Shards are boss-only. Each pack sets its own totals and skill, so different bosses and algorithms can pay differently. `tests/unit/rewards.test.ts` enforces these rules for every pack.
+- **Forest of Patience:** 300 XP / 100 Gold. Quests 15/30/45 XP and 5/10/15 Gold, boss 210 XP + 70 Gold + 1 Shard.
+- **Skill XP:** every first clear also adds its XP to the pack's skill (`rewards.skills["dynamic-programming"]`). The skills panel and per-skill cosmetics come in a later milestone; the data is stored now so nothing is lost.
+- **No backfill:** earlier clears keep what they earned. A "solved it a different way" easter-egg reward is a later milestone.
+- **Pop-ups:** one per reward (framed icon tile + parchment bar), staggered 350ms, held 4s, fading on their own; bottom-left on desktop, compact at the top on phones. No slide under reduced motion; screen readers hear one summary sentence.
+- **Supabase:** `202610040001_quest_coder_rewards_gold_skills.sql` must be applied to production for Gold and skill XP to be saved there.

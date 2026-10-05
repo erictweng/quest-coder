@@ -237,3 +237,26 @@ body.mq-resizing { cursor: col-resize; user-select: none; }
 .mq-gutter-active { color: var(--mq-gold); font-weight: 700; }
 .mq-replay-chip { color: var(--mq-gold); border: 1px solid var(--mq-goldDark); padding: 0 6px; }
 @media (prefers-reduced-motion: no-preference) { .mq-replay-bar { transition: transform 120ms steps(3); } }
+
+/* ---- Reward pop-ups: icon tile overlapping a parchment bar, stacked bottom-left, fade on their own. ---- */
+.mq-loot-stack { position: fixed; left: 8px; top: 8px; z-index: 60; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+/* Phones: compact, at the top, so the cleared panel and its button at the bottom stay visible. */
+@media (max-width: 639px) {
+  .mq-loot__tile { width: 42px !important; height: 42px !important; border-width: 3px !important; }
+  .mq-loot__bar { min-width: 0 !important; font-size: 15px !important; padding: 5px 16px 5px 12px !important; }
+}
+@media (min-width: 640px) { .mq-loot-stack { top: auto; left: 16px; bottom: 16px; } }
+.mq-loot { display: flex; align-items: center; opacity: 0; }
+.mq-loot[data-phase="in"], .mq-loot[data-phase="hold"] { opacity: 1; }
+.mq-loot__tile { position: relative; z-index: 1; display: grid; place-items: center; width: 56px; height: 56px; flex: none;
+  background: var(--mq-parchment); border: 4px solid var(--mq-oakEdge); box-shadow: inset 0 0 0 3px var(--mq-oakLight), 0 3px 0 rgba(0,0,0,.35); }
+.mq-loot__bar { margin-left: -6px; min-width: 15rem; max-width: calc(100vw - 92px); padding: 8px 22px 8px 16px;
+  background: var(--mq-parchment); border: 4px solid var(--mq-oakEdge); border-left-width: 0; border-radius: 0 18px 18px 0;
+  box-shadow: inset 0 3px 0 var(--mq-oakLight), inset 0 -3px 0 var(--mq-oakLight), inset -3px 0 0 var(--mq-oakLight), 0 3px 0 rgba(0,0,0,.35);
+  color: var(--mq-ink); font-family: var(--mq-font), system-ui, sans-serif; font-size: 18px; line-height: 1.2; white-space: nowrap; }
+.mq-loot__bar b { color: var(--mq-ink); }
+@media (prefers-reduced-motion: no-preference) {
+  .mq-loot { transform: translateX(-24px); transition: opacity 260ms ease-out, transform 260ms steps(4); }
+  .mq-loot[data-phase="in"], .mq-loot[data-phase="hold"] { transform: none; }
+  .mq-loot[data-phase="out"] { transition-duration: 600ms; }
+}

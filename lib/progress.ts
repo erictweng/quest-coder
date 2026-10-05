@@ -3,8 +3,9 @@ export const MAX_GRANTS = 20;
 export const MAX_ATTEMPTS_PER_CHALLENGE = 15;
 export const MAX_SAVED_CODE_BYTES = 24_000;
 
-export type RewardGrant = { id: string; at: string; challengeId: string; xp: number; shards: number; reason: string };
-export type RewardWallet = { xp: number; shards: number; grants: RewardGrant[]; shopPreviewUnlocked: boolean };
+export type RewardGrant = { id: string; at: string; challengeId: string; xp: number; shards: number; gold?: number; skill?: string; skillXp?: number; reason: string };
+/** `skills` maps a skill id (e.g. "dynamic-programming") to the XP earned in it; shown on the profile in a later milestone. */
+export type RewardWallet = { xp: number; shards: number; gold: number; skills: Record<string, number>; grants: RewardGrant[]; shopPreviewUnlocked: boolean };
 export type ReviewRecord = {
   packSlug: string;
   bossId: string;
@@ -43,6 +44,9 @@ export type ClearInput = {
   challengeId: string;
   baseXp: number;
   shards: number;
+  /** Base gold before help multipliers; skill XP equals the XP granted. */
+  gold?: number;
+  skill?: string;
   hintMultiplier?: number;
   solutionMultiplier?: number;
   review?: { packSlug: string; topic: string; schedule: number[] };
@@ -60,7 +64,7 @@ export function emptyProgress(): StoredProgress {
     lastChallengeId: undefined,
     lastChallengeVersion: 0,
     reviews: {},
-    rewards: { xp: 0, shards: 0, grants: [], shopPreviewUnlocked: false },
+    rewards: { xp: 0, shards: 0, gold: 0, skills: {}, grants: [], shopPreviewUnlocked: false },
     friendsEnabled: false
   };
 }
@@ -77,6 +81,8 @@ export function normalizeProgress(value: unknown): StoredProgress {
     rewards: {
       xp: Number(rewards.xp) || 0,
       shards: Number(rewards.shards) || 0,
+      gold: Number(rewards.gold) || 0,
+      skills: numberRecord(rewards.skills),
       grants: Array.isArray(rewards.grants) ? rewards.grants.slice(0, MAX_GRANTS) as RewardGrant[] : [],
       shopPreviewUnlocked: rewards.shopPreviewUnlocked === true
     },
@@ -193,13 +199,18 @@ export function applyClear(current: StoredProgress, clear: ClearInput, now = new
       challengeId: clear.challengeId,
       xp: Math.max(5, Math.round(clear.baseXp * factor)),
       shards: clear.shards,
+      gold: Math.round((clear.gold ?? 0) * factor),
+      ...(clear.skill ? { skill: clear.skill } : {}),
       reason: clear.review ? "boss reward grant" : "quest reward grant"
     };
+    if (clear.skill) grant.skillXp = grant.xp;
     next.cleared = { ...current.cleared, [clear.challengeId]: true };
     next.rewards = {
       ...current.rewards,
       xp: current.rewards.xp + grant.xp,
       shards: current.rewards.shards + grant.shards,
+      gold: current.rewards.gold + (grant.gold ?? 0),
+      skills: clear.skill ? { ...current.rewards.skills, [clear.skill]: (current.rewards.skills[clear.skill] ?? 0) + grant.xp } : current.rewards.skills,
       grants: [grant, ...current.rewards.grants].slice(0, MAX_GRANTS)
     };
     changed = true;

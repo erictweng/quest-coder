@@ -54,6 +54,8 @@ export async function POST(request: Request) {
         challengeId: challenge.id,
         baseXp: challenge.rewards?.xp ?? 0,
         shards: challenge.rewards?.shards ?? 0,
+        gold: challenge.rewards?.gold ?? 0,
+        skill: pack.rewards?.skill?.id,
         hintMultiplier: pack.rewards?.xp?.hintAssistedMultiplier,
         solutionMultiplier: pack.rewards?.xp?.solutionAssistedMultiplier,
         review: isBoss && pack.review?.enabled ? { packSlug: pack.slug, topic: pack.concepts[0] ?? pack.title, schedule: pack.review.defaultSchedule } : undefined

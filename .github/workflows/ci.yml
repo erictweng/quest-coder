@@ -118,10 +118,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Apply Supabase stand-ins
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/supabase_stubs.sql
-      - name: Apply migration twice (must be idempotent)
+      - name: Apply migrations in order, twice (must be idempotent)
         run: |
-          psql -v ON_ERROR_STOP=1 -f supabase/migrations/202610020001_quest_coder_auth_progress.sql
-          psql -v ON_ERROR_STOP=1 -f supabase/migrations/202610020001_quest_coder_auth_progress.sql
+          for pass in 1 2; do
+            for file in supabase/migrations/*.sql; do psql -v ON_ERROR_STOP=1 -f "$file"; done
+          done
       - name: Exercise functions, rewards and RLS
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/migration_checks.sql
 
