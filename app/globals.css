@@ -4,56 +4,51 @@
 /*
  * Medieval pixel MMO theme (docs/MEDIEVAL_REDESIGN.md).
  *
- * The page was built with Tailwind's stock palettes. Instead of rewriting ~130 class names in one
- * go, those palettes are remapped here to the medieval palette so every surface changes together:
- *   slate → warm stone/parchment neutrals   cyan → gold (primary accent)   yellow → bright gold
- *   amber/orange → ember   emerald/green → emerald   rose/red/pink → ruby
- *   purple/violet/fuchsia → amethyst   sky/blue → sapphire
- * Key shades match components/medieval/tokens.ts. Later redesign steps replace these utilities
- * with semantic names; until then, read "cyan" as "gold".
+ * Tailwind colour utilities use medieval palette names: stone, gold, brass, ember, emerald, ruby,
+ * amethyst, sapphire. Key shades match components/medieval/tokens.ts. Stock Tailwind palettes
+ * (cyan, slate, purple, ...) are not used; tests/unit/theme-names.test.ts keeps them out.
  */
 @theme {
   --font-sans: var(--mq-font), system-ui, sans-serif;
 
-  --color-slate-50: #FBF6EA;
-  --color-slate-100: #F7EFDD;
-  --color-slate-200: #EDE3CC;
-  --color-slate-300: #DDD1B6;
-  --color-slate-400: #C9BC9E;
-  --color-slate-500: #A89C83;
-  --color-slate-600: #6E6656;
-  --color-slate-700: #4A4552;
-  --color-slate-800: #33303C;
-  --color-slate-900: #2A2832;
-  --color-slate-950: #1C1A22;
+  --color-stone-50: #FBF6EA;
+  --color-stone-100: #F7EFDD;
+  --color-stone-200: #EDE3CC;
+  --color-stone-300: #DDD1B6;
+  --color-stone-400: #C9BC9E;
+  --color-stone-500: #A89C83;
+  --color-stone-600: #6E6656;
+  --color-stone-700: #4A4552;
+  --color-stone-800: #33303C;
+  --color-stone-900: #2A2832;
+  --color-stone-950: #1C1A22;
 
-  --color-cyan-50: #FFF8E1;
-  --color-cyan-100: #FDEFC4;
-  --color-cyan-200: #F8DF92;
-  --color-cyan-300: #F2C14E;
-  --color-cyan-400: #E0A93A;
-  --color-cyan-500: #C48A22;
-  --color-cyan-600: #9A6B12;
-  --color-cyan-700: #7A5410;
-  --color-cyan-800: #5A3E0E;
-  --color-cyan-900: #3D2A0A;
-  --color-cyan-950: #24190A;
+  --color-gold-50: #FFF8E1;
+  --color-gold-100: #FDEFC4;
+  --color-gold-200: #F8DF92;
+  --color-gold-300: #F2C14E;
+  --color-gold-400: #E0A93A;
+  --color-gold-500: #C48A22;
+  --color-gold-600: #9A6B12;
+  --color-gold-700: #7A5410;
+  --color-gold-800: #5A3E0E;
+  --color-gold-900: #3D2A0A;
+  --color-gold-950: #24190A;
 
-  --color-yellow-50: #FFFAEA;
-  --color-yellow-100: #FFF1C9;
-  --color-yellow-200: #FBE39A;
-  --color-yellow-300: #F7D16A;
-  --color-yellow-400: #EDBD45;
-  --color-yellow-500: #C9962A;
-  --color-yellow-950: #2A1D06;
+  --color-brass-50: #FFFAEA;
+  --color-brass-100: #FFF1C9;
+  --color-brass-200: #FBE39A;
+  --color-brass-300: #F7D16A;
+  --color-brass-400: #EDBD45;
+  --color-brass-500: #C9962A;
+  --color-brass-950: #2A1D06;
 
-  --color-amber-50: #FFF4E8;
-  --color-amber-100: #FDE3C8;
-  --color-amber-200: #F9C99A;
-  --color-amber-300: #F5A05A;
-  --color-amber-400: #E8863A;
-  --color-orange-200: #F9C99A;
-  --color-orange-300: #F5A05A;
+  --color-ember-50: #FFF4E8;
+  --color-ember-100: #FDE3C8;
+  --color-ember-200: #F9C99A;
+  --color-ember-300: #F5A05A;
+  --color-ember-400: #E8863A;
+  --color-ember-500: #E8863A;
 
   --color-emerald-50: #ECFBF0;
   --color-emerald-100: #CDF5D8;
@@ -62,30 +57,24 @@
   --color-emerald-400: #3FBF6A;
   --color-emerald-500: #2E9E55;
   --color-emerald-950: #0B2615;
-  --color-green-300: #5FD383;
 
-  --color-rose-50: #FFF0F0;
-  --color-rose-100: #FFD6D8;
-  --color-rose-200: #FFB3B6;
-  --color-rose-300: #FF7A7F;
-  --color-rose-400: #F05058;
-  --color-rose-500: #D63842;
-  --color-red-300: #FF7A7F;
-  --color-pink-100: #FFD6D8;
-  --color-pink-200: #FFB3B6;
-  --color-pink-300: #FF7A7F;
+  --color-ruby-50: #FFF0F0;
+  --color-ruby-100: #FFD6D8;
+  --color-ruby-200: #FFB3B6;
+  --color-ruby-300: #FF7A7F;
+  --color-ruby-400: #F05058;
+  --color-ruby-500: #D63842;
 
-  --color-purple-50: #F7F0FF;
-  --color-purple-100: #EADBFF;
-  --color-purple-200: #D9C0FA;
-  --color-purple-300: #C29BF0;
-  --color-purple-950: #1E1030;
-  --color-violet-200: #D9C0FA;
-  --color-violet-300: #C29BF0;
-  --color-fuchsia-200: #D9C0FA;
+  --color-amethyst-50: #F7F0FF;
+  --color-amethyst-100: #EADBFF;
+  --color-amethyst-200: #D9C0FA;
+  --color-amethyst-300: #C29BF0;
+  --color-amethyst-500: #C29BF0;
+  --color-amethyst-950: #1E1030;
 
-  --color-sky-200: #BBD6F7;
-  --color-sky-300: #7FB2F0;
+  --color-sapphire-200: #BBD6F7;
+  --color-sapphire-300: #7FB2F0;
+  --color-sapphire-500: #7FB2F0;
 
   /* Pixel look: square corners everywhere except true circles. */
   --radius-sm: 0px;
@@ -102,33 +91,10 @@
   --text-sm--line-height: 1.45;
 }
 
-/* Legacy --qc-* names now point at medieval colours, so any remaining references stay on-theme. */
+/* Page background behind the world art. */
 :root {
   color-scheme: dark;
-  --qc-void: #0F0E13;
-  --qc-night: #1C1A22;
-  --qc-panel: #24222B;
-  --qc-panel-2: #33303C;
-  --qc-border: #A8865A;
-  --qc-border-muted: #4A4552;
-  --qc-text: #F7EFDD;
-  --qc-text-muted: #CFC4AC;
-  --qc-cyan: #F2C14E;
-  --qc-teal: #5FD383;
-  --qc-gold: #F2C14E;
-  --qc-pink: #FF7A7F;
-  --qc-red: #FF7A7F;
-  --qc-green: #5FD383;
-  --qc-purple: #C29BF0;
-  --qc-grid: #1C1A22;
-  --qc-maze-blue: #5A3A22;
-  --qc-neon-cyan: #F2C14E;
-  --qc-pac-yellow: #F2C14E;
-  --qc-ghost-pink: #FF7A7F;
-  --qc-ghost-red: #FF7A7F;
-  --qc-power-blue: #7FB2F0;
-  --qc-terminal-green: #5FD383;
-  --qc-warning-orange: #F5A05A;
+  --mq-void: #0F0E13;
 }
 
 * {
@@ -138,8 +104,8 @@
 body {
   margin: 0;
   font-family: var(--mq-font), system-ui, sans-serif;
-  background: var(--qc-void);
-  color: var(--qc-text);
+  background: var(--mq-void);
+  color: var(--mq-text);
 }
 
 code,
@@ -167,7 +133,7 @@ textarea:focus-visible,
 summary:focus-visible,
 [role="tab"]:focus-visible,
 [role="tabpanel"]:focus-visible {
-  outline: 3px solid var(--qc-gold);
+  outline: 3px solid var(--mq-gold);
   outline-offset: 3px;
   box-shadow: 0 0 0 6px #0F0E13;
 }
@@ -176,8 +142,8 @@ summary:focus-visible,
 .control,
 .pixel-button,
 .pixel-panel,
-.neon-maze-panel,
-.terminal-card,
+.mq-legacy-panel,
+.mq-note-card,
 .pixel-dialogue,
 .firewall-gate {
   --bevel-hi: #5A5666;
@@ -192,21 +158,21 @@ summary:focus-visible,
   border-color: #0F0E13;
   padding: 0.5rem 0.75rem;
   background: #33303C;
-  color: var(--qc-text);
+  color: var(--mq-text);
 }
 .control:hover { background: #3C3946; }
 .control:active { transform: translate(2px, 2px); box-shadow: none; }
 
 /* The app shell: a dark castle wall of stone blocks. */
 .pixel-console,
-.cyber-bit-world {
+.mq-world {
   background-color: #0F0E13;
   background-image:
     linear-gradient(rgba(255, 255, 255, 0.025) 2px, transparent 2px),
     linear-gradient(90deg, rgba(0, 0, 0, 0.3) 2px, transparent 2px);
   background-size: 48px 24px, 48px 48px;
 }
-.maze-grid-field { position: relative; }
+.mq-world-grid { position: relative; }
 
 /* Stone panels: menus, headers, editor frame. */
 .pixel-panel {
@@ -216,7 +182,7 @@ summary:focus-visible,
 }
 
 /* Oak panels: hub cards, quest cards, problem cards. */
-.terminal-card {
+.mq-note-card {
   --bevel-hi: #8A5E37;
   --bevel-lo: #3A2414;
   border-width: 4px;
@@ -227,7 +193,7 @@ summary:focus-visible,
 }
 
 /* Raised stone: campaign regions, quest path. */
-.neon-maze-panel {
+.mq-legacy-panel {
   border-width: 4px;
   border-color: #0F0E13;
   background: #2E2B36;
@@ -238,7 +204,7 @@ summary:focus-visible,
   border-width: 4px;
   border-color: #9A6B12;
   background: #24222B;
-  color: var(--qc-text);
+  color: var(--mq-text);
 }
 
 /* Boss gate: stone with a ruby edge. */
@@ -255,14 +221,14 @@ summary:focus-visible,
 .pixel-button:hover { filter: brightness(1.08); }
 .pixel-button:active { transform: translate(2px, 2px); box-shadow: none; }
 
-/* Small markers (quest path pips, icon wells): square, not neon circles. */
+/* Small markers (quest path pips, icon wells): square, not glowing circles. */
 .pellet-node,
 .power-node {
   border-radius: 0;
   box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.12), inset -2px -2px 0 rgba(0, 0, 0, 0.35);
 }
 
-.cyber-asset,
+.mq-asset,
 .bit-sprite {
   image-rendering: pixelated;
   flex: none;
@@ -275,7 +241,7 @@ summary:focus-visible,
 /* Reward sparks: stepped pixel bursts in gold, emerald and amethyst. */
 .firework {
   position: absolute;
-  color: var(--qc-gold);
+  color: var(--mq-gold);
   font-size: 1.35rem;
   opacity: 0;
   animation: gentle-firework 1100ms steps(6) forwards;
