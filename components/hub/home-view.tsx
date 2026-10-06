@@ -119,7 +119,11 @@ export function HomeView({ regions, currentQuestId, player, ready, focusRegion =
       const isPhone = mq.matches;
       setPhone(isPhone);
       const nav = document.querySelector(".mq-topbar-wrap") as HTMLElement | null;
-      const navH = nav?.offsetHeight ?? 110;
+      // Home hangs everything from the top of the bar's bottom oak rail, so the roll covers that rail
+      // (the layers sit at navH - 4, hence the + 4).
+      const bar = nav?.querySelector(".mq-topbar") as HTMLElement | null;
+      const rail = bar ? parseFloat(getComputedStyle(bar).borderBottomWidth) || 0 : 0;
+      const navH = (nav?.offsetHeight ?? 110) - (rail ? rail - 4 : 0);
       const bulletinH = bulletinRef.current?.offsetHeight ?? 0;
       // The gap under the frame's bottom edge matches the gap above the top bar.
       const gap = nav ? parseFloat(getComputedStyle(nav).paddingTop) || undefined : undefined;

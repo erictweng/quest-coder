@@ -70,6 +70,17 @@ test("the top bar, roll, map and bulletin share one frame edge", async ({ page }
     expect(Math.abs(row.sheet.l - row.rollInner.l)).toBeLessThanOrEqual(1);
     expect(Math.abs(row.sheet.r - row.rollInner.r)).toBeLessThanOrEqual(1);
   }
+  // On Home the paper roll covers the top bar's bottom oak rail completely (no oak strip peeking under the roll).
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const cover = await page.evaluate(async () => {
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const bar = document.querySelector(".mq-topbar")!; const b = bar.getBoundingClientRect();
+    const rail = parseFloat(getComputedStyle(bar).borderBottomWidth);
+    const roll = document.querySelector(".mq-hm-roll")!.getBoundingClientRect();
+    return { railTop: b.bottom - rail, railBottom: b.bottom, rollTop: roll.top, rollBottom: roll.bottom };
+  });
+  expect(cover.rollTop).toBeLessThanOrEqual(cover.railTop + 0.5);
+  expect(cover.rollBottom).toBeGreaterThanOrEqual(cover.railBottom - 0.5);
   // The brass caps sit inside the frame.
   const caps = await page.locator(".mq-hm-roll__cap").evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right }; }));
   const bar = await page.locator(".mq-topbar").evaluate((e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right }; });
@@ -99,10 +110,12 @@ test("at the end of the page the frame closes with a gap below it", async ({ pag
 test("the oak-framed top bar keeps the same size on every page", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await signIn(page, "Frame Keeper");
-  const bar = () => page.locator(".mq-topbar").evaluate((el) => { const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return { h: Math.round(r.height), w: Math.round(r.width), top: cs.borderTopWidth, side: cs.borderLeftWidth }; });
+  const bar = () => page.locator(".mq-topbar").evaluate((el) => { const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return { h: Math.round(r.height), w: Math.round(r.width), top: cs.borderTopWidth, side: cs.borderLeftWidth, bottom: cs.borderBottomWidth }; });
   const home = await bar();
   expect(home.top).not.toBe("0px");
+  // A closed box: the same oak on all four sides.
   expect(home.side).toBe(home.top);
+  expect(home.bottom).toBe(home.top);
   for (const name of ["Campaigns", "Quests", "Your profile"]) {
     const button = page.getByRole("button", { name, exact: true }).first();
     if (!(await button.isVisible())) continue; // phones reach some pages from the tab bar only

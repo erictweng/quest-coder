@@ -600,11 +600,11 @@ body.mq-resizing { cursor: col-resize; user-select: none; }
 .mq-home { --mq-roll-h: 10px; --mq-side: 18px; }
 .mq-skip { position: fixed; z-index: 60; left: 12px; top: -80px; padding: 10px 14px; background: var(--mq-gold); color: var(--mq-stone); font-weight: 700; text-decoration: none; }
 .mq-skip:focus { top: 12px; }
-/* The top bar is framed in oak on every page (so its height never changes between screens). On Home the frame
-   continues past the roll and down the bulletin, closing at the bottom: one cabinet. Every layer shares the same
+/* The top bar is a closed oak box on every page (so its height never changes between screens). On Home the paper
+   roll covers the bottom rail and the frame continues past it, down the bulletin, closing at the bottom: one cabinet. Every layer shares the same
    outer edge (--mq-side) and post width (--mq-post). */
 .mq-page { --mq-post: 10px; }
-.mq-page .mq-topbar { border: var(--mq-post) solid var(--mq-oak); border-bottom: 0; box-shadow: inset 4px 4px 0 var(--mq-oakEdge), inset -4px 0 0 var(--mq-oakEdge); }
+.mq-page .mq-topbar { border: var(--mq-post) solid var(--mq-oak); box-shadow: inset 4px 4px 0 var(--mq-oakEdge), inset -4px -4px 0 var(--mq-oakEdge); }
 .mq-hm-roll { position: fixed; z-index: 41; left: var(--mq-side); right: var(--mq-side); height: var(--mq-roll-h); pointer-events: none; border-inline: var(--mq-post, 10px) solid var(--mq-oak); box-shadow: inset 4px 0 0 var(--mq-oakEdge), inset -4px 0 0 var(--mq-oakEdge); }
 .mq-hm-roll__paper { position: absolute; inset: 0 16px; border: 3px solid var(--mq-ink); border-top: 0; background: linear-gradient(#C9AF7C, #FFF6DD 35%, #F1E2BF 60%, #A8865A); overflow: hidden; }
 .mq-hm-roll__paper::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, transparent 0 var(--mq-wind, 9px), rgba(90, 58, 34, 0.3) var(--mq-wind, 9px) calc(var(--mq-wind, 9px) + 2px)); }
