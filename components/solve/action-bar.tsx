@@ -2,11 +2,13 @@ import { useEffect, useRef, type ReactNode, type RefObject } from "react";
 import { PixelSprite } from "../medieval/sprites";
 
 /** Quest title and the Run / Submit action bar above the editor. Labels stay plain so the action is obvious. */
-export function ActionBar({ title, isBoss, disabled, running, resetConfirmOpen, onAskReset, onReset, onKeep, onRun, onSubmit }: {
+export function ActionBar({ title, isBoss, disabled, running, readying = false, resetConfirmOpen, onAskReset, onReset, onKeep, onRun, onSubmit }: {
   title: string;
   isBoss: boolean;
   disabled: boolean;
   running: boolean;
+  /** Run basic is waiting for Python to finish loading in this browser (first Run of a visit). */
+  readying?: boolean;
   resetConfirmOpen: boolean;
   onAskReset: () => void;
   onReset: () => void;
@@ -19,6 +21,7 @@ export function ActionBar({ title, isBoss, disabled, running, resetConfirmOpen, 
       <div className="min-w-0">
         <h2 className="truncate text-lg font-bold">{title}</h2>
         <p className="m-0 hidden text-xs text-[var(--mq-textMuted)] sm:block">Run basic checks the examples. {isBoss ? "Submit Boss" : "Submit all"} runs every test and clears the quest.</p>
+        <p className="sr-only" role="status" data-testid="run-readying">{readying ? "Readying the training dummy. Python is loading in your browser; your run starts as soon as it's ready." : ""}</p>
       </div>
       <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Quest actions">
         {resetConfirmOpen ? (
@@ -31,7 +34,7 @@ export function ActionBar({ title, isBoss, disabled, running, resetConfirmOpen, 
           <button type="button" className="mq-btn mq-btn--wood mq-notch !min-h-[40px] !px-3 !py-1 text-sm" onClick={onAskReset}>Reset</button>
         )}
         <button type="button" className="mq-btn mq-btn--secondary mq-notch !min-h-[40px] !px-4 !py-1 text-sm" disabled={disabled} onClick={onRun}>
-          {running ? "Running…" : <><PixelSprite name="sword" scale={2} />Run basic</>}
+          {readying ? "Readying the training dummy…" : running ? "Running…" : <><PixelSprite name="sword" scale={2} />Run basic</>}
         </button>
         <button type="button" className="mq-btn mq-btn--primary mq-notch !min-h-[40px] !px-4 !py-1 text-sm" disabled={disabled} onClick={onSubmit}>
           <PixelSprite name="banner" scale={2} />{isBoss ? "Submit Boss" : "Submit all"}

@@ -26,3 +26,7 @@ Each `replayCaseId` must name an identical case in both `tests.run` and `tests.s
 ## Security note
 
 The source checks and resource limits are defense in depth, not an isolation boundary. Workers still share a filesystem and user with the grader, so a deployment that accepts untrusted code must run this service inside a locked-down container or microVM with no outbound network. See `docs/SECURITY_REVIEW.md`.
+
+## Also runs in the browser
+
+`quest_runner.py` is shared with the browser's Run basic (Pyodide): `browser_run.py` is the browser entry point, and `resource`, the alarm and subprocesses are optional so the file imports there. Keep it importable without them; `runner/tests/test_engine_portable.py` and `tests/unit/browser-run-parity.test.ts` check this. See `docs/BROWSER_RUN.md`.

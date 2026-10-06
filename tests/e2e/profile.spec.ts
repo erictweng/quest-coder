@@ -10,7 +10,7 @@ async function signIn(page: Page, name: string) {
   await expect(page.getByText("Signed in as").first()).toContainText(name);
 }
 
-test("a run counts as training today: streak, calendar and submissions update", async ({ page }) => {
+test("a Submit counts as training today: streak, calendar and submissions update", async ({ page }) => {
   await signIn(page, "Streak Ranger");
   await page.getByRole("button", { name: "Your profile" }).click();
   await expect(page.getByRole("heading", { name: "Your profile" })).toBeVisible();
@@ -21,8 +21,10 @@ test("a run counts as training today: streak, calendar and submissions update", 
   await page.getByRole("button", { name: "Continue Last Quest" }).click();
   await page.getByLabel("Python solution editor").fill("def count_routes(n):\n    return 1\n");
   const run = page.waitForResponse((r) => r.url().endsWith("/api/run") && r.request().method() === "POST");
-  await page.getByRole("button", { name: "Run basic" }).click();
+  // Only Submit counts (Run basic runs in the browser, where the server can't verify it). A failed Submit still counts.
+  await page.getByRole("button", { name: "Submit all" }).click();
   const body = (await run).request().postDataJSON();
+  expect(body.mode).toBe("submit");
   expect(body.localDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   await expect(page.getByTestId("solve-hud")).toBeVisible();
 
@@ -43,7 +45,7 @@ test("a run counts as training today: streak, calendar and submissions update", 
 
 test("the run API ignores a far-off local date", async ({ page }) => {
   await signIn(page, "Clock Ranger");
-  const response = await page.request.post("/api/run", { data: { source: "def count_routes(n):\n    return 1\n", packSlug: "forest-of-patience-climbing-stairs", challengeId: "patience-last-jump", mode: "run", localDate: "1999-01-01" } });
+  const response = await page.request.post("/api/run", { data: { source: "def count_routes(n):\n    return 1\n", packSlug: "forest-of-patience-climbing-stairs", challengeId: "patience-last-jump", mode: "submit", localDate: "1999-01-01" } });
   expect(response.status()).toBe(200);
   const days = (await response.json()).progress.activeDays;
   expect(Object.keys(days)).toHaveLength(1);

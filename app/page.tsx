@@ -34,6 +34,7 @@ import { PUBLIC_PACKS } from "../lib/public-packs";
 import { VaultWheel } from "../components/replay/vault-wheel";
 import { discoveredRegions, regionArt } from "../lib/region-art";
 import { appendAttempt, attemptFromFailure, attemptFromResult } from "../lib/attempts";
+import { browserRunInputs, browserRunner, type BrowserRunStatus } from "../lib/browser-runner";
 import { mergeRevisionRecord, mergeServerSnapshot, shouldApplyServerSnapshot, validLastChallengeId } from "../lib/client-progress";
 import { normalizeNotebookLayout, type NotebookLayout } from "../lib/progress";
 import { backspaceEdit, colonEdit, enterEdit, shiftTabEdit, tabEdit, type EditorEdit } from "../lib/python-editing";
@@ -162,6 +163,8 @@ export default function Home() {
   // The source that produced `result`, so the line trace still matches after the editor changes.
   const [ranSource, setRanSource] = useState("");
   const [isRunning, setIsRunning] = useState(false);
+  // Run basic runs in the browser once Python has loaded; Submit always goes to the runner.
+  const [browserRunStatus, setBrowserRunStatus] = useState<BrowserRunStatus>("idle");
   const [runError, setRunError] = useState<string | null>(null);
   const [cursor, setCursor] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -213,6 +216,13 @@ export default function Home() {
   const discovered = useMemo(() => discoveredRegions(PACKS, progress.cleared), [progress.cleared]);
   const statBar = useMemo(() => buildStatBar(progress, discovered), [progress, discovered]);
   const activePack = PACK_BY_SLUG[activeChallenge.packSlug];
+
+  // Load Python for Run basic in the background as soon as a signed-in player opens a quest, so it's
+  // usually ready before the first Run (several MB, cached by the browser after the first visit).
+  useEffect(() => browserRunner().subscribe(setBrowserRunStatus), []);
+  useEffect(() => {
+    if (surface === "solve" && userName) browserRunner().preload();
+  }, [surface, userName]);
   const hubRegions: HubRegion[] = discovered.map((pack) => {
     const challenges = [...pack.quests, pack.boss];
     return { slug: pack.slug, title: pack.title, cleared: challenges.filter((challenge) => progress.cleared[challenge.id]).length, total: challenges.length, boss: toHubQuest(CHALLENGE_BY_ID[pack.boss.id], progress, dueReviews.some((item) => item.record.bossId === pack.boss.id)) };
@@ -510,6 +520,25 @@ export default function Home() {
     const stillOnThisQuest = () => activeChallengeRef.current.id === context.challengeId;
     const { controller, generation } = beginRequest();
     try {
+      // Run basic: grade the public cases in this browser (no rewards, no streak). If Python can't
+      // load here, fall through to the server runner so Run never breaks.
+      const local = mode === "run" ? browserRunInputs(activeChallenge, activePack.runtime) : null;
+      if (local) {
+        const outcome = await browserRunner().run(code, local.challenge, local.runtime);
+        if (!requestIsCurrent(generation)) return;
+        if (outcome.kind === "timed_out") {
+          throw new Error("The training dummy stopped your code: it didn't finish in time. Look for a loop that never ends or one very large calculation.");
+        }
+        if (outcome.kind === "result") {
+          if (stillOnThisQuest()) {
+            setResult(outcome.result);
+            setRanSource(code);
+            setCursor(0);
+          }
+          recordAttempt(attemptFromResult(outcome.result, context));
+          return;
+        }
+      }
       const response = await fetch("/api/run", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -925,6 +954,7 @@ export default function Home() {
                   isBoss={activeChallenge.isBoss}
                   disabled={sessionLoading || isRunning || isActiveLocked || !userName}
                   running={isRunning}
+                  readying={isRunning && browserRunStatus === "loading"}
                   resetConfirmOpen={resetConfirmOpen}
                   onAskReset={() => setResetConfirmOpen(true)}
                   onReset={() => { setCode(activeChallenge.starterCode); setResetConfirmOpen(false); }}

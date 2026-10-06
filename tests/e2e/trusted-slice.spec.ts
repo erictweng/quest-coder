@@ -40,6 +40,11 @@ async function submitAndAdvance(page: Page, challenge: any, final = false) {
   await page.getByRole("button", { name: "Move to next quest" }).click();
 }
 
+/** Run basic runs in the browser (B1). Blocking Python makes it fall back to the server runner. */
+async function blockBrowserPython(page: Page) {
+  await page.route("**/pyodide/**", (route) => route.abort());
+}
+
 test("trusted Climbing Stairs journey is submit-gated and durable", async ({ page, context }) => {
   await signIn(page, "E2E Ranger");
   await page.getByRole("button", { name: "Continue Last Quest" }).click();
@@ -100,6 +105,8 @@ test("trusted Climbing Stairs journey is submit-gated and durable", async ({ pag
 });
 
 test("runner unavailable clears stale success and gives retry guidance", async ({ page }) => {
+  // Run basic normally runs in the browser; block Python so Run takes the server fallback this test is about.
+  await blockBrowserPython(page);
   await signIn(page, "Unavailable Ranger");
   await page.getByRole("button", { name: "Continue Last Quest" }).click();
   await setCode(page, path[0].solution.code);
@@ -113,6 +120,8 @@ test("runner unavailable clears stale success and gives retry guidance", async (
 });
 
 test("drafts survive a reload and logging out keeps the save", async ({ page, context }) => {
+  // The double-press check below counts server runs, so Run takes the server fallback here.
+  await blockBrowserPython(page);
   // The page saves once right after sign-in; let that land before seeding, or it would overwrite the seed.
   const firstSave = page.waitForResponse((response) => response.url().endsWith("/api/progress") && response.request().method() === "PUT");
   await signIn(page, "Draft Ranger");
@@ -312,6 +321,7 @@ test("401 cleanup removes profile, help, result, reward and attempt state", asyn
 });
 
 test("non-JSON gateway failures show retry guidance instead of parser errors", async ({ page }) => {
+  await blockBrowserPython(page);
   await signIn(page, "Gateway Ranger");
   await page.getByRole("button", { name: "Continue Last Quest" }).click();
   await page.route("**/api/run", (route) => route.fulfill({ status: 502, contentType: "text/html", body: "<html>bad gateway</html>" }));

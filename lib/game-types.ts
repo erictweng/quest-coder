@@ -70,6 +70,8 @@ export type Pack = {
   concepts: string[];
   scene: { type: "array" | "linked_list"; renderer?: string; smallInputMode?: string };
   status?: string;
+  /** Limits shared by the runner and the browser's Run basic. */
+  runtime?: { timeLimitMs: number; timelineEventCap: number };
   quests: BaseChallenge[];
   boss: BaseChallenge;
   review?: PackReview;
@@ -86,6 +88,8 @@ export type BaseChallenge = {
   title: string;
   brief: string;
   starterCode: string;
+  /** What Run/Submit call, e.g. "Solution().search" or "find_chest". */
+  entrypoint?: string;
   problem?: ProblemPrompt;
   hints?: Hint[];
   unlock: { requiresQuestIds: string[]; requiresPassed: boolean };
