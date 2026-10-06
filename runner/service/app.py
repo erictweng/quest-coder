@@ -16,7 +16,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from runner.bounded_subprocess import OutputLimitExceeded, run_bounded
-from runner.private_pack import ALLOWED_PACKS, PRIVATE_PACK_ENV, load_private_packs
+from runner.private_pack import ALLOWED_PACKS, PRIVATE_PACK_ENV, load_pack_dir, load_private_packs, pack_dir_path, region_pack_file
 from runner.service.request_body import RequestBodyError, RequestBodyTooLarge, read_bounded_body
 
 TOKEN = os.environ.get("QUEST_CODER_RUNNER_TOKEN", "")
@@ -49,7 +49,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(401, {"error": "unauthorized", "code": "unauthorized"})
         if self.path in {"/ready", "/readyz"}:
             # Which regions the mounted pack can grade (slugs only, no case data).
-            return self.reply(200, {"status": "ok", "version": "runner-service-v1", "regions": sorted(load_private_packs())})
+            return self.reply(200, {"status": "ok", "version": "runner-service-v1", "regions": loaded_regions()})
         self.reply(200, {"status": "ok", "version": "runner-service-v1"})
 
     def do_POST(self):
@@ -70,7 +70,7 @@ class Handler(BaseHTTPRequestHandler):
                     timeout=TIMEOUT_SECONDS,
                     stdout_limit=MAX_OUTPUT,
                     stderr_limit=MAX_ERROR_OUTPUT,
-                    env=worker_env(),
+                    env=worker_env(payload["packSlug"]),
                 )
             finally:
                 RUN_SLOTS.release()
@@ -129,14 +129,23 @@ def validate(payload):
         raise ValueError("mode must be run or submit")
 
 
-def worker_env():
+def loaded_regions():
+    """Regions this runner can grade: every file in the baked-in folder, or the mounted pack file (CI, local)."""
+    pack_dir = pack_dir_path()
+    return sorted(load_pack_dir(pack_dir) if pack_dir else load_private_packs())
+
+
+def worker_env(pack_slug: str):
+    # With the baked-in folder, a run's process only ever sees its own region's hidden tests.
+    pack_dir = pack_dir_path()
+    pack_file = str(region_pack_file(pack_dir, pack_slug)) if pack_dir else os.environ.get(PRIVATE_PACK_ENV, "")
     return {
         "PATH": os.environ.get("PATH", ""),
         "PYTHONPATH": str(ROOT),
         "PYTHONSAFEPATH": "1",
         "PYTHONDONTWRITEBYTECODE": "1",
         "QUEST_CODER_PUBLIC_HARDENED": "1",
-        PRIVATE_PACK_ENV: os.environ.get(PRIVATE_PACK_ENV, ""),
+        PRIVATE_PACK_ENV: pack_file,
     }
 
 
@@ -173,5 +182,5 @@ def redact_hidden_error(error):
 if __name__ == "__main__":
     if not TOKEN:
         raise SystemExit("QUEST_CODER_RUNNER_TOKEN is required")
-    load_private_packs()  # Fail closed before opening a socket.
+    loaded_regions()  # Fail closed before opening a socket (every registered region must have hidden tests).
     ThreadingHTTPServer((HOST, PORT), Handler).serve_forever()

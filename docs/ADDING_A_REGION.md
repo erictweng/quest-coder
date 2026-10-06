@@ -12,4 +12,4 @@ A region is one quest pack: 3 quests and a boss. Since V1 the app and the runner
 4. **Hidden until ready:** `"status": "preview"` keeps a region off the map, Campaigns and Quests (`RELEASED_PACKS`) while it can still be run through the API and tested. Set it to `"validated"` to release it.
 5. **Unlock:** the region's first quest lists the previous region's boss in `unlock.requiresQuestIds`; the server and the browser both enforce it.
 6. **Budgets:** binary-search regions use `"budget": {"enabled": true, "unit": "array_open", "failureMode": "hard_fail"}` (lockpicks; see `docs/quest-pack-schema.md`).
-7. **Production:** after merging, redeploy the runner with `ROTATE_PACK=1 scripts/deploy_runner_cloud_run.sh` so the hidden-case bundle includes the new region, then check `/ready` lists it.
+7. **Production:** after merging, redeploy the runner (`scripts/deploy_runner_cloud_run.sh`). Cloud Build draws the new region's hidden tests and bakes them in; the deploy smoke fails if `/ready` doesn't list every region.
