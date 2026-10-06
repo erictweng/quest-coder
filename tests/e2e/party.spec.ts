@@ -50,26 +50,26 @@ test("party up: invite, join, ready, region, leader leaves, remove", async ({ br
   await expect(a.getByTestId("party-invite")).toContainText(bo);
   await expect(a.getByTestId("party")).toContainText("Party leader");
 
-  // Bo gets the invite toast (local dev polls every 3 s) and joins.
+  // Bo gets the invite toast (without Realtime: polled every 10 s, 3 s once in a party) and joins.
   const toast = b.getByTestId("party-invite-toast");
-  await expect(toast).toContainText(`${ada} wants you in their party`, { timeout: 10_000 });
+  await expect(toast).toContainText(`${ada} wants you in their party`, { timeout: 15_000 });
   await toast.getByRole("button", { name: "Join" }).click();
   await expect(toast).toHaveCount(0);
   await expect(b.getByTestId("party-member").filter({ hasText: ada })).toContainText("Leader");
-  await expect(a.getByTestId("party-member").filter({ hasText: bo })).toContainText("Not ready", { timeout: 10_000 });
+  await expect(a.getByTestId("party-member").filter({ hasText: bo })).toContainText("Not ready", { timeout: 15_000 });
 
   // The leader waits; Bo presses READY on the map mark.
   await expect(a.getByTestId("party-mark")).toContainText(`Waiting for ${bo}`);
   await b.getByRole("button", { name: "READY?" }).click();
   await expect(b.getByRole("button", { name: "READY ✓" })).toHaveAttribute("aria-pressed", "true");
-  await expect(a.getByTestId("party-mark")).toContainText("ALL READY", { timeout: 10_000 });
+  await expect(a.getByTestId("party-mark")).toContainText("ALL READY", { timeout: 15_000 });
 
   // The leader picks a region from the map card: READY starts over.
   // Keyboard: the sign may sit under the top bar or the party list until the map is panned.
   await a.locator(".mq-hm-sign", { hasText: "Forest of Patience" }).press("Enter");
   await a.getByRole("button", { name: "♛ Make this the party's region" }).click();
   await expect(a.getByText("This is your party's region")).toBeVisible();
-  await expect(b.getByTestId("party-mark")).toContainText("Party region: 1-DP: Forest of Patience Dojo", { timeout: 10_000 });
+  await expect(b.getByTestId("party-mark")).toContainText("Party region: 1-DP: Forest of Patience Dojo", { timeout: 15_000 });
   await expect(b.getByRole("button", { name: "READY?" })).toBeVisible();
 
   const results = await new AxeBuilder({ page: a }).include('[data-testid="party"]').withTags(["wcag2a", "wcag2aa"]).analyze();
@@ -79,18 +79,18 @@ test("party up: invite, join, ready, region, leader leaves, remove", async ({ br
   await inviteFromBook(a, cy);
   await a.getByRole("button", { name: "Leave party" }).click();
   await expect(a.getByTestId("party")).toHaveCount(0);
-  await expect(b.getByTestId("party")).toContainText("Party leader", { timeout: 10_000 });
+  await expect(b.getByTestId("party")).toContainText("Party leader", { timeout: 15_000 });
   await expect(b.getByText(`${ada} left the party.`)).toBeVisible();
   const cToast = c.getByTestId("party-invite-toast");
-  await expect(cToast).toBeVisible({ timeout: 10_000 });
+  await expect(cToast).toBeVisible({ timeout: 15_000 });
   await cToast.getByRole("button", { name: "Join" }).click();
-  await expect(b.getByTestId("party-member").filter({ hasText: cy })).toBeVisible({ timeout: 10_000 });
+  await expect(b.getByTestId("party-member").filter({ hasText: cy })).toBeVisible({ timeout: 15_000 });
 
   // Bo removes Cy.
   await b.getByTestId("party-member").filter({ hasText: cy }).getByRole("button").first().click();
   await b.getByRole("button", { name: `Remove ${cy} from party` }).click();
   await expect(b.getByText(`${cy} was removed from the party.`)).toBeVisible();
-  await expect(c.getByTestId("party")).toHaveCount(0, { timeout: 10_000 });
+  await expect(c.getByTestId("party")).toHaveCount(0, { timeout: 15_000 });
 });
 
 test("Not now declines; guests see no party; a stranger can't be invited", async ({ browser }) => {
@@ -101,10 +101,10 @@ test("Not now declines; guests see no party; a stranger can't be invited", async
   await befriend(a, b);
   await inviteFromBook(a, `Eli${stamp}`);
   const toast = b.getByTestId("party-invite-toast");
-  await expect(toast).toBeVisible({ timeout: 10_000 });
+  await expect(toast).toBeVisible({ timeout: 15_000 });
   await toast.getByRole("button", { name: "Not now" }).click();
   await expect(toast).toHaveCount(0);
-  await expect(a.getByTestId("party-invite")).toHaveCount(0, { timeout: 10_000 });
+  await expect(a.getByTestId("party-invite")).toHaveCount(0, { timeout: 15_000 });
 
   const stranger = await a.request.post("/api/party", { data: { action: "invite", friend: "999999" } });
   expect((await stranger.json()).result).toBe("not_friend");

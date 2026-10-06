@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { levelFromXp } from "../../lib/levels";
 import {
-  everyoneReady, HEARTBEAT_MS, inboxTopic, PARTY_SIZE, partyTopic, POLL_MS_WITHOUT_REALTIME,
+  everyoneReady, HEARTBEAT_MS, IDLE_POLL_MS_WITHOUT_REALTIME, inboxTopic, PARTY_SIZE, partyTopic, POLL_MS_WITHOUT_REALTIME,
   type PartyAction, type PartyMember, type PartyState
 } from "../../lib/party";
 import { PixelSprite } from "../medieval/sprites";
@@ -55,14 +55,16 @@ export function useParty(signedIn: boolean): PartyApi {
     } finally { setBusy(false); }
   }, []);
 
+  const busyParty = Boolean(state?.party || state?.incoming.length);
   useEffect(() => {
     if (!signedIn) { setState(null); return; }
     void load();
-    const timer = window.setInterval(() => { if (document.visibilityState === "visible") void load(); }, live ? HEARTBEAT_MS : POLL_MS_WITHOUT_REALTIME);
+    const every = live ? HEARTBEAT_MS : busyParty ? POLL_MS_WITHOUT_REALTIME : IDLE_POLL_MS_WITHOUT_REALTIME;
+    const timer = window.setInterval(() => { if (document.visibilityState === "visible") void load(); }, every);
     const onVisible = () => { if (document.visibilityState === "visible") void load(); };
     document.addEventListener("visibilitychange", onVisible);
     return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", onVisible); };
-  }, [signedIn, live, load]);
+  }, [signedIn, live, busyParty, load]);
 
   // Realtime: listen on this player's inbox and their party. Pings carry nothing; we just fetch again.
   const inbox = state?.inbox ?? "";

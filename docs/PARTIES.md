@@ -23,7 +23,7 @@ Second step of party play (plan: `.hermes/plans/2026-10-02_coop-party.md`; frien
 
 ## Live updates
 - The server stores the party. After each change it sends an **empty** Supabase Realtime broadcast to `party:<id>` and `inbox:<key>`; browsers then `GET /api/party`. Pings carry no data, so a listener learns nothing and nobody can forge state.
-- Every `GET /api/party` is a heartbeat: 30 s while Realtime is connected, 3 s without it (local dev / e2e, or if Realtime is down).
+- Every `GET /api/party` is a heartbeat: 30 s while Realtime is connected; without it (local dev / e2e, or Realtime down) 3 s in a party or with an invite waiting, 10 s otherwise.
 - Online = seen in the last 70 s.
 
 ## Deploying

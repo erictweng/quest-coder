@@ -16,6 +16,8 @@ export const NOTICE_MS = 60 * 1000;
 /** Heartbeat while the tab is open: slow when Realtime pings arrive, fast when it isn't available (local dev). */
 export const HEARTBEAT_MS = 30 * 1000;
 export const POLL_MS_WITHOUT_REALTIME = 3 * 1000;
+/** Without Realtime and not in a party (nothing to watch but your inbox): poll gently. */
+export const IDLE_POLL_MS_WITHOUT_REALTIME = 10 * 1000;
 
 export type PartyMember = { id: string; name: string; xp: number; leader: boolean; ready: boolean; online: boolean; you: boolean };
 export type PartyInvite = { id: string; name: string; expiresAt: string };
