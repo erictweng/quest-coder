@@ -365,6 +365,36 @@ begin
 end
 $$;
 
+-- Party START draft (202610110001): stage/round compare-and-set, picks cascade with the party.
+do $$
+declare
+  a uuid := '00000000-0000-0000-0000-00000000000a';
+  pid uuid;
+  n integer;
+begin
+  insert into quest_coder.parties(leader) values (a) returning id into pid;
+  insert into quest_coder.party_drafts(party_id, stage, round, data) values (pid, 'pick', 1, '{"mode":"pick"}');
+  insert into quest_coder.party_draft_picks(party_id, round, user_id, quest_id) values (pid, 1, a, 'vault-find-the-seam');
+  insert into quest_coder.party_draft_picks(party_id, round, user_id, quest_id) values (pid, 1, a, 'vault-keepers-ledger')
+    on conflict (party_id, round, user_id) do update set quest_id = excluded.quest_id;
+  assert (select quest_id from quest_coder.party_draft_picks where party_id = pid) = 'vault-keepers-ledger', 'moving your hand replaces the pick';
+  update quest_coder.party_drafts set stage = 'resolving' where party_id = pid and stage = 'pick' and round = 1;
+  get diagnostics n = row_count;
+  assert n = 1, 'first close wins';
+  update quest_coder.party_drafts set stage = 'resolving' where party_id = pid and stage = 'pick' and round = 1;
+  get diagnostics n = row_count;
+  assert n = 0, 'second close loses';
+  begin
+    insert into quest_coder.party_drafts(party_id, stage, round, data) values (pid, 'dancing', 1, '{}');
+    raise exception 'bad draft stage unexpectedly allowed';
+  exception when check_violation or unique_violation then null;
+  end;
+  delete from quest_coder.parties where id = pid;
+  assert not exists (select 1 from quest_coder.party_draft_picks where party_id = pid)
+     and not exists (select 1 from quest_coder.party_drafts where party_id = pid), 'the draft goes with the party';
+end
+$$;
+
 set role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', false);
 do $$

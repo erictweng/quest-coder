@@ -38,7 +38,7 @@ type Card = { region: number; quest: string | null } | null;
  * Home: the world map is a parchment sheet hanging from the top bar, over a cork bulletin board. Dragging moves the
  * map; scrolling the page winds the sheet up into the top bar and uncovers the board (stop anywhere in between).
  */
-export function HomeView({ regions, currentQuestId, player, ready, focusRegion = null, onFocused, onOpenQuest, onOpenRegion, onOpenProfile, children, partyRows, partyMark, partyRegion }: {
+export function HomeView({ regions, currentQuestId, player, ready, focusRegion = null, onFocused, onOpenQuest, onOpenRegion, onOpenProfile, children, partyHead, partyRows, partyMark, partyRegion }: {
   regions: MapRegion[];
   currentQuestId: string;
   player: MapPlayer;
@@ -54,6 +54,8 @@ export function HomeView({ regions, currentQuestId, player, ready, focusRegion =
   children: ReactNode;
   /** Party members under the player card, and the READY mark at the bottom-right of the map (C2). */
   partyRows?: ReactNode;
+  /** In a party: PARTY n of 3 / leader / Leave party, above your own card (everyone is one list). */
+  partyHead?: ReactNode;
   partyMark?: ReactNode;
   /** In a party: the leader can make a region the party's region from its map card. */
   partyRegion?: { leader: boolean; current: string | null; onPick: (slug: string) => void };
@@ -357,6 +359,7 @@ export function HomeView({ regions, currentQuestId, player, ready, focusRegion =
 
           {/* Overlays: public player card, controls, questline card, hint, legend. */}
           <div className="mq-hm-left">
+          {partyHead}
           <div className="mq-hm-ov mq-hm-badge" data-testid="character-sheet">
             <button type="button" className="mq-hm-badge__toggle" aria-expanded={expanded} aria-controls="player-card" onClick={() => { setCard(null); setExpanded((v) => !v); }}>
               <span className="mq-hm-badge__av"><PixelSprite name="knight" scale={3} /></span>

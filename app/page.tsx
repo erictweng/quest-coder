@@ -23,7 +23,8 @@ import type { Attempt, BaseChallenge, Challenge, Pack, ReviewRecord, RewardGrant
 import { SignInControls } from "../components/sign-in-controls";
 import { AvatarButton, TabBar, TopBar, type NavTarget } from "../components/frame/top-bar";
 import { Friends } from "../components/friends/friends-book";
-import { PartyBossToast, PartyInviteToast, PartyMark, PartyRows, useParty, type BossAction, type PartyQuestInfo } from "../components/party/party";
+import { PartyBossToast, PartyHead, PartyInviteToast, PartyMark, PartyRows, useParty, type BossAction, type PartyQuestInfo } from "../components/party/party";
+import { PartyDraft } from "../components/party/party-draft";
 
 // The party boss fight's shared editor (CodeMirror 6 + Yjs) only loads when a party fight opens.
 const BossTogether = dynamic(() => import("../components/party/boss-together"), { ssr: false, loading: () => <p className="mq-boss-loading" role="status">Loading the shared editor…</p> });
@@ -141,7 +142,10 @@ export default function Home() {
     if (!pack) return [];
     // The label already says Q1 / Boss, so drop "Quest 1: " / "Boss: " from the titles.
     const short = (title: string) => title.replace(/^(Quest \d+|Boss):\s*/, "");
-    return [...pack.quests.map((q) => ({ id: q.id, label: `Q${CHALLENGE_BY_ID[q.id]?.order ?? "?"}`, title: short(q.title), isBoss: false })), { id: pack.boss.id, label: "Boss", title: short(pack.boss.title), isBoss: true }];
+    return [...pack.quests.map((q) => ({
+      id: q.id, label: `Q${CHALLENGE_BY_ID[q.id]?.order ?? "?"}`, title: short(q.title), isBoss: false,
+      brief: (q as { brief?: string }).brief, xp: (q as { rewards?: { xp?: number } }).rewards?.xp, gold: (q as { rewards?: { gold?: number } }).rewards?.gold
+    })), { id: pack.boss.id, label: "Boss", title: short(pack.boss.title), isBoss: true }];
   }, []);
   const partyLabelOf = useCallback((quest: string) => `Q${CHALLENGE_BY_ID[quest]?.order ?? "?"}`, []);
   const bossTitle = useCallback((id: string) => (CHALLENGE_BY_ID[id]?.title ?? "the boss").replace(/^Boss:\s*/, ""), []);
@@ -973,6 +977,7 @@ export default function Home() {
             onOpenQuest={selectChallenge}
             onOpenRegion={openCampaign}
             onOpenProfile={() => setSurface("profile")}
+            partyHead={<PartyHead party={party} />}
             partyRows={<PartyRows party={party} onInvite={() => setFriendsSignal((n) => n + 1)} labelOf={partyLabelOf} />}
             partyMark={<PartyMark party={party} regionTitle={regionTitle} questsOf={partyQuestsOf} onOpenQuest={selectChallenge} onBoss={(a, id) => void onBoss(a, id)} />}
             partyRegion={party.state?.party ? {
@@ -1139,6 +1144,7 @@ export default function Home() {
       </section>
       <Friends visible={surface === "hub" && !finale} signedIn={Boolean(userName)} docked={notebookDocked} party={party} openSignal={friendsSignal} />
       {userName && !finale ? <PartyInviteToast party={party} regionTitle={regionTitle} /> : null}
+      {userName ? <PartyDraft party={party} questsOf={partyQuestsOf} onOpenQuest={selectChallenge} /> : null}
       {userName && !finale && !inPartyFight ? <PartyBossToast party={party} bossTitle={bossTitle} onBoss={(a, id) => void onBoss(a, id)} /> : null}
       {surface !== "solve" ? <TabBar surface={surface} onNavigate={navigate} /> : null}
     </main>
