@@ -126,3 +126,31 @@ test("the oak-framed top bar keeps the same size on every page", async ({ page }
     await expect.poll(bar, { message: `top bar on ${name}` }).toEqual(home);
   }
 });
+
+test("on Home every layer is pinned to the window, so overscroll bounce can't pull the top bar away from the roll", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await signIn(page, "Bounce Warden");
+  await expect(page.getByRole("region", { name: "World map" })).toBeVisible();
+  const pinned = () => page.evaluate(() => ({
+    bar: getComputedStyle(document.querySelector(".mq-topbar-wrap")!).position,
+    roll: getComputedStyle(document.querySelector(".mq-hm-roll")!).position,
+    sheet: getComputedStyle(document.querySelector(".mq-hm-sheet")!).position,
+    bulletin: getComputedStyle(document.querySelector(".mq-hm-bulletin")!).position,
+    bounce: getComputedStyle(document.documentElement).overscrollBehaviorY,
+  }));
+  expect(await pinned()).toEqual({ bar: "fixed", roll: "fixed", sheet: "fixed", bulletin: "fixed", bounce: "none" });
+  // The bar stays at the top of the window at the very top and the very bottom of the page.
+  for (const y of [0, 1e6]) {
+    const top = await page.evaluate(async (to) => {
+      window.scrollTo(0, to);
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      return document.querySelector(".mq-topbar-wrap")!.getBoundingClientRect().top;
+    }, y);
+    expect(top).toBe(0);
+  }
+  // Other pages keep the normal sticky bar and the normal scroll bounce.
+  await page.getByRole("button", { name: "Quests", exact: true }).filter({ visible: true }).first().click();
+  await expect(page.locator(".mq-home")).toHaveCount(0);
+  const other = await page.evaluate(() => ({ bar: getComputedStyle(document.querySelector(".mq-topbar-wrap")!).position, bounce: getComputedStyle(document.documentElement).overscrollBehaviorY }));
+  expect(other).toEqual({ bar: "sticky", bounce: "auto" });
+});

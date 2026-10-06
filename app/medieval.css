@@ -604,6 +604,11 @@ body.mq-resizing { cursor: col-resize; user-select: none; }
    roll covers the bottom rail and the frame continues past it, down the bulletin, closing at the bottom: one cabinet. Every layer shares the same
    outer edge (--mq-side) and post width (--mq-post). */
 .mq-page { --mq-post: 10px; }
+/* Home: the top bar is pinned like the map, roll and bulletin (all position: fixed), so they can't come apart.
+   A sticky bar moves with macOS rubber-band overscroll while fixed layers don't, which opened a gap at the very top
+   and bottom of the page. The bounce is switched off on Home too. */
+html:has(.mq-home), body:has(.mq-home) { overscroll-behavior-y: none; }
+.mq-page:has(.mq-home) .mq-topbar-wrap { position: fixed; top: 0; left: 0; right: 0; margin: 0; }
 .mq-page .mq-topbar { border: var(--mq-post) solid var(--mq-oak); box-shadow: inset 4px 4px 0 var(--mq-oakEdge), inset -4px -4px 0 var(--mq-oakEdge); }
 .mq-hm-roll { position: fixed; z-index: 41; left: var(--mq-side); right: var(--mq-side); height: var(--mq-roll-h); pointer-events: none; border-inline: var(--mq-post, 10px) solid var(--mq-oak); box-shadow: inset 4px 0 0 var(--mq-oakEdge), inset -4px 0 0 var(--mq-oakEdge); }
 .mq-hm-roll__paper { position: absolute; inset: 0 16px; border: 3px solid var(--mq-ink); border-top: 0; background: linear-gradient(#C9AF7C, #FFF6DD 35%, #F1E2BF 60%, #A8865A); overflow: hidden; }
