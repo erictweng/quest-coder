@@ -177,7 +177,6 @@ export function HomeView({ regions, currentQuestId, player, ready, focusRegion =
       if (root) {
         root.style.setProperty("--mq-roll-h", `${rollH}px`);
         root.style.setProperty("--mq-wind", `${9 - s.progress * 5}px`);
-        root.classList.toggle("is-rolled", s.progress >= 0.98);
         if (s.progress > 0.3 && !hintSeen) {
           hintSeen = true;
           try { window.localStorage.setItem(HINT_KEY, "1"); } catch { /* storage blocked */ }
@@ -192,7 +191,6 @@ export function HomeView({ regions, currentQuestId, player, ready, focusRegion =
 
   const smooth = () => (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth") as ScrollBehavior;
   const rollAway = () => window.scrollTo({ top: metrics.current.roll, behavior: smooth() });
-  const unroll = () => window.scrollTo({ top: 0, behavior: smooth() });
   const skipToBulletin = () => { window.scrollTo({ top: metrics.current.roll }); titleRef.current?.focus({ preventScroll: true }); };
 
   // ── input ─────────────────────────────────────────────────────────────
@@ -275,7 +273,6 @@ export function HomeView({ regions, currentQuestId, player, ready, focusRegion =
 
       {/* The paper wound up under the top bar; it thickens as you scroll. */}
       <div className="mq-hm-roll" style={hideAtTop} aria-hidden="true"><span className="mq-hm-roll__paper" /><span className="mq-hm-roll__cap mq-hm-roll__cap--l" /><span className="mq-hm-roll__cap mq-hm-roll__cap--r" /></div>
-      <button type="button" className="mq-hm-unroll" onClick={unroll}>▼ Unroll map</button>
 
       {/* Bottom layer: the bulletin board. */}
       <div ref={bulletinRef} className="mq-hm-bulletin" style={hideAtTop}>

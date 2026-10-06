@@ -605,8 +605,6 @@ body.mq-resizing { cursor: col-resize; user-select: none; }
 .mq-hm-roll__paper::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, transparent 0 var(--mq-wind, 9px), rgba(90, 58, 34, 0.3) var(--mq-wind, 9px) calc(var(--mq-wind, 9px) + 2px)); }
 .mq-hm-roll__cap { position: absolute; top: -4px; bottom: -2px; width: 12px; background: linear-gradient(90deg, var(--mq-goldDark), var(--mq-gold) 40%, var(--mq-goldDark)); border: 2px solid var(--mq-oakEdge); }
 .mq-hm-roll__cap--l { left: 0; } .mq-hm-roll__cap--r { right: 0; }
-.mq-hm-unroll { position: fixed; z-index: 41; left: 50%; top: calc(var(--mq-nav-h) + var(--mq-roll-h) - 6px); transform: translateX(-50%); display: none; padding: 4px 14px 6px; background: var(--mq-stone); border: 3px solid var(--mq-stoneEdge); border-top: 0; color: var(--mq-gold); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
-.mq-home.is-rolled .mq-hm-unroll { display: block; }
 .mq-hm-sheet { position: fixed; z-index: 20; left: var(--mq-side); right: var(--mq-side); will-change: transform; filter: drop-shadow(0 3px 0 var(--mq-ink)) drop-shadow(0 10px 0 rgba(0, 0, 0, 0.35)); }
 .mq-hm-map { position: relative; overflow: hidden; background: #E8D4A8; }
 .mq-hm-viewport { position: absolute; inset: 0; overflow: hidden; cursor: grab; touch-action: none; border-inline: 3px solid var(--mq-ink); }
