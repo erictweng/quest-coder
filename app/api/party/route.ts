@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { PARTY_MESSAGES, type PartyAction } from "../../../lib/party";
+import { PARTY_MESSAGES, questKey, type PartyAction } from "../../../lib/party";
 import { getPartyStore, type PartyOutcome } from "../../../lib/party-store";
 import { readServerProgress } from "../../../lib/progress-store";
 import { listPackSlugs, loadQuestPack } from "../../../lib/quests";
@@ -11,7 +11,8 @@ import { currentSession } from "../../../lib/session";
 
 /**
  * Parties (C2). GET is also the heartbeat (online dots, offline drops). POST actions: invite (a friend link id),
- * cancel_invite, join, decline, leave, kick (leader), ready, region (leader; a region the leader has discovered).
+ * cancel_invite, join, decline, leave, kick (leader), ready, region (leader; a region the leader has discovered),
+ * C3: start / end_run (leader), claim / unclaim (a quest of the party's running region; never the boss).
  */
 const MAX_BODY_BYTES = 2_000;
 const actionLimit = createRateLimiter({ limit: 60, windowMs: 60_000 });
@@ -41,6 +42,8 @@ function parseAction(body: Record<string, unknown>): PartyAction | null {
     case "kick": return typeof body.member === "string" && ID.test(body.member) ? { action: "kick", member: body.member } : null;
     case "ready": return typeof body.ready === "boolean" ? { action: "ready", ready: body.ready } : null;
     case "region": return typeof body.region === "string" && body.region.length <= 120 ? { action: "region", region: body.region } : null;
+    case "start": case "end_run": return { action: body.action };
+    case "claim": case "unclaim": return typeof body.quest === "string" && body.quest.length <= 120 ? { action: body.action, quest: body.quest } : null;
     default: return null;
   }
 }
@@ -63,6 +66,10 @@ export async function POST(request: Request) {
   if (action.action === "region") {
     const { cleared } = await readServerProgress(session.progressKey);
     allowed = discoveredRegions(listPackSlugs().map((slug) => loadQuestPack(slug)), cleared).map((pack) => pack.slug);
+  }
+  // Claimable: every quest of every region except bosses (the store checks it's the party's region).
+  if (action.action === "claim") {
+    allowed = listPackSlugs().map((slug) => loadQuestPack(slug)).flatMap((pack) => pack.quests.map((quest) => questKey(pack.slug, quest.id)));
   }
   return respond(await (await getPartyStore()).act(session.progressKey, session.displayName, action, allowed));
 }

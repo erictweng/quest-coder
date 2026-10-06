@@ -6,6 +6,9 @@
  *   if the leader leaves, the longest-standing member leads; the party ends when the last member leaves;
  * - lobby members offline for LOBBY_DROP_MS are dropped, with a note to the others;
  * - any change to the lineup or region clears everyone's READY.
+ * - C3: when everyone's READY the leader STARTs the region's questline. Each member claims one quest at a time and
+ *   solves it alone; the clear counts in the leader's world (leader's campaign), the solver gets the rewards
+ *   (once per player and quest). Leaving releases your unfinished claims. The boss (together) is C4.
  * Browsers only see party ids, member/invite row ids and their own inbox key, never user ids.
  */
 export const PARTY_SIZE = 3;
@@ -22,12 +25,16 @@ export const IDLE_POLL_MS_WITHOUT_REALTIME = 10 * 1000;
 export type PartyMember = { id: string; name: string; xp: number; leader: boolean; ready: boolean; online: boolean; you: boolean };
 export type PartyInvite = { id: string; name: string; expiresAt: string };
 export type IncomingInvite = { id: string; from: string; region: string | null; seats: number; expiresAt: string };
-export type Party = { id: string; region: string | null; members: PartyMember[]; invites: PartyInvite[]; notice: string | null };
+/** C3: a started party questline. `claims` lists claimed quests; the client knows the region's quest list. */
+export type PartyClaim = { quest: string; memberId: string; name: string; you: boolean; cleared: boolean };
+export type PartyRun = { region: string; claims: PartyClaim[] };
+export type Party = { id: string; region: string | null; members: PartyMember[]; invites: PartyInvite[]; notice: string | null; run: PartyRun | null };
 export type PartyState = { inbox: string; party: Party | null; incoming: IncomingInvite[] };
 
 export type PartyResult =
   | "ok" | "invited" | "already_invited" | "already_member" | "not_friend" | "full"
-  | "joined" | "declined" | "expired" | "not_found" | "not_leader" | "not_in_party" | "unknown_region";
+  | "joined" | "declined" | "expired" | "not_found" | "not_leader" | "not_in_party" | "unknown_region"
+  | "not_ready" | "no_region" | "run_active" | "no_run" | "taken" | "unknown_quest";
 
 export const PARTY_MESSAGES: Partial<Record<PartyResult, string>> = {
   invited: "Invite sent.",
@@ -39,7 +46,13 @@ export const PARTY_MESSAGES: Partial<Record<PartyResult, string>> = {
   not_found: "That invite is no longer there.",
   not_leader: "Only the party leader can do that.",
   not_in_party: "You're not in a party.",
-  unknown_region: "Pick a region you've discovered."
+  unknown_region: "Pick a region you've discovered.",
+  not_ready: "Everyone needs to be READY first.",
+  no_region: "Pick the party's region on the map first.",
+  run_active: "The party questline is under way. End it first.",
+  no_run: "The party hasn't started a questline.",
+  taken: "Someone already claimed that quest.",
+  unknown_quest: "That quest isn't part of the party's region."
 };
 
 export type PartyAction =
@@ -49,7 +62,9 @@ export type PartyAction =
   | { action: "leave" }
   | { action: "kick"; member: string }
   | { action: "ready"; ready: boolean }
-  | { action: "region"; region: string };
+  | { action: "region"; region: string }
+  | { action: "start" | "end_run" }
+  | { action: "claim" | "unclaim"; quest: string };
 
 /** Everyone in the party except the leader has pressed READY (and there is someone besides the leader). */
 export function everyoneReady(party: Party | null): boolean {
@@ -80,7 +95,13 @@ export function normalizePartyState(value: unknown): PartyState {
       members: arr(p.members).map(obj).filter((m) => m.id !== undefined).map((m) => ({
         id: String(m.id), name: str(m.name, 80), xp: xpOf(m.xp), leader: m.leader === true, ready: m.ready === true, online: m.online === true, you: m.you === true
       })),
-      invites: arr(p.invites).map(obj).filter((i) => i.id !== undefined).map((i) => ({ id: String(i.id), name: str(i.name, 80), expiresAt: str(i.expiresAt, 40) }))
+      invites: arr(p.invites).map(obj).filter((i) => i.id !== undefined).map((i) => ({ id: String(i.id), name: str(i.name, 80), expiresAt: str(i.expiresAt, 40) })),
+      run: p.run && typeof obj(p.run).region === "string" ? {
+        region: str(obj(p.run).region, 120),
+        claims: arr(obj(p.run).claims).map(obj).filter((c) => typeof c.quest === "string").map((c) => ({
+          quest: str(c.quest, 120), memberId: String(c.memberId ?? ""), name: str(c.name, 80), you: c.you === true, cleared: c.cleared === true
+        }))
+      } : null
     } : null,
     incoming: arr(v.incoming).map(obj).filter((i) => i.id !== undefined).map((i) => ({
       id: String(i.id), from: str(i.from, 80), region: typeof i.region === "string" ? i.region.slice(0, 120) : null,
@@ -92,3 +113,6 @@ export function normalizePartyState(value: unknown): PartyState {
 /** Realtime topics. Pings carry nothing: they only tell a browser to ask the server again. */
 export const partyTopic = (partyId: string) => `party:${partyId}`;
 export const inboxTopic = (inbox: string) => `inbox:${inbox}`;
+
+/** "region/quest" keys the route passes for claimable quests (every non-boss quest of every region). */
+export const questKey = (region: string, quest: string) => `${region}/${quest}`;

@@ -1,5 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
+import { readFileSync } from "node:fs";
 import { expect, test, type Browser, type Page } from "@playwright/test";
+
+const forest = JSON.parse(readFileSync("content/server/forest-of-patience-climbing-stairs.json", "utf8"));
 
 /** Parties (C2): invite from the friends book, the invite toast, party rows, READY, region, leave, remove. */
 async function player(browser: Browser, name: string): Promise<Page> {
@@ -62,7 +65,7 @@ test("party up: invite, join, ready, region, leader leaves, remove", async ({ br
   await expect(a.getByTestId("party-mark")).toContainText(`Waiting for ${bo}`);
   await b.getByRole("button", { name: "READY?" }).click();
   await expect(b.getByRole("button", { name: "READY ✓" })).toHaveAttribute("aria-pressed", "true");
-  await expect(a.getByTestId("party-mark")).toContainText("ALL READY", { timeout: 15_000 });
+  await expect(a.getByTestId("party-mark")).toContainText("Everyone's ready", { timeout: 15_000 });
 
   // The leader picks a region from the map card: READY starts over.
   // Keyboard: the sign may sit under the top bar or the party list until the map is panned.
@@ -113,4 +116,81 @@ test("Not now declines; guests see no party; a stranger can't be invited", async
   await guest.goto("/");
   expect((await guest.request.get("/api/party")).status()).toBe(401);
   await expect(guest.getByTestId("party")).toHaveCount(0);
+});
+
+/** The questline card folds on phones. */
+async function unfold(card: ReturnType<Page["getByTestId"]>) {
+  const toggle = card.getByRole("button", { name: /Party questline/ });
+  await expect(toggle).toBeVisible({ timeout: 15_000 });
+  if (await toggle.getAttribute("aria-expanded") === "false") await toggle.click();
+}
+
+/** Party up through the API (the C2 test covers the UI): returns once b is in a's party with the region set and b READY. */
+async function partyUp(a: Page, b: Page, bName: string) {
+  await befriend(a, b);
+  const friends = (await (await a.request.get("/api/friends")).json()).friends.friends as Array<{ id: string; name: string }>;
+  await a.request.post("/api/party", { data: { action: "invite", friend: friends.find((f) => f.name === bName)!.id } });
+  const invite = (await (await b.request.get("/api/party")).json()).party.incoming[0].id;
+  await b.request.post("/api/party", { data: { action: "join", id: invite } });
+  await a.request.post("/api/party", { data: { action: "region", region: forest.slug } });
+  await b.request.post("/api/party", { data: { action: "ready", ready: true } });
+}
+
+test("C3 questline: START, claim a locked quest, clear it in the leader's world, rewards once", async ({ browser }) => {
+  test.setTimeout(120_000);
+  const stamp = Date.now() % 100000;
+  const [ada, bo] = [`Ann${stamp}`, `Ben${stamp}`];
+  const a = await player(browser, ada);
+  const b = await player(browser, bo);
+  await partyUp(a, b, bo);
+  const q2 = forest.quests[1];
+  const q2Title = String(q2.title).replace(/^(Quest \d+|Boss):\s*/, "");
+
+  // The leader STARTs from the red mark.
+  await a.reload();
+  await a.getByRole("button", { name: "✕ START" }).click();
+  const card = a.getByTestId("party-questline");
+  await expect(card).toContainText("0 of 3 cleared");
+  await unfold(card);
+  await expect(card).toContainText("Counts in your world");
+  await expect(card.getByTestId("party-boss")).toContainText("Clear all 3");
+
+  // Bo claims Q2 (locked in Bo's own campaign) and opens it: playable, marked as a party quest.
+  const bCard = b.getByTestId("party-questline");
+  await unfold(bCard);
+  await expect(bCard).toContainText(`Counts in ${ada}'s world`, { timeout: 15_000 });
+  await bCard.getByRole("button", { name: `Claim Q2: ${q2Title}` }).click();
+  await expect(a.getByTestId("party-quest").filter({ hasText: q2Title })).toContainText(`✎ ${bo}`, { timeout: 15_000 });
+  await expect(a.getByTestId("party-member").filter({ hasText: bo })).toContainText("Solving Q2");
+  await bCard.getByRole("button", { name: "Open my quest" }).click();
+  await expect(b.getByTestId("party-quest-note")).toContainText(`${ada}'s world`);
+  await expect(b.getByText("This quest is locked.")).toHaveCount(0);
+
+  // Another quest someone claimed can't be taken.
+  const taken = await a.request.post("/api/party", { data: { action: "claim", quest: q2.id } });
+  expect((await taken.json()).result).toBe("taken");
+
+  // Bo's Submit: Ann's campaign clears Q2 (no XP for Ann), Bo gets the rewards but his campaign doesn't move.
+  const submit = () => b.request.post("/api/run", { data: { source: q2.solution.code, packSlug: forest.slug, challengeId: q2.id, mode: "submit" } });
+  const first = await (await submit()).json();
+  expect(first.passed).toBe(true);
+  expect(first.party).toEqual({ cleared: true, leaderWorld: true });
+  expect(first.reward.reason).toBe("party reward grant");
+  expect(first.progress.cleared[q2.id]).toBeUndefined();
+  const again = await (await submit()).json();
+  expect(again.reward).toBeNull();
+  const annProgress = (await (await a.request.get("/api/progress")).json()).progress;
+  expect(annProgress.cleared[q2.id]).toBe(true);
+  expect(annProgress.rewards.xp).toBe(0);
+
+  await expect(card.getByTestId("party-quest").filter({ hasText: q2Title })).toContainText(`✓ ${bo}`, { timeout: 15_000 });
+  await expect(card).toContainText("1 of 3 cleared");
+
+  const results = await new AxeBuilder({ page: a }).include('[data-testid="party-questline"]').withTags(["wcag2a", "wcag2aa"]).analyze();
+  expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`)).toEqual([]);
+
+  // The leader ends the questline: back to the READY mark.
+  await card.getByRole("button", { name: "End questline" }).click();
+  await expect(card).toHaveCount(0);
+  await expect(b.getByTestId("party-questline")).toHaveCount(0, { timeout: 15_000 });
 });

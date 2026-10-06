@@ -1022,3 +1022,32 @@ p.mq-party-mark__word { cursor: default; }
 }
 @media (prefers-reduced-motion: reduce) { .mq-party-mark__word { transition: none; } }
 @media (max-width: 639px) { .mq-friend { grid-auto-flow: row; } }
+
+/* ── Party questline (C3): a parchment note pinned bottom-right of the map ── */
+.mq-party-run { position: absolute; z-index: 5; right: 24px; bottom: 84px; width: min(430px, calc(100% - 360px)); min-width: 300px; display: grid; gap: 8px; padding: 12px 14px; background: var(--mq-parchment); color: var(--mq-ink); border: 3px solid #9E1F2A; box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45); }
+.mq-party-run__head { display: grid; gap: 2px; font-size: 15px; }
+.mq-party-run__head b { color: var(--mq-inkRuby); font-size: 18px; letter-spacing: 1px; }
+.mq-party-run__world { color: var(--mq-inkRuby); font-weight: 700; }
+.mq-party-run__list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.mq-party-run__row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 40px; padding: 4px 8px; border: 2px solid var(--mq-parchmentEdge); background: var(--mq-parchment2); font-size: 15px; }
+.mq-party-run__row--boss { border-style: dashed; }
+.mq-party-run__label { font-weight: 700; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.mq-party-run__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mq-party-run__state { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.mq-party-run .mq-party-chip { background: var(--mq-parchment); }
+.mq-party-run .mq-party-chip--ok { color: var(--mq-inkEmerald); }
+.mq-party-run .mq-party-chip--wait { color: var(--mq-ink); }
+.mq-party-run .mq-party-link { background: var(--mq-parchment); color: var(--mq-ink); border-color: var(--mq-ink); }
+.mq-party-run__go { min-height: 32px; padding: 2px 10px; font-size: 14px; }
+.mq-party-run__end { justify-self: end; }
+.mq-party-run .mq-party-link:focus-visible, .mq-party-run__go:focus-visible { outline: 3px solid var(--mq-inkRuby); outline-offset: 2px; }
+.mq-party-quest-note { margin: 0 0 8px; }
+@media (max-width: 639px) {
+  .mq-party-run { left: 10px; right: 10px; bottom: 136px; width: auto; min-width: 0; }
+  .mq-party-run__row { grid-template-columns: 34px minmax(0, 1fr); }
+  .mq-party-run__state { grid-column: 1 / -1; justify-content: flex-start; }
+}
+.mq-party-run__toggle { display: flex; justify-content: space-between; align-items: center; min-height: 32px; padding: 0; background: none; border: 0; color: var(--mq-inkRuby); font: inherit; cursor: pointer; text-align: left; }
+.mq-party-run__toggle:focus-visible { outline: 3px solid var(--mq-inkRuby); outline-offset: 2px; }
+.mq-party-run__body { display: grid; gap: 8px; }
+.mq-party-run__body[hidden] { display: none; }

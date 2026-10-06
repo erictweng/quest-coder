@@ -5,6 +5,8 @@ import { DatabaseSync } from "node:sqlite";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   applyClear,
+  applyPartyReward,
+  creditClear,
   emptyProgress,
   mergeClientProgress,
   nextReview,
@@ -35,6 +37,9 @@ export type ProgressStore = {
   /** One run on `day` (already validated with activityDay). */
   recordActivity(userId: string, day: string): Promise<StoredProgress>;
   applyAuthoritativeClear(userId: string, clear: ClearInput, now?: Date): Promise<{ progress: StoredProgress; grant: RewardGrant | null }>;
+  /** Party play (C3): solver's rewards without a clear, and the leader's clear without rewards. */
+  grantPartyReward(userId: string, clear: ClearInput, now?: Date): Promise<RewardGrant | null>;
+  creditClear(userId: string, challengeId: string): Promise<void>;
 };
 
 export type ProgressBackend = "local" | "supabase";
@@ -143,6 +148,17 @@ export class LocalProgressStore implements ProgressStore {
     }, (progress, grant) => ({ progress, grant }));
   }
 
+  async grantPartyReward(userId: string, clear: ClearInput, now = new Date()): Promise<RewardGrant | null> {
+    return this.mutate(userId, (current) => {
+      const applied = applyPartyReward(current, clear, now);
+      return { progress: applied.progress, result: applied.grant };
+    }).result;
+  }
+
+  async creditClear(userId: string, challengeId: string): Promise<void> {
+    this.mutate(userId, (current) => ({ progress: creditClear(current, challengeId), result: null }));
+  }
+
   private readRow(userId: string): StoredProgress {
     const row = this.database.prepare("SELECT payload FROM progress WHERE token_hash = ?").get(userId) as { payload?: string } | undefined;
     if (!row?.payload) return emptyProgress();
@@ -223,6 +239,17 @@ export class SupabaseProgressStore implements ProgressStore {
     return { progress: normalizeProgress(result.progress), grant: isObject(result.grant) ? result.grant as RewardGrant : null };
   }
 
+  async grantPartyReward(userId: string, clear: ClearInput, now = new Date()): Promise<RewardGrant | null> {
+    // Migration 202610090001.
+    const value = await this.rpc("quest_coder_grant_party_reward", { p_user_id: userId, p_clear: clear, p_now: now.toISOString() });
+    const result = isObject(value) ? value : {};
+    return isObject(result.grant) ? result.grant as RewardGrant : null;
+  }
+
+  async creditClear(userId: string, challengeId: string): Promise<void> {
+    await this.rpc("quest_coder_credit_clear", { p_user_id: userId, p_challenge_id: challengeId });
+  }
+
   private async rpc(name: string, args: Record<string, unknown>): Promise<unknown> {
     const { data, error } = await this.client.schema("quest_coder").rpc(name, args);
     if (error) throw new Error(`Supabase progress RPC ${name} failed: ${error.message}`);
@@ -270,3 +297,5 @@ export async function applyAuthoritativeClear(userId: string, clear: ClearInput,
 
 function tokenHash(token: string) { return createHash("sha256").update(token).digest("hex"); }
 function isObject(value: unknown): value is Record<string, unknown> { return typeof value === "object" && value !== null && !Array.isArray(value); }
+export async function grantPartyReward(userId: string, clear: ClearInput, now = new Date()) { return (await getProgressStore()).grantPartyReward(userId, clear, now); }
+export async function creditPartyClear(userId: string, challengeId: string) { return (await getProgressStore()).creditClear(userId, challengeId); }

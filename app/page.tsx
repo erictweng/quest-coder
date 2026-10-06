@@ -22,7 +22,7 @@ import type { Attempt, BaseChallenge, Challenge, Pack, ReviewRecord, RewardGrant
 import { SignInControls } from "../components/sign-in-controls";
 import { AvatarButton, TabBar, TopBar, type NavTarget } from "../components/frame/top-bar";
 import { Friends } from "../components/friends/friends-book";
-import { PartyInviteToast, PartyMark, PartyRows, useParty } from "../components/party/party";
+import { PartyInviteToast, PartyMark, PartyRows, useParty, type PartyQuestInfo } from "../components/party/party";
 import type { StatBarData } from "../components/ui-bits";
 import { HintsPanel, ProblemDetails, SolutionGate } from "../components/solve/journal-panels";
 import { ActionBar, CodeEditor } from "../components/solve/action-bar";
@@ -132,6 +132,14 @@ export default function Home() {
   const [userName, setUserName] = useState<string | null>(null);
   const party = useParty(Boolean(userName));
   const regionTitle = useCallback((slug: string | null) => (slug ? PACK_BY_SLUG[slug]?.title ?? null : null), []);
+  const partyQuestsOf = useCallback((slug: string): PartyQuestInfo[] => {
+    const pack = PACK_BY_SLUG[slug];
+    if (!pack) return [];
+    // The label already says Q1 / Boss, so drop "Quest 1: " / "Boss: " from the titles.
+    const short = (title: string) => title.replace(/^(Quest \d+|Boss):\s*/, "");
+    return [...pack.quests.map((q) => ({ id: q.id, label: `Q${CHALLENGE_BY_ID[q.id]?.order ?? "?"}`, title: short(q.title), isBoss: false })), { id: pack.boss.id, label: "Boss", title: short(pack.boss.title), isBoss: true }];
+  }, []);
+  const partyLabelOf = useCallback((quest: string) => `Q${CHALLENGE_BY_ID[quest]?.order ?? "?"}`, []);
   const [authProvider, setAuthProvider] = useState<"local" | "supabase" | null>(null);
   const [sessionLoading, setSessionLoading] = useState(true);
   const [sessionError, setSessionError] = useState<string | null>(null);
@@ -260,7 +268,12 @@ export default function Home() {
   const hubPack = PACK_BY_SLUG[activeChallenge.packSlug] ?? DEFAULT_PACK;
   const hubQuests: HubQuest[] = hubPack.quests.map((quest) => toHubQuest(CHALLENGE_BY_ID[quest.id], progress, false));
   const hubBoss = hubRegions.find((region) => region.slug === hubPack.slug)?.boss ?? toHubQuest(CHALLENGE_BY_ID[hubPack.boss.id], progress, false);
-  const isActiveLocked = !isUnlocked(activeChallenge, progress);
+  // Party questline (C3): a quest you claimed is playable in the leader's world even if it's locked in yours.
+  const partyRun = party.state?.party?.run ?? null;
+  const partyClaim = partyRun && partyRun.region === activeChallenge.packSlug ? partyRun.claims.find((c) => c.you && c.quest === activeChallenge.id) ?? null : null;
+  const partyLeaderName = party.state?.party?.members.find((m) => m.leader)?.name ?? null;
+  const partyIsLeader = Boolean(party.state?.party?.members.find((m) => m.you)?.leader);
+  const isActiveLocked = !partyClaim && !isUnlocked(activeChallenge, progress);
   const playback: ReplayPlayback = {
     cursor,
     total: frameCount,
@@ -586,6 +599,7 @@ export default function Home() {
           window.setTimeout(() => { if (requestIsCurrent(generation)) setPassMoment(false); }, 1800);
         }
         setRecentReward(runResult.reward);
+        if (mode === "submit" && runResult.passed && (runResult as { party?: unknown }).party) void party.refresh();
         const grant = runResult.reward;
         if (grant && mode === "submit" && runResult.passed) {
           const rewardsAfter = runResult.progress.rewards;
@@ -916,8 +930,8 @@ export default function Home() {
             onOpenQuest={selectChallenge}
             onOpenRegion={openCampaign}
             onOpenProfile={() => setSurface("profile")}
-            partyRows={<PartyRows party={party} onInvite={() => setFriendsSignal((n) => n + 1)} />}
-            partyMark={<PartyMark party={party} regionTitle={regionTitle} />}
+            partyRows={<PartyRows party={party} onInvite={() => setFriendsSignal((n) => n + 1)} labelOf={partyLabelOf} />}
+            partyMark={<PartyMark party={party} regionTitle={regionTitle} questsOf={partyQuestsOf} onOpenQuest={selectChallenge} />}
             partyRegion={party.state?.party ? {
               leader: Boolean(party.state.party.members.find((m) => m.you)?.leader),
               current: party.state.party.region,
@@ -1006,6 +1020,7 @@ export default function Home() {
                 headerAction={logView === "animation" ? <button type="button" className="mq-btn mq-btn--wood mq-notch !min-h-[36px] !px-3 !py-1 text-xs" onClick={() => { setPlaying(false); setLogView("cases"); }}>Back to cases</button> : null}
                 notices={<>
                   {!userName ? <p className="mq-notice-line mq-notice-line--gold" data-testid="signed-out-prompt"><b>Sign in to run code.</b> {authProvider === "supabase" ? "Use Sign in with Google in the top bar" : "Enter a display name in the top bar"}; your drafts and clears are saved to that account.</p> : isActiveLocked ? <p className="mq-notice-line"><PixelSprite name="lock" scale={2} /> This quest is locked. {LOCKED_REASON}.</p> : null}
+                  {partyClaim ? <p className="mq-notice-line mq-notice-line--gold mq-party-quest-note" data-testid="party-quest-note"><b>⚔ Party quest.</b> {partyIsLeader ? "Your clear counts for the whole party." : `Your clear counts in ${partyLeaderName ?? "the leader"}'s world; you keep the rewards (once per quest).`}</p> : null}
                   {runError ? <p className="mq-notice-line mq-notice-line--sapphire" role="alert">{runError}</p> : null}
                   {result && !resultMatchesCode ? <p className="mq-notice-line mq-notice-line--amethyst" role="status"><b>Previous run.</b> The editor has changed; run the current code to refresh this result.</p> : null}
                   {result?.passed && result.execution.mode === "run" && resultMatchesCode ? <p className="mq-notice-line mq-notice-line--emerald" role="status"><b>Basic checks passed.</b> Submit all to clear this quest and unlock the next stage.</p> : null}

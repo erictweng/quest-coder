@@ -17,9 +17,17 @@ Second step of party play (plan: `.hermes/plans/2026-10-02_coop-party.md`; frien
 - Lineup or region changes clear everyone's READY.
 - The browser sees party ids, member/invite row ids and its own inbox key only.
 
-## Progression (decided, built in C3/C4)
+## Progression
 - **Campaign party** = the leader's world: clears and unlocks count for the **leader** only; members still get rewards (XP etc.) but their own campaign progress doesn't move.
-- **Co-op quests**: everyone unlocks and completes.
+- **Co-op quests** (C5): everyone unlocks and completes.
+
+## Party questline (C3)
+- When a region is set and every member is READY, the leader sees a red **✕ START**. START clears READY and opens the questline card (bottom-right of the map; folded on phones).
+- Each member **claims** one quest at a time (Claim / Open my quest / Release); claiming another releases your unfinished one. Quest order doesn't matter inside a party, and a claimed quest is playable even if it's locked in your own campaign. Bosses can't be claimed.
+- Member rows show "✎ Solving Q2" and "✓ Cleared N". The solve screen says "⚔ Party quest" and whose world it counts in.
+- A passed **Submit** on your claim: the clear goes to the **current leader's** campaign (no XP for the leader); the solver gets the quest's XP / gold / skill XP **once per quest, ever** (`party reward grant`), and their own campaign doesn't move. If the leader solves their own claim, it's a normal clear.
+- Leaving releases unfinished claims; cleared ones stay. The region can't change during a questline; the leader can **End questline**.
+- The boss row shows "Clear all 3", then "Gate open · fight together soon" (C4).
 
 ## Live updates
 - The server stores the party. After each change it sends an **empty** Supabase Realtime broadcast to `party:<id>` and `inbox:<key>`; browsers then `GET /api/party`. Pings carry no data, so a listener learns nothing and nobody can forge state.
@@ -27,5 +35,5 @@ Second step of party play (plan: `.hermes/plans/2026-10-02_coop-party.md`; frien
 - Online = seen in the last 70 s.
 
 ## Deploying
-1. Apply `supabase/migrations/202610080001_quest_coder_parties.sql` in the Supabase SQL editor (after `202610070001` from C1).
+1. Apply `supabase/migrations/202610080001_quest_coder_parties.sql` in the Supabase SQL editor (after `202610070001` from C1), then `202610090001_quest_coder_party_questline.sql` (C3). The app calls `quest_coder_party_run`, so C3 needs both.
 2. Realtime: Project Settings → Realtime → keep **public channels allowed** (the channels carry empty pings only; names are random). If you only allow private channels, parties still work, just on the 30 s heartbeat.

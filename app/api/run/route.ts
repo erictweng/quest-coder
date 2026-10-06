@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { findChallenge, loadQuestPack } from "../../../lib/quests";
-import { applyAuthoritativeClear, readServerProgress, recordRunActivity, serverOwned, type RewardGrant } from "../../../lib/progress-store";
+import { applyAuthoritativeClear, creditPartyClear, grantPartyReward, readServerProgress, recordRunActivity, serverOwned, type RewardGrant } from "../../../lib/progress-store";
+import { getPartyStore } from "../../../lib/party-store";
+import { pingTopics } from "../../../lib/realtime";
 import { activityDay } from "../../../lib/activity";
 import { createRateLimiter, createUsageLimiter } from "../../../lib/rate-limit";
 import { parseRunRequest, RunValidationError } from "../../../lib/run-contract";
@@ -34,7 +36,11 @@ export async function POST(request: Request) {
     const challenge = findChallenge(pack, payload.challengeId);
     const required = challenge.unlock?.requiresQuestIds ?? [];
     const { cleared } = await readServerProgress(session.progressKey);
-    if (required.some((id) => !cleared[id])) {
+    // Party questline (C3): a claimed quest is playable even if it's locked in your own campaign (leader's world).
+    const isBoss = challenge.id === pack.boss.id;
+    const claim = isBoss ? null : await (await getPartyStore()).claimFor(session.progressKey, challenge.id).catch(() => null);
+    const partyClaim = claim && claim.region === pack.slug ? claim : null;
+    if (!partyClaim && required.some((id) => !cleared[id])) {
       return NextResponse.json({ error: "Clear the previous quest with Submit all first.", code: "prerequisite_locked" }, { status: 409 });
     }
 
@@ -63,9 +69,9 @@ export async function POST(request: Request) {
     }
 
     let reward: RewardGrant | null = null;
+    let party: { cleared: true; leaderWorld: boolean } | null = null;
     if (payload.mode === "submit" && result.passed === true) {
-      const isBoss = challenge.id === pack.boss.id;
-      reward = (await applyAuthoritativeClear(session.progressKey, {
+      const clear = {
         challengeId: challenge.id,
         baseXp: challenge.rewards?.xp ?? 0,
         shards: challenge.rewards?.shards ?? 0,
@@ -74,7 +80,19 @@ export async function POST(request: Request) {
         hintMultiplier: pack.rewards?.xp?.hintAssistedMultiplier,
         solutionMultiplier: pack.rewards?.xp?.solutionAssistedMultiplier,
         review: isBoss && pack.review?.enabled ? { packSlug: pack.slug, topic: pack.concepts[0] ?? pack.title, schedule: pack.review.defaultSchedule } : undefined
-      })).grant;
+      };
+      const partyClear = partyClaim ? await (await getPartyStore()).recordClear(session.progressKey, challenge.id) : null;
+      if (partyClear && partyClear.leader !== session.progressKey) {
+        // A member in the leader's world: the clear moves the leader's campaign; the solver gets the rewards
+        // (once per quest), and their own campaign stays where it is.
+        await creditPartyClear(partyClear.leader, challenge.id);
+        reward = partyClear.firstReward ? await grantPartyReward(session.progressKey, clear) : null;
+        party = { cleared: true, leaderWorld: true };
+      } else {
+        reward = (await applyAuthoritativeClear(session.progressKey, clear)).grant;
+        if (partyClear) party = { cleared: true, leaderWorld: false };
+      }
+      if (partyClear) await pingTopics(partyClear.topics);
     }
     return NextResponse.json({
       ...result,
@@ -82,6 +100,7 @@ export async function POST(request: Request) {
       challenge: { id: challenge.id, title: challenge.title },
       mode: payload.mode,
       reward,
+      party,
       progress: serverOwned(await readServerProgress(session.progressKey)),
       security: { profile: "isolated-runner-service-v1", grading: "authoritative-execution", fallback: "disabled" }
     });

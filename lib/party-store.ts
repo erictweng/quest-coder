@@ -6,7 +6,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { LocalFriendStore } from "./friends-store.ts";
 import {
   INVITE_TTL_MS, LOBBY_DROP_MS, NOTICE_MS, ONLINE_WINDOW_MS, PARTY_SIZE,
-  inboxTopic, normalizePartyState, partyTopic,
+  inboxTopic, normalizePartyState, partyTopic, questKey,
   type PartyAction, type PartyResult, type PartyState
 } from "./party.ts";
 import { configuredProgressBackend } from "./progress-store.ts";
@@ -18,15 +18,25 @@ import { configuredProgressBackend } from "./progress-store.ts";
  */
 export type PartyOutcome = { result: PartyResult; state: PartyState; topics: string[] };
 
+/** A player's claim on a quest in their party's active questline (server-only: carries the leader's user id). */
+export type PartyClaimInfo = { partyId: string; leader: string; region: string; cleared: boolean };
+export type PartyClearOutcome = PartyClaimInfo & { firstReward: boolean; topics: string[] };
+
 export type PartyStore = {
   state(userId: string, displayName: string): Promise<PartyOutcome>;
-  act(userId: string, displayName: string, action: PartyAction, allowedRegions: string[]): Promise<PartyOutcome>;
+  /** `allowed`: discovered region slugs for "region", questKey()s for "claim". */
+  act(userId: string, displayName: string, action: PartyAction, allowed: string[]): Promise<PartyOutcome>;
+  /** The caller's claim on this quest in an active party questline, or null. */
+  claimFor(userId: string, questId: string): Promise<PartyClaimInfo | null>;
+  /** After a passed Submit on a claimed quest: mark it cleared; firstReward is true once per player and quest. */
+  recordClear(userId: string, questId: string): Promise<PartyClearOutcome | null>;
 };
 
 const DEFAULT_DB_PATH = () => process.env.QUEST_CODER_DATABASE_PATH || resolve(process.cwd(), ".data/quest-coder.sqlite");
 
 type MemberRow = { id: number; party_id: string; user_id: string; ready: number; joined_at: string };
-type PartyRow = { id: string; leader: string; region: string | null; notice: string | null; notice_at: string | null };
+type PartyRow = { id: string; leader: string; region: string | null; notice: string | null; notice_at: string | null; run_region: string | null };
+type ClaimRow = { party_id: string; leader: string; run_region: string; cleared: number };
 
 export class LocalPartyStore implements PartyStore {
   private db: DatabaseSync;
@@ -58,8 +68,45 @@ export class LocalPartyStore implements PartyStore {
         expires_at TEXT NOT NULL,
         UNIQUE (party_id, to_user)
       );
+      CREATE TABLE IF NOT EXISTS party_claims (
+        party_id TEXT NOT NULL REFERENCES parties(id) ON DELETE CASCADE,
+        quest_id TEXT NOT NULL,
+        user_id TEXT NOT NULL,
+        cleared INTEGER NOT NULL DEFAULT 0,
+        claimed_at TEXT NOT NULL,
+        PRIMARY KEY (party_id, quest_id)
+      );
+      CREATE TABLE IF NOT EXISTS party_rewards (user_id TEXT NOT NULL, quest_id TEXT NOT NULL, at TEXT NOT NULL, PRIMARY KEY (user_id, quest_id));
       PRAGMA foreign_keys=ON;
     `);
+    const columns = (this.db.prepare("PRAGMA table_info(parties)").all() as Array<{ name: string }>).map((c) => c.name);
+    if (!columns.includes("run_region")) this.db.exec("ALTER TABLE parties ADD COLUMN run_region TEXT");
+  }
+
+  async claimFor(userId: string, questId: string): Promise<PartyClaimInfo | null> {
+    const row = this.claimRow(userId, questId);
+    return row ? { partyId: row.party_id, leader: row.leader, region: row.run_region, cleared: row.cleared === 1 } : null;
+  }
+
+  async recordClear(userId: string, questId: string): Promise<PartyClearOutcome | null> {
+    return this.tx(() => {
+      const row = this.claimRow(userId, questId);
+      if (!row) return null;
+      this.db.prepare("UPDATE party_claims SET cleared = 1 WHERE party_id = ? AND quest_id = ?").run(row.party_id, questId);
+      if (!row.cleared) {
+        const who = (this.db.prepare("SELECT display_name FROM friend_players WHERE user_id = ?").get(userId) as { display_name?: string } | undefined)?.display_name ?? "A player";
+        this.db.prepare("UPDATE parties SET notice = ?, notice_at = ? WHERE id = ?").run(`${who} cleared their quest.`, this.iso(), row.party_id);
+      }
+      const firstReward = Number(this.db.prepare("INSERT OR IGNORE INTO party_rewards(user_id, quest_id, at) VALUES(?, ?, ?)").run(userId, questId, this.iso()).changes) === 1;
+      return { partyId: row.party_id, leader: row.leader, region: row.run_region, cleared: true, firstReward, topics: [partyTopic(row.party_id)] };
+    });
+  }
+
+  /** Only while the claimer is still a member and the questline is running. */
+  private claimRow(userId: string, questId: string) {
+    return this.db.prepare(`SELECT c.party_id, p.leader, p.run_region, c.cleared FROM party_claims c JOIN parties p ON p.id = c.party_id
+      JOIN party_members m ON m.party_id = c.party_id AND m.user_id = c.user_id
+      WHERE c.user_id = ? AND c.quest_id = ? AND p.run_region IS NOT NULL`).get(userId, questId) as ClaimRow | undefined;
   }
 
   async state(userId: string, displayName: string): Promise<PartyOutcome> {
@@ -158,11 +205,52 @@ export class LocalPartyStore implements PartyStore {
       case "region": {
         if (!mine || !party) return "not_in_party";
         if (party.leader !== me) return "not_leader";
+        if (party.run_region) return "run_active";
         if (!allowedRegions.includes(action.region)) return "unknown_region";
         this.db.prepare("UPDATE parties SET region = ? WHERE id = ?").run(action.region, party.id);
         this.changed(party.id, null);
         topics.add(partyTopic(party.id));
         for (const invite of this.db.prepare("SELECT to_user FROM party_invites WHERE party_id = ?").all(party.id) as Array<{ to_user: string }>) topics.add(inboxTopic(this.inbox(invite.to_user)));
+        return "ok";
+      }
+      case "start": {
+        if (!mine || !party) return "not_in_party";
+        if (party.leader !== me) return "not_leader";
+        if (party.run_region) return "run_active";
+        if (!party.region) return "no_region";
+        const others = this.db.prepare("SELECT ready FROM party_members WHERE party_id = ? AND user_id <> ?").all(party.id, me) as Array<{ ready: number }>;
+        if (others.length === 0 || others.some((m) => m.ready !== 1)) return "not_ready";
+        this.db.prepare("DELETE FROM party_claims WHERE party_id = ?").run(party.id);
+        this.db.prepare("UPDATE parties SET run_region = ?, notice = ?, notice_at = ? WHERE id = ?").run(party.region, `${name(me)} started the party questline. Claim a quest!`, this.iso(), party.id);
+        this.db.prepare("UPDATE party_members SET ready = 0 WHERE party_id = ?").run(party.id);
+        topics.add(partyTopic(party.id));
+        return "ok";
+      }
+      case "end_run": {
+        if (!mine || !party) return "not_in_party";
+        if (party.leader !== me) return "not_leader";
+        if (!party.run_region) return "no_run";
+        this.db.prepare("UPDATE parties SET run_region = NULL, notice = ?, notice_at = ? WHERE id = ?").run(`${name(me)} ended the party questline.`, this.iso(), party.id);
+        this.db.prepare("DELETE FROM party_claims WHERE party_id = ?").run(party.id);
+        topics.add(partyTopic(party.id));
+        return "ok";
+      }
+      case "claim":
+      case "unclaim": {
+        if (!mine || !party) return "not_in_party";
+        if (!party.run_region) return "no_run";
+        const claim = this.db.prepare("SELECT user_id, cleared FROM party_claims WHERE party_id = ? AND quest_id = ?").get(party.id, action.quest) as { user_id: string; cleared: number } | undefined;
+        topics.add(partyTopic(party.id));
+        if (action.action === "unclaim") {
+          if (!claim || claim.user_id !== me || claim.cleared) return "not_found";
+          this.db.prepare("DELETE FROM party_claims WHERE party_id = ? AND quest_id = ?").run(party.id, action.quest);
+          return "ok";
+        }
+        if (!allowedRegions.includes(questKey(party.run_region, action.quest))) return "unknown_quest";
+        if (claim) return claim.user_id === me ? "ok" : "taken";
+        // One unfinished quest at a time: claiming another releases the old one.
+        this.db.prepare("DELETE FROM party_claims WHERE party_id = ? AND user_id = ? AND cleared = 0").run(party.id, me);
+        this.db.prepare("INSERT INTO party_claims(party_id, quest_id, user_id, claimed_at) VALUES(?, ?, ?, ?)").run(party.id, action.quest, me, this.iso());
         return "ok";
       }
     }
@@ -193,6 +281,8 @@ export class LocalPartyStore implements PartyStore {
   }
 
   private leave(userId: string, partyId: string, notice: string, topics: Set<string>) {
+    // Unfinished claims go back to the party; cleared ones stay cleared.
+    this.db.prepare("DELETE FROM party_claims WHERE party_id = ? AND user_id = ? AND cleared = 0").run(partyId, userId);
     this.db.prepare("DELETE FROM party_members WHERE user_id = ? AND party_id = ?").run(userId, partyId);
     const next = this.db.prepare("SELECT user_id FROM party_members WHERE party_id = ? ORDER BY joined_at, id LIMIT 1").get(partyId) as { user_id?: string } | undefined;
     if (!next?.user_id) {
@@ -235,8 +325,15 @@ export class LocalPartyStore implements PartyStore {
         region: party.region,
         notice: party.notice && party.notice_at && party.notice_at >= new Date(this.now().getTime() - NOTICE_MS).toISOString() ? party.notice : null,
         members: members.map((m) => ({ id: String(m.id), name: m.name ?? "Player", xp: xp(m.user_id), leader: m.user_id === party.leader, ready: m.ready === 1, online: Boolean(m.last_seen_at && m.last_seen_at >= onlineSince), you: m.user_id === userId })),
-        invites: invites.map((i) => ({ id: String(i.id), name: i.name ?? "Player", expiresAt: i.expires_at }))
+        invites: invites.map((i) => ({ id: String(i.id), name: i.name ?? "Player", expiresAt: i.expires_at })),
+        run: null
       };
+      if (party.run_region) {
+        const claims = this.db.prepare(`SELECT c.quest_id, c.user_id, c.cleared, f.display_name AS name, m.id AS member_id FROM party_claims c
+          LEFT JOIN friend_players f ON f.user_id = c.user_id LEFT JOIN party_members m ON m.user_id = c.user_id AND m.party_id = c.party_id
+          WHERE c.party_id = ? ORDER BY c.claimed_at, c.quest_id`).all(party.id) as Array<{ quest_id: string; user_id: string; cleared: number; name: string | null; member_id: number | null }>;
+        state.party.run = { region: party.run_region, claims: claims.map((c) => ({ quest: c.quest_id, memberId: c.member_id === null ? "" : String(c.member_id), name: c.name ?? "Player", you: c.user_id === userId, cleared: c.cleared === 1 })) };
+      }
     }
     const incoming = this.db.prepare(`SELECT i.id, f.display_name AS from_name, p.region, (SELECT count(*) FROM party_members m WHERE m.party_id = i.party_id) AS members, i.expires_at
       FROM party_invites i JOIN parties p ON p.id = i.party_id LEFT JOIN friend_players f ON f.user_id = i.from_user
@@ -255,7 +352,7 @@ export class LocalPartyStore implements PartyStore {
   }
 
   private memberOf(userId: string) { return this.db.prepare("SELECT id, party_id, user_id, ready, joined_at FROM party_members WHERE user_id = ?").get(userId) as MemberRow | undefined; }
-  private party(id: string) { return this.db.prepare("SELECT id, leader, region, notice, notice_at FROM parties WHERE id = ?").get(id) as PartyRow | undefined; }
+  private party(id: string) { return this.db.prepare("SELECT id, leader, region, notice, notice_at, run_region FROM parties WHERE id = ?").get(id) as PartyRow | undefined; }
   private count(table: "party_members" | "party_invites", partyId: string) { return (this.db.prepare(`SELECT count(*) AS n FROM ${table} WHERE party_id = ?`).get(partyId) as { n: number }).n; }
   private iso() { return this.now().toISOString(); }
   private tx<T>(operation: () => T): T {
@@ -282,8 +379,26 @@ export class SupabasePartyStore implements PartyStore {
     return this.call(userId, displayName, action, allowedRegions);
   }
 
+  async claimFor(userId: string, questId: string): Promise<PartyClaimInfo | null> {
+    const { data, error } = await this.client.schema("quest_coder").rpc("quest_coder_party_claim_for", { p_user_id: userId, p_quest_id: questId });
+    if (error) throw new Error(`Supabase party RPC failed: ${error.message}`);
+    return claimInfo(data);
+  }
+
+  async recordClear(userId: string, questId: string): Promise<PartyClearOutcome | null> {
+    const { data, error } = await this.client.schema("quest_coder").rpc("quest_coder_party_record_clear", { p_user_id: userId, p_quest_id: questId });
+    if (error) throw new Error(`Supabase party RPC failed: ${error.message}`);
+    const info = claimInfo(data);
+    if (!info) return null;
+    return { ...info, firstReward: (data as Record<string, unknown>).firstReward === true, topics: [partyTopic(info.partyId)] };
+  }
+
   private async call(userId: string, displayName: string, action: PartyAction | { action: "state" }, allowedRegions: string[]): Promise<PartyOutcome> {
-    const { data, error } = await this.client.schema("quest_coder").rpc("quest_coder_party", { p_user_id: userId, p_display_name: displayName, p_action: action, p_allowed_regions: allowedRegions });
+    let { data, error } = await this.client.schema("quest_coder").rpc("quest_coder_party_run", { p_user_id: userId, p_display_name: displayName, p_action: action, p_allowed_regions: allowedRegions });
+    // Before migration 202610090001 is applied: C2 parties keep working (questline actions return an error).
+    if (error && /quest_coder_party_run|does not exist|PGRST202/i.test(`${error.message} ${(error as { code?: string }).code ?? ""}`)) {
+      ({ data, error } = await this.client.schema("quest_coder").rpc("quest_coder_party", { p_user_id: userId, p_display_name: displayName, p_action: action, p_allowed_regions: allowedRegions }));
+    }
     if (error) throw new Error(`Supabase party RPC failed: ${error.message}`);
     const value = (data && typeof data === "object" ? data : {}) as Record<string, unknown>;
     return {
@@ -292,6 +407,12 @@ export class SupabasePartyStore implements PartyStore {
       topics: Array.isArray(value.topics) ? value.topics.filter((t): t is string => typeof t === "string").slice(0, 10) : []
     };
   }
+}
+
+function claimInfo(value: unknown): PartyClaimInfo | null {
+  const v = (value && typeof value === "object" ? value : {}) as Record<string, unknown>;
+  if (typeof v.partyId !== "string" || typeof v.leader !== "string" || typeof v.region !== "string") return null;
+  return { partyId: v.partyId, leader: v.leader, region: v.region, cleared: v.cleared === true };
 }
 
 let selected: PartyStore | null = null;

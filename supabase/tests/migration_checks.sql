@@ -266,6 +266,76 @@ begin
 end
 $$;
 
+-- Party questline (202610090001): START, claims, clears in the leader's world, rewards once.
+do $$
+declare
+  a uuid := '00000000-0000-0000-0000-00000000000a';
+  b uuid := '00000000-0000-0000-0000-00000000000b';
+  c uuid := '00000000-0000-0000-0000-00000000000c';
+  r jsonb; inv text;
+  vault text := 'spun-vault-binary-search';
+  quests text[] := array['spun-vault-binary-search/vault-keepers-ledger', 'spun-vault-binary-search/vault-find-the-seam', 'spun-vault-binary-search/vault-smooth-stretch'];
+  link_ab text := (select id::text from quest_coder.friend_links where requester = a and addressee = b);
+  link_ac text := (select id::text from quest_coder.friend_links where requester = a and addressee = c);
+  xp_before integer;
+begin
+  perform quest_coder.quest_coder_party_run(b, 'Bo', '{"action":"leave"}');
+  r := quest_coder.quest_coder_party_run(a, 'Ada', jsonb_build_object('action', 'invite', 'friend', link_ab));
+  assert r->>'result' = 'invited' and r->'state'->'party'->'run' = 'null'::jsonb, format('invite via run wrapper: %s', r);
+  inv := (quest_coder.quest_coder_party_run(b, 'Bo', '{"action":"state"}'))->'state'->'incoming'->0->>'id';
+  perform quest_coder.quest_coder_party_run(b, 'Bo', jsonb_build_object('action', 'join', 'id', inv));
+  r := quest_coder.quest_coder_party_run(a, 'Ada', '{"action":"start"}');
+  assert r->>'result' = 'no_region', format('start without region: %s', r);
+  perform quest_coder.quest_coder_party_run(a, 'Ada', jsonb_build_object('action', 'region', 'region', vault), array[vault]);
+  assert (quest_coder.quest_coder_party_run(a, 'Ada', '{"action":"start"}'))->>'result' = 'not_ready', 'start needs READY';
+  perform quest_coder.quest_coder_party_run(b, 'Bo', '{"action":"ready","ready":true}');
+  assert (quest_coder.quest_coder_party_run(b, 'Bo', '{"action":"start"}'))->>'result' = 'not_leader', 'only the leader starts';
+  r := quest_coder.quest_coder_party_run(a, 'Ada', '{"action":"start"}');
+  assert r->>'result' = 'ok' and r->'state'->'party'->'run' = jsonb_build_object('region', vault, 'claims', '[]'::jsonb), format('started: %s', r);
+  assert not (r->'state'->'party'->'members'->1->>'ready')::boolean, 'START resets READY';
+  assert r->'topics' ? ('party:' || (r->'state'->'party'->>'id')), format('start pings: %s', r->'topics');
+  assert (quest_coder.quest_coder_party_run(a, 'Ada', jsonb_build_object('action', 'region', 'region', vault), array[vault]))->>'result' = 'run_active', 'region locked during run';
+
+  assert (quest_coder.quest_coder_party_run(b, 'Bo', '{"action":"claim","quest":"boss-mimic-king"}', quests))->>'result' = 'unknown_quest', 'boss not claimable';
+  assert (quest_coder.quest_coder_party_run(b, 'Bo', '{"action":"claim","quest":"vault-find-the-seam"}', quests))->>'result' = 'ok', 'b claims seam';
+  assert (quest_coder.quest_coder_party_run(a, 'Ada', '{"action":"claim","quest":"vault-find-the-seam"}', quests))->>'result' = 'taken', 'taken';
+  r := quest_coder.quest_coder_party_run(b, 'Bo', '{"action":"claim","quest":"vault-smooth-stretch"}', quests);
+  assert jsonb_array_length(r->'state'->'party'->'run'->'claims') = 1 and r->'state'->'party'->'run'->'claims'->0->>'quest' = 'vault-smooth-stretch'
+    and (r->'state'->'party'->'run'->'claims'->0->>'you')::boolean, format('one claim at a time: %s', r);
+
+  assert quest_coder.quest_coder_party_claim_for(b, 'vault-find-the-seam') is null, 'released claim';
+  assert quest_coder.quest_coder_party_claim_for(b, 'vault-smooth-stretch')->>'leader' = a::text, 'claim in the leader''s world';
+  r := quest_coder.quest_coder_party_record_clear(b, 'vault-smooth-stretch');
+  assert (r->>'firstReward')::boolean and (r->>'cleared')::boolean, format('first clear: %s', r);
+  assert not (quest_coder.quest_coder_party_record_clear(b, 'vault-smooth-stretch')->>'firstReward')::boolean, 'rewards once';
+  assert (quest_coder.quest_coder_party_run(a, 'Ada', '{"action":"state"}'))->'state'->'party'->>'notice' = 'Bo cleared their quest.', 'clear notice';
+  assert (quest_coder.quest_coder_party_run(b, 'Bo', '{"action":"unclaim","quest":"vault-smooth-stretch"}'))->>'result' = 'not_found', 'cleared claims stay';
+
+  perform quest_coder.quest_coder_credit_clear(a, 'vault-smooth-stretch');
+  perform quest_coder.quest_coder_credit_clear(a, 'vault-smooth-stretch');
+  assert (select (payload->'cleared'->>'vault-smooth-stretch')::boolean from quest_coder.progress where user_id = a), 'leader world cleared';
+  xp_before := coalesce((select (payload->'rewards'->>'xp')::integer from quest_coder.progress where user_id = b), 0);
+  r := quest_coder.quest_coder_grant_party_reward(b, '{"challengeId":"vault-smooth-stretch","baseXp":40,"shards":0,"gold":10,"skill":"binary-search"}');
+  assert r->'grant'->>'reason' = 'party reward grant' and (r->'progress'->'rewards'->>'xp')::integer = xp_before + 40, format('solver reward: %s', r);
+  assert r->'progress'->'cleared'->'vault-smooth-stretch' is null, 'solver''s own campaign does not move';
+
+  -- Cy joins mid-run, claims, leaves: the claim is free again; Bo's cleared one stays.
+  perform quest_coder.quest_coder_party_run(a, 'Ada', jsonb_build_object('action', 'invite', 'friend', link_ac));
+  inv := (quest_coder.quest_coder_party_run(c, 'Cy', '{"action":"state"}'))->'state'->'incoming'->0->>'id';
+  perform quest_coder.quest_coder_party_run(c, 'Cy', jsonb_build_object('action', 'join', 'id', inv));
+  perform quest_coder.quest_coder_party_run(c, 'Cy', '{"action":"claim","quest":"vault-keepers-ledger"}', quests);
+  perform quest_coder.quest_coder_party_run(c, 'Cy', '{"action":"leave"}');
+  r := quest_coder.quest_coder_party_run(a, 'Ada', '{"action":"state"}');
+  assert jsonb_array_length(r->'state'->'party'->'run'->'claims') = 1, format('left claim released: %s', r);
+  assert quest_coder.quest_coder_party_claim_for(c, 'vault-keepers-ledger') is null, 'no claim after leaving';
+  assert (quest_coder.quest_coder_party_run(a, 'Ada', '{"action":"claim","quest":"vault-keepers-ledger"}', quests))->>'result' = 'ok', 'claim free again';
+
+  assert (quest_coder.quest_coder_party_run(b, 'Bo', '{"action":"end_run"}'))->>'result' = 'not_leader', 'only the leader ends';
+  r := quest_coder.quest_coder_party_run(a, 'Ada', '{"action":"end_run"}');
+  assert r->'state'->'party'->'run' = 'null'::jsonb and not exists (select 1 from quest_coder.party_claims), format('ended: %s', r);
+end
+$$;
+
 set role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', false);
 do $$
@@ -305,6 +375,16 @@ begin
   begin
     perform quest_coder.quest_coder_party('00000000-0000-0000-0000-00000000000b', 'x', '{"action":"state"}');
     raise exception 'authenticated party RPC unexpectedly allowed';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform quest_coder.quest_coder_credit_clear('00000000-0000-0000-0000-00000000000b', 'x');
+    raise exception 'authenticated credit_clear unexpectedly allowed';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform 1 from quest_coder.party_claims;
+    raise exception 'authenticated party_claims read unexpectedly allowed';
   exception when insufficient_privilege then null;
   end;
   begin
