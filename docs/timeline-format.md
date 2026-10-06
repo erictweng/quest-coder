@@ -44,6 +44,10 @@ type RunError = {
     | "internal_error";
   message: string;
   line?: number;
+  /** 1-based column where the bad spot starts (the editor squiggle). Python 3.11+ for runtime errors. */
+  col?: number;
+  /** 1-based column just after the bad spot, on the same line. */
+  endCol?: number;
   traceback?: string[];
 };
 ```

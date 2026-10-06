@@ -491,6 +491,32 @@ def replay_input_from_test(test: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+def _span(line: Optional[int], start: Optional[int], end: Optional[int], end_line: Optional[int]) -> Dict[str, Any]:
+    """Error position for the editor: 1-based `line`, 1-based `col`, exclusive 1-based `endCol` (same line only)."""
+    where: Dict[str, Any] = {"line": line}
+    if line is None or start is None or start < 1:
+        return where
+    where["col"] = start
+    if end is not None and end > start and (end_line is None or end_line == line):
+        where["endCol"] = end
+    return where
+
+
+def syntax_error_position(exc: SyntaxError) -> Dict[str, Any]:
+    """Where Python points for a syntax error (offsets are already 1-based)."""
+    return _span(exc.lineno, exc.offset, getattr(exc, "end_offset", None), getattr(exc, "end_lineno", None))
+
+
+def user_error_position(exc: BaseException) -> Dict[str, Any]:
+    """The innermost frame of the user's code in the traceback, with the failing expression's columns (Python 3.11+)."""
+    for entry in reversed(traceback.extract_tb(exc.__traceback__)):
+        if entry.filename == USER_FILENAME:
+            col = getattr(entry, "colno", None)
+            end = getattr(entry, "end_colno", None)
+            return _span(entry.lineno, col + 1 if col is not None else None, end + 1 if end is not None else None, getattr(entry, "end_lineno", None))
+    return {"line": None}
+
+
 def execute_case(
     source: str,
     inputs: Dict[str, Any],
@@ -529,16 +555,18 @@ def execute_case(
 
         actual = make_jsonable(guarded_call(invoke, timeout_ms) if HAS_ALARM else invoke())
     except SyntaxError as exc:
-        error = {"kind": "compile_error", "message": exc.msg, "line": exc.lineno}
+        error = {"kind": "compile_error", "message": exc.msg, **syntax_error_position(exc)}
     except RunnerTimeout as exc:
         error = {"kind": "loop_guard", "message": str(exc)}
     except Exception as exc:  # noqa: BLE001 - runner must classify arbitrary user errors.
+        where = user_error_position(exc)
         if recorder.off_end_read is not None or isinstance(exc, IndexError):
-            error = {"kind": "off_end_read", "message": str(exc), "line": recorder.off_end_read.get("line") if recorder.off_end_read else None}
+            read_line = recorder.off_end_read.get("line") if recorder.off_end_read else None
+            if read_line is not None and read_line != where.get("line"):
+                where = {"line": read_line}
+            error = {"kind": "off_end_read", "message": str(exc), **where}
         else:
-            tb = traceback.extract_tb(exc.__traceback__)
-            user_line = next((entry.lineno for entry in reversed(tb) if entry.filename == USER_FILENAME), None)
-            error = {"kind": "runtime_error", "message": f"{type(exc).__name__}: {exc}", "line": user_line}
+            error = {"kind": "runtime_error", "message": f"{type(exc).__name__}: {exc}", **where}
     finally:
         sys.settrace(None)
 
@@ -610,11 +638,19 @@ def _sanitize_execution(raw: Any) -> Dict[str, Any]:
             raise ValueError("worker error must be an object")
         kind = error.get("kind")
         line = error.get("line")
-        error = {
+        col = error.get("col")
+        end_col = error.get("endCol")
+        clean = {
             "kind": kind if kind in EXECUTION_ERROR_KINDS else "runtime_error",
             "message": str(error.get("message", ""))[:2000],
-            "line": line if isinstance(line, int) else None,
+            "line": line if isinstance(line, int) and not isinstance(line, bool) else None,
         }
+        # Columns for the editor squiggle: positive ints on a known line only, end after start.
+        if clean["line"] is not None and isinstance(col, int) and not isinstance(col, bool) and 0 < col <= 10_000:
+            clean["col"] = col
+            if isinstance(end_col, int) and not isinstance(end_col, bool) and col < end_col <= 10_000:
+                clean["endCol"] = end_col
+        error = clean
     events = raw.get("events")
     return {
         "actual": raw.get("actual"),
