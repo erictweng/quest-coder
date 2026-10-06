@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "match_order": [
+    "design",
+    "backend",
+    "deploy",
+    "eng"
+  ],
+  "match_semantics": "Evaluate lanes in match_order and each lane's paths in listed order; first matching glob wins. Unmatched files belong to default_lane.",
+  "lanes": {
+    "design": {
+      "purpose": "Own the product's look, feel, layout, visual assets, and public content.",
+      "paths": [
+        "components/**",
+        "app/**/*.css",
+        "app/fonts/**",
+        "app/icon.svg",
+        "app/styleguide/**",
+        "app/layout.tsx",
+        "app/page.tsx",
+        "lib/styleguide.ts",
+        "lib/region-art.ts",
+        "lib/notebook-layout.ts",
+        "lib/world-map.ts",
+        "content/**",
+        "docs/**/*.png",
+        "postcss.config.mjs"
+      ]
+    },
+    "backend": {
+      "purpose": "Own data, authentication, APIs, persistence, private packs, and code execution.",
+      "paths": [
+        "supabase/**",
+        "app/api/**",
+        "app/auth/**",
+        "proxy.ts",
+        "lib/supabase/**",
+        "lib/session.ts",
+        "lib/rate-limit.ts",
+        "lib/read-json-request.ts",
+        "lib/progress-store.ts",
+        "lib/runner-client.ts",
+        "lib/run-contract.ts",
+        "lib/public-packs.ts",
+        "runner/**",
+        "browser-runtime/**",
+        "hidden-packs/**",
+        "scripts/private_pack.py",
+        "scripts/build_pack_projections.py",
+        "scripts/privacy_check.py"
+      ]
+    },
+    "deploy": {
+      "purpose": "Own shipping, CI, deployment infrastructure, and production-facing platform configuration.",
+      "paths": [
+        ".github/**",
+        "vercel.json",
+        "compose.yaml",
+        ".dockerignore",
+        ".gcloudignore",
+        ".env.example",
+        "scripts/deploy_*",
+        "scripts/ci_*",
+        "scripts/deployment_smoke.mjs",
+        "scripts/copy_browser_runtime.mjs",
+        "app/robots.ts",
+        "app/sitemap.ts",
+        "next.config.ts"
+      ]
+    },
+    "eng": {
+      "purpose": "Own game logic, shared tests and fixtures, developer tooling, and remaining library code.",
+      "paths": [
+        "lib/**",
+        "tests/**",
+        "playwright.config.ts",
+        "scripts/test_provenance.mjs",
+        "build-map/**"
+      ]
+    }
+  },
+  "hotspots": [
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "next.config.ts",
+    "supabase/migrations/**",
+    "ARCHITECTURE.md",
+    "DECISIONS.md",
+    "README.md",
+    ".nvmrc",
+    ".python-version"
+  ],
+  "default_lane": "shared"
+}

@@ -1,0 +1,32 @@
+#!/bin/sh
+
+zero_oid=0000000000000000000000000000000000000000
+
+if [ "${QC_ALLOW_PROTECTED_PUSH:-0}" = "1" ]; then
+  exit 0
+fi
+
+while read -r local_ref local_oid remote_ref remote_oid
+do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    echo "REJECTED: agents may not update refs/heads/main" >&2
+    exit 1
+  fi
+
+  case "$remote_ref" in
+    refs/heads/*)
+      if [ "$local_oid" = "$zero_oid" ]; then
+        echo "REJECTED: remote branch deletion is not allowed ($remote_ref)" >&2
+        exit 1
+      fi
+
+      if [ "$remote_oid" != "$zero_oid" ] && ! git merge-base --is-ancestor "$remote_oid" "$local_oid"
+      then
+        echo "REJECTED: non-fast-forward update is not allowed ($remote_ref)" >&2
+        exit 1
+      fi
+      ;;
+  esac
+done
+
+exit 0
