@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from runner.private_pack import load_private_pack  # noqa: E402
+from runner.private_pack import BUNDLE_SCHEMA, load_private_pack, load_private_packs  # noqa: E402
 from scripts.private_pack import generated_pack, ways  # noqa: E402
 
 SERVER_PACK = json.loads((ROOT / "content/server/forest-of-patience-climbing-stairs.json").read_text())
@@ -28,7 +28,8 @@ class GeneratedPrivatePackTests(unittest.TestCase):
         result = subprocess.run([sys.executable, "scripts/private_pack.py", "generate-cases", str(cls.path)], cwd=ROOT, capture_output=True, text=True, timeout=30)
         assert result.returncode == 0, result.stderr
         cls.cli_output = result.stdout
-        cls.pack = json.loads(cls.path.read_text())
+        cls.bundle = json.loads(cls.path.read_text())
+        cls.pack = next(pack for pack in cls.bundle["packs"] if pack["slug"] == SERVER_PACK["slug"])
 
     @classmethod
     def tearDownClass(cls):
@@ -45,8 +46,13 @@ class GeneratedPrivatePackTests(unittest.TestCase):
         self.assertEqual([ways(n) for n in range(8)], [1, 1, 2, 3, 5, 8, 13, 21])
         self.assertEqual(ways(45), 1836311903)
 
+    def test_bundle_holds_every_server_region(self):
+        self.assertEqual(self.bundle["schemaVersion"], BUNDLE_SCHEMA)
+        regions = sorted(json.loads(path.read_text())["slug"] for path in (ROOT / "content/server").glob("*.json"))
+        self.assertEqual(sorted(load_private_packs(self.path)), regions)
+
     def test_pack_is_valid_owner_only_and_never_printed(self):
-        load_private_pack(self.path)
+        load_private_pack(SERVER_PACK["slug"], self.path)
         self.assertEqual(stat.S_IMODE(self.path.stat().st_mode), 0o600)
         # No case data (JSON objects/arrays or large answers) appears in the CLI output.
         self.assertNotIn("{", self.cli_output)

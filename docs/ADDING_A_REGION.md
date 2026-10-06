@@ -1,0 +1,14 @@
+# Adding a region
+
+A region is one quest pack: 3 quests and a boss. Since V1 the app and the runner handle any number of regions.
+
+1. **Content:** write `content/server/<slug>.json` (same shape as the Forest), then `npm run build:packs` to write `content/public/<slug>.json`. Challenge ids must be unique across regions (progress is keyed by challenge id).
+2. **Register it in four places** (`tests/unit/pack-registry.test.ts` and `runner/tests/test_pack_registry.py` fail until all match `content/`):
+   - `lib/public-packs.ts`: import the public pack and add it to `PUBLIC_PACKS` (order = map order).
+   - `lib/quests.ts`: import the server pack and add it to `SERVER_PACKS`.
+   - `lib/run-contract.ts`: `PACK_CHALLENGE_IDS`.
+   - `runner/private_pack.py`: `ALLOWED_PACKS`.
+3. **Hidden cases:** add a generator to `HIDDEN_CASE_GENERATORS` in `scripts/private_pack.py` (independent oracle, edges first), and add the region to the CI fixture `runner/tests/fixtures/non-production-private-pack.json` (public Run cases only).
+4. **Unlock:** the region's first quest lists the previous region's boss in `unlock.requiresQuestIds`; the server and the browser both enforce it.
+5. **Budgets:** binary-search regions use `"budget": {"enabled": true, "unit": "array_open", "failureMode": "hard_fail"}` (lockpicks; see `docs/quest-pack-schema.md`).
+6. **Production:** after merging, redeploy the runner with `ROTATE_PACK=1 scripts/deploy_runner_cloud_run.sh` so the hidden-case bundle includes the new region, then check `/ready` lists it.

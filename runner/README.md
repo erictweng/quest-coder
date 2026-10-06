@@ -6,7 +6,7 @@ CPython execution and grading for Quest Coder.
 - `quest_runner_cli.py`: the grader. Requires the absolute private JSON path in `QUEST_CODER_PRIVATE_PACK_PATH`, runs each case, compares results with expected values, and enforces a 5.5 s whole-submission deadline.
 - `case_worker.py`: one throwaway process per case. It receives the source and the case inputs only, so expected values and the verdict never share an interpreter with submitted code.
 - `quest_runner.py`: the engine shared by the grader and the worker (source checks, read counting, tracing, time and resource guards).
-- `private_pack.py`: validates the mounted `quest-private-pack.v1` schema. Missing, unreadable, invalid, incomplete, or wrong-slug packs fail closed.
+- `private_pack.py`: the region allowlist (`ALLOWED_PACKS`: slug → challenge ids) and the loader for the mounted pack file (a `quest-private-packs.v2` bundle, or one `quest-private-pack.v1` region). Missing, unreadable, invalid, incomplete, or unknown-region packs fail closed; a region absent from the bundle is rejected per request.
 - `tests/fixtures/non-production-private-pack.json`: explicitly non-production CI/E2E fixture built only from already-public Run examples. The Dockerfile uses explicit `COPY` paths and does not include it.
 
 ```bash

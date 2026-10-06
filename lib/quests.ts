@@ -1,4 +1,4 @@
-import serverPack from "../content/server/forest-of-patience-climbing-stairs.json";
+import forestOfPatience from "../content/server/forest-of-patience-climbing-stairs.json";
 
 /**
  * Server-side view of a quest pack: everything except hidden submit tests,
@@ -33,7 +33,9 @@ export type QuestChallenge = {
   rewards?: { xp?: number; gold?: number; shards?: number };
 };
 
-const PACKS: Record<string, QuestPack> = { [serverPack.slug]: serverPack };
+/** Server-side packs, same regions and order as lib/public-packs.ts. */
+const SERVER_PACKS: QuestPack[] = [forestOfPatience];
+const PACKS: Record<string, QuestPack> = Object.fromEntries(SERVER_PACKS.map((pack) => [pack.slug, pack]));
 
 export function listPackSlugs() {
   return Object.keys(PACKS);

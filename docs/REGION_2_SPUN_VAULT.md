@@ -1,0 +1,23 @@
+# Region 2: The Spun Vault (binary search)
+
+Designed with Eric from his "Timequake Hallway" practice page (VibeWise rounds 7-8). Mockup: interactive HTML shared in Discord (carousel spin, practice run, questline, solve-screen wheel).
+
+## Story
+Keeper Odo keeps the Royal Vault's chests on a round carousel in ledger order, starting at the gate. A thief spun it. From the gate you see a row: a sorted list, rotated. Where the last chest meets the first there is one gold **seam** (the only drop). Opening a lid costs a **lockpick**; run out and the guards wake (the quest fails). Chalk crosses chests off for free. A number that isn't in the vault means the ledger was forged (`-1`). The boss, the **Mimic King**, sets the two-chest trap (gate chest = middle chest: `<` vs `<=`).
+
+## Questline (rewards as in the Forest)
+1. **The keeper's ledger**: binary search on an unspun row (LeetCode 704).
+2. **Find the seam**: lowest chest after a spin (153).
+3. **The smooth stretch** (Mimic King storyline): given lo, mid, hi, which half climbs smoothly and could the target be in it.
+4. **Boss: The Mimic King**: search in a spun vault in one pass (33).
+
+## Rules
+- Lockpick = each distinct chest the code opens (`budget.unit: "array_open"`, `2·⌈log2(n+1)⌉+2` per case); running out fails the quest (`over_budget`).
+- The solve screen shows the vault as the wheel in the combat log: a preview of the example case before running, then lanterns (lo/mid/hi), opened lids, chalk outside lo..hi, a gold live-range arc, a faint seam. Big hidden cases (1,000 chests) draw the ring with the arc and opened ticks.
+- Revealed on the map after Old Bramblehorn (region 2's first quest requires `boss-old-bramblehorn`).
+
+## Milestones
+- **V1 (built):** any number of regions in the app and runner; `array_open` lockpick budgets; hidden-case bundle `quest-private-packs.v2`. Steps in `docs/ADDING_A_REGION.md`.
+- **V2:** the vault pack: story, hints, starter code, solutions, cases (1,000-chest hidden case, forged ledger, two-chest trap). Runner redeploy with `ROTATE_PACK=1`.
+- **V3:** the wheel in the combat log.
+- **V4:** the region on the map, Campaigns and Quests.

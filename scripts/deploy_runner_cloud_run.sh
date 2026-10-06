@@ -161,6 +161,11 @@ checks = [
     ("hard-coded examples pass Run", run(hardcoded, "run")[1].get("passed") is True),
     ("hard-coded examples fail Submit", run(hardcoded, "submit")[1].get("passed") is False),
 ]
+import glob
+regions = sorted(json.load(open(path))["slug"] for path in glob.glob("content/server/*.json"))
+loaded = call("/ready")[1].get("regions", [])
+missing = [slug for slug in regions if slug not in loaded]
+checks.append(("hidden-case pack covers every region" + (f" (missing {', '.join(missing)}: rerun with ROTATE_PACK=1)" if missing else ""), not missing))
 for name, ok in checks: print(("PASS " if ok else "FAIL ") + name)
 raise SystemExit(0 if all(ok for _, ok in checks) else 1)
 PY

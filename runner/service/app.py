@@ -16,7 +16,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from runner.bounded_subprocess import OutputLimitExceeded, run_bounded
-from runner.private_pack import ALLOWED_CHALLENGE_IDS, ALLOWED_PACK_SLUG, PRIVATE_PACK_ENV, load_private_pack
+from runner.private_pack import ALLOWED_PACKS, PRIVATE_PACK_ENV, load_private_packs
 from runner.service.request_body import RequestBodyError, RequestBodyTooLarge, read_bounded_body
 
 TOKEN = os.environ.get("QUEST_CODER_RUNNER_TOKEN", "")
@@ -47,6 +47,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(404, {"error": "not found"})
         if self.path in {"/ready", "/readyz"} and not self.authorized():
             return self.reply(401, {"error": "unauthorized", "code": "unauthorized"})
+        if self.path in {"/ready", "/readyz"}:
+            # Which regions the mounted pack can grade (slugs only, no case data).
+            return self.reply(200, {"status": "ok", "version": "runner-service-v1", "regions": sorted(load_private_packs())})
         self.reply(200, {"status": "ok", "version": "runner-service-v1"})
 
     def do_POST(self):
@@ -117,9 +120,10 @@ def validate(payload):
         raise ValueError("source must be a non-empty Python string")
     if len(source.encode()) > 24_000:
         raise ValueError("source exceeds public limit")
-    if payload.get("packSlug") != ALLOWED_PACK_SLUG:
+    pack_slug = payload.get("packSlug")
+    if not isinstance(pack_slug, str) or pack_slug not in ALLOWED_PACKS:
         raise ValueError("unknown pack")
-    if payload.get("challengeId") not in ALLOWED_CHALLENGE_IDS:
+    if payload.get("challengeId") not in ALLOWED_PACKS[pack_slug]:
         raise ValueError("unknown challenge")
     if payload.get("mode") not in {"run", "submit"}:
         raise ValueError("mode must be run or submit")
@@ -169,5 +173,5 @@ def redact_hidden_error(error):
 if __name__ == "__main__":
     if not TOKEN:
         raise SystemExit("QUEST_CODER_RUNNER_TOKEN is required")
-    load_private_pack()  # Fail closed before opening a socket.
+    load_private_packs()  # Fail closed before opening a socket.
     ThreadingHTTPServer((HOST, PORT), Handler).serve_forever()

@@ -217,7 +217,7 @@ Fixed edge cases come first. Random large tests catch complexity shortcuts.
 ```ts
 type BudgetSpec = {
   enabled: boolean;
-  unit: "array_read" | "node_read" | "field_read";
+  unit: "array_read" | "array_open" | "node_read" | "field_read";
   formula?: string;
   absoluteLimit?: number;
   referenceHeadroomMultiplier?: number;
@@ -226,6 +226,9 @@ type BudgetSpec = {
 ```
 
 For budgeted binary-search style quests, a linear scan should fail large tests on reads even if it returns the correct answer.
+
+- `array_read`: every `nums[i]` read counts. One limit for the whole suite (`absoluteLimit`, else `4·⌈log2(n+1)⌉+16` for the largest `n`).
+- `array_open` (Spun Vault lockpicks): each **distinct** index counts once; reading an opened chest again is free. The limit is per case: `absoluteLimit`, else `2·⌈log2(n+1)⌉+2` for that case's `n` (12 chests → 10, 1,000 → 22). Read events carry `openedCount`.
 
 ## Unlocks
 
