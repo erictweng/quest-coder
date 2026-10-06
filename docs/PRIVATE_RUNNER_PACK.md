@@ -62,3 +62,7 @@ The validator requires all four allowed challenges exactly once, non-empty Run a
 - CI/E2E only: `runner/tests/fixtures/non-production-private-pack.json` contains only already-public Run examples and is excluded from the production image.
 
 The service validates the pack before listening, and each CLI invocation validates it again. Missing, relative, unreadable, oversized, malformed, incomplete, or wrong-slug packs fail closed.
+
+## Size limit
+
+Secret Manager caps one secret version at 64 KiB. `generate-cases` writes the bundle minified and **gzipped** (about 38 KB with two regions) and fails loudly above the limit; the runner reads gzip or plain JSON (local fixtures stay plain). Big hidden vaults use small random gaps between chest numbers so they compress well. If a future region pushes it over, trim its big cases or split regions across secrets.

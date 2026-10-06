@@ -1,6 +1,7 @@
 """The production pack generator: valid packs, correct oracle, and private cases that catch hard-coding."""
 from __future__ import annotations
 
+import gzip
 import json
 import os
 import stat
@@ -28,7 +29,7 @@ class GeneratedPrivatePackTests(unittest.TestCase):
         result = subprocess.run([sys.executable, "scripts/private_pack.py", "generate-cases", str(cls.path)], cwd=ROOT, capture_output=True, text=True, timeout=30)
         assert result.returncode == 0, result.stderr
         cls.cli_output = result.stdout
-        cls.bundle = json.loads(cls.path.read_text())
+        cls.bundle = json.loads(gzip.decompress(cls.path.read_bytes()))
         cls.pack = next(pack for pack in cls.bundle["packs"] if pack["slug"] == SERVER_PACK["slug"])
 
     @classmethod
@@ -109,3 +110,15 @@ class GeneratedPrivatePackTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class GeneratedPackSizeTest(unittest.TestCase):
+    def test_generated_pack_is_gzipped_and_fits_one_secret(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "pack.json"
+            subprocess.run([sys.executable, "scripts/private_pack.py", "generate-cases", str(path)], cwd=ROOT, check=True, capture_output=True)
+            data = path.read_bytes()
+            self.assertEqual(data[:2], b"\x1f\x8b")
+            self.assertLess(len(data), 65_536 * 0.75, "keep room under Secret Manager's 64 KiB limit for the next region")
+            self.assertEqual(json.loads(gzip.decompress(data))["schemaVersion"], "quest-private-packs.v2")
+
