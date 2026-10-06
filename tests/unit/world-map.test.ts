@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { GRID_H, GRID_W, REGION_SLOTS, WORLD_H, WORLD_W, ZOOM_MAX, ZOOM_MIN, clampCamera, drawTerrain, questlinePoints, rollMetrics, rollState, toScreen, tornEdge } from "../../lib/world-map.ts";
+import { FRAME_GAP, GRID_H, GRID_W, REGION_SLOTS, ROLL_MAX, ROLL_MIN, WORLD_H, WORLD_W, ZOOM_MAX, ZOOM_MIN, clampCamera, drawTerrain, questlinePoints, rollMetrics, rollState, toScreen, tornEdge } from "../../lib/world-map.ts";
 
 test("questline points use the slot path and always end at the boss", () => {
   const slot = REGION_SLOTS[0];
@@ -31,11 +31,32 @@ test("rolling: the map winds up first, then the bulletin scrolls", () => {
   assert.equal(m.mapH, 900 - 110 + 4 - 46);
   assert.equal(m.roll, m.mapH + 14);
   assert.ok(m.scrollHeight > 900 + m.roll, "a long bulletin adds scroll length");
-  assert.deepEqual(rollState(-20, 500), { rolled: 0, progress: 0, bulletinOffset: 0 });
-  assert.deepEqual(rollState(250, 500), { rolled: 250, progress: 0.5, bulletinOffset: 0 });
-  assert.deepEqual(rollState(700, 500), { rolled: 500, progress: 1, bulletinOffset: 200 });
+  assert.deepEqual(rollState(-20, 500), { rolled: 0, progress: 0, bulletinOffset: 0, rollH: ROLL_MIN, bulletinY: ROLL_MIN });
+  assert.deepEqual(rollState(250, 500), { rolled: 250, progress: 0.5, bulletinOffset: 0, rollH: 19, bulletinY: 19 });
+  assert.deepEqual(rollState(700, 500), { rolled: 500, progress: 1, bulletinOffset: 200, rollH: ROLL_MAX, bulletinY: ROLL_MAX - 200 });
   // Tiny screens still get a usable map.
   assert.equal(rollMetrics({ viewportH: 300, navH: 120, peek: 34, tabBar: 64, bulletinH: 0 }).mapH, 320);
+});
+
+test("the bulletin hangs from the roll: it moves 1px at a time and never jumps when the roll finishes", () => {
+  const roll = 754;
+  let prev = rollState(0, roll).bulletinY;
+  for (let y = 1; y <= roll + 200; y++) {
+    const s = rollState(y, roll);
+    assert.equal(s.bulletinY, s.rollH - s.bulletinOffset, "board top = bottom of the roll");
+    assert.ok(Math.abs(s.bulletinY - prev) <= 1, `jump of ${s.bulletinY - prev}px at scroll ${y}`);
+    prev = s.bulletinY;
+  }
+});
+
+test("scrolled to the end, the board's bottom edge sits one frame gap above the screen's bottom", () => {
+  for (const [viewportH, navH, tabBar, gap] of [[900, 104, 0, FRAME_GAP], [915, 60, 64, 8]]) {
+    const bulletinH = 2400;
+    const m = rollMetrics({ viewportH, navH, peek: 46, tabBar, bulletinH, gap });
+    const s = rollState(m.scrollHeight - viewportH, m.roll);
+    const boardBottom = navH - 4 + s.bulletinY + bulletinH;
+    assert.equal(boardBottom, viewportH - tabBar - gap);
+  }
 });
 
 test("the terrain is deterministic and the torn edge is a valid polygon", () => {
