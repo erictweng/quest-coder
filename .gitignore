@@ -29,3 +29,7 @@ docs/sprint13-clean-workspace-*.png
 # Hidden tests are generated inside Cloud Build only
 hidden-packs/*
 !hidden-packs/README.md
+
+# Browser runtime for Run basic, copied from node_modules + runner/ by scripts/copy_browser_runtime.mjs
+public/pyodide/
+public/engine/

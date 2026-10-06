@@ -6,7 +6,9 @@
   "packageManager": "npm@11.18.0",
   "engines": { "node": ">=24 <27" },
   "scripts": {
+    "predev": "node scripts/copy_browser_runtime.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/copy_browser_runtime.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "tsc --noEmit --noUnusedLocals --noUnusedParameters",
@@ -31,6 +33,7 @@
     "@supabase/supabase-js": "2.117.2",
     "@tailwindcss/postcss": "4.3.3",
     "next": "16.3.8",
+    "pyodide": "314.0.7",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "tailwindcss": "4.3.3"

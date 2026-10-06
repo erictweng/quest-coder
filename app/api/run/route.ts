@@ -51,12 +51,15 @@ export async function POST(request: Request) {
       runnerTime.end(session.rateLimitKey, Date.now() - startedAt);
     }
 
-    // Every run that reached the runner counts as training today (streak + training calendar).
+    // Only Submit counts as training today (streak + training calendar): Run basic normally runs in the
+    // player's browser, where the server can't see or verify it. This route only sees Run as the fallback.
     // Never fails the run: e.g. before migration 202610060001 is applied the streak simply doesn't advance.
-    try {
-      await recordRunActivity(session.progressKey, activityDay(localDate, new Date()));
-    } catch (error) {
-      console.error("quest-coder: could not record training activity", error instanceof Error ? error.message : error);
+    if (payload.mode === "submit") {
+      try {
+        await recordRunActivity(session.progressKey, activityDay(localDate, new Date()));
+      } catch (error) {
+        console.error("quest-coder: could not record training activity", error instanceof Error ? error.message : error);
+      }
     }
 
     let reward: RewardGrant | null = null;

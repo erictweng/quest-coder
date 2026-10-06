@@ -48,10 +48,12 @@ test("focused signed-in solve flow works without viewport overflow", async ({ pa
   await expect(page.getByRole("button", { name: "Open quest notebook" })).toBeFocused();
 
   await editor.fill(firstQuest.solution.code);
-  const runResponse = page.waitForResponse((response) => response.url().endsWith("/api/run") && response.request().method() === "POST");
+  // Run basic runs in this browser (Python in a Web Worker), with no call to the server.
+  let serverRuns = 0;
+  page.on("request", (request) => { if (request.url().endsWith("/api/run")) serverRuns += 1; });
   await page.getByRole("button", { name: "Run basic" }).click();
-  expect((await runResponse).ok()).toBeTruthy();
-  await expect(page.getByText("Basic checks passed.")).toBeVisible();
+  await expect(page.getByText("Basic checks passed.")).toBeVisible({ timeout: 60_000 });
+  expect(serverRuns).toBe(0);
   await expectNoViewportOverflow(page);
 
   const isolated = await browser.newContext({ baseURL: BASE_URL });

@@ -16,9 +16,6 @@ import ast
 import copy
 import json
 import math
-import resource
-import signal
-import subprocess
 import sys
 import time
 import traceback
@@ -27,7 +24,27 @@ from pathlib import Path
 from types import FrameType
 from typing import Any, Callable, Dict, Iterable, List as PyList, Optional, Set, Tuple
 
-from runner.bounded_subprocess import OutputLimitExceeded, run_bounded
+# The same engine runs on the server (CPython) and in the browser (Pyodide, for Run basic).
+# The browser has no `resource`, no SIGALRM timer and no subprocesses, so those are optional:
+# the server path is unchanged, and the browser stops runaway code with a tracer deadline instead.
+try:
+    import resource
+except ImportError:  # Pyodide
+    resource = None  # type: ignore[assignment]
+try:
+    import signal
+except ImportError:  # pragma: no cover - every CPython has it
+    signal = None  # type: ignore[assignment]
+
+try:
+    import subprocess
+
+    from runner.bounded_subprocess import OutputLimitExceeded, run_bounded
+except ImportError:  # the browser loads this file standalone and never isolates (public cases only)
+    subprocess = None  # type: ignore[assignment]
+
+HAS_ALARM = signal is not None and hasattr(signal, "setitimer") and hasattr(signal, "SIGALRM") and sys.platform != "emscripten"
+DEADLINE_CHECK_EVERY = 256
 
 USER_FILENAME = "<quest-user>"
 WORKER_PATH = Path(__file__).resolve().parent / "case_worker.py"
@@ -339,6 +356,26 @@ def guarded_call(fn: Callable[[], Any], timeout_ms: int) -> Any:
         signal.signal(signal.SIGALRM, old_handler)
 
 
+def deadline_tracer(timeout_ms: int, inner: Optional[Callable[[FrameType, str, Any], Any]] = None) -> Callable[[FrameType, str, Any], Any]:
+    """No SIGALRM (browser): check the clock every few hundred traced events and stop with RunnerTimeout.
+
+    Code stuck inside one builtin call (e.g. ``sum(range(10**12))``) emits no events; the browser
+    worker's hard timeout covers that by terminating the worker.
+    """
+    deadline = time.monotonic() + timeout_ms / 1000
+    ticks = [0]
+
+    def tracer(frame: FrameType, event: str, arg: Any):
+        ticks[0] += 1
+        if ticks[0] % DEADLINE_CHECK_EVERY == 0 and time.monotonic() > deadline:
+            raise RunnerTimeout("execution exceeded wall-time guard")
+        if inner is not None:
+            inner(frame, event, arg)
+        return tracer
+
+    return tracer
+
+
 def validate_public_source(source: str) -> None:
     """Block public-unsafe Python capabilities before compilation."""
     if len(source.encode("utf-8")) > 24_000:
@@ -357,6 +394,8 @@ def validate_public_source(source: str) -> None:
 
 def apply_resource_limits(timeout_ms: int) -> None:
     """Best-effort per-process CPU and memory guard for local CPython."""
+    if resource is None:
+        return
     cpu_seconds = math.ceil(timeout_ms / 1000) + 2
     try:
         resource.setrlimit(resource.RLIMIT_CPU, (cpu_seconds, cpu_seconds + 1))
@@ -475,16 +514,20 @@ def execute_case(
         fn = resolve_entrypoint(namespace, entrypoint)
         arg_values = list(wrap_inputs(inputs, recorder).values())
 
+        tracer = trace_factory(recorder) if trace else None
+        if not HAS_ALARM:
+            tracer = deadline_tracer(timeout_ms, tracer)
+
         def invoke() -> Any:
-            if trace:
-                sys.settrace(trace_factory(recorder))
+            if tracer is not None:
+                sys.settrace(tracer)
             try:
                 return fn(*arg_values)
             finally:
-                if trace:
+                if tracer is not None:
                     sys.settrace(None)
 
-        actual = make_jsonable(guarded_call(invoke, timeout_ms))
+        actual = make_jsonable(guarded_call(invoke, timeout_ms) if HAS_ALARM else invoke())
     except SyntaxError as exc:
         error = {"kind": "compile_error", "message": exc.msg, "line": exc.lineno}
     except RunnerTimeout as exc:
@@ -507,7 +550,7 @@ def execute_case(
         "events": recorder.events,
         "truncated": recorder.truncated,
         "durationMs": int((time.time() - started) * 1000),
-        "memoryKb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+        "memoryKb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss if resource is not None else 0,
     }
 
 
@@ -604,8 +647,11 @@ def run_one_case(
     if skip_reason is not None:
         execution = _failed_execution("loop_guard", skip_reason)
     else:
-        execute = execute_case_isolated if isolate else execute_case
-        execution = execute(source, inputs, entrypoint=entrypoint, trace=trace, timeout_ms=timeout_ms, max_events=max_events)
+        if isolate:
+            execution = execute_case_isolated(source, inputs, entrypoint=entrypoint, trace=trace, timeout_ms=timeout_ms, max_events=max_events)
+        else:
+            # Same cleaning as the isolated path, so in-process runs (the browser's Run) have the identical shape.
+            execution = _sanitize_execution(execute_case(source, inputs, entrypoint=entrypoint, trace=trace, timeout_ms=timeout_ms, max_events=max_events))
 
     error = execution["error"]
     actual = execution["actual"]
@@ -756,3 +802,56 @@ def default_rotated_budget(n: int) -> int:
 def default_open_budget(n: int) -> int:
     """Lockpicks for an array_open budget: enough for a one-pass binary search that also opens lo/hi."""
     return 2 * math.ceil(math.log2(n + 1)) + 2
+
+
+# Budget rules and the challenge-level entry point, shared by the runner CLI (Run and Submit) and the browser (Run).
+def budget_unit(challenge: dict[str, Any]) -> str:
+    return "array_open" if challenge.get("budget", {}).get("unit") == "array_open" else "array_read"
+
+
+def budget_limit(challenge: dict[str, Any], tests: list[dict[str, Any]]) -> int | None:
+    """One limit for the whole suite (array_read budgets)."""
+    budget = challenge.get("budget", {})
+    if not budget.get("enabled"):
+        return None
+    if "absoluteLimit" in budget:
+        return int(budget["absoluteLimit"])
+    max_n = max((len(test.get("input", {}).get("nums", [])) for test in tests), default=1)
+    return default_rotated_budget(max_n)
+
+
+def case_budget(challenge: dict[str, Any]):
+    """array_open budgets are per case: a 12-chest vault gets fewer lockpicks than a 1,000-chest one."""
+    budget = challenge.get("budget", {})
+    if not budget.get("enabled") or budget_unit(challenge) != "array_open" or "absoluteLimit" in budget:
+        return None
+    return lambda test: default_open_budget(max(1, len(test.get("input", {}).get("nums", []))))
+
+
+def run_challenge(
+    source: str,
+    challenge: Dict[str, Any],
+    runtime: Dict[str, Any],
+    tests: PyList[Dict[str, Any]],
+    *,
+    replay_test: Optional[Dict[str, Any]],
+    mode: str,
+    isolate: bool,
+    total_budget_ms: Optional[int],
+) -> Dict[str, Any]:
+    return run_submission(
+        source,
+        tests,
+        quest_id=challenge["id"],
+        entrypoint=challenge["entrypoint"],
+        budget_limit=budget_limit(challenge, tests),
+        budget_unit=budget_unit(challenge),
+        budget_for=case_budget(challenge),
+        timeout_ms=int(runtime["timeLimitMs"]),
+        max_events=int(runtime["timelineEventCap"]),
+        mode=mode,
+        replay_test=replay_test,
+        isolate=isolate,
+        total_budget_ms=total_budget_ms,
+    )
+

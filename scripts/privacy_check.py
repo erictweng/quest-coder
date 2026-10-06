@@ -64,6 +64,9 @@ def main() -> int:
             fail(errors, f"tracked hidden-test file is forbidden: {text}")
         if text.endswith(".json.gz"):
             fail(errors, f"tracked gzipped pack is forbidden: {text}")
+        # The browser runtime for Run basic is copied at build time (scripts/copy_browser_runtime.mjs), never committed.
+        if text.startswith(("public/pyodide/", "public/engine/")):
+            fail(errors, f"tracked browser runtime file is forbidden (it is generated): {text}")
 
     private_json_files: list[Path] = []
     for path in tracked:
