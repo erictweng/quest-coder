@@ -30,7 +30,7 @@ import { NotesPanel, QuestJournal, StoneTray, type JournalPathNode, type NotesSt
 import { ReplayView, type ReplayPlayback } from "../components/solve/replay-view";
 import { LOG_WIDTH_DEFAULT, LOG_WIDTH_MIN, ResizeHandle } from "../components/solve/resize-handle";
 import { AttemptHistory, CasesPanel } from "../components/solve/results";
-import climbingStairsPack from "../content/public/forest-of-patience-climbing-stairs.json";
+import { PUBLIC_PACKS } from "../lib/public-packs";
 import { appendAttempt, attemptFromFailure, attemptFromResult } from "../lib/attempts";
 import { mergeRevisionRecord, mergeServerSnapshot, shouldApplyServerSnapshot, validLastChallengeId } from "../lib/client-progress";
 import { normalizeNotebookLayout, type NotebookLayout } from "../lib/progress";
@@ -71,8 +71,8 @@ type ProgressState = {
   activeDays: Record<string, number>;
 };
 
-const PACKS = [climbingStairsPack] as Pack[];
-const DEFAULT_PACK = climbingStairsPack as Pack;
+const PACKS = PUBLIC_PACKS as unknown as Pack[];
+const DEFAULT_PACK = PACKS[0];
 const PACK_BY_SLUG = Object.fromEntries(PACKS.map((pack) => [pack.slug, pack]));
 const CHALLENGES: Challenge[] = PACKS.flatMap((pack) => [...pack.quests, pack.boss].map((challenge) => ({
   ...challenge,

@@ -13,9 +13,10 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from runner.private_pack import load_private_pack, validate_private_pack
+from runner.private_pack import BUNDLE_SCHEMA, PACK_SCHEMA, load_private_packs, validate_private_bundle
 
-SERVER_PACK = ROOT / "content/server/forest-of-patience-climbing-stairs.json"
+SERVER_DIR = ROOT / "content/server"
+FOREST_SLUG = "forest-of-patience-climbing-stairs"
 HIDDEN_CASES_PER_CHALLENGE = 8
 
 
@@ -27,7 +28,7 @@ def ways(n: int) -> int:
     return b if n > 0 else 1
 
 
-def _hidden_cases(challenge_id: str, public_inputs: list[dict], rng: secrets.SystemRandom) -> list[dict]:
+def forest_hidden_cases(challenge_id: str, public_inputs: list[dict], rng: secrets.SystemRandom) -> list[dict]:
     """Draws new cases within each quest's stated constraints, always including the edges."""
     if challenge_id == "patience-last-jump":
         domain, edges = range(1, 11), [1, 10]          # recursive discovery quest: 1 <= n <= 10
@@ -60,28 +61,51 @@ def _hidden_cases(challenge_id: str, public_inputs: list[dict], rng: secrets.Sys
     return cases
 
 
-def generated_pack() -> dict:
-    """Public Run cases (also the animation replay) plus freshly drawn private Submit cases."""
-    pack = skeleton()
-    public_server = json.loads(SERVER_PACK.read_text())
+# One hidden-case generator per region. A region without one can't be packed (generation fails loudly).
+HIDDEN_CASE_GENERATORS = {
+    FOREST_SLUG: forest_hidden_cases,
+}
+
+
+def server_packs() -> list[dict]:
+    return [json.loads(path.read_text()) for path in sorted(SERVER_DIR.glob("*.json"))]
+
+
+def server_pack(slug: str) -> dict:
+    for pack in server_packs():
+        if pack["slug"] == slug:
+            return pack
+    raise SystemExit(f"no server pack {slug}")
+
+
+def generated_pack(slug: str = FOREST_SLUG) -> dict:
+    """Public Run cases (also the animation replay) plus freshly drawn private Submit cases, for one region."""
+    public_server = server_pack(slug)
+    if slug not in HIDDEN_CASE_GENERATORS:
+        raise SystemExit(f"no hidden-case generator for {slug}; add one to HIDDEN_CASE_GENERATORS")
+    pack = skeleton_pack(public_server)
     public_runs = {challenge["id"]: challenge["tests"]["run"] for challenge in [*public_server["quests"], public_server["boss"]]}
     rng = secrets.SystemRandom()
     for challenge in pack["challenges"]:
         run_cases = [{"id": case["id"], "input": case["input"], "expected": case["expected"]} for case in public_runs[challenge["id"]]]
         challenge["tests"] = {
             "run": run_cases,
-            "submit": [*run_cases, *_hidden_cases(challenge["id"], [case["input"] for case in run_cases], rng)],
+            "submit": [*run_cases, *HIDDEN_CASE_GENERATORS[slug](challenge["id"], [case["input"] for case in run_cases], rng)],
             # Replay details are returned to the browser, so the replay must be a public case.
             "replayCaseId": run_cases[-1]["id"],
         }
     return pack
 
 
-def skeleton() -> dict:
-    public_server = json.loads(SERVER_PACK.read_text())
+def generated_bundle() -> dict:
+    """Every region in content/server, one complete private pack each."""
+    return {"schemaVersion": BUNDLE_SCHEMA, "packs": [generated_pack(pack["slug"]) for pack in server_packs()]}
+
+
+def skeleton_pack(public_server: dict) -> dict:
     challenges = [*public_server["quests"], public_server["boss"]]
     return {
-        "schemaVersion": "quest-private-pack.v1",
+        "schemaVersion": PACK_SCHEMA,
         "slug": public_server["slug"],
         "runtime": {
             "timeLimitMs": public_server["runtime"]["timeLimitMs"],
@@ -97,6 +121,10 @@ def skeleton() -> dict:
             for challenge in challenges
         ],
     }
+
+
+def skeleton() -> dict:
+    return {"schemaVersion": BUNDLE_SCHEMA, "packs": [skeleton_pack(pack) for pack in server_packs()]}
 
 
 def main() -> int:
@@ -119,18 +147,18 @@ def main() -> int:
             path.write_text(json.dumps(skeleton(), indent=2) + "\n")
             print(f"wrote case-free skeleton to {path}")
             return 0
-        pack = generated_pack()
-        validate_private_pack(pack)  # fail before anything is written
+        bundle = generated_bundle()
+        validate_private_bundle(bundle)  # fail before anything is written
         # Owner-only permissions: the file holds the hidden answers.
         fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         with os.fdopen(fd, "w") as handle:
-            handle.write(json.dumps(pack, indent=2) + "\n")
-        load_private_pack(path)
-        counts = ", ".join(f"{c['id']}: {len(c['tests']['submit']) - len(c['tests']['run'])} private" for c in pack["challenges"])
+            handle.write(json.dumps(bundle, indent=2) + "\n")
+        load_private_packs(path)
+        counts = ", ".join(f"{c['id']}: {len(c['tests']['submit']) - len(c['tests']['run'])} private" for pack in bundle["packs"] for c in pack["challenges"])
         print(f"wrote validated private pack to {path} ({counts}); contents not printed")
         return 0
 
-    load_private_pack(args.path.expanduser().resolve())
+    load_private_packs(args.path.expanduser().resolve())
     print("private pack is valid")
     return 0
 

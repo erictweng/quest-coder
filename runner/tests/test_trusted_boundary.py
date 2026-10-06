@@ -12,7 +12,7 @@ from pathlib import Path
 from unittest import mock
 
 from runner import quest_runner
-from runner.private_pack import PrivatePackError, load_private_pack
+from runner.private_pack import PrivatePackError, load_private_packs
 from runner.service.app import redact_hidden_cases
 from runner.service.request_body import RequestBodyTooLarge, read_bounded_body
 
@@ -48,7 +48,7 @@ class TrustedRunnerBoundaryTests(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("schemaVersion", result.stderr)
             with self.assertRaises(PrivatePackError):
-                load_private_pack(path)
+                load_private_packs(path)
         finally:
             path.unlink()
 

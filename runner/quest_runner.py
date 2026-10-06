@@ -25,7 +25,7 @@ import traceback
 from dataclasses import dataclass, field
 from pathlib import Path
 from types import FrameType
-from typing import Any, Callable, Dict, Iterable, List as PyList, Optional
+from typing import Any, Callable, Dict, Iterable, List as PyList, Optional, Set, Tuple
 
 from runner.bounded_subprocess import OutputLimitExceeded, run_bounded
 
@@ -118,6 +118,8 @@ class Recorder:
     max_events: int = 3000
     events: PyList[Dict[str, Any]] = field(default_factory=list)
     read_count: int = 0
+    # Distinct (list, index) pairs read: "chests opened" for array_open budgets. Re-reading is free.
+    opened: Set[Tuple[str, int]] = field(default_factory=set)
     off_end_read: Optional[Dict[str, Any]] = None
 
     @property
@@ -137,12 +139,15 @@ class Recorder:
 
     def read(self, name: str, index: int, value: Any = None, off_end: bool = False) -> None:
         self.read_count += 1
+        if not off_end:
+            self.opened.add((name, index))
         frame = first_user_frame()
         event: Dict[str, Any] = {
             "kind": "read",
             "line": frame.f_lineno if frame else None,
             "ref": {"structure": "array", "name": name, "index": index},
             "readCount": self.read_count,
+            "openedCount": len(self.opened),
             "offEnd": off_end,
             "vars": capture_vars(frame) if frame else {},
         }
@@ -498,6 +503,7 @@ def execute_case(
         "actual": actual,
         "error": error,
         "readCount": recorder.read_count,
+        "openedCount": len(recorder.opened),
         "events": recorder.events,
         "truncated": recorder.truncated,
         "durationMs": int((time.time() - started) * 1000),
@@ -506,7 +512,7 @@ def execute_case(
 
 
 def _failed_execution(kind: str, message: str, duration_ms: int = 0) -> Dict[str, Any]:
-    return {"actual": None, "error": {"kind": kind, "message": message}, "readCount": 0, "events": [], "truncated": False, "durationMs": duration_ms, "memoryKb": 0}
+    return {"actual": None, "error": {"kind": kind, "message": message}, "readCount": 0, "openedCount": 0, "events": [], "truncated": False, "durationMs": duration_ms, "memoryKb": 0}
 
 
 def execute_case_isolated(
@@ -571,6 +577,7 @@ def _sanitize_execution(raw: Any) -> Dict[str, Any]:
         "actual": raw.get("actual"),
         "error": error,
         "readCount": int(raw.get("readCount", 0)),
+        "openedCount": int(raw.get("openedCount", 0)),
         "events": [event for event in events if isinstance(event, dict)] if isinstance(events, list) else [],
         "truncated": bool(raw.get("truncated")),
         "durationMs": int(raw.get("durationMs", 0)),
@@ -589,6 +596,7 @@ def run_one_case(
     max_events: int,
     isolate: bool = False,
     skip_reason: Optional[str] = None,
+    budget_unit: str = "array_read",
 ) -> Dict[str, Any]:
     """Execute one case and grade the outcome against the expected value."""
     expected = test.get("expected")
@@ -601,7 +609,8 @@ def run_one_case(
 
     error = execution["error"]
     actual = execution["actual"]
-    read_count = execution["readCount"]
+    # array_read: every nums[i] counts. array_open: each distinct index counts once (a lockpick per chest).
+    read_count = execution["openedCount"] if budget_unit == "array_open" else execution["readCount"]
     over_budget = budget_limit is not None and read_count > budget_limit
     if error is not None:
         status = error["kind"]
@@ -633,7 +642,7 @@ def run_one_case(
             "enabled": budget_limit is not None,
             "limit": budget_limit,
             "used": read_count,
-            "unit": "array_read",
+            "unit": budget_unit,
             "exceeded": over_budget,
         },
         "summary": {
@@ -666,6 +675,8 @@ def run_submission(
     quest_id: str = "quest",
     entrypoint: str = "Solution().search",
     budget_limit: Optional[int] = None,
+    budget_unit: str = "array_read",
+    budget_for: Optional[Callable[[Dict[str, Any]], Optional[int]]] = None,
     timeout_ms: int = 1000,
     max_events: int = 3000,
     mode: str = "submit",
@@ -699,7 +710,8 @@ def run_submission(
             test,
             entrypoint=entrypoint,
             trace=trace,
-            budget_limit=budget_limit,
+            budget_limit=budget_for(test) if budget_for is not None else budget_limit,
+            budget_unit=budget_unit,
             timeout_ms=limit or timeout_ms,
             max_events=max_events,
             isolate=isolate,
@@ -739,3 +751,8 @@ def run_submission(
 
 def default_rotated_budget(n: int) -> int:
     return 4 * math.ceil(math.log2(n + 1)) + 16
+
+
+def default_open_budget(n: int) -> int:
+    """Lockpicks for an array_open budget: enough for a one-pass binary search that also opens lo/hi."""
+    return 2 * math.ceil(math.log2(n + 1)) + 2

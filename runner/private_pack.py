@@ -8,12 +8,17 @@ from typing import Any
 
 PRIVATE_PACK_ENV = "QUEST_CODER_PRIVATE_PACK_PATH"
 MAX_PRIVATE_PACK_BYTES = 5_000_000
-ALLOWED_PACK_SLUG = "forest-of-patience-climbing-stairs"
-ALLOWED_CHALLENGE_IDS = {
-    "patience-last-jump",
-    "patience-route-scroll",
-    "patience-two-slot-pouch",
-    "boss-old-bramblehorn",
+PACK_SCHEMA = "quest-private-pack.v1"
+BUNDLE_SCHEMA = "quest-private-packs.v2"
+# Every region the runner may grade, with its exact challenge ids. Requests for anything else are rejected.
+# Keep in sync with content/server/*.json (runner/tests/test_pack_registry.py checks it).
+ALLOWED_PACKS: dict[str, frozenset[str]] = {
+    "forest-of-patience-climbing-stairs": frozenset({
+        "patience-last-jump",
+        "patience-route-scroll",
+        "patience-two-slot-pouch",
+        "boss-old-bramblehorn",
+    }),
 }
 
 
@@ -31,7 +36,8 @@ def private_pack_path() -> Path:
     return path
 
 
-def load_private_pack(path: Path | None = None) -> dict[str, Any]:
+def load_private_packs(path: Path | None = None) -> dict[str, dict[str, Any]]:
+    """The mounted grading packs by slug. Accepts one v1 pack or a v2 bundle of packs."""
     path = path or private_pack_path()
     try:
         size = path.stat().st_size
@@ -43,16 +49,44 @@ def load_private_pack(path: Path | None = None) -> dict[str, Any]:
         raw = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise PrivatePackError("private pack is not valid UTF-8 JSON") from exc
-    return validate_private_pack(raw)
+    return validate_private_bundle(raw)
+
+
+def load_private_pack(pack_slug: str, path: Path | None = None) -> dict[str, Any]:
+    packs = load_private_packs(path)
+    if pack_slug not in packs:
+        raise PrivatePackError("unknown pack")
+    return packs[pack_slug]
+
+
+def validate_private_bundle(raw: Any) -> dict[str, dict[str, Any]]:
+    """A v2 bundle holds one complete pack per region; a bare v1 pack is a bundle of one.
+    Regions missing from the bundle can't be graded (their runs are rejected) until the pack is regenerated."""
+    if isinstance(raw, dict) and raw.get("schemaVersion") == BUNDLE_SCHEMA:
+        entries = raw.get("packs")
+        if not isinstance(entries, list) or not entries:
+            raise PrivatePackError("private pack bundle needs a non-empty packs array")
+    elif isinstance(raw, dict) and raw.get("schemaVersion") == PACK_SCHEMA:
+        entries = [raw]
+    else:
+        raise PrivatePackError(f"private pack schemaVersion must be {BUNDLE_SCHEMA} or {PACK_SCHEMA}")
+    packs: dict[str, dict[str, Any]] = {}
+    for entry in entries:
+        pack = validate_private_pack(entry)
+        if pack["slug"] in packs:
+            raise PrivatePackError("private pack bundle repeats a pack")
+        packs[pack["slug"]] = pack
+    return packs
 
 
 def validate_private_pack(pack: Any) -> dict[str, Any]:
     if not isinstance(pack, dict):
         raise PrivatePackError("private pack must be a JSON object")
-    if pack.get("schemaVersion") != "quest-private-pack.v1":
-        raise PrivatePackError("private pack schemaVersion must be quest-private-pack.v1")
-    if pack.get("slug") != ALLOWED_PACK_SLUG:
+    if pack.get("schemaVersion") != PACK_SCHEMA:
+        raise PrivatePackError(f"private pack schemaVersion must be {PACK_SCHEMA}")
+    if pack.get("slug") not in ALLOWED_PACKS:
         raise PrivatePackError("private pack slug is not allowed")
+    allowed_ids = ALLOWED_PACKS[pack["slug"]]
     runtime = pack.get("runtime")
     if not isinstance(runtime, dict):
         raise PrivatePackError("private pack runtime is required")
@@ -68,7 +102,7 @@ def validate_private_pack(pack: Any) -> dict[str, Any]:
         if not isinstance(challenge, dict):
             raise PrivatePackError("private pack challenge must be an object")
         challenge_id = challenge.get("id")
-        if challenge_id not in ALLOWED_CHALLENGE_IDS or challenge_id in found:
+        if challenge_id not in allowed_ids or challenge_id in found:
             raise PrivatePackError("private pack has an unknown or duplicate challenge")
         entrypoint = challenge.get("entrypoint")
         if not isinstance(entrypoint, str) or not entrypoint:
@@ -92,8 +126,10 @@ def validate_private_pack(pack: Any) -> dict[str, Any]:
         budget = challenge.get("budget", {})
         if not isinstance(budget, dict):
             raise PrivatePackError(f"private pack challenge {challenge_id} budget must be an object")
+        if budget.get("enabled") and budget.get("unit", "array_read") not in {"array_read", "array_open"}:
+            raise PrivatePackError(f"private pack challenge {challenge_id} budget unit must be array_read or array_open")
         found[challenge_id] = challenge
-    if set(found) != ALLOWED_CHALLENGE_IDS:
+    if set(found) != allowed_ids:
         raise PrivatePackError("private pack must define every allowed challenge exactly once")
     return pack
 

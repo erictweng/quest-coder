@@ -9,8 +9,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from runner.private_pack import ALLOWED_PACK_SLUG, load_private_pack
-from runner.quest_runner import default_rotated_budget, run_submission
+from runner.private_pack import ALLOWED_PACKS, load_private_pack
+from runner.quest_runner import default_open_budget, default_rotated_budget, run_submission
 
 ALLOWED_FIELDS = {"source", "packSlug", "challengeId", "mode"}
 ALLOWED_MODES = {"run", "submit"}
@@ -20,7 +20,12 @@ ALLOWED_MODES = {"run", "submit"}
 TOTAL_BUDGET_MS = 5_500
 
 
+def budget_unit(challenge: dict[str, Any]) -> str:
+    return "array_open" if challenge.get("budget", {}).get("unit") == "array_open" else "array_read"
+
+
 def budget_limit(challenge: dict[str, Any], tests: list[dict[str, Any]]) -> int | None:
+    """One limit for the whole suite (array_read budgets)."""
     budget = challenge.get("budget", {})
     if not budget.get("enabled"):
         return None
@@ -28,6 +33,14 @@ def budget_limit(challenge: dict[str, Any], tests: list[dict[str, Any]]) -> int 
         return int(budget["absoluteLimit"])
     max_n = max((len(test.get("input", {}).get("nums", [])) for test in tests), default=1)
     return default_rotated_budget(max_n)
+
+
+def case_budget(challenge: dict[str, Any]):
+    """array_open budgets are per case: a 12-chest vault gets fewer lockpicks than a 1,000-chest one."""
+    budget = challenge.get("budget", {})
+    if not budget.get("enabled") or budget_unit(challenge) != "array_open" or "absoluteLimit" in budget:
+        return None
+    return lambda test: default_open_budget(max(1, len(test.get("input", {}).get("nums", []))))
 
 
 def challenge_from_pack(pack: dict[str, Any], challenge_id: str) -> dict[str, Any]:
@@ -38,9 +51,9 @@ def challenge_from_pack(pack: dict[str, Any], challenge_id: str) -> dict[str, An
 
 
 def load_pack_challenge(pack_slug: str, challenge_id: str, mode: str) -> tuple[dict[str, Any], dict[str, Any], list[dict[str, Any]], dict[str, Any] | None]:
-    if pack_slug != ALLOWED_PACK_SLUG:
+    if pack_slug not in ALLOWED_PACKS:
         raise ValueError("unknown pack")
-    pack = load_private_pack()
+    pack = load_private_pack(pack_slug)
     challenge = challenge_from_pack(pack, challenge_id)
     test_spec = challenge["tests"]
     tests = list(test_spec[mode])
@@ -63,9 +76,9 @@ def parse_payload(payload: Any) -> tuple[str, str, str, str]:
     mode = payload["mode"]
     if not isinstance(source, str) or not source.strip():
         raise ValueError("source must be a non-empty string")
-    if pack_slug != ALLOWED_PACK_SLUG:
+    if pack_slug not in ALLOWED_PACKS:
         raise ValueError("unknown pack")
-    if not isinstance(challenge_id, str):
+    if not isinstance(challenge_id, str) or challenge_id not in ALLOWED_PACKS[pack_slug]:
         raise ValueError("unknown challenge")
     if mode not in ALLOWED_MODES:
         raise ValueError("mode must be run or submit")
@@ -82,6 +95,8 @@ def main() -> int:
             quest_id=challenge["id"],
             entrypoint=challenge["entrypoint"],
             budget_limit=budget_limit(challenge, tests),
+            budget_unit=budget_unit(challenge),
+            budget_for=case_budget(challenge),
             timeout_ms=int(pack["runtime"]["timeLimitMs"]),
             max_events=int(pack["runtime"]["timelineEventCap"]),
             mode=mode,

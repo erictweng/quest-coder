@@ -15,6 +15,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 ALLOWED_FIXTURE = Path("runner/tests/fixtures/non-production-private-pack.json")
 PRIVATE_SCHEMA = "quest-private-pack.v1"
+PRIVATE_BUNDLE_SCHEMA = "quest-private-packs.v2"
 
 
 def fail(errors: list[str], message: str) -> None:
@@ -67,7 +68,7 @@ def main() -> int:
             parsed = json.loads((ROOT / path).read_text())
         except (OSError, json.JSONDecodeError):
             continue
-        if isinstance(parsed, dict) and parsed.get("schemaVersion") == PRIVATE_SCHEMA:
+        if isinstance(parsed, dict) and parsed.get("schemaVersion") in (PRIVATE_SCHEMA, PRIVATE_BUNDLE_SCHEMA):
             private_json_files.append(path)
     if private_json_files != [ALLOWED_FIXTURE]:
         fail(errors, f"tracked private packs must be exactly {ALLOWED_FIXTURE}; found {private_json_files}")
@@ -85,7 +86,7 @@ def main() -> int:
     if not server_files or not public_files:
         fail(errors, "server and public pack projections must both exist")
 
-    server_only_needles: set[str] = {PRIVATE_SCHEMA, "NON-PRODUCTION CI/E2E FIXTURE", '"submit":['}
+    server_only_needles: set[str] = {PRIVATE_SCHEMA, PRIVATE_BUNDLE_SCHEMA, "NON-PRODUCTION CI/E2E FIXTURE", '"submit":['}
     for server_file in server_files:
         pack = json.loads(server_file.read_text())
         for challenge in challenge_list(pack):
