@@ -2,6 +2,9 @@ import type { RunRequest } from "./run-contract";
 
 const DEFAULT_TIMEOUT_MS = 8_000;
 const MAX_RESPONSE_BYTES = 1_000_000;
+/** Wait before the one retry when every runner instance is full (spread so retries don't land together). */
+const BUSY_RETRY_MS = { min: 800, max: 1_200 };
+export const RUNNER_BUSY_MESSAGE = "The runner is busy right now. Wait a few seconds and Submit again; this attempt didn't count.";
 
 export class RunnerBoundaryError extends Error {
   readonly status: number;
@@ -20,7 +23,30 @@ function runnerConfig() {
   return { baseUrl, token };
 }
 
-export async function submitToRunner(payload: RunRequest): Promise<Record<string, unknown>> {
+/**
+ * Sends one Submit to the runner. If the runner says it is busy (every instance is full), waits about a
+ * second and tries once more; the player only sees "busy" if the second try is busy too. Nothing else is
+ * retried: a timeout or a rejected submission would just fail again and cost the player more time.
+ */
+export async function submitToRunner(payload: RunRequest, options: { busyRetryMs?: number } = {}): Promise<Record<string, unknown>> {
+  try {
+    return await submitOnce(payload);
+  } catch (error) {
+    if (!(error instanceof RunnerBoundaryError) || error.code !== "queue_full") throw error;
+    const wait = options.busyRetryMs ?? BUSY_RETRY_MS.min + Math.random() * (BUSY_RETRY_MS.max - BUSY_RETRY_MS.min);
+    await new Promise((resolve) => setTimeout(resolve, wait));
+    try {
+      return await submitOnce(payload);
+    } catch (retryError) {
+      if (retryError instanceof RunnerBoundaryError && retryError.code === "queue_full") {
+        throw new RunnerBoundaryError(RUNNER_BUSY_MESSAGE, 429, "queue_full");
+      }
+      throw retryError;
+    }
+  }
+}
+
+async function submitOnce(payload: RunRequest): Promise<Record<string, unknown>> {
   const { baseUrl, token } = runnerConfig();
   if (!baseUrl || !token) throw new RunnerBoundaryError("The execution service is not configured. Start the runner service, then try again.", 503, "runner_unavailable");
 

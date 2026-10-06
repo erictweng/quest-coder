@@ -10,7 +10,15 @@ export function createRateLimiter(options: { limit: number; windowMs: number; ma
   const { limit, windowMs, maxKeys = 10_000 } = options;
   const windows = new Map<string, { startedAt: number; count: number }>();
 
-  return function check(key: string, now = Date.now()): RateLimitResult {
+  /** Gives back one counted request, e.g. a Submit the runner was too busy to grade. */
+  function refund(key: string, now = Date.now()) {
+    const current = windows.get(key);
+    if (current && now - current.startedAt < windowMs && current.count > 0) current.count -= 1;
+  }
+
+  return Object.assign(check, { refund });
+
+  function check(key: string, now = Date.now()): RateLimitResult {
     const current = windows.get(key);
     if (!current || now - current.startedAt >= windowMs) {
       if (windows.size >= maxKeys) evictExpired(now);
@@ -22,7 +30,7 @@ export function createRateLimiter(options: { limit: number; windowMs: number; ma
     }
     current.count += 1;
     return { allowed: true, retryAfterSeconds: 0 };
-  };
+  }
 
   function evictExpired(now: number) {
     for (const [key, window] of windows) {
