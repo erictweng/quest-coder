@@ -104,6 +104,267 @@ end
 $$;
 
 -- RLS: an authenticated user reads only their own row; browser roles cannot write or call RPCs.
+
+-- Friends (202610070001): codes, requests, accept/decline, limits.
+do $$
+declare
+  a uuid := '00000000-0000-0000-0000-00000000000a';
+  b uuid := '00000000-0000-0000-0000-00000000000b';
+  c uuid := '00000000-0000-0000-0000-00000000000c';
+  sa jsonb; sb jsonb; sc jsonb; r jsonb; link text; old_code text;
+begin
+  sa := quest_coder.quest_coder_friends_state(a, 'Ada');
+  sb := quest_coder.quest_coder_friends_state(b, 'Bo');
+  sc := quest_coder.quest_coder_friends_state(c, 'Cy');
+  assert sa->>'code' ~ '^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$', format('code shape: %s', sa->>'code');
+  assert sa->>'code' <> sb->>'code', 'codes are unique';
+
+  r := quest_coder.quest_coder_friend_request(a, 'Ada', sa->>'code');
+  assert r->>'result' = 'self', format('own code: %s', r);
+  r := quest_coder.quest_coder_friend_request(a, 'Ada', 'ZZZZ-ZZZZ');
+  assert r->>'result' = 'not_found', format('unknown code: %s', r);
+  r := quest_coder.quest_coder_friend_request(a, 'Ada', sb->>'code');
+  assert r->>'result' = 'sent', format('send: %s', r);
+  assert jsonb_array_length(r->'state'->'outgoing') = 1, 'outgoing listed';
+  r := quest_coder.quest_coder_friend_request(a, 'Ada', sb->>'code');
+  assert r->>'result' = 'already_sent', format('resend: %s', r);
+
+  sb := quest_coder.quest_coder_friends_state(b, 'Bo');
+  assert jsonb_array_length(sb->'incoming') = 1 and sb->'incoming'->0->>'name' = 'Ada', format('incoming: %s', sb);
+  link := sb->'incoming'->0->>'id';
+  r := quest_coder.quest_coder_friend_respond(a, 'Ada', link::bigint, true);
+  assert r->>'result' = 'not_found', 'only the addressee can accept';
+  r := quest_coder.quest_coder_friend_respond(b, 'Bo', link::bigint, true);
+  assert r->>'result' = 'accepted' and jsonb_array_length(r->'state'->'friends') = 1, format('accept: %s', r);
+  assert (quest_coder.quest_coder_friends_state(a, 'Ada')->'friends'->0->>'name') = 'Bo', 'both see the friendship';
+  r := quest_coder.quest_coder_friend_request(b, 'Bo', sa->>'code');
+  assert r->>'result' = 'already_friends', format('already friends: %s', r);
+
+  -- Declines are silent: the sender still sees "sent", and asking again says already sent.
+  r := quest_coder.quest_coder_friend_request(c, 'Cy', sa->>'code');
+  assert r->>'result' = 'sent', 'c asks a';
+  link := quest_coder.quest_coder_friends_state(a, 'Ada')->'incoming'->0->>'id';
+  r := quest_coder.quest_coder_friend_respond(a, 'Ada', link::bigint, false);
+  assert r->>'result' = 'declined' and jsonb_array_length(r->'state'->'incoming') = 0, format('decline: %s', r);
+  sc := quest_coder.quest_coder_friends_state(c, 'Cy');
+  assert jsonb_array_length(sc->'outgoing') = 1, 'declined still shows as sent';
+  r := quest_coder.quest_coder_friend_request(c, 'Cy', sa->>'code');
+  assert r->>'result' = 'already_sent', format('no resend after decline: %s', r);
+  r := quest_coder.quest_coder_friend_remove(c, 'Cy', link::bigint);
+  assert jsonb_array_length(r->'outgoing') = 1, 'cancelling a declined request changes nothing';
+  -- a changes her mind and asks c: the link turns around.
+  r := quest_coder.quest_coder_friend_request(a, 'Ada', sc->>'code');
+  assert r->>'result' = 'sent', format('turn around: %s', r);
+  r := quest_coder.quest_coder_friend_request(c, 'Cy', sa->>'code');
+  assert r->>'result' = 'accepted', format('mutual request accepts: %s', r);
+
+  -- Remove, regenerate.
+  link := quest_coder.quest_coder_friends_state(a, 'Ada')->'friends'->0->>'id';
+  r := quest_coder.quest_coder_friend_remove(a, 'Ada', link::bigint);
+  assert jsonb_array_length(r->'friends') = 1, format('removed one friend: %s', r);
+  old_code := sa->>'code';
+  r := quest_coder.quest_coder_friend_regenerate_code(a, 'Ada Renamed');
+  assert r->>'code' <> old_code, 'new code';
+  assert (select display_name from quest_coder.players where user_id = a) = 'Ada Renamed', 'name follows the session';
+  r := quest_coder.quest_coder_friend_request(b, 'Bo', old_code);
+  assert r->>'result' = 'not_found', 'old code stops working';
+
+  -- Ten attempts an hour, wrong codes included.
+  for i in 1..12 loop r := quest_coder.quest_coder_friend_request(b, 'Bo', 'ZZZZ-ZZZZ'); end loop;
+  assert r->>'result' = 'rate_limited', format('rate limit: %s', r);
+  assert (select count(*) from quest_coder.friend_attempts where user_id = b) = 10, 'limited attempts are not recorded';
+end
+$$;
+
+
+-- Parties (202610080001): invites, join, ready, region, leave/lead hand-over, kick, offline drop, online dots.
+insert into auth.users(id) values ('00000000-0000-0000-0000-00000000000d') on conflict do nothing;
+do $$
+declare
+  a uuid := '00000000-0000-0000-0000-00000000000a';
+  b uuid := '00000000-0000-0000-0000-00000000000b';
+  c uuid := '00000000-0000-0000-0000-00000000000c';
+  d uuid := '00000000-0000-0000-0000-00000000000d';
+  r jsonb; link_ab text; link_ac text; link_ad text; inv text; pid text; member text;
+  regions text[] := array['forest-of-patience-climbing-stairs', 'spun-vault-binary-search'];
+begin
+  -- Fresh friendships for a with b, c, d.
+  delete from quest_coder.friend_links where a in (requester, addressee);
+  insert into quest_coder.friend_links(requester, addressee, status, responded_at) values (a, b, 'accepted', now()), (a, c, 'accepted', now()), (a, d, 'accepted', now());
+  perform quest_coder.quest_coder_friends_state(d, 'Dee');
+  link_ab := (select id::text from quest_coder.friend_links where requester = a and addressee = b);
+  link_ac := (select id::text from quest_coder.friend_links where requester = a and addressee = c);
+  link_ad := (select id::text from quest_coder.friend_links where requester = a and addressee = d);
+
+  r := quest_coder.quest_coder_party(a, 'Ada', '{"action":"state"}');
+  assert r->'state'->'party' = 'null'::jsonb and length(r->'state'->>'inbox') >= 32, format('no party yet: %s', r);
+  r := quest_coder.quest_coder_party(b, 'Bo', jsonb_build_object('action', 'invite', 'friend', link_ac));
+  assert r->>'result' = 'not_friend', format('b is not friends with c: %s', r);
+
+  r := quest_coder.quest_coder_party(a, 'Ada', jsonb_build_object('action', 'invite', 'friend', link_ab));
+  assert r->>'result' = 'invited', format('invite b: %s', r);
+  pid := r->'state'->'party'->>'id';
+  assert (r->'state'->'party'->'members'->0->>'leader')::boolean, 'inviter leads';
+  assert r->'topics' ? ('party:' || pid), format('topics: %s', r->'topics');
+  r := quest_coder.quest_coder_party(a, 'Ada', jsonb_build_object('action', 'invite', 'friend', link_ab));
+  assert r->>'result' = 'already_invited', 'renew';
+  r := quest_coder.quest_coder_party(a, 'Ada', jsonb_build_object('action', 'invite', 'friend', link_ac));
+  assert r->>'result' = 'invited', 'invite c';
+  r := quest_coder.quest_coder_party(a, 'Ada', jsonb_build_object('action', 'invite', 'friend', link_ad));
+  assert r->>'result' = 'full', format('2 invites + leader fill 3 seats: %s', r);
+
+  r := quest_coder.quest_coder_party(b, 'Bo', '{"action":"state"}');
+  assert jsonb_array_length(r->'state'->'incoming') = 1 and r->'state'->'incoming'->0->>'from' = 'Ada', format('b sees invite: %s', r);
+  inv := r->'state'->'incoming'->0->>'id';
+  r := quest_coder.quest_coder_party(c, 'Cy', jsonb_build_object('action', 'join', 'id', inv));
+  assert r->>'result' = 'not_found', 'only the invitee can join';
+  r := quest_coder.quest_coder_party(b, 'Bo', jsonb_build_object('action', 'join', 'id', inv));
+  assert r->>'result' = 'joined' and jsonb_array_length(r->'state'->'party'->'members') = 2, format('b joins: %s', r);
+  assert r->'state'->'party'->>'notice' = 'Bo joined the party.', 'join notice';
+
+  r := quest_coder.quest_coder_party(b, 'Bo', '{"action":"ready","ready":true}');
+  assert (r->'state'->'party'->'members'->1->>'ready')::boolean, 'b ready';
+  r := quest_coder.quest_coder_party(b, 'Bo', '{"action":"region","region":"spun-vault-binary-search"}', regions);
+  assert r->>'result' = 'not_leader', 'only the leader picks';
+  r := quest_coder.quest_coder_party(a, 'Ada', '{"action":"region","region":"nowhere"}', regions);
+  assert r->>'result' = 'unknown_region', 'region must be allowed';
+  r := quest_coder.quest_coder_party(a, 'Ada', '{"action":"region","region":"spun-vault-binary-search"}', regions);
+  assert r->'state'->'party'->>'region' = 'spun-vault-binary-search', 'region set';
+  assert not (r->'state'->'party'->'members'->1->>'ready')::boolean, 'region change clears ready';
+
+  -- The leader leaves: Bo (longest-standing) leads.
+  r := quest_coder.quest_coder_party(a, 'Ada', '{"action":"leave"}');
+  assert r->'state'->'party' = 'null'::jsonb, 'a left';
+  r := quest_coder.quest_coder_party(b, 'Bo', '{"action":"state"}');
+  assert (r->'state'->'party'->'members'->0->>'leader')::boolean and r->'state'->'party'->'members'->0->>'name' = 'Bo', format('lead passes: %s', r);
+
+  -- c accepts the still-open invite; Bo removes c.
+  inv := (quest_coder.quest_coder_party(c, 'Cy', '{"action":"state"}'))->'state'->'incoming'->0->>'id';
+  r := quest_coder.quest_coder_party(c, 'Cy', jsonb_build_object('action', 'join', 'id', inv));
+  assert r->>'result' = 'joined', format('c joins: %s', r);
+  member := r->'state'->'party'->'members'->1->>'id';
+  r := quest_coder.quest_coder_party(c, 'Cy', jsonb_build_object('action', 'kick', 'member', member));
+  assert r->>'result' = 'not_leader', 'members cannot kick';
+  r := quest_coder.quest_coder_party(b, 'Bo', jsonb_build_object('action', 'kick', 'member', member));
+  assert jsonb_array_length(r->'state'->'party'->'members') = 1 and r->'state'->'party'->>'notice' = 'Cy was removed from the party.', format('kick: %s', r);
+
+  -- Offline for 2 minutes in the lobby: dropped on the next call by anyone in the party.
+  inv := null;
+  update quest_coder.friend_links set status = 'accepted' where requester = a and addressee = b;
+  r := quest_coder.quest_coder_party(a, 'Ada', jsonb_build_object('action', 'invite', 'friend', link_ab));
+  inv := (quest_coder.quest_coder_party(b, 'Bo', '{"action":"state"}'))->'state'->'incoming'->0->>'id';
+  r := quest_coder.quest_coder_party(b, 'Bo', jsonb_build_object('action', 'join', 'id', inv));
+  assert r->>'result' = 'joined' and jsonb_array_length(r->'state'->'party'->'members') = 2, format('b switches parties: %s', r);
+  update quest_coder.player_presence set last_seen_at = now() - interval '3 minutes' where user_id = a;
+  r := quest_coder.quest_coder_party(b, 'Bo', '{"action":"state"}');
+  assert jsonb_array_length(r->'state'->'party'->'members') = 1 and (r->'state'->'party'->'members'->0->>'leader')::boolean, format('offline leader dropped: %s', r);
+
+  -- Online dots in the friends list.
+  r := quest_coder.quest_coder_friends_state(a, 'Ada');
+  assert (select bool_or((x->>'online')::boolean) from jsonb_array_elements(r->'friends') x where x->>'name' = 'Bo'), format('Bo online: %s', r);
+  assert not (select bool_or((x->>'online')::boolean) from jsonb_array_elements(r->'friends') x where x->>'name' = 'Dee'), 'Dee never checked in';
+end
+$$;
+
+-- Party questline (202610090001): START, claims, clears in the leader's world, rewards once.
+do $$
+declare
+  a uuid := '00000000-0000-0000-0000-00000000000a';
+  b uuid := '00000000-0000-0000-0000-00000000000b';
+  c uuid := '00000000-0000-0000-0000-00000000000c';
+  r jsonb; inv text;
+  vault text := 'spun-vault-binary-search';
+  quests text[] := array['spun-vault-binary-search/vault-keepers-ledger', 'spun-vault-binary-search/vault-find-the-seam', 'spun-vault-binary-search/vault-smooth-stretch'];
+  link_ab text := (select id::text from quest_coder.friend_links where requester = a and addressee = b);
+  link_ac text := (select id::text from quest_coder.friend_links where requester = a and addressee = c);
+  xp_before integer;
+begin
+  perform quest_coder.quest_coder_party_run(b, 'Bo', '{"action":"leave"}');
+  r := quest_coder.quest_coder_party_run(a, 'Ada', jsonb_build_object('action', 'invite', 'friend', link_ab));
+  assert r->>'result' = 'invited' and r->'state'->'party'->'run' = 'null'::jsonb, format('invite via run wrapper: %s', r);
+  inv := (quest_coder.quest_coder_party_run(b, 'Bo', '{"action":"state"}'))->'state'->'incoming'->0->>'id';
+  perform quest_coder.quest_coder_party_run(b, 'Bo', jsonb_build_object('action', 'join', 'id', inv));
+  r := quest_coder.quest_coder_party_run(a, 'Ada', '{"action":"start"}');
+  assert r->>'result' = 'no_region', format('start without region: %s', r);
+  perform quest_coder.quest_coder_party_run(a, 'Ada', jsonb_build_object('action', 'region', 'region', vault), array[vault]);
+  assert (quest_coder.quest_coder_party_run(a, 'Ada', '{"action":"start"}'))->>'result' = 'not_ready', 'start needs READY';
+  perform quest_coder.quest_coder_party_run(b, 'Bo', '{"action":"ready","ready":true}');
+  assert (quest_coder.quest_coder_party_run(b, 'Bo', '{"action":"start"}'))->>'result' = 'not_leader', 'only the leader starts';
+  r := quest_coder.quest_coder_party_run(a, 'Ada', '{"action":"start"}');
+  assert r->>'result' = 'ok' and r->'state'->'party'->'run' = jsonb_build_object('region', vault, 'claims', '[]'::jsonb), format('started: %s', r);
+  assert not (r->'state'->'party'->'members'->1->>'ready')::boolean, 'START resets READY';
+  assert r->'topics' ? ('party:' || (r->'state'->'party'->>'id')), format('start pings: %s', r->'topics');
+  assert (quest_coder.quest_coder_party_run(a, 'Ada', jsonb_build_object('action', 'region', 'region', vault), array[vault]))->>'result' = 'run_active', 'region locked during run';
+
+  assert (quest_coder.quest_coder_party_run(b, 'Bo', '{"action":"claim","quest":"boss-mimic-king"}', quests))->>'result' = 'unknown_quest', 'boss not claimable';
+  assert (quest_coder.quest_coder_party_run(b, 'Bo', '{"action":"claim","quest":"vault-find-the-seam"}', quests))->>'result' = 'ok', 'b claims seam';
+  assert (quest_coder.quest_coder_party_run(a, 'Ada', '{"action":"claim","quest":"vault-find-the-seam"}', quests))->>'result' = 'taken', 'taken';
+  r := quest_coder.quest_coder_party_run(b, 'Bo', '{"action":"claim","quest":"vault-smooth-stretch"}', quests);
+  assert jsonb_array_length(r->'state'->'party'->'run'->'claims') = 1 and r->'state'->'party'->'run'->'claims'->0->>'quest' = 'vault-smooth-stretch'
+    and (r->'state'->'party'->'run'->'claims'->0->>'you')::boolean, format('one claim at a time: %s', r);
+
+  assert quest_coder.quest_coder_party_claim_for(b, 'vault-find-the-seam') is null, 'released claim';
+  assert quest_coder.quest_coder_party_claim_for(b, 'vault-smooth-stretch')->>'leader' = a::text, 'claim in the leader''s world';
+  r := quest_coder.quest_coder_party_record_clear(b, 'vault-smooth-stretch');
+  assert (r->>'firstReward')::boolean and (r->>'cleared')::boolean, format('first clear: %s', r);
+  assert not (quest_coder.quest_coder_party_record_clear(b, 'vault-smooth-stretch')->>'firstReward')::boolean, 'rewards once';
+  assert quest_coder.quest_coder_party_rewarded(b, 'vault-smooth-stretch') and not quest_coder.quest_coder_party_rewarded(c, 'vault-smooth-stretch'), 'rewarded lookup';
+  assert (quest_coder.quest_coder_party_run(a, 'Ada', '{"action":"state"}'))->'state'->'party'->>'notice' = 'Bo cleared their quest.', 'clear notice';
+  assert (quest_coder.quest_coder_party_run(b, 'Bo', '{"action":"unclaim","quest":"vault-smooth-stretch"}'))->>'result' = 'not_found', 'cleared claims stay';
+
+  perform quest_coder.quest_coder_credit_clear(a, 'vault-smooth-stretch');
+  perform quest_coder.quest_coder_credit_clear(a, 'vault-smooth-stretch');
+  assert (select (payload->'cleared'->>'vault-smooth-stretch')::boolean from quest_coder.progress where user_id = a), 'leader world cleared';
+  xp_before := coalesce((select (payload->'rewards'->>'xp')::integer from quest_coder.progress where user_id = b), 0);
+  r := quest_coder.quest_coder_grant_party_reward(b, '{"challengeId":"vault-smooth-stretch","baseXp":40,"shards":0,"gold":10,"skill":"binary-search"}');
+  assert r->'grant'->>'reason' = 'party reward grant' and (r->'progress'->'rewards'->>'xp')::integer = xp_before + 40, format('solver reward: %s', r);
+  assert r->'progress'->'cleared'->'vault-smooth-stretch' is null, 'solver''s own campaign does not move';
+
+  -- Cy joins mid-run, claims, leaves: the claim is free again; Bo's cleared one stays.
+  perform quest_coder.quest_coder_party_run(a, 'Ada', jsonb_build_object('action', 'invite', 'friend', link_ac));
+  inv := (quest_coder.quest_coder_party_run(c, 'Cy', '{"action":"state"}'))->'state'->'incoming'->0->>'id';
+  perform quest_coder.quest_coder_party_run(c, 'Cy', jsonb_build_object('action', 'join', 'id', inv));
+  perform quest_coder.quest_coder_party_run(c, 'Cy', '{"action":"claim","quest":"vault-keepers-ledger"}', quests);
+  perform quest_coder.quest_coder_party_run(c, 'Cy', '{"action":"leave"}');
+  r := quest_coder.quest_coder_party_run(a, 'Ada', '{"action":"state"}');
+  assert jsonb_array_length(r->'state'->'party'->'run'->'claims') = 1, format('left claim released: %s', r);
+  assert quest_coder.quest_coder_party_claim_for(c, 'vault-keepers-ledger') is null, 'no claim after leaving';
+  assert (quest_coder.quest_coder_party_run(a, 'Ada', '{"action":"claim","quest":"vault-keepers-ledger"}', quests))->>'result' = 'ok', 'claim free again';
+
+  assert (quest_coder.quest_coder_party_run(b, 'Bo', '{"action":"end_run"}'))->>'result' = 'not_leader', 'only the leader ends';
+  r := quest_coder.quest_coder_party_run(a, 'Ada', '{"action":"end_run"}');
+  assert r->'state'->'party'->'run' = 'null'::jsonb and not exists (select 1 from quest_coder.party_claims), format('ended: %s', r);
+end
+$$;
+
+-- Party boss fight tables (202610100001): log order, cascades from the party.
+do $$
+declare
+  a uuid := '00000000-0000-0000-0000-00000000000a';
+  pid uuid := (select party_id from quest_coder.party_members where user_id = '00000000-0000-0000-0000-00000000000a');
+  s1 bigint; s2 bigint;
+begin
+  assert pid is not null, 'Ada still has a party';
+  insert into quest_coder.party_boss(party_id, boss_id, region) values (pid, 'boss-mimic-king', 'spun-vault-binary-search');
+  insert into quest_coder.party_boss_fighters(party_id, user_id, state, last_seen) values (pid, a, 'joined', now());
+  insert into quest_coder.party_boss_updates(party_id, user_id, data) values (pid, a, 'AAAA') returning seq into s1;
+  insert into quest_coder.party_boss_updates(party_id, user_id, data) values (pid, a, 'AAAA') returning seq into s2;
+  assert s2 > s1, 'updates are ordered';
+  insert into quest_coder.party_boss_votes(party_id, target, voter) values (pid, a, a);
+  begin
+    insert into quest_coder.party_boss_fighters(party_id, user_id, state) values (pid, '00000000-0000-0000-0000-00000000000b', 'sleeping');
+    raise exception 'bad fighter state unexpectedly allowed';
+  exception when check_violation then null;
+  end;
+  update quest_coder.party_boss set status = 'grading' where party_id = pid and status = 'fighting';
+  assert (select status from quest_coder.party_boss where party_id = pid) = 'grading', 'status compare-and-set';
+  delete from quest_coder.parties where id = pid;
+  assert not exists (select 1 from quest_coder.party_boss_updates where party_id = pid)
+     and not exists (select 1 from quest_coder.party_boss_fighters where party_id = pid)
+     and not exists (select 1 from quest_coder.party_boss_votes where party_id = pid), 'the fight goes with the party';
+end
+$$;
+
 set role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', false);
 do $$
@@ -128,6 +389,46 @@ begin
   begin
     perform quest_coder.quest_coder_record_activity('00000000-0000-0000-0000-00000000000b', current_date);
     raise exception 'authenticated activity RPC unexpectedly allowed';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform quest_coder.quest_coder_friends_state('00000000-0000-0000-0000-00000000000b', 'x');
+    raise exception 'authenticated friends RPC unexpectedly allowed';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform 1 from quest_coder.friend_links;
+    raise exception 'authenticated friend_links read unexpectedly allowed';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform quest_coder.quest_coder_party('00000000-0000-0000-0000-00000000000b', 'x', '{"action":"state"}');
+    raise exception 'authenticated party RPC unexpectedly allowed';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform quest_coder.quest_coder_credit_clear('00000000-0000-0000-0000-00000000000b', 'x');
+    raise exception 'authenticated credit_clear unexpectedly allowed';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform 1 from quest_coder.party_boss_updates;
+    raise exception 'authenticated party_boss_updates read unexpectedly allowed';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform 1 from quest_coder.party_claims;
+    raise exception 'authenticated party_claims read unexpectedly allowed';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform 1 from quest_coder.party_members;
+    raise exception 'authenticated party_members read unexpectedly allowed';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform 1 from quest_coder.players;
+    raise exception 'authenticated players read unexpectedly allowed';
   exception when insufficient_privilege then null;
   end;
 end

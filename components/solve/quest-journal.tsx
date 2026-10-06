@@ -24,14 +24,15 @@ function useViewport() {
  * Desktop: floats over the page; drag it by the leather binding, resize it from the dog-ear, and keep
  * coding while it's open. Phones (`docked`): full screen and modal; close it to get back to the editor.
  */
-export function QuestJournal({ dialogRef, onKeyDown, title, subtitle, onClose, path, onSelect, tabs, activeTab, tabRefs, onTab, children, footer, docked, layout, onLayoutCommit }: {
+export function QuestJournal({ dialogRef, onKeyDown, title, subtitle, onClose, path = [], onSelect = () => undefined, tabs, activeTab, tabRefs, onTab, children, footer, docked, layout, onLayoutCommit, idPrefix = "quest-notebook", label = "Quest Notebook", testId = "quest-notebook" }: {
   dialogRef: RefObject<HTMLElement | null>;
   onKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
   title: string;
   subtitle: string;
   onClose: () => void;
-  path: JournalPathNode[];
-  onSelect: (id: string) => void;
+  /** The mini quest path; omitted for other books (e.g. Friends). */
+  path?: JournalPathNode[];
+  onSelect?: (id: string) => void;
   tabs: readonly string[];
   activeTab: string;
   tabRefs: RefObject<Array<HTMLButtonElement | null>>;
@@ -42,7 +43,12 @@ export function QuestJournal({ dialogRef, onKeyDown, title, subtitle, onClose, p
   docked: boolean;
   layout?: NotebookLayout;
   onLayoutCommit: (layout: NotebookLayout) => void;
+  /** Same book, different contents: ids, cover label and test id (defaults: the Quest Notebook). */
+  idPrefix?: string;
+  label?: string;
+  testId?: string;
 }) {
+  const noun = idPrefix === "quest-notebook" ? "notebook" : label.toLowerCase();
   const viewport = useViewport();
   const [rect, setRect] = useState<Rect | null>(null);
   const drag = useRef<{ mode: "move" | "resize"; startX: number; startY: number; start: Rect } | null>(null);
@@ -101,16 +107,16 @@ export function QuestJournal({ dialogRef, onKeyDown, title, subtitle, onClose, p
   const leather = useLeather();
   const style = docked || !rect ? undefined : { left: rect.x, top: rect.y, width: rect.w, height: rect.h };
   const tabList = (
-    <div className={sideTabs ? "mq-journal-tabs mq-journal-tabs--side" : "mq-journal-tabs mq-journal-tabs--row"} role="tablist" aria-label="Quest notebook tabs" data-layout={sideTabs ? "side" : "row"}>
+    <div className={sideTabs ? "mq-journal-tabs mq-journal-tabs--side" : "mq-journal-tabs mq-journal-tabs--row"} role="tablist" aria-label={`${label} tabs`} data-layout={sideTabs ? "side" : "row"}>
       {tabs.map((tab, index) => (
         <button
           type="button"
           ref={(element) => { tabRefs.current[index] = element; }}
           key={tab}
-          id={`quest-notebook-tab-${tab.toLowerCase()}`}
+          id={`${idPrefix}-tab-${tab.toLowerCase().replace(/\s+/g, "-")}`}
           role="tab"
           aria-selected={activeTab === tab}
-          aria-controls={`quest-notebook-panel-${tab.toLowerCase()}`}
+          aria-controls={`${idPrefix}-panel-${tab.toLowerCase().replace(/\s+/g, "-")}`}
           tabIndex={activeTab === tab ? 0 : -1}
           className="mq-journal-tab"
           onClick={() => onTab(tab)}
@@ -121,13 +127,13 @@ export function QuestJournal({ dialogRef, onKeyDown, title, subtitle, onClose, p
   return (
     <aside
       ref={dialogRef}
-      id="quest-notebook-dialog"
+      id={`${idPrefix}-dialog`}
       role="dialog"
       aria-modal={docked ? "true" : "false"}
-      aria-labelledby="quest-notebook-title"
-      aria-describedby="quest-notebook-description"
+      aria-labelledby={`${idPrefix}-title`}
+      aria-describedby={`${idPrefix}-description`}
       onKeyDown={onKeyDown}
-      data-testid="quest-notebook"
+      data-testid={testId}
       data-docked={docked || undefined}
       data-tabs={sideTabs ? "side" : "row"}
       className="quest-notebook-panel mq-notebook"
@@ -147,22 +153,22 @@ export function QuestJournal({ dialogRef, onKeyDown, title, subtitle, onClose, p
         onPointerCancel={onPointerUp}
       >
         {docked ? null : (
-          <button type="button" data-grip className="mq-notebook__grip" aria-label="Move notebook (arrow keys; Shift for bigger steps)" onKeyDown={(event) => onGripKey(event, "move")}>
+          <button type="button" data-grip className="mq-notebook__grip" aria-label={`Move ${noun} (arrow keys; Shift for bigger steps)`} onKeyDown={(event) => onGripKey(event, "move")}>
             <span aria-hidden="true">⠿</span>
           </button>
         )}
         <div className="min-w-0 flex-1">
-          <p className="mq-notebook__label">Quest Notebook</p>
-          <h2 id="quest-notebook-title" className="mq-notebook__title">{title}</h2>
+          <p className="mq-notebook__label">{label}</p>
+          <h2 id={`${idPrefix}-title`} className="mq-notebook__title">{title}</h2>
         </div>
-        <button type="button" className="mq-notebook__clasp" aria-label="Close" title="Close notebook" onClick={onClose}><span aria-hidden="true">✕</span></button>
+        <button type="button" className="mq-notebook__clasp" aria-label="Close" title={`Close ${noun}`} onClick={onClose}><span aria-hidden="true">✕</span></button>
       </div>
 
       <div className="mq-notebook__pages">
         <div className="mq-notebook__body">
           {sideTabs ? null : tabList}
-          <p id="quest-notebook-description" className="m-0 mb-2 text-sm text-[var(--mq-inkMuted)]">{subtitle}</p>
-          <div className="mb-3" aria-label="Mini quest path" role="group">
+          <p id={`${idPrefix}-description`} className="m-0 mb-2 text-sm text-[var(--mq-inkMuted)]">{subtitle}</p>
+          {path.length ? <div className="mb-3" aria-label="Mini quest path" role="group">
             <div className="flex flex-wrap items-center gap-2">
               {path.map((node, index) => (
                 <span key={node.id} className="flex items-center gap-2">
@@ -182,8 +188,8 @@ export function QuestJournal({ dialogRef, onKeyDown, title, subtitle, onClose, p
                 </span>
               ))}
             </div>
-          </div>
-          <div id={`quest-notebook-panel-${activeTab.toLowerCase()}`} role="tabpanel" aria-labelledby={`quest-notebook-tab-${activeTab.toLowerCase()}`} tabIndex={0} className="mq-notebook__panel">
+          </div> : null}
+          <div id={`${idPrefix}-panel-${activeTab.toLowerCase().replace(/\s+/g, "-")}`} role="tabpanel" aria-labelledby={`${idPrefix}-tab-${activeTab.toLowerCase().replace(/\s+/g, "-")}`} tabIndex={0} className="mq-notebook__panel">
             {children}
           </div>
           {footer ? <div className="mq-notebook__footer">{footer}</div> : null}
@@ -193,7 +199,7 @@ export function QuestJournal({ dialogRef, onKeyDown, title, subtitle, onClose, p
             type="button"
             className="mq-notebook__dogear"
             data-testid="notebook-resize"
-            aria-label="Resize notebook (arrow keys; Shift for bigger steps)"
+            aria-label={`Resize ${noun} (arrow keys; Shift for bigger steps)`}
             onPointerDown={(event) => onPointerDown(event, "resize")}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}

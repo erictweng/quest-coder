@@ -949,3 +949,148 @@ button.mq-hm-pin:hover { filter: brightness(1.05); transform: translateY(-2px); 
 .mq-camp__art--vault { background: #6B5A78; }
 .mq-camp-banner--vault { background: repeating-linear-gradient(0deg, #3A3746 0 22px, #2B2933 22px 24px) top / 100% 48% no-repeat, #5A3A22; }
 .mq-finale__fog--open { opacity: 1; background: #3A3746; }
+
+/* ── Friends (C1): the toggle on the map and the friends book (Quest Notebook chrome) ── */
+.mq-friends-toggle { position: fixed; z-index: 55; right: 20px; bottom: 20px; }
+/* The map legend steps left so the Friends button never covers it. */
+@media (min-width: 640px) { .mq-hm-legend { right: 196px; } }
+.mq-friends-count { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 5px; background: var(--mq-inkRuby); color: var(--mq-parchment); font: 700 13px/1 var(--mq-digits), ui-monospace, monospace; }
+.mq-friend { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; grid-auto-flow: column; grid-auto-columns: auto; align-items: center; gap: 10px; padding: 8px 10px; border: 2px solid var(--mq-parchmentEdge); background: var(--mq-parchment2); }
+.mq-friend--empty { grid-template-columns: 1fr; justify-items: start; }
+.mq-friend__av { display: grid; place-items: center; width: 44px; height: 44px; background: var(--mq-stone); border: 2px solid var(--mq-ink); }
+.mq-friend__name { display: block; font-size: 17px; color: var(--mq-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mq-friend__sub { display: block; font-size: 14px; color: var(--mq-inkMuted); }
+.mq-friend__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.mq-friend .mq-btn { min-height: 36px; padding: 2px 12px; font-size: 14px; }
+.mq-friend__head { margin: 6px 0 0; font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--mq-inkMuted); }
+.mq-friend-code { margin: 0; padding: 10px; text-align: center; font: 700 28px/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 4px; color: var(--mq-ink); background: var(--mq-parchment2); border: 3px dashed var(--mq-goldDark); user-select: all; }
+.mq-friend-input { flex: 1 1 10rem; min-width: 0; min-height: 40px; padding: 4px 10px; font: 700 18px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 2px; color: var(--mq-ink); background: var(--mq-parchment); border: 2px solid var(--mq-ink); text-transform: uppercase; }
+.mq-friend-input:focus-visible { outline: 3px solid var(--mq-goldDark); outline-offset: 2px; }
+@media (max-width: 639px) {
+  .mq-friends-toggle { right: 10px; bottom: 76px; }
+  .mq-friend { grid-template-columns: 40px minmax(0, 1fr); }
+  .mq-friend > .mq-btn, .mq-friend > .mq-friend__actions { grid-column: 1 / -1; justify-self: end; }
+  .mq-friend.mq-friend--empty { grid-template-columns: 1fr; }
+  .mq-friend.mq-friend--empty > .mq-btn { justify-self: start; }
+}
+
+/* ── Parties (C2): rows under the map's player card, the red READY mark, the invite toast ── */
+.mq-hm-left { position: absolute; z-index: 5; left: 18px; top: 22px; width: 310px; display: grid; gap: 8px; align-content: start; }
+.mq-hm-left .mq-hm-badge { position: relative; left: auto; top: auto; right: auto; width: auto; }
+.mq-party { display: grid; gap: 8px; }
+.mq-party-me { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 6px 10px; background: rgba(15, 14, 19, 0.85); color: var(--mq-textMuted); font-size: 14px; }
+.mq-party-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.mq-party-row .mq-hm-badge__toggle:disabled { cursor: default; }
+.mq-party-row .mq-hm-badge__toggle { padding-bottom: 4px; }
+.mq-party-row .mq-hm-badge__av[data-offline] { opacity: 0.45; }
+.mq-party-state { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 10px 72px; }
+.mq-party-chip { padding: 1px 6px; border: 2px solid currentColor; background: var(--mq-stone2); font-size: 13px; font-weight: 700; line-height: 16px; }
+.mq-party-chip--lead, .mq-party-chip--wait { color: var(--mq-gold); }
+.mq-party-chip--ok { color: var(--mq-emerald); }
+.mq-party-chip--off { color: var(--mq-ruby); }
+.mq-party-menu { display: flex; padding: 0 12px 12px; }
+.mq-party-menu .mq-btn { min-height: 36px; padding: 2px 12px; font-size: 14px; }
+.mq-party-seat { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; padding: 8px 12px; border: 3px dashed var(--mq-stoneLight); background: rgba(15, 14, 19, 0.85); color: var(--mq-textMuted); font-size: 14px; }
+.mq-party-seat b { color: var(--mq-text); }
+.mq-party-link { min-height: 32px; padding: 2px 8px; background: var(--mq-stone2); border: 2px solid var(--mq-stoneLight); color: var(--mq-text); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.mq-party-link:hover { border-color: var(--mq-gold); }
+.mq-party-link:focus-visible, .mq-party-mark__word:focus-visible { outline: 3px solid var(--mq-gold); outline-offset: 2px; }
+.mq-party-notice { margin: 0; padding: 6px 10px; background: rgba(15, 14, 19, 0.85); border-left: 4px solid var(--mq-gold); color: var(--mq-text); font-size: 14px; }
+.mq-party-notice.is-warn { border-left-color: var(--mq-ruby); }
+.mq-party-mark { position: absolute; z-index: 5; right: 44px; bottom: 96px; display: grid; justify-items: end; gap: 4px; pointer-events: none; }
+.mq-party-mark__trail { width: 230px; height: 64px; margin: 0 40px -18px 0; }
+.mq-party-mark__trail path { fill: none; stroke: #9E1F2A; stroke-width: 4; stroke-dasharray: 10 8; stroke-linecap: square; }
+.mq-party-mark__word { margin: 0; padding: 4px 12px; pointer-events: auto; background: none; border: 0; color: #9E1F2A; font: 700 60px/1 var(--mq-font); letter-spacing: 6px; transform: rotate(-7deg); text-shadow: 2px 2px 0 rgba(241, 226, 191, 0.85); cursor: pointer; }
+p.mq-party-mark__word { cursor: default; }
+.mq-party-mark__word:hover:not(:disabled) { color: #C21E29; }
+.mq-party-mark__word[aria-pressed="true"] { color: #7A1E25; }
+.mq-party-mark__note { margin: 0 16px 0 0; padding: 2px 8px; transform: rotate(-7deg); background: rgba(241, 226, 191, 0.92); color: var(--mq-inkRuby); font-size: 16px; font-weight: 700; pointer-events: auto; }
+.mq-party-invite.mq-levelup-toast { pointer-events: auto; z-index: 61; }
+.mq-party-invite .mq-loot__bar { display: grid; gap: 2px; }
+.mq-party-invite__btns { display: flex; gap: 6px; margin-top: 6px; }
+.mq-party-invite__btns .mq-btn { min-height: 36px; padding: 2px 14px; font-size: 15px; }
+.mq-hm-pop__party { margin: 8px 0 0; color: var(--mq-gold); font-weight: 700; }
+.mq-friend__dot { display: inline-block; width: 10px; height: 10px; margin-right: 5px; border: 2px solid var(--mq-ink); vertical-align: -1px; }
+.mq-friend__dot.is-on { background: var(--mq-inkEmerald); }
+@media (max-width: 639px) {
+  .mq-hm-left { left: 10px; top: 16px; right: 66px; width: auto; }
+  .mq-party-mark { right: 12px; bottom: 150px; }
+  .mq-party-mark__word { font-size: 42px; }
+  .mq-party-mark__trail { width: 150px; }
+  .mq-party-invite.mq-levelup-toast { left: 8px; right: 8px; top: auto; bottom: 136px; }
+  .mq-party-invite .mq-loot__bar { min-width: 0; max-width: none; flex: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .mq-party-mark__word { transition: none; } }
+@media (max-width: 639px) { .mq-friend { grid-auto-flow: row; } }
+
+/* ── Party questline (C3): a parchment note pinned bottom-right of the map ── */
+.mq-party-run { position: absolute; z-index: 5; right: 24px; bottom: 84px; width: min(430px, calc(100% - 360px)); min-width: 300px; display: grid; gap: 8px; padding: 12px 14px; background: var(--mq-parchment); color: var(--mq-ink); border: 3px solid #9E1F2A; box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45); }
+.mq-party-run__head { display: grid; gap: 2px; font-size: 15px; }
+.mq-party-run__head b { color: var(--mq-inkRuby); font-size: 18px; letter-spacing: 1px; }
+.mq-party-run__world { color: var(--mq-inkRuby); font-weight: 700; }
+.mq-party-run__list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.mq-party-run__row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 40px; padding: 4px 8px; border: 2px solid var(--mq-parchmentEdge); background: var(--mq-parchment2); font-size: 15px; }
+.mq-party-run__row--boss { border-style: dashed; }
+.mq-party-run__label { font-weight: 700; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.mq-party-run__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mq-party-run__state { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.mq-party-run .mq-party-chip { background: var(--mq-parchment); }
+.mq-party-run .mq-party-chip--ok { color: var(--mq-inkEmerald); }
+.mq-party-run .mq-party-chip--wait { color: var(--mq-ink); }
+.mq-party-run .mq-party-link { background: var(--mq-parchment); color: var(--mq-ink); border-color: var(--mq-ink); }
+.mq-party-run__go { min-height: 32px; padding: 2px 10px; font-size: 14px; }
+.mq-party-run__end { justify-self: end; }
+.mq-party-run .mq-party-link:focus-visible, .mq-party-run__go:focus-visible { outline: 3px solid var(--mq-inkRuby); outline-offset: 2px; }
+.mq-party-quest-note { margin: 0 0 8px; }
+@media (max-width: 639px) {
+  .mq-party-run { left: 10px; right: 10px; bottom: 136px; width: auto; min-width: 0; }
+  .mq-party-run__row { grid-template-columns: 34px minmax(0, 1fr); }
+  .mq-party-run__state { grid-column: 1 / -1; justify-content: flex-start; }
+}
+.mq-party-run__toggle { display: flex; justify-content: space-between; align-items: center; min-height: 32px; padding: 0; background: none; border: 0; color: var(--mq-inkRuby); font: inherit; cursor: pointer; text-align: left; }
+.mq-party-run__toggle:focus-visible { outline: 3px solid var(--mq-inkRuby); outline-offset: 2px; }
+.mq-party-run__body { display: grid; gap: 8px; }
+.mq-party-run__body[hidden] { display: none; }
+
+/* ── Party boss fight (C4): banner, party strip with stamps and pings, shared CodeMirror editor ── */
+.mq-boss-together { display: flex; flex-direction: column; gap: 8px; min-height: 0; flex: 1 1 auto; }
+.mq-boss-banner { margin: 0; padding: 8px 12px; border-left: 4px solid var(--mq-gold); background: var(--mq-stone); color: var(--mq-text); font-size: 15px; }
+.mq-boss-banner.is-warn { border-left-color: var(--mq-ruby); }
+.mq-boss-banner.is-good { border-left-color: var(--mq-emerald); }
+.mq-boss-banner b { color: var(--mq-parchment); }
+.mq-boss-inline { min-height: 32px; margin-left: 8px; padding: 2px 10px; font-size: 14px; }
+.mq-boss-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 8px 10px; background: var(--mq-stone); border: 2px solid var(--mq-stoneLight); font-size: 14px; }
+.mq-boss-who { display: flex; flex-wrap: wrap; gap: 6px; }
+.mq-boss-stamp { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 2px 8px; border: 2px solid var(--c); background: #17151C; color: var(--mq-text); font-weight: 700; }
+.mq-boss-stamp i { width: 10px; height: 10px; background: var(--c); }
+.mq-boss-stamp.is-done { background: color-mix(in srgb, var(--c) 18%, #17151C); }
+.mq-boss-stamp.is-off { border-style: dashed; }
+.mq-boss-stamp small { font-size: 13px; font-weight: 400; color: var(--mq-textMuted); }
+.mq-boss-pings { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+.mq-boss-pings button { min-height: 32px; padding: 2px 10px; background: var(--mq-stone2); border: 2px solid var(--mq-stoneLight); color: var(--mq-parchment); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.mq-boss-pings button:hover:not(:disabled) { border-color: var(--mq-gold); }
+.mq-boss-pings button:disabled { opacity: 0.55; cursor: not-allowed; }
+.mq-boss-pings button:focus-visible { outline: 3px solid var(--mq-gold); outline-offset: 2px; }
+.mq-boss-editor { min-height: max(16rem, calc(100dvh - 22rem)); height: 100%; }
+.mq-boss-editor .cm-editor { height: 100%; min-height: inherit; }
+.mq-boss-loading { margin: 0; padding: 12px; color: var(--mq-textMuted); }
+.mq-boss-ping-gutter { width: 22px; }
+.mq-boss-ping-flag { display: inline-block; width: 20px; height: 20px; background: var(--c); line-height: 20px; text-align: center; font-size: 12px; }
+.mq-boss-ping-note { margin-left: 16px; padding: 0 6px; background: var(--mq-parchment); color: var(--mq-stone); border: 2px solid var(--c); font: 700 13px/18px var(--mq-font, sans-serif); white-space: nowrap; }
+.mq-boss-toast.mq-party-invite.mq-levelup-toast { bottom: 230px; }
+@media (max-width: 639px) {
+  .mq-boss-pings { margin-left: 0; width: 100%; }
+  .mq-boss-pings button { flex: 1; padding: 2px 4px; }
+  .mq-boss-toast.mq-party-invite.mq-levelup-toast { bottom: 250px; }
+  .mq-boss-editor { min-height: 22rem; }
+}
+/* Pixelify Sans joins "fi" into one glyph ("fight" read as "Aght"): no ligatures anywhere. */
+body { font-variant-ligatures: no-common-ligatures; }
+.mq-boss-vote { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+.mq-boss-vote .mq-boss-inline { margin-left: 0; }
+.mq-boss-count { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.mq-boss-won { position: fixed; z-index: 70; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(560px, calc(100vw - 24px)); padding: 18px 20px; background: var(--mq-parchment); color: var(--mq-stone); border: 4px solid #9E1F2A; box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.55); }
+.mq-boss-won h3 { margin: 0 0 6px; color: var(--mq-inkRuby); font-size: 28px; letter-spacing: 2px; }
+.mq-boss-won p { margin: 0; font-size: 16px; }
+.mq-boss-won ul { margin: 8px 0 12px; padding-left: 18px; font-size: 16px; }
+.mq-boss-won li { margin: 3px 0; }

@@ -5,15 +5,15 @@ import { levelFromXp } from "../../lib/levels";
 import { PixelSprite, type SpriteName } from "../medieval/sprites";
 
 /** Where the main nav can take you. */
-export type NavTarget = "hub" | "campaigns" | "questions" | "profile";
+export type NavTarget = "hub" | "campaigns" | "questions" | "profile" | "coop";
 
 type NavItem = { target: NavTarget | null; label: string; icon: SpriteName; soon?: boolean };
 
-/** Shared by the top bar (desktop) and the tab bar (phones). Co-op is a placeholder until it is designed. */
+/** Shared by the top bar (desktop) and the tab bar (phones). Co-op opens the map with the friends book (parties). */
 export const NAV_ITEMS: NavItem[] = [
   { target: "campaigns", label: "Campaigns", icon: "map" },
   { target: "questions", label: "Quests", icon: "board" },
-  { target: null, label: "Co-op", icon: "party", soon: true }
+  { target: "coop", label: "Co-op", icon: "party" }
 ];
 
 function isCurrent(target: NavTarget | null, current: string) {

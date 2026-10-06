@@ -49,7 +49,8 @@ export const MEDIEVAL_TEXT_PAIRS = [
   // Notebook binding text on the lightest leather grain, and notes ink on paper.
   ...(["text", "gold"] as const).flatMap((fg) => [pair(fg, "leather"), pair(fg, "leatherLight")]),
   pair("inkBlue", "parchment"),
-  pair("inkBlue", "parchment2")
+  pair("inkBlue", "parchment2"),
+  pair("parchment", "inkRuby") // friends request count badge
 ];
 
 /** Swatches shown on the style tile, with the background each one is checked against. */

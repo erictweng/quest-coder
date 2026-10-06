@@ -1,0 +1,50 @@
+# Parties (C2)
+
+Second step of party play (plan: `.hermes/plans/2026-10-02_coop-party.md`; friends: `docs/FRIENDS.md`).
+
+## What players see
+- **Party rows under your map player card**: a line with your chip (♛ Party leader / ✓ Ready / … Not ready), "Party N of 3" and **Leave party**; then each other member as a player card (avatar, level, XP, ♛ Leader / Ready / Not ready, Offline); invites on the way ("Invite sent to … waiting", Cancel); empty seats ("+ Invite" opens the friends book). A short note says who joined, left, was removed or dropped.
+- **Friends book**: online dot per friend, and **Party** to invite (or "In your party" / "Invited" / "Party full").
+- **Invite**: the level-up toast (bottom-right), "Party invite! X wants you in their party", region and seats, **Join** / **Not now**. It never takes focus (you may be typing code); screen readers hear it.
+- **Red pirate-map mark** (bottom-right of the map): members press **READY?** → **READY ✓** (press again to cancel). The leader sees "Waiting for … to be ready…", then **✕ ALL READY**. START arrives with the party questline (C3).
+- **Party region**: the leader opens a region's map card → "♛ Make this the party's region". Any region the leader has discovered (members join the leader's world; see progression below).
+- **Co-op** in the nav is live: it opens the map with the friends book.
+
+## Rules (`lib/party.ts`; both stores)
+- One party at a time, 3 seats (members + pending invites). Any member can invite an accepted friend, online or not; invites last 10 minutes. Joining another party leaves your current one.
+- Leader leaves → the longest-standing member leads. Last one out ends the party. The leader can remove members.
+- In the lobby, a member not seen for 2 minutes is dropped, with a note.
+- Lineup or region changes clear everyone's READY.
+- The browser sees party ids, member/invite row ids and its own inbox key only.
+
+## Progression
+- **Campaign party** = the leader's world: clears and unlocks count for the **leader** only; members still get rewards (XP etc.) but their own campaign progress doesn't move.
+- **Co-op quests** (C5): everyone unlocks and completes.
+
+## Party questline (C3)
+- When a region is set and every member is READY, the leader sees a red **✕ START**. START clears READY and opens the questline card (bottom-right of the map; folded on phones).
+- Each member **claims** one quest at a time (Claim / Open my quest / Release); claiming another releases your unfinished one. Quest order doesn't matter inside a party, and a claimed quest is playable even if it's locked in your own campaign. Bosses can't be claimed.
+- Member rows show "✎ Solving Q2" and "✓ Cleared N". The solve screen says "⚔ Party quest" and whose world it counts in.
+- A passed **Submit** on your claim: the clear goes to the **current leader's** campaign (no XP for the leader); the solver gets the quest's XP / gold / skill XP (`party reward grant`), and their own campaign doesn't move.
+- **Replays are allowed, rewards are paid once per player and quest, ever.** Already cleared solo → a party clear pays nothing. Already rewarded in a party → a later solo first clear counts in your campaign but pays nothing. If the leader solves their own claim, it's a normal clear.
+- Leaving releases unfinished claims; cleared ones stay. The region can't change during a questline; the leader can **End questline**.
+- The boss row shows "Clear all 3", then "Gate open · fight together soon" (C4).
+
+## Boss fight together (C4)
+- When the party has cleared every quest of the questline, the leader presses **⚔ Fight together** on the questline card. Members get a toast (**Join** / Not now) and can also **Join the fight** from the card; anyone can **Leave fight** and rejoin until the boss falls.
+- **Shared editor:** CodeMirror 6 + Yjs (`y-codemirror.next`), loaded only for the party fight. Everyone types in one document; each cursor carries its owner's name and colour. Run basic stays personal (your browser runs the shared code).
+- **Server relay:** every 250 ms while typing, the browser sends its Yjs updates and its cursor (awareness) to `POST /api/party/boss`; the server checks them (valid update, at most 20,000 characters), appends them to the fight's log, compacts the log past 200 rows, and pings `party:<id>`. Others fetch what's new (1 s polling without Realtime, 5 s heartbeat with it). The server keeps the document, so the code it grades is exactly what everyone sees. A refused edit makes that browser rebuild its copy from the server's.
+- **Pings:** 👀 Look here / ✅ Done / ❓ Help pin to the sender's cursor line (gutter flag + note) for 10 s.
+- **Shared Submit (C4b):** the Submit button reads "Submit Boss · 1 of 3". Each Submit is tied to the server's current version (`head`) of the code; any edit makes earlier Submits not count (the banner names who changed it). You can take your Submit back. When every fighter still in the fight has submitted the current version, the server grades **its own copy** once on the runner (status `grading`, then `won` or back to `fighting` with "9 of 12 tests passed" and every Submit reset). Each Submit counts toward that player's streak.
+- **Disconnects:** a fighter not seen for 12 s shows "⚠ connection lost m:ss"; after 60 s the others get **Continue without X?** Everyone still connected must agree (**Keep waiting** takes your vote back). Voted-out or departed fighters can rejoin until the boss falls; reconnecting cancels votes against you. A player who isn't in the fight at the end gets no boss rewards.
+- **The win:** the clear counts in the leader's world (if the leader had already been rewarded for this boss in someone else's party, it clears without paying again). Every fighter gets the boss XP, gold and Shard **once per player and boss, ever**: already cleared solo or rewarded in an earlier party → nothing more. Hint/solution penalties apply only to whoever opened them. The victory card lists each fighter's line; the questline card then shows "✓ Boss defeated".
+- Fights belong to the running questline: a new or ended questline ends the fight. Storage: `party_boss*` tables (local SQLite, Supabase migration `202610100001`, service role only).
+
+## Live updates
+- The server stores the party. After each change it sends an **empty** Supabase Realtime broadcast to `party:<id>` and `inbox:<key>`; browsers then `GET /api/party`. Pings carry no data, so a listener learns nothing and nobody can forge state.
+- Every `GET /api/party` is a heartbeat: 30 s while Realtime is connected; without it (local dev / e2e, or Realtime down) 3 s in a party or with an invite waiting, 10 s otherwise.
+- Online = seen in the last 70 s.
+
+## Deploying
+1. Apply `supabase/migrations/202610080001_quest_coder_parties.sql` in the Supabase SQL editor (after `202610070001` from C1), then `202610090001_quest_coder_party_questline.sql` (C3). The app calls `quest_coder_party_run`, so C3 needs both.
+2. Realtime: Project Settings → Realtime → keep **public channels allowed** (the channels carry empty pings only; names are random). If you only allow private channels, parties still work, just on the 30 s heartbeat.

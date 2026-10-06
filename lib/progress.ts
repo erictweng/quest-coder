@@ -277,6 +277,41 @@ export function applyClear(current: StoredProgress, clear: ClearInput, now = new
   return { progress: next, grant };
 }
 
+/**
+ * Party play (C3), a member's clear in the leader's world: rewards for the solver, but their own campaign doesn't
+ * move (no `cleared`). The party store makes sure this happens once per player and quest.
+ */
+export function applyPartyReward(current: StoredProgress, clear: ClearInput, now = new Date()): { progress: StoredProgress; grant: RewardGrant } {
+  const hintCount = current.hintsOpened[clear.challengeId] ?? 0;
+  const solutionAssisted = Boolean(current.solutionOpened[clear.challengeId]);
+  const factor = solutionAssisted ? clear.solutionMultiplier ?? 0.5 : hintCount > 0 ? clear.hintMultiplier ?? 1 : 1;
+  const grant: RewardGrant = {
+    id: `${clear.challengeId}-party-clear`,
+    at: now.toISOString(),
+    challengeId: clear.challengeId,
+    xp: Math.max(5, Math.round(clear.baseXp * factor)),
+    shards: clear.shards,
+    gold: Math.round((clear.gold ?? 0) * factor),
+    ...(clear.skill ? { skill: clear.skill, skillXp: Math.max(5, Math.round(clear.baseXp * factor)) } : {}),
+    reason: "party reward grant"
+  };
+  const rewards = {
+    ...current.rewards,
+    xp: current.rewards.xp + grant.xp,
+    shards: current.rewards.shards + grant.shards,
+    gold: current.rewards.gold + (grant.gold ?? 0),
+    skills: clear.skill ? { ...current.rewards.skills, [clear.skill]: (current.rewards.skills[clear.skill] ?? 0) + grant.xp } : current.rewards.skills,
+    grants: [grant, ...current.rewards.grants].slice(0, MAX_GRANTS)
+  };
+  return { progress: { ...current, rewards, version: current.version + 1 }, grant };
+}
+
+/** Party play (C3): the leader's world records a clear a party member made. No rewards for the leader. */
+export function creditClear(current: StoredProgress, challengeId: string): StoredProgress {
+  if (current.cleared[challengeId]) return current;
+  return { ...current, cleared: { ...current.cleared, [challengeId]: true }, version: current.version + 1 };
+}
+
 export function nextReview(
   existing: ReviewRecord | undefined,
   input: { packSlug: string; bossId: string; topic: string; schedule: number[]; hintCount: number; solutionAssisted: boolean; now: Date }
