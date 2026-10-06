@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode, type RefObject } from "react";
 import { PixelSprite } from "../medieval/sprites";
+import { squiggleRange, type ErrorMark } from "../../lib/error-mark";
 
 /** Quest title and the Run / Submit action bar above the editor. Labels stay plain so the action is obvious. */
 export function ActionBar({ title, isBoss, disabled, running, readying = false, resetConfirmOpen, onAskReset, onReset, onKeep, onRun, onSubmit }: {
@@ -51,14 +52,53 @@ const LINE_PX = 24;
  * During a replay, `replayLine` draws a bar behind that line of the textarea (a textarea can't style
  * single lines) and marks it in the gutter, and the editor scrolls to keep it in view.
  */
-export function CodeEditor({ gutterRef, textareaRef, lineCount, replayLine, children }: {
+export function CodeEditor({ gutterRef, textareaRef, lineCount, replayLine, errorMark, errorLineText = "", children }: {
   gutterRef: RefObject<HTMLPreElement | null>;
   textareaRef: RefObject<HTMLTextAreaElement | null>;
   lineCount: number;
   replayLine?: number;
+  /** After Run / Submit: the first error's line (red bar) and spot (squiggle). Cleared when that line is edited. */
+  errorMark?: ErrorMark | null;
+  /** The current text of the error line, so the squiggle can sit under the exact characters. */
+  errorLineText?: string;
   children: ReactNode;
 }) {
   const barRef = useRef<HTMLDivElement | null>(null);
+  const errorBarRef = useRef<HTMLDivElement | null>(null);
+  const errorInkRef = useRef<HTMLPreElement | null>(null);
+  const errorLine = errorMark?.line;
+
+  // The error bar and squiggle follow the textarea's scroll. The squiggle is a transparent copy of the line in the
+  // textarea's own font and padding, so the underline lands under the exact characters without measuring pixels.
+  useEffect(() => {
+    const area = textareaRef.current;
+    const bar = errorBarRef.current;
+    const ink = errorInkRef.current;
+    if (!area || !errorLine || !bar || !ink) return;
+    const style = getComputedStyle(area);
+    Object.assign(ink.style, { font: style.font, letterSpacing: style.letterSpacing, tabSize: style.tabSize, paddingLeft: style.paddingLeft, top: style.paddingTop });
+    bar.style.top = style.paddingTop;
+    const place = () => {
+      const y = (errorLine - 1) * LINE_PX - area.scrollTop;
+      bar.style.transform = `translateY(${y}px)`;
+      ink.style.transform = `translate(${-area.scrollLeft}px, ${y}px)`;
+    };
+    place();
+    area.addEventListener("scroll", place);
+    return () => area.removeEventListener("scroll", place);
+  }, [errorLine, errorLineText, textareaRef]);
+
+  // A new error off screen: bring its line into view.
+  useEffect(() => {
+    const area = textareaRef.current;
+    if (!area || !errorLine) return;
+    const top = (errorLine - 1) * LINE_PX;
+    if (top < area.scrollTop || top + LINE_PX > area.scrollTop + area.clientHeight) {
+      area.scrollTop = Math.max(0, top - Math.floor(area.clientHeight / 3));
+    }
+  }, [errorLine, textareaRef]);
+
+  const squiggle = errorMark ? squiggleRange(errorLineText, errorMark) : null;
 
   // Keep the bar on its line as the textarea scrolls (direct style write: no re-render per scroll event).
   useEffect(() => {
@@ -94,12 +134,19 @@ export function CodeEditor({ gutterRef, textareaRef, lineCount, replayLine, chil
         <div className="mq-code-grid grid grid-cols-[3rem_minmax(0,1fr)] gap-3">
           <pre ref={gutterRef} aria-hidden="true" className="m-0 select-none overflow-hidden text-right font-mono text-sm leading-6 text-[#9A948A]">
             {Array.from({ length: lineCount }, (_, index) => (
-              <span key={index} className={replayLine === index + 1 ? "mq-gutter-active" : undefined}>{replayLine === index + 1 ? "▶" : ""}{index + 1}{"\n"}</span>
+              <span key={index} className={errorLine === index + 1 ? "mq-gutter-error" : replayLine === index + 1 ? "mq-gutter-active" : undefined}>{replayLine === index + 1 ? "▶" : ""}{index + 1}{"\n"}</span>
             ))}
           </pre>
           <div className="mq-editor-well relative min-w-0 overflow-hidden">
             {replayLine ? <div ref={barRef} aria-hidden="true" className="mq-replay-bar" data-testid="editor-replay-line" data-line={replayLine} /> : null}
+            {errorMark ? <div ref={errorBarRef} aria-hidden="true" className="mq-error-bar" data-testid="editor-error-line" data-line={errorMark.line} /> : null}
             {children}
+            {errorMark && squiggle ? (
+              <pre ref={errorInkRef} aria-hidden="true" className="mq-error-ink" data-testid="editor-error-squiggle" data-start={squiggle.start} data-end={squiggle.end}>
+                {errorLineText.slice(0, squiggle.start)}
+                <span className="mq-squiggle">{errorLineText.slice(squiggle.start, squiggle.end).padEnd(squiggle.end - squiggle.start, " ")}</span>
+              </pre>
+            ) : null}
           </div>
         </div>
       </div>

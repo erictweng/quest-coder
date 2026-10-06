@@ -24,6 +24,7 @@ import { AvatarButton, TabBar, TopBar, type NavTarget } from "../components/fram
 import type { StatBarData } from "../components/ui-bits";
 import { HintsPanel, ProblemDetails, SolutionGate } from "../components/solve/journal-panels";
 import { ActionBar, CodeEditor } from "../components/solve/action-bar";
+import { firstErrorMark, shiftErrorMark, type ErrorMark } from "../lib/error-mark";
 import { CombatLog } from "../components/solve/combat-log";
 import { SolveHud } from "../components/solve/hud";
 import { NotesPanel, QuestJournal, StoneTray, type JournalPathNode, type NotesStatus } from "../components/solve/quest-journal";
@@ -284,6 +285,19 @@ export default function Home() {
     return activePath[index + 1] ? CHALLENGE_BY_ID[activePath[index + 1].id] : null;
   }, [activePath, activeChallenge.id]);
   const resultMatchesCode = result !== null && ranSource === code;
+  // Error marks: set from each Run / Submit result, then moved or cleared by edits (see lib/error-mark.ts).
+  const [errorMark, setErrorMark] = useState<ErrorMark | null>(null);
+  const markedCodeRef = useRef(code);
+  useEffect(() => {
+    // A new result marks its first error, mapped onto whatever was typed while it ran.
+    setErrorMark(result ? shiftErrorMark(firstErrorMark(result.cases), ranSource, markedCodeRef.current) : null);
+  }, [result, ranSource]);
+  useEffect(() => {
+    // Capture the previous text now: the updater runs later, after the ref has moved on.
+    const before = markedCodeRef.current;
+    markedCodeRef.current = code;
+    setErrorMark((mark) => shiftErrorMark(mark, before, code));
+  }, [code]);
   // The editor highlights the replay line only while it still holds exactly the code that ran.
   // Steps without a line (e.g. the final return) keep the last line that ran highlighted.
   const lastRanLine = useMemo(() => {
@@ -962,7 +976,7 @@ export default function Home() {
                   onRun={() => void submit("run")}
                   onSubmit={() => void submit("submit")}
                 />
-                <CodeEditor gutterRef={gutterRef} textareaRef={textareaRef} lineCount={code.split("\n").length} replayLine={editorReplayLine}>
+                <CodeEditor gutterRef={gutterRef} textareaRef={textareaRef} lineCount={code.split("\n").length} replayLine={editorReplayLine} errorMark={errorMark} errorLineText={errorMark ? code.split("\n")[errorMark.line - 1] ?? "" : ""}>
                   <textarea ref={textareaRef} aria-label="Python solution editor" className="mq-editor-input min-h-[max(16rem,calc(100dvh-15.25rem))] resize-none bg-transparent font-mono text-sm leading-6 outline-none [font-feature-settings:'liga'_0,'calt'_0]" spellCheck={false} wrap="off" value={code} onChange={(event) => { editorGenerationRef.current += 1; setCode(event.target.value); }} onKeyDown={handleEditorKeyDown} onScroll={(event) => { if (gutterRef.current) gutterRef.current.scrollTop = event.currentTarget.scrollTop; }} />
                 </CodeEditor>
               </div>

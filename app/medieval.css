@@ -235,6 +235,13 @@ body.mq-resizing { cursor: col-resize; user-select: none; }
 .mq-replay-bar { position: absolute; left: 0; right: 0; top: 0; height: 24px; z-index: 0; pointer-events: none;
   background: rgba(242, 193, 78, 0.16); border-left: 3px solid var(--mq-gold); }
 .mq-gutter-active { color: var(--mq-gold); font-weight: 700; }
+/* Error marks (after Run / Submit): red bar behind the line, wavy underline under the exact spot, red line number.
+   The squiggle is a transparent copy of the line drawn over the textarea, so only the underline shows. */
+.mq-error-bar { position: absolute; left: 0; right: 0; top: 0; height: 24px; z-index: 0; pointer-events: none;
+  background: rgba(255, 122, 127, 0.16); border-left: 3px solid var(--mq-ruby); }
+.mq-error-ink { position: absolute; left: 0; top: 0; z-index: 2; margin: 0; pointer-events: none; white-space: pre; line-height: 24px; color: transparent; }
+.mq-squiggle { text-decoration: underline wavy var(--mq-ruby); text-decoration-thickness: 2px; text-underline-offset: 4px; text-decoration-skip-ink: none; }
+.mq-gutter-error { color: var(--mq-ruby); font-weight: 700; }
 .mq-replay-chip { color: var(--mq-gold); border: 1px solid var(--mq-goldDark); padding: 0 6px; }
 @media (prefers-reduced-motion: no-preference) { .mq-replay-bar { transition: transform 120ms steps(3); } }
 
