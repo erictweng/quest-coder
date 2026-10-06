@@ -116,6 +116,20 @@ class TrustedRunnerBoundaryTests(unittest.TestCase):
             self.assertNotIn("leak-", json.dumps(case))
             self.assertIsNone(case["expected"])
 
+    def test_hidden_case_syntax_errors_keep_their_position(self):
+        # Compile errors depend only on the player's code (no hidden input runs), so the editor can mark them.
+        raw = json.loads(self.run_cli("def count_routes(n):\n    for i in range(n)\n        return i").stdout)
+        redacted = redact_hidden_cases(raw, "submit")
+        for case in redacted["cases"]:
+            self.assertEqual(case["error"]["kind"], "compile_error")
+            self.assertEqual(case["error"]["line"], 2)
+            self.assertIn("col", case["error"])
+            self.assertIsNone(case["expected"])
+        # Runtime errors on hidden cases still hide where they happened.
+        raw = json.loads(self.run_cli("def count_routes(n):\n    return 1 // 0").stdout)
+        for case in redact_hidden_cases(raw, "submit")["cases"]:
+            self.assertEqual(set(case["error"]), {"kind", "message"})
+
     def test_chunked_request_reader_caps_before_buffering(self):
         body = io.BytesIO(b"3\r\n{\"a\r\n4\r\n\":1}\r\n0\r\n\r\n")
         self.assertEqual(read_bounded_body(body, {"transfer-encoding": "chunked"}, 8), b'{"a":1}')

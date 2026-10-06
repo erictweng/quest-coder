@@ -176,6 +176,15 @@ def redact_hidden_error(error):
     if not isinstance(error, dict):
         return None
     kind = error.get("kind")
+    if kind == "compile_error":
+        # A syntax error happens before any hidden input is used: its message and position come only from the
+        # player's own code, so they are safe to show (the editor marks the spot).
+        safe = {"kind": kind, "message": str(error.get("message") or HIDDEN_ERROR_MESSAGES[kind])[:500]}
+        for key in ("line", "col", "endCol"):
+            value = error.get(key)
+            if isinstance(value, int) and not isinstance(value, bool) and value > 0:
+                safe[key] = value
+        return safe
     return {"kind": kind, "message": HIDDEN_ERROR_MESSAGES.get(kind, "The code failed on a hidden case.")}
 
 

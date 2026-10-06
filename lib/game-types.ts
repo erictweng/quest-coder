@@ -36,7 +36,8 @@ export type ReplayCase = {
   passed: boolean;
   expected?: unknown;
   actual?: unknown;
-  error?: { kind: Status; message: string; line?: number } | null;
+  /** `col`/`endCol`: 1-based columns of the bad spot on `line` (endCol exclusive), when Python knows them. */
+  error?: { kind: Status; message: string; line?: number; col?: number; endCol?: number } | null;
   budget: { enabled: boolean; limit?: number; used: number; unit: string; exceeded: boolean };
   summary: { durationMs: number; eventCount: number; truncated: boolean; memoryKb?: number };
   input: { structure: "array" | "linked_list"; values: number[]; target?: number; expectedIndex: unknown };

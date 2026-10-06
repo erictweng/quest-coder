@@ -18,6 +18,9 @@ type Challenge = { id: string; entrypoint: string; tests: { run: Json[]; replayC
 // Pyodide is Python 3.14 and the runner image is 3.11 (this Mac: 3.9), and Python rewords syntax errors between
 // versions ("'(' was never closed" vs "unexpected EOF while parsing"). The kind and line must still match.
 const COMPILE_MESSAGE = "<python-version-specific syntax error wording>";
+// Error columns (the editor squiggle) also depend on the Python version: tracebacks only carry them from 3.11, and
+// syntax errors point at different spots between versions. The line must match; columns are checked separately.
+const VERSION_SPECIFIC = new Set(["durationMs", "memoryKb", "startedAt", "col", "endCol"]);
 
 function comparable(value: unknown, compileError = false): unknown {
   if (Array.isArray(value)) return value.map((inner) => comparable(inner, compileError));
@@ -26,7 +29,7 @@ function comparable(value: unknown, compileError = false): unknown {
     const isCompile = compileError || record.kind === "compile_error" || record.status === "compile_error";
     const out: Json = {};
     for (const [key, inner] of Object.entries(record)) {
-      if (key === "durationMs" || key === "memoryKb" || key === "startedAt") continue;
+      if (VERSION_SPECIFIC.has(key)) continue;
       out[key] = key === "message" && isCompile && typeof inner === "string" ? COMPILE_MESSAGE : comparable(inner, isCompile);
     }
     return out;
@@ -91,6 +94,11 @@ test("Run in the browser matches Run on the runner for every public quest", { ti
         assert.deepEqual(comparable(browser), comparable(runner), `${challenge.id} / ${kind}`);
         if (kind === "reference") assert.equal(browser.passed, true, `${challenge.id} reference must pass`);
         if (kind === "infiniteLoop") assert.equal(browser.status, "loop_guard", `${challenge.id} loop`);
+        if (kind === "runtimeError") {
+          // Pyodide is 3.11+, so the browser always knows which expression crashed: the squiggle has columns.
+          const error = (browser.cases as { error: { line?: number; col?: number; endCol?: number } }[])[0].error;
+          assert.ok(error.line && error.col && error.endCol && error.endCol > error.col, `${challenge.id} runtime error columns`);
+        }
         compared += 1;
       }
     }
