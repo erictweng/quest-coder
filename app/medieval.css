@@ -1094,3 +1094,9 @@ body { font-variant-ligatures: no-common-ligatures; }
 .mq-boss-won p { margin: 0; font-size: 16px; }
 .mq-boss-won ul { margin: 8px 0 12px; padding-left: 18px; font-size: 16px; }
 .mq-boss-won li { margin: 3px 0; }
+.mq-party-mark__note.is-warn { color: #FFD7D9; background: rgba(60, 12, 16, 0.85); padding: 2px 6px; }
+.mq-party-mark__note.is-warn::before { content: "⚠ "; }
+/* Invite/boss toasts are taller than their icon tile: close the bar's left edge below the tile. */
+.mq-party-invite .mq-loot { align-items: flex-start; }
+.mq-party-invite .mq-loot__bar { border-left-width: 4px; margin-left: -4px;
+  box-shadow: inset 0 3px 0 var(--mq-oakLight), inset 0 -3px 0 var(--mq-oakLight), inset -3px 0 0 var(--mq-oakLight), inset 3px 0 0 var(--mq-oakLight), 0 3px 0 rgba(0,0,0,.35); }

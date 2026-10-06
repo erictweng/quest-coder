@@ -199,9 +199,11 @@ export function PartyMark({ party, regionTitle, questsOf, onOpenQuest, onBoss }:
   /** C4: Fight together (leader) / Join the fight / Open the fight. */
   onBoss?: (action: BossAction, bossId: string) => void;
 }) {
-  const { state, busy, act } = party;
+  const { state, busy, act, message } = party;
   const p = state?.party;
   if (!p) return null;
+  // A refused START/READY used to show only inside the friends book; say it here too.
+  const problem = message?.tone === "warn" ? <p className="mq-party-mark__note is-warn" role="alert">{message.text}</p> : null;
   if (p.run && questsOf && onOpenQuest) return <PartyQuestline party={party} p={p} quests={questsOf(p.run.region)} regionTitle={regionTitle(p.run.region)} onOpenQuest={onOpenQuest} onBoss={onBoss} />;
   if (p.members.length < 2) return null;
   const me = p.members.find((m) => m.you);
@@ -218,6 +220,7 @@ export function PartyMark({ party, regionTitle, questsOf, onOpenQuest, onBoss }:
             ? <p className="mq-party-mark__note" role="status">Everyone's ready</p>
             : <p className="mq-party-mark__note" role="status">Waiting for {waiting.join(" & ")} to be ready…</p>}
         <p className="mq-party-mark__note">{where}</p>
+        {problem}
       </div>
     );
   }
@@ -228,6 +231,7 @@ export function PartyMark({ party, regionTitle, questsOf, onOpenQuest, onBoss }:
         {me?.ready ? "READY ✓" : "READY?"}
       </button>
       <p className="mq-party-mark__note">{me?.ready ? "Waiting for the leader · press again to cancel" : where}</p>
+      {problem}
     </div>
   );
 }
