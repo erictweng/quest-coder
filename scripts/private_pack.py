@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import gzip
 import json
 import os
 import secrets
@@ -63,11 +64,17 @@ def forest_hidden_cases(challenge_id: str, public_inputs: list[dict], rng: secre
 
 VAULT_SLUG = "spun-vault-binary-search"
 VAULT_MAX_N = 1000
+# Secret Manager's limit for one secret version; generation fails loudly above it.
+SECRET_LIMIT_BYTES = 65_536
 
 
 def _vault_row(rng: secrets.SystemRandom, n: int, spin: int | None = None) -> list[int]:
     """n distinct chest numbers in ledger order, spun by `spin` (random if None)."""
-    numbers = sorted(rng.sample(range(1, 100_000), n))
+    # Small random gaps keep big vaults compact (the secret holding every hidden case is capped at 64 KiB).
+    numbers, value = [], rng.randrange(1, 500)
+    for _ in range(n):
+        numbers.append(value)
+        value += rng.randrange(1, 12)
     k = rng.randrange(n) if spin is None else spin % n
     return numbers[k:] + numbers[:k]
 
@@ -75,7 +82,7 @@ def _vault_row(rng: secrets.SystemRandom, n: int, spin: int | None = None) -> li
 def _absent(rng: secrets.SystemRandom, nums: list[int]) -> int:
     taken = set(nums)
     while True:
-        value = rng.randrange(1, 100_000)
+        value = rng.randrange(1, max(nums) + 50)
         if value not in taken:
             return value
 
@@ -219,12 +226,16 @@ def main() -> int:
         bundle = generated_bundle()
         validate_private_bundle(bundle)  # fail before anything is written
         # Owner-only permissions: the file holds the hidden answers.
+        # Minified and gzipped: Secret Manager caps a secret at 64 KiB. The runner reads both gzip and plain JSON.
+        data = gzip.compress(json.dumps(bundle, separators=(",", ":")).encode("utf-8"), mtime=0)
+        if len(data) > SECRET_LIMIT_BYTES:
+            raise SystemExit(f"private pack is {len(data)} bytes gzipped; Secret Manager allows {SECRET_LIMIT_BYTES}. Trim hidden cases.")
         fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-        with os.fdopen(fd, "w") as handle:
-            handle.write(json.dumps(bundle, indent=2) + "\n")
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
         load_private_packs(path)
         counts = ", ".join(f"{c['id']}: {len(c['tests']['submit']) - len(c['tests']['run'])} private" for pack in bundle["packs"] for c in pack["challenges"])
-        print(f"wrote validated private pack to {path} ({counts}); contents not printed")
+        print(f"wrote validated private pack to {path} ({len(data)} bytes gzipped; {counts}); contents not printed")
         return 0
 
     load_private_packs(args.path.expanduser().resolve())

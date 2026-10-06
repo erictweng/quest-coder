@@ -1,6 +1,8 @@
 """Loading and structural validation for mounted private grading packs."""
 from __future__ import annotations
 
+import gzip
+import io
 import json
 import os
 from pathlib import Path
@@ -52,8 +54,14 @@ def load_private_packs(path: Path | None = None) -> dict[str, dict[str, Any]]:
     if size <= 0 or size > MAX_PRIVATE_PACK_BYTES:
         raise PrivatePackError("private pack has an invalid size")
     try:
-        raw = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        data = path.read_bytes()
+        if data[:2] == b"\x1f\x8b":  # gzipped (production secret); cap the unpacked size too
+            with gzip.GzipFile(fileobj=io.BytesIO(data)) as handle:
+                data = handle.read(MAX_PRIVATE_PACK_BYTES + 1)
+            if len(data) > MAX_PRIVATE_PACK_BYTES:
+                raise PrivatePackError("private pack has an invalid size")
+        raw = json.loads(data.decode("utf-8"))
+    except (OSError, EOFError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise PrivatePackError("private pack is not valid UTF-8 JSON") from exc
     return validate_private_bundle(raw)
 
