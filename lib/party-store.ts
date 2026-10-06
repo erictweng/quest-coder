@@ -219,8 +219,8 @@ export class LocalPartyStore implements PartyStore {
         if (party.leader !== me) return "not_leader";
         if (party.run_region) return "run_active";
         if (!allowedRegions.includes(action.region)) return "unknown_region";
-        this.db.prepare("UPDATE parties SET region = ? WHERE id = ?").run(action.region, party.id);
-        this.changed(party.id, null);
+        // READY stays: picking the region doesn't need anyone to be ready, only START does.
+        if (party.region !== action.region) this.db.prepare("UPDATE parties SET region = ?, notice = ?, notice_at = ? WHERE id = ?").run(action.region, `${name(me)} changed the party region.`, this.iso(), party.id);
         topics.add(partyTopic(party.id));
         for (const invite of this.db.prepare("SELECT to_user FROM party_invites WHERE party_id = ?").all(party.id) as Array<{ to_user: string }>) topics.add(inboxTopic(this.inbox(invite.to_user)));
         return "ok";
@@ -310,7 +310,7 @@ export class LocalPartyStore implements PartyStore {
     this.changed(partyId, notice);
   }
 
-  /** The lineup or region changed: READY starts over. */
+  /** The lineup changed: READY starts over. */
   private changed(partyId: string, notice: string | null) {
     this.db.prepare("UPDATE party_members SET ready = 0 WHERE party_id = ?").run(partyId);
     if (notice) this.db.prepare("UPDATE parties SET notice = ?, notice_at = ? WHERE id = ?").run(notice, this.iso(), partyId);

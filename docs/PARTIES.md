@@ -14,7 +14,7 @@ Second step of party play (plan: `.hermes/plans/2026-10-02_coop-party.md`; frien
 - One party at a time, 3 seats (members + pending invites). Any member can invite an accepted friend, online or not; invites last 10 minutes. Joining another party leaves your current one.
 - Leader leaves → the longest-standing member leads. Last one out ends the party. The leader can remove members.
 - In the lobby, a member not seen for 2 minutes is dropped, with a note.
-- Lineup or region changes clear everyone's READY.
+- Lineup changes clear everyone's READY. Picking or changing the region keeps it (members see "<leader> changed the party region." and the new region on the READY mark); only START needs everyone READY.
 - The browser sees party ids, member/invite row ids and its own inbox key only.
 
 ## Progression
@@ -57,4 +57,5 @@ Second step of party play (plan: `.hermes/plans/2026-10-02_coop-party.md`; frien
 
 ## Deploying
 1. Apply `supabase/migrations/202610080001_quest_coder_parties.sql` in the Supabase SQL editor (after `202610070001` from C1), then `202610090001_quest_coder_party_questline.sql` (C3). The app calls `quest_coder_party_run`, so C3 needs both.
-2. Realtime: Project Settings → Realtime → keep **public channels allowed** (the channels carry empty pings only; names are random). If you only allow private channels, parties still work, just on the 30 s heartbeat.
+2. Region keeps READY: apply `supabase/migrations/202610120001_quest_coder_party_region_keeps_ready.sql` (replaces `quest_coder_party_run`). Until then, production keeps the old behaviour (a region pick clears READY); nothing breaks.
+3. Realtime: Project Settings → Realtime → keep **public channels allowed** (the channels carry empty pings only; names are random). If you only allow private channels, parties still work, just on the 30 s heartbeat.

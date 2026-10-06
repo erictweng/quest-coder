@@ -5,7 +5,7 @@
  * - the leader picks the region (any region the leader has discovered: members join the leader's world);
  *   if the leader leaves, the longest-standing member leads; the party ends when the last member leaves;
  * - lobby members offline for LOBBY_DROP_MS are dropped, with a note to the others;
- * - any change to the lineup or region clears everyone's READY.
+ * - any change to the lineup clears everyone's READY; picking or changing the region keeps it (only START needs READY).
  * - C3: when everyone's READY the leader STARTs the region's questline. Each member claims one quest at a time and
  *   solves it alone; the clear counts in the leader's world (leader's campaign), the solver gets the rewards
  *   (once per player and quest). Leaving releases your unfinished claims. The boss (together) is C4.
