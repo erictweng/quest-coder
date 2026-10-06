@@ -32,7 +32,7 @@ import { ReplayView, type ReplayPlayback } from "../components/solve/replay-view
 import { LOG_WIDTH_DEFAULT, LOG_WIDTH_MIN, ResizeHandle } from "../components/solve/resize-handle";
 import { AttemptHistory, CasesPanel } from "../components/solve/results";
 import { PUBLIC_PACKS } from "../lib/public-packs";
-import { VaultWheel } from "../components/replay/vault-wheel";
+import { VaultRow } from "../components/replay/vault-row";
 import { discoveredRegions, regionArt } from "../lib/region-art";
 import { appendAttempt, attemptFromFailure, attemptFromResult } from "../lib/attempts";
 import { browserRunInputs, browserRunner, type BrowserRunStatus } from "../lib/browser-runner";
@@ -187,10 +187,10 @@ export default function Home() {
   const events = replay?.events ?? [];
   // Climbing Stairs packs draw the castle staircase and pace the replay to about 20 seconds.
   const stairsScene = PACK_BY_SLUG[activeChallenge.packSlug]?.scene.smallInputMode === "stairs";
-  // Binary-search packs draw the Spun Vault wheel: a preview of the example vault before running, the replay after.
-  const wheelScene = PACK_BY_SLUG[activeChallenge.packSlug]?.scene.smallInputMode === "wheel";
-  const wheelPreview = useMemo(() => {
-    if (!wheelScene) return null;
+  // Binary-search packs draw the Spun Vault as a row of chests: the example vault before running, the replay after.
+  const vaultScene = PACK_BY_SLUG[activeChallenge.packSlug]?.scene.smallInputMode === "row";
+  const vaultPreview = useMemo(() => {
+    if (!vaultScene) return null;
     const runs = activeChallenge.tests?.run ?? [];
     const example = runs.find((item) => item.id === activeChallenge.tests?.replayCaseId) ?? runs[runs.length - 1];
     const nums = example?.input.nums;
@@ -199,7 +199,7 @@ export default function Home() {
     const budget = activeChallenge.budget;
     const limit = budget?.enabled && budget.unit === "array_open" ? budget.absoluteLimit ?? 2 * Math.ceil(Math.log2(nums.length + 1)) + 2 : undefined;
     return { values: nums as number[], target: example.input.target, limit };
-  }, [wheelScene, activeChallenge]);
+  }, [vaultScene, activeChallenge]);
   // The staircase plays a beat plan (four beats per loop step); the cursor walks its frames, each pointing at an event.
   const stairsFrames = useMemo(() => (stairsScene && replay && replay.input.values.length === 0 ? buildStairsFrames(replay, replay.events) : undefined), [stairsScene, replay]);
   const frameCount = stairsFrames?.length ?? events.length;
@@ -998,11 +998,11 @@ export default function Home() {
                 {logView === "animation" && replay && !resultMatchesCode ? (
                   <p className="mq-notice-line mq-notice-line--amethyst" role="status" data-testid="replay-paused"><b>Replay paused: code changed.</b> Run again to replay this quest line by line.</p>
                 ) : logView === "animation" && replay ? (
-                  <ReplayView stacked showTrace={false} stairs={stairsScene} wheel={wheelScene} stairsFrames={stairsFrames} events={events} replay={replay} stale={false} caseLabel={replayCaseLabel} playback={playback} activeReadIndex={activeReadIndex} vars={latestVars} mode={sceneMode} ranSource={ranSource} activeLine={activeLine} activeEvent={activeEvent} />
+                  <ReplayView stacked showTrace={false} stairs={stairsScene} vault={vaultScene} stairsFrames={stairsFrames} events={events} replay={replay} stale={false} caseLabel={replayCaseLabel} playback={playback} activeReadIndex={activeReadIndex} vars={latestVars} mode={sceneMode} ranSource={ranSource} activeLine={activeLine} activeEvent={activeEvent} />
                 ) : (
                   <>
                     {result ? <ResultSummary result={result} onHint={() => { setQuestNotebookOpen(true); setSolveTab("Hints"); }} /> : null}
-                    {!result && wheelPreview ? <VaultWheel values={wheelPreview.values} target={wheelPreview.target} state={null} limit={wheelPreview.limit} caption="example vault" /> : null}
+                    {!result && vaultPreview ? <VaultRow values={vaultPreview.values} target={vaultPreview.target} state={null} limit={vaultPreview.limit} caption="example vault" /> : null}
                     {result ? <CasesPanel result={result} /> : <p className="m-0 text-sm text-[var(--mq-textMuted)]">Run basic cases or submit the full suite. Open the Quest Notebook for the prompt, examples, hints, or solution gate.</p>}
                     {result?.replay && resultMatchesCode ? <button type="button" className="mq-btn mq-btn--secondary mq-notch mt-3 !min-h-[40px] text-sm" onClick={() => { setCursor(0); setLogView("animation"); }}>View Animation</button> : null}
                   </>
