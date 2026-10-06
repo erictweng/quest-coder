@@ -166,6 +166,8 @@ test("C3 questline: START needs READY, claims, one at a time, clears once, leavi
   assert.equal(first?.firstReward, true);
   assert.notEqual(first?.leader, "b", "the leader's world");
   assert.equal((await party.recordClear("b", "vault-smooth-stretch"))?.firstReward, false, "rewards once");
+  assert.equal(await party.rewarded("b", "vault-smooth-stretch"), true);
+  assert.equal(await party.rewarded("a", "vault-smooth-stretch"), false);
   assert.equal((await see("a")).state.party!.notice, "Bo cleared their quest.");
   assert.equal((await party.act("b", "Bo", { action: "unclaim", quest: "vault-smooth-stretch" }, [])).result, "not_found", "cleared claims stay");
 

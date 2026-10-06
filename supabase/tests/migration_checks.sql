@@ -308,6 +308,7 @@ begin
   r := quest_coder.quest_coder_party_record_clear(b, 'vault-smooth-stretch');
   assert (r->>'firstReward')::boolean and (r->>'cleared')::boolean, format('first clear: %s', r);
   assert not (quest_coder.quest_coder_party_record_clear(b, 'vault-smooth-stretch')->>'firstReward')::boolean, 'rewards once';
+  assert quest_coder.quest_coder_party_rewarded(b, 'vault-smooth-stretch') and not quest_coder.quest_coder_party_rewarded(c, 'vault-smooth-stretch'), 'rewarded lookup';
   assert (quest_coder.quest_coder_party_run(a, 'Ada', '{"action":"state"}'))->'state'->'party'->>'notice' = 'Bo cleared their quest.', 'clear notice';
   assert (quest_coder.quest_coder_party_run(b, 'Bo', '{"action":"unclaim","quest":"vault-smooth-stretch"}'))->>'result' = 'not_found', 'cleared claims stay';
 

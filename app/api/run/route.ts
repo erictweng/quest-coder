@@ -81,13 +81,20 @@ export async function POST(request: Request) {
         solutionMultiplier: pack.rewards?.xp?.solutionAssistedMultiplier,
         review: isBoss && pack.review?.enabled ? { packSlug: pack.slug, topic: pack.concepts[0] ?? pack.title, schedule: pack.review.defaultSchedule } : undefined
       };
-      const partyClear = partyClaim ? await (await getPartyStore()).recordClear(session.progressKey, challenge.id) : null;
+      // Rewards are paid once per player and quest, ever (solo first clear or party reward); clears can repeat.
+      const store = await getPartyStore();
+      const rewardedInParty = await store.rewarded(session.progressKey, challenge.id).catch(() => false);
+      const partyClear = partyClaim ? await store.recordClear(session.progressKey, challenge.id) : null;
       if (partyClear && partyClear.leader !== session.progressKey) {
         // A member in the leader's world: the clear moves the leader's campaign; the solver gets the rewards
-        // (once per quest), and their own campaign stays where it is.
+        // unless they already had them, and their own campaign stays where it is.
         await creditPartyClear(partyClear.leader, challenge.id);
-        reward = partyClear.firstReward ? await grantPartyReward(session.progressKey, clear) : null;
+        reward = partyClear.firstReward && !cleared[challenge.id] ? await grantPartyReward(session.progressKey, clear) : null;
         party = { cleared: true, leaderWorld: true };
+      } else if (rewardedInParty && !cleared[challenge.id]) {
+        // Already rewarded in a party: this clear counts in your campaign, without paying again.
+        await creditPartyClear(session.progressKey, challenge.id);
+        if (partyClear) party = { cleared: true, leaderWorld: false };
       } else {
         reward = (await applyAuthoritativeClear(session.progressKey, clear)).grant;
         if (partyClear) party = { cleared: true, leaderWorld: false };

@@ -179,6 +179,18 @@ begin
 end;
 $$;
 
+-- Rewards are paid once per player and quest, ever: a party reward blocks a later solo first-clear reward.
+create or replace function quest_coder.quest_coder_party_rewarded(p_user_id uuid, p_quest_id text)
+returns boolean
+language sql
+security definer
+set search_path = ''
+as $$
+  select exists (select 1 from quest_coder.party_rewards where user_id = p_user_id and quest_id = p_quest_id);
+$$;
+revoke all on function quest_coder.quest_coder_party_rewarded(uuid, text) from public, anon, authenticated;
+grant execute on function quest_coder.quest_coder_party_rewarded(uuid, text) to service_role;
+
 -- The leader's world records a member's clear. No rewards.
 create or replace function quest_coder.quest_coder_credit_clear(p_user_id uuid, p_challenge_id text)
 returns void

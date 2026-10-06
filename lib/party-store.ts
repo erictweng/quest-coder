@@ -30,6 +30,8 @@ export type PartyStore = {
   claimFor(userId: string, questId: string): Promise<PartyClaimInfo | null>;
   /** After a passed Submit on a claimed quest: mark it cleared; firstReward is true once per player and quest. */
   recordClear(userId: string, questId: string): Promise<PartyClearOutcome | null>;
+  /** True once this player got a party reward for the quest (rewards are paid once per player and quest, ever). */
+  rewarded(userId: string, questId: string): Promise<boolean>;
 };
 
 const DEFAULT_DB_PATH = () => process.env.QUEST_CODER_DATABASE_PATH || resolve(process.cwd(), ".data/quest-coder.sqlite");
@@ -100,6 +102,10 @@ export class LocalPartyStore implements PartyStore {
       const firstReward = Number(this.db.prepare("INSERT OR IGNORE INTO party_rewards(user_id, quest_id, at) VALUES(?, ?, ?)").run(userId, questId, this.iso()).changes) === 1;
       return { partyId: row.party_id, leader: row.leader, region: row.run_region, cleared: true, firstReward, topics: [partyTopic(row.party_id)] };
     });
+  }
+
+  async rewarded(userId: string, questId: string): Promise<boolean> {
+    return Boolean(this.db.prepare("SELECT 1 FROM party_rewards WHERE user_id = ? AND quest_id = ?").get(userId, questId));
   }
 
   /** Only while the claimer is still a member and the questline is running. */
@@ -391,6 +397,12 @@ export class SupabasePartyStore implements PartyStore {
     const info = claimInfo(data);
     if (!info) return null;
     return { ...info, firstReward: (data as Record<string, unknown>).firstReward === true, topics: [partyTopic(info.partyId)] };
+  }
+
+  async rewarded(userId: string, questId: string): Promise<boolean> {
+    const { data, error } = await this.client.schema("quest_coder").rpc("quest_coder_party_rewarded", { p_user_id: userId, p_quest_id: questId });
+    if (error) throw new Error(`Supabase party RPC failed: ${error.message}`);
+    return data === true;
   }
 
   private async call(userId: string, displayName: string, action: PartyAction | { action: "state" }, allowedRegions: string[]): Promise<PartyOutcome> {

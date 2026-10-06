@@ -184,13 +184,26 @@ test("C3 questline: START, claim a locked quest, clear it in the leader's world,
   expect(annProgress.rewards.xp).toBe(0);
 
   await expect(card.getByTestId("party-quest").filter({ hasText: q2Title })).toContainText(`✓ ${bo}`, { timeout: 15_000 });
-  await expect(card).toContainText("1 of 3 cleared");
+
+  // Replays are fine, rewards aren't paid twice: Ben cleared Q1 solo, so his party clear of Q1 pays nothing...
+  const q1 = forest.quests[0];
+  const solo = await (await b.request.post("/api/run", { data: { source: q1.solution.code, packSlug: forest.slug, challengeId: q1.id, mode: "submit" } })).json();
+  expect(solo.reward.xp).toBeGreaterThan(0);
+  await b.request.post("/api/party", { data: { action: "claim", quest: q1.id } });
+  const replay = await (await b.request.post("/api/run", { data: { source: q1.solution.code, packSlug: forest.slug, challengeId: q1.id, mode: "submit" } })).json();
+  expect(replay.party).toEqual({ cleared: true, leaderWorld: true });
+  expect(replay.reward).toBeNull();
+  // ...and Q2, already rewarded in the party, clears in his own campaign without paying again.
+  await b.request.post("/api/party", { data: { action: "leave" } });
+  const own = await (await submit()).json();
+  expect(own.progress.cleared[q2.id]).toBe(true);
+  expect(own.reward).toBeNull();
+  await expect(card).toContainText("2 of 3 cleared", { timeout: 15_000 });
 
   const results = await new AxeBuilder({ page: a }).include('[data-testid="party-questline"]').withTags(["wcag2a", "wcag2aa"]).analyze();
   expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`)).toEqual([]);
 
-  // The leader ends the questline: back to the READY mark.
+  // The leader ends the questline.
   await card.getByRole("button", { name: "End questline" }).click();
   await expect(card).toHaveCount(0);
-  await expect(b.getByTestId("party-questline")).toHaveCount(0, { timeout: 15_000 });
 });

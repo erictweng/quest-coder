@@ -25,7 +25,8 @@ Second step of party play (plan: `.hermes/plans/2026-10-02_coop-party.md`; frien
 - When a region is set and every member is READY, the leader sees a red **✕ START**. START clears READY and opens the questline card (bottom-right of the map; folded on phones).
 - Each member **claims** one quest at a time (Claim / Open my quest / Release); claiming another releases your unfinished one. Quest order doesn't matter inside a party, and a claimed quest is playable even if it's locked in your own campaign. Bosses can't be claimed.
 - Member rows show "✎ Solving Q2" and "✓ Cleared N". The solve screen says "⚔ Party quest" and whose world it counts in.
-- A passed **Submit** on your claim: the clear goes to the **current leader's** campaign (no XP for the leader); the solver gets the quest's XP / gold / skill XP **once per quest, ever** (`party reward grant`), and their own campaign doesn't move. If the leader solves their own claim, it's a normal clear.
+- A passed **Submit** on your claim: the clear goes to the **current leader's** campaign (no XP for the leader); the solver gets the quest's XP / gold / skill XP (`party reward grant`), and their own campaign doesn't move.
+- **Replays are allowed, rewards are paid once per player and quest, ever.** Already cleared solo → a party clear pays nothing. Already rewarded in a party → a later solo first clear counts in your campaign but pays nothing. If the leader solves their own claim, it's a normal clear.
 - Leaving releases unfinished claims; cleared ones stay. The region can't change during a questline; the leader can **End questline**.
 - The boss row shows "Clear all 3", then "Gate open · fight together soon" (C4).
 
