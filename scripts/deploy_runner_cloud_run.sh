@@ -6,19 +6,19 @@
 #   gcloud config set project <project-id>
 #   scripts/deploy_runner_cloud_run.sh
 #
-# Safe to re-run: it reuses existing secrets, and redeploys the current commit.
-#   ROTATE_PACK=1   draw a new set of hidden test cases
+# Safe to re-run: it reuses the token, and redeploys the current commit.
+# Every deploy draws a fresh set of hidden test cases inside Cloud Build and bakes them into the runner image
+# (one file per region at /app/packs), so there is nothing to rotate by hand and no size limit.
 #   ROTATE_TOKEN=1  issue a new runner token (then update QUEST_CODER_RUNNER_TOKEN in Vercel)
 #   REGION=...      defaults to us-west1 (close to Vercel's sfo1)
 #
-# The hidden test pack and the token go straight into Secret Manager. Neither is printed or committed.
+# The token goes straight into Secret Manager. Neither it nor the hidden tests are printed or committed.
 set -euo pipefail
 
 PROJECT_ID="${PROJECT_ID:-$(gcloud config get-value project 2>/dev/null)}"
 REGION="${REGION:-us-west1}"
 SERVICE="quest-coder-runner"
 REPOSITORY="quest-coder"
-PACK_SECRET="quest-coder-private-pack"
 TOKEN_SECRET="quest-coder-runner-token"
 RUNNER_SA_NAME="quest-coder-runner"
 BUILD_SA_NAME="quest-coder-builder"
@@ -64,23 +64,15 @@ step "Artifact Registry repository"
 gcloud artifacts repositories describe "$REPOSITORY" --location "$REGION" --project "$PROJECT_ID" >/dev/null 2>&1 \
   || gcloud artifacts repositories create "$REPOSITORY" --repository-format docker --location "$REGION" --project "$PROJECT_ID"
 
-step "Runner service account (no project roles; can read only its two secrets)"
+step "Runner service account (no project roles; can read only its token secret)"
 gcloud iam service-accounts describe "$RUNNER_SA" --project "$PROJECT_ID" >/dev/null 2>&1 \
   || gcloud iam service-accounts create "$RUNNER_SA_NAME" --display-name "Quest Coder runner" --project "$PROJECT_ID"
 
 ensure_secret() { gcloud secrets describe "$1" --project "$PROJECT_ID" >/dev/null 2>&1 || gcloud secrets create "$1" --replication-policy automatic --project "$PROJECT_ID" >/dev/null; }
 has_version() { [ -n "$(gcloud secrets versions list "$1" --project "$PROJECT_ID" --filter state=enabled --limit 1 --format 'value(name)' 2>/dev/null)" ]; }
 
-step "Hidden test pack"
-ensure_secret "$PACK_SECRET"
-if [ "${ROTATE_PACK:-0}" = "1" ] || ! has_version "$PACK_SECRET"; then
-  workdir="$(mktemp -d)"; trap 'rm -rf "$workdir"' EXIT
-  python3 scripts/private_pack.py generate-cases "$workdir/pack.json"
-  gcloud secrets versions add "$PACK_SECRET" --data-file "$workdir/pack.json" --project "$PROJECT_ID" >/dev/null
-  rm -f "$workdir/pack.json"
-  echo "Stored a new pack version in Secret Manager (${PACK_SECRET})."
-else
-  echo "Reusing the existing pack (set ROTATE_PACK=1 to draw new cases)."
+if [ -n "${ROTATE_PACK:-}" ]; then
+  echo "Note: ROTATE_PACK is no longer needed; every deploy builds fresh hidden tests into the runner image."
 fi
 
 step "Runner token"
@@ -91,10 +83,8 @@ if [ "${ROTATE_TOKEN:-0}" = "1" ] || ! has_version "$TOKEN_SECRET"; then
 else
   echo "Reusing the existing token (set ROTATE_TOKEN=1 to rotate)."
 fi
-for secret in "$PACK_SECRET" "$TOKEN_SECRET"; do
-  retry_iam gcloud secrets add-iam-policy-binding "$secret" --member "serviceAccount:${RUNNER_SA}" \
-    --role roles/secretmanager.secretAccessor --project "$PROJECT_ID"
-done
+retry_iam gcloud secrets add-iam-policy-binding "$TOKEN_SECRET" --member "serviceAccount:${RUNNER_SA}" \
+  --role roles/secretmanager.secretAccessor --project "$PROJECT_ID"
 
 step "Outbound-network deny (Direct VPC egress through a network with no NAT)"
 if ! gcloud compute networks subnets describe default --region "$REGION" --project "$PROJECT_ID" >/dev/null 2>&1; then
@@ -106,7 +96,7 @@ if gcloud compute routers list --project "$PROJECT_ID" --filter "region:${REGION
   exit 1
 fi
 
-step "Build image ${IMAGE}"
+step "Build image ${IMAGE} (draws fresh hidden tests inside the build)"
 # New projects run Cloud Build as the Compute Engine default account, which has no roles and
 # cannot read the uploaded source. Use a dedicated build account with only the builder role.
 BUILD_SA="${BUILD_SA_NAME}@${PROJECT_ID}.iam.gserviceaccount.com"
@@ -133,8 +123,8 @@ gcloud run deploy "$SERVICE" \
   --cpu 1 --memory 512Mi --concurrency 4 --min-instances 0 --max-instances 3 --timeout 15 --cpu-boost \
   --network default --subnet default --vpc-egress all-traffic \
   --allow-unauthenticated \
-  --set-env-vars "QUEST_CODER_RUNNER_HOST=0.0.0.0,QUEST_CODER_PRIVATE_PACK_PATH=/secrets/pack/private-pack.json" \
-  --set-secrets "/secrets/pack/private-pack.json=${PACK_SECRET}:latest,QUEST_CODER_RUNNER_TOKEN=${TOKEN_SECRET}:latest"
+  --set-env-vars "QUEST_CODER_RUNNER_HOST=0.0.0.0,QUEST_CODER_PACK_DIR=/app/packs" \
+  --set-secrets "QUEST_CODER_RUNNER_TOKEN=${TOKEN_SECRET}:latest"
 
 URL="$(gcloud run services describe "$SERVICE" --region "$REGION" --project "$PROJECT_ID" --format 'value(status.url)')"
 
@@ -170,7 +160,7 @@ import glob
 regions = sorted(json.load(open(path))["slug"] for path in glob.glob("content/server/*.json"))
 loaded = call("/ready")[1].get("regions", [])
 missing = [slug for slug in regions if slug not in loaded]
-checks.append(("hidden-case pack covers every region" + (f" (missing {', '.join(missing)}: rerun with ROTATE_PACK=1)" if missing else ""), not missing))
+checks.append(("hidden-case pack covers every region" + (f" (missing {', '.join(missing)}: is it registered in runner/private_pack.py and content/server?)" if missing else ""), not missing))
 for name, ok in checks: print(("PASS " if ok else "FAIL ") + name)
 raise SystemExit(0 if all(ok for _, ok in checks) else 1)
 PY

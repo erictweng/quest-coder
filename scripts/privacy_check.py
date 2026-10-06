@@ -59,6 +59,11 @@ def main() -> int:
         text = path.as_posix()
         if re.search(r"(^|/)\.private(?:/|$)|\.private(?:\.|$)", text):
             fail(errors, f"tracked private path is forbidden: {text}")
+        # Hidden tests are generated inside Cloud Build; only the folder's README may be committed.
+        if text.startswith("hidden-packs/") and text != "hidden-packs/README.md":
+            fail(errors, f"tracked hidden-test file is forbidden: {text}")
+        if text.endswith(".json.gz"):
+            fail(errors, f"tracked gzipped pack is forbidden: {text}")
 
     private_json_files: list[Path] = []
     for path in tracked:

@@ -9,6 +9,9 @@ from pathlib import Path
 from typing import Any
 
 PRIVATE_PACK_ENV = "QUEST_CODER_PRIVATE_PACK_PATH"
+# Production: a read-only folder baked into the runner image with one gzipped pack per region (<slug>.json.gz).
+PACK_DIR_ENV = "QUEST_CODER_PACK_DIR"
+PACK_FILE_SUFFIX = ".json.gz"
 MAX_PRIVATE_PACK_BYTES = 5_000_000
 PACK_SCHEMA = "quest-private-pack.v1"
 BUNDLE_SCHEMA = "quest-private-packs.v2"
@@ -71,6 +74,37 @@ def load_private_pack(pack_slug: str, path: Path | None = None) -> dict[str, Any
     if pack_slug not in packs:
         raise PrivatePackError("unknown pack")
     return packs[pack_slug]
+
+
+def pack_dir_path() -> Path | None:
+    raw = os.environ.get(PACK_DIR_ENV, "").strip()
+    if not raw:
+        return None
+    path = Path(raw)
+    if not path.is_absolute():
+        raise PrivatePackError(f"{PACK_DIR_ENV} must be an absolute path")
+    return path
+
+
+def region_pack_file(pack_dir: Path, pack_slug: str) -> Path:
+    """The one file a run may read. The slug is checked against the allowlist before touching the filesystem."""
+    if pack_slug not in ALLOWED_PACKS:
+        raise PrivatePackError("unknown pack")
+    return pack_dir / f"{pack_slug}{PACK_FILE_SUFFIX}"
+
+
+def load_pack_dir(pack_dir: Path) -> dict[str, dict[str, Any]]:
+    """Every registered region's pack from the folder. Fails closed if one is missing, misnamed or invalid."""
+    packs: dict[str, dict[str, Any]] = {}
+    for slug in sorted(ALLOWED_PACKS):
+        path = region_pack_file(pack_dir, slug)
+        if not path.is_file():
+            raise PrivatePackError(f"hidden tests missing for region {slug}")
+        loaded = load_private_packs(path)
+        if list(loaded) != [slug]:
+            raise PrivatePackError(f"{path.name} must hold exactly the {slug} pack")
+        packs[slug] = loaded[slug]
+    return packs
 
 
 def validate_private_bundle(raw: Any) -> dict[str, dict[str, Any]]:

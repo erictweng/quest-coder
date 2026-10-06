@@ -1,7 +1,14 @@
 # Builds the hardened runner image from runner/service/Dockerfile and pushes it to Artifact Registry.
 # Used by scripts/deploy_runner_cloud_run.sh: gcloud builds submit --config runner/service/cloudbuild.yaml --substitutions=_IMAGE=...
+# Step 1 draws fresh hidden tests inside the build (they never exist in git, Cloud Shell or the uploaded source);
+# step 2 bakes them into the image. Every deploy therefore ships a new set.
 steps:
-  - name: gcr.io/cloud-builders/docker
+  - id: hidden-tests
+    name: python:3.11.14-slim-bookworm@sha256:65a93d69fa75478d554f4ad27c85c1e69fa184956261b4301ebaf6dbb0a3543d
+    entrypoint: python3
+    args: ["scripts/private_pack.py", "generate-cases-dir", "hidden-packs"]
+  - id: image
+    name: gcr.io/cloud-builders/docker
     args: ["build", "-f", "runner/service/Dockerfile", "-t", "${_IMAGE}", "."]
 images:
   - "${_IMAGE}"

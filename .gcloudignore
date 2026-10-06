@@ -14,3 +14,6 @@ artifacts/
 docs/
 public/
 build-map/
+
+# Hidden tests are generated inside Cloud Build, never uploaded from here
+hidden-packs/*.json.gz

@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from runner.private_pack import BUNDLE_SCHEMA, PACK_SCHEMA, load_private_packs, validate_private_bundle
+from runner.private_pack import BUNDLE_SCHEMA, PACK_FILE_SUFFIX, PACK_SCHEMA, load_private_packs, validate_private_bundle
 
 SERVER_DIR = ROOT / "content/server"
 FOREST_SLUG = "forest-of-patience-climbing-stairs"
@@ -199,6 +199,23 @@ def skeleton_pack(public_server: dict) -> dict:
     }
 
 
+def write_pack_dir(directory: Path, packs: list[dict]) -> str:
+    """One gzipped v1 pack per region. Refuses to overwrite; files are owner-only (the image build widens them)."""
+    directory.mkdir(parents=True, exist_ok=True)
+    written = []
+    for pack in packs:
+        validate_private_bundle(pack)  # fail before anything is written
+        path = directory / f"{pack['slug']}{PACK_FILE_SUFFIX}"
+        data = gzip.compress(json.dumps(pack, separators=(",", ":")).encode("utf-8"), mtime=0)
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+        load_private_packs(path)
+        private = sum(len(c["tests"]["submit"]) - len(c["tests"]["run"]) for c in pack["challenges"])
+        written.append(f"{pack['slug']}: {len(data)} bytes, {private} private cases")
+    return f"wrote {len(written)} region pack(s) to {directory} ({'; '.join(written)}); contents not printed"
+
+
 def skeleton() -> dict:
     return {"schemaVersion": BUNDLE_SCHEMA, "packs": [skeleton_pack(pack) for pack in server_packs()]}
 
@@ -210,9 +227,19 @@ def main() -> int:
     generate.add_argument("path", type=Path)
     generate_cases = sub.add_parser("generate-cases", help="write a complete pack with freshly drawn private Submit cases (never commit or print it)")
     generate_cases.add_argument("path", type=Path)
+    generate_dir = sub.add_parser("generate-cases-dir", help="write one gzipped pack per region (<slug>.json.gz) with fresh private cases; used by Cloud Build")
+    generate_dir.add_argument("dir", type=Path)
+    split = sub.add_parser("split-bundle", help="write one gzipped pack per region from an existing bundle (CI uses the public-only fixture)")
+    split.add_argument("bundle", type=Path)
+    split.add_argument("dir", type=Path)
     validate = sub.add_parser("validate", help="validate a completed private pack")
     validate.add_argument("path", type=Path)
     args = parser.parse_args()
+
+    if args.command in ("generate-cases-dir", "split-bundle"):
+        packs = generated_bundle()["packs"] if args.command == "generate-cases-dir" else list(load_private_packs(args.bundle.expanduser().resolve()).values())
+        print(write_pack_dir(args.dir.expanduser().resolve(), packs))
+        return 0
 
     if args.command in ("generate", "generate-cases"):
         path = args.path.expanduser().resolve()

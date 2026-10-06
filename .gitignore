@@ -25,3 +25,7 @@ docs/*smoke*.png
 docs/*verification*.html
 docs/cyberpunk-token-current-*.png
 docs/sprint13-clean-workspace-*.png
+
+# Hidden tests are generated inside Cloud Build only
+hidden-packs/*
+!hidden-packs/README.md
