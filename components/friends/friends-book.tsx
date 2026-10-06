@@ -8,6 +8,8 @@ import type { NotebookLayout } from "../../lib/progress";
 import { isFriendsShortcut } from "../../lib/shortcuts";
 import { PixelSprite } from "../medieval/sprites";
 import { QuestJournal } from "../solve/quest-journal";
+import type { PartyApi } from "../party/party";
+import { PARTY_SIZE } from "../../lib/party";
 
 export const FRIENDS_TABS = ["Friends", "Requests", "Add friend"] as const;
 type FriendsTab = (typeof FRIENDS_TABS)[number];
@@ -54,7 +56,13 @@ function useFriends(signedIn: boolean) {
  * The Friends book (C1): opened from the Friends button on the map or with F. Same book as the Quest Notebook:
  * Friends (your list, waiting requests), Requests (accept/decline) and Add friend (your code and link, enter a code).
  */
-export function Friends({ visible, signedIn, docked }: { visible: boolean; signedIn: boolean; docked: boolean }) {
+export function Friends({ visible, signedIn, docked, party, openSignal = 0 }: {
+  visible: boolean; signedIn: boolean; docked: boolean;
+  /** Party invites from the friends list (C2). */
+  party?: PartyApi;
+  /** Bump to open the book on Friends (Co-op button, "+ Invite" seat). */
+  openSignal?: number;
+}) {
   const { state, busy, message, setMessage, load, act } = useFriends(signedIn);
   const [open, setOpen] = useState(false);
   const [openOnSignIn, setOpenOnSignIn] = useState(false);
@@ -88,6 +96,11 @@ export function Friends({ visible, signedIn, docked }: { visible: boolean; signe
   useEffect(() => {
     try { if (window.localStorage.getItem(F_SHORTCUT_KEY) === "off") setShortcut(false); } catch { /* storage blocked */ }
   }, []);
+  useEffect(() => {
+    if (!openSignal) return;
+    setTab("Friends");
+    setOpen(true);
+  }, [openSignal]);
   const changeShortcut = (on: boolean) => {
     setShortcut(on);
     try { window.localStorage.setItem(F_SHORTCUT_KEY, on ? "on" : "off"); } catch { /* this visit only */ }
@@ -209,13 +222,14 @@ export function Friends({ visible, signedIn, docked }: { visible: boolean; signe
           ) : !state ? (
             <p className="mq-reading m-0 text-[var(--mq-inkMuted)]" role="status">Opening your friends book…</p>
           ) : tab === "Friends" ? (
-            <FriendsPage state={state} busy={busy} act={act} onAdd={() => setTab("Add friend")} />
+            <FriendsPage state={state} busy={busy} act={act} onAdd={() => setTab("Add friend")} party={party} />
           ) : tab === "Requests" ? (
             <RequestsPage state={state} busy={busy} act={act} />
           ) : (
             <AddPage state={state} busy={busy} act={act} code={codeDraft} setCode={setCodeDraft} message={message} setMessage={setMessage} />
           )}
           {signedIn && state && tab !== "Add friend" && message ? <p className={`mq-reading mt-3 text-sm ${message.tone === "ok" ? "text-[var(--mq-inkEmerald)]" : "text-[var(--mq-inkRuby)]"}`} role="status">{message.text}</p> : null}
+          {signedIn && state && tab === "Friends" && party?.message ? <p className={`mq-reading mt-3 text-sm ${party.message.tone === "ok" ? "text-[var(--mq-inkEmerald)]" : "text-[var(--mq-inkRuby)]"}`} role="status" data-testid="party-message">{party.message.text}</p> : null}
         </QuestJournal>
       ) : null}
     </>
@@ -238,8 +252,12 @@ const day = (iso: string) => {
   return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 };
 
-function FriendsPage({ state, busy, act, onAdd }: PageProps & { onAdd: () => void }) {
+function FriendsPage({ state, busy, act, onAdd, party }: PageProps & { onAdd: () => void; party?: PartyApi }) {
   const [confirming, setConfirming] = useState<string | null>(null);
+  const p = party?.state?.party;
+  const inParty = new Set(p?.members.filter((m) => !m.you).map((m) => m.name) ?? []);
+  const invited = new Set(p?.invites.map((i) => i.name) ?? []);
+  const seatsLeft = p ? PARTY_SIZE - p.members.length - p.invites.length : PARTY_SIZE - 1;
   return (
     <div className="grid gap-3 text-[var(--mq-ink)]">
       {state.friends.length === 0 ? (
@@ -254,8 +272,14 @@ function FriendsPage({ state, busy, act, onAdd }: PageProps & { onAdd: () => voi
               <Avatar />
               <span className="min-w-0">
                 <b className="mq-friend__name">{friend.name}</b>
-                <span className="mq-friend__sub">{levelLine(friend.xp)}{friend.since ? ` · friends since ${day(friend.since)}` : ""}</span>
+                <span className="mq-friend__sub"><span className={`mq-friend__dot${friend.online ? " is-on" : ""}`} aria-hidden="true" />{friend.online ? "Online" : "Offline"} · {levelLine(friend.xp)}{friend.since ? ` · friends since ${day(friend.since)}` : ""}</span>
               </span>
+              {party ? (
+                inParty.has(friend.name) ? <span className="mq-friend__sub">In your party</span>
+                : invited.has(friend.name) ? <span className="mq-friend__sub">Invited</span>
+                : seatsLeft <= 0 ? <span className="mq-friend__sub">Party full</span>
+                : <button type="button" className="mq-btn mq-btn--primary mq-notch" disabled={party.busy} aria-label={`Invite ${friend.name} to your party`} onClick={() => void party.act({ action: "invite", friend: friend.id })}>Party</button>
+              ) : null}
               {confirming === friend.id ? (
                 <span className="mq-friend__actions">
                   <button type="button" className="mq-btn mq-btn--secondary mq-notch" disabled={busy} onClick={async () => { await act({ action: "remove", id: friend.id }); setConfirming(null); }}>Remove {friend.name}</button>

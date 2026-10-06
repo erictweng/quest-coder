@@ -21,7 +21,7 @@ test("friend codes: 8 readable symbols, no I/O/0/1, typed loosely", () => {
 
 test("friends state parsing drops junk and keeps ids as strings", () => {
   const s = normalizeFriendsState({ code: "ABCD-EFGH", friends: [{ id: 3, name: "Bo", xp: "40", since: "t" }, { name: "no id" }, null], incoming: "x" });
-  assert.deepEqual(s, { code: "ABCD-EFGH", friends: [{ id: "3", name: "Bo", xp: 40, since: "t" }], incoming: [], outgoing: [] });
+  assert.deepEqual(s, { code: "ABCD-EFGH", friends: [{ id: "3", name: "Bo", xp: 40, since: "t", online: false }], incoming: [], outgoing: [] });
 });
 
 function withStore(run: (store: LocalFriendStore, clock: { t: number }) => Promise<void>) {

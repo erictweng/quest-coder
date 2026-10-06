@@ -38,7 +38,7 @@ type Card = { region: number; quest: string | null } | null;
  * Home: the world map is a parchment sheet hanging from the top bar, over a cork bulletin board. Dragging moves the
  * map; scrolling the page winds the sheet up into the top bar and uncovers the board (stop anywhere in between).
  */
-export function HomeView({ regions, currentQuestId, player, ready, focusRegion = null, onFocused, onOpenQuest, onOpenRegion, onOpenProfile, children }: {
+export function HomeView({ regions, currentQuestId, player, ready, focusRegion = null, onFocused, onOpenQuest, onOpenRegion, onOpenProfile, children, partyRows, partyMark, partyRegion }: {
   regions: MapRegion[];
   currentQuestId: string;
   player: MapPlayer;
@@ -52,6 +52,11 @@ export function HomeView({ regions, currentQuestId, player, ready, focusRegion =
   onOpenProfile: () => void;
   /** The quest bulletin (under the map). */
   children: ReactNode;
+  /** Party members under the player card, and the READY mark at the bottom-right of the map (C2). */
+  partyRows?: ReactNode;
+  partyMark?: ReactNode;
+  /** In a party: the leader can make a region the party's region from its map card. */
+  partyRegion?: { leader: boolean; current: string | null; onPick: (slug: string) => void };
 }) {
   const placed: Placed[] = useMemo(() => regions.slice(0, REGION_SLOTS.length).map((region, index) => ({
     region, index, slot: REGION_SLOTS[index], points: questlinePoints(REGION_SLOTS[index], region.quests.length)
@@ -351,6 +356,7 @@ export function HomeView({ regions, currentQuestId, player, ready, focusRegion =
           </div>
 
           {/* Overlays: public player card, controls, questline card, hint, legend. */}
+          <div className="mq-hm-left">
           <div className="mq-hm-ov mq-hm-badge" data-testid="character-sheet">
             <button type="button" className="mq-hm-badge__toggle" aria-expanded={expanded} aria-controls="player-card" onClick={() => { setCard(null); setExpanded((v) => !v); }}>
               <span className="mq-hm-badge__av"><PixelSprite name="knight" scale={3} /></span>
@@ -367,6 +373,9 @@ export function HomeView({ regions, currentQuestId, player, ready, focusRegion =
               <button type="button" className="mq-btn mq-btn--secondary mq-hm-card__open" onClick={onOpenProfile}>Open my profile →</button>
             </div>
           </div>
+          {partyRows}
+          </div>
+          {partyMark}
 
           <div className="mq-hm-ov mq-hm-ctrls" role="group" aria-label="Map controls">
             <button type="button" aria-label="Zoom in" onClick={() => zoomBy(1.25)}>+</button>
@@ -397,6 +406,11 @@ export function HomeView({ regions, currentQuestId, player, ready, focusRegion =
                 <button type="button" className="mq-btn mq-btn--primary mq-hm-pop__go" onClick={() => onOpenQuest(nextQuest.id)}>{actionLabel(nextQuest)}: {stopLabel(nextQuest)}</button>
               ) : null}
               <button type="button" className="mq-btn mq-btn--secondary mq-hm-pop__go" onClick={() => onOpenRegion(open.region.slug)}>Open campaign</button>
+              {partyRegion?.leader ? (
+                partyRegion.current === open.region.slug
+                  ? <p className="mq-hm-pop__party" role="status">♛ This is your party's region</p>
+                  : <button type="button" className="mq-btn mq-btn--secondary mq-hm-pop__go" onClick={() => partyRegion.onPick(open.region.slug)}>♛ Make this the party's region</button>
+              ) : null}
             </div>
           ) : null}
 

@@ -12,7 +12,7 @@ async function signIn(page: Page, name: string) {
 
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1280) < 640;
 
-test("the top bar takes you everywhere, and Co-op is marked coming soon", async ({ page }) => {
+test("the top bar takes you everywhere, and Co-op opens the map with your friends book", async ({ page }) => {
   await signIn(page, "Frame Ranger");
   const main = page.getByRole("navigation", { name: isPhone(page) ? "Main (phone)" : "Main", exact: true });
   await expect(main).toBeVisible();
@@ -26,8 +26,10 @@ test("the top bar takes you everywhere, and Co-op is marked coming soon", async 
   await expect(page.getByText("Quest 1: The last jump").first()).toBeVisible();
 
   const coop = main.getByRole("button", { name: /Co-op/ });
-  await expect(coop).toHaveAttribute("aria-disabled", "true");
-  await expect(coop).toContainText("Soon");
+  await expect(coop).not.toContainText("Soon");
+  await coop.click();
+  await expect(page.getByTestId("friends-book")).toBeVisible();
+  await page.keyboard.press("Escape");
 
   // The brand mark is the way home.
   await page.getByRole("button", { name: "Quest Coder home" }).click();

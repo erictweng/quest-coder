@@ -22,6 +22,7 @@ import type { Attempt, BaseChallenge, Challenge, Pack, ReviewRecord, RewardGrant
 import { SignInControls } from "../components/sign-in-controls";
 import { AvatarButton, TabBar, TopBar, type NavTarget } from "../components/frame/top-bar";
 import { Friends } from "../components/friends/friends-book";
+import { PartyInviteToast, PartyMark, PartyRows, useParty } from "../components/party/party";
 import type { StatBarData } from "../components/ui-bits";
 import { HintsPanel, ProblemDetails, SolutionGate } from "../components/solve/journal-panels";
 import { ActionBar, CodeEditor } from "../components/solve/action-bar";
@@ -129,13 +130,20 @@ export default function Home() {
   const runInFlightRef = useRef(false);
   const [userNameDraft, setUserNameDraft] = useState("");
   const [userName, setUserName] = useState<string | null>(null);
+  const party = useParty(Boolean(userName));
+  const regionTitle = useCallback((slug: string | null) => (slug ? PACK_BY_SLUG[slug]?.title ?? null : null), []);
   const [authProvider, setAuthProvider] = useState<"local" | "supabase" | null>(null);
   const [sessionLoading, setSessionLoading] = useState(true);
   const [sessionError, setSessionError] = useState<string | null>(null);
   const [progress, setProgress] = useState<ProgressState>(EMPTY_PROGRESS);
   const [revealed, setRevealed] = useState<Revealed>(EMPTY_REVEALED);
   const [surface, setSurface] = useState<AppSurface>("hub");
-  const navigate = (target: NavTarget) => setSurface(target);
+  const [friendsSignal, setFriendsSignal] = useState(0);
+  // Co-op: the map, with the friends book open (parties start from your friends).
+  const navigate = (target: NavTarget) => {
+    if (target === "coop") { setSurface("hub"); setFriendsSignal((n) => n + 1); return; }
+    setSurface(target);
+  };
   const [selectedPackSlug, setSelectedPackSlug] = useState(DEFAULT_PACK.slug);
   const [mapFocus, setMapFocus] = useState<string | null>(null);
   const [solveTab, setSolveTab] = useState<SolveTab>("Question");
@@ -908,6 +916,13 @@ export default function Home() {
             onOpenQuest={selectChallenge}
             onOpenRegion={openCampaign}
             onOpenProfile={() => setSurface("profile")}
+            partyRows={<PartyRows party={party} onInvite={() => setFriendsSignal((n) => n + 1)} />}
+            partyMark={<PartyMark party={party} regionTitle={regionTitle} />}
+            partyRegion={party.state?.party ? {
+              leader: Boolean(party.state.party.members.find((m) => m.you)?.leader),
+              current: party.state.party.region,
+              onPick: (slug) => void party.act({ action: "region", region: slug })
+            } : undefined}
           >
             <div className="grid gap-5">
               <button className="pixel-button mq-note-card w-full p-5 text-left" onClick={() => selectChallenge(activeChallenge.id)}><span className="block text-xs uppercase tracking-[0.25em] text-[var(--mq-gold)]">Up next · {hubPack.title}</span><b className="mt-1 flex items-center gap-2 text-lg"><PixelSprite name="sword" scale={2} />{activeChallenge.title}</b><p className="mt-1 text-sm text-emerald-100">Pick up where you left off.</p></button>
@@ -1052,7 +1067,8 @@ export default function Home() {
           </section>
         )}
       </section>
-      <Friends visible={surface === "hub" && !finale} signedIn={Boolean(userName)} docked={notebookDocked} />
+      <Friends visible={surface === "hub" && !finale} signedIn={Boolean(userName)} docked={notebookDocked} party={party} openSignal={friendsSignal} />
+      {userName && !finale ? <PartyInviteToast party={party} regionTitle={regionTitle} /> : null}
       {surface !== "solve" ? <TabBar surface={surface} onNavigate={navigate} /> : null}
     </main>
   );

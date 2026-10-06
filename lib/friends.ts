@@ -32,7 +32,8 @@ export function friendLink(origin: string, code: string): string {
   return `${origin.replace(/\/$/, "")}/?${FRIEND_CODE_PARAM}=${encodeURIComponent(code)}`;
 }
 
-export type FriendEntry = { id: string; name: string; xp: number; since: string };
+/** `online`: seen in the last ONLINE_WINDOW_MS (lib/party.ts). */
+export type FriendEntry = { id: string; name: string; xp: number; since: string; online?: boolean };
 export type FriendRequestEntry = { id: string; name: string; xp: number; at: string };
 export type FriendsState = {
   code: string;
@@ -71,7 +72,9 @@ export function normalizeFriendsState(value: unknown): FriendsState {
     const r = (item && typeof item === "object" ? item : {}) as Record<string, unknown>;
     if (r.id === undefined || r.id === null || typeof r.name !== "string") return [];
     const xp = Number(r.xp);
-    return [{ id: String(r.id), name: r.name.slice(0, 80), xp: Number.isFinite(xp) && xp > 0 ? Math.floor(xp) : 0, [dateKey]: typeof r[dateKey] === "string" ? r[dateKey] : "" }];
+    const entry: Record<string, unknown> = { id: String(r.id), name: r.name.slice(0, 80), xp: Number.isFinite(xp) && xp > 0 ? Math.floor(xp) : 0, [dateKey]: typeof r[dateKey] === "string" ? r[dateKey] : "" };
+    if (dateKey === "since") entry.online = r.online === true;
+    return [entry];
   });
   return {
     code: typeof v.code === "string" ? v.code : "",

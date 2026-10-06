@@ -14,6 +14,7 @@ import {
   type FriendRespondResult,
   type FriendsState
 } from "./friends.ts";
+import { ONLINE_WINDOW_MS } from "./party.ts";
 
 /**
  * Friends storage. Local (SQLite, dev and e2e) and Supabase (migration 202610070001) apply the same rules;
@@ -157,7 +158,8 @@ export class LocalFriendStore implements FriendStore {
     return (this.db.prepare("SELECT count(*) AS n FROM friend_links WHERE (status = 'accepted' AND (requester = ? OR addressee = ?)) OR (status IN ('pending', 'declined') AND requester = ?)").get(userId, userId, userId) as { n: number }).n;
   }
 
-  private ensurePlayer(userId: string, displayName: string) {
+  /** Creates the player's row (name + friend code) or refreshes their name. Parties use it too. */
+  ensurePlayer(userId: string, displayName: string) {
     const name = displayName.trim().slice(0, 80) || "Coder";
     const row = this.db.prepare("SELECT display_name FROM friend_players WHERE user_id = ?").get(userId) as { display_name?: string } | undefined;
     if (!row) this.db.prepare("INSERT INTO friend_players(user_id, display_name, friend_code, updated_at) VALUES(?, ?, ?, ?)").run(userId, name, this.freshCode(), this.iso());
@@ -174,19 +176,23 @@ export class LocalFriendStore implements FriendStore {
 
   private read(userId: string): FriendsState {
     const code = (this.db.prepare("SELECT friend_code FROM friend_players WHERE user_id = ?").get(userId) as { friend_code: string }).friend_code;
-    // XP comes from the progress table when it exists (the local progress store creates it).
+    // XP comes from the progress table and "online" from party presence, when those tables exist.
     const hasProgress = Boolean(this.db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'progress'").get());
+    const hasPresence = Boolean(this.db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'player_presence'").get());
+    const onlineSince = new Date(this.now().getTime() - ONLINE_WINDOW_MS).toISOString();
     const rows = this.db.prepare(`
-      SELECT l.id, l.requester, l.status, l.created_at, l.responded_at, p.display_name AS name, ${hasProgress ? "pr.payload" : "NULL AS payload"}
+      SELECT l.id, l.requester, l.status, l.created_at, l.responded_at, p.display_name AS name, ${hasProgress ? "pr.payload" : "NULL AS payload"},
+        ${hasPresence ? "(pp.last_seen_at IS NOT NULL AND pp.last_seen_at >= ?)" : "(0 AND ? IS NOT NULL)"} AS online
       FROM friend_links l
       JOIN friend_players p ON p.user_id = CASE WHEN l.requester = ? THEN l.addressee ELSE l.requester END
       ${hasProgress ? "LEFT JOIN progress pr ON pr.token_hash = p.user_id" : ""}
+      ${hasPresence ? "LEFT JOIN player_presence pp ON pp.user_id = p.user_id" : ""}
       WHERE (l.requester = ? OR l.addressee = ?)
-      ORDER BY l.id DESC LIMIT 300`).all(userId, userId, userId) as Array<{ id: number; requester: string; status: string; created_at: string; responded_at: string | null; name: string; payload: string | null }>;
+      ORDER BY l.id DESC LIMIT 300`).all(onlineSince, userId, userId, userId) as Array<{ id: number; requester: string; status: string; created_at: string; responded_at: string | null; name: string; payload: string | null; online: number }>;
     const state: FriendsState = { code, friends: [], incoming: [], outgoing: [] };
     for (const row of rows) {
       const xp = xpFrom(row.payload);
-      if (row.status === "accepted") state.friends.push({ id: String(row.id), name: row.name, xp, since: row.responded_at ?? row.created_at });
+      if (row.status === "accepted") state.friends.push({ id: String(row.id), name: row.name, xp, since: row.responded_at ?? row.created_at, online: row.online === 1 });
       else if (row.requester === userId) state.outgoing.push({ id: String(row.id), name: row.name, xp, at: row.created_at });
       else if (row.status === "pending") state.incoming.push({ id: String(row.id), name: row.name, xp, at: row.created_at });
     }

@@ -176,6 +176,96 @@ begin
 end
 $$;
 
+
+-- Parties (202610080001): invites, join, ready, region, leave/lead hand-over, kick, offline drop, online dots.
+insert into auth.users(id) values ('00000000-0000-0000-0000-00000000000d') on conflict do nothing;
+do $$
+declare
+  a uuid := '00000000-0000-0000-0000-00000000000a';
+  b uuid := '00000000-0000-0000-0000-00000000000b';
+  c uuid := '00000000-0000-0000-0000-00000000000c';
+  d uuid := '00000000-0000-0000-0000-00000000000d';
+  r jsonb; link_ab text; link_ac text; link_ad text; inv text; pid text; member text;
+  regions text[] := array['forest-of-patience-climbing-stairs', 'spun-vault-binary-search'];
+begin
+  -- Fresh friendships for a with b, c, d.
+  delete from quest_coder.friend_links where a in (requester, addressee);
+  insert into quest_coder.friend_links(requester, addressee, status, responded_at) values (a, b, 'accepted', now()), (a, c, 'accepted', now()), (a, d, 'accepted', now());
+  perform quest_coder.quest_coder_friends_state(d, 'Dee');
+  link_ab := (select id::text from quest_coder.friend_links where requester = a and addressee = b);
+  link_ac := (select id::text from quest_coder.friend_links where requester = a and addressee = c);
+  link_ad := (select id::text from quest_coder.friend_links where requester = a and addressee = d);
+
+  r := quest_coder.quest_coder_party(a, 'Ada', '{"action":"state"}');
+  assert r->'state'->'party' = 'null'::jsonb and length(r->'state'->>'inbox') >= 32, format('no party yet: %s', r);
+  r := quest_coder.quest_coder_party(b, 'Bo', jsonb_build_object('action', 'invite', 'friend', link_ac));
+  assert r->>'result' = 'not_friend', format('b is not friends with c: %s', r);
+
+  r := quest_coder.quest_coder_party(a, 'Ada', jsonb_build_object('action', 'invite', 'friend', link_ab));
+  assert r->>'result' = 'invited', format('invite b: %s', r);
+  pid := r->'state'->'party'->>'id';
+  assert (r->'state'->'party'->'members'->0->>'leader')::boolean, 'inviter leads';
+  assert r->'topics' ? ('party:' || pid), format('topics: %s', r->'topics');
+  r := quest_coder.quest_coder_party(a, 'Ada', jsonb_build_object('action', 'invite', 'friend', link_ab));
+  assert r->>'result' = 'already_invited', 'renew';
+  r := quest_coder.quest_coder_party(a, 'Ada', jsonb_build_object('action', 'invite', 'friend', link_ac));
+  assert r->>'result' = 'invited', 'invite c';
+  r := quest_coder.quest_coder_party(a, 'Ada', jsonb_build_object('action', 'invite', 'friend', link_ad));
+  assert r->>'result' = 'full', format('2 invites + leader fill 3 seats: %s', r);
+
+  r := quest_coder.quest_coder_party(b, 'Bo', '{"action":"state"}');
+  assert jsonb_array_length(r->'state'->'incoming') = 1 and r->'state'->'incoming'->0->>'from' = 'Ada', format('b sees invite: %s', r);
+  inv := r->'state'->'incoming'->0->>'id';
+  r := quest_coder.quest_coder_party(c, 'Cy', jsonb_build_object('action', 'join', 'id', inv));
+  assert r->>'result' = 'not_found', 'only the invitee can join';
+  r := quest_coder.quest_coder_party(b, 'Bo', jsonb_build_object('action', 'join', 'id', inv));
+  assert r->>'result' = 'joined' and jsonb_array_length(r->'state'->'party'->'members') = 2, format('b joins: %s', r);
+  assert r->'state'->'party'->>'notice' = 'Bo joined the party.', 'join notice';
+
+  r := quest_coder.quest_coder_party(b, 'Bo', '{"action":"ready","ready":true}');
+  assert (r->'state'->'party'->'members'->1->>'ready')::boolean, 'b ready';
+  r := quest_coder.quest_coder_party(b, 'Bo', '{"action":"region","region":"spun-vault-binary-search"}', regions);
+  assert r->>'result' = 'not_leader', 'only the leader picks';
+  r := quest_coder.quest_coder_party(a, 'Ada', '{"action":"region","region":"nowhere"}', regions);
+  assert r->>'result' = 'unknown_region', 'region must be allowed';
+  r := quest_coder.quest_coder_party(a, 'Ada', '{"action":"region","region":"spun-vault-binary-search"}', regions);
+  assert r->'state'->'party'->>'region' = 'spun-vault-binary-search', 'region set';
+  assert not (r->'state'->'party'->'members'->1->>'ready')::boolean, 'region change clears ready';
+
+  -- The leader leaves: Bo (longest-standing) leads.
+  r := quest_coder.quest_coder_party(a, 'Ada', '{"action":"leave"}');
+  assert r->'state'->'party' = 'null'::jsonb, 'a left';
+  r := quest_coder.quest_coder_party(b, 'Bo', '{"action":"state"}');
+  assert (r->'state'->'party'->'members'->0->>'leader')::boolean and r->'state'->'party'->'members'->0->>'name' = 'Bo', format('lead passes: %s', r);
+
+  -- c accepts the still-open invite; Bo removes c.
+  inv := (quest_coder.quest_coder_party(c, 'Cy', '{"action":"state"}'))->'state'->'incoming'->0->>'id';
+  r := quest_coder.quest_coder_party(c, 'Cy', jsonb_build_object('action', 'join', 'id', inv));
+  assert r->>'result' = 'joined', format('c joins: %s', r);
+  member := r->'state'->'party'->'members'->1->>'id';
+  r := quest_coder.quest_coder_party(c, 'Cy', jsonb_build_object('action', 'kick', 'member', member));
+  assert r->>'result' = 'not_leader', 'members cannot kick';
+  r := quest_coder.quest_coder_party(b, 'Bo', jsonb_build_object('action', 'kick', 'member', member));
+  assert jsonb_array_length(r->'state'->'party'->'members') = 1 and r->'state'->'party'->>'notice' = 'Cy was removed from the party.', format('kick: %s', r);
+
+  -- Offline for 2 minutes in the lobby: dropped on the next call by anyone in the party.
+  inv := null;
+  update quest_coder.friend_links set status = 'accepted' where requester = a and addressee = b;
+  r := quest_coder.quest_coder_party(a, 'Ada', jsonb_build_object('action', 'invite', 'friend', link_ab));
+  inv := (quest_coder.quest_coder_party(b, 'Bo', '{"action":"state"}'))->'state'->'incoming'->0->>'id';
+  r := quest_coder.quest_coder_party(b, 'Bo', jsonb_build_object('action', 'join', 'id', inv));
+  assert r->>'result' = 'joined' and jsonb_array_length(r->'state'->'party'->'members') = 2, format('b switches parties: %s', r);
+  update quest_coder.player_presence set last_seen_at = now() - interval '3 minutes' where user_id = a;
+  r := quest_coder.quest_coder_party(b, 'Bo', '{"action":"state"}');
+  assert jsonb_array_length(r->'state'->'party'->'members') = 1 and (r->'state'->'party'->'members'->0->>'leader')::boolean, format('offline leader dropped: %s', r);
+
+  -- Online dots in the friends list.
+  r := quest_coder.quest_coder_friends_state(a, 'Ada');
+  assert (select bool_or((x->>'online')::boolean) from jsonb_array_elements(r->'friends') x where x->>'name' = 'Bo'), format('Bo online: %s', r);
+  assert not (select bool_or((x->>'online')::boolean) from jsonb_array_elements(r->'friends') x where x->>'name' = 'Dee'), 'Dee never checked in';
+end
+$$;
+
 set role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', false);
 do $$
@@ -210,6 +300,16 @@ begin
   begin
     perform 1 from quest_coder.friend_links;
     raise exception 'authenticated friend_links read unexpectedly allowed';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform quest_coder.quest_coder_party('00000000-0000-0000-0000-00000000000b', 'x', '{"action":"state"}');
+    raise exception 'authenticated party RPC unexpectedly allowed';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform 1 from quest_coder.party_members;
+    raise exception 'authenticated party_members read unexpectedly allowed';
   exception when insufficient_privilege then null;
   end;
   begin
