@@ -419,11 +419,9 @@ export class SupabasePartyStore implements PartyStore {
   }
 
   private async call(userId: string, displayName: string, action: PartyAction | { action: "state" }, allowedRegions: string[]): Promise<PartyOutcome> {
-    let { data, error } = await this.client.schema("quest_coder").rpc("quest_coder_party_run", { p_user_id: userId, p_display_name: displayName, p_action: action, p_allowed_regions: allowedRegions });
-    // Before migration 202610090001 is applied: C2 parties keep working (questline actions return an error).
-    if (error && /quest_coder_party_run|does not exist|PGRST202/i.test(`${error.message} ${(error as { code?: string }).code ?? ""}`)) {
-      ({ data, error } = await this.client.schema("quest_coder").rpc("quest_coder_party", { p_user_id: userId, p_display_name: displayName, p_action: action, p_allowed_regions: allowedRegions }));
-    }
+    // The SQL parameter is p_allowed (202610090001). No silent fallback to the C2 function: a wrong name there
+    // once made START, claims and party clears quietly do nothing in production.
+    const { data, error } = await this.client.schema("quest_coder").rpc("quest_coder_party_run", { p_user_id: userId, p_display_name: displayName, p_action: action, p_allowed: allowedRegions });
     if (error) throw new Error(`Supabase party RPC failed: ${error.message}`);
     const value = (data && typeof data === "object" ? data : {}) as Record<string, unknown>;
     return {
