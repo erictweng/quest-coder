@@ -30,6 +30,16 @@ Second step of party play (plan: `.hermes/plans/2026-10-02_coop-party.md`; frien
 - Leaving releases unfinished claims; cleared ones stay. The region can't change during a questline; the leader can **End questline**.
 - The boss row shows "Clear all 3", then "Gate open · fight together soon" (C4).
 
+## START: countdown, pick, clash (P1)
+
+- **Map:** in a party, the left column starts with **PARTY n of 3 · ♛ You lead / ♛ X leads · Leave party**, then your own player card and the others' cards as one list (phones: one line per member). The friends book has a **Party** section (members, Remove from party for the leader, Leave party, pending invites) above **Friends**, where the button now reads **Remove friend** (unfriending doesn't touch the party).
+- **START** (leader, everyone READY, region set) with **☝ Pick** (default) or **⇄ Shuffle**. Everyone sees **3 → 2 → 1**.
+- **Pick:** three quest cards; your pixel hand bobs over the card you hover and locks on when you click; everyone sees everyone's hands and a roster (… choosing / ✓ chosen). You can move your hand until everyone has chosen or the 10 s are up; no choice = a random quest nobody pointed at. Picks are accepted during the countdown too.
+- **Clash:** two or three players on one quest → the server throws rock-paper-scissors for them (ties throw again) and every screen replays the same throws (1.5 s each). The winner gets the quest; if one player and one quest are left, the loser gets it; otherwise the losers pick again among what's left (5 s). With 2 players one quest stays **Open** (first to finish claims it).
+- **Shuffle:** the cards shuffle face-down and are dealt at random.
+- **Deal:** each card shows its owner ("Yours", a name, or "Open"), then your quest opens by itself.
+- Server: `lib/party-draft.ts` (pure rules + timeline), `lib/party-draft-service.ts`, `lib/party-draft-store.ts` (migration `202610110001`). A round closes exactly once (compare-and-set on stage + round), on the first request after the deadline or the moment everyone has chosen; then the C3 questline STARTs and each player's quest is claimed for them. While a pick runs, READY, region and claim changes are refused; End questline cancels it. A lineup change that breaks READY cancels the pick with a note on the map mark.
+
 ## Boss fight together (C4)
 - When the party has cleared every quest of the questline, the leader presses **⚔ Fight together** on the questline card. Members get a toast (**Join** / Not now) and can also **Join the fight** from the card; anyone can **Leave fight** and rejoin until the boss falls.
 - **Shared editor:** CodeMirror 6 + Yjs (`y-codemirror.next`), loaded only for the party fight. Everyone types in one document; each cursor carries its owner's name and colour. Run basic stays personal (your browser runs the shared code).

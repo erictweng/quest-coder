@@ -34,7 +34,10 @@ export async function partyAtTheGate(a: Page, b: Page, bName: string) {
   await b.request.post("/api/party", { data: { action: "join", id: invite } });
   await a.request.post("/api/party", { data: { action: "region", region: forest.slug } });
   await b.request.post("/api/party", { data: { action: "ready", ready: true } });
-  await a.request.post("/api/party", { data: { action: "start" } });
+  await a.request.post("/api/party", { data: { action: "start", mode: "pick" } });
+  // Both choose at once (picks are accepted during the countdown), so the questline starts right away.
+  await a.request.post("/api/party", { data: { action: "pick", quest: forest.quests[0].id } });
+  await b.request.post("/api/party", { data: { action: "pick", quest: forest.quests[1].id } });
   for (const [p, q] of [[a, forest.quests[0]], [b, forest.quests[1]], [a, forest.quests[2]]] as const) {
     await p.request.post("/api/party", { data: { action: "claim", quest: q.id } });
     const run = await (await p.request.post("/api/run", { data: { source: q.solution.code, packSlug: forest.slug, challengeId: q.id, mode: "submit" } })).json();

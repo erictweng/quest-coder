@@ -258,8 +258,43 @@ function FriendsPage({ state, busy, act, onAdd, party }: PageProps & { onAdd: ()
   const inParty = new Set(p?.members.filter((m) => !m.you).map((m) => m.name) ?? []);
   const invited = new Set(p?.invites.map((i) => i.name) ?? []);
   const seatsLeft = p ? PARTY_SIZE - p.members.length - p.invites.length : PARTY_SIZE - 1;
+  const me = p?.members.find((m) => m.you);
   return (
     <div className="grid gap-3 text-[var(--mq-ink)]">
+      {p && party ? (
+        <section aria-labelledby="book-party-h" data-testid="book-party">
+          <h3 id="book-party-h" className="mq-book-h">Party <small>{p.members.length} of {PARTY_SIZE}</small>
+            <button type="button" className="mq-party-link" disabled={party.busy} onClick={() => void party.act({ action: "leave" })}>Leave party</button>
+          </h3>
+          <ul className="m-0 grid list-none gap-2 p-0" aria-label="Party">
+            {p.members.map((m) => (
+              <li key={m.id} className="mq-friend" data-testid="book-party-row">
+                <Avatar />
+                <span className="min-w-0">
+                  <b className="mq-friend__name">{m.name}{m.you ? " (you)" : ""}</b>
+                  <span className="mq-friend__sub"><span className={`mq-friend__dot${m.online ? " is-on" : ""}`} aria-hidden="true" />{m.online ? "Online" : "Offline"} · {levelLine(m.xp)}</span>
+                </span>
+                {m.leader ? <span className="mq-party-chip mq-party-chip--lead">♛ Leader</span>
+                  : p.run ? <span className="mq-party-chip mq-party-chip--wait">In the questline</span>
+                  : m.ready ? <span className="mq-party-chip mq-party-chip--ok">✓ Ready</span>
+                  : <span className="mq-party-chip mq-party-chip--wait">… Not ready</span>}
+                {me?.leader && !m.you
+                  ? <button type="button" className="mq-btn mq-btn--secondary mq-notch" disabled={party.busy} aria-label={`Remove ${m.name} from party`} onClick={() => void party.act({ action: "kick", member: m.id })}>Remove from party</button>
+                  : <span aria-hidden="true" />}
+              </li>
+            ))}
+            {p.invites.map((i) => (
+              <li key={`i-${i.id}`} className="mq-friend mq-friend--invite">
+                <Avatar />
+                <span className="min-w-0"><b className="mq-friend__name">{i.name}</b><span className="mq-friend__sub">✉ Invited · waiting</span></span>
+                <span aria-hidden="true" />
+                <button type="button" className="mq-btn mq-btn--secondary mq-notch" disabled={party.busy} aria-label={`Cancel invite to ${i.name}`} onClick={() => void party.act({ action: "cancel_invite", id: i.id })}>Cancel</button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+      {p && party ? <h3 className="mq-book-h">Friends <small>{state.friends.length}</small></h3> : null}
       {state.friends.length === 0 ? (
         <div className="mq-friend mq-friend--empty">
           <p className="mq-reading m-0">No friends yet. Share your friend code, or enter theirs.</p>
@@ -282,11 +317,11 @@ function FriendsPage({ state, busy, act, onAdd, party }: PageProps & { onAdd: ()
               ) : null}
               {confirming === friend.id ? (
                 <span className="mq-friend__actions">
-                  <button type="button" className="mq-btn mq-btn--secondary mq-notch" disabled={busy} onClick={async () => { await act({ action: "remove", id: friend.id }); setConfirming(null); }}>Remove {friend.name}</button>
+                  <button type="button" className="mq-btn mq-btn--secondary mq-notch" disabled={busy} onClick={async () => { await act({ action: "remove", id: friend.id }); setConfirming(null); }}>Remove {friend.name} as a friend</button>
                   <button type="button" className="mq-btn mq-btn--secondary mq-notch" onClick={() => setConfirming(null)}>Keep</button>
                 </span>
               ) : (
-                <button type="button" className="mq-btn mq-btn--secondary mq-notch" aria-label={`Remove ${friend.name}`} onClick={() => setConfirming(friend.id)}>Remove</button>
+                <button type="button" className="mq-btn mq-btn--secondary mq-notch" aria-label={`Remove ${friend.name} as a friend`} onClick={() => setConfirming(friend.id)}>Remove friend</button>
               )}
             </li>
           ))}

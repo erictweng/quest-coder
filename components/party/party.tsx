@@ -9,7 +9,7 @@ import {
 import { PixelSprite } from "../medieval/sprites";
 
 /** A region's questline as the party card shows it (from the page's quest packs). */
-export type PartyQuestInfo = { id: string; label: string; title: string; isBoss: boolean };
+export type PartyQuestInfo = { id: string; label: string; title: string; isBoss: boolean; brief?: string; xp?: number; gold?: number };
 
 /** "✎ Solving Q2" / "✓ Cleared Q1" for a member during a party questline. */
 function claimChip(p: Party, member: PartyMember, labelOf: (quest: string) => string) {
@@ -145,8 +145,28 @@ function MemberRow({ member, canKick, busy, act, extra }: { member: PartyMember;
 }
 
 /**
- * The party under the map's player card: your own line (leader chip, Leave party), the others as player cards,
- * invites on the way, and empty seats.
+ * The top of the map's left column when you're in a party: PARTY n of 3, who leads, Leave party. Your own player
+ * card follows it (home-view), then PartyRows, so everyone is in one list.
+ */
+export function PartyHead({ party }: { party: PartyApi }) {
+  const { state, busy, act } = party;
+  const p = state?.party;
+  if (!p) return null;
+  const me = p.members.find((m) => m.you);
+  const leader = p.members.find((m) => m.leader);
+  return (
+    <div className="mq-party-head" data-testid="party-head">
+      <b>PARTY</b>
+      <span>{p.members.length} of {PARTY_SIZE}</span>
+      {me?.leader ? <span className="mq-party-chip mq-party-chip--lead">♛ You lead</span> : leader ? <span className="mq-party-chip mq-party-chip--lead">♛ {leader.name} leads</span> : null}
+      <button type="button" className="mq-party-link" disabled={busy} onClick={() => void act({ action: "leave" })}>Leave party</button>
+    </div>
+  );
+}
+
+/**
+ * The rest of the party under your player card: your state chips, the others as player cards, invites on the way,
+ * and empty seats.
  */
 export function PartyRows({ party, onInvite, labelOf = (q) => q }: { party: PartyApi; onInvite: () => void; labelOf?: (quest: string) => string }) {
   const { state, busy, act, message } = party;
@@ -155,14 +175,10 @@ export function PartyRows({ party, onInvite, labelOf = (q) => q }: { party: Part
   const me = p.members.find((m) => m.you);
   const others = p.members.filter((m) => !m.you);
   const seats = PARTY_SIZE - p.members.length - p.invites.length;
+  const mine = p.run && me ? claimChip(p, me, labelOf) : !me?.leader ? (me?.ready ? <span className="mq-party-chip mq-party-chip--ok">✓ Ready</span> : <span className="mq-party-chip mq-party-chip--wait">… Not ready</span>) : null;
   return (
     <div className="mq-party" data-testid="party">
-      <div className="mq-party-me">
-        {me?.leader ? <span className="mq-party-chip mq-party-chip--lead">♛ Party leader</span> : p.run ? null : me?.ready ? <span className="mq-party-chip mq-party-chip--ok">✓ Ready</span> : <span className="mq-party-chip mq-party-chip--wait">… Not ready</span>}
-        {p.run && me ? claimChip(p, me, labelOf) : null}
-        <span>Party {p.members.length} of {PARTY_SIZE}</span>
-        <button type="button" className="mq-party-link" disabled={busy} onClick={() => void act({ action: "leave" })}>Leave party</button>
-      </div>
+      {mine ? <div className="mq-party-me">{mine}</div> : null}
       <ul className="mq-party-list" aria-label={`Party, ${p.members.length} of ${PARTY_SIZE}`}>
         {others.map((member) => <MemberRow key={member.id} member={member} canKick={Boolean(me?.leader)} busy={busy} act={act} extra={p.run ? claimChip(p, member, labelOf) : undefined} />)}
         {p.invites.map((invite) => (
@@ -200,8 +216,12 @@ export function PartyMark({ party, regionTitle, questsOf, onOpenQuest, onBoss }:
   onBoss?: (action: BossAction, bossId: string) => void;
 }) {
   const { state, busy, act, message } = party;
+  const [mode, setMode] = useState<"pick" | "shuffle">("pick");
   const p = state?.party;
   if (!p) return null;
+  const draft = p.draft;
+  if (draft && (draft.stage === "pick" || draft.stage === "resolving")) return null;
+  const cancelled = draft?.stage === "cancelled" && draft.note ? <p className="mq-party-mark__note is-warn" role="alert">{draft.note}</p> : null;
   // A refused START/READY used to show only inside the friends book; say it here too.
   const problem = message?.tone === "warn" ? <p className="mq-party-mark__note is-warn" role="alert">{message.text}</p> : null;
   if (p.run && questsOf && onOpenQuest) return <PartyQuestline party={party} p={p} quests={questsOf(p.run.region)} regionTitle={regionTitle(p.run.region)} onOpenQuest={onOpenQuest} onBoss={onBoss} />;
@@ -215,12 +235,19 @@ export function PartyMark({ party, regionTitle, questsOf, onOpenQuest, onBoss }:
       <div className="mq-party-mark" data-testid="party-mark">
         <svg className="mq-party-mark__trail" viewBox="0 0 230 64" aria-hidden="true"><path d="M4 56 C 50 10, 110 70, 170 26 S 210 18, 224 14" /></svg>
         {everyoneReady(p) && p.region
-          ? <button type="button" className="mq-party-mark__word" disabled={busy} onClick={() => void act({ action: "start" })}>✕ START</button>
+          ? <>
+              <button type="button" className="mq-party-mark__word" disabled={busy} onClick={() => void act({ action: "start", mode })}>✕ START</button>
+              <span className="mq-party-mode" role="group" aria-label="How quests are handed out">
+                <button type="button" aria-pressed={mode === "pick"} onClick={() => setMode("pick")}>☝ Pick</button>
+                <button type="button" aria-pressed={mode === "shuffle"} onClick={() => setMode("shuffle")}>⇄ Shuffle</button>
+              </span>
+            </>
           : everyoneReady(p)
             ? <p className="mq-party-mark__note" role="status">Everyone's ready</p>
             : <p className="mq-party-mark__note" role="status">Waiting for {waiting.join(" & ")} to be ready…</p>}
         <p className="mq-party-mark__note">{where}</p>
         {problem}
+        {cancelled}
       </div>
     );
   }
@@ -232,6 +259,7 @@ export function PartyMark({ party, regionTitle, questsOf, onOpenQuest, onBoss }:
       </button>
       <p className="mq-party-mark__note">{me?.ready ? "Waiting for the leader · press again to cancel" : where}</p>
       {problem}
+      {cancelled}
     </div>
   );
 }

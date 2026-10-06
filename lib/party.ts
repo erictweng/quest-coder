@@ -30,13 +30,15 @@ export type PartyClaim = { quest: string; memberId: string; name: string; you: b
 export type PartyRun = { region: string; claims: PartyClaim[] };
 /** C4: the party boss fight, if any (added by the route from lib/party-boss-service.ts). */
 export type PartyBoss = { bossId: string; region: string; status: "fighting" | "grading" | "won"; you: "joined" | "left" | "out" } | null;
-export type Party = { id: string; region: string | null; members: PartyMember[]; invites: PartyInvite[]; notice: string | null; run: PartyRun | null; boss?: PartyBoss };
+/** START draft (lib/party-draft.ts), added by the route. */
+export type Party = { id: string; region: string | null; members: PartyMember[]; invites: PartyInvite[]; notice: string | null; run: PartyRun | null; boss?: PartyBoss; draft?: import("./party-draft").DraftView | null };
 export type PartyState = { inbox: string; party: Party | null; incoming: IncomingInvite[] };
 
 export type PartyResult =
   | "ok" | "invited" | "already_invited" | "already_member" | "not_friend" | "full"
   | "joined" | "declined" | "expired" | "not_found" | "not_leader" | "not_in_party" | "unknown_region"
-  | "not_ready" | "no_region" | "run_active" | "no_run" | "taken" | "unknown_quest";
+  | "not_ready" | "no_region" | "run_active" | "no_run" | "taken" | "unknown_quest"
+  | "draft_active" | "no_draft" | "not_choosing";
 
 export const PARTY_MESSAGES: Partial<Record<PartyResult, string>> = {
   invited: "Invite sent.",
@@ -54,7 +56,10 @@ export const PARTY_MESSAGES: Partial<Record<PartyResult, string>> = {
   run_active: "The party questline is under way. End it first.",
   no_run: "The party hasn't started a questline.",
   taken: "Someone already claimed that quest.",
-  unknown_quest: "That quest isn't part of the party's region."
+  unknown_quest: "That quest isn't part of the party's region.",
+  draft_active: "Quests are being handed out. Wait a moment.",
+  no_draft: "There's no quest pick going on.",
+  not_choosing: "You already have your quest."
 };
 
 export type PartyAction =
@@ -65,7 +70,9 @@ export type PartyAction =
   | { action: "kick"; member: string }
   | { action: "ready"; ready: boolean }
   | { action: "region"; region: string }
-  | { action: "start" | "end_run" }
+  | { action: "start"; mode?: "pick" | "shuffle" }
+  | { action: "end_run" }
+  | { action: "pick"; quest: string }
   | { action: "claim" | "unclaim"; quest: string };
 
 /** Everyone in the party except the leader has pressed READY (and there is someone besides the leader). */

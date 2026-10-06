@@ -56,7 +56,7 @@ test("party up: invite, join, ready, region, leader leaves, remove", async ({ br
   await a.keyboard.press("Escape");
   await inviteFromBook(a, bo);
   await expect(a.getByTestId("party-invite")).toContainText(bo);
-  await expect(a.getByTestId("party")).toContainText("Party leader");
+  await expect(a.getByTestId("party-head")).toContainText("You lead");
 
   // Bo gets the invite toast (without Realtime: polled every 10 s, 3 s once in a party) and joins.
   const toast = b.getByTestId("party-invite-toast");
@@ -87,7 +87,7 @@ test("party up: invite, join, ready, region, leader leaves, remove", async ({ br
   await inviteFromBook(a, cy);
   await a.getByRole("button", { name: "Leave party" }).click();
   await expect(a.getByTestId("party")).toHaveCount(0);
-  await expect(b.getByTestId("party")).toContainText("Party leader", { timeout: 15_000 });
+  await expect(b.getByTestId("party-head")).toContainText("You lead", { timeout: 15_000 });
   await expect(b.getByText(`${ada} left the party.`)).toBeVisible();
   const cToast = c.getByTestId("party-invite-toast");
   await expect(cToast).toBeVisible({ timeout: 15_000 });
@@ -152,25 +152,32 @@ test("C3 questline: START, claim a locked quest, clear it in the leader's world,
   const q2 = forest.quests[1];
   const q2Title = String(q2.title).replace(/^(Quest \d+|Boss):\s*/, "");
 
-  // The leader STARTs from the red mark.
+  // The leader STARTs (☝ Pick): 3 → 2 → 1, then everyone points at a quest.
+  const q3 = forest.quests[2];
   await a.reload();
+  await expect(a.getByRole("button", { name: "☝ Pick" })).toHaveAttribute("aria-pressed", "true");
   await a.getByRole("button", { name: "✕ START" }).click();
+  await expect(b.getByTestId("party-draft")).toBeVisible({ timeout: 15_000 });
+  for (const p of [a, b]) await expect(p.getByTestId("party-draft")).toHaveAttribute("data-phase", "pick", { timeout: 15_000 });
+  // Ben points at Q2 (locked in his own campaign); Ann sees his hand. Then Ann takes Q3: everyone chose, so it closes.
+  await b.locator(`[data-testid="draft-card"][data-quest="${q2.id}"]`).click();
+  await expect(a.locator(`[data-testid="draft-card"][data-quest="${q2.id}"]`)).toHaveAttribute("aria-label", new RegExp(`Pointing: ${bo}`), { timeout: 15_000 });
+  await a.locator(`[data-testid="draft-card"][data-quest="${q3.id}"]`).click();
+  await expect(b.getByTestId("party-draft")).toHaveAttribute("data-phase", "deal", { timeout: 15_000 });
+  await expect(b.getByTestId("party-draft")).toContainText("Open · first to finish takes it");
+  // The deal ends and each quest opens by itself: Ben's is playable and marked as a party quest.
+  await expect(b.getByTestId("party-quest-note")).toContainText(`${ada}'s world`, { timeout: 15_000 });
+  await expect(b.getByText("This quest is locked.")).toHaveCount(0);
+  await expect(a.getByTestId("party-draft")).toHaveCount(0, { timeout: 15_000 });
+
+  await a.goto("/");
   const card = a.getByTestId("party-questline");
-  await expect(card).toContainText("0 of 3 cleared");
+  await expect(card).toContainText("0 of 3 cleared", { timeout: 15_000 });
   await unfold(card);
   await expect(card).toContainText("Counts in your world");
   await expect(card.getByTestId("party-boss")).toContainText("Clear all 3");
-
-  // Bo claims Q2 (locked in Bo's own campaign) and opens it: playable, marked as a party quest.
-  const bCard = b.getByTestId("party-questline");
-  await unfold(bCard);
-  await expect(bCard).toContainText(`Counts in ${ada}'s world`, { timeout: 15_000 });
-  await bCard.getByRole("button", { name: `Claim Q2: ${q2Title}` }).click();
-  await expect(a.getByTestId("party-quest").filter({ hasText: q2Title })).toContainText(`✎ ${bo}`, { timeout: 15_000 });
+  await expect(a.getByTestId("party-quest").filter({ hasText: q2Title })).toContainText(`✎ ${bo}`);
   await expect(a.getByTestId("party-member").filter({ hasText: bo })).toContainText("Solving Q2");
-  await bCard.getByRole("button", { name: "Open my quest" }).click();
-  await expect(b.getByTestId("party-quest-note")).toContainText(`${ada}'s world`);
-  await expect(b.getByText("This quest is locked.")).toHaveCount(0);
 
   // Another quest someone claimed can't be taken.
   const taken = await a.request.post("/api/party", { data: { action: "claim", quest: q2.id } });

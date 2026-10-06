@@ -247,6 +247,8 @@ export class LocalPartyStore implements PartyStore {
         topics.add(partyTopic(party.id));
         return "ok";
       }
+      // The quest draft is handled by lib/party-draft-service.ts before the store.
+      case "pick": return "no_draft";
       case "claim":
       case "unclaim": {
         if (!mine || !party) return "not_in_party";
