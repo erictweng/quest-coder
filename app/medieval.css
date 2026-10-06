@@ -1051,3 +1051,38 @@ p.mq-party-mark__word { cursor: default; }
 .mq-party-run__toggle:focus-visible { outline: 3px solid var(--mq-inkRuby); outline-offset: 2px; }
 .mq-party-run__body { display: grid; gap: 8px; }
 .mq-party-run__body[hidden] { display: none; }
+
+/* ── Party boss fight (C4): banner, party strip with stamps and pings, shared CodeMirror editor ── */
+.mq-boss-together { display: flex; flex-direction: column; gap: 8px; min-height: 0; flex: 1 1 auto; }
+.mq-boss-banner { margin: 0; padding: 8px 12px; border-left: 4px solid var(--mq-gold); background: var(--mq-stone); color: var(--mq-text); font-size: 15px; }
+.mq-boss-banner.is-warn { border-left-color: var(--mq-ruby); }
+.mq-boss-banner.is-good { border-left-color: var(--mq-emerald); }
+.mq-boss-banner b { color: var(--mq-parchment); }
+.mq-boss-inline { min-height: 32px; margin-left: 8px; padding: 2px 10px; font-size: 14px; }
+.mq-boss-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 8px 10px; background: var(--mq-stone); border: 2px solid var(--mq-stoneLight); font-size: 14px; }
+.mq-boss-who { display: flex; flex-wrap: wrap; gap: 6px; }
+.mq-boss-stamp { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 2px 8px; border: 2px solid var(--c); background: #17151C; color: var(--mq-text); font-weight: 700; }
+.mq-boss-stamp i { width: 10px; height: 10px; background: var(--c); }
+.mq-boss-stamp.is-done { background: color-mix(in srgb, var(--c) 18%, #17151C); }
+.mq-boss-stamp.is-off { border-style: dashed; }
+.mq-boss-stamp small { font-size: 13px; font-weight: 400; color: var(--mq-textMuted); }
+.mq-boss-pings { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+.mq-boss-pings button { min-height: 32px; padding: 2px 10px; background: var(--mq-stone2); border: 2px solid var(--mq-stoneLight); color: var(--mq-parchment); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.mq-boss-pings button:hover:not(:disabled) { border-color: var(--mq-gold); }
+.mq-boss-pings button:disabled { opacity: 0.55; cursor: not-allowed; }
+.mq-boss-pings button:focus-visible { outline: 3px solid var(--mq-gold); outline-offset: 2px; }
+.mq-boss-editor { min-height: max(16rem, calc(100dvh - 22rem)); height: 100%; }
+.mq-boss-editor .cm-editor { height: 100%; min-height: inherit; }
+.mq-boss-loading { margin: 0; padding: 12px; color: var(--mq-textMuted); }
+.mq-boss-ping-gutter { width: 22px; }
+.mq-boss-ping-flag { display: inline-block; width: 20px; height: 20px; background: var(--c); line-height: 20px; text-align: center; font-size: 12px; }
+.mq-boss-ping-note { margin-left: 16px; padding: 0 6px; background: var(--mq-parchment); color: var(--mq-stone); border: 2px solid var(--c); font: 700 13px/18px var(--mq-font, sans-serif); white-space: nowrap; }
+.mq-boss-toast.mq-party-invite.mq-levelup-toast { bottom: 230px; }
+@media (max-width: 639px) {
+  .mq-boss-pings { margin-left: 0; width: 100%; }
+  .mq-boss-pings button { flex: 1; padding: 2px 4px; }
+  .mq-boss-toast.mq-party-invite.mq-levelup-toast { bottom: 250px; }
+  .mq-boss-editor { min-height: 22rem; }
+}
+/* Pixelify Sans joins "fi" into one glyph ("fight" read as "Aght"): no ligatures anywhere. */
+body { font-variant-ligatures: no-common-ligatures; }

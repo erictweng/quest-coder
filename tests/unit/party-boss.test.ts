@@ -1,0 +1,149 @@
+import assert from "node:assert/strict";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+import * as Y from "yjs";
+import { LocalFriendStore } from "../../lib/friends-store.ts";
+import { parseSync } from "../../lib/party-boss.ts";
+import { LocalBossStore } from "../../lib/party-boss-store.ts";
+import { BossService, codeOf, seedUpdate } from "../../lib/party-boss-service.ts";
+import { LocalPartyStore } from "../../lib/party-store.ts";
+
+const VAULT = "spun-vault-binary-search";
+const QUESTS = ["vault-keepers-ledger", "vault-find-the-seam", "vault-smooth-stretch"];
+const PACK = { slug: VAULT, quests: QUESTS.map((id) => ({ id })), boss: { id: "boss-mimic-king", starterCode: "class Solution:\n    pass\n" } };
+
+/** A client-side doc that follows the server log, like the browser does. */
+function client() {
+  const doc = new Y.Doc();
+  const pending: string[] = [];
+  doc.on("update", (u: Uint8Array, origin: unknown) => { if (origin !== "remote") pending.push(Buffer.from(u).toString("base64")); });
+  let since = 0;
+  return {
+    doc,
+    text: () => doc.getText("code").toString(),
+    take: () => pending.splice(0),
+    since: () => since,
+    apply(updates: Array<{ seq: number; data: string }>) {
+      for (const u of updates) { Y.applyUpdate(doc, new Uint8Array(Buffer.from(u.data, "base64")), "remote"); since = Math.max(since, u.seq); }
+    }
+  };
+}
+
+async function world(run: (w: { boss: BossService; act: (u: string, a: Record<string, unknown>) => Promise<unknown>; clock: { t: number } }) => Promise<void>) {
+  const dir = mkdtempSync(join(tmpdir(), "qc-boss-"));
+  const path = join(dir, "db.sqlite");
+  const clock = { t: Date.parse("2026-10-10T12:00:00Z") };
+  const now = () => new Date(clock.t);
+  const friends = new LocalFriendStore(path, now);
+  const party = new LocalPartyStore(path, now);
+  const boss = new BossService({ store: new LocalBossStore(path), now, pack: (slug) => (slug === VAULT ? PACK : null) });
+  const names: Record<string, string> = { a: "Ada", b: "Bo" };
+  const target = await friends.state("b", "Bo");
+  await friends.request("a", "Ada", target.code);
+  await friends.respond("b", "Bo", (await friends.state("b", "Bo")).incoming[0].id, true);
+  const link = (await friends.state("a", "Ada")).friends[0].id;
+  const act = (u: string, a: Record<string, unknown>) => party.act(u, names[u], a as never, [VAULT, ...QUESTS.map((q) => `${VAULT}/${q}`)]);
+  await act("a", { action: "invite", friend: link });
+  await act("b", { action: "join", id: (await party.state("b", "Bo")).state.incoming[0].id });
+  await act("a", { action: "region", region: VAULT });
+  await act("b", { action: "ready", ready: true });
+  await act("a", { action: "start" });
+  try { await run({ boss, act, clock }); } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+
+test("seed and rebuild the shared code", () => {
+  assert.equal(codeOf([{ data: seedUpdate("x = 1\n") }]), "x = 1\n");
+});
+
+test("sync requests are validated", () => {
+  assert.deepEqual(parseSync({ since: 3 }), { since: 3 });
+  assert.equal(parseSync({ since: -1 }), null);
+  assert.equal(parseSync({ since: 0, updates: ["not base64!"] }), null);
+  assert.equal(parseSync({ since: 0, ping: { line: 0, kind: "look" } }), null);
+  assert.equal(parseSync({ since: 0, ping: { line: 2, kind: "boo" } }), null);
+  assert.deepEqual(parseSync({ since: 0, ping: { line: 2, kind: "help" } })?.ping, { line: 2, kind: "help" });
+  assert.equal(parseSync({ since: 0, updates: ["AAAA".repeat(13_000)] }), null, "too big");
+});
+
+test("the fight opens only after the party cleared every quest", () => world(async ({ boss, act }) => {
+  assert.equal((await boss.start("b")).result, "not_leader");
+  assert.equal((await boss.start("a")).result, "gate_closed");
+  for (const [u, q] of [["a", QUESTS[0]], ["b", QUESTS[1]], ["a", QUESTS[2]]] as const) await act(u, { action: "claim", quest: q });
+  assert.equal((await boss.start("a")).result, "gate_closed", "claims must be cleared, not just claimed");
+}));
+
+test("live editing between two fighters", async () => {
+  await world(async ({ boss, act, clock }) => {
+    const dir = (boss as unknown as { store: { db: { prepare: (s: string) => { run: (...a: unknown[]) => void } } } }).store.db;
+    for (const [u, q] of [["a", QUESTS[0]], ["b", QUESTS[1]], ["a", QUESTS[2]]] as const) { await act(u, { action: "claim", quest: q }); dir.prepare("UPDATE party_claims SET cleared = 1").run(); }
+    const start = await boss.start("a");
+    assert.equal(start.result, "ok");
+    assert.equal(start.response.boss?.fighters.map((f) => `${f.name}:${f.state}`).join(","), "Ada:joined,Bo:out");
+    const ada = client(); ada.apply(start.response.updates);
+    assert.equal(ada.text(), PACK.boss.starterCode);
+
+    // Bo reads before joining, can't edit, then joins.
+    const watch = await boss.sync("b", { since: 0, updates: ["AAAA"] });
+    assert.equal(watch.result, "not_joined");
+    const joined = await boss.join("b");
+    assert.equal(joined.response.boss?.fighters[1].state, "joined");
+    const bo = client(); bo.apply(joined.response.updates);
+
+    // Both type at once; both end with the same text.
+    ada.doc.getText("code").insert(0, "# ada\n");
+    bo.doc.getText("code").insert(bo.text().length, "# bo\n");
+    const s1 = await boss.sync("a", { since: ada.since(), updates: ada.take(), awareness: "AAAA" });
+    assert.ok(s1.topics.length > 0, "edits ping the party");
+    ada.apply(s1.response.updates);
+    const s2 = await boss.sync("b", { since: bo.since(), updates: bo.take() });
+    bo.apply(s2.response.updates);
+    assert.deepEqual(s2.response.awareness.map((x) => x.data), ["AAAA"], "Bo sees Ada's cursor");
+    ada.apply((await boss.sync("a", { since: ada.since() })).response.updates);
+    assert.equal(ada.text(), bo.text());
+    assert.equal(ada.text(), "# ada\nclass Solution:\n    pass\n# bo\n");
+
+    // Pings show for 10 s.
+    const pinged = await boss.sync("b", { since: bo.since(), ping: { line: 2, kind: "help" } });
+    assert.deepEqual(pinged.response.boss?.fighters[1].ping, { line: 2, kind: "help", ago: 0 });
+    clock.t += 11_000;
+    assert.equal((await boss.sync("a", { since: ada.since() })).response.boss?.fighters[1].ping, null);
+
+    // 20,000 characters max.
+    const big = client(); big.apply((await boss.sync("b", { since: 0 })).response.updates);
+    big.doc.getText("code").insert(0, "x".repeat(20_001));
+    const tooLong = await boss.sync("b", { since: big.since(), updates: big.take() });
+    assert.equal(tooLong.result, "too_long");
+    assert.ok(tooLong.response.updates.length > 0, "the full document comes back to reset");
+
+    // Garbage update.
+    assert.equal((await boss.sync("b", { since: 0, updates: ["/////////w=="] })).result, "bad_update");
+
+    // Bo walks away; he can watch, not edit; he can rejoin.
+    await boss.leave("b");
+    const after = await boss.sync("b", { since: 0 });
+    assert.equal(after.response.boss?.fighters[1].state, "left");
+    assert.equal((await boss.join("b")).response.boss?.fighters[1].state, "joined");
+
+    // Ending the questline ends the fight.
+    await act("a", { action: "end_run" });
+    assert.equal((await boss.sync("a", { since: 0 })).result, "no_fight");
+  });
+});
+
+test("compaction keeps the text", async () => {
+  await world(async ({ boss, act }) => {
+    const db = (boss as unknown as { store: { db: { prepare: (s: string) => { run: (...a: unknown[]) => void } } } }).store.db;
+    for (const [u, q] of [["a", QUESTS[0]], ["b", QUESTS[1]], ["a", QUESTS[2]]] as const) { await act(u, { action: "claim", quest: q }); db.prepare("UPDATE party_claims SET cleared = 1").run(); }
+    const ada = client(); ada.apply((await boss.start("a")).response.updates);
+    for (let i = 0; i < 210; i += 1) {
+      ada.doc.getText("code").insert(0, "a");
+      ada.apply((await boss.sync("a", { since: ada.since(), updates: ada.take() })).response.updates);
+    }
+    const fresh = client(); const all = (await boss.sync("a", { since: 0 })).response.updates;
+    assert.ok(all.length < 30, `compacted to ${all.length} rows`);
+    fresh.apply(all);
+    assert.equal(fresh.text(), ada.text());
+  });
+});

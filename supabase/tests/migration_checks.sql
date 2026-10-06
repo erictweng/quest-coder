@@ -337,6 +337,34 @@ begin
 end
 $$;
 
+-- Party boss fight tables (202610100001): log order, cascades from the party.
+do $$
+declare
+  a uuid := '00000000-0000-0000-0000-00000000000a';
+  pid uuid := (select party_id from quest_coder.party_members where user_id = '00000000-0000-0000-0000-00000000000a');
+  s1 bigint; s2 bigint;
+begin
+  assert pid is not null, 'Ada still has a party';
+  insert into quest_coder.party_boss(party_id, boss_id, region) values (pid, 'boss-mimic-king', 'spun-vault-binary-search');
+  insert into quest_coder.party_boss_fighters(party_id, user_id, state, last_seen) values (pid, a, 'joined', now());
+  insert into quest_coder.party_boss_updates(party_id, user_id, data) values (pid, a, 'AAAA') returning seq into s1;
+  insert into quest_coder.party_boss_updates(party_id, user_id, data) values (pid, a, 'AAAA') returning seq into s2;
+  assert s2 > s1, 'updates are ordered';
+  insert into quest_coder.party_boss_votes(party_id, target, voter) values (pid, a, a);
+  begin
+    insert into quest_coder.party_boss_fighters(party_id, user_id, state) values (pid, '00000000-0000-0000-0000-00000000000b', 'sleeping');
+    raise exception 'bad fighter state unexpectedly allowed';
+  exception when check_violation then null;
+  end;
+  update quest_coder.party_boss set status = 'grading' where party_id = pid and status = 'fighting';
+  assert (select status from quest_coder.party_boss where party_id = pid) = 'grading', 'status compare-and-set';
+  delete from quest_coder.parties where id = pid;
+  assert not exists (select 1 from quest_coder.party_boss_updates where party_id = pid)
+     and not exists (select 1 from quest_coder.party_boss_fighters where party_id = pid)
+     and not exists (select 1 from quest_coder.party_boss_votes where party_id = pid), 'the fight goes with the party';
+end
+$$;
+
 set role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', false);
 do $$
@@ -381,6 +409,11 @@ begin
   begin
     perform quest_coder.quest_coder_credit_clear('00000000-0000-0000-0000-00000000000b', 'x');
     raise exception 'authenticated credit_clear unexpectedly allowed';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform 1 from quest_coder.party_boss_updates;
+    raise exception 'authenticated party_boss_updates read unexpectedly allowed';
   exception when insufficient_privilege then null;
   end;
   begin

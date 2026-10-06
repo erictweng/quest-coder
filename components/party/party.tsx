@@ -188,17 +188,21 @@ export function PartyRows({ party, onInvite, labelOf = (q) => q }: { party: Part
  * The red pirate-map mark at the bottom-right of the map. Members press READY; the leader sees who they're
  * waiting for, then "Everyone's ready". START comes with the party questline (C3).
  */
-export function PartyMark({ party, regionTitle, questsOf, onOpenQuest }: {
+export type BossAction = "start" | "join" | "open";
+
+export function PartyMark({ party, regionTitle, questsOf, onOpenQuest, onBoss }: {
   party: PartyApi;
   regionTitle: (slug: string | null) => string | null;
   /** C3: the region's quests (and boss) for the questline card. */
   questsOf?: (slug: string) => PartyQuestInfo[];
   onOpenQuest?: (id: string) => void;
+  /** C4: Fight together (leader) / Join the fight / Open the fight. */
+  onBoss?: (action: BossAction, bossId: string) => void;
 }) {
   const { state, busy, act } = party;
   const p = state?.party;
   if (!p) return null;
-  if (p.run && questsOf && onOpenQuest) return <PartyQuestline party={party} p={p} quests={questsOf(p.run.region)} regionTitle={regionTitle(p.run.region)} onOpenQuest={onOpenQuest} />;
+  if (p.run && questsOf && onOpenQuest) return <PartyQuestline party={party} p={p} quests={questsOf(p.run.region)} regionTitle={regionTitle(p.run.region)} onOpenQuest={onOpenQuest} onBoss={onBoss} />;
   if (p.members.length < 2) return null;
   const me = p.members.find((m) => m.you);
   const region = regionTitle(p.region);
@@ -257,8 +261,9 @@ export function PartyInviteToast({ party, regionTitle }: { party: PartyApi; regi
  * C3: the party questline card (bottom-right of the map, where the READY mark was). Each member claims one quest,
  * solves it alone, then claims another. Clears count in the leader's world; the boss fight together is C4.
  */
-function PartyQuestline({ party, p, quests, regionTitle, onOpenQuest }: {
+function PartyQuestline({ party, p, quests, regionTitle, onOpenQuest, onBoss }: {
   party: PartyApi; p: Party; quests: PartyQuestInfo[]; regionTitle: string | null; onOpenQuest: (id: string) => void;
+  onBoss?: (action: BossAction, bossId: string) => void;
 }) {
   const { busy, act } = party;
   const me = p.members.find((m) => m.you);
@@ -271,6 +276,9 @@ function PartyQuestline({ party, p, quests, regionTitle, onOpenQuest }: {
   // Folded by default on phones, where the card would cover the map.
   const [open, setOpen] = useState(true);
   useEffect(() => { if (window.matchMedia("(max-width: 639px)").matches) setOpen(false); }, []);
+  // A boss fight you haven't joined: fold, so the boss toast (Join) has room above the card.
+  const waitingFight = p.boss && p.boss.status === "fighting" && p.boss.you === "out" ? p.boss.bossId : null;
+  useEffect(() => { if (waitingFight) setOpen(false); }, [waitingFight]);
   return (
     <section className="mq-party-run" data-testid="party-questline" aria-label="Party questline">
       <header className="mq-party-run__head">
@@ -310,9 +318,7 @@ function PartyQuestline({ party, p, quests, regionTitle, onOpenQuest }: {
             <span className="mq-party-run__label">Boss</span>
             <span className="mq-party-run__title">{boss.title}</span>
             <span className="mq-party-run__state">
-              {cleared === normal.length
-                ? <span className="mq-party-chip mq-party-chip--ok">⚔ Gate open · fight together soon</span>
-                : <span className="mq-party-chip mq-party-chip--wait">🔒 Clear all {normal.length}</span>}
+              <BossRowState p={p} bossId={boss.id} gateOpen={cleared === normal.length} total={normal.length} leader={Boolean(me?.leader)} onBoss={onBoss} busy={busy} />
             </span>
           </li>
         ) : null}
@@ -320,5 +326,45 @@ function PartyQuestline({ party, p, quests, regionTitle, onOpenQuest }: {
       {me?.leader ? <button type="button" className="mq-party-link mq-party-run__end" disabled={busy} onClick={() => void act({ action: "end_run" })}>End questline</button> : null}
       </div>
     </section>
+  );
+}
+
+function BossRowState({ p, bossId, gateOpen, total, leader, onBoss, busy }: {
+  p: Party; bossId: string; gateOpen: boolean; total: number; leader: boolean; busy: boolean; onBoss?: (action: BossAction, bossId: string) => void;
+}) {
+  const fight = p.boss && p.boss.bossId === bossId ? p.boss : null;
+  if (!gateOpen) return <span className="mq-party-chip mq-party-chip--wait">🔒 Clear all {total}</span>;
+  if (fight?.status === "won") return <span className="mq-party-chip mq-party-chip--ok">✓ Boss defeated</span>;
+  if (fight && onBoss) {
+    return fight.you === "joined"
+      ? <button type="button" className="mq-btn mq-btn--primary mq-notch mq-party-run__go" onClick={() => onBoss("open", bossId)}>⚔ Open the fight</button>
+      : <button type="button" className="mq-btn mq-btn--primary mq-notch mq-party-run__go" disabled={busy} onClick={() => onBoss("join", bossId)}>⚔ Join the fight</button>;
+  }
+  if (leader && onBoss) return <button type="button" className="mq-btn mq-btn--primary mq-notch mq-party-run__go" disabled={busy} onClick={() => onBoss("start", bossId)}>⚔ Fight together</button>;
+  return <span className="mq-party-chip mq-party-chip--ok">⚔ Gate open · waiting for the leader</span>;
+}
+
+/** C4: the boss fight invite for members, in the level-up toast's style. */
+export function PartyBossToast({ party, bossTitle, onBoss }: { party: PartyApi; bossTitle: (id: string) => string; onBoss: (action: BossAction, bossId: string) => void }) {
+  const [dismissed, setDismissed] = useState<string | null>(null);
+  const p = party.state?.party;
+  const fight = p?.boss;
+  if (!p || !fight || fight.status !== "fighting" || fight.you !== "out" || dismissed === fight.bossId) return null;
+  const leader = p.members.find((m) => m.leader)?.name ?? "Your leader";
+  return (
+    <div className="mq-levelup-toast mq-party-invite mq-boss-toast" role="region" aria-label="Boss fight invite" data-testid="boss-toast">
+      <p className="sr-only" role="status" aria-live="polite">Boss fight! {leader} is at the gate.</p>
+      <div className="mq-loot" data-phase="hold">
+        <span className="mq-loot__tile" aria-hidden="true"><PixelSprite name="sword" scale={4} /></span>
+        <span className="mq-loot__bar">
+          <span><b>Boss fight!</b> {leader} is at the gate of {bossTitle(fight.bossId)}</span>
+          <span className="mq-loot__sub">Shared editor · everyone presses Submit</span>
+          <span className="mq-party-invite__btns">
+            <button type="button" className="mq-btn mq-btn--primary mq-notch" onClick={() => onBoss("join", fight.bossId)}>Join</button>
+            <button type="button" className="mq-btn mq-btn--secondary mq-notch" onClick={() => setDismissed(fight.bossId)}>Not now</button>
+          </span>
+        </span>
+      </div>
+    </div>
   );
 }

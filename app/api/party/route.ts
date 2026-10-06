@@ -6,6 +6,8 @@ import { listPackSlugs, loadQuestPack } from "../../../lib/quests";
 import { createRateLimiter } from "../../../lib/rate-limit";
 import { JsonRequestError, readCappedJson } from "../../../lib/read-json-request";
 import { pingTopics } from "../../../lib/realtime";
+import { getBossStore } from "../../../lib/party-boss-store";
+import { bossSummary } from "../../../lib/party-boss-service";
 import { discoveredRegions } from "../../../lib/region-art";
 import { currentSession } from "../../../lib/session";
 
@@ -19,7 +21,14 @@ const actionLimit = createRateLimiter({ limit: 60, windowMs: 60_000 });
 const readLimit = createRateLimiter({ limit: 120, windowMs: 60_000 });
 const ID = /^\d{1,15}$/;
 
-async function respond(outcome: PartyOutcome) {
+async function respond(outcome: PartyOutcome, userId: string, action?: PartyAction) {
+  const store = await getBossStore();
+  // A new or ended questline ends any boss fight (C4).
+  if (outcome.result === "ok" && outcome.state.party && (action?.action === "start" || action?.action === "end_run")) await store.end(outcome.state.party.id);
+  if (outcome.state.party) {
+    const boss = bossSummary(await store.context(userId).catch(() => null), userId);
+    outcome = { ...outcome, state: { ...outcome.state, party: { ...outcome.state.party, boss } } };
+  }
   // Awaited (2 s cap): serverless functions may stop as soon as the response is sent.
   await pingTopics(outcome.topics);
   return NextResponse.json({ result: outcome.result, message: PARTY_MESSAGES[outcome.result] ?? null, party: outcome.state }, { headers: { "Cache-Control": "no-store" } });
@@ -29,7 +38,7 @@ export async function GET() {
   const session = await currentSession();
   if (!session) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   if (!readLimit(session.rateLimitKey).allowed) return NextResponse.json({ error: "slow down" }, { status: 429 });
-  return respond(await (await getPartyStore()).state(session.progressKey, session.displayName));
+  return respond(await (await getPartyStore()).state(session.progressKey, session.displayName), session.progressKey);
 }
 
 function parseAction(body: Record<string, unknown>): PartyAction | null {
@@ -71,5 +80,5 @@ export async function POST(request: Request) {
   if (action.action === "claim") {
     allowed = listPackSlugs().map((slug) => loadQuestPack(slug)).flatMap((pack) => pack.quests.map((quest) => questKey(pack.slug, quest.id)));
   }
-  return respond(await (await getPartyStore()).act(session.progressKey, session.displayName, action, allowed));
+  return respond(await (await getPartyStore()).act(session.progressKey, session.displayName, action, allowed), session.progressKey, action);
 }

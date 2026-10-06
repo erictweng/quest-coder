@@ -28,7 +28,9 @@ export type IncomingInvite = { id: string; from: string; region: string | null; 
 /** C3: a started party questline. `claims` lists claimed quests; the client knows the region's quest list. */
 export type PartyClaim = { quest: string; memberId: string; name: string; you: boolean; cleared: boolean };
 export type PartyRun = { region: string; claims: PartyClaim[] };
-export type Party = { id: string; region: string | null; members: PartyMember[]; invites: PartyInvite[]; notice: string | null; run: PartyRun | null };
+/** C4: the party boss fight, if any (added by the route from lib/party-boss-service.ts). */
+export type PartyBoss = { bossId: string; region: string; status: "fighting" | "grading" | "won"; you: "joined" | "left" | "out" } | null;
+export type Party = { id: string; region: string | null; members: PartyMember[]; invites: PartyInvite[]; notice: string | null; run: PartyRun | null; boss?: PartyBoss };
 export type PartyState = { inbox: string; party: Party | null; incoming: IncomingInvite[] };
 
 export type PartyResult =

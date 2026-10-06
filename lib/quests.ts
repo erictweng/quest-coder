@@ -28,6 +28,8 @@ export type QuestChallenge = {
   id: string;
   title: string;
   hints?: Array<{ id: string; text: string; cost: string }>;
+  /** The editor's starting code (the party boss fight seeds its shared document with it). */
+  starterCode: string;
   solution: { code: string };
   unlock?: { requiresQuestIds?: string[] };
   difficulty?: number;

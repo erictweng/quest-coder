@@ -30,6 +30,13 @@ Second step of party play (plan: `.hermes/plans/2026-10-02_coop-party.md`; frien
 - Leaving releases unfinished claims; cleared ones stay. The region can't change during a questline; the leader can **End questline**.
 - The boss row shows "Clear all 3", then "Gate open · fight together soon" (C4).
 
+## Boss fight together (C4)
+- When the party has cleared every quest of the questline, the leader presses **⚔ Fight together** on the questline card. Members get a toast (**Join** / Not now) and can also **Join the fight** from the card; anyone can **Leave fight** and rejoin until the boss falls.
+- **Shared editor:** CodeMirror 6 + Yjs (`y-codemirror.next`), loaded only for the party fight. Everyone types in one document; each cursor carries its owner's name and colour. Run basic stays personal (your browser runs the shared code).
+- **Server relay:** every 250 ms while typing, the browser sends its Yjs updates and its cursor (awareness) to `POST /api/party/boss`; the server checks them (valid update, at most 20,000 characters), appends them to the fight's log, compacts the log past 200 rows, and pings `party:<id>`. Others fetch what's new (1 s polling without Realtime, 5 s heartbeat with it). The server keeps the document, so the code it grades is exactly what everyone sees. A refused edit makes that browser rebuild its copy from the server's.
+- **Pings:** 👀 Look here / ✅ Done / ❓ Help pin to the sender's cursor line (gutter flag + note) for 10 s.
+- Fights belong to the running questline: a new or ended questline ends the fight. Storage: `party_boss*` tables (local SQLite, Supabase migration `202610100001`, service role only).
+
 ## Live updates
 - The server stores the party. After each change it sends an **empty** Supabase Realtime broadcast to `party:<id>` and `inbox:<key>`; browsers then `GET /api/party`. Pings carry no data, so a listener learns nothing and nobody can forge state.
 - Every `GET /api/party` is a heartbeat: 30 s while Realtime is connected; without it (local dev / e2e, or Realtime down) 3 s in a party or with an invite waiting, 10 s otherwise.

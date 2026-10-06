@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { CompletionMoment } from "../components/completion-moment";
 import { RewardToasts, TOAST_STAGGER_MS } from "../components/reward-toasts";
 import { BossFinale, BossIntro, LevelUpToast, type Finale } from "../components/big-moments";
@@ -22,7 +23,10 @@ import type { Attempt, BaseChallenge, Challenge, Pack, ReviewRecord, RewardGrant
 import { SignInControls } from "../components/sign-in-controls";
 import { AvatarButton, TabBar, TopBar, type NavTarget } from "../components/frame/top-bar";
 import { Friends } from "../components/friends/friends-book";
-import { PartyInviteToast, PartyMark, PartyRows, useParty, type PartyQuestInfo } from "../components/party/party";
+import { PartyBossToast, PartyInviteToast, PartyMark, PartyRows, useParty, type BossAction, type PartyQuestInfo } from "../components/party/party";
+
+// The party boss fight's shared editor (CodeMirror 6 + Yjs) only loads when a party fight opens.
+const BossTogether = dynamic(() => import("../components/party/boss-together"), { ssr: false, loading: () => <p className="mq-boss-loading" role="status">Loading the shared editor…</p> });
 import type { StatBarData } from "../components/ui-bits";
 import { HintsPanel, ProblemDetails, SolutionGate } from "../components/solve/journal-panels";
 import { ActionBar, CodeEditor } from "../components/solve/action-bar";
@@ -140,6 +144,17 @@ export default function Home() {
     return [...pack.quests.map((q) => ({ id: q.id, label: `Q${CHALLENGE_BY_ID[q.id]?.order ?? "?"}`, title: short(q.title), isBoss: false })), { id: pack.boss.id, label: "Boss", title: short(pack.boss.title), isBoss: true }];
   }, []);
   const partyLabelOf = useCallback((quest: string) => `Q${CHALLENGE_BY_ID[quest]?.order ?? "?"}`, []);
+  const bossTitle = useCallback((id: string) => (CHALLENGE_BY_ID[id]?.title ?? "the boss").replace(/^Boss:\s*/, ""), []);
+  const selectChallengeRefForBoss = useRef<(id: string) => void>(() => undefined);
+  const onBoss = useCallback(async (action: BossAction, bossId: string) => {
+    if (action !== "open") {
+      const response = await fetch("/api/party/boss", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action }) });
+      const data = await response.json().catch(() => null) as { result?: string; message?: string | null } | null;
+      await party.refresh();
+      if (!response.ok || data?.result !== "ok") return;
+    }
+    selectChallengeRefForBoss.current(bossId);
+  }, [party]);
   const [authProvider, setAuthProvider] = useState<"local" | "supabase" | null>(null);
   const [sessionLoading, setSessionLoading] = useState(true);
   const [sessionError, setSessionError] = useState<string | null>(null);
@@ -270,10 +285,13 @@ export default function Home() {
   const hubBoss = hubRegions.find((region) => region.slug === hubPack.slug)?.boss ?? toHubQuest(CHALLENGE_BY_ID[hubPack.boss.id], progress, false);
   // Party questline (C3): a quest you claimed is playable in the leader's world even if it's locked in yours.
   const partyRun = party.state?.party?.run ?? null;
+  // C4: this boss is the party's fight and you're in it (or walked away and may rejoin).
+  const partyBoss = party.state?.party?.boss ?? null;
+  const inPartyFight = Boolean(userName && partyBoss && partyBoss.bossId === activeChallenge.id && partyBoss.you !== "out");
   const partyClaim = partyRun && partyRun.region === activeChallenge.packSlug ? partyRun.claims.find((c) => c.you && c.quest === activeChallenge.id) ?? null : null;
   const partyLeaderName = party.state?.party?.members.find((m) => m.leader)?.name ?? null;
   const partyIsLeader = Boolean(party.state?.party?.members.find((m) => m.you)?.leader);
-  const isActiveLocked = !partyClaim && !isUnlocked(activeChallenge, progress);
+  const isActiveLocked = !partyClaim && !inPartyFight && !isUnlocked(activeChallenge, progress);
   const playback: ReplayPlayback = {
     cursor,
     total: frameCount,
@@ -518,10 +536,18 @@ export default function Home() {
     setPlaying(false);
   }, [activeChallenge.id]);
 
+  // Leaving a party fight: back to your own draft (the shared code never overwrites it).
+  const wasInFight = useRef(false);
   useEffect(() => {
-    if (!userName) return;
+    if (wasInFight.current && !inPartyFight) setCode(progress.savedCode[activeChallenge.id] ?? activeChallenge.starterCode);
+    wasInFight.current = inPartyFight;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inPartyFight]);
+
+  useEffect(() => {
+    if (!userName || inPartyFight) return;
     setProgress((current) => current.savedCode[activeChallenge.id] === code ? current : ({ ...current, savedCode: { ...current.savedCode, [activeChallenge.id]: code } }));
-  }, [activeChallenge.id, code, userName]);
+  }, [activeChallenge.id, code, userName, inPartyFight]);
 
   const adoptServerOwned = useCallback((incoming: ServerOwned, released?: Revealed) => {
     if (!shouldApplyServerSnapshot(serverVersionRef.current, incoming.version)) return false;
@@ -744,6 +770,7 @@ export default function Home() {
   }
 
   useEffect(() => { selectChallengeRef.current = selectChallenge; });
+  selectChallengeRefForBoss.current = (id: string) => selectChallenge(id);
   function selectChallenge(id: string) {
     const challenge = CHALLENGE_BY_ID[id];
     if (!challenge) return;
@@ -931,7 +958,7 @@ export default function Home() {
             onOpenRegion={openCampaign}
             onOpenProfile={() => setSurface("profile")}
             partyRows={<PartyRows party={party} onInvite={() => setFriendsSignal((n) => n + 1)} labelOf={partyLabelOf} />}
-            partyMark={<PartyMark party={party} regionTitle={regionTitle} questsOf={partyQuestsOf} onOpenQuest={selectChallenge} />}
+            partyMark={<PartyMark party={party} regionTitle={regionTitle} questsOf={partyQuestsOf} onOpenQuest={selectChallenge} onBoss={(a, id) => void onBoss(a, id)} />}
             partyRegion={party.state?.party ? {
               leader: Boolean(party.state.party.members.find((m) => m.you)?.leader),
               current: party.state.party.region,
@@ -1005,10 +1032,15 @@ export default function Home() {
                   onKeep={() => setResetConfirmOpen(false)}
                   onRun={() => void submit("run")}
                   onSubmit={() => void submit("submit")}
+                  party={inPartyFight ? { submitLabel: "Submit Boss · party", submitDisabled: true, submitPressed: false, note: "Party Submit: everyone presses Submit on the same code." } : undefined}
                 />
-                <CodeEditor gutterRef={gutterRef} textareaRef={textareaRef} lineCount={code.split("\n").length} replayLine={editorReplayLine} errorMark={errorMark} errorLineText={errorMark ? code.split("\n")[errorMark.line - 1] ?? "" : ""}>
-                  <textarea ref={textareaRef} aria-label="Python solution editor" className="mq-editor-input min-h-[max(16rem,calc(100dvh-15.25rem))] resize-none bg-transparent font-mono text-sm leading-6 outline-none [font-feature-settings:'liga'_0,'calt'_0]" spellCheck={false} wrap="off" value={code} onChange={(event) => { editorGenerationRef.current += 1; setCode(event.target.value); }} onKeyDown={handleEditorKeyDown} onScroll={(event) => { if (gutterRef.current) gutterRef.current.scrollTop = event.currentTarget.scrollTop; }} />
-                </CodeEditor>
+                {inPartyFight && party.state?.party ? (
+                  <BossTogether partyId={party.state.party.id} myName={userName ?? "You"} onText={setCode} onLeft={() => { void party.refresh(); setSurface("hub"); }} />
+                ) : (
+                  <CodeEditor gutterRef={gutterRef} textareaRef={textareaRef} lineCount={code.split("\n").length} replayLine={editorReplayLine} errorMark={errorMark} errorLineText={errorMark ? code.split("\n")[errorMark.line - 1] ?? "" : ""}>
+                    <textarea ref={textareaRef} aria-label="Python solution editor" className="mq-editor-input min-h-[max(16rem,calc(100dvh-15.25rem))] resize-none bg-transparent font-mono text-sm leading-6 outline-none [font-feature-settings:'liga'_0,'calt'_0]" spellCheck={false} wrap="off" value={code} onChange={(event) => { editorGenerationRef.current += 1; setCode(event.target.value); }} onKeyDown={handleEditorKeyDown} onScroll={(event) => { if (gutterRef.current) gutterRef.current.scrollTop = event.currentTarget.scrollTop; }} />
+                  </CodeEditor>
+                )}
               </div>
               <ResizeHandle rowRef={solveRowRef} width={logWidth} onChange={changeLogWidth} />
               <CombatLog
@@ -1084,6 +1116,7 @@ export default function Home() {
       </section>
       <Friends visible={surface === "hub" && !finale} signedIn={Boolean(userName)} docked={notebookDocked} party={party} openSignal={friendsSignal} />
       {userName && !finale ? <PartyInviteToast party={party} regionTitle={regionTitle} /> : null}
+      {userName && !finale && !inPartyFight ? <PartyBossToast party={party} bossTitle={bossTitle} onBoss={(a, id) => void onBoss(a, id)} /> : null}
       {surface !== "solve" ? <TabBar surface={surface} onNavigate={navigate} /> : null}
     </main>
   );
