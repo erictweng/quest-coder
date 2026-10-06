@@ -4,8 +4,12 @@
  * one entry in lib/run-contract.ts and runner/private_pack.py (tests/unit/pack-registry.test.ts checks them).
  */
 import forestOfPatience from "../content/public/forest-of-patience-climbing-stairs.json";
+import spunVault from "../content/public/spun-vault-binary-search.json";
 
-export const PUBLIC_PACKS = [forestOfPatience] as const;
+export const PUBLIC_PACKS = [forestOfPatience, spunVault] as const;
+
+/** Regions players can see. A pack with status "preview" can be run through the API (for tests) but isn't shown yet. */
+export const RELEASED_PACKS = PUBLIC_PACKS.filter((pack) => pack.status !== "preview");
 
 export function findPublicPack(slug: string) {
   return PUBLIC_PACKS.find((pack) => pack.slug === slug) ?? null;

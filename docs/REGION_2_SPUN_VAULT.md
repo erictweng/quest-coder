@@ -18,6 +18,6 @@ Keeper Odo keeps the Royal Vault's chests on a round carousel in ledger order, s
 
 ## Milestones
 - **V1 (built):** any number of regions in the app and runner; `array_open` lockpick budgets; hidden-case bundle `quest-private-packs.v2`. Steps in `docs/ADDING_A_REGION.md`.
-- **V2:** the vault pack: story, hints, starter code, solutions, cases (1,000-chest hidden case, forged ledger, two-chest trap). Runner redeploy with `ROTATE_PACK=1`.
+- **V2 (built):** `content/server/spun-vault-binary-search.json` with status `preview` (gradable through the API, hidden from the map, Campaigns and Quests until V4). Quest 3 has 3 lockpicks (`absoluteLimit: 3`). Hidden cases: `vault_hidden_cases` in `scripts/private_pack.py` (1,000-chest vaults, one/two chests, unspun, forged). A scan already runs out on the 12-chest Run examples. Runner redeploy with `ROTATE_PACK=1`.
 - **V3:** the wheel in the combat log.
 - **V4:** the region on the map, Campaigns and Quests.

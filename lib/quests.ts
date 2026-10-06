@@ -1,4 +1,5 @@
 import forestOfPatience from "../content/server/forest-of-patience-climbing-stairs.json";
+import spunVault from "../content/server/spun-vault-binary-search.json";
 
 /**
  * Server-side view of a quest pack: everything except hidden submit tests,
@@ -34,7 +35,7 @@ export type QuestChallenge = {
 };
 
 /** Server-side packs, same regions and order as lib/public-packs.ts. */
-const SERVER_PACKS: QuestPack[] = [forestOfPatience];
+const SERVER_PACKS: QuestPack[] = [forestOfPatience, spunVault];
 const PACKS: Record<string, QuestPack> = Object.fromEntries(SERVER_PACKS.map((pack) => [pack.slug, pack]));
 
 export function listPackSlugs() {

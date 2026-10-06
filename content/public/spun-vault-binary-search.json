@@ -1,0 +1,681 @@
+{
+  "schemaVersion": "quest-pack.v0",
+  "id": "spun-vault-binary-search",
+  "slug": "spun-vault-binary-search",
+  "title": "Binary Search: The Spun Vault",
+  "status": "preview",
+  "metadata": {
+    "displayName": "Search in Rotated Sorted Array",
+    "shortDescription": "Learn binary search in a royal vault whose treasure carousel was spun.",
+    "difficulty": "medium",
+    "sourceInspiredBy": "Search in Rotated Sorted Array",
+    "originalTextConfirmed": true,
+    "authors": [
+      "Eric Weng",
+      "Hermes"
+    ],
+    "createdAt": "2026-10-06T00:00:00.000Z",
+    "updatedAt": "2026-10-06T00:00:00.000Z",
+    "category": "Binary Search",
+    "topic": "Binary Search"
+  },
+  "story": {
+    "worldName": "The Spun Vault",
+    "premise": "Keeper Odo kept the Royal Vault's chests on a round carousel in ledger order, starting at the gate. Last night a thief spun it. Every lid you open costs a lockpick, and the Mimic King is hiding among the chests.",
+    "playerRole": "Vault seeker",
+    "dataMetaphor": "chests on a carousel",
+    "targetMetaphor": "Crown Jewel",
+    "readMetaphor": "lockpick",
+    "guide": "Keeper Odo",
+    "victoryText": "The Crown Jewel is back in the ledger.",
+    "failureText": "Out of lockpicks: the vault guards woke. Open fewer chests: throw half away each time."
+  },
+  "concepts": [
+    "binary_search",
+    "rotated_sorted_array",
+    "search_space",
+    "invariants",
+    "lo_mid_hi"
+  ],
+  "runtime": {
+    "language": "python",
+    "signature": "class Solution:\n    def search(self, nums: List[int], target: int) -> int:",
+    "entrypoint": "Solution().search",
+    "importsAllowed": [],
+    "timeLimitMs": 2000,
+    "timelineEventCap": 3000
+  },
+  "scene": {
+    "type": "array",
+    "renderer": "vault-wheel-v1",
+    "smallInputMode": "wheel",
+    "largeInputMode": "ring",
+    "visualTokens": {
+      "read": "lockpick",
+      "target": "Crown Jewel",
+      "node": "chest"
+    },
+    "trackedVariables": [
+      "lo",
+      "hi",
+      "mid",
+      "target",
+      "left",
+      "right"
+    ],
+    "outcomeVisuals": {
+      "passed": "crown_jewel_glow",
+      "wrong_answer": "mimic_bite",
+      "compile_error": "smudged_ledger",
+      "runtime_error": "jammed_carousel",
+      "over_budget": "guards_wake",
+      "loop_guard": "carousel_spinning",
+      "off_end_read": "past_the_gate"
+    }
+  },
+  "review": {
+    "enabled": true,
+    "defaultSchedule": [
+      1,
+      3,
+      7,
+      14,
+      30
+    ],
+    "variants": [
+      {
+        "id": "review-spun-vault-core",
+        "title": "Review: Mimic King rematch",
+        "mutation": "Repeat the boss with freshly spun vaults to keep the smooth-half rule sharp."
+      }
+    ],
+    "rules": {
+      "failedReviewIntervalDays": 1,
+      "solutionAssistedIntervalDays": 1,
+      "heavyHintMaxIntervalDays": 3,
+      "snoozeAllowed": true
+    }
+  },
+  "rewards": {
+    "questline": {
+      "xp": 300,
+      "gold": 100,
+      "questShare": 0.3
+    },
+    "skill": {
+      "id": "binary-search",
+      "name": "Binary Search"
+    },
+    "xp": {
+      "solutionAssistedMultiplier": 0.5
+    },
+    "currency": {
+      "gold": {
+        "name": "Gold"
+      },
+      "shards": {
+        "name": "Shards",
+        "bossOnly": true
+      },
+      "shopEnabled": false
+    }
+  },
+  "validation": {
+    "referenceMustPass": true,
+    "linearScanShouldFailBudget": true,
+    "requiredOutcomeFixtures": [
+      "passed",
+      "wrong_answer",
+      "compile_error",
+      "runtime_error",
+      "over_budget",
+      "loop_guard",
+      "off_end_read"
+    ],
+    "maxTimelineEvents": 3000,
+    "originalTextChecklist": {
+      "noCopiedProblemStatement": true,
+      "originalStory": true,
+      "noRealGameCharactersArtLogosMapsOrUi": true
+    },
+    "visualQualityChecklist": {
+      "lineMovementVisible": true,
+      "pointerMovementVisible": true,
+      "sceneMetaphorOriginal": true,
+      "outcomeVisualsDistinct": true
+    }
+  },
+  "oneQuestionMode": {
+    "enabled": true,
+    "activeProblem": "search-in-rotated-sorted-array",
+    "questionBuildOrder": "one-at-a-time",
+    "runSuite": "tests.run",
+    "submitSuite": "tests.submit",
+    "animationReplay": "tests.replayCaseId"
+  },
+  "quests": [
+    {
+      "id": "vault-keepers-ledger",
+      "order": 1,
+      "title": "Quest 1: The keeper's ledger",
+      "brief": "Before the spin: Keeper Odo's row is in ledger order. Find a chest's number with only a few lockpicks.",
+      "learningGoal": "Binary search: open the middle chest, then throw away the half the number can't be in.",
+      "signature": "find_chest(nums, target) -> int",
+      "entrypoint": "find_chest",
+      "starterCode": "def find_chest(nums, target):\n    # nums: chest numbers from the gate, lowest first.\n    # Return the index of target, or -1.\n    pass\n",
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "ledger-first",
+            "input": {
+              "nums": [
+                5,
+                12,
+                18,
+                23,
+                31,
+                40,
+                47,
+                55,
+                63,
+                71,
+                84,
+                96
+              ],
+              "target": 5
+            },
+            "expected": 0
+          },
+          {
+            "id": "ledger-missing",
+            "input": {
+              "nums": [
+                5,
+                12,
+                18,
+                23,
+                31,
+                40,
+                47,
+                55,
+                63,
+                71,
+                84,
+                96
+              ],
+              "target": 50
+            },
+            "expected": -1
+          },
+          {
+            "id": "ledger-12",
+            "input": {
+              "nums": [
+                5,
+                12,
+                18,
+                23,
+                31,
+                40,
+                47,
+                55,
+                63,
+                71,
+                84,
+                96
+              ],
+              "target": 84
+            },
+            "expected": 10
+          }
+        ],
+        "replayCaseId": "ledger-12"
+      },
+      "budget": {
+        "enabled": true,
+        "unit": "array_open",
+        "failureMode": "hard_fail"
+      },
+      "unlock": {
+        "requiresQuestIds": [
+          "boss-old-bramblehorn"
+        ],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 15,
+        "gold": 5
+      },
+      "difficulty": 1,
+      "problem": {
+        "statement": "Given a list of distinct integers sorted from lowest to highest and a target, return the index of the target, or -1 if it is not in the list. Each distinct index you read costs one lockpick, and you have only a few.",
+        "gamifiedStatement": "The carousel hasn't been spun yet: Keeper Odo's chests sit in ledger order from the gate. Find the chest with the target's number. Every lid you open costs a lockpick; looking into an open chest again is free. Run out and the vault guards wake.",
+        "inputs": [
+          "nums: 1 to 1,000 distinct integers, sorted lowest first",
+          "target: an integer"
+        ],
+        "output": "Return the index of target in nums, or -1.",
+        "guarantees": [
+          "Chest numbers are distinct.",
+          "Lockpicks: 2 x ceil(log2(n + 1)) + 2 per vault (10 for 12 chests, 22 for 1,000)."
+        ],
+        "examples": [
+          {
+            "input": "nums = [5, 12, 18, 23, 31, 40, 47, 55, 63, 71, 84, 96], target = 84",
+            "output": "10",
+            "explanation": "Open chest 5 (#40, too low), chest 8 (#63, too low), then chest 10 (#84). Three lockpicks."
+          },
+          {
+            "input": "nums = [5, 12, 18, 23, 31, 40, 47, 55, 63, 71, 84, 96], target = 50",
+            "output": "-1",
+            "explanation": "No chest is #50."
+          }
+        ]
+      }
+    },
+    {
+      "id": "vault-find-the-seam",
+      "order": 2,
+      "title": "Quest 2: Find the seam",
+      "brief": "The thief spun the carousel. Find where the gold seam landed: the chest with the lowest number.",
+      "learningGoal": "In a spun row there is only one drop. Compare the middle chest with the last one to tell which side the seam is on.",
+      "signature": "find_seam(nums) -> int",
+      "entrypoint": "find_seam",
+      "starterCode": "def find_seam(nums):\n    # nums: a sorted row that has been spun.\n    # Return the index of the lowest number (0 if it wasn't spun).\n    pass\n",
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "seam-unspun",
+            "input": {
+              "nums": [
+                5,
+                12,
+                18,
+                23,
+                31,
+                40,
+                47,
+                55,
+                63,
+                71,
+                84,
+                96
+              ]
+            },
+            "expected": 0
+          },
+          {
+            "id": "seam-two",
+            "input": {
+              "nums": [
+                61,
+                14
+              ]
+            },
+            "expected": 1
+          },
+          {
+            "id": "seam-12",
+            "input": {
+              "nums": [
+                40,
+                47,
+                55,
+                63,
+                71,
+                84,
+                96,
+                5,
+                12,
+                18,
+                23,
+                31
+              ]
+            },
+            "expected": 7
+          }
+        ],
+        "replayCaseId": "seam-12"
+      },
+      "budget": {
+        "enabled": true,
+        "unit": "array_open",
+        "failureMode": "hard_fail"
+      },
+      "unlock": {
+        "requiresQuestIds": [
+          "vault-keepers-ledger"
+        ],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 30,
+        "gold": 10
+      },
+      "difficulty": 2,
+      "problem": {
+        "statement": "A list of distinct integers was sorted from lowest to highest, then rotated by an unknown amount. Return the index of the smallest value. Each distinct index you read costs one lockpick.",
+        "gamifiedStatement": "Last night a thief spun the carousel. From the gate the chests still climb, drop once at Keeper Odo's gold seam, then climb again. Find the seam (the chest with the lowest number) before your lockpicks run out.",
+        "inputs": [
+          "nums: 1 to 1,000 distinct integers: a sorted list, rotated"
+        ],
+        "output": "Return the index of the smallest number (0 if the list wasn't rotated).",
+        "guarantees": [
+          "There is at most one place where the numbers drop.",
+          "Lockpicks: 2 x ceil(log2(n + 1)) + 2 per vault."
+        ],
+        "examples": [
+          {
+            "input": "nums = [40, 47, 55, 63, 71, 84, 96, 5, 12, 18, 23, 31]",
+            "output": "7",
+            "explanation": "The numbers drop from #96 to #5: the seam is before chest 7."
+          },
+          {
+            "input": "nums = [61, 14]",
+            "output": "1",
+            "explanation": "Two chests: the second one is the lowest."
+          }
+        ]
+      }
+    },
+    {
+      "id": "vault-smooth-stretch",
+      "order": 3,
+      "title": "Quest 3: The smooth stretch",
+      "brief": "Claw marks on the lids: the Mimic King is hiding in the vault. With just three chests open, decide which way to walk.",
+      "learningGoal": "Of the two halves around mid, at least one climbs smoothly. Check whether the target fits between that half's ends.",
+      "signature": "next_half(nums, lo, hi, target) -> str",
+      "entrypoint": "next_half",
+      "starterCode": "def next_half(nums, lo, hi, target):\n    mid = (lo + hi) // 2\n    # Return \"found\" if the target is at mid,\n    # \"left\" if it is in lo..mid-1, \"right\" if it is in mid+1..hi.\n    # You only have 3 lockpicks: nums[lo], nums[mid], nums[hi].\n    pass\n",
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "stretch-found",
+            "input": {
+              "nums": [
+                40,
+                47,
+                55,
+                63,
+                71,
+                84,
+                96,
+                5,
+                12,
+                18,
+                23,
+                31
+              ],
+              "lo": 0,
+              "hi": 11,
+              "target": 84
+            },
+            "expected": "found"
+          },
+          {
+            "id": "stretch-left",
+            "input": {
+              "nums": [
+                40,
+                47,
+                55,
+                63,
+                71,
+                84,
+                96,
+                5,
+                12,
+                18,
+                23,
+                31
+              ],
+              "lo": 0,
+              "hi": 11,
+              "target": 47
+            },
+            "expected": "left"
+          },
+          {
+            "id": "stretch-12",
+            "input": {
+              "nums": [
+                40,
+                47,
+                55,
+                63,
+                71,
+                84,
+                96,
+                5,
+                12,
+                18,
+                23,
+                31
+              ],
+              "lo": 0,
+              "hi": 11,
+              "target": 18
+            },
+            "expected": "right"
+          }
+        ],
+        "replayCaseId": "stretch-12"
+      },
+      "budget": {
+        "enabled": true,
+        "unit": "array_open",
+        "failureMode": "hard_fail",
+        "absoluteLimit": 3
+      },
+      "unlock": {
+        "requiresQuestIds": [
+          "vault-find-the-seam"
+        ],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 45,
+        "gold": 15
+      },
+      "difficulty": 2,
+      "problem": {
+        "statement": "nums is a sorted list of distinct integers, rotated. lo <= hi are indexes and target is somewhere in nums[lo..hi]. With mid = (lo + hi) // 2, return \"found\" if nums[mid] is the target, \"left\" if the target is in nums[lo..mid-1], or \"right\" if it is in nums[mid+1..hi]. You may read at most 3 distinct indexes.",
+        "gamifiedStatement": "The Mimic King is hiding among the chests and you're down to three lockpicks for this step: the chest at lo, the one at mid and the one at hi. Keeper Odo's ledger says the Crown Jewel is between lo and hi. Which way do you walk?",
+        "inputs": [
+          "nums: 1 to 1,000 distinct integers: a sorted list, rotated",
+          "lo, hi: indexes with 0 <= lo <= hi < len(nums)",
+          "target: a number that is somewhere in nums[lo..hi]"
+        ],
+        "output": "Return \"found\", \"left\" or \"right\".",
+        "guarantees": [
+          "The target is always between lo and hi.",
+          "Lockpicks: 3."
+        ],
+        "examples": [
+          {
+            "input": "nums = [40, 47, 55, 63, 71, 84, 96, 5, 12, 18, 23, 31], lo = 0, hi = 11, target = 18",
+            "output": "\"right\"",
+            "explanation": "mid = 5 (#84). #40 <= #84, so 0..5 climbs smoothly, but #18 isn't between #40 and #84: walk right."
+          },
+          {
+            "input": "nums = [40, 47, 55, 63, 71, 84, 96, 5, 12, 18, 23, 31], lo = 0, hi = 11, target = 47",
+            "output": "\"left\"",
+            "explanation": "#47 is between #40 and #84 in the smooth left stretch."
+          }
+        ]
+      }
+    }
+  ],
+  "boss": {
+    "id": "boss-mimic-king",
+    "order": 4,
+    "title": "Boss: The Mimic King",
+    "brief": "Find the Crown Jewel in the spun vault in one pass, or prove the ledger is forged. Mind the two-chest trap.",
+    "learningGoal": "Search in a rotated sorted array in O(log n): each step, find the smooth half and check whether the target fits in it.",
+    "signature": "class Solution:\n    def search(self, nums: List[int], target: int) -> int",
+    "entrypoint": "Solution().search",
+    "starterCode": "class Solution:\n    def search(self, nums, target):\n        pass\n",
+    "hints": [
+      {
+        "id": "h1",
+        "cost": "free"
+      },
+      {
+        "id": "h2",
+        "cost": "free"
+      },
+      {
+        "id": "h3",
+        "cost": "free"
+      }
+    ],
+    "tests": {
+      "run": [
+        {
+          "id": "boss-two-trap",
+          "input": {
+            "nums": [
+              61,
+              14
+            ],
+            "target": 14
+          },
+          "expected": 1
+        },
+        {
+          "id": "boss-forged",
+          "input": {
+            "nums": [
+              40,
+              47,
+              55,
+              63,
+              71,
+              84,
+              96,
+              5,
+              12,
+              18,
+              23,
+              31
+            ],
+            "target": 50
+          },
+          "expected": -1
+        },
+        {
+          "id": "boss-12",
+          "input": {
+            "nums": [
+              40,
+              47,
+              55,
+              63,
+              71,
+              84,
+              96,
+              5,
+              12,
+              18,
+              23,
+              31
+            ],
+            "target": 18
+          },
+          "expected": 9
+        }
+      ],
+      "replayCaseId": "boss-12"
+    },
+    "budget": {
+      "enabled": true,
+      "unit": "array_open",
+      "failureMode": "hard_fail"
+    },
+    "unlock": {
+      "requiresQuestIds": [
+        "vault-keepers-ledger",
+        "vault-find-the-seam",
+        "vault-smooth-stretch"
+      ],
+      "requiresPassed": true
+    },
+    "rewards": {
+      "xp": 210,
+      "gold": 70,
+      "shards": 1
+    },
+    "difficulty": 3,
+    "problem": {
+      "statement": "nums is a list of distinct integers sorted from lowest to highest and then rotated by an unknown amount. Return the index of target, or -1 if it is not in nums. Each distinct index you read costs one lockpick: an O(log n) search fits, a full scan runs out.",
+      "gamifiedStatement": "The Mimic King spun the vault again and hid the Crown Jewel. Keeper Odo's ledger names its chest number, unless the ledger is forged. Find it in one pass before your lockpicks run out. The Mimic King's favourite trap: a vault of just two chests, where the gate chest is also the middle chest.",
+      "inputs": [
+        "nums: 1 to 1,000 distinct integers: a sorted list, rotated",
+        "target: an integer"
+      ],
+      "output": "Return the index of target in nums, or -1.",
+      "guarantees": [
+        "Chest numbers are distinct.",
+        "Lockpicks: 2 x ceil(log2(n + 1)) + 2 per vault (10 for 12 chests, 22 for 1,000)."
+      ],
+      "examples": [
+        {
+          "input": "nums = [40, 47, 55, 63, 71, 84, 96, 5, 12, 18, 23, 31], target = 18",
+          "output": "9"
+        },
+        {
+          "input": "nums = [40, 47, 55, 63, 71, 84, 96, 5, 12, 18, 23, 31], target = 50",
+          "output": "-1",
+          "explanation": "The ledger was forged."
+        },
+        {
+          "input": "nums = [61, 14], target = 14",
+          "output": "1",
+          "explanation": "The two-chest trap."
+        }
+      ]
+    }
+  }
+}

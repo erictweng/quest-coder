@@ -161,6 +161,11 @@ checks = [
     ("hard-coded examples pass Run", run(hardcoded, "run")[1].get("passed") is True),
     ("hard-coded examples fail Submit", run(hardcoded, "submit")[1].get("passed") is False),
 ]
+vault = json.load(open("content/server/spun-vault-binary-search.json"))
+scan = "class Solution:\n    def search(self, nums, target):\n        for i, v in enumerate(nums):\n            if v == target:\n                return i\n        return -1\n"
+vrun = lambda source: call("/v1/runs", {"source": source, "packSlug": vault["slug"], "challengeId": vault["boss"]["id"], "mode": "submit"})[1]
+checks.append(("vault boss: reference passes Submit", vrun(vault["boss"]["solution"]["code"]).get("passed") is True))
+checks.append(("vault boss: a full scan runs out of lockpicks", vrun(scan).get("status") == "over_budget"))
 import glob
 regions = sorted(json.load(open(path))["slug"] for path in glob.glob("content/server/*.json"))
 loaded = call("/ready")[1].get("regions", [])

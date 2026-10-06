@@ -19,6 +19,12 @@ ALLOWED_PACKS: dict[str, frozenset[str]] = {
         "patience-two-slot-pouch",
         "boss-old-bramblehorn",
     }),
+    "spun-vault-binary-search": frozenset({
+        "vault-keepers-ledger",
+        "vault-find-the-seam",
+        "vault-smooth-stretch",
+        "boss-mimic-king",
+    }),
 }
 
 

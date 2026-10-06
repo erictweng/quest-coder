@@ -9,6 +9,7 @@ A region is one quest pack: 3 quests and a boss. Since V1 the app and the runner
    - `lib/run-contract.ts`: `PACK_CHALLENGE_IDS`.
    - `runner/private_pack.py`: `ALLOWED_PACKS`.
 3. **Hidden cases:** add a generator to `HIDDEN_CASE_GENERATORS` in `scripts/private_pack.py` (independent oracle, edges first), and add the region to the CI fixture `runner/tests/fixtures/non-production-private-pack.json` (public Run cases only).
-4. **Unlock:** the region's first quest lists the previous region's boss in `unlock.requiresQuestIds`; the server and the browser both enforce it.
-5. **Budgets:** binary-search regions use `"budget": {"enabled": true, "unit": "array_open", "failureMode": "hard_fail"}` (lockpicks; see `docs/quest-pack-schema.md`).
-6. **Production:** after merging, redeploy the runner with `ROTATE_PACK=1 scripts/deploy_runner_cloud_run.sh` so the hidden-case bundle includes the new region, then check `/ready` lists it.
+4. **Hidden until ready:** `"status": "preview"` keeps a region off the map, Campaigns and Quests (`RELEASED_PACKS`) while it can still be run through the API and tested. Set it to `"validated"` to release it.
+5. **Unlock:** the region's first quest lists the previous region's boss in `unlock.requiresQuestIds`; the server and the browser both enforce it.
+6. **Budgets:** binary-search regions use `"budget": {"enabled": true, "unit": "array_open", "failureMode": "hard_fail"}` (lockpicks; see `docs/quest-pack-schema.md`).
+7. **Production:** after merging, redeploy the runner with `ROTATE_PACK=1 scripts/deploy_runner_cloud_run.sh` so the hidden-case bundle includes the new region, then check `/ready` lists it.
