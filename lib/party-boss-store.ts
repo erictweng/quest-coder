@@ -21,7 +21,8 @@ export type BossContext = {
   leader: string;
   runRegion: string | null;
   members: BossMemberInfo[];
-  claims: Array<{ quest: string; cleared: boolean }>;
+  /** userId/claimedAt: who holds the claim and since when (Assist rooms check they still match). */
+  claims: Array<{ quest: string; cleared: boolean; userId: string; claimedAt: string }>;
   boss: BossRow | null;
   fighters: FighterRow[];
   votes: Array<{ target: string; voter: string }>;
@@ -90,8 +91,8 @@ export class LocalBossStore implements BossStore {
     const members = (this.db.prepare(`SELECT m.id, m.user_id, f.display_name AS name FROM party_members m LEFT JOIN friend_players f ON f.user_id = m.user_id
       WHERE m.party_id = ? ORDER BY m.joined_at, m.id`).all(p.id) as Array<{ id: number; user_id: string; name: string | null }>)
       .map((m) => ({ userId: m.user_id, memberId: String(m.id), name: m.name ?? "Player" }));
-    const claims = (this.db.prepare("SELECT quest_id, cleared FROM party_claims WHERE party_id = ?").all(p.id) as Array<{ quest_id: string; cleared: number }>)
-      .map((c) => ({ quest: c.quest_id, cleared: c.cleared === 1 }));
+    const claims = (this.db.prepare("SELECT quest_id, cleared, user_id, claimed_at FROM party_claims WHERE party_id = ?").all(p.id) as Array<{ quest_id: string; cleared: number; user_id: string; claimed_at: string }>)
+      .map((c) => ({ quest: c.quest_id, cleared: c.cleared === 1, userId: String(c.user_id), claimedAt: String(c.claimed_at) }));
     const b = this.db.prepare("SELECT * FROM party_boss WHERE party_id = ?").get(p.id) as Record<string, string | null> | undefined;
     const fighters = (this.db.prepare("SELECT * FROM party_boss_fighters WHERE party_id = ?").all(p.id) as Array<Record<string, string | number | null>>).map((f) => ({
       userId: String(f.user_id), state: f.state === "left" ? "left" as const : "joined" as const, joinedAt: String(f.joined_at),
@@ -215,7 +216,7 @@ export class SupabaseBossStore implements BossStore {
     if (!p) return null;
     const [members, claims, boss, fighters, votes, headRow, count] = await Promise.all([
       this.t("party_members").select("id, user_id, joined_at").eq("party_id", partyId).order("joined_at").order("id"),
-      this.t("party_claims").select("quest_id, cleared").eq("party_id", partyId),
+      this.t("party_claims").select("quest_id, cleared, user_id, claimed_at").eq("party_id", partyId),
       this.t("party_boss").select("*").eq("party_id", partyId).maybeSingle(),
       this.t("party_boss_fighters").select("*").eq("party_id", partyId),
       this.t("party_boss_votes").select("target, voter").eq("party_id", partyId),
@@ -230,7 +231,7 @@ export class SupabaseBossStore implements BossStore {
     return {
       partyId, leader: p.leader, runRegion: p.run_region,
       members: memberRows.map((m) => ({ userId: m.user_id, memberId: String(m.id), name: names.find((n) => n.user_id === m.user_id)?.display_name ?? "Player" })),
-      claims: (this.check(claims) as Array<{ quest_id: string; cleared: boolean }>).map((c) => ({ quest: c.quest_id, cleared: c.cleared })),
+      claims: (this.check(claims) as Array<{ quest_id: string; cleared: boolean; user_id: string; claimed_at: string }>).map((c) => ({ quest: c.quest_id, cleared: c.cleared, userId: String(c.user_id), claimedAt: String(c.claimed_at) })),
       boss: b ? { bossId: String(b.boss_id), region: String(b.region), status: b.status as BossStatus, result: parseResult(b.result), startedAt: String(b.started_at), changedBy: (b.changed_by as string | null) ?? null, changedAt: (b.changed_at as string | null) ?? null } : null,
       fighters: (this.check(fighters) as Array<Record<string, unknown>>).map((f) => ({
         userId: String(f.user_id), state: f.state === "left" ? "left" as const : "joined" as const, joinedAt: String(f.joined_at),

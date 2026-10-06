@@ -1,10 +1,13 @@
-import * as Y from "yjs";
 import {
-  BOSS_MESSAGES, COMPACT_AFTER, DOC_TEXT, FIGHTER_COLORS, LOST_AFTER_MS, MAX_CODE_CHARS, PING_MS, VOTE_AFTER_MS,
+  BOSS_MESSAGES, FIGHTER_COLORS, LOST_AFTER_MS, MAX_CODE_CHARS, PING_MS, VOTE_AFTER_MS, COMPACT_AFTER,
   type BossFighter, type BossSyncRequest, type BossSyncResponse, type BossView, type PartyBossSummary
 } from "./party-boss.ts";
 import type { BossContext, BossStore } from "./party-boss-store.ts";
 import { partyTopic } from "./party.ts";
+import { applyIncoming, codeOf, seedUpdate } from "./shared-doc.ts";
+
+// The Yjs log helpers live in lib/shared-doc.ts (shared with Assist); re-exported for existing callers.
+export { codeOf, docFrom, seedUpdate } from "./shared-doc.ts";
 
 /** The party boss fight rules (C4). Pure logic over a BossStore; the route adds the session and the HTTP. */
 export type BossPack = { slug: string; quests: Array<{ id: string }>; boss: { id: string; starterCode: string } };
@@ -23,27 +26,6 @@ export type BossDeps = {
   notify?: (topics: string[]) => Promise<unknown>;
 };
 export type BossOutcome = { result: string; topics: string[]; response: BossSyncResponse };
-
-const toB64 = (bytes: Uint8Array) => Buffer.from(bytes).toString("base64");
-const fromB64 = (data: string) => new Uint8Array(Buffer.from(data, "base64"));
-
-/** The starting document: the boss's starter code in Y.Text "code". */
-export function seedUpdate(code: string): string {
-  const doc = new Y.Doc();
-  doc.getText(DOC_TEXT).insert(0, code);
-  return toB64(Y.encodeStateAsUpdate(doc));
-}
-
-/** Rebuild the document from the log (throws on a malformed update). */
-export function docFrom(rows: Array<{ data: string }>): Y.Doc {
-  const doc = new Y.Doc();
-  for (const row of rows) Y.applyUpdate(doc, fromB64(row.data));
-  return doc;
-}
-
-export function codeOf(rows: Array<{ data: string }>): string {
-  return docFrom(rows).getText(DOC_TEXT).toString();
-}
 
 /** The fight this context describes, if it belongs to the party's running questline. */
 export function activeFight(ctx: BossContext | null) {
@@ -250,17 +232,12 @@ export class BossService {
       if (fight.status !== "fighting") result = fight.status === "won" ? "finished" : "grading";
       else {
         const rows = await this.store.all(ctx.partyId);
-        let doc: Y.Doc;
-        try {
-          doc = docFrom(rows);
-          for (const u of request.updates) Y.applyUpdate(doc, fromB64(u));
-        } catch {
-          return this.respond(userId, "bad_update", 0, topics);
-        }
-        if (doc.getText(DOC_TEXT).length > MAX_CODE_CHARS) result = "too_long";
+        const applied = applyIncoming(rows, request.updates, MAX_CODE_CHARS);
+        if (!applied.ok && applied.result === "bad_update") return this.respond(userId, "bad_update", 0, topics);
+        if (!applied.ok) result = applied.result;
         else {
           const head = await this.store.append(ctx.partyId, userId, request.updates, now);
-          if (rows.length + request.updates.length > COMPACT_AFTER) await this.store.compact(ctx.partyId, head, toB64(Y.encodeStateAsUpdate(doc)));
+          if (rows.length + request.updates.length > COMPACT_AFTER) await this.store.compact(ctx.partyId, head, applied.merged);
           topics.push(partyTopic(ctx.partyId));
         }
       }

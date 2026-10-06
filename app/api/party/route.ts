@@ -9,6 +9,7 @@ import { pingTopics } from "../../../lib/realtime";
 import { getBossStore } from "../../../lib/party-boss-store";
 import { bossSummary } from "../../../lib/party-boss-service";
 import { getDraftService } from "../../../lib/party-draft-server";
+import { getAssistService } from "../../../lib/party-assist-server";
 import { discoveredRegions } from "../../../lib/region-art";
 import { currentSession } from "../../../lib/session";
 
@@ -38,7 +39,9 @@ async function respond(outcome: PartyOutcome, userId: string, displayName: strin
   if (outcome.state.party) {
     const boss = bossSummary(ctx, userId);
     const draft = ctx ? await drafts.view(ctx, userId).catch(() => null) : null;
-    outcome = { ...outcome, state: { ...outcome.state, party: { ...outcome.state.party, boss, draft } } };
+    // Assist rooms (ended ones are tidied here, with a ping so helpers' editors close).
+    const assist = ctx ? await (await getAssistService()).summary(userId, ctx).catch(() => ({ assists: [], topics: [] as string[] })) : { assists: [], topics: [] as string[] };
+    outcome = { ...outcome, topics: [...outcome.topics, ...assist.topics], state: { ...outcome.state, party: { ...outcome.state.party, boss, draft, assists: assist.assists } } };
   }
   // Awaited (2 s cap): serverless functions may stop as soon as the response is sent.
   await pingTopics([...new Set(outcome.topics)]);

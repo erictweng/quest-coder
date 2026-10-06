@@ -24,7 +24,7 @@ function useViewport() {
  * Desktop: floats over the page; drag it by the leather binding, resize it from the dog-ear, and keep
  * coding while it's open. Phones (`docked`): full screen and modal; close it to get back to the editor.
  */
-export function QuestJournal({ dialogRef, onKeyDown, title, subtitle, onClose, path = [], onSelect = () => undefined, tabs, activeTab, tabRefs, onTab, children, footer, docked, layout, onLayoutCommit, idPrefix = "quest-notebook", label = "Quest Notebook", testId = "quest-notebook" }: {
+export function QuestJournal({ dialogRef, onKeyDown, title, subtitle, onClose, path = [], onSelect = () => undefined, tabs, activeTab, tabRefs, onTab, children, footer, docked, layout, onLayoutCommit, idPrefix = "quest-notebook", label = "Quest Notebook", testId = "quest-notebook", lockedTabs }: {
   dialogRef: RefObject<HTMLElement | null>;
   onKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
   title: string;
@@ -47,6 +47,8 @@ export function QuestJournal({ dialogRef, onKeyDown, title, subtitle, onClose, p
   idPrefix?: string;
   label?: string;
   testId?: string;
+  /** Tabs that can't be opened right now, with the reason (shown in the tab's panel and as its title). */
+  lockedTabs?: Partial<Record<string, string>>;
 }) {
   const noun = idPrefix === "quest-notebook" ? "notebook" : label.toLowerCase();
   const viewport = useViewport();
@@ -119,8 +121,10 @@ export function QuestJournal({ dialogRef, onKeyDown, title, subtitle, onClose, p
           aria-controls={`${idPrefix}-panel-${tab.toLowerCase().replace(/\s+/g, "-")}`}
           tabIndex={activeTab === tab ? 0 : -1}
           className="mq-journal-tab"
+          aria-disabled={lockedTabs?.[tab] ? true : undefined}
+          title={lockedTabs?.[tab]}
           onClick={() => onTab(tab)}
-        >{tab}</button>
+        >{tab}{lockedTabs?.[tab] ? <span aria-hidden="true"> 🔒</span> : null}{lockedTabs?.[tab] ? <span className="sr-only">, locked</span> : null}</button>
       ))}
     </div>
   );

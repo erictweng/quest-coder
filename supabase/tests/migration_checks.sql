@@ -401,6 +401,54 @@ begin
 end
 $$;
 
+-- Party Assist rooms (202610130001): one room per quest, log order, owner/helper roles, cascades from the party.
+do $$
+declare
+  a uuid := '00000000-0000-0000-0000-00000000000a';
+  b uuid := '00000000-0000-0000-0000-00000000000b';
+  pid uuid;
+  s1 bigint; s2 bigint;
+  n integer;
+begin
+  insert into quest_coder.parties(leader) values (a) returning id into pid;
+  insert into quest_coder.party_assist(party_id, quest_id, owner, region, claimed_at, lineup)
+    values (pid, 'vault-find-the-seam', a, 'spun-vault-binary-search', '2026-10-12T10:00:00Z', '1,2')
+    on conflict (party_id, quest_id) do nothing;
+  get diagnostics n = row_count;
+  assert n = 1, 'room opens';
+  insert into quest_coder.party_assist(party_id, quest_id, owner, region, claimed_at, lineup)
+    values (pid, 'vault-find-the-seam', b, 'spun-vault-binary-search', 'x', '1,2')
+    on conflict (party_id, quest_id) do nothing;
+  get diagnostics n = row_count;
+  assert n = 0 and (select owner from quest_coder.party_assist where party_id = pid) = a, 'one room per quest: the first opener keeps it';
+  insert into quest_coder.party_assist_people(party_id, quest_id, user_id, role) values (pid, 'vault-find-the-seam', a, 'owner');
+  insert into quest_coder.party_assist_people(party_id, quest_id, user_id, role, last_seen) values (pid, 'vault-find-the-seam', b, 'helper', now());
+  begin
+    insert into quest_coder.party_assist_people(party_id, quest_id, user_id, role) values (pid, 'vault-smooth-stretch', b, 'helper');
+    raise exception 'helper in a room that does not exist unexpectedly allowed';
+  exception when foreign_key_violation then null;
+  end;
+  begin
+    insert into quest_coder.party_assist_people(party_id, quest_id, user_id, role) values (pid, 'vault-find-the-seam', '00000000-0000-0000-0000-00000000000c', 'boss');
+    raise exception 'bad assist role unexpectedly allowed';
+  exception when check_violation or foreign_key_violation then null;
+  end;
+  insert into quest_coder.party_assist_updates(party_id, quest_id, user_id, data) values (pid, 'vault-find-the-seam', a, 'AAAA') returning seq into s1;
+  insert into quest_coder.party_assist_updates(party_id, quest_id, user_id, data) values (pid, 'vault-find-the-seam', b, 'AAAA') returning seq into s2;
+  assert s2 > s1, 'assist updates are ordered';
+  delete from quest_coder.party_assist_people where party_id = pid and user_id = b and role = 'helper';
+  assert (select count(*) from quest_coder.party_assist_people where party_id = pid) = 1, 'a helper leaves, the owner stays';
+  delete from quest_coder.party_assist where party_id = pid and quest_id = 'vault-find-the-seam';
+  assert not exists (select 1 from quest_coder.party_assist_updates where party_id = pid)
+     and not exists (select 1 from quest_coder.party_assist_people where party_id = pid), 'stop sharing ends the room';
+  insert into quest_coder.party_assist(party_id, quest_id, owner, region, claimed_at, lineup) values (pid, 'vault-smooth-stretch', a, 'spun-vault-binary-search', 'x', '1');
+  insert into quest_coder.party_assist_updates(party_id, quest_id, user_id, data) values (pid, 'vault-smooth-stretch', a, 'AAAA');
+  delete from quest_coder.parties where id = pid;
+  assert not exists (select 1 from quest_coder.party_assist where party_id = pid)
+     and not exists (select 1 from quest_coder.party_assist_updates where party_id = pid), 'rooms go with the party';
+end
+$$;
+
 set role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', false);
 do $$
@@ -450,6 +498,16 @@ begin
   begin
     perform 1 from quest_coder.party_boss_updates;
     raise exception 'authenticated party_boss_updates read unexpectedly allowed';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform 1 from quest_coder.party_assist_updates;
+    raise exception 'authenticated party_assist_updates read unexpectedly allowed';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into quest_coder.party_assist_people(party_id, quest_id, user_id, role) values (gen_random_uuid(), 'x', '00000000-0000-0000-0000-00000000000b', 'helper');
+    raise exception 'authenticated party_assist_people write unexpectedly allowed';
   exception when insufficient_privilege then null;
   end;
   begin
