@@ -79,7 +79,7 @@ test("fight together: shared live editing, cursors, pings, leaving", async ({ br
   const aFight = a.getByTestId("boss-together");
   await expect(aFight).toBeVisible();
   await expect(a.getByTestId("shared-editor").locator(".cm-content")).toContainText("class Solution", { timeout: 15_000 });
-  await expect(a.getByTestId("submit-button")).toBeDisabled();
+  await expect(a.getByTestId("submit-button")).toContainText("Submit Boss · 0 of 1");
 
   // Ben gets the boss toast and joins.
   const toast = b.getByTestId("boss-toast");
@@ -112,4 +112,69 @@ test("fight together: shared live editing, cursors, pings, leaving", async ({ br
   await b.getByRole("button", { name: "Leave fight" }).click();
   await expect(aFight.getByTestId("boss-stamp").filter({ hasText: ben })).toContainText("left the fight", { timeout: 15_000 });
   await expect(b.getByTestId("boss-together")).toHaveCount(0);
+});
+
+test("shared Submit: everyone submits, an edit resets, a failed grade resets, a win pays each fighter once", async ({ browser }) => {
+  test.setTimeout(180_000);
+  const stamp = Date.now() % 100000;
+  const [ann, ben] = [`Ama${stamp}`, `Bim${stamp}`];
+  const a = await player(browser, ann);
+  const b = await player(browser, ben);
+  await partyAtTheGate(a, b, ben);
+  const boss = forest.boss;
+  expect((await (await a.request.post("/api/party/boss", { data: { action: "start" } })).json()).result).toBe("ok");
+  expect((await (await b.request.post("/api/party/boss", { data: { action: "join" } })).json()).result).toBe("ok");
+  for (const p of [a, b]) {
+    await p.goto(`/?quest=${boss.id}`);
+    await expect(p.getByTestId("boss-together")).toBeVisible({ timeout: 15_000 });
+    await expect(p.getByTestId("shared-editor").locator(".cm-content")).toContainText("class Solution", { timeout: 15_000 });
+    const intro = p.getByRole("button", { name: /Skip|Begin|Enter|Fight/ }).first();
+    if (await intro.isVisible().catch(() => false)) await intro.click();
+  }
+  const submitA = a.getByTestId("submit-button");
+  const submitB = b.getByTestId("submit-button");
+  await expect(submitA).toContainText("Submit Boss · 0 of 2", { timeout: 15_000 });
+
+  // The starter code fails: both submit, the server grades once, everyone's Submit resets.
+  await submitA.click();
+  await expect(submitA).toHaveAttribute("aria-pressed", "true");
+  await expect(submitB).toContainText("1 of 2", { timeout: 15_000 });
+  await submitB.click();
+  await expect(a.getByText(/tests passed\. Everyone's Submit was reset/)).toBeVisible({ timeout: 30_000 });
+  await expect(submitA).toHaveAttribute("aria-pressed", "false");
+
+  // Ann writes the solution; Ben sees it.
+  await a.getByTestId("shared-editor").locator(".cm-content").click();
+  await a.keyboard.press("ControlOrMeta+a");
+  await a.keyboard.insertText(boss.solution.code);
+  await expect(b.getByTestId("shared-editor").locator(".cm-content")).toContainText(boss.solution.code.split("\n")[1].trim(), { timeout: 15_000 });
+
+  // Ann submits, then Ben edits: Ann's Submit no longer counts.
+  await submitA.click();
+  await expect(submitB).toContainText("1 of 2", { timeout: 15_000 });
+  await b.getByTestId("shared-editor").locator(".cm-content").click();
+  await b.keyboard.press("ControlOrMeta+End");
+  await b.keyboard.insertText("\n");
+  await expect(a.getByText(`${ben} changed the code`)).toBeVisible({ timeout: 15_000 });
+  await expect(submitA).toContainText("0 of 2");
+
+  // Both submit the same version: the boss falls.
+  await submitA.click();
+  await expect(submitB).toContainText("1 of 2", { timeout: 15_000 });
+  await submitB.click();
+  const won = a.getByTestId("boss-won");
+  await expect(won).toContainText("tests passed", { timeout: 30_000 });
+  await expect(won).toContainText(`${ann}: boss cleared in their world · +`);
+  await expect(won).toContainText(`${ben}: +`);
+  await expect(b.getByTestId("boss-won")).toBeVisible({ timeout: 15_000 });
+
+  // Leader's world cleared; Ben got rewards but his own campaign didn't move.
+  const annProgress = (await (await a.request.get("/api/progress")).json()).progress;
+  const benProgress = (await (await b.request.get("/api/progress")).json()).progress;
+  expect(annProgress.cleared[boss.id]).toBe(true);
+  expect(benProgress.cleared[boss.id]).toBeUndefined();
+  expect(benProgress.rewards.shards).toBeGreaterThanOrEqual(1);
+
+  await won.getByRole("button", { name: "Back to the map" }).click();
+  await expect(a.getByTestId("party-questline")).toContainText("Boss defeated", { timeout: 15_000 });
 });

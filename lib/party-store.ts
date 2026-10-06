@@ -32,6 +32,8 @@ export type PartyStore = {
   recordClear(userId: string, questId: string): Promise<PartyClearOutcome | null>;
   /** True once this player got a party reward for the quest (rewards are paid once per player and quest, ever). */
   rewarded(userId: string, questId: string): Promise<boolean>;
+  /** Record a party reward (C4 boss); true if this is the first one for this player and quest. */
+  markRewarded(userId: string, questId: string): Promise<boolean>;
 };
 
 const DEFAULT_DB_PATH = () => process.env.QUEST_CODER_DATABASE_PATH || resolve(process.cwd(), ".data/quest-coder.sqlite");
@@ -106,6 +108,10 @@ export class LocalPartyStore implements PartyStore {
 
   async rewarded(userId: string, questId: string): Promise<boolean> {
     return Boolean(this.db.prepare("SELECT 1 FROM party_rewards WHERE user_id = ? AND quest_id = ?").get(userId, questId));
+  }
+
+  async markRewarded(userId: string, questId: string): Promise<boolean> {
+    return Number(this.db.prepare("INSERT OR IGNORE INTO party_rewards(user_id, quest_id, at) VALUES(?, ?, ?)").run(userId, questId, this.iso()).changes) === 1;
   }
 
   /** Only while the claimer is still a member and the questline is running. */
@@ -403,6 +409,13 @@ export class SupabasePartyStore implements PartyStore {
     const { data, error } = await this.client.schema("quest_coder").rpc("quest_coder_party_rewarded", { p_user_id: userId, p_quest_id: questId });
     if (error) throw new Error(`Supabase party RPC failed: ${error.message}`);
     return data === true;
+  }
+
+  async markRewarded(userId: string, questId: string): Promise<boolean> {
+    // Table access with the service role (granted in 202610100001); duplicates are ignored, so a row back = first time.
+    const { data, error } = await this.client.schema("quest_coder").from("party_rewards").upsert({ user_id: userId, quest_id: questId }, { ignoreDuplicates: true }).select("user_id");
+    if (error) throw new Error(`Supabase party rewards failed: ${error.message}`);
+    return Array.isArray(data) && data.length === 1;
   }
 
   private async call(userId: string, displayName: string, action: PartyAction | { action: "state" }, allowedRegions: string[]): Promise<PartyOutcome> {

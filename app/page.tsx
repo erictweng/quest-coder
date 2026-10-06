@@ -288,6 +288,12 @@ export default function Home() {
   // C4: this boss is the party's fight and you're in it (or walked away and may rejoin).
   const partyBoss = party.state?.party?.boss ?? null;
   const inPartyFight = Boolean(userName && partyBoss && partyBoss.bossId === activeChallenge.id && partyBoss.you !== "out");
+  // C4b: the shared Submit in the action bar follows the fight's state.
+  const [bossView, setBossView] = useState<import("../lib/party-boss").BossView | null>(null);
+  const bossFightRef = useRef<import("../components/party/shared-editor").BossFight | null>(null);
+  const bossMe = bossView?.fighters.find((f) => f.you);
+  const bossNeed = bossView ? bossView.fighters.filter((f) => f.state === "joined").length : 0;
+  const bossDone = bossView ? bossView.fighters.filter((f) => f.state === "joined" && f.submitted).length : 0;
   const partyClaim = partyRun && partyRun.region === activeChallenge.packSlug ? partyRun.claims.find((c) => c.you && c.quest === activeChallenge.id) ?? null : null;
   const partyLeaderName = party.state?.party?.members.find((m) => m.leader)?.name ?? null;
   const partyIsLeader = Boolean(party.state?.party?.members.find((m) => m.you)?.leader);
@@ -556,6 +562,16 @@ export default function Home() {
     if (released) setRevealed(released);
     return true;
   }, []);
+
+  /** After a party boss win: the server changed our rewards and clears. */
+  const refreshServerProgress = useCallback(async () => {
+    try {
+      const response = await fetch("/api/progress", { cache: "no-store" });
+      if (!response.ok) return;
+      const saved = await response.json() as { progress?: ServerOwned; revealed?: Revealed };
+      if (saved.progress) adoptServerOwned(saved.progress, saved.revealed);
+    } catch { /* next load picks it up */ }
+  }, [adoptServerOwned]);
 
   const submit = useCallback(async (mode: "run" | "submit" = "run") => {
     if (runInFlightRef.current || !userName || sessionLoading) return;
@@ -1032,10 +1048,17 @@ export default function Home() {
                   onKeep={() => setResetConfirmOpen(false)}
                   onRun={() => void submit("run")}
                   onSubmit={() => void submit("submit")}
-                  party={inPartyFight ? { submitLabel: "Submit Boss · party", submitDisabled: true, submitPressed: false, note: "Party Submit: everyone presses Submit on the same code." } : undefined}
+                  onSubmitParty={() => void bossFightRef.current?.submit(!bossMe?.submitted)}
+                  party={inPartyFight ? {
+                    submitLabel: bossView?.status === "grading" ? "Grading…" : bossView?.status === "won" ? "Boss defeated" : `${bossMe?.submitted ? "Submitted" : "Submit Boss"} · ${bossDone} of ${bossNeed}`,
+                    submitDisabled: !bossView || bossView.status !== "fighting" || bossMe?.state !== "joined",
+                    submitPressed: Boolean(bossMe?.submitted),
+                    note: bossView?.status === "won" ? "The boss fell. Rewards are on the victory card." : bossMe?.submitted ? "You submitted. Press again to take it back; any edit resets every Submit." : "Party Submit: everyone presses Submit on the same code."
+                  } : undefined}
                 />
                 {inPartyFight && party.state?.party ? (
-                  <BossTogether partyId={party.state.party.id} myName={userName ?? "You"} onText={setCode} onLeft={() => { void party.refresh(); setSurface("hub"); }} />
+                  <BossTogether partyId={party.state.party.id} myName={userName ?? "You"} onText={setCode} onLeft={() => { void party.refresh(); setSurface("hub"); }}
+                    onView={(view, fight) => { setBossView(view); bossFightRef.current = fight; }} onWon={() => { void refreshServerProgress(); void party.refresh(); }} />
                 ) : (
                   <CodeEditor gutterRef={gutterRef} textareaRef={textareaRef} lineCount={code.split("\n").length} replayLine={editorReplayLine} errorMark={errorMark} errorLineText={errorMark ? code.split("\n")[errorMark.line - 1] ?? "" : ""}>
                     <textarea ref={textareaRef} aria-label="Python solution editor" className="mq-editor-input min-h-[max(16rem,calc(100dvh-15.25rem))] resize-none bg-transparent font-mono text-sm leading-6 outline-none [font-feature-settings:'liga'_0,'calt'_0]" spellCheck={false} wrap="off" value={code} onChange={(event) => { editorGenerationRef.current += 1; setCode(event.target.value); }} onKeyDown={handleEditorKeyDown} onScroll={(event) => { if (gutterRef.current) gutterRef.current.scrollTop = event.currentTarget.scrollTop; }} />

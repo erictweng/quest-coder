@@ -31,6 +31,9 @@ export type BossFight = {
   message: string | null;
   ping: (line: number, kind: PingKind) => void;
   post: (action: "join" | "leave") => Promise<void>;
+  /** C4b: Submit (on) or take it back, on the version the server has after our pending edits. */
+  submit: (on: boolean) => Promise<void>;
+  vote: (memberId: string, on: boolean) => Promise<void>;
 };
 
 /**
@@ -44,6 +47,8 @@ export function useBossFight(partyId: string, me: { name: string } | null, onTex
   const [message, setMessage] = useState<string | null>(null);
   const [live, setLive] = useState(false);
   const docRef = useRef<{ doc: Y.Doc; awareness: Awareness } | null>(null);
+  // The latest fight state, readable right after a sync (React state only updates on the next render).
+  const latest = useRef<BossView | null>(null);
   if (!docRef.current) { const doc = new Y.Doc(); docRef.current = { doc, awareness: new Awareness(doc) }; }
   const sync = useRef({ since: 0, pending: [] as string[], awarenessDirty: true, ping: null as null | { line: number; kind: PingKind }, inFlight: false, again: false });
   const onTextRef = useRef(onText);
@@ -88,6 +93,7 @@ export function useBossFight(partyId: string, me: { name: string } | null, onTex
       }
       for (const a of data.awareness) { try { applyAwarenessUpdate(docRef.current!.awareness, fromB64(a.data), REMOTE); } catch { /* stale */ } }
       setMessage(data.result === "ok" ? null : data.message ?? null);
+      latest.current = data.boss;
       setView(data.boss);
       onTextRef.current(docRef.current!.doc.getText(DOC_TEXT).toString());
     } catch {
@@ -157,7 +163,29 @@ export function useBossFight(partyId: string, me: { name: string } | null, onTex
     void flush();
   }, [flush]);
 
-  return { view, doc: docRef.current.doc, awareness: docRef.current.awareness, generation, message, ping, post };
+  const act = useCallback(async (body: Record<string, unknown>) => {
+    const response = await fetch("/api/party/boss", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const data = await response.json().catch(() => null) as BossSyncResponse | null;
+    if (data) { latest.current = data.boss; setView(data.boss); setMessage(data.result === "ok" ? null : data.message ?? null); }
+    if (!response.ok && !data) setMessage("That didn't work. Try again.");
+    return data?.result ?? "error";
+  }, []);
+  /** Wait for our edits to reach the server, so the version we submit is the code we're looking at. */
+  const settle = useCallback(async () => {
+    for (let i = 0; i < 40 && (sync.current.inFlight || sync.current.pending.length); i += 1) {
+      if (!sync.current.inFlight) await flush(); else await new Promise((r) => setTimeout(r, 50));
+    }
+    await flush();
+  }, [flush]);
+  const submit = useCallback(async (on: boolean) => {
+    const localDate = new Date().toLocaleDateString("en-CA");
+    await settle();
+    // If someone else's edit lands first, the server answers "stale": read the change, then Submit again.
+    await act({ action: "submit", head: latest.current?.head ?? 0, on, localDate });
+  }, [act, settle]);
+  const vote = useCallback(async (memberId: string, on: boolean) => { await act({ action: "vote", member: memberId, on }); }, [act]);
+
+  return { view, doc: docRef.current.doc, awareness: docRef.current.awareness, generation, message, ping, post, submit, vote };
 }
 
 /** Several queued Yjs updates → one (smaller requests). */

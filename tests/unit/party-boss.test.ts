@@ -7,7 +7,7 @@ import * as Y from "yjs";
 import { LocalFriendStore } from "../../lib/friends-store.ts";
 import { parseSync } from "../../lib/party-boss.ts";
 import { LocalBossStore } from "../../lib/party-boss-store.ts";
-import { BossService, codeOf, seedUpdate } from "../../lib/party-boss-service.ts";
+import { BossService, codeOf, seedUpdate, type BossDeps } from "../../lib/party-boss-service.ts";
 import { LocalPartyStore } from "../../lib/party-store.ts";
 
 const VAULT = "spun-vault-binary-search";
@@ -31,14 +31,14 @@ function client() {
   };
 }
 
-async function world(run: (w: { boss: BossService; act: (u: string, a: Record<string, unknown>) => Promise<unknown>; clock: { t: number } }) => Promise<void>) {
+async function world(run: (w: { boss: BossService; act: (u: string, a: Record<string, unknown>) => Promise<unknown>; clock: { t: number } }) => Promise<void>, extra: Partial<BossDeps> = {}) {
   const dir = mkdtempSync(join(tmpdir(), "qc-boss-"));
   const path = join(dir, "db.sqlite");
   const clock = { t: Date.parse("2026-10-10T12:00:00Z") };
   const now = () => new Date(clock.t);
   const friends = new LocalFriendStore(path, now);
   const party = new LocalPartyStore(path, now);
-  const boss = new BossService({ store: new LocalBossStore(path), now, pack: (slug) => (slug === VAULT ? PACK : null) });
+  const boss = new BossService({ store: new LocalBossStore(path), now, pack: (slug) => (slug === VAULT ? PACK : null), ...extra });
   const names: Record<string, string> = { a: "Ada", b: "Bo" };
   const target = await friends.state("b", "Bo");
   await friends.request("a", "Ada", target.code);
@@ -145,5 +145,78 @@ test("compaction keeps the text", async () => {
     assert.ok(all.length < 30, `compacted to ${all.length} rows`);
     fresh.apply(all);
     assert.equal(fresh.text(), ada.text());
+  });
+});
+
+test("C4b: everyone submits the current version, edits reset, grading once, votes, payout", async () => {
+  const graded: string[] = [];
+  let pass = false;
+  const paid: Array<{ leader: string; fighters: string[] }> = [];
+  const streak: string[] = [];
+  await world(async ({ boss, act, clock }) => {
+    const db = (boss as unknown as { store: { db: { prepare: (s: string) => { run: (...a: unknown[]) => void } } } }).store.db;
+    for (const [u, q] of [["a", QUESTS[0]], ["b", QUESTS[1]], ["a", QUESTS[2]]] as const) { await act(u, { action: "claim", quest: q }); db.prepare("UPDATE party_claims SET cleared = 1").run(); }
+    const ada = client(); ada.apply((await boss.start("a")).response.updates);
+    const bo = client(); bo.apply((await boss.join("b")).response.updates);
+    const head = () => boss.sync("a", { since: 0 }).then((r) => r.response.boss!.head);
+
+    // Ada submits; Bo edits: Ada's Submit no longer counts, and the banner names Bo.
+    assert.equal((await boss.submit("a", await head(), true, "2026-10-10")).response.boss?.fighters[0].submitted, true);
+    assert.deepEqual(streak, ["a"], "Submit counts toward the streak");
+    bo.doc.getText("code").insert(0, "# fix\n");
+    const edited = await boss.sync("b", { since: bo.since(), updates: bo.take() });
+    assert.equal(edited.response.boss?.fighters[0].submitted, false);
+    assert.equal(edited.response.boss?.changedBy, "Bo");
+    assert.equal((await boss.submit("a", 1, true)).result, "stale", "an old version can't be submitted");
+
+    // Both submit the current version: graded once, failed → everyone's Submit resets.
+    await boss.submit("a", await head(), true);
+    const failed = await boss.submit("b", await head(), true);
+    assert.equal(graded.length, 1);
+    assert.equal(graded[0].startsWith("# fix\nclass Solution"), true, "the server grades its own copy");
+    assert.equal(failed.response.boss?.status, "fighting");
+    assert.equal(failed.response.boss?.result?.summary, "9 of 12 tests passed.");
+    assert.ok(failed.response.boss?.fighters.every((f) => !f.submitted));
+
+    // Bo drops: after 60 s Ada votes; she's the only one connected, so Bo is out and Ada's Submit decides.
+    clock.t += 30_000;
+    await boss.sync("a", { since: 0 });
+    assert.equal((await boss.vote("a", failed.response.boss!.fighters[1].id, true)).result, "not_lost", "not before 60 s");
+    clock.t += 31_000;
+    await boss.sync("a", { since: 0 });
+    const voted = await boss.vote("a", failed.response.boss!.fighters[1].id, true);
+    assert.equal(voted.response.boss?.fighters[1].state, "left");
+
+    // Bo comes back and rejoins; both submit; this time the code passes.
+    await boss.join("b");
+    pass = true;
+    await boss.submit("a", await head(), true);
+    const won = await boss.submit("b", await head(), true);
+    assert.equal(won.response.boss?.status, "won");
+    assert.equal(won.response.boss?.result?.summary, "All 12 tests passed.");
+    assert.deepEqual(paid, [{ leader: "a", fighters: ["a", "b"] }]);
+    assert.equal((await boss.submit("a", await head(), true)).result, "finished");
+    bo.doc.getText("code").insert(0, "x");
+    assert.equal((await boss.sync("b", { since: bo.since(), updates: bo.take() })).result, "finished", "no edits after the win");
+  }, {
+    grade: async (source) => { graded.push(source); return { passed: pass, passedCount: pass ? 12 : 9, total: 12 }; },
+    payout: async (fight) => { paid.push({ leader: fight.leader, fighters: fight.fighters.map((f) => f.userId) }); return fight.fighters.map((f) => ({ name: f.name, text: "+210 XP" })); },
+    activity: async (userId) => { streak.push(userId); }
+  });
+});
+
+test("a reconnect cancels votes against you", async () => {
+  await world(async ({ boss, act, clock }) => {
+    const db = (boss as unknown as { store: { db: { prepare: (s: string) => { run: (...a: unknown[]) => void } } } }).store.db;
+    for (const [u, q] of [["a", QUESTS[0]], ["b", QUESTS[1]], ["a", QUESTS[2]]] as const) { await act(u, { action: "claim", quest: q }); db.prepare("UPDATE party_claims SET cleared = 1").run(); }
+    await boss.start("a");
+    const joined = await boss.join("b");
+    const bo = joined.response.boss!.fighters[1].id;
+    clock.t += 61_000;
+    await boss.sync("a", { since: 0 });
+    // Ada keeps waiting (no vote); Bo comes back: no vote is possible any more.
+    await boss.vote("a", bo, false);
+    await boss.sync("b", { since: 0 });
+    assert.equal((await boss.vote("a", bo, true)).result, "not_lost", "Bo is back");
   });
 });

@@ -9,10 +9,14 @@ import { currentSession } from "../../../../lib/session";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+// Grading waits for the runner.
+export const maxDuration = 60;
 
 /**
  * Party boss fight (C4). POST { action }:
  * - "start" (leader, from the questline card), "join", "leave";
+ * - "submit": { head, on, localDate } — your Submit on version `head`; grading runs when every fighter submitted it;
+ * - "vote": { member, on } — continue without a fighter gone for 60 s (everyone still connected must agree);
  * - "sync": { since, updates?, awareness?, ping? } — the shared editor's edits and cursor, every 250 ms while typing.
  */
 const MAX_BODY_BYTES = 64_000;
@@ -47,6 +51,15 @@ export async function POST(request: Request) {
     case "start": return respond(await boss.start(user));
     case "join": return respond(await boss.join(user));
     case "leave": return respond(await boss.leave(user));
+    case "submit": {
+      const head = Number(body.head);
+      if (typeof body.on !== "boolean" || !Number.isSafeInteger(head) || head < 0) return NextResponse.json({ error: "invalid submit" }, { status: 400 });
+      return respond(await boss.submit(user, head, body.on, body.localDate));
+    }
+    case "vote": {
+      if (typeof body.member !== "string" || !/^\d{1,15}$/.test(body.member) || typeof body.on !== "boolean") return NextResponse.json({ error: "invalid vote" }, { status: 400 });
+      return respond(await boss.vote(user, body.member, body.on));
+    }
     default: return NextResponse.json({ error: "invalid boss action" }, { status: 400 });
   }
 }

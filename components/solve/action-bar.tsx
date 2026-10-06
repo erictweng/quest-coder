@@ -3,7 +3,7 @@ import { PixelSprite } from "../medieval/sprites";
 import { squiggleRange, type ErrorMark } from "../../lib/error-mark";
 
 /** Quest title and the Run / Submit action bar above the editor. Labels stay plain so the action is obvious. */
-export function ActionBar({ title, isBoss, disabled, running, readying = false, resetConfirmOpen, onAskReset, onReset, onKeep, onRun, onSubmit, party }: {
+export function ActionBar({ title, isBoss, disabled, running, readying = false, resetConfirmOpen, onAskReset, onReset, onKeep, onRun, onSubmit, onSubmitParty, party }: {
   title: string;
   isBoss: boolean;
   disabled: boolean;
@@ -18,6 +18,7 @@ export function ActionBar({ title, isBoss, disabled, running, readying = false, 
   onSubmit: () => void;
   /** C4 party boss fight: the shared Submit (no Reset: the code is shared). */
   party?: { submitLabel: string; submitDisabled: boolean; submitPressed: boolean; note: string };
+  onSubmitParty?: () => void;
 }) {
   return (
     <div className="mq-panel mq-panel--stone mq-notch flex flex-wrap items-center justify-between gap-3 !px-3 !py-2">
@@ -39,7 +40,7 @@ export function ActionBar({ title, isBoss, disabled, running, readying = false, 
         <button type="button" className="mq-btn mq-btn--secondary mq-notch !min-h-[40px] !px-4 !py-1 text-sm" disabled={disabled} onClick={onRun}>
           {readying ? "Readying the training dummy…" : running ? "Running…" : <><PixelSprite name="sword" scale={2} />Run basic</>}
         </button>
-        <button type="button" className="mq-btn mq-btn--primary mq-notch !min-h-[40px] !px-4 !py-1 text-sm" disabled={disabled || Boolean(party?.submitDisabled)} aria-pressed={party ? party.submitPressed : undefined} onClick={onSubmit} data-testid="submit-button">
+        <button type="button" className="mq-btn mq-btn--primary mq-notch !min-h-[40px] !px-4 !py-1 text-sm" disabled={disabled || Boolean(party?.submitDisabled)} aria-pressed={party ? party.submitPressed : undefined} onClick={party && onSubmitParty ? onSubmitParty : onSubmit} data-testid="submit-button">
           <PixelSprite name="banner" scale={2} />{party ? party.submitLabel : isBoss ? "Submit Boss" : "Submit all"}
         </button>
       </div>
