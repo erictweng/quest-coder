@@ -43,7 +43,10 @@ test("the bulletin stays attached to the roll the whole way: no gap and no jump 
   for (const row of rows) {
     // Until the map is wound away the board hangs right under the roll; after that it scrolls up under the roll 1:1.
     const scrolledPast = Math.max(0, row.y - row.rollDistance);
-    expect(Math.abs(row.board.t - (row.roll.b - scrolledPast)), `board top vs roll bottom at scroll ${row.y}`).toBeLessThanOrEqual(1);
+    // Phones scroll in fractional pixels, so allow the board to tuck up to 2px under the roll, but never show a gap.
+    const off = row.board.t - (row.roll.b - scrolledPast);
+    expect(off, `gap between roll and board at scroll ${row.y}`).toBeLessThanOrEqual(1);
+    expect(off, `board too far under the roll at scroll ${row.y}`).toBeGreaterThanOrEqual(-2);
     if (prevTop !== null) {
       // While the roll winds up the board creeps down by at most its thickening; after that it scrolls 1:1.
       const moved = row.board.t - prevTop;
