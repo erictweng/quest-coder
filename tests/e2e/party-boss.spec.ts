@@ -1,6 +1,10 @@
 import AxeBuilder from "@axe-core/playwright";
 import { readFileSync } from "node:fs";
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
+
+// Players get their own browser contexts; close them after each test so their pages stop polling the server.
+const contexts: BrowserContext[] = [];
+test.afterEach(async () => { await Promise.all(contexts.splice(0).map((c) => c.close())); });
 
 /** C4: the party boss fight together: Fight together, join from the toast, shared live editing, cursors, pings. */
 const forest = JSON.parse(readFileSync("content/server/forest-of-patience-climbing-stairs.json", "utf8"));
@@ -8,6 +12,7 @@ const forest = JSON.parse(readFileSync("content/server/forest-of-patience-climbi
 async function player(browser: Browser, name: string): Promise<Page> {
   const use = test.info().project.use;
   const context = await browser.newContext({ baseURL: use.baseURL, viewport: use.viewport, userAgent: use.userAgent, deviceScaleFactor: use.deviceScaleFactor, isMobile: use.isMobile, hasTouch: use.hasTouch });
+  contexts.push(context);
   const page = await context.newPage();
   await page.goto("/");
   await expect(page.getByTestId("session-loading")).toHaveCount(0);

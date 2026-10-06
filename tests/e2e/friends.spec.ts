@@ -1,10 +1,15 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
+
+// Players get their own browser contexts; close them after each test so their pages stop polling the server.
+const contexts: BrowserContext[] = [];
+test.afterEach(async () => { await Promise.all(contexts.splice(0).map((c) => c.close())); });
 
 /** Friends (C1): codes, links, requests, accept/decline, remove, the F key, and the book's accessibility. */
 async function player(browser: Browser, name: string, path = "/"): Promise<Page> {
   const use = test.info().project.use;
   const context = await browser.newContext({ baseURL: use.baseURL, viewport: use.viewport, userAgent: use.userAgent, deviceScaleFactor: use.deviceScaleFactor, isMobile: use.isMobile, hasTouch: use.hasTouch });
+  contexts.push(context);
   const page = await context.newPage();
   await page.goto(path);
   await expect(page.getByTestId("session-loading")).toHaveCount(0);
