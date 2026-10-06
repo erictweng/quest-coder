@@ -19,7 +19,7 @@ export type ReplayPlayback = {
 };
 
 /** Step-through replay of one test case. `stacked` lays it out for a narrow column such as the combat log. */
-export function ReplayView({ replay, stale, caseLabel, playback, activeReadIndex, vars, mode, ranSource, activeLine, activeEvent, stacked = false, showTrace = true, stairs = false, events, stairsFrames }: {
+export function ReplayView({ replay, stale, caseLabel, playback, activeReadIndex, vars, mode, ranSource, activeLine, activeEvent, stacked = false, showTrace = true, stairs = false, wheel = false, events, stairsFrames }: {
   replay: ReplayCase;
   stale: boolean;
   caseLabel: string;
@@ -35,6 +35,8 @@ export function ReplayView({ replay, stale, caseLabel, playback, activeReadIndex
   showTrace?: boolean;
   /** Draw the castle staircase (Climbing Stairs packs). */
   stairs?: boolean;
+  /** Draw the Spun Vault wheel (binary-search packs). */
+  wheel?: boolean;
   events?: TimelineEvent[];
   /** Beat plan for the staircase: the playback cursor walks frames, each pointing at a timeline event. */
   stairsFrames?: StairsFrame[];
@@ -57,7 +59,7 @@ export function ReplayView({ replay, stale, caseLabel, playback, activeReadIndex
         <PlaybackControls {...playback} />
       </div>
       <div tabIndex={0} className="mq-replay-focus" aria-label="Replay scene. Space plays or pauses; left and right arrows step.">
-        <SceneRenderer replay={replay} activeReadIndex={activeReadIndex} vars={vars} mode={mode} stairs={stairs} events={events} cursor={sceneCursor} frames={stairsFrames} frameIndex={stairsFrames ? playback.cursor : undefined} source={ranSource} />
+        <SceneRenderer replay={replay} activeReadIndex={activeReadIndex} vars={vars} mode={mode} stairs={stairs} wheel={wheel} events={events} cursor={sceneCursor} frames={stairsFrames} frameIndex={stairsFrames ? playback.cursor : undefined} source={ranSource} />
       </div>
       {showTrace ? (
         <div className={stacked ? "grid gap-4" : "grid gap-4 lg:grid-cols-2"}>

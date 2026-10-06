@@ -30,7 +30,8 @@ import { NotesPanel, QuestJournal, StoneTray, type JournalPathNode, type NotesSt
 import { ReplayView, type ReplayPlayback } from "../components/solve/replay-view";
 import { LOG_WIDTH_DEFAULT, LOG_WIDTH_MIN, ResizeHandle } from "../components/solve/resize-handle";
 import { AttemptHistory, CasesPanel } from "../components/solve/results";
-import { RELEASED_PACKS } from "../lib/public-packs";
+import { PUBLIC_PACKS } from "../lib/public-packs";
+import { VaultWheel } from "../components/replay/vault-wheel";
 import { appendAttempt, attemptFromFailure, attemptFromResult } from "../lib/attempts";
 import { mergeRevisionRecord, mergeServerSnapshot, shouldApplyServerSnapshot, validLastChallengeId } from "../lib/client-progress";
 import { normalizeNotebookLayout, type NotebookLayout } from "../lib/progress";
@@ -71,10 +72,13 @@ type ProgressState = {
   activeDays: Record<string, number>;
 };
 
-const PACKS = RELEASED_PACKS as unknown as Pack[];
+/** Every region, including "preview" ones that can only be opened by a direct link (/?quest=<id>). */
+const ALL_PACKS = PUBLIC_PACKS as unknown as Pack[];
+/** Regions players see on the map, in Campaigns and Quests, and in every count. */
+const PACKS = ALL_PACKS.filter((pack) => pack.status !== "preview");
 const DEFAULT_PACK = PACKS[0];
-const PACK_BY_SLUG = Object.fromEntries(PACKS.map((pack) => [pack.slug, pack]));
-const CHALLENGES: Challenge[] = PACKS.flatMap((pack) => [...pack.quests, pack.boss].map((challenge) => ({
+const PACK_BY_SLUG = Object.fromEntries(ALL_PACKS.map((pack) => [pack.slug, pack]));
+const ALL_CHALLENGES: Challenge[] = ALL_PACKS.flatMap((pack) => [...pack.quests, pack.boss].map((challenge) => ({
   ...challenge,
   packSlug: pack.slug,
   packTitle: pack.title,
@@ -82,7 +86,8 @@ const CHALLENGES: Challenge[] = PACKS.flatMap((pack) => [...pack.quests, pack.bo
   packConcepts: pack.concepts,
   isBoss: challenge.id === pack.boss.id
 })));
-const CHALLENGE_BY_ID = Object.fromEntries(CHALLENGES.map((challenge) => [challenge.id, challenge]));
+const CHALLENGES = ALL_CHALLENGES.filter((challenge) => PACKS.some((pack) => pack.slug === challenge.packSlug));
+const CHALLENGE_BY_ID = Object.fromEntries(ALL_CHALLENGES.map((challenge) => [challenge.id, challenge]));
 const CHALLENGE_IDS = new Set(CHALLENGES.map((challenge) => challenge.id));
 const PLAY_SPEEDS = [0.5, 1, 2, 4];
 const EMPTY_REWARDS: RewardWallet = { xp: 0, shards: 0, gold: 0, skills: {}, grants: [], shopPreviewUnlocked: false };
@@ -150,7 +155,7 @@ export default function Home() {
   const [solutionConfirmOpen, setSolutionConfirmOpen] = useState(false);
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
   const [activeId, setActiveId] = useState(DEFAULT_PACK.quests[0]?.id ?? DEFAULT_PACK.boss.id);
-  const activeChallenge = useMemo(() => CHALLENGES.find((challenge) => challenge.id === activeId) ?? CHALLENGES[0], [activeId]);
+  const activeChallenge = useMemo(() => CHALLENGE_BY_ID[activeId] ?? CHALLENGES[0], [activeId]);
   const [code, setCode] = useState(activeChallenge.starterCode);
   const [result, setResult] = useState<RunResult | null>(null);
   // The source that produced `result`, so the line trace still matches after the editor changes.
@@ -177,6 +182,19 @@ export default function Home() {
   const events = replay?.events ?? [];
   // Climbing Stairs packs draw the castle staircase and pace the replay to about 20 seconds.
   const stairsScene = PACK_BY_SLUG[activeChallenge.packSlug]?.scene.smallInputMode === "stairs";
+  // Binary-search packs draw the Spun Vault wheel: a preview of the example vault before running, the replay after.
+  const wheelScene = PACK_BY_SLUG[activeChallenge.packSlug]?.scene.smallInputMode === "wheel";
+  const wheelPreview = useMemo(() => {
+    if (!wheelScene) return null;
+    const runs = activeChallenge.tests?.run ?? [];
+    const example = runs.find((item) => item.id === activeChallenge.tests?.replayCaseId) ?? runs[runs.length - 1];
+    const nums = example?.input.nums;
+    if (!Array.isArray(nums) || !nums.every((value) => typeof value === "number")) return null;
+    // Same lockpick rule as the runner (array_open): absoluteLimit, else 2·⌈log2(n+1)⌉+2.
+    const budget = activeChallenge.budget;
+    const limit = budget?.enabled && budget.unit === "array_open" ? budget.absoluteLimit ?? 2 * Math.ceil(Math.log2(nums.length + 1)) + 2 : undefined;
+    return { values: nums as number[], target: example.input.target, limit };
+  }, [wheelScene, activeChallenge]);
   // The staircase plays a beat plan (four beats per loop step); the cursor walks its frames, each pointing at an event.
   const stairsFrames = useMemo(() => (stairsScene && replay && replay.input.values.length === 0 ? buildStairsFrames(replay, replay.events) : undefined), [stairsScene, replay]);
   const frameCount = stairsFrames?.length ?? events.length;
@@ -356,6 +374,18 @@ export default function Home() {
     })();
     return () => controller.abort();
   }, [applySave, beginRequest, endRequest, handleAuthResponse, requestIsCurrent]);
+
+  // A direct link to a quest (/?quest=<id>) opens it once the save has loaded, then tidies the URL.
+  const selectChallengeRef = useRef<(id: string) => void>(() => undefined);
+  useEffect(() => {
+    if (sessionLoading) return;
+    const url = new URL(window.location.href);
+    const id = url.searchParams.get("quest");
+    if (!id) return;
+    url.searchParams.delete("quest");
+    window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+    if (CHALLENGE_BY_ID[id]) selectChallengeRef.current(id);
+  }, [sessionLoading]);
 
   // /auth/callback and /auth/confirm report the outcome in the URL; show it once, then tidy the URL.
   useEffect(() => {
@@ -640,6 +670,7 @@ export default function Home() {
     setSurface("campaigns");
   }
 
+  useEffect(() => { selectChallengeRef.current = selectChallenge; });
   function selectChallenge(id: string) {
     const challenge = CHALLENGE_BY_ID[id];
     if (!challenge) return;
@@ -916,10 +947,11 @@ export default function Home() {
                 {logView === "animation" && replay && !resultMatchesCode ? (
                   <p className="mq-notice-line mq-notice-line--amethyst" role="status" data-testid="replay-paused"><b>Replay paused: code changed.</b> Run again to replay this quest line by line.</p>
                 ) : logView === "animation" && replay ? (
-                  <ReplayView stacked showTrace={false} stairs={stairsScene} stairsFrames={stairsFrames} events={events} replay={replay} stale={false} caseLabel={replayCaseLabel} playback={playback} activeReadIndex={activeReadIndex} vars={latestVars} mode={sceneMode} ranSource={ranSource} activeLine={activeLine} activeEvent={activeEvent} />
+                  <ReplayView stacked showTrace={false} stairs={stairsScene} wheel={wheelScene} stairsFrames={stairsFrames} events={events} replay={replay} stale={false} caseLabel={replayCaseLabel} playback={playback} activeReadIndex={activeReadIndex} vars={latestVars} mode={sceneMode} ranSource={ranSource} activeLine={activeLine} activeEvent={activeEvent} />
                 ) : (
                   <>
                     {result ? <ResultSummary result={result} onHint={() => { setQuestNotebookOpen(true); setSolveTab("Hints"); }} /> : null}
+                    {!result && wheelPreview ? <VaultWheel values={wheelPreview.values} target={wheelPreview.target} state={null} limit={wheelPreview.limit} caption="example vault" /> : null}
                     {result ? <CasesPanel result={result} /> : <p className="m-0 text-sm text-[var(--mq-textMuted)]">Run basic cases or submit the full suite. Open the Quest Notebook for the prompt, examples, hints, or solution gate.</p>}
                     {result?.replay && resultMatchesCode ? <button type="button" className="mq-btn mq-btn--secondary mq-notch mt-3 !min-h-[40px] text-sm" onClick={() => { setCursor(0); setLogView("animation"); }}>View Animation</button> : null}
                   </>

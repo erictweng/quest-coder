@@ -69,6 +69,7 @@ export type Pack = {
   metadata: { shortDescription: string; displayName?: string; category?: string; topic?: string };
   concepts: string[];
   scene: { type: "array" | "linked_list"; renderer?: string; smallInputMode?: string };
+  status?: string;
   quests: BaseChallenge[];
   boss: BaseChallenge;
   review?: PackReview;
@@ -91,6 +92,9 @@ export type BaseChallenge = {
   /** 1 = easiest; harder quests earn a larger slice of the questline's 30%. */
   difficulty?: number;
   rewards?: { xp?: number; gold?: number; shards?: number };
+  budget?: { enabled: boolean; unit?: string; absoluteLimit?: number };
+  /** Public Run cases (the replay case is one of them). */
+  tests?: { run: Array<{ id: string; input: Record<string, unknown>; expected: unknown }>; replayCaseId?: string };
 };
 export type PackChallenge = BaseChallenge & {
   packSlug: string;

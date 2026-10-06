@@ -882,3 +882,21 @@ button.mq-hm-pin:hover { filter: brightness(1.05); transform: translateY(-2px); 
   .mq-heat__row { grid-template-columns: 30px repeat(var(--weeks), minmax(0, 1fr)); gap: 3px; } .mq-heat { gap: 3px; }
   .mq-subs tbody th, .mq-subs td { padding: 10px 5px; font-size: 15px; }
 }
+
+/* ── Region 2: the Spun Vault wheel (combat log) ── */
+.mq-wheel { margin: 0 0 12px; display: grid; gap: 8px; }
+.mq-wheel svg { display: block; width: 100%; max-width: 480px; height: auto; margin: 0 auto; }
+.mq-wheel svg text { font-family: var(--mq-digits), ui-monospace, monospace; font-weight: 700; }
+.mq-wheel__num { font-size: 12px; }
+.mq-wheel__idx { font-size: 10px; font-weight: 400 !important; }
+.mq-wheel__big { font-size: 15px; }
+.mq-wheel__lantern { font-size: 10px; }
+.mq-wheel__gate { font-size: 8px; }
+.mq-wheel__cap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; font-size: 15px; color: var(--mq-textMuted); }
+.mq-wheel__cap b { color: var(--mq-text); }
+.mq-wheel__picks { display: inline-flex; align-items: center; gap: 8px; }
+.mq-wheel__picks > span { display: inline-flex; gap: 3px; }
+.mq-wheel__picks i { width: 8px; height: 16px; background:
+  linear-gradient(var(--mq-textMuted), var(--mq-textMuted)) 3px 0 / 2px 11px no-repeat,
+  linear-gradient(var(--mq-oakLight), var(--mq-oakLight)) 1px 9px / 6px 7px no-repeat; }
+.mq-wheel__picks i.is-used { opacity: 0.22; }
