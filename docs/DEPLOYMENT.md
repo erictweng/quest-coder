@@ -58,7 +58,8 @@ scripts/deploy_runner_cloud_run.sh
 
 The script enables the required APIs, creates an Artifact Registry repo and a dedicated service account with no project roles, creates a random token **directly in Secret Manager**, builds `runner/service/Dockerfile` with Cloud Build (the build's first step draws fresh hidden tests, one file per region, and bakes them into the image; see `docs/PRIVATE_RUNNER_PACK.md`), and deploys `quest-coder-runner` with:
 
-- gen2 sandbox, 1 CPU / 512 MiB, concurrency 4, 0–3 instances, 15 s request timeout;
+- gen2 sandbox, 1 CPU / 512 MiB, 0–12 instances, 15 s request timeout;
+- each instance grades `RUN_SLOTS` Submits at once (default 2) and Cloud Run's `--concurrency` is set to the same number, so a full instance makes Cloud Run start another instead of the runner answering "busy" (429). `RUN_SLOTS`, `MAX_INSTANCES`, `MIN_INSTANCES`, `CPU` and `MEMORY` can be overridden; `STAGING=1` deploys the load-test twin `quest-coder-runner-staging` with its own token (see `docs/RUNNER_CAPACITY.md`);
 - the hidden tests at `/app/packs` inside the image (`QUEST_CODER_PACK_DIR`) and the token as a secret env var;
 - Direct VPC egress through the `default` network with no Cloud NAT, so submitted code cannot reach the internet (the script refuses to deploy if a NAT exists in the region);
 - public HTTPS ingress, with every run gated by the bearer token.
