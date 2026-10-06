@@ -9,8 +9,9 @@ import {
 import { PixelSprite } from "../medieval/sprites";
 import type { HubQuest } from "./types";
 import { PublicCardBody, type PublicPlayer } from "../profile/public-card";
+import type { RegionArt } from "../../lib/region-art";
 
-export type MapRegion = { slug: string; title: string; topic: string; cleared: number; total: number; quests: HubQuest[] };
+export type MapRegion = { slug: string; title: string; topic: string; cleared: number; total: number; quests: HubQuest[]; art?: RegionArt };
 export type MapPlayer = PublicPlayer;
 
 const HINT_KEY = "quest-coder:map-rolled-once";
@@ -306,12 +307,12 @@ export function HomeView({ regions, currentQuestId, player, ready, focusRegion =
                   return <polyline key={p.region.slug} points={pts.map((pt) => `${pt.x},${pt.y}`).join(" ")} fill="none" stroke="#5B4632" strokeWidth="5" strokeDasharray="12 10" />;
                 })}
               </svg>
-              {placed.map((p) => treesAround(p.slot, p.points).map((t, i) => (
-                <span key={`${p.region.slug}-tree-${i}`} className="mq-hm-node mq-hm-tree" style={{ left: t.x, top: t.y }} aria-hidden="true"><PixelSprite name="tree" scale={4} /></span>
+              {placed.map((p) => treesAround(p.slot, p.points, p.region.art?.prop === "chest" ? 22 : 46).map((t, i) => (
+                <span key={`${p.region.slug}-tree-${i}`} className="mq-hm-node mq-hm-tree" style={{ left: t.x, top: t.y }} aria-hidden="true"><PixelSprite name={p.region.art?.prop ?? "tree"} scale={4} /></span>
               )))}
               {placed.map((p) => (
                 <span key={`${p.region.slug}-town`} className="mq-hm-node mq-hm-node--town" style={{ left: p.slot.town.x, top: p.slot.town.y }} aria-hidden="true">
-                  <span className="mq-hm-pin"><PixelSprite name="house" scale={3} /></span><span className="mq-hm-tag">Haven Town</span>
+                  <span className="mq-hm-pin"><PixelSprite name="house" scale={3} /></span><span className="mq-hm-tag">{p.region.art?.town ?? "Haven Town"}</span>
                 </span>
               ))}
               {placed.map((p) => p.region.quests.map((quest, i) => {

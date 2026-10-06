@@ -32,6 +32,7 @@ import { LOG_WIDTH_DEFAULT, LOG_WIDTH_MIN, ResizeHandle } from "../components/so
 import { AttemptHistory, CasesPanel } from "../components/solve/results";
 import { PUBLIC_PACKS } from "../lib/public-packs";
 import { VaultWheel } from "../components/replay/vault-wheel";
+import { discoveredRegions, regionArt } from "../lib/region-art";
 import { appendAttempt, attemptFromFailure, attemptFromResult } from "../lib/attempts";
 import { mergeRevisionRecord, mergeServerSnapshot, shouldApplyServerSnapshot, validLastChallengeId } from "../lib/client-progress";
 import { normalizeNotebookLayout, type NotebookLayout } from "../lib/progress";
@@ -208,24 +209,26 @@ export default function Home() {
   const activeAttempts = progress.attempts[activeChallenge.id] ?? [];
   const reviewItems = useMemo(() => buildReviewItems(progress), [progress]);
   const dueReviews = reviewItems.filter((item) => item.isDue && !item.isSnoozed);
-  const statBar = useMemo(() => buildStatBar(progress), [progress]);
+  // Regions beyond the next undefeated boss stay under the fog: off the map, Campaigns, Quests and every count.
+  const discovered = useMemo(() => discoveredRegions(PACKS, progress.cleared), [progress.cleared]);
+  const statBar = useMemo(() => buildStatBar(progress, discovered), [progress, discovered]);
   const activePack = PACK_BY_SLUG[activeChallenge.packSlug];
-  const hubRegions: HubRegion[] = PACKS.map((pack) => {
+  const hubRegions: HubRegion[] = discovered.map((pack) => {
     const challenges = [...pack.quests, pack.boss];
     return { slug: pack.slug, title: pack.title, cleared: challenges.filter((challenge) => progress.cleared[challenge.id]).length, total: challenges.length, boss: toHubQuest(CHALLENGE_BY_ID[pack.boss.id], progress, dueReviews.some((item) => item.record.bossId === pack.boss.id)) };
   });
-  const mapRegions: MapRegion[] = PACKS.map((pack, index) => {
+  const mapRegions: MapRegion[] = discovered.map((pack, index) => {
     const quests = [...pack.quests.map((quest) => toHubQuest(CHALLENGE_BY_ID[quest.id], progress, false)), hubRegions[index].boss];
-    return { slug: pack.slug, title: pack.title, topic: pack.metadata.topic ?? pack.concepts[0] ?? "", cleared: hubRegions[index].cleared, total: hubRegions[index].total, quests };
+    return { slug: pack.slug, title: pack.title, topic: pack.metadata.topic ?? pack.concepts[0] ?? "", cleared: hubRegions[index].cleared, total: hubRegions[index].total, quests, art: regionArt(pack.slug) };
   });
-  const questRowsByPack = PACKS.map((pack) => [...pack.quests, pack.boss].map((item): QuestRow => {
+  const questRowsByPack = discovered.map((pack) => [...pack.quests, pack.boss].map((item): QuestRow => {
     const challenge = CHALLENGE_BY_ID[item.id];
     const hub = toHubQuest(challenge, progress, dueReviews.some((review) => review.record.bossId === item.id));
     return { id: hub.id, title: hub.title, brief: hub.brief, regionSlug: pack.slug, regionTitle: pack.title, topic: pack.metadata.topic ?? pack.concepts[0] ?? "", concepts: pack.concepts, difficulty: difficultyOf(challenge.difficulty, challenge.isBoss), isBoss: challenge.isBoss, xp: hub.xp, gold: hub.gold, shards: hub.shards, tries: (progress.attempts[item.id] ?? []).length, state: hub.state, lockedReason: hub.lockedReason };
   }));
-  const campaignRegions: CampaignRegion[] = PACKS.map((pack, index) => {
+  const campaignRegions: CampaignRegion[] = discovered.map((pack, index) => {
     const quests = questRowsByPack[index];
-    return { slug: pack.slug, title: pack.title, topic: pack.metadata.topic ?? "", description: pack.metadata.shortDescription, concepts: pack.concepts, cleared: hubRegions[index].cleared, total: hubRegions[index].total, rewards: quests.reduce((sum, q) => ({ xp: sum.xp + q.xp, gold: sum.gold + q.gold, shards: sum.shards + q.shards }), { xp: 0, gold: 0, shards: 0 }), quests };
+    return { slug: pack.slug, title: pack.title, topic: pack.metadata.topic ?? "", description: pack.metadata.shortDescription, concepts: pack.concepts, art: regionArt(pack.slug).tile, cleared: hubRegions[index].cleared, total: hubRegions[index].total, rewards: quests.reduce((sum, q) => ({ xp: sum.xp + q.xp, gold: sum.gold + q.gold, shards: sum.shards + q.shards }), { xp: 0, gold: 0, shards: 0 }), quests };
   });
   const publicPlayer = { name: userName, xp: progress.rewards.xp, shards: progress.rewards.shards, questsCleared: CHALLENGES.filter((challenge) => progress.cleared[challenge.id]).length, bossesLabel: statBar.label, bestSkill: bestSkillName(progress.rewards.skills) };
   const allAttempts = Object.values(progress.attempts).flat();
@@ -554,6 +557,10 @@ export default function Home() {
               shards: sum((item) => item.shards),
               skillName: activePack.rewards?.skill?.name,
               skillXp: sum((item) => item.skillXp),
+              nextRegion: (() => {
+                const next = PACKS[PACKS.findIndex((pack) => pack.slug === activePack.slug) + 1];
+                return next ? { slug: next.slug, title: next.title, blurb: next.metadata.shortDescription, art: regionArt(next.slug).prop } : undefined;
+              })(),
               levelUp: gained
             });
           } else {
@@ -867,12 +874,12 @@ export default function Home() {
           <ProfileView
             player={publicPlayer}
             gold={progress.rewards.gold}
-            questsTotal={CHALLENGES.length}
-            bossesBeaten={PACKS.filter((pack) => progress.cleared[pack.boss.id]).length}
+            questsTotal={discovered.reduce((sum, pack) => sum + pack.quests.length + 1, 0)}
+            bossesBeaten={discovered.filter((pack) => progress.cleared[pack.boss.id]).length}
             activeDays={withAttemptDays(progress.activeDays, allAttempts.map((attempt) => attempt.at))}
             submissions={submissions}
             skills={[
-              ...PACKS.flatMap((pack) => pack.rewards?.skill ? [{ name: pack.rewards.skill.name, xp: progress.rewards.skills[pack.rewards.skill.id] ?? 0, locked: false }] : []),
+              ...discovered.flatMap((pack) => pack.rewards?.skill ? [{ name: pack.rewards.skill.name, xp: progress.rewards.skills[pack.rewards.skill.id] ?? 0, locked: false }] : []),
               { name: "??? skill", xp: 0, locked: true }
             ]}
             grants={progress.rewards.grants.map((grant) => ({ id: grant.id, at: grant.at, xp: grant.xp, gold: grant.gold ?? 0, shards: grant.shards, reason: CHALLENGE_BY_ID[grant.challengeId] ? `${CHALLENGE_BY_ID[grant.challengeId].isBoss ? "Defeated" : "Cleared"} ${CHALLENGE_BY_ID[grant.challengeId].title}` : grant.reason }))}
@@ -900,14 +907,14 @@ export default function Home() {
           <CampaignsView
             regions={campaignRegions}
             selected={selectedPackSlug}
-            fogNames={FOG_SIGNS.slice(PACKS.length - 1).map((sign) => sign.name)}
+            fogNames={FOG_SIGNS.slice(discovered.length - 1).map((sign) => sign.name)}
             revealHint={`Beat ${firstBossName} to reveal new regions.`}
             onSelect={setSelectedPackSlug}
             onOpenQuest={selectChallenge}
             onViewOnMap={(slug) => { setMapFocus(slug); setSurface("hub"); }}
           />
         ) : surface === "questions" ? (
-          <QuestsView rows={questRowsByPack.flat()} regions={PACKS.map((pack) => ({ slug: pack.slug, title: pack.title }))} onOpenQuest={selectChallenge} />
+          <QuestsView rows={questRowsByPack.flat()} regions={discovered.map((pack) => ({ slug: pack.slug, title: pack.title }))} onOpenQuest={selectChallenge} />
         ) : (
           <section className="one-question-workspace relative min-h-[calc(100vh-4rem)] pb-20 xl:min-h-0 xl:pb-0" aria-label="Full-screen compiler workspace">
             <section ref={solveRowRef} inert={questNotebookOpen && notebookDocked ? true : undefined} className="mq-solve-grid grid grid-cols-1 gap-3" style={{ ["--log-w" as string]: `${logWidth}px` }} aria-label="Code editor">
@@ -961,7 +968,7 @@ export default function Home() {
 
             <RewardToasts grant={toastGrant} skillName={activePack.rewards?.skill?.name} />
             <LevelUpToast levelUp={levelUp?.info ?? null} delayMs={levelUp?.delayMs ?? 0} stackCount={levelUp?.stackCount ?? 0} />
-            {finale ? <BossFinale finale={finale} onDone={() => { setFinale(null); moveToNextQuest(); }} /> : null}
+            {finale ? <BossFinale finale={finale} onDone={() => { const next = finale.nextRegion; setFinale(null); moveToNextQuest(); if (next) setSelectedPackSlug(next.slug); }} /> : null}
             {result?.passed && result.execution.mode === "submit" && resultMatchesCode && !finale ? <div inert={questNotebookOpen && notebookDocked ? true : undefined} className="fixed bottom-24 left-1/2 z-40 w-[min(42rem,calc(100vw-2rem))] -translate-x-1/2" data-testid="completion-floating-panel"><CompletionMoment showFireworks={passMoment} reward={recentReward} isBoss={activeChallenge.isBoss} assisted={completionAssistance} nextTitle={nextChallenge?.title ?? null} onNext={moveToNextQuest} /></div> : null}
 
             <button ref={notebookToggleRef} tabIndex={questNotebookOpen && notebookDocked ? -1 : 0} className="quest-notebook-toggle mq-btn mq-btn--primary mq-notch fixed bottom-5 right-3 z-[55] sm:right-5" aria-label={questNotebookOpen ? "Close quest notebook" : "Open quest notebook"} aria-expanded={questNotebookOpen} aria-controls="quest-notebook-dialog" aria-keyshortcuts={qShortcut ? "Q" : undefined} title={qShortcut ? "Quest Notebook (Q)" : "Quest Notebook"} onClick={() => setQuestNotebookOpen((value) => !value)}><span className="inline-flex items-center gap-2"><PixelSprite name="scroll" scale={2} />Quest Notebook{qShortcut ? <kbd className="mq-kbd" aria-hidden="true">Q</kbd> : null}</span></button>
@@ -1066,9 +1073,9 @@ function buildReviewItems(progress: ProgressState): ReviewItem[] {
     return { pack, record, isDue: new Date(record.nextDueAt).getTime() <= now, isSnoozed: snoozedUntil > now };
   }).filter((item): item is ReviewItem => item.pack !== undefined);
 }
-function buildStatBar(progress: ProgressState): StatBarData {
-  const totalBosses = PACKS.length;
-  const defeated = PACKS.filter((pack) => progress.cleared[pack.boss.id]).length;
+function buildStatBar(progress: ProgressState, regions: Pack[]): StatBarData {
+  const totalBosses = regions.length;
+  const defeated = regions.filter((pack) => progress.cleared[pack.boss.id]).length;
   const percent = Math.round((defeated / Math.max(1, totalBosses)) * 100);
   return { label: `${defeated}/${totalBosses} bosses defeated`, percent, detail: `${progress.rewards.xp} XP · ${progress.rewards.shards} Shards · ${Object.values(progress.attempts).flat().length} attempts logged` };
 }

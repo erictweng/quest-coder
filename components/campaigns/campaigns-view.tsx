@@ -13,6 +13,8 @@ export type CampaignRegion = {
   cleared: number;
   total: number;
   rewards: { xp: number; gold: number; shards: number };
+  /** Art tile: "forest" (trees) or "vault" (chests). */
+  art?: "forest" | "vault";
   /** Quests in order, boss last. */
   quests: QuestRow[];
 };
@@ -81,7 +83,7 @@ export function CampaignsView({ regions, selected, fogNames, revealHint, onSelec
         <nav className="mq-camps__list" aria-label="Regions">
           {regions.map((r, index) => (
             <button key={r.slug} type="button" className="mq-camp" aria-current={r.slug === region.slug ? "true" : undefined} onClick={() => { setFogNote(""); onSelect(r.slug); }}>
-              <span className="mq-camp__art mq-camp__art--forest" aria-hidden="true"><PixelSprite name="tree" scale={4} /></span>
+              <span className={`mq-camp__art mq-camp__art--${r.art ?? "forest"}`} aria-hidden="true"><PixelSprite name={r.art === "vault" ? "chest" : "tree"} scale={4} /></span>
               <span className="mq-camp__body">
                 <b>{r.title}</b>
                 <small>{r.topic} · Region {index + 1}</small>
@@ -99,8 +101,8 @@ export function CampaignsView({ regions, selected, fogNames, revealHint, onSelec
         </nav>
 
         <article className="mq-panel mq-panel--stone mq-camp-detail" aria-labelledby="region-title" data-testid="campaign-detail">
-          <div className="mq-camp-banner" aria-hidden="true">
-            <span className="mq-camp-banner__trees">{Array.from({ length: 24 }, (_, i) => <PixelSprite key={i} name="tree" scale={3 + (i % 3)} />)}</span>
+          <div className={`mq-camp-banner mq-camp-banner--${region.art ?? "forest"}`} aria-hidden="true">
+            <span className="mq-camp-banner__trees">{Array.from({ length: region.art === "vault" ? 14 : 24 }, (_, i) => <PixelSprite key={i} name={region.art === "vault" ? "chest" : "tree"} scale={3 + (i % 3)} />)}</span>
           </div>
           <h2 id="region-title" className="mq-camp-banner__sign">{region.title}</h2>
           <p className="mq-camp-detail__desc">{region.description}</p>

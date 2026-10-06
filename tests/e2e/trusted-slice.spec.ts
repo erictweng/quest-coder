@@ -92,7 +92,8 @@ test("trusted Climbing Stairs journey is submit-gated and durable", async ({ pag
   await page.reload();
   await expect(page.getByText("Signed in as")).toContainText("E2E Ranger");
   await page.getByRole("button", { name: /Player card/ }).click();
-  await expect(page.getByText("1/1 bosses defeated").first()).toBeVisible();
+  // Beating Old Bramblehorn reveals the Spun Vault, so there are now two bosses to count.
+  await expect(page.getByText("1/2 bosses defeated").first()).toBeVisible();
   const reloaded = (await (await context.request.get("/api/progress")).json()).progress;
   expect(reloaded.rewards.xp).toBe(300);
   expect(reloaded.reviews[pack.slug].bossId).toBe(pack.boss.id);
@@ -943,9 +944,11 @@ test("big moments: level-up pop-up, first-time boss intro, and the three boss fi
   // Escape jumps to the last card.
   await page.keyboard.press("Escape");
   await expect(finale.getByRole("heading", { name: "Next region" })).toBeVisible();
-  await expect(finale).toContainText("Next region: ???");
+  await expect(finale.getByTestId("finale-next-region")).toContainText("Next region: The Spun Vault");
   await finale.getByRole("button", { name: "Return to campaign" }).click();
   await expect(finale).toHaveCount(0);
+  // Campaigns opens on the region that just appeared.
+  await expect(page.getByRole("heading", { name: "Binary Search: The Spun Vault" })).toBeVisible();
 });
 
 test("castle staircase replays the real run: split knights for recursion, and it fails where the code fails", async ({ page }) => {
