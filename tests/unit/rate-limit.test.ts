@@ -60,3 +60,15 @@ test("usage limiter never exceeds maxKeys when every tracked key is live", () =>
   assert.equal(usage.begin("c", 101).allowed, true);
   assert.deepEqual(usage.begin("a", 102), { allowed: false, retryAfterSeconds: 1, reason: "capacity" });
 });
+
+test("a refunded request (the runner was too busy to grade it) gives the slot back", () => {
+  const check = createRateLimiter({ limit: 1, windowMs: 10_000 });
+  assert.equal(check("a", 0).allowed, true);
+  assert.equal(check("a", 1).allowed, false);
+  check.refund("a", 2);
+  assert.equal(check("a", 3).allowed, true);
+  // Refunds never go below zero or reach into a finished window.
+  check.refund("b", 4);
+  check.refund("a", 20_000);
+  assert.equal(check("a", 5).allowed, false);
+});

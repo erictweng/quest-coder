@@ -3,7 +3,7 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { test } from "node:test";
 import { parseRunRequest } from "../../lib/run-contract.ts";
-import { RunnerBoundaryError, runnerHealth, submitToRunner } from "../../lib/runner-client.ts";
+import { RUNNER_BUSY_MESSAGE, RunnerBoundaryError, runnerHealth, submitToRunner } from "../../lib/runner-client.ts";
 
 const PAYLOAD = parseRunRequest({ source: "x = 1\n", packSlug: "forest-of-patience-climbing-stairs", challengeId: "boss-old-bramblehorn", mode: "run" });
 const TOKEN = "expected-token";
@@ -65,4 +65,57 @@ test("whitespace pasted around the runner URL and token is ignored", async () =>
   } finally {
     server.close();
   }
+});
+
+/** A fake runner that answers each Submit with the next status in the script (repeating the last one). */
+async function scriptedRunner(statuses: number[]): Promise<{ server: Server; url: string; calls: () => number }> {
+  let calls = 0;
+  const server = createServer((_request, response) => {
+    const status = statuses[Math.min(calls, statuses.length - 1)];
+    calls += 1;
+    response.setHeader("content-type", "application/json");
+    response.statusCode = status;
+    if (status === 429) { response.end(JSON.stringify({ error: "runner is busy; retry shortly", code: "queue_full" })); return; }
+    if (status === 422) { response.end(JSON.stringify({ error: "rejected", code: "runner_rejected" })); return; }
+    response.end(JSON.stringify({ status: "passed", passed: true, cases: [] }));
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  return { server, url: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, calls: () => calls };
+}
+
+test("busy once: the Submit is retried after a short wait and graded", async () => {
+  const runner = await scriptedRunner([429, 200]);
+  try {
+    await withEnv(runner.url, TOKEN, async () => {
+      const result = await submitToRunner(PAYLOAD, { busyRetryMs: 5 });
+      assert.equal(result.passed, true);
+      assert.equal(runner.calls(), 2);
+    });
+  } finally { runner.server.close(); }
+});
+
+test("busy twice: one retry only, then a clear busy message", async () => {
+  const runner = await scriptedRunner([429, 429, 200]);
+  try {
+    await withEnv(runner.url, TOKEN, async () => {
+      await assert.rejects(submitToRunner(PAYLOAD, { busyRetryMs: 5 }), (error: unknown) => {
+        assert.ok(error instanceof RunnerBoundaryError);
+        assert.equal(error.status, 429);
+        assert.equal(error.code, "queue_full");
+        assert.equal(error.message, RUNNER_BUSY_MESSAGE);
+        return true;
+      });
+      assert.equal(runner.calls(), 2);
+    });
+  } finally { runner.server.close(); }
+});
+
+test("other runner errors are not retried", async () => {
+  const runner = await scriptedRunner([422, 200]);
+  try {
+    await withEnv(runner.url, TOKEN, async () => {
+      await assert.rejects(submitToRunner(PAYLOAD, { busyRetryMs: 5 }), (error: unknown) => error instanceof RunnerBoundaryError && error.code === "runner_rejected");
+      assert.equal(runner.calls(), 1);
+    });
+  } finally { runner.server.close(); }
 });

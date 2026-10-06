@@ -47,6 +47,11 @@ export async function POST(request: Request) {
     let result: Record<string, unknown>;
     try {
       result = await submitToRunner(payload);
+    } catch (error) {
+      // Every runner instance was full, even after one retry: the Submit was never graded, so it doesn't
+      // count against the player's run limit.
+      if (error instanceof RunnerBoundaryError && error.code === "queue_full") runLimit.refund(session.rateLimitKey);
+      throw error;
     } finally {
       runnerTime.end(session.rateLimitKey, Date.now() - startedAt);
     }
