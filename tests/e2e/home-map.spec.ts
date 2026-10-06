@@ -20,7 +20,8 @@ test("the map hangs right under the top bar and can be dragged, zoomed and moved
   const map = page.getByRole("region", { name: "World map" });
   await expect(map).toBeVisible();
   // No gap between the top bar and the map sheet.
-  const barBottom = await page.locator(".mq-topbar-wrap").evaluate((el) => el.getBoundingClientRect().bottom);
+  // (The bar's bottom oak rail sits behind the paper roll, so measure from the top of that rail.)
+  const barBottom = await page.locator(".mq-topbar-wrap").evaluate((el) => el.getBoundingClientRect().bottom - parseFloat(getComputedStyle(el.querySelector(".mq-topbar")!).borderBottomWidth));
   expect(Math.abs((await sheetTop(page)) - barBottom)).toBeLessThanOrEqual(6);
 
   const start = await worldTransform(page);
