@@ -2,6 +2,8 @@ import { formatCaseArguments, formatValue } from "../../lib/format";
 import type { ReplayCase, Status, TimelineEvent } from "../../lib/game-types";
 import type { StairsFrame } from "../../lib/stairs-beats";
 import { StairsScene } from "./stairs-scene";
+import { VaultWheel } from "./vault-wheel";
+import { wheelStateAt } from "../../lib/vault-wheel";
 
 const OUTCOME_COPY: Record<Status, { title: string; visual: string; tone: string }> = {
   passed: { title: "passed:", visual: "gold relic glow", tone: "text-emerald-200 bg-emerald-500/15 border-emerald-300/40" },
@@ -31,7 +33,12 @@ export function PlaybackControls(props: { cursor: number; total: number; playing
     </div>
   );
 }
-export function SceneRenderer(props: { replay: ReplayCase | null; activeReadIndex?: number; vars: Record<string, unknown>; mode: string; stairs?: boolean; events?: TimelineEvent[]; cursor?: number; frames?: StairsFrame[]; frameIndex?: number; source?: string }) {
+export function SceneRenderer(props: { replay: ReplayCase | null; activeReadIndex?: number; vars: Record<string, unknown>; mode: string; stairs?: boolean; wheel?: boolean; events?: TimelineEvent[]; cursor?: number; frames?: StairsFrame[]; frameIndex?: number; source?: string }) {
+  if (props.wheel && props.replay && props.replay.input.structure === "array" && props.replay.input.values.length > 0) {
+    const values = props.replay.input.values;
+    const state = wheelStateAt(props.events ?? props.replay.events, props.cursor ?? 0, values.length, props.replay.actual);
+    return <VaultWheel values={values} target={props.replay.input.target} state={state} limit={props.replay.budget?.unit === "array_open" ? props.replay.budget.limit : undefined} />;
+  }
   if (props.stairs && props.replay && props.replay.input.values.length === 0) return <StairsScene replay={props.replay} events={props.events ?? props.replay.events} cursor={props.cursor ?? 0} frames={props.frames} frameIndex={props.frameIndex} source={props.source} />;
   if (props.replay?.input.structure === "linked_list") return <LinkedListScene replay={props.replay} vars={props.vars} />;
   if (props.replay && props.replay.input.values.length === 0) return <CallScene replay={props.replay} />;

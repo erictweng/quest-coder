@@ -30,7 +30,9 @@ import { NotesPanel, QuestJournal, StoneTray, type JournalPathNode, type NotesSt
 import { ReplayView, type ReplayPlayback } from "../components/solve/replay-view";
 import { LOG_WIDTH_DEFAULT, LOG_WIDTH_MIN, ResizeHandle } from "../components/solve/resize-handle";
 import { AttemptHistory, CasesPanel } from "../components/solve/results";
-import { RELEASED_PACKS } from "../lib/public-packs";
+import { PUBLIC_PACKS } from "../lib/public-packs";
+import { VaultWheel } from "../components/replay/vault-wheel";
+import { discoveredRegions, regionArt } from "../lib/region-art";
 import { appendAttempt, attemptFromFailure, attemptFromResult } from "../lib/attempts";
 import { mergeRevisionRecord, mergeServerSnapshot, shouldApplyServerSnapshot, validLastChallengeId } from "../lib/client-progress";
 import { normalizeNotebookLayout, type NotebookLayout } from "../lib/progress";
@@ -71,10 +73,13 @@ type ProgressState = {
   activeDays: Record<string, number>;
 };
 
-const PACKS = RELEASED_PACKS as unknown as Pack[];
+/** Every region, including "preview" ones that can only be opened by a direct link (/?quest=<id>). */
+const ALL_PACKS = PUBLIC_PACKS as unknown as Pack[];
+/** Regions players see on the map, in Campaigns and Quests, and in every count. */
+const PACKS = ALL_PACKS.filter((pack) => pack.status !== "preview");
 const DEFAULT_PACK = PACKS[0];
-const PACK_BY_SLUG = Object.fromEntries(PACKS.map((pack) => [pack.slug, pack]));
-const CHALLENGES: Challenge[] = PACKS.flatMap((pack) => [...pack.quests, pack.boss].map((challenge) => ({
+const PACK_BY_SLUG = Object.fromEntries(ALL_PACKS.map((pack) => [pack.slug, pack]));
+const ALL_CHALLENGES: Challenge[] = ALL_PACKS.flatMap((pack) => [...pack.quests, pack.boss].map((challenge) => ({
   ...challenge,
   packSlug: pack.slug,
   packTitle: pack.title,
@@ -82,7 +87,8 @@ const CHALLENGES: Challenge[] = PACKS.flatMap((pack) => [...pack.quests, pack.bo
   packConcepts: pack.concepts,
   isBoss: challenge.id === pack.boss.id
 })));
-const CHALLENGE_BY_ID = Object.fromEntries(CHALLENGES.map((challenge) => [challenge.id, challenge]));
+const CHALLENGES = ALL_CHALLENGES.filter((challenge) => PACKS.some((pack) => pack.slug === challenge.packSlug));
+const CHALLENGE_BY_ID = Object.fromEntries(ALL_CHALLENGES.map((challenge) => [challenge.id, challenge]));
 const CHALLENGE_IDS = new Set(CHALLENGES.map((challenge) => challenge.id));
 const PLAY_SPEEDS = [0.5, 1, 2, 4];
 const EMPTY_REWARDS: RewardWallet = { xp: 0, shards: 0, gold: 0, skills: {}, grants: [], shopPreviewUnlocked: false };
@@ -150,7 +156,7 @@ export default function Home() {
   const [solutionConfirmOpen, setSolutionConfirmOpen] = useState(false);
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
   const [activeId, setActiveId] = useState(DEFAULT_PACK.quests[0]?.id ?? DEFAULT_PACK.boss.id);
-  const activeChallenge = useMemo(() => CHALLENGES.find((challenge) => challenge.id === activeId) ?? CHALLENGES[0], [activeId]);
+  const activeChallenge = useMemo(() => CHALLENGE_BY_ID[activeId] ?? CHALLENGES[0], [activeId]);
   const [code, setCode] = useState(activeChallenge.starterCode);
   const [result, setResult] = useState<RunResult | null>(null);
   // The source that produced `result`, so the line trace still matches after the editor changes.
@@ -177,6 +183,19 @@ export default function Home() {
   const events = replay?.events ?? [];
   // Climbing Stairs packs draw the castle staircase and pace the replay to about 20 seconds.
   const stairsScene = PACK_BY_SLUG[activeChallenge.packSlug]?.scene.smallInputMode === "stairs";
+  // Binary-search packs draw the Spun Vault wheel: a preview of the example vault before running, the replay after.
+  const wheelScene = PACK_BY_SLUG[activeChallenge.packSlug]?.scene.smallInputMode === "wheel";
+  const wheelPreview = useMemo(() => {
+    if (!wheelScene) return null;
+    const runs = activeChallenge.tests?.run ?? [];
+    const example = runs.find((item) => item.id === activeChallenge.tests?.replayCaseId) ?? runs[runs.length - 1];
+    const nums = example?.input.nums;
+    if (!Array.isArray(nums) || !nums.every((value) => typeof value === "number")) return null;
+    // Same lockpick rule as the runner (array_open): absoluteLimit, else 2·⌈log2(n+1)⌉+2.
+    const budget = activeChallenge.budget;
+    const limit = budget?.enabled && budget.unit === "array_open" ? budget.absoluteLimit ?? 2 * Math.ceil(Math.log2(nums.length + 1)) + 2 : undefined;
+    return { values: nums as number[], target: example.input.target, limit };
+  }, [wheelScene, activeChallenge]);
   // The staircase plays a beat plan (four beats per loop step); the cursor walks its frames, each pointing at an event.
   const stairsFrames = useMemo(() => (stairsScene && replay && replay.input.values.length === 0 ? buildStairsFrames(replay, replay.events) : undefined), [stairsScene, replay]);
   const frameCount = stairsFrames?.length ?? events.length;
@@ -190,24 +209,26 @@ export default function Home() {
   const activeAttempts = progress.attempts[activeChallenge.id] ?? [];
   const reviewItems = useMemo(() => buildReviewItems(progress), [progress]);
   const dueReviews = reviewItems.filter((item) => item.isDue && !item.isSnoozed);
-  const statBar = useMemo(() => buildStatBar(progress), [progress]);
+  // Regions beyond the next undefeated boss stay under the fog: off the map, Campaigns, Quests and every count.
+  const discovered = useMemo(() => discoveredRegions(PACKS, progress.cleared), [progress.cleared]);
+  const statBar = useMemo(() => buildStatBar(progress, discovered), [progress, discovered]);
   const activePack = PACK_BY_SLUG[activeChallenge.packSlug];
-  const hubRegions: HubRegion[] = PACKS.map((pack) => {
+  const hubRegions: HubRegion[] = discovered.map((pack) => {
     const challenges = [...pack.quests, pack.boss];
     return { slug: pack.slug, title: pack.title, cleared: challenges.filter((challenge) => progress.cleared[challenge.id]).length, total: challenges.length, boss: toHubQuest(CHALLENGE_BY_ID[pack.boss.id], progress, dueReviews.some((item) => item.record.bossId === pack.boss.id)) };
   });
-  const mapRegions: MapRegion[] = PACKS.map((pack, index) => {
+  const mapRegions: MapRegion[] = discovered.map((pack, index) => {
     const quests = [...pack.quests.map((quest) => toHubQuest(CHALLENGE_BY_ID[quest.id], progress, false)), hubRegions[index].boss];
-    return { slug: pack.slug, title: pack.title, topic: pack.metadata.topic ?? pack.concepts[0] ?? "", cleared: hubRegions[index].cleared, total: hubRegions[index].total, quests };
+    return { slug: pack.slug, title: pack.title, topic: pack.metadata.topic ?? pack.concepts[0] ?? "", cleared: hubRegions[index].cleared, total: hubRegions[index].total, quests, art: regionArt(pack.slug) };
   });
-  const questRowsByPack = PACKS.map((pack) => [...pack.quests, pack.boss].map((item): QuestRow => {
+  const questRowsByPack = discovered.map((pack) => [...pack.quests, pack.boss].map((item): QuestRow => {
     const challenge = CHALLENGE_BY_ID[item.id];
     const hub = toHubQuest(challenge, progress, dueReviews.some((review) => review.record.bossId === item.id));
     return { id: hub.id, title: hub.title, brief: hub.brief, regionSlug: pack.slug, regionTitle: pack.title, topic: pack.metadata.topic ?? pack.concepts[0] ?? "", concepts: pack.concepts, difficulty: difficultyOf(challenge.difficulty, challenge.isBoss), isBoss: challenge.isBoss, xp: hub.xp, gold: hub.gold, shards: hub.shards, tries: (progress.attempts[item.id] ?? []).length, state: hub.state, lockedReason: hub.lockedReason };
   }));
-  const campaignRegions: CampaignRegion[] = PACKS.map((pack, index) => {
+  const campaignRegions: CampaignRegion[] = discovered.map((pack, index) => {
     const quests = questRowsByPack[index];
-    return { slug: pack.slug, title: pack.title, topic: pack.metadata.topic ?? "", description: pack.metadata.shortDescription, concepts: pack.concepts, cleared: hubRegions[index].cleared, total: hubRegions[index].total, rewards: quests.reduce((sum, q) => ({ xp: sum.xp + q.xp, gold: sum.gold + q.gold, shards: sum.shards + q.shards }), { xp: 0, gold: 0, shards: 0 }), quests };
+    return { slug: pack.slug, title: pack.title, topic: pack.metadata.topic ?? "", description: pack.metadata.shortDescription, concepts: pack.concepts, art: regionArt(pack.slug).tile, cleared: hubRegions[index].cleared, total: hubRegions[index].total, rewards: quests.reduce((sum, q) => ({ xp: sum.xp + q.xp, gold: sum.gold + q.gold, shards: sum.shards + q.shards }), { xp: 0, gold: 0, shards: 0 }), quests };
   });
   const publicPlayer = { name: userName, xp: progress.rewards.xp, shards: progress.rewards.shards, questsCleared: CHALLENGES.filter((challenge) => progress.cleared[challenge.id]).length, bossesLabel: statBar.label, bestSkill: bestSkillName(progress.rewards.skills) };
   const allAttempts = Object.values(progress.attempts).flat();
@@ -356,6 +377,18 @@ export default function Home() {
     })();
     return () => controller.abort();
   }, [applySave, beginRequest, endRequest, handleAuthResponse, requestIsCurrent]);
+
+  // A direct link to a quest (/?quest=<id>) opens it once the save has loaded, then tidies the URL.
+  const selectChallengeRef = useRef<(id: string) => void>(() => undefined);
+  useEffect(() => {
+    if (sessionLoading) return;
+    const url = new URL(window.location.href);
+    const id = url.searchParams.get("quest");
+    if (!id) return;
+    url.searchParams.delete("quest");
+    window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+    if (CHALLENGE_BY_ID[id]) selectChallengeRef.current(id);
+  }, [sessionLoading]);
 
   // /auth/callback and /auth/confirm report the outcome in the URL; show it once, then tidy the URL.
   useEffect(() => {
@@ -524,6 +557,10 @@ export default function Home() {
               shards: sum((item) => item.shards),
               skillName: activePack.rewards?.skill?.name,
               skillXp: sum((item) => item.skillXp),
+              nextRegion: (() => {
+                const next = PACKS[PACKS.findIndex((pack) => pack.slug === activePack.slug) + 1];
+                return next ? { slug: next.slug, title: next.title, blurb: next.metadata.shortDescription, art: regionArt(next.slug).prop } : undefined;
+              })(),
               levelUp: gained
             });
           } else {
@@ -640,6 +677,7 @@ export default function Home() {
     setSurface("campaigns");
   }
 
+  useEffect(() => { selectChallengeRef.current = selectChallenge; });
   function selectChallenge(id: string) {
     const challenge = CHALLENGE_BY_ID[id];
     if (!challenge) return;
@@ -836,12 +874,12 @@ export default function Home() {
           <ProfileView
             player={publicPlayer}
             gold={progress.rewards.gold}
-            questsTotal={CHALLENGES.length}
-            bossesBeaten={PACKS.filter((pack) => progress.cleared[pack.boss.id]).length}
+            questsTotal={discovered.reduce((sum, pack) => sum + pack.quests.length + 1, 0)}
+            bossesBeaten={discovered.filter((pack) => progress.cleared[pack.boss.id]).length}
             activeDays={withAttemptDays(progress.activeDays, allAttempts.map((attempt) => attempt.at))}
             submissions={submissions}
             skills={[
-              ...PACKS.flatMap((pack) => pack.rewards?.skill ? [{ name: pack.rewards.skill.name, xp: progress.rewards.skills[pack.rewards.skill.id] ?? 0, locked: false }] : []),
+              ...discovered.flatMap((pack) => pack.rewards?.skill ? [{ name: pack.rewards.skill.name, xp: progress.rewards.skills[pack.rewards.skill.id] ?? 0, locked: false }] : []),
               { name: "??? skill", xp: 0, locked: true }
             ]}
             grants={progress.rewards.grants.map((grant) => ({ id: grant.id, at: grant.at, xp: grant.xp, gold: grant.gold ?? 0, shards: grant.shards, reason: CHALLENGE_BY_ID[grant.challengeId] ? `${CHALLENGE_BY_ID[grant.challengeId].isBoss ? "Defeated" : "Cleared"} ${CHALLENGE_BY_ID[grant.challengeId].title}` : grant.reason }))}
@@ -869,14 +907,14 @@ export default function Home() {
           <CampaignsView
             regions={campaignRegions}
             selected={selectedPackSlug}
-            fogNames={FOG_SIGNS.slice(PACKS.length - 1).map((sign) => sign.name)}
+            fogNames={FOG_SIGNS.slice(discovered.length - 1).map((sign) => sign.name)}
             revealHint={`Beat ${firstBossName} to reveal new regions.`}
             onSelect={setSelectedPackSlug}
             onOpenQuest={selectChallenge}
             onViewOnMap={(slug) => { setMapFocus(slug); setSurface("hub"); }}
           />
         ) : surface === "questions" ? (
-          <QuestsView rows={questRowsByPack.flat()} regions={PACKS.map((pack) => ({ slug: pack.slug, title: pack.title }))} onOpenQuest={selectChallenge} />
+          <QuestsView rows={questRowsByPack.flat()} regions={discovered.map((pack) => ({ slug: pack.slug, title: pack.title }))} onOpenQuest={selectChallenge} />
         ) : (
           <section className="one-question-workspace relative min-h-[calc(100vh-4rem)] pb-20 xl:min-h-0 xl:pb-0" aria-label="Full-screen compiler workspace">
             <section ref={solveRowRef} inert={questNotebookOpen && notebookDocked ? true : undefined} className="mq-solve-grid grid grid-cols-1 gap-3" style={{ ["--log-w" as string]: `${logWidth}px` }} aria-label="Code editor">
@@ -916,10 +954,11 @@ export default function Home() {
                 {logView === "animation" && replay && !resultMatchesCode ? (
                   <p className="mq-notice-line mq-notice-line--amethyst" role="status" data-testid="replay-paused"><b>Replay paused: code changed.</b> Run again to replay this quest line by line.</p>
                 ) : logView === "animation" && replay ? (
-                  <ReplayView stacked showTrace={false} stairs={stairsScene} stairsFrames={stairsFrames} events={events} replay={replay} stale={false} caseLabel={replayCaseLabel} playback={playback} activeReadIndex={activeReadIndex} vars={latestVars} mode={sceneMode} ranSource={ranSource} activeLine={activeLine} activeEvent={activeEvent} />
+                  <ReplayView stacked showTrace={false} stairs={stairsScene} wheel={wheelScene} stairsFrames={stairsFrames} events={events} replay={replay} stale={false} caseLabel={replayCaseLabel} playback={playback} activeReadIndex={activeReadIndex} vars={latestVars} mode={sceneMode} ranSource={ranSource} activeLine={activeLine} activeEvent={activeEvent} />
                 ) : (
                   <>
                     {result ? <ResultSummary result={result} onHint={() => { setQuestNotebookOpen(true); setSolveTab("Hints"); }} /> : null}
+                    {!result && wheelPreview ? <VaultWheel values={wheelPreview.values} target={wheelPreview.target} state={null} limit={wheelPreview.limit} caption="example vault" /> : null}
                     {result ? <CasesPanel result={result} /> : <p className="m-0 text-sm text-[var(--mq-textMuted)]">Run basic cases or submit the full suite. Open the Quest Notebook for the prompt, examples, hints, or solution gate.</p>}
                     {result?.replay && resultMatchesCode ? <button type="button" className="mq-btn mq-btn--secondary mq-notch mt-3 !min-h-[40px] text-sm" onClick={() => { setCursor(0); setLogView("animation"); }}>View Animation</button> : null}
                   </>
@@ -929,7 +968,7 @@ export default function Home() {
 
             <RewardToasts grant={toastGrant} skillName={activePack.rewards?.skill?.name} />
             <LevelUpToast levelUp={levelUp?.info ?? null} delayMs={levelUp?.delayMs ?? 0} stackCount={levelUp?.stackCount ?? 0} />
-            {finale ? <BossFinale finale={finale} onDone={() => { setFinale(null); moveToNextQuest(); }} /> : null}
+            {finale ? <BossFinale finale={finale} onDone={() => { const next = finale.nextRegion; setFinale(null); moveToNextQuest(); if (next) setSelectedPackSlug(next.slug); }} /> : null}
             {result?.passed && result.execution.mode === "submit" && resultMatchesCode && !finale ? <div inert={questNotebookOpen && notebookDocked ? true : undefined} className="fixed bottom-24 left-1/2 z-40 w-[min(42rem,calc(100vw-2rem))] -translate-x-1/2" data-testid="completion-floating-panel"><CompletionMoment showFireworks={passMoment} reward={recentReward} isBoss={activeChallenge.isBoss} assisted={completionAssistance} nextTitle={nextChallenge?.title ?? null} onNext={moveToNextQuest} /></div> : null}
 
             <button ref={notebookToggleRef} tabIndex={questNotebookOpen && notebookDocked ? -1 : 0} className="quest-notebook-toggle mq-btn mq-btn--primary mq-notch fixed bottom-5 right-3 z-[55] sm:right-5" aria-label={questNotebookOpen ? "Close quest notebook" : "Open quest notebook"} aria-expanded={questNotebookOpen} aria-controls="quest-notebook-dialog" aria-keyshortcuts={qShortcut ? "Q" : undefined} title={qShortcut ? "Quest Notebook (Q)" : "Quest Notebook"} onClick={() => setQuestNotebookOpen((value) => !value)}><span className="inline-flex items-center gap-2"><PixelSprite name="scroll" scale={2} />Quest Notebook{qShortcut ? <kbd className="mq-kbd" aria-hidden="true">Q</kbd> : null}</span></button>
@@ -1034,9 +1073,9 @@ function buildReviewItems(progress: ProgressState): ReviewItem[] {
     return { pack, record, isDue: new Date(record.nextDueAt).getTime() <= now, isSnoozed: snoozedUntil > now };
   }).filter((item): item is ReviewItem => item.pack !== undefined);
 }
-function buildStatBar(progress: ProgressState): StatBarData {
-  const totalBosses = PACKS.length;
-  const defeated = PACKS.filter((pack) => progress.cleared[pack.boss.id]).length;
+function buildStatBar(progress: ProgressState, regions: Pack[]): StatBarData {
+  const totalBosses = regions.length;
+  const defeated = regions.filter((pack) => progress.cleared[pack.boss.id]).length;
   const percent = Math.round((defeated / Math.max(1, totalBosses)) * 100);
   return { label: `${defeated}/${totalBosses} bosses defeated`, percent, detail: `${progress.rewards.xp} XP · ${progress.rewards.shards} Shards · ${Object.values(progress.attempts).flat().length} attempts logged` };
 }

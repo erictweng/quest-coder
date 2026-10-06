@@ -57,12 +57,35 @@ test("the Mimic King's two-chest trap catches a strict comparison", async ({ pag
   expect(result.body.cases.find((c: { caseId: string }) => c.caseId === "boss-two-trap").status).toBe("wrong_answer");
 });
 
-test("preview regions stay off the map, Campaigns and Quests", async ({ page }) => {
-  await signIn(page, "Preview Ranger");
+test("the vault stays under the fog until Old Bramblehorn falls, then appears on the map, Campaigns and Quests", async ({ page }) => {
+  test.setTimeout(60_000);
+  await signIn(page, "Fog Ranger");
   await page.getByRole("button", { name: "Campaigns" }).first().click();
   await expect(page.getByTestId("campaign-detail")).toBeVisible();
-  await expect(page.getByText("Spun Vault")).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "Regions" })).not.toContainText("Spun Vault");
+  await expect(page.getByRole("navigation", { name: "Regions" })).toContainText("??? Peaks");
   await page.getByRole("button", { name: "Quests" }).first().click();
   await expect(page.getByText("keeper's ledger")).toHaveCount(0);
-  expect((await page.request.get(`/api/packs/${VAULT}`)).status()).toBe(200);
+
+  for (const item of [...forest.quests, forest.boss]) await run(page, forest.slug, item.id, item.solution.code);
+  await page.reload();
+  await expect(page.getByText("Signed in as").first()).toBeVisible();
+
+  // Map: the vault's sign replaces "??? Peaks".
+  await expect(page.getByRole("button", { name: /Binary Search: The Spun Vault/ })).toBeVisible();
+  await expect(page.getByText("??? Peaks")).toHaveCount(0);
+  await expect(page.getByText("Odo's Keep")).toBeVisible();
+
+  await page.getByRole("button", { name: "Campaigns" }).first().click();
+  const regions = page.getByRole("navigation", { name: "Regions" });
+  await regions.getByRole("button", { name: /Spun Vault/ }).click();
+  const detail = page.getByTestId("campaign-detail");
+  await expect(detail).toContainText("The keeper's ledger");
+  await expect(detail).toContainText("The Mimic King");
+  await expect(regions).toContainText("Region 2");
+
+  await page.getByRole("button", { name: "Quests" }).first().click();
+  await expect(page.getByText("Quest 1: The keeper's ledger")).toBeVisible();
+  await page.getByRole("button", { name: /Open Quest 1: The keeper's ledger|Quest 1: The keeper's ledger/ }).first().click();
+  await expect(page.getByTestId("vault-wheel")).toBeVisible();
 });

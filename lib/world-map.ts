@@ -25,10 +25,11 @@ export const REGION_SLOTS: RegionSlot[] = [
     path: [{ x: 760, y: 900 }, { x: 880, y: 800 }, { x: 1020, y: 890 }, { x: 1110, y: 960 }, { x: 1240, y: 900 }, { x: 1170, y: 740 }]
   },
   {
-    centre: { x: 1720, y: 330 },
-    sign: { x: 1720, y: 230 },
-    town: { x: 1500, y: 420 },
-    path: [{ x: 1600, y: 380 }, { x: 1700, y: 330 }, { x: 1800, y: 380 }, { x: 1880, y: 320 }, { x: 1960, y: 300 }, { x: 1900, y: 220 }]
+    // Region 2, the Spun Vault (in the peaks). Stops step up and down so their labels don't collide.
+    centre: { x: 1690, y: 400 },
+    sign: { x: 1640, y: 190 },
+    town: { x: 1360, y: 540 },
+    path: [{ x: 1500, y: 450 }, { x: 1640, y: 330 }, { x: 1800, y: 440 }, { x: 1880, y: 380 }, { x: 1940, y: 330 }, { x: 1990, y: 290 }]
   }
 ];
 
