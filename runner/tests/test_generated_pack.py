@@ -35,9 +35,9 @@ class GeneratedPrivatePackTests(unittest.TestCase):
     def tearDownClass(cls):
         cls.tmp.cleanup()
 
-    def run_cli(self, source: str, challenge_id: str, mode: str = "submit"):
+    def run_cli(self, source: str, challenge_id: str, mode: str = "submit", pack_slug: str | None = None):
         env = {**os.environ, "QUEST_CODER_PRIVATE_PACK_PATH": str(self.path)}
-        payload = {"source": source, "packSlug": self.pack["slug"], "challengeId": challenge_id, "mode": mode}
+        payload = {"source": source, "packSlug": pack_slug or self.pack["slug"], "challengeId": challenge_id, "mode": mode}
         result = subprocess.run([sys.executable, "runner/quest_runner_cli.py"], cwd=ROOT, env=env, input=json.dumps(payload), text=True, capture_output=True, timeout=20)
         self.assertEqual(result.returncode, 0, result.stderr)
         return json.loads(result.stdout)
@@ -78,6 +78,14 @@ class GeneratedPrivatePackTests(unittest.TestCase):
             self.assertTrue(all(1 <= case["input"]["n"] <= 45 for case in by_id[challenge_id]))
 
     def test_every_reference_solution_passes_the_generated_pack(self):
+        for pack in self.bundle["packs"]:
+            server = json.loads((ROOT / f"content/server/{pack['slug']}.json").read_text())
+            for item in [*server["quests"], server["boss"]]:
+                with self.subTest(item["id"]):
+                    payload = self.run_cli(item["solution"]["code"], item["id"], pack_slug=pack["slug"])
+                    self.assertTrue(payload["passed"], payload.get("status"))
+
+    def test_forest_reference_solutions_pass(self):
         for challenge_id, source in SOLUTIONS.items():
             with self.subTest(challenge_id):
                 payload = self.run_cli(source, challenge_id)

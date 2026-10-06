@@ -76,7 +76,8 @@ def main() -> int:
     fixture = json.loads((ROOT / ALLOWED_FIXTURE).read_text())
     if not str(fixture.get("fixtureLabel", "")).startswith("NON-PRODUCTION CI/E2E FIXTURE"):
         fail(errors, f"{ALLOWED_FIXTURE} must carry the NON-PRODUCTION CI/E2E fixture label")
-    for challenge in fixture.get("challenges", []):
+    fixture_packs = fixture.get("packs", []) if fixture.get("schemaVersion") == PRIVATE_BUNDLE_SCHEMA else [fixture]
+    for challenge in (c for pack in fixture_packs for c in pack.get("challenges", [])):
         tests = challenge.get("tests", {})
         if tests.get("submit") != tests.get("run"):
             fail(errors, f"{ALLOWED_FIXTURE} may contain only already-public Run cases: {challenge.get('id')}")

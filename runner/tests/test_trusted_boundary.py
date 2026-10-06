@@ -18,7 +18,7 @@ from runner.service.request_body import RequestBodyTooLarge, read_bounded_body
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE_PATH = ROOT / "runner/tests/fixtures/non-production-private-pack.json"
-PACK = json.loads(FIXTURE_PATH.read_text())
+PACK = next(p for p in json.loads(FIXTURE_PATH.read_text())["packs"] if p["slug"] == "forest-of-patience-climbing-stairs")
 SERVER_PACK = json.loads((ROOT / "content/server/forest-of-patience-climbing-stairs.json").read_text())
 SOLUTIONS = {item["id"]: item["solution"]["code"] for item in [*SERVER_PACK["quests"], SERVER_PACK["boss"]]}
 CHALLENGES = {item["id"]: item for item in PACK["challenges"]}

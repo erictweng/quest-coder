@@ -61,9 +61,78 @@ def forest_hidden_cases(challenge_id: str, public_inputs: list[dict], rng: secre
     return cases
 
 
+VAULT_SLUG = "spun-vault-binary-search"
+VAULT_MAX_N = 1000
+
+
+def _vault_row(rng: secrets.SystemRandom, n: int, spin: int | None = None) -> list[int]:
+    """n distinct chest numbers in ledger order, spun by `spin` (random if None)."""
+    numbers = sorted(rng.sample(range(1, 100_000), n))
+    k = rng.randrange(n) if spin is None else spin % n
+    return numbers[k:] + numbers[:k]
+
+
+def _absent(rng: secrets.SystemRandom, nums: list[int]) -> int:
+    taken = set(nums)
+    while True:
+        value = rng.randrange(1, 100_000)
+        if value not in taken:
+            return value
+
+
+def vault_hidden_cases(challenge_id: str, public_inputs: list[dict], rng: secrets.SystemRandom) -> list[dict]:
+    """Big vaults where a full scan runs out of lockpicks, plus the edges (one chest, two chests, unspun, forged).
+    Oracles find answers by position (list.index / min), never with binary search."""
+    n_big = VAULT_MAX_N
+    cases: list[tuple[dict, object]] = []
+    if challenge_id == "vault-keepers-ledger":
+        for n, spot in ((1, 0), (2, 1), (n_big, n_big - 3), (n_big, n_big // 2 + 117), (rng.randrange(3, n_big), None)):
+            nums = _vault_row(rng, n, 0)
+            index = rng.randrange(n) if spot is None else spot
+            cases.append(({"nums": nums, "target": nums[index]}, index))
+        for n in (n_big, rng.randrange(2, 200), 1):
+            nums = _vault_row(rng, n, 0)
+            cases.append(({"nums": nums, "target": _absent(rng, nums)}, -1))
+    elif challenge_id == "vault-find-the-seam":
+        for n, spin in ((1, 0), (2, 0), (2, 1), (n_big, 0), (n_big, 700), (n_big, 1), (n_big, n_big - 1), (rng.randrange(3, n_big), None)):
+            nums = _vault_row(rng, n, spin)
+            cases.append(({"nums": nums}, nums.index(min(nums))))
+    elif challenge_id == "vault-smooth-stretch":
+        def stretch(n, spin, lo, hi, where):
+            nums = _vault_row(rng, n, spin)
+            mid = (lo + hi) // 2
+            index = {"found": mid, "left": rng.randrange(lo, mid) if mid > lo else mid, "right": rng.randrange(mid + 1, hi + 1) if hi > mid else mid}[where]
+            answer = "found" if index == mid else ("left" if index < mid else "right")
+            return {"nums": nums, "lo": lo, "hi": hi, "target": nums[index]}, answer
+        cases += [
+            stretch(1, 0, 0, 0, "found"),
+            stretch(2, 1, 0, 1, "right"),          # two chests: lo == mid
+            stretch(n_big, 300, 0, n_big - 1, "right"),
+            stretch(n_big, 300, 0, n_big - 1, "left"),
+            stretch(n_big, 800, 0, n_big - 1, "left"),
+            stretch(n_big, 800, 0, n_big - 1, "right"),
+            stretch(n_big, 0, 120, 860, "left"),
+            stretch(n_big, 450, 200, 900, "right"),
+        ]
+    elif challenge_id == "boss-mimic-king":
+        for n, spin, spot in ((1, 0, 0), (2, 1, 0), (2, 1, 1), (n_big, 613, 402), (n_big, 0, n_big - 2), (n_big, 999, 500), (n_big, 250, 3)):
+            nums = _vault_row(rng, n, spin)
+            cases.append(({"nums": nums, "target": nums[spot]}, spot))
+        nums = _vault_row(rng, n_big, None)
+        cases.append(({"nums": nums, "target": _absent(rng, nums)}, -1))    # forged ledger
+    else:
+        raise SystemExit(f"no vault cases for {challenge_id}")
+    public = {json.dumps(case, sort_keys=True) for case in public_inputs}
+    out = [{"id": f"p-{secrets.token_hex(4)}", "input": case_input, "expected": expected}
+           for case_input, expected in cases if json.dumps(case_input, sort_keys=True) not in public]
+    rng.shuffle(out)
+    return out
+
+
 # One hidden-case generator per region. A region without one can't be packed (generation fails loudly).
 HIDDEN_CASE_GENERATORS = {
     FOREST_SLUG: forest_hidden_cases,
+    VAULT_SLUG: vault_hidden_cases,
 }
 
 

@@ -27,12 +27,18 @@ class PackRegistryTests(unittest.TestCase):
         self.assertEqual(ALLOWED_PACKS, content)
 
     def test_v1_single_pack_still_loads_as_a_bundle_of_one(self):
-        packs = load_private_packs(FIXTURE)
-        self.assertEqual(list(packs), ["forest-of-patience-climbing-stairs"])
-        self.assertEqual(load_private_pack("forest-of-patience-climbing-stairs", FIXTURE)["slug"], "forest-of-patience-climbing-stairs")
+        single = json.loads(FIXTURE.read_text())["packs"][0]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "pack.json"
+            path.write_text(json.dumps(single))
+            self.assertEqual(list(load_private_packs(path)), ["forest-of-patience-climbing-stairs"])
+            self.assertEqual(load_private_pack("forest-of-patience-climbing-stairs", path)["slug"], "forest-of-patience-climbing-stairs")
+
+    def test_ci_fixture_bundle_covers_every_region(self):
+        self.assertEqual(sorted(load_private_packs(FIXTURE)), sorted(ALLOWED_PACKS))
 
     def test_bundle_rules(self):
-        single = json.loads(FIXTURE.read_text())
+        single = json.loads(FIXTURE.read_text())["packs"][0]
         self.assertEqual(list(validate_private_bundle({"schemaVersion": "quest-private-packs.v2", "packs": [single]})), [single["slug"]])
         for bad in (
             {"schemaVersion": "quest-private-packs.v2", "packs": []},
@@ -46,7 +52,7 @@ class PackRegistryTests(unittest.TestCase):
     def test_a_region_missing_from_the_bundle_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "pack.json"
-            path.write_text(FIXTURE.read_text())
+            path.write_text(json.dumps(json.loads(FIXTURE.read_text())["packs"][0]))
             with self.assertRaises(PrivatePackError):
                 load_private_pack("some-other-region", path)
 

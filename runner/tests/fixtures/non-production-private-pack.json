@@ -1,277 +1,827 @@
 {
-  "schemaVersion": "quest-private-pack.v1",
-  "fixtureLabel": "NON-PRODUCTION CI/E2E FIXTURE — uses only already-public Run cases",
-  "slug": "forest-of-patience-climbing-stairs",
-  "runtime": {
-    "timeLimitMs": 2000,
-    "timelineEventCap": 3000
-  },
-  "challenges": [
+  "schemaVersion": "quest-private-packs.v2",
+  "fixtureLabel": "NON-PRODUCTION CI/E2E FIXTURE \u2014 uses only already-public Run cases",
+  "packs": [
     {
-      "id": "patience-last-jump",
-      "entrypoint": "count_routes",
-      "budget": {
-        "enabled": false,
-        "unit": "line_step",
-        "failureMode": "hard_fail"
+      "schemaVersion": "quest-private-pack.v1",
+      "slug": "forest-of-patience-climbing-stairs",
+      "runtime": {
+        "timeLimitMs": 2000,
+        "timelineEventCap": 3000
       },
-      "tests": {
-        "run": [
-          {
-            "id": "two-ledges",
-            "input": {
-              "n": 2
-            },
-            "expected": 2
+      "challenges": [
+        {
+          "id": "patience-last-jump",
+          "entrypoint": "count_routes",
+          "budget": {
+            "enabled": false,
+            "unit": "line_step",
+            "failureMode": "hard_fail"
           },
-          {
-            "id": "five-ledges",
-            "input": {
-              "n": 5
-            },
-            "expected": 8
+          "tests": {
+            "run": [
+              {
+                "id": "two-ledges",
+                "input": {
+                  "n": 2
+                },
+                "expected": 2
+              },
+              {
+                "id": "five-ledges",
+                "input": {
+                  "n": 5
+                },
+                "expected": 8
+              }
+            ],
+            "submit": [
+              {
+                "id": "two-ledges",
+                "input": {
+                  "n": 2
+                },
+                "expected": 2
+              },
+              {
+                "id": "five-ledges",
+                "input": {
+                  "n": 5
+                },
+                "expected": 8
+              }
+            ],
+            "replayCaseId": "five-ledges"
           }
-        ],
-        "submit": [
-          {
-            "id": "two-ledges",
-            "input": {
-              "n": 2
-            },
-            "expected": 2
+        },
+        {
+          "id": "patience-route-scroll",
+          "entrypoint": "fill_scroll",
+          "budget": {
+            "enabled": false,
+            "unit": "line_step",
+            "failureMode": "hard_fail"
           },
-          {
-            "id": "five-ledges",
-            "input": {
-              "n": 5
-            },
-            "expected": 8
+          "tests": {
+            "run": [
+              {
+                "id": "scroll-2",
+                "input": {
+                  "n": 2
+                },
+                "expected": [
+                  1,
+                  1,
+                  2
+                ]
+              },
+              {
+                "id": "scroll-5",
+                "input": {
+                  "n": 5
+                },
+                "expected": [
+                  1,
+                  1,
+                  2,
+                  3,
+                  5,
+                  8
+                ]
+              },
+              {
+                "id": "scroll-10",
+                "input": {
+                  "n": 10
+                },
+                "expected": [
+                  1,
+                  1,
+                  2,
+                  3,
+                  5,
+                  8,
+                  13,
+                  21,
+                  34,
+                  55,
+                  89
+                ]
+              }
+            ],
+            "submit": [
+              {
+                "id": "scroll-2",
+                "input": {
+                  "n": 2
+                },
+                "expected": [
+                  1,
+                  1,
+                  2
+                ]
+              },
+              {
+                "id": "scroll-5",
+                "input": {
+                  "n": 5
+                },
+                "expected": [
+                  1,
+                  1,
+                  2,
+                  3,
+                  5,
+                  8
+                ]
+              },
+              {
+                "id": "scroll-10",
+                "input": {
+                  "n": 10
+                },
+                "expected": [
+                  1,
+                  1,
+                  2,
+                  3,
+                  5,
+                  8,
+                  13,
+                  21,
+                  34,
+                  55,
+                  89
+                ]
+              }
+            ],
+            "replayCaseId": "scroll-10"
           }
-        ],
-        "replayCaseId": "five-ledges"
-      }
+        },
+        {
+          "id": "patience-two-slot-pouch",
+          "entrypoint": "next_pair",
+          "budget": {
+            "enabled": false,
+            "unit": "line_step",
+            "failureMode": "hard_fail"
+          },
+          "tests": {
+            "run": [
+              {
+                "id": "ground-to-one",
+                "input": {
+                  "a": 1,
+                  "b": 1
+                },
+                "expected": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "id": "two-to-three",
+                "input": {
+                  "a": 2,
+                  "b": 3
+                },
+                "expected": [
+                  3,
+                  5
+                ]
+              }
+            ],
+            "submit": [
+              {
+                "id": "ground-to-one",
+                "input": {
+                  "a": 1,
+                  "b": 1
+                },
+                "expected": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "id": "two-to-three",
+                "input": {
+                  "a": 2,
+                  "b": 3
+                },
+                "expected": [
+                  3,
+                  5
+                ]
+              }
+            ],
+            "replayCaseId": "two-to-three"
+          }
+        },
+        {
+          "id": "boss-old-bramblehorn",
+          "entrypoint": "Solution().climbStairs",
+          "budget": {
+            "enabled": false,
+            "unit": "line_step",
+            "failureMode": "hard_fail"
+          },
+          "tests": {
+            "run": [
+              {
+                "id": "boss-2",
+                "input": {
+                  "n": 2
+                },
+                "expected": 2
+              },
+              {
+                "id": "boss-5",
+                "input": {
+                  "n": 5
+                },
+                "expected": 8
+              },
+              {
+                "id": "boss-10",
+                "input": {
+                  "n": 10
+                },
+                "expected": 89
+              }
+            ],
+            "submit": [
+              {
+                "id": "boss-2",
+                "input": {
+                  "n": 2
+                },
+                "expected": 2
+              },
+              {
+                "id": "boss-5",
+                "input": {
+                  "n": 5
+                },
+                "expected": 8
+              },
+              {
+                "id": "boss-10",
+                "input": {
+                  "n": 10
+                },
+                "expected": 89
+              }
+            ],
+            "replayCaseId": "boss-10"
+          }
+        }
+      ]
     },
     {
-      "id": "patience-route-scroll",
-      "entrypoint": "fill_scroll",
-      "budget": {
-        "enabled": false,
-        "unit": "line_step",
-        "failureMode": "hard_fail"
+      "schemaVersion": "quest-private-pack.v1",
+      "slug": "spun-vault-binary-search",
+      "runtime": {
+        "timeLimitMs": 2000,
+        "timelineEventCap": 3000
       },
-      "tests": {
-        "run": [
-          {
-            "id": "scroll-2",
-            "input": {
-              "n": 2
-            },
-            "expected": [
-              1,
-              1,
-              2
-            ]
+      "challenges": [
+        {
+          "id": "vault-keepers-ledger",
+          "entrypoint": "find_chest",
+          "budget": {
+            "enabled": true,
+            "unit": "array_open",
+            "failureMode": "hard_fail"
           },
-          {
-            "id": "scroll-5",
-            "input": {
-              "n": 5
-            },
-            "expected": [
-              1,
-              1,
-              2,
-              3,
-              5,
-              8
-            ]
-          },
-          {
-            "id": "scroll-10",
-            "input": {
-              "n": 10
-            },
-            "expected": [
-              1,
-              1,
-              2,
-              3,
-              5,
-              8,
-              13,
-              21,
-              34,
-              55,
-              89
-            ]
+          "tests": {
+            "run": [
+              {
+                "id": "ledger-first",
+                "input": {
+                  "nums": [
+                    5,
+                    12,
+                    18,
+                    23,
+                    31,
+                    40,
+                    47,
+                    55,
+                    63,
+                    71,
+                    84,
+                    96
+                  ],
+                  "target": 5
+                },
+                "expected": 0
+              },
+              {
+                "id": "ledger-missing",
+                "input": {
+                  "nums": [
+                    5,
+                    12,
+                    18,
+                    23,
+                    31,
+                    40,
+                    47,
+                    55,
+                    63,
+                    71,
+                    84,
+                    96
+                  ],
+                  "target": 50
+                },
+                "expected": -1
+              },
+              {
+                "id": "ledger-12",
+                "input": {
+                  "nums": [
+                    5,
+                    12,
+                    18,
+                    23,
+                    31,
+                    40,
+                    47,
+                    55,
+                    63,
+                    71,
+                    84,
+                    96
+                  ],
+                  "target": 84
+                },
+                "expected": 10
+              }
+            ],
+            "submit": [
+              {
+                "id": "ledger-first",
+                "input": {
+                  "nums": [
+                    5,
+                    12,
+                    18,
+                    23,
+                    31,
+                    40,
+                    47,
+                    55,
+                    63,
+                    71,
+                    84,
+                    96
+                  ],
+                  "target": 5
+                },
+                "expected": 0
+              },
+              {
+                "id": "ledger-missing",
+                "input": {
+                  "nums": [
+                    5,
+                    12,
+                    18,
+                    23,
+                    31,
+                    40,
+                    47,
+                    55,
+                    63,
+                    71,
+                    84,
+                    96
+                  ],
+                  "target": 50
+                },
+                "expected": -1
+              },
+              {
+                "id": "ledger-12",
+                "input": {
+                  "nums": [
+                    5,
+                    12,
+                    18,
+                    23,
+                    31,
+                    40,
+                    47,
+                    55,
+                    63,
+                    71,
+                    84,
+                    96
+                  ],
+                  "target": 84
+                },
+                "expected": 10
+              }
+            ],
+            "replayCaseId": "ledger-12"
           }
-        ],
-        "submit": [
-          {
-            "id": "scroll-2",
-            "input": {
-              "n": 2
-            },
-            "expected": [
-              1,
-              1,
-              2
-            ]
+        },
+        {
+          "id": "vault-find-the-seam",
+          "entrypoint": "find_seam",
+          "budget": {
+            "enabled": true,
+            "unit": "array_open",
+            "failureMode": "hard_fail"
           },
-          {
-            "id": "scroll-5",
-            "input": {
-              "n": 5
-            },
-            "expected": [
-              1,
-              1,
-              2,
-              3,
-              5,
-              8
-            ]
-          },
-          {
-            "id": "scroll-10",
-            "input": {
-              "n": 10
-            },
-            "expected": [
-              1,
-              1,
-              2,
-              3,
-              5,
-              8,
-              13,
-              21,
-              34,
-              55,
-              89
-            ]
+          "tests": {
+            "run": [
+              {
+                "id": "seam-unspun",
+                "input": {
+                  "nums": [
+                    5,
+                    12,
+                    18,
+                    23,
+                    31,
+                    40,
+                    47,
+                    55,
+                    63,
+                    71,
+                    84,
+                    96
+                  ]
+                },
+                "expected": 0
+              },
+              {
+                "id": "seam-two",
+                "input": {
+                  "nums": [
+                    61,
+                    14
+                  ]
+                },
+                "expected": 1
+              },
+              {
+                "id": "seam-12",
+                "input": {
+                  "nums": [
+                    40,
+                    47,
+                    55,
+                    63,
+                    71,
+                    84,
+                    96,
+                    5,
+                    12,
+                    18,
+                    23,
+                    31
+                  ]
+                },
+                "expected": 7
+              }
+            ],
+            "submit": [
+              {
+                "id": "seam-unspun",
+                "input": {
+                  "nums": [
+                    5,
+                    12,
+                    18,
+                    23,
+                    31,
+                    40,
+                    47,
+                    55,
+                    63,
+                    71,
+                    84,
+                    96
+                  ]
+                },
+                "expected": 0
+              },
+              {
+                "id": "seam-two",
+                "input": {
+                  "nums": [
+                    61,
+                    14
+                  ]
+                },
+                "expected": 1
+              },
+              {
+                "id": "seam-12",
+                "input": {
+                  "nums": [
+                    40,
+                    47,
+                    55,
+                    63,
+                    71,
+                    84,
+                    96,
+                    5,
+                    12,
+                    18,
+                    23,
+                    31
+                  ]
+                },
+                "expected": 7
+              }
+            ],
+            "replayCaseId": "seam-12"
           }
-        ],
-        "replayCaseId": "scroll-10"
-      }
-    },
-    {
-      "id": "patience-two-slot-pouch",
-      "entrypoint": "next_pair",
-      "budget": {
-        "enabled": false,
-        "unit": "line_step",
-        "failureMode": "hard_fail"
-      },
-      "tests": {
-        "run": [
-          {
-            "id": "ground-to-one",
-            "input": {
-              "a": 1,
-              "b": 1
-            },
-            "expected": [
-              1,
-              2
-            ]
+        },
+        {
+          "id": "vault-smooth-stretch",
+          "entrypoint": "next_half",
+          "budget": {
+            "enabled": true,
+            "unit": "array_open",
+            "failureMode": "hard_fail",
+            "absoluteLimit": 3
           },
-          {
-            "id": "two-to-three",
-            "input": {
-              "a": 2,
-              "b": 3
-            },
-            "expected": [
-              3,
-              5
-            ]
+          "tests": {
+            "run": [
+              {
+                "id": "stretch-found",
+                "input": {
+                  "nums": [
+                    40,
+                    47,
+                    55,
+                    63,
+                    71,
+                    84,
+                    96,
+                    5,
+                    12,
+                    18,
+                    23,
+                    31
+                  ],
+                  "lo": 0,
+                  "hi": 11,
+                  "target": 84
+                },
+                "expected": "found"
+              },
+              {
+                "id": "stretch-left",
+                "input": {
+                  "nums": [
+                    40,
+                    47,
+                    55,
+                    63,
+                    71,
+                    84,
+                    96,
+                    5,
+                    12,
+                    18,
+                    23,
+                    31
+                  ],
+                  "lo": 0,
+                  "hi": 11,
+                  "target": 47
+                },
+                "expected": "left"
+              },
+              {
+                "id": "stretch-12",
+                "input": {
+                  "nums": [
+                    40,
+                    47,
+                    55,
+                    63,
+                    71,
+                    84,
+                    96,
+                    5,
+                    12,
+                    18,
+                    23,
+                    31
+                  ],
+                  "lo": 0,
+                  "hi": 11,
+                  "target": 18
+                },
+                "expected": "right"
+              }
+            ],
+            "submit": [
+              {
+                "id": "stretch-found",
+                "input": {
+                  "nums": [
+                    40,
+                    47,
+                    55,
+                    63,
+                    71,
+                    84,
+                    96,
+                    5,
+                    12,
+                    18,
+                    23,
+                    31
+                  ],
+                  "lo": 0,
+                  "hi": 11,
+                  "target": 84
+                },
+                "expected": "found"
+              },
+              {
+                "id": "stretch-left",
+                "input": {
+                  "nums": [
+                    40,
+                    47,
+                    55,
+                    63,
+                    71,
+                    84,
+                    96,
+                    5,
+                    12,
+                    18,
+                    23,
+                    31
+                  ],
+                  "lo": 0,
+                  "hi": 11,
+                  "target": 47
+                },
+                "expected": "left"
+              },
+              {
+                "id": "stretch-12",
+                "input": {
+                  "nums": [
+                    40,
+                    47,
+                    55,
+                    63,
+                    71,
+                    84,
+                    96,
+                    5,
+                    12,
+                    18,
+                    23,
+                    31
+                  ],
+                  "lo": 0,
+                  "hi": 11,
+                  "target": 18
+                },
+                "expected": "right"
+              }
+            ],
+            "replayCaseId": "stretch-12"
           }
-        ],
-        "submit": [
-          {
-            "id": "ground-to-one",
-            "input": {
-              "a": 1,
-              "b": 1
-            },
-            "expected": [
-              1,
-              2
-            ]
+        },
+        {
+          "id": "boss-mimic-king",
+          "entrypoint": "Solution().search",
+          "budget": {
+            "enabled": true,
+            "unit": "array_open",
+            "failureMode": "hard_fail"
           },
-          {
-            "id": "two-to-three",
-            "input": {
-              "a": 2,
-              "b": 3
-            },
-            "expected": [
-              3,
-              5
-            ]
+          "tests": {
+            "run": [
+              {
+                "id": "boss-two-trap",
+                "input": {
+                  "nums": [
+                    61,
+                    14
+                  ],
+                  "target": 14
+                },
+                "expected": 1
+              },
+              {
+                "id": "boss-forged",
+                "input": {
+                  "nums": [
+                    40,
+                    47,
+                    55,
+                    63,
+                    71,
+                    84,
+                    96,
+                    5,
+                    12,
+                    18,
+                    23,
+                    31
+                  ],
+                  "target": 50
+                },
+                "expected": -1
+              },
+              {
+                "id": "boss-12",
+                "input": {
+                  "nums": [
+                    40,
+                    47,
+                    55,
+                    63,
+                    71,
+                    84,
+                    96,
+                    5,
+                    12,
+                    18,
+                    23,
+                    31
+                  ],
+                  "target": 18
+                },
+                "expected": 9
+              }
+            ],
+            "submit": [
+              {
+                "id": "boss-two-trap",
+                "input": {
+                  "nums": [
+                    61,
+                    14
+                  ],
+                  "target": 14
+                },
+                "expected": 1
+              },
+              {
+                "id": "boss-forged",
+                "input": {
+                  "nums": [
+                    40,
+                    47,
+                    55,
+                    63,
+                    71,
+                    84,
+                    96,
+                    5,
+                    12,
+                    18,
+                    23,
+                    31
+                  ],
+                  "target": 50
+                },
+                "expected": -1
+              },
+              {
+                "id": "boss-12",
+                "input": {
+                  "nums": [
+                    40,
+                    47,
+                    55,
+                    63,
+                    71,
+                    84,
+                    96,
+                    5,
+                    12,
+                    18,
+                    23,
+                    31
+                  ],
+                  "target": 18
+                },
+                "expected": 9
+              }
+            ],
+            "replayCaseId": "boss-12"
           }
-        ],
-        "replayCaseId": "two-to-three"
-      }
-    },
-    {
-      "id": "boss-old-bramblehorn",
-      "entrypoint": "Solution().climbStairs",
-      "budget": {
-        "enabled": false,
-        "unit": "line_step",
-        "failureMode": "hard_fail"
-      },
-      "tests": {
-        "run": [
-          {
-            "id": "boss-2",
-            "input": {
-              "n": 2
-            },
-            "expected": 2
-          },
-          {
-            "id": "boss-5",
-            "input": {
-              "n": 5
-            },
-            "expected": 8
-          },
-          {
-            "id": "boss-10",
-            "input": {
-              "n": 10
-            },
-            "expected": 89
-          }
-        ],
-        "submit": [
-          {
-            "id": "boss-2",
-            "input": {
-              "n": 2
-            },
-            "expected": 2
-          },
-          {
-            "id": "boss-5",
-            "input": {
-              "n": 5
-            },
-            "expected": 8
-          },
-          {
-            "id": "boss-10",
-            "input": {
-              "n": 10
-            },
-            "expected": 89
-          }
-        ],
-        "replayCaseId": "boss-10"
-      }
+        }
+      ]
     }
   ]
 }

@@ -4,7 +4,8 @@ export const RUN_SCHEMA_VERSION = "quest-coder.run.v1" as const;
  * runner/private_pack.py ALLOWED_PACKS; tests/unit/pack-registry.test.ts checks both against content/).
  */
 export const PACK_CHALLENGE_IDS: Readonly<Record<string, readonly string[]>> = {
-  "forest-of-patience-climbing-stairs": ["patience-last-jump", "patience-route-scroll", "patience-two-slot-pouch", "boss-old-bramblehorn"]
+  "forest-of-patience-climbing-stairs": ["patience-last-jump", "patience-route-scroll", "patience-two-slot-pouch", "boss-old-bramblehorn"],
+  "spun-vault-binary-search": ["vault-keepers-ledger", "vault-find-the-seam", "vault-smooth-stretch", "boss-mimic-king"]
 };
 
 export type RunMode = "run" | "submit";
