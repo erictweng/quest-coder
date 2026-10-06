@@ -11,15 +11,31 @@
 # (one file per region at /app/packs), so there is nothing to rotate by hand and no size limit.
 #   ROTATE_TOKEN=1  issue a new runner token (then update QUEST_CODER_RUNNER_TOKEN in Vercel)
 #   REGION=...      defaults to us-west1 (close to Vercel's sfo1)
+#   STAGING=1       deploy the load-test twin (quest-coder-runner-staging, its own token) instead of production
+#   RUN_SLOTS=2     Submits each instance grades at once; Cloud Run's --concurrency is set to the same number
+#   MAX_INSTANCES=12, MIN_INSTANCES=0, CPU=1, MEMORY=512Mi   capacity settings (staging must match production)
 #
 # The token goes straight into Secret Manager. Neither it nor the hidden tests are printed or committed.
 set -euo pipefail
 
 PROJECT_ID="${PROJECT_ID:-$(gcloud config get-value project 2>/dev/null)}"
 REGION="${REGION:-us-west1}"
-SERVICE="quest-coder-runner"
+if [ "${STAGING:-0}" = "1" ]; then
+  SERVICE="quest-coder-runner-staging"
+else
+  SERVICE="quest-coder-runner"
+fi
 REPOSITORY="quest-coder"
-TOKEN_SECRET="quest-coder-runner-token"
+# Staging gets its own token, so a load-test token can never reach the production runner.
+TOKEN_SECRET="${SERVICE}-token"
+RUN_SLOTS="${RUN_SLOTS:-2}"
+MAX_INSTANCES="${MAX_INSTANCES:-12}"
+MIN_INSTANCES="${MIN_INSTANCES:-0}"
+CPU="${CPU:-1}"
+MEMORY="${MEMORY:-512Mi}"
+case "$RUN_SLOTS" in [1-8]) ;; *) echo "RUN_SLOTS must be a whole number from 1 to 8." >&2; exit 1 ;; esac
+case "$MAX_INSTANCES" in ''|*[!0-9]*) echo "MAX_INSTANCES must be a whole number." >&2; exit 1 ;; esac
+case "$MIN_INSTANCES" in ''|*[!0-9]*) echo "MIN_INSTANCES must be a whole number." >&2; exit 1 ;; esac
 RUNNER_SA_NAME="quest-coder-runner"
 BUILD_SA_NAME="quest-coder-builder"
 
@@ -115,22 +131,25 @@ for attempt in 1 2 3; do
 done
 [ "$built" = 1 ] || { echo "Image build failed after 3 attempts." >&2; exit 1; }
 
-step "Deploy ${SERVICE}"
+step "Deploy ${SERVICE}: ${RUN_SLOTS} Submits per instance (concurrency ${RUN_SLOTS}), ${MIN_INSTANCES}-${MAX_INSTANCES} instances, ${CPU} CPU / ${MEMORY}"
+# --concurrency equals RUN_SLOTS: Cloud Run never sends an instance more Submits than it can grade, so a full
+# instance makes Cloud Run start another one instead of the runner turning players away with "busy".
 gcloud run deploy "$SERVICE" \
   --image "$IMAGE" --region "$REGION" --project "$PROJECT_ID" \
   --service-account "$RUNNER_SA" \
   --execution-environment gen2 --port 8787 \
-  --cpu 1 --memory 512Mi --concurrency 4 --min-instances 0 --max-instances 3 --timeout 15 --cpu-boost \
+  --cpu "$CPU" --memory "$MEMORY" --concurrency "$RUN_SLOTS" \
+  --min-instances "$MIN_INSTANCES" --max-instances "$MAX_INSTANCES" --timeout 15 --cpu-boost \
   --network default --subnet default --vpc-egress all-traffic \
   --allow-unauthenticated \
-  --set-env-vars "QUEST_CODER_RUNNER_HOST=0.0.0.0,QUEST_CODER_PACK_DIR=/app/packs" \
+  --set-env-vars "QUEST_CODER_RUNNER_HOST=0.0.0.0,QUEST_CODER_PACK_DIR=/app/packs,QUEST_CODER_RUN_SLOTS=${RUN_SLOTS}" \
   --set-secrets "QUEST_CODER_RUNNER_TOKEN=${TOKEN_SECRET}:latest"
 
 URL="$(gcloud run services describe "$SERVICE" --region "$REGION" --project "$PROJECT_ID" --format 'value(status.url)')"
 
 step "Smoke test ${URL}"
 TOKEN="$(gcloud secrets versions access latest --secret "$TOKEN_SECRET" --project "$PROJECT_ID")"
-RUNNER_URL="$URL" RUNNER_TOKEN="$TOKEN" python3 - <<'PY'
+RUNNER_URL="$URL" RUNNER_TOKEN="$TOKEN" RUN_SLOTS="$RUN_SLOTS" python3 - <<'PY'
 import json, os, urllib.error, urllib.request
 url, token = os.environ["RUNNER_URL"], os.environ["RUNNER_TOKEN"]
 def call(path, body=None, auth=True):
@@ -160,11 +179,25 @@ import glob
 regions = sorted(json.load(open(path))["slug"] for path in glob.glob("content/server/*.json"))
 loaded = call("/ready")[1].get("regions", [])
 missing = [slug for slug in regions if slug not in loaded]
+checks.append(("runner grades " + os.environ["RUN_SLOTS"] + " at once (matches Cloud Run concurrency)", call("/ready")[1].get("runSlots") == int(os.environ["RUN_SLOTS"])))
 checks.append(("hidden-case pack covers every region" + (f" (missing {', '.join(missing)}: is it registered in runner/private_pack.py and content/server?)" if missing else ""), not missing))
 for name, ok in checks: print(("PASS " if ok else "FAIL ") + name)
 raise SystemExit(0 if all(ok for _, ok in checks) else 1)
 PY
 unset TOKEN
+
+if [ "$SERVICE" != "quest-coder-runner" ]; then
+  cat <<EOF
+
+Staging runner is live: ${URL}
+It is only for load tests; the app never calls it. Run the load test from the repository root:
+  RUNNER_URL=${URL} RUNNER_TOKEN="\$(gcloud secrets versions access latest --secret ${TOKEN_SECRET} --project ${PROJECT_ID})" \\
+    node scripts/load_test_runner.ts
+Delete it afterwards (it costs nothing while idle with MIN_INSTANCES=0):
+  gcloud run services delete ${SERVICE} --region ${REGION} --project ${PROJECT_ID}
+EOF
+  exit 0
+fi
 
 cat <<EOF
 

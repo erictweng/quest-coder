@@ -5,6 +5,7 @@ from __future__ import annotations
 import hmac
 import json
 import os
+import secrets
 import subprocess
 import sys
 import threading
@@ -33,7 +34,34 @@ HIDDEN_ERROR_MESSAGES = {
     "loop_guard": "The code did not finish in time on a hidden case.",
     "off_end_read": "The code read outside a list on a hidden case.",
 }
-RUN_SLOTS = threading.BoundedSemaphore(value=2)
+RUN_SLOTS_ENV = "QUEST_CODER_RUN_SLOTS"
+DEFAULT_RUN_SLOTS = 2
+MAX_RUN_SLOTS = 8
+
+
+def run_slot_count(raw: str | None = None) -> int:
+    """How many Submits this instance grades at once. Cloud Run's --concurrency must equal it.
+
+    If Cloud Run may send more requests than there are slots, the extras get an instant 429 and Cloud Run
+    never starts another instance for them. Equal numbers mean a full instance makes Cloud Run add one.
+    A bad value stops the runner at startup instead of silently grading with the wrong capacity.
+    """
+    raw = os.environ.get(RUN_SLOTS_ENV, "") if raw is None else raw
+    if not raw.strip():
+        return DEFAULT_RUN_SLOTS
+    if not raw.strip().isdigit():
+        raise ValueError(f"{RUN_SLOTS_ENV} must be a whole number from 1 to {MAX_RUN_SLOTS}")
+    value = int(raw.strip())
+    if not 1 <= value <= MAX_RUN_SLOTS:
+        raise ValueError(f"{RUN_SLOTS_ENV} must be a whole number from 1 to {MAX_RUN_SLOTS}")
+    return value
+
+
+RUN_SLOT_COUNT = run_slot_count()
+RUN_SLOTS = threading.BoundedSemaphore(value=RUN_SLOT_COUNT)
+# Random per-process label, sent on every reply so a load test can count how many instances served it.
+# It identifies nothing but this process's lifetime.
+INSTANCE_ID = secrets.token_hex(4)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -49,7 +77,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(401, {"error": "unauthorized", "code": "unauthorized"})
         if self.path in {"/ready", "/readyz"}:
             # Which regions the mounted pack can grade (slugs only, no case data).
-            return self.reply(200, {"status": "ok", "version": "runner-service-v1", "regions": loaded_regions()})
+            return self.reply(200, {"status": "ok", "version": "runner-service-v1", "regions": loaded_regions(), "runSlots": RUN_SLOT_COUNT})
         self.reply(200, {"status": "ok", "version": "runner-service-v1"})
 
     def do_POST(self):
@@ -100,6 +128,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("content-type", "application/json")
         self.send_header("content-length", str(len(body)))
         self.send_header("cache-control", "no-store")
+        self.send_header("x-runner-instance", INSTANCE_ID)
         self.send_header("connection", "close")
         self.end_headers()
         self.wfile.write(body)
