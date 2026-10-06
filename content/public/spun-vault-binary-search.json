@@ -3,7 +3,7 @@
   "id": "spun-vault-binary-search",
   "slug": "spun-vault-binary-search",
   "title": "Binary Search: The Spun Vault",
-  "status": "preview",
+  "status": "validated",
   "metadata": {
     "displayName": "Search in Rotated Sorted Array",
     "shortDescription": "Learn binary search in a royal vault whose treasure carousel was spun.",

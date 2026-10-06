@@ -76,6 +76,8 @@ export type Finale = {
   skillName?: string;
   skillXp: number;
   levelUp: LevelUp | null;
+  /** The region this boss reveals, if any. */
+  nextRegion?: { slug: string; title: string; blurb: string; art: SpriteName };
 };
 
 type Entry = { key: string; icon: SpriteName; item: string; amount: string };
@@ -123,11 +125,19 @@ export function BossFinale({ finale, onDone }: { finale: Finale; onDone: () => v
             <span className="mq-scroll__rod" aria-hidden="true" />
           </div>
         ) : (
-          <div className="mq-finale__body">
-            <div className="mq-finale__fog" aria-hidden="true"><PixelSprite name="tree" scale={4} /><PixelSprite name="lock" scale={3} /></div>
-            <p><b>Next region: ???</b></p>
-            <p>The fog hasn&apos;t lifted yet. New regions are coming soon.</p>
-          </div>
+          finale.nextRegion ? (
+            <div className="mq-finale__body" data-testid="finale-next-region">
+              <div className="mq-finale__fog mq-finale__fog--open" aria-hidden="true"><PixelSprite name={finale.nextRegion.art} scale={5} /></div>
+              <p><b>Next region: {finale.nextRegion.title.replace(/^[^:]*:\s*/, "")}</b></p>
+              <p>The fog lifts on the map. {finale.nextRegion.blurb}</p>
+            </div>
+          ) : (
+            <div className="mq-finale__body">
+              <div className="mq-finale__fog" aria-hidden="true"><PixelSprite name="tree" scale={4} /><PixelSprite name="lock" scale={3} /></div>
+              <p><b>Next region: ???</b></p>
+              <p>The fog hasn&apos;t lifted yet. New regions are coming soon.</p>
+            </div>
+          )
         )}
         <div className="mq-finale__actions">
           {step < 2 ? (

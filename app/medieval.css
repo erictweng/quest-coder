@@ -900,3 +900,8 @@ button.mq-hm-pin:hover { filter: brightness(1.05); transform: translateY(-2px); 
   linear-gradient(var(--mq-textMuted), var(--mq-textMuted)) 3px 0 / 2px 11px no-repeat,
   linear-gradient(var(--mq-oakLight), var(--mq-oakLight)) 1px 9px / 6px 7px no-repeat; }
 .mq-wheel__picks i.is-used { opacity: 0.22; }
+
+/* ── Region 2 released: the Spun Vault's look (map props, Campaigns tile + banner, finale) ── */
+.mq-camp__art--vault { background: #6B5A78; }
+.mq-camp-banner--vault { background: repeating-linear-gradient(0deg, #3A3746 0 22px, #2B2933 22px 24px) top / 100% 48% no-repeat, #5A3A22; }
+.mq-finale__fog--open { opacity: 1; background: #3A3746; }
