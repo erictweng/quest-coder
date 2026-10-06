@@ -901,23 +901,49 @@ button.mq-hm-pin:hover { filter: brightness(1.05); transform: translateY(-2px); 
   .mq-subs tbody th, .mq-subs td { padding: 10px 5px; font-size: 15px; }
 }
 
-/* ── Region 2: the Spun Vault wheel (combat log) ── */
-.mq-wheel { margin: 0 0 12px; display: grid; gap: 8px; }
-.mq-wheel svg { display: block; width: 100%; max-width: 480px; height: auto; margin: 0 auto; }
-.mq-wheel svg text { font-family: var(--mq-digits), ui-monospace, monospace; font-weight: 700; }
-.mq-wheel__num { font-size: 12px; }
-.mq-wheel__idx { font-size: 10px; font-weight: 400 !important; }
-.mq-wheel__big { font-size: 15px; }
-.mq-wheel__lantern { font-size: 10px; }
-.mq-wheel__gate { font-size: 8px; }
-.mq-wheel__cap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; font-size: 15px; color: var(--mq-textMuted); }
-.mq-wheel__cap b { color: var(--mq-text); }
-.mq-wheel__picks { display: inline-flex; align-items: center; gap: 8px; }
-.mq-wheel__picks > span { display: inline-flex; gap: 3px; }
-.mq-wheel__picks i { width: 8px; height: 16px; background:
+/* ── Region 2: the Spun Vault as a row of chests (combat log) ── */
+.mq-vault { margin: 0 0 12px; display: grid; gap: 6px; min-width: 0; --chest: 56px; }
+.mq-vault__edges { display: flex; justify-content: space-between; gap: 8px; min-height: 20px; }
+.mq-vault__edges > span { display: inline-flex; gap: 4px; }
+.mq-vault__track { overflow-x: auto; overflow-y: hidden; border: 3px solid var(--mq-stone2); background: var(--mq-stone); padding: 14px 12px 6px; scrollbar-width: thin; }
+.mq-vault__track:focus-visible { outline: 3px solid var(--mq-gold); outline-offset: 2px; }
+.mq-vault__lane { display: flex; align-items: flex-start; gap: 6px; width: max-content; }
+.mq-vault__slot { position: relative; flex: none; width: var(--chest); display: flex; flex-direction: column; align-items: center; gap: 3px; padding-top: 8px; }
+/* The gold bracket over the live range lo..hi: one bar segment per chest, bridging the gap to the next. */
+.mq-vault__slot.is-live::before { content: ""; position: absolute; top: 0; left: -3px; right: -3px; height: 4px; background: var(--mq-gold); }
+.mq-vault__idx { font-family: var(--mq-digits), ui-monospace, monospace; font-size: 12px; color: var(--mq-textMuted); }
+.mq-vault__chest { position: relative; width: var(--chest); height: calc(var(--chest) * 0.82); }
+.mq-vault__chest svg { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.mq-vault__slot.is-chalked .mq-vault__chest > svg:first-child { opacity: 0.4; filter: grayscale(1); }
+.mq-vault__chalk { position: absolute; inset: 2px 6px; width: auto !important; height: auto !important; }
+.mq-vault__chalk path { stroke: #EDEAE2; stroke-width: 1.4; stroke-linecap: square; fill: none; }
+.mq-vault__slot.is-reading .mq-vault__chest { outline: 2px solid var(--mq-gold); outline-offset: 2px; }
+.mq-vault__slot.is-found .mq-vault__chest { filter: drop-shadow(0 0 6px var(--mq-gold)); transform: translateY(-3px); }
+.mq-vault__tag { min-width: 44px; height: 22px; padding: 0 4px; display: grid; place-items: center; font-family: var(--mq-digits), ui-monospace, monospace; font-size: 13px; font-weight: 700;
+  background: var(--mq-stone2); border: 2px solid var(--mq-stoneLight); color: var(--mq-textMuted); }
+.mq-vault__tag.is-open { background: var(--mq-parchment); color: var(--mq-ink); border-color: var(--mq-gold); }
+.mq-vault__slot.is-found .mq-vault__tag { border-width: 3px; }
+.mq-vault__slot.is-chalked .mq-vault__tag { text-decoration: line-through; }
+.mq-vault__lanterns { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 54px; }
+.mq-vault__lantern { font-size: 12px; font-weight: 700; line-height: 14px; padding: 1px 4px; background: var(--mq-stone2); border: 2px solid currentColor; white-space: nowrap; }
+.mq-vault__lantern--lo { color: var(--mq-sapphire); }
+.mq-vault__lantern--mid { color: var(--mq-gold); }
+.mq-vault__lantern--hi { color: var(--mq-amethyst); }
+.mq-vault__stretch { flex: none; align-self: center; margin-top: -24px; width: 96px; padding: 6px 8px; border: 2px dashed var(--mq-stoneLight); color: var(--mq-textMuted); font-size: 12px; line-height: 15px; text-align: center; display: grid; }
+.mq-vault__stretch b, .mq-vault__stretch small { font-family: var(--mq-digits), ui-monospace, monospace; }
+.mq-vault__stretch.is-live { border-color: var(--mq-gold); color: var(--mq-text); }
+.mq-vault__seam { flex: none; position: relative; width: 0; align-self: stretch; margin: 0 -3px; border-left: 2px dashed var(--mq-amethyst); }
+.mq-vault__seam > span { position: absolute; bottom: 2px; left: 4px; font-size: 11px; color: var(--mq-amethyst); }
+.mq-vault__cap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; font-size: 15px; color: var(--mq-textMuted); }
+.mq-vault__cap b { color: var(--mq-text); }
+.mq-vault__picks { display: inline-flex; align-items: center; gap: 8px; }
+.mq-vault__picks > span { display: inline-flex; gap: 3px; }
+.mq-vault__picks i { width: 8px; height: 16px; background:
   linear-gradient(var(--mq-textMuted), var(--mq-textMuted)) 3px 0 / 2px 11px no-repeat,
   linear-gradient(var(--mq-oakLight), var(--mq-oakLight)) 1px 9px / 6px 7px no-repeat; }
-.mq-wheel__picks i.is-used { opacity: 0.22; }
+.mq-vault__picks i.is-used { opacity: 0.22; }
+@media (max-width: 639px) { .mq-vault { --chest: 46px; } }
+@media (prefers-reduced-motion: reduce) { .mq-vault__slot.is-found .mq-vault__chest { transform: none; } }
 
 /* ── Region 2 released: the Spun Vault's look (map props, Campaigns tile + banner, finale) ── */
 .mq-camp__art--vault { background: #6B5A78; }

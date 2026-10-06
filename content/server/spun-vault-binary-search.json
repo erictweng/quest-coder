@@ -47,8 +47,8 @@
   },
   "scene": {
     "type": "array",
-    "renderer": "vault-wheel-v1",
-    "smallInputMode": "wheel",
+    "renderer": "vault-row-v1",
+    "smallInputMode": "row",
     "largeInputMode": "ring",
     "visualTokens": {
       "read": "lockpick",
