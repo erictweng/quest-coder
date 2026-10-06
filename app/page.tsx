@@ -21,6 +21,7 @@ import type { HubQuest, HubRegion } from "../components/hub/types";
 import type { Attempt, BaseChallenge, Challenge, Pack, ReviewRecord, RewardGrant, RewardWallet, RunResult, TimelineEvent } from "../lib/game-types";
 import { SignInControls } from "../components/sign-in-controls";
 import { AvatarButton, TabBar, TopBar, type NavTarget } from "../components/frame/top-bar";
+import { Friends } from "../components/friends/friends-book";
 import type { StatBarData } from "../components/ui-bits";
 import { HintsPanel, ProblemDetails, SolutionGate } from "../components/solve/journal-panels";
 import { ActionBar, CodeEditor } from "../components/solve/action-bar";
@@ -1051,6 +1052,7 @@ export default function Home() {
           </section>
         )}
       </section>
+      <Friends visible={surface === "hub" && !finale} signedIn={Boolean(userName)} docked={notebookDocked} />
       {surface !== "solve" ? <TabBar surface={surface} onNavigate={navigate} /> : null}
     </main>
   );

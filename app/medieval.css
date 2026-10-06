@@ -949,3 +949,27 @@ button.mq-hm-pin:hover { filter: brightness(1.05); transform: translateY(-2px); 
 .mq-camp__art--vault { background: #6B5A78; }
 .mq-camp-banner--vault { background: repeating-linear-gradient(0deg, #3A3746 0 22px, #2B2933 22px 24px) top / 100% 48% no-repeat, #5A3A22; }
 .mq-finale__fog--open { opacity: 1; background: #3A3746; }
+
+/* ── Friends (C1): the toggle on the map and the friends book (Quest Notebook chrome) ── */
+.mq-friends-toggle { position: fixed; z-index: 55; right: 20px; bottom: 20px; }
+/* The map legend steps left so the Friends button never covers it. */
+@media (min-width: 640px) { .mq-hm-legend { right: 196px; } }
+.mq-friends-count { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 5px; background: var(--mq-inkRuby); color: var(--mq-parchment); font: 700 13px/1 var(--mq-digits), ui-monospace, monospace; }
+.mq-friend { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 10px; border: 2px solid var(--mq-parchmentEdge); background: var(--mq-parchment2); }
+.mq-friend--empty { grid-template-columns: 1fr; justify-items: start; }
+.mq-friend__av { display: grid; place-items: center; width: 44px; height: 44px; background: var(--mq-stone); border: 2px solid var(--mq-ink); }
+.mq-friend__name { display: block; font-size: 17px; color: var(--mq-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mq-friend__sub { display: block; font-size: 14px; color: var(--mq-inkMuted); }
+.mq-friend__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.mq-friend .mq-btn { min-height: 36px; padding: 2px 12px; font-size: 14px; }
+.mq-friend__head { margin: 6px 0 0; font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--mq-inkMuted); }
+.mq-friend-code { margin: 0; padding: 10px; text-align: center; font: 700 28px/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 4px; color: var(--mq-ink); background: var(--mq-parchment2); border: 3px dashed var(--mq-goldDark); user-select: all; }
+.mq-friend-input { flex: 1 1 10rem; min-width: 0; min-height: 40px; padding: 4px 10px; font: 700 18px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 2px; color: var(--mq-ink); background: var(--mq-parchment); border: 2px solid var(--mq-ink); text-transform: uppercase; }
+.mq-friend-input:focus-visible { outline: 3px solid var(--mq-goldDark); outline-offset: 2px; }
+@media (max-width: 639px) {
+  .mq-friends-toggle { right: 10px; bottom: 76px; }
+  .mq-friend { grid-template-columns: 40px minmax(0, 1fr); }
+  .mq-friend > .mq-btn, .mq-friend > .mq-friend__actions { grid-column: 1 / -1; justify-self: end; }
+  .mq-friend.mq-friend--empty { grid-template-columns: 1fr; }
+  .mq-friend.mq-friend--empty > .mq-btn { justify-self: start; }
+}

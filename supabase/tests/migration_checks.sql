@@ -104,6 +104,78 @@ end
 $$;
 
 -- RLS: an authenticated user reads only their own row; browser roles cannot write or call RPCs.
+
+-- Friends (202610070001): codes, requests, accept/decline, limits.
+do $$
+declare
+  a uuid := '00000000-0000-0000-0000-00000000000a';
+  b uuid := '00000000-0000-0000-0000-00000000000b';
+  c uuid := '00000000-0000-0000-0000-00000000000c';
+  sa jsonb; sb jsonb; sc jsonb; r jsonb; link text; old_code text;
+begin
+  sa := quest_coder.quest_coder_friends_state(a, 'Ada');
+  sb := quest_coder.quest_coder_friends_state(b, 'Bo');
+  sc := quest_coder.quest_coder_friends_state(c, 'Cy');
+  assert sa->>'code' ~ '^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$', format('code shape: %s', sa->>'code');
+  assert sa->>'code' <> sb->>'code', 'codes are unique';
+
+  r := quest_coder.quest_coder_friend_request(a, 'Ada', sa->>'code');
+  assert r->>'result' = 'self', format('own code: %s', r);
+  r := quest_coder.quest_coder_friend_request(a, 'Ada', 'ZZZZ-ZZZZ');
+  assert r->>'result' = 'not_found', format('unknown code: %s', r);
+  r := quest_coder.quest_coder_friend_request(a, 'Ada', sb->>'code');
+  assert r->>'result' = 'sent', format('send: %s', r);
+  assert jsonb_array_length(r->'state'->'outgoing') = 1, 'outgoing listed';
+  r := quest_coder.quest_coder_friend_request(a, 'Ada', sb->>'code');
+  assert r->>'result' = 'already_sent', format('resend: %s', r);
+
+  sb := quest_coder.quest_coder_friends_state(b, 'Bo');
+  assert jsonb_array_length(sb->'incoming') = 1 and sb->'incoming'->0->>'name' = 'Ada', format('incoming: %s', sb);
+  link := sb->'incoming'->0->>'id';
+  r := quest_coder.quest_coder_friend_respond(a, 'Ada', link::bigint, true);
+  assert r->>'result' = 'not_found', 'only the addressee can accept';
+  r := quest_coder.quest_coder_friend_respond(b, 'Bo', link::bigint, true);
+  assert r->>'result' = 'accepted' and jsonb_array_length(r->'state'->'friends') = 1, format('accept: %s', r);
+  assert (quest_coder.quest_coder_friends_state(a, 'Ada')->'friends'->0->>'name') = 'Bo', 'both see the friendship';
+  r := quest_coder.quest_coder_friend_request(b, 'Bo', sa->>'code');
+  assert r->>'result' = 'already_friends', format('already friends: %s', r);
+
+  -- Declines are silent: the sender still sees "sent", and asking again says already sent.
+  r := quest_coder.quest_coder_friend_request(c, 'Cy', sa->>'code');
+  assert r->>'result' = 'sent', 'c asks a';
+  link := quest_coder.quest_coder_friends_state(a, 'Ada')->'incoming'->0->>'id';
+  r := quest_coder.quest_coder_friend_respond(a, 'Ada', link::bigint, false);
+  assert r->>'result' = 'declined' and jsonb_array_length(r->'state'->'incoming') = 0, format('decline: %s', r);
+  sc := quest_coder.quest_coder_friends_state(c, 'Cy');
+  assert jsonb_array_length(sc->'outgoing') = 1, 'declined still shows as sent';
+  r := quest_coder.quest_coder_friend_request(c, 'Cy', sa->>'code');
+  assert r->>'result' = 'already_sent', format('no resend after decline: %s', r);
+  r := quest_coder.quest_coder_friend_remove(c, 'Cy', link::bigint);
+  assert jsonb_array_length(r->'outgoing') = 1, 'cancelling a declined request changes nothing';
+  -- a changes her mind and asks c: the link turns around.
+  r := quest_coder.quest_coder_friend_request(a, 'Ada', sc->>'code');
+  assert r->>'result' = 'sent', format('turn around: %s', r);
+  r := quest_coder.quest_coder_friend_request(c, 'Cy', sa->>'code');
+  assert r->>'result' = 'accepted', format('mutual request accepts: %s', r);
+
+  -- Remove, regenerate.
+  link := quest_coder.quest_coder_friends_state(a, 'Ada')->'friends'->0->>'id';
+  r := quest_coder.quest_coder_friend_remove(a, 'Ada', link::bigint);
+  assert jsonb_array_length(r->'friends') = 1, format('removed one friend: %s', r);
+  old_code := sa->>'code';
+  r := quest_coder.quest_coder_friend_regenerate_code(a, 'Ada Renamed');
+  assert r->>'code' <> old_code, 'new code';
+  assert (select display_name from quest_coder.players where user_id = a) = 'Ada Renamed', 'name follows the session';
+  r := quest_coder.quest_coder_friend_request(b, 'Bo', old_code);
+  assert r->>'result' = 'not_found', 'old code stops working';
+
+  -- Ten attempts an hour, wrong codes included.
+  for i in 1..12 loop r := quest_coder.quest_coder_friend_request(b, 'Bo', 'ZZZZ-ZZZZ'); end loop;
+  assert r->>'result' = 'rate_limited', format('rate limit: %s', r);
+  assert (select count(*) from quest_coder.friend_attempts where user_id = b) = 10, 'limited attempts are not recorded';
+end
+$$;
+
 set role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', false);
 do $$
@@ -128,6 +200,21 @@ begin
   begin
     perform quest_coder.quest_coder_record_activity('00000000-0000-0000-0000-00000000000b', current_date);
     raise exception 'authenticated activity RPC unexpectedly allowed';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform quest_coder.quest_coder_friends_state('00000000-0000-0000-0000-00000000000b', 'x');
+    raise exception 'authenticated friends RPC unexpectedly allowed';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform 1 from quest_coder.friend_links;
+    raise exception 'authenticated friend_links read unexpectedly allowed';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform 1 from quest_coder.players;
+    raise exception 'authenticated players read unexpectedly allowed';
   exception when insufficient_privilege then null;
   end;
 end

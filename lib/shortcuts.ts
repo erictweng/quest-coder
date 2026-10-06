@@ -19,3 +19,9 @@ export function isNotebookShortcut(event: KeyLike, target: TargetLike): boolean 
   if (event.key.toLowerCase() !== "q" || event.ctrlKey || event.metaKey || event.altKey || event.repeat || event.isComposing) return false;
   return !isTypingTarget(target);
 }
+
+/** F opens and closes the Friends book on the map; same typing rules as Q. */
+export function isFriendsShortcut(event: KeyLike, target: TargetLike): boolean {
+  if (event.key.toLowerCase() !== "f" || event.ctrlKey || event.metaKey || event.altKey || event.repeat || event.isComposing) return false;
+  return !isTypingTarget(target);
+}
