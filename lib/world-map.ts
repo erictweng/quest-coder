@@ -171,18 +171,32 @@ export function tornEdge(w: number, h: number): string {
   return `polygon(${pts.join(",")})`;
 }
 
+/** Thickness of the paper roll under the top bar: thin when the map is open, thickest when it is wound away. */
+export const ROLL_MIN = 10;
+export const ROLL_MAX = 28;
+/** Default dark gap under the bottom of the oak frame; the page passes the gap above the top bar so they match. */
+export const FRAME_GAP = 14;
+
 /** How far the page must scroll to roll the map up, and how much page there is in total. */
-export function rollMetrics({ viewportH, navH, peek, tabBar, bulletinH }: { viewportH: number; navH: number; peek: number; tabBar: number; bulletinH: number }) {
+export function rollMetrics({ viewportH, navH, peek, tabBar, bulletinH, gap = FRAME_GAP }: { viewportH: number; navH: number; peek: number; tabBar: number; bulletinH: number; gap?: number }) {
   const mapH = Math.max(320, viewportH - navH + 4 - peek - tabBar);
   const roll = mapH + 14;
-  const room = viewportH - navH - 30 - tabBar;
+  // Room for the board once the roll is at its thickest: from under the roll down to the gap above the bottom edge.
+  const room = viewportH - (navH - 4) - ROLL_MAX - gap - tabBar;
   const scrollHeight = viewportH + roll + Math.max(0, bulletinH - room);
   return { mapH, roll, scrollHeight };
 }
 
-/** Progress of the roll (0 = map open, 1 = rolled away) and how far the bulletin has scrolled past it. */
+/**
+ * Progress of the roll (0 = map open, 1 = rolled away), the roll's thickness, and where the bulletin sits.
+ * The bulletin hangs from the bottom of the roll: `bulletinY` = roll thickness − how far it has scrolled past,
+ * so it follows the roll smoothly and never jumps when the roll finishes.
+ */
 export function rollState(scrollY: number, roll: number) {
   const y = Math.max(0, scrollY);
   const rolled = Math.min(roll, y);
-  return { rolled, progress: roll ? rolled / roll : 0, bulletinOffset: Math.max(0, y - roll) };
+  const progress = roll ? rolled / roll : 0;
+  const rollH = Math.round(ROLL_MIN + progress * (ROLL_MAX - ROLL_MIN));
+  const bulletinOffset = Math.max(0, y - roll);
+  return { rolled, progress, bulletinOffset, rollH, bulletinY: rollH - bulletinOffset };
 }

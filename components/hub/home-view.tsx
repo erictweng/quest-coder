@@ -121,7 +121,9 @@ export function HomeView({ regions, currentQuestId, player, ready, focusRegion =
       const nav = document.querySelector(".mq-topbar-wrap") as HTMLElement | null;
       const navH = nav?.offsetHeight ?? 110;
       const bulletinH = bulletinRef.current?.offsetHeight ?? 0;
-      const m = rollMetrics({ viewportH: window.innerHeight, navH, peek: isPhone ? 34 : 46, tabBar: isPhone ? TAB_BAR : 0, bulletinH });
+      // The gap under the frame's bottom edge matches the gap above the top bar.
+      const gap = nav ? parseFloat(getComputedStyle(nav).paddingTop) || undefined : undefined;
+      const m = rollMetrics({ viewportH: window.innerHeight, navH, peek: isPhone ? 34 : 46, tabBar: isPhone ? TAB_BAR : 0, bulletinH, gap });
       // The page also holds the sticky top bar and padding; the spacer makes up the rest of the scroll length.
       const spacerH = spacerRef.current?.offsetHeight ?? 0;
       const other = Math.max(0, document.documentElement.scrollHeight - spacerH);
@@ -169,14 +171,14 @@ export function HomeView({ regions, currentQuestId, player, ready, focusRegion =
     const onScroll = () => {
       const { roll } = metrics.current;
       const s = rollState(window.scrollY, roll);
-      const rollH = Math.round(10 + s.progress * 18);
       if (sheetRef.current) {
         sheetRef.current.style.transform = `translateY(${-s.rolled}px)`;
         sheetRef.current.classList.toggle("is-gone", s.progress >= 1);
       }
-      if (bulletinRef.current) bulletinRef.current.style.transform = `translateY(${-s.bulletinOffset + (s.progress >= 1 ? rollH - 6 : 0)}px)`;
+      // The board hangs from the bottom of the roll (one formula for the whole scroll: no step when the roll ends).
+      if (bulletinRef.current) bulletinRef.current.style.transform = `translateY(${s.bulletinY}px)`;
       if (root) {
-        root.style.setProperty("--mq-roll-h", `${rollH}px`);
+        root.style.setProperty("--mq-roll-h", `${s.rollH}px`);
         root.style.setProperty("--mq-wind", `${9 - s.progress * 5}px`);
         if (s.progress > 0.3 && !hintSeen) {
           hintSeen = true;

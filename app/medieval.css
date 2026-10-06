@@ -600,12 +600,17 @@ body.mq-resizing { cursor: col-resize; user-select: none; }
 .mq-home { --mq-roll-h: 10px; --mq-side: 18px; }
 .mq-skip { position: fixed; z-index: 60; left: 12px; top: -80px; padding: 10px 14px; background: var(--mq-gold); color: var(--mq-stone); font-weight: 700; text-decoration: none; }
 .mq-skip:focus { top: 12px; }
-.mq-hm-roll { position: fixed; z-index: 41; left: calc(var(--mq-side) - 6px); right: calc(var(--mq-side) - 6px); height: var(--mq-roll-h); pointer-events: none; }
-.mq-hm-roll__paper { position: absolute; inset: 0 6px; border: 3px solid var(--mq-ink); border-top: 0; background: linear-gradient(#C9AF7C, #FFF6DD 35%, #F1E2BF 60%, #A8865A); overflow: hidden; }
+/* The top bar is framed in oak on every page (so its height never changes between screens). On Home the frame
+   continues past the roll and down the bulletin, closing at the bottom: one cabinet. Every layer shares the same
+   outer edge (--mq-side) and post width (--mq-post). */
+.mq-page { --mq-post: 10px; }
+.mq-page .mq-topbar { border: var(--mq-post) solid var(--mq-oak); border-bottom: 0; box-shadow: inset 4px 4px 0 var(--mq-oakEdge), inset -4px 0 0 var(--mq-oakEdge); }
+.mq-hm-roll { position: fixed; z-index: 41; left: var(--mq-side); right: var(--mq-side); height: var(--mq-roll-h); pointer-events: none; border-inline: var(--mq-post, 10px) solid var(--mq-oak); box-shadow: inset 4px 0 0 var(--mq-oakEdge), inset -4px 0 0 var(--mq-oakEdge); }
+.mq-hm-roll__paper { position: absolute; inset: 0 16px; border: 3px solid var(--mq-ink); border-top: 0; background: linear-gradient(#C9AF7C, #FFF6DD 35%, #F1E2BF 60%, #A8865A); overflow: hidden; }
 .mq-hm-roll__paper::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, transparent 0 var(--mq-wind, 9px), rgba(90, 58, 34, 0.3) var(--mq-wind, 9px) calc(var(--mq-wind, 9px) + 2px)); }
-.mq-hm-roll__cap { position: absolute; top: -4px; bottom: -2px; width: 12px; background: linear-gradient(90deg, var(--mq-goldDark), var(--mq-gold) 40%, var(--mq-goldDark)); border: 2px solid var(--mq-oakEdge); }
-.mq-hm-roll__cap--l { left: 0; } .mq-hm-roll__cap--r { right: 0; }
-.mq-hm-sheet { position: fixed; z-index: 20; left: var(--mq-side); right: var(--mq-side); will-change: transform; filter: drop-shadow(0 3px 0 var(--mq-ink)) drop-shadow(0 10px 0 rgba(0, 0, 0, 0.35)); }
+.mq-hm-roll__cap { position: absolute; top: 0; bottom: 0; width: 12px; background: linear-gradient(90deg, var(--mq-goldDark), var(--mq-gold) 40%, var(--mq-goldDark)); border: 2px solid var(--mq-oakEdge); }
+.mq-hm-roll__cap--l { left: 4px; } .mq-hm-roll__cap--r { right: 4px; }
+.mq-hm-sheet { position: fixed; z-index: 20; left: calc(var(--mq-side) + var(--mq-post, 10px)); right: calc(var(--mq-side) + var(--mq-post, 10px)); will-change: transform; filter: drop-shadow(0 3px 0 var(--mq-ink)) drop-shadow(0 10px 0 rgba(0, 0, 0, 0.35)); }
 .mq-hm-map { position: relative; overflow: hidden; background: #E8D4A8; }
 .mq-hm-viewport { position: absolute; inset: 0; overflow: hidden; cursor: grab; touch-action: none; border-inline: 3px solid var(--mq-ink); }
 .mq-hm-viewport.is-dragging { cursor: grabbing; }
@@ -679,7 +684,7 @@ button.mq-hm-pin:hover { filter: brightness(1.05); transform: translateY(-2px); 
 .mq-hm-legend i { width: 12px; height: 12px; box-shadow: 0 0 0 2px var(--mq-stoneEdge); }
 .mq-hm-flap { position: absolute; right: 0; bottom: 10px; width: 28px; height: 28px; background: linear-gradient(135deg, #C9AF7C, #E4CD9C 60%, #F1E2BF); clip-path: polygon(0 0, 100% 0, 0 100%); pointer-events: none; }
 .mq-hm-bulletin { position: fixed; z-index: 1; left: 0; right: 0; padding: 0 var(--mq-side); will-change: transform; }
-.mq-hm-board { min-height: calc(100vh - var(--mq-nav-h) + 4px); padding: 34px 22px 60px; background: #6B4A2C; background-image: radial-gradient(rgba(0, 0, 0, 0.2) 1px, transparent 1.5px), radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1.5px); background-size: 9px 9px, 13px 13px; border: 10px solid var(--mq-oak); border-top: 0; box-shadow: inset 4px 0 0 var(--mq-oakEdge), inset -4px 0 0 var(--mq-oakEdge); }
+.mq-hm-board { min-height: calc(100vh - var(--mq-nav-h) + 4px); padding: 34px 22px 60px; background: #6B4A2C; background-image: radial-gradient(rgba(0, 0, 0, 0.2) 1px, transparent 1.5px), radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1.5px); background-size: 9px 9px, 13px 13px; border: var(--mq-post, 10px) solid var(--mq-oak); border-top: 0; box-shadow: inset 4px 0 0 var(--mq-oakEdge), inset -4px -4px 0 var(--mq-oakEdge); }
 .mq-hm-board > * { max-width: 80rem; margin-inline: auto; }
 .mq-hm-board__title { margin-bottom: 18px; font-size: 28px; color: var(--mq-parchment); text-shadow: 2px 2px 0 var(--mq-oakEdge); }
 .mq-hm-board__title:focus-visible { outline: 3px solid var(--mq-gold); outline-offset: 4px; }
@@ -687,6 +692,7 @@ button.mq-hm-pin:hover { filter: brightness(1.05); transform: translateY(-2px); 
 .mq-hm-sheet.is-gone, .mq-home.is-measuring { visibility: hidden; }
 @media (max-width: 639px) {
   .mq-home { --mq-side: 8px; }
+  .mq-page { --mq-post: 6px; }
   .mq-hm-badge { left: 10px; top: 16px; right: 66px; width: auto; }
   .mq-hm-badge__av { width: 40px; height: 40px; }
   .mq-hm-ctrls { right: 10px; top: 16px; }
@@ -694,7 +700,7 @@ button.mq-hm-pin:hover { filter: brightness(1.05); transform: translateY(-2px); 
   .mq-hm-hint { font-size: 15px; bottom: 22px; }
   .mq-hm-pop { left: 10px !important; right: 10px; top: auto !important; bottom: 18px; width: auto; max-height: 70%; overflow: auto; }
   .mq-hm-notice { top: auto; bottom: 74px; max-width: calc(100% - 20px); }
-  .mq-hm-board { padding: 26px 10px 96px; border-width: 6px; border-top: 0; }
+  .mq-hm-board { padding: 26px 10px 96px; }
   .mq-hm-board__title { font-size: 22px; }
 }
 @media (prefers-reduced-motion: reduce) {
