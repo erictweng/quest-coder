@@ -47,6 +47,25 @@ The answer is server-owned (`startChoice` in the progress blob, set once, ignore
 
 API: `POST /api/progress {"action": "choose_start", "choice": "island" | "forest"}`.
 
+## Questline 1: The Picky Dragon (T4, `status: "preview"`)
+
+`content/server/tutorial-island-picky-dragon.json` (throwaway builder with an oracle check, like the Joust). Mockup: `~/.hermes/cache/scratch/qc-dragon/mockup.html` (approved with all recommended decisions). Skill: Loops. Boss = LeetCode 1672 (Richest Customer Wealth). Marigold the dragon takes only the richest chest; `accounts[i]` is villager i's chest, drawn top to bottom like Python's list.
+
+| Quest | Signature | Teaches | Difficulty | XP / Gold |
+|---|---|---|---|---|
+| 1 How Many Chests? | `chests_wanted() -> int` | `def` + `return` | 1 | 3 / 1 |
+| 2 Count One Chest | `chest_total(chest: list[int]) -> int` | running total `total += pouch` | 1 | 4 / 1 |
+| 3 Ooh, Shiny | `richest_total(totals: list[int]) -> int` | biggest-so-far with `if` and `>` (two ✏️ lines) | 2 | 5 / 2 |
+| 4 The Whole Queue | `chest_totals(accounts: list[list[int]]) -> list[int]` | nested loops, fresh `total = 0` per chest (two ✏️ lines; `append` pre-written) | 2 | 6 / 2 |
+| Boss: The Big Pick | `maximum_wealth(accounts: list[list[int]]) -> int` | all of the above | 2 | 42 / 14 |
+
+- Decisions: ties keep the first chest (`>`); empty pouches (0) appear in Quests 2–4, the boss follows LeetCode (1–100 coins).
+- Quest 1 takes no input, so it has no hidden cases (its one case is the whole quest).
+- Replay case (`pick-queue`): `[[3,2,1],[1,1,2],[4,1,4],[2,7]]` → 9 (the crown moves to the third chest; the last one ties and doesn't take it). Generic replay for now; its own scene comes after the packs.
+- Hidden cases: `dragon_hidden_cases` (single pouch/chest, 50×50 boards, richest last, ties; independent oracle). Runner tests: `runner/tests/test_picky_dragon.py` (references pass, hard-coded examples fail Submit, a count that never restarts per chest fails, unfilled starters fail, `>=` / `sum` / `max` pass).
+- Unlocks: Questline 1 is open from the start; the Joust's first quest now requires `boss-big-pick` (the previous existing questline's boss).
+- Region files: production bakes one `<slug>.json.gz` per region into the runner image, so the old 64 KiB Secret Manager cap on the whole bundle is gone; each region's file is capped at 48 KiB instead (`REGION_LIMIT_BYTES`, `scripts/private_pack.py`).
+
 ## Questline 4: The Royal Joust Scorekeeper (T2, `status: "preview"`)
 
 `content/server/tutorial-island-royal-joust.json` (built by a throwaway script that checks every public case against an oracle). Skill: Stacks. Boss = LeetCode 682 (Baseball Game).

@@ -1,0 +1,88 @@
+import { expect, test, type Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
+
+/**
+ * T4: Tutorial Island · Questline 1, the Picky Dragon (preview pack): graded in order, opens the island, its boss pays
+ * no Shard, and Questline 4 (the Joust) waits for its boss.
+ */
+const dragon = JSON.parse(readFileSync("content/server/tutorial-island-picky-dragon.json", "utf8"));
+const joust = JSON.parse(readFileSync("content/server/tutorial-island-royal-joust.json", "utf8"));
+
+async function signIn(page: Page, name: string, path = "/") {
+  await page.goto(path);
+  await expect(page.getByTestId("session-loading")).toHaveCount(0);
+  await page.getByLabel("User name").fill(name);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page.getByText("Signed in as").first()).toContainText(name);
+}
+
+async function run(page: Page, packSlug: string, challengeId: string, source: string, mode: "run" | "submit" = "submit") {
+  const response = await page.request.post("/api/run", { data: { source, packSlug, challengeId, mode } });
+  return { status: response.status(), body: await response.json() };
+}
+
+test("the Dragon questline is graded in order, pays 60 XP / 20 Gold and no Shard, then opens the Joust", async ({ page }) => {
+  test.setTimeout(60_000);
+  await signIn(page, "Dragon Counter");
+  // Questline 1 is open from the start; its boss and Questline 4 are not.
+  expect((await run(page, dragon.slug, dragon.boss.id, dragon.boss.solution.code)).status).toBe(409);
+  expect((await run(page, joust.slug, joust.quests[0].id, joust.quests[0].solution.code)).status).toBe(409);
+  const untouched = await run(page, dragon.slug, dragon.quests[0].id, dragon.quests[0].starterCode, "run");
+  expect(untouched.body.passed).toBe(false);
+  for (const item of [...dragon.quests, dragon.boss]) {
+    const result = await run(page, dragon.slug, item.id, item.solution.code);
+    expect(result.body.passed, item.id).toBe(true);
+  }
+  const progress = (await (await page.request.get("/api/progress")).json()).progress;
+  expect(progress.cleared[dragon.boss.id]).toBe(true);
+  expect(progress.rewards).toMatchObject({ xp: 60, gold: 20, shards: 0 });
+  expect((await run(page, joust.slug, joust.quests[0].id, joust.quests[0].solution.code)).body.passed).toBe(true);
+});
+
+test("a count that never restarts per chest fails The Big Pick", async ({ page }) => {
+  await signIn(page, "Lazy Counter");
+  for (const item of dragon.quests) await run(page, dragon.slug, item.id, item.solution.code);
+  const noReset = dragon.boss.solution.code.replace("    richest = 0\n    for chest in accounts:\n        total = 0\n", "    richest = 0\n    total = 0\n    for chest in accounts:\n");
+  expect(noReset).not.toBe(dragon.boss.solution.code);
+  const result = await run(page, dragon.slug, dragon.boss.id, noReset, "run");
+  expect(result.body.passed).toBe(false);
+  expect(result.body.cases.find((c: { caseId: string }) => c.caseId === "pick-queue").status).toBe("wrong_answer");
+});
+
+test("fill-in quests mark their ✏️ lines in blue; the boss opens with only the def line; the replay is the queue", async ({ page }) => {
+  await signIn(page, "Claw Counter");
+  await page.goto(`/?quest=${dragon.quests[0].id}`);
+  const editor = page.getByLabel("Python solution editor");
+  await expect(editor).toHaveValue(dragon.quests[0].starterCode);
+  await expect(page.getByTestId("editor-todo-lines")).toHaveAttribute("data-lines", "3");
+  await editor.fill(dragon.quests[0].solution.code);
+  await expect(page.getByTestId("editor-todo-lines")).toHaveCount(0);
+  await page.getByRole("button", { name: "Submit all" }).click();
+  await expect(page.getByTestId("completion-floating-panel")).toBeVisible({ timeout: 30_000 });
+
+  for (const item of dragon.quests.slice(1)) await run(page, dragon.slug, item.id, item.solution.code);
+  await page.goto(`/?quest=${dragon.quests[2].id}`);
+  await expect(page.getByTestId("editor-todo-lines")).toHaveAttribute("data-lines", "4,5");
+  await page.goto(`/?quest=${dragon.quests[3].id}`);
+  await expect(page.getByTestId("editor-todo-lines")).toHaveAttribute("data-lines", "5,6");
+  await page.goto(`/?quest=${dragon.boss.id}`);
+  const close = page.getByRole("button", { name: "Close boss intro" });
+  if (await close.isVisible({ timeout: 2_000 }).catch(() => false)) await close.click();
+  await expect(editor).toHaveValue(dragon.boss.starterCode);
+  await expect(page.getByTestId("editor-todo-lines")).toHaveCount(0);
+  await editor.fill(dragon.boss.solution.code);
+  await page.getByRole("button", { name: "Run basic" }).click();
+  await expect(page.getByRole("button", { name: "View Animation" })).toBeVisible({ timeout: 60_000 });
+});
+
+test("preview mode: the island shows Questline 1 first and the Joust as Questline 4", async ({ page }) => {
+  await signIn(page, "Island Scout", "/?preview=island");
+  await page.getByTestId("start-choice").getByRole("button", { name: /Tutorial Island/ }).click();
+  const island = page.getByTestId("campaigns-island");
+  const names = await island.getByRole("button").evaluateAll((els) => els.map((el) => `${el.getAttribute("aria-label") ?? ""} ${el.textContent ?? ""}`));
+  const dragonAt = names.findIndex((n) => n.includes("The Picky Dragon"));
+  const joustAt = names.findIndex((n) => n.includes("The Royal Joust Scorekeeper"));
+  expect(dragonAt).toBeGreaterThanOrEqual(0);
+  expect(joustAt).toBeGreaterThan(dragonAt);
+  await expect(page.getByTestId("campaign-detail")).toContainText("The Picky Dragon");
+});

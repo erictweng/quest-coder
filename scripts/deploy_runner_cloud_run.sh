@@ -178,6 +178,10 @@ checks.append(("vault boss: a full scan runs out of lockpicks", vrun(scan).get("
 joust = json.load(open("content/server/tutorial-island-royal-joust.json"))
 jrun = lambda source: call("/v1/runs", {"source": source, "packSlug": joust["slug"], "challengeId": joust["boss"]["id"], "mode": "submit"})[1]
 checks.append(("island joust boss: reference passes Submit", jrun(joust["boss"]["solution"]["code"]).get("passed") is True))
+dragon = json.load(open("content/server/tutorial-island-picky-dragon.json"))
+drun = lambda source: call("/v1/runs", {"source": source, "packSlug": dragon["slug"], "challengeId": dragon["boss"]["id"], "mode": "submit"})[1]
+checks.append(("island dragon boss: reference passes Submit", drun(dragon["boss"]["solution"]["code"]).get("passed") is True))
+checks.append(("island dragon boss: a count that never restarts per chest fails Submit", drun(dragon["boss"]["solution"]["code"].replace("    for chest in accounts:\n        total = 0\n", "    total = 0\n    for chest in accounts:\n")).get("passed") is False))
 checks.append(("island joust boss: a wrong-order combo fails Submit", jrun(joust["boss"]["solution"]["code"].replace("scroll[-1] + scroll[-2]", "scroll[0] + scroll[1]")).get("passed") is False))
 import glob
 regions = sorted(json.load(open(path))["slug"] for path in glob.glob("content/server/*.json"))

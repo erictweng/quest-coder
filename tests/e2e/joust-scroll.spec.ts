@@ -17,7 +17,14 @@ async function closeIntro(page: Page) {
   if (await close.isVisible({ timeout: 2_000 }).catch(() => false)) await close.click();
 }
 
+const dragon = JSON.parse(readFileSync("content/server/tutorial-island-picky-dragon.json", "utf8"));
+
 async function clearQuests(page: Page) {
+  // Questline 4 opens after the Picky Dragon (Questline 1).
+  for (const item of [...dragon.quests, dragon.boss]) {
+    const response = await page.request.post("/api/run", { data: { source: item.solution.code, packSlug: dragon.slug, challengeId: item.id, mode: "submit" } });
+    expect((await response.json()).passed, item.id).toBe(true);
+  }
   for (const item of joust.quests) {
     const response = await page.request.post("/api/run", { data: { source: item.solution.code, packSlug: joust.slug, challengeId: item.id, mode: "submit" } });
     expect((await response.json()).passed, item.id).toBe(true);

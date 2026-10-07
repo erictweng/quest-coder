@@ -64,8 +64,20 @@ def forest_hidden_cases(challenge_id: str, public_inputs: list[dict], rng: secre
 
 VAULT_SLUG = "spun-vault-binary-search"
 VAULT_MAX_N = 1000
-# Secret Manager's limit for one secret version; generation fails loudly above it.
-SECRET_LIMIT_BYTES = 65_536
+# Production bakes one gzipped file per region into the runner image (no Secret Manager, so no 64 KiB cap on the
+# whole bundle). Each region's file still has a ceiling so a runaway generator fails loudly instead of bloating it.
+REGION_LIMIT_BYTES = 49_152
+
+
+def region_bytes(pack: dict) -> bytes:
+    return gzip.compress(json.dumps(pack, separators=(",", ":")).encode("utf-8"), mtime=0)
+
+
+def check_region_size(pack: dict, data: bytes | None = None) -> bytes:
+    data = region_bytes(pack) if data is None else data
+    if len(data) > REGION_LIMIT_BYTES:
+        raise SystemExit(f"{pack['slug']} is {len(data)} bytes gzipped; a region may use {REGION_LIMIT_BYTES}. Trim its hidden cases.")
+    return data
 
 
 def _vault_row(rng: secrets.SystemRandom, n: int, spin: int | None = None) -> list[int]:
@@ -231,11 +243,79 @@ def joust_hidden_cases(challenge_id: str, public_inputs: list[dict], rng: secret
     return out
 
 
+DRAGON_SLUG = "tutorial-island-picky-dragon"
+DRAGON_MAX = 50  # LeetCode 1672: up to 50 chests of up to 50 pouches
+
+
+def _dragon_chest(rng: secrets.SystemRandom, n: int, low: int) -> list[int]:
+    # Big chests use small coin counts so the region file stays small (gzip); short ones use the full 0/1..100.
+    high = 10 if n > 12 else 101
+    return [rng.randrange(low, high) for _ in range(n)]
+
+
+def _dragon_total(chest: list[int]) -> int:
+    """Independent oracle: plain index loop, never the reference solution."""
+    total = 0
+    for i in range(len(chest)):
+        total = total + chest[i]
+    return total
+
+
+def _dragon_richest(totals: list[int]) -> int:
+    best = totals[0]
+    for value in totals:
+        if value > best:
+            best = value
+    return best
+
+
+def _dragon_accounts(rng: secrets.SystemRandom, m: int, n: int | None, low: int) -> list[list[int]]:
+    return [_dragon_chest(rng, n if n is not None else rng.randrange(1, DRAGON_MAX + 1), low) for _ in range(m)]
+
+
+def dragon_hidden_cases(challenge_id: str, public_inputs: list[dict], rng: secrets.SystemRandom) -> list[dict]:
+    """Tutorial Island · the Picky Dragon: fresh chests and queues, edges first, so hard-coded examples fail Submit.
+    The richest chest moves around (first, last, middle, ties) so a missed per-chest reset or a wrong compare fails."""
+    cases: list[tuple[dict, object]] = []
+    if challenge_id == "dragon-chests-wanted":
+        cases.append(({}, 1))  # nothing to vary: the public case is the whole quest
+    elif challenge_id == "dragon-count-one-chest":
+        for chest in ([0], [100], [0, 0, 0], _dragon_chest(rng, DRAGON_MAX, 0), _dragon_chest(rng, rng.randrange(2, 20), 0),
+                      _dragon_chest(rng, rng.randrange(2, 20), 0), _dragon_chest(rng, rng.randrange(2, 20), 1)):
+            cases.append(({"chest": chest}, _dragon_total(chest)))
+    elif challenge_id == "dragon-ooh-shiny":
+        rising = sorted(rng.randrange(0, 5001) for _ in range(8))
+        for totals in ([0], [0, 0], rising, rising[::-1], [3, 9, 9, 1], [rng.randrange(0, 5001) for _ in range(DRAGON_MAX)],
+                       [rng.randrange(0, 5001) for _ in range(rng.randrange(2, 20))]):
+            cases.append(({"totals": totals}, _dragon_richest(totals)))
+    elif challenge_id in ("dragon-whole-queue", "boss-big-pick"):
+        low = 0 if challenge_id == "dragon-whole-queue" else 1
+        queues = [[[low]], [[100] * DRAGON_MAX], [[rng.randrange(1, 101)] for _ in range(DRAGON_MAX)],
+                  _dragon_accounts(rng, DRAGON_MAX, DRAGON_MAX, low), _dragon_accounts(rng, rng.randrange(2, 12), rng.randrange(1, 12), low),
+                  _dragon_accounts(rng, rng.randrange(2, 12), rng.randrange(1, 8), low)]
+        # The richest chest last, and a tie: a per-chest reset or a compare mistake shows up.
+        last = _dragon_accounts(rng, 6, 4, low)
+        last.append([100] * 5)
+        queues.append(last)
+        queues.append([[2, 2], [4], [1, 3], [1, 1]])
+        for accounts in queues:
+            totals = [_dragon_total(chest) for chest in accounts]
+            cases.append(({"accounts": accounts}, totals if challenge_id == "dragon-whole-queue" else _dragon_richest(totals)))
+    else:
+        raise SystemExit(f"no dragon cases for {challenge_id}")
+    public = {json.dumps(case, sort_keys=True) for case in public_inputs}
+    out = [{"id": f"p-{secrets.token_hex(4)}", "input": case_input, "expected": expected}
+           for case_input, expected in cases if json.dumps(case_input, sort_keys=True) not in public]
+    rng.shuffle(out)
+    return out
+
+
 # One hidden-case generator per region. A region without one can't be packed (generation fails loudly).
 HIDDEN_CASE_GENERATORS = {
     FOREST_SLUG: forest_hidden_cases,
     VAULT_SLUG: vault_hidden_cases,
     JOUST_SLUG: joust_hidden_cases,
+    DRAGON_SLUG: dragon_hidden_cases,
 }
 
 
@@ -302,7 +382,7 @@ def write_pack_dir(directory: Path, packs: list[dict]) -> str:
     for pack in packs:
         validate_private_bundle(pack)  # fail before anything is written
         path = directory / f"{pack['slug']}{PACK_FILE_SUFFIX}"
-        data = gzip.compress(json.dumps(pack, separators=(",", ":")).encode("utf-8"), mtime=0)
+        data = check_region_size(pack)
         fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         with os.fdopen(fd, "wb") as handle:
             handle.write(data)
@@ -349,10 +429,10 @@ def main() -> int:
         bundle = generated_bundle()
         validate_private_bundle(bundle)  # fail before anything is written
         # Owner-only permissions: the file holds the hidden answers.
-        # Minified and gzipped: Secret Manager caps a secret at 64 KiB. The runner reads both gzip and plain JSON.
+        # Minified and gzipped (local runs and the e2e servers). The runner reads both gzip and plain JSON.
+        for pack in bundle["packs"]:
+            check_region_size(pack)
         data = gzip.compress(json.dumps(bundle, separators=(",", ":")).encode("utf-8"), mtime=0)
-        if len(data) > SECRET_LIMIT_BYTES:
-            raise SystemExit(f"private pack is {len(data)} bytes gzipped; Secret Manager allows {SECRET_LIMIT_BYTES}. Trim hidden cases.")
         fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         with os.fdopen(fd, "wb") as handle:
             handle.write(data)

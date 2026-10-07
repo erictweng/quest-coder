@@ -100,6 +100,12 @@ TRACKED_NAMES = {
     "score",
     "top",
     "second",
+    # Tutorial Island · the Picky Dragon: the chest being counted and the richest so far.
+    "richest",
+    "total",
+    "totals",
+    "chest",
+    "pouch",
 }
 
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "quest-private-packs.v2",
-  "fixtureLabel": "NON-PRODUCTION CI/E2E FIXTURE \u2014 uses only already-public Run cases",
+  "fixtureLabel": "NON-PRODUCTION CI/E2E FIXTURE — uses only already-public Run cases",
   "packs": [
     {
       "schemaVersion": "quest-private-pack.v1",
@@ -1379,6 +1379,482 @@
               }
             ],
             "replayCaseId": "tournament-day"
+          }
+        }
+      ]
+    },
+    {
+      "schemaVersion": "quest-private-pack.v1",
+      "slug": "tutorial-island-picky-dragon",
+      "runtime": {
+        "timeLimitMs": 2000,
+        "timelineEventCap": 3000
+      },
+      "challenges": [
+        {
+          "id": "dragon-chests-wanted",
+          "entrypoint": "chests_wanted",
+          "budget": {
+            "enabled": false
+          },
+          "tests": {
+            "run": [
+              {
+                "id": "one-chest",
+                "input": {},
+                "expected": 1
+              }
+            ],
+            "submit": [
+              {
+                "id": "one-chest",
+                "input": {},
+                "expected": 1
+              }
+            ],
+            "replayCaseId": "one-chest"
+          }
+        },
+        {
+          "id": "dragon-count-one-chest",
+          "entrypoint": "chest_total",
+          "budget": {
+            "enabled": false
+          },
+          "tests": {
+            "run": [
+              {
+                "id": "chest-single",
+                "input": {
+                  "chest": [
+                    7
+                  ]
+                },
+                "expected": 7
+              },
+              {
+                "id": "chest-zero",
+                "input": {
+                  "chest": [
+                    0,
+                    4,
+                    0
+                  ]
+                },
+                "expected": 4
+              },
+              {
+                "id": "chest-three",
+                "input": {
+                  "chest": [
+                    2,
+                    3,
+                    4
+                  ]
+                },
+                "expected": 9
+              }
+            ],
+            "submit": [
+              {
+                "id": "chest-single",
+                "input": {
+                  "chest": [
+                    7
+                  ]
+                },
+                "expected": 7
+              },
+              {
+                "id": "chest-zero",
+                "input": {
+                  "chest": [
+                    0,
+                    4,
+                    0
+                  ]
+                },
+                "expected": 4
+              },
+              {
+                "id": "chest-three",
+                "input": {
+                  "chest": [
+                    2,
+                    3,
+                    4
+                  ]
+                },
+                "expected": 9
+              }
+            ],
+            "replayCaseId": "chest-three"
+          }
+        },
+        {
+          "id": "dragon-ooh-shiny",
+          "entrypoint": "richest_total",
+          "budget": {
+            "enabled": false
+          },
+          "tests": {
+            "run": [
+              {
+                "id": "shiny-one",
+                "input": {
+                  "totals": [
+                    5
+                  ]
+                },
+                "expected": 5
+              },
+              {
+                "id": "shiny-tie",
+                "input": {
+                  "totals": [
+                    6,
+                    6,
+                    2
+                  ]
+                },
+                "expected": 6
+              },
+              {
+                "id": "shiny-middle",
+                "input": {
+                  "totals": [
+                    6,
+                    10,
+                    8
+                  ]
+                },
+                "expected": 10
+              }
+            ],
+            "submit": [
+              {
+                "id": "shiny-one",
+                "input": {
+                  "totals": [
+                    5
+                  ]
+                },
+                "expected": 5
+              },
+              {
+                "id": "shiny-tie",
+                "input": {
+                  "totals": [
+                    6,
+                    6,
+                    2
+                  ]
+                },
+                "expected": 6
+              },
+              {
+                "id": "shiny-middle",
+                "input": {
+                  "totals": [
+                    6,
+                    10,
+                    8
+                  ]
+                },
+                "expected": 10
+              }
+            ],
+            "replayCaseId": "shiny-middle"
+          }
+        },
+        {
+          "id": "dragon-whole-queue",
+          "entrypoint": "chest_totals",
+          "budget": {
+            "enabled": false
+          },
+          "tests": {
+            "run": [
+              {
+                "id": "queue-one",
+                "input": {
+                  "accounts": [
+                    [
+                      3,
+                      0,
+                      4
+                    ]
+                  ]
+                },
+                "expected": [
+                  7
+                ]
+              },
+              {
+                "id": "queue-uneven",
+                "input": {
+                  "accounts": [
+                    [
+                      5
+                    ],
+                    [
+                      1,
+                      1,
+                      1
+                    ]
+                  ]
+                },
+                "expected": [
+                  5,
+                  3
+                ]
+              },
+              {
+                "id": "queue-two",
+                "input": {
+                  "accounts": [
+                    [
+                      1,
+                      5
+                    ],
+                    [
+                      7,
+                      3
+                    ]
+                  ]
+                },
+                "expected": [
+                  6,
+                  10
+                ]
+              }
+            ],
+            "submit": [
+              {
+                "id": "queue-one",
+                "input": {
+                  "accounts": [
+                    [
+                      3,
+                      0,
+                      4
+                    ]
+                  ]
+                },
+                "expected": [
+                  7
+                ]
+              },
+              {
+                "id": "queue-uneven",
+                "input": {
+                  "accounts": [
+                    [
+                      5
+                    ],
+                    [
+                      1,
+                      1,
+                      1
+                    ]
+                  ]
+                },
+                "expected": [
+                  5,
+                  3
+                ]
+              },
+              {
+                "id": "queue-two",
+                "input": {
+                  "accounts": [
+                    [
+                      1,
+                      5
+                    ],
+                    [
+                      7,
+                      3
+                    ]
+                  ]
+                },
+                "expected": [
+                  6,
+                  10
+                ]
+              }
+            ],
+            "replayCaseId": "queue-two"
+          }
+        },
+        {
+          "id": "boss-big-pick",
+          "entrypoint": "maximum_wealth",
+          "budget": {
+            "enabled": false
+          },
+          "tests": {
+            "run": [
+              {
+                "id": "pick-warmup",
+                "input": {
+                  "accounts": [
+                    [
+                      1,
+                      2,
+                      3
+                    ],
+                    [
+                      3,
+                      2,
+                      1
+                    ]
+                  ]
+                },
+                "expected": 6
+              },
+              {
+                "id": "pick-one",
+                "input": {
+                  "accounts": [
+                    [
+                      2,
+                      8,
+                      7
+                    ]
+                  ]
+                },
+                "expected": 17
+              },
+              {
+                "id": "pick-uneven",
+                "input": {
+                  "accounts": [
+                    [
+                      1,
+                      5
+                    ],
+                    [
+                      7,
+                      3
+                    ],
+                    [
+                      3,
+                      5
+                    ]
+                  ]
+                },
+                "expected": 10
+              },
+              {
+                "id": "pick-queue",
+                "input": {
+                  "accounts": [
+                    [
+                      3,
+                      2,
+                      1
+                    ],
+                    [
+                      1,
+                      1,
+                      2
+                    ],
+                    [
+                      4,
+                      1,
+                      4
+                    ],
+                    [
+                      2,
+                      7
+                    ]
+                  ]
+                },
+                "expected": 9
+              }
+            ],
+            "submit": [
+              {
+                "id": "pick-warmup",
+                "input": {
+                  "accounts": [
+                    [
+                      1,
+                      2,
+                      3
+                    ],
+                    [
+                      3,
+                      2,
+                      1
+                    ]
+                  ]
+                },
+                "expected": 6
+              },
+              {
+                "id": "pick-one",
+                "input": {
+                  "accounts": [
+                    [
+                      2,
+                      8,
+                      7
+                    ]
+                  ]
+                },
+                "expected": 17
+              },
+              {
+                "id": "pick-uneven",
+                "input": {
+                  "accounts": [
+                    [
+                      1,
+                      5
+                    ],
+                    [
+                      7,
+                      3
+                    ],
+                    [
+                      3,
+                      5
+                    ]
+                  ]
+                },
+                "expected": 10
+              },
+              {
+                "id": "pick-queue",
+                "input": {
+                  "accounts": [
+                    [
+                      3,
+                      2,
+                      1
+                    ],
+                    [
+                      1,
+                      1,
+                      2
+                    ],
+                    [
+                      4,
+                      1,
+                      4
+                    ],
+                    [
+                      2,
+                      7
+                    ]
+                  ]
+                },
+                "expected": 9
+              }
+            ],
+            "replayCaseId": "pick-queue"
           }
         }
       ]

@@ -1,0 +1,684 @@
+{
+  "schemaVersion": "quest-pack.v0",
+  "id": "tutorial-island-picky-dragon",
+  "slug": "tutorial-island-picky-dragon",
+  "title": "The Picky Dragon",
+  "status": "preview",
+  "island": {
+    "kind": "questline",
+    "order": 1
+  },
+  "metadata": {
+    "displayName": "Richest Customer Wealth",
+    "shortDescription": "Count the villagers' coin chests for Marigold, a dragon who only takes the richest one. Your first functions, loops and running totals.",
+    "difficulty": "easy",
+    "sourceInspiredBy": "Richest Customer Wealth (LeetCode 1672)",
+    "originalTextConfirmed": true,
+    "authors": [
+      "Eric Weng",
+      "Hermes"
+    ],
+    "createdAt": "2026-10-06T00:00:00.000Z",
+    "updatedAt": "2026-10-06T00:00:00.000Z",
+    "category": "Loops",
+    "topic": "Loops"
+  },
+  "story": {
+    "worldName": "Tutorial Island · The Picky Dragon",
+    "premise": "Every spring the villagers of Puddlewick queue at Marigold's cave with their coin chests. She takes only the richest one (\"I'm not greedy, I'm picky\"). Dragons count on their claws and she has eight, so you do the counting: one chest at a time, pouch by pouch, and keep the richest so far.",
+    "playerRole": "Dragon's counter",
+    "dataMetaphor": "the queue of coin chests (one row per villager)",
+    "targetMetaphor": "the richest chest",
+    "readMetaphor": "counting a pouch",
+    "guide": "Marigold",
+    "victoryText": "\"Ooh. Now we're talking.\" Marigold takes the richest chest, and Puddlewick gets a quiet year.",
+    "failureText": "Marigold squints at your count. Check that every chest starts again from 0."
+  },
+  "concepts": [
+    "function_return",
+    "for_loop",
+    "running_total",
+    "if_max_so_far",
+    "nested_loops"
+  ],
+  "runtime": {
+    "language": "python",
+    "signature": "def maximum_wealth(accounts: list[list[int]]) -> int:",
+    "entrypoint": "maximum_wealth",
+    "importsAllowed": [],
+    "timeLimitMs": 2000,
+    "timelineEventCap": 3000
+  },
+  "scene": {
+    "type": "array",
+    "visualTokens": {
+      "read": "pouch",
+      "target": "richest chest",
+      "node": "chest"
+    },
+    "trackedVariables": [
+      "richest",
+      "total",
+      "chest",
+      "pouch",
+      "totals"
+    ],
+    "outcomeVisuals": {
+      "passed": "dragon_takes_chest",
+      "wrong_answer": "dragon_squints",
+      "compile_error": "smudged_tally",
+      "runtime_error": "spilled_coins",
+      "over_budget": "queue_too_long",
+      "loop_guard": "counting_forever",
+      "off_end_read": "empty_cave"
+    }
+  },
+  "review": {
+    "enabled": true,
+    "defaultSchedule": [
+      1,
+      3,
+      7,
+      14,
+      30
+    ],
+    "variants": [
+      {
+        "id": "review-picky-dragon-core",
+        "title": "Review: Marigold's next spring",
+        "mutation": "A new queue of chests to keep the counting habits sharp."
+      }
+    ],
+    "rules": {
+      "failedReviewIntervalDays": 1,
+      "solutionAssistedIntervalDays": 1,
+      "heavyHintMaxIntervalDays": 3,
+      "snoozeAllowed": true
+    }
+  },
+  "rewards": {
+    "questline": {
+      "xp": 60,
+      "gold": 20,
+      "questShare": 0.3
+    },
+    "skill": {
+      "id": "loops",
+      "name": "Loops"
+    },
+    "xp": {
+      "solutionAssistedMultiplier": 0.5
+    },
+    "currency": {
+      "gold": {
+        "name": "Gold"
+      },
+      "shards": {
+        "name": "Shards",
+        "bossOnly": true
+      },
+      "shopEnabled": false
+    }
+  },
+  "validation": {
+    "referenceMustPass": true,
+    "linearScanShouldFailBudget": false,
+    "requiredOutcomeFixtures": [
+      "passed",
+      "wrong_answer",
+      "compile_error",
+      "runtime_error",
+      "loop_guard",
+      "off_end_read"
+    ],
+    "maxTimelineEvents": 3000,
+    "originalTextChecklist": {
+      "noCopiedProblemStatement": true,
+      "originalStory": true,
+      "noRealGameCharactersArtLogosMapsOrUi": true
+    },
+    "visualQualityChecklist": {
+      "lineMovementVisible": true,
+      "pointerMovementVisible": true,
+      "sceneMetaphorOriginal": true,
+      "outcomeVisualsDistinct": true
+    }
+  },
+  "oneQuestionMode": {
+    "enabled": true,
+    "activeProblem": "richest-customer-wealth",
+    "questionBuildOrder": "one-at-a-time",
+    "runSuite": "tests.run",
+    "submitSuite": "tests.submit",
+    "animationReplay": "tests.replayCaseId"
+  },
+  "quests": [
+    {
+      "id": "dragon-chests-wanted",
+      "order": 1,
+      "title": "Quest 1: How Many Chests?",
+      "brief": "Marigold takes exactly one chest. Never two. Hand her that number.",
+      "learningGoal": "def names a function; return hands its answer back.",
+      "signature": "chests_wanted() -> int",
+      "entrypoint": "chests_wanted",
+      "starterCode": "def chests_wanted() -> int:\n    # Marigold takes exactly ONE chest. Never two.\n    # ✏️ your line here: return the number 1\n",
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "one-chest",
+            "input": {},
+            "expected": 1
+          }
+        ],
+        "replayCaseId": "one-chest"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 3,
+        "gold": 1
+      },
+      "difficulty": 1,
+      "fillIn": true,
+      "problem": {
+        "statement": "Return the number 1.",
+        "gamifiedStatement": "\"I'm not greedy, I'm PICKY.\" Marigold the dragon takes exactly one chest from the villagers of Puddlewick each spring. Tell her how many.",
+        "inputs": [
+          "None: the function takes nothing."
+        ],
+        "output": "Return 1 (an int).",
+        "guarantees": [
+          "Marigold has wanted exactly one chest for three hundred years."
+        ],
+        "examples": [
+          {
+            "input": "chests_wanted()",
+            "output": "1",
+            "explanation": "One chest. The richest one. You'll find it by the end of this questline."
+          }
+        ]
+      }
+    },
+    {
+      "id": "dragon-count-one-chest",
+      "order": 2,
+      "title": "Quest 2: Count One Chest",
+      "brief": "Add up every pouch in one villager's chest.",
+      "learningGoal": "A running total: start at 0, loop with for, add each item with total += item.",
+      "signature": "chest_total(chest: list[int]) -> int",
+      "entrypoint": "chest_total",
+      "starterCode": "def chest_total(chest: list[int]) -> int:\n    total = 0               # the count starts at zero\n    for pouch in chest:     # visit each pouch, left to right\n        # ✏️ your line here: add pouch to total\n    return total\n",
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "chest-single",
+            "input": {
+              "chest": [
+                7
+              ]
+            },
+            "expected": 7
+          },
+          {
+            "id": "chest-zero",
+            "input": {
+              "chest": [
+                0,
+                4,
+                0
+              ]
+            },
+            "expected": 4
+          },
+          {
+            "id": "chest-three",
+            "input": {
+              "chest": [
+                2,
+                3,
+                4
+              ]
+            },
+            "expected": 9
+          }
+        ],
+        "replayCaseId": "chest-three"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [
+          "dragon-chests-wanted"
+        ],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 4,
+        "gold": 1
+      },
+      "difficulty": 1,
+      "fillIn": true,
+      "problem": {
+        "statement": "chest is a list of whole numbers. Return their total.",
+        "gamifiedStatement": "Dragons count on their claws, and Marigold only has eight. Count one villager's chest for her: add up every pouch of coins.",
+        "inputs": [
+          "chest: 1 to 50 pouches, each 0 to 100 coins"
+        ],
+        "output": "Return the total number of coins in the chest.",
+        "guarantees": [
+          "The chest has at least one pouch. A pouch may be empty (0)."
+        ],
+        "examples": [
+          {
+            "input": "chest = [2, 3, 4]",
+            "output": "9",
+            "explanation": "0 → 2 → 5 → 9."
+          },
+          {
+            "input": "chest = [0, 4, 0]",
+            "output": "4",
+            "explanation": "Two empty pouches. \"Bold. Rude, but bold.\""
+          }
+        ]
+      }
+    },
+    {
+      "id": "dragon-ooh-shiny",
+      "order": 3,
+      "title": "Quest 3: Ooh, Shiny",
+      "brief": "Walk past every chest total and keep the biggest one so far.",
+      "learningGoal": "if: keep the biggest-so-far (max without max()), comparing with >.",
+      "signature": "richest_total(totals: list[int]) -> int",
+      "entrypoint": "richest_total",
+      "starterCode": "def richest_total(totals: list[int]) -> int:\n    richest = 0             # no chest holds fewer than 0 coins\n    for total in totals:\n        # ✏️ your line here: if total is MORE than richest...\n            # ✏️ your line here: ...total is the new richest\n    return richest\n",
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "shiny-one",
+            "input": {
+              "totals": [
+                5
+              ]
+            },
+            "expected": 5
+          },
+          {
+            "id": "shiny-tie",
+            "input": {
+              "totals": [
+                6,
+                6,
+                2
+              ]
+            },
+            "expected": 6
+          },
+          {
+            "id": "shiny-middle",
+            "input": {
+              "totals": [
+                6,
+                10,
+                8
+              ]
+            },
+            "expected": 10
+          }
+        ],
+        "replayCaseId": "shiny-middle"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [
+          "dragon-count-one-chest"
+        ],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 5,
+        "gold": 2
+      },
+      "difficulty": 2,
+      "fillIn": true,
+      "problem": {
+        "statement": "totals is a list of whole numbers, each 0 or more. Return the largest one.",
+        "gamifiedStatement": "The villagers' chest totals are in. Marigold walks along the queue going \"ooh, shiny\" at every chest richer than the best so far. Which total does she end up with?",
+        "inputs": [
+          "totals: 1 to 50 chest totals, each 0 to 5,000 coins"
+        ],
+        "output": "Return the biggest total.",
+        "guarantees": [
+          "There is at least one total. No total is below 0."
+        ],
+        "examples": [
+          {
+            "input": "totals = [6, 10, 8]",
+            "output": "10",
+            "explanation": "0 → 6 (ooh) → 10 (ooh!) → 8 is less, so it stays 10."
+          },
+          {
+            "input": "totals = [6, 6, 2]",
+            "output": "6",
+            "explanation": "A tie isn't MORE, so the first 6 keeps the crown."
+          }
+        ]
+      }
+    },
+    {
+      "id": "dragon-whole-queue",
+      "order": 4,
+      "title": "Quest 4: The Whole Queue",
+      "brief": "Count every villager's chest: a loop inside a loop.",
+      "learningGoal": "Nested loops over a list of lists, with a fresh total = 0 for every chest.",
+      "signature": "chest_totals(accounts: list[list[int]]) -> list[int]",
+      "entrypoint": "chest_totals",
+      "starterCode": "def chest_totals(accounts: list[list[int]]) -> list[int]:\n    totals = []\n    for chest in accounts:  # one villager at a time\n        total = 0           # fresh count for every chest\n        # ✏️ your line here: loop over each pouch in chest\n            # ✏️ your line here: add pouch to total (Quest 2!)\n        totals.append(total)  # write this chest's total at the end\n    return totals\n",
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "queue-one",
+            "input": {
+              "accounts": [
+                [
+                  3,
+                  0,
+                  4
+                ]
+              ]
+            },
+            "expected": [
+              7
+            ]
+          },
+          {
+            "id": "queue-uneven",
+            "input": {
+              "accounts": [
+                [
+                  5
+                ],
+                [
+                  1,
+                  1,
+                  1
+                ]
+              ]
+            },
+            "expected": [
+              5,
+              3
+            ]
+          },
+          {
+            "id": "queue-two",
+            "input": {
+              "accounts": [
+                [
+                  1,
+                  5
+                ],
+                [
+                  7,
+                  3
+                ]
+              ]
+            },
+            "expected": [
+              6,
+              10
+            ]
+          }
+        ],
+        "replayCaseId": "queue-two"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [
+          "dragon-ooh-shiny"
+        ],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 6,
+        "gold": 2
+      },
+      "difficulty": 2,
+      "fillIn": true,
+      "problem": {
+        "statement": "accounts is a list of lists of whole numbers. Return a list with the total of each inner list, in order.",
+        "gamifiedStatement": "The whole village has queued up. accounts[i] is villager i's chest, a list of pouches. Count every chest, in queue order.",
+        "inputs": [
+          "accounts: 1 to 50 chests, each 1 to 50 pouches of 0 to 100 coins"
+        ],
+        "output": "Return each chest's total, in queue order.",
+        "guarantees": [
+          "Every chest has at least one pouch."
+        ],
+        "examples": [
+          {
+            "input": "accounts = [[1, 5], [7, 3]]",
+            "output": "[6, 10]",
+            "explanation": "1 + 5 = 6, then a fresh count: 7 + 3 = 10."
+          },
+          {
+            "input": "accounts = [[5], [1, 1, 1]]",
+            "output": "[5, 3]"
+          }
+        ]
+      }
+    }
+  ],
+  "boss": {
+    "id": "boss-big-pick",
+    "order": 5,
+    "title": "Boss: The Big Pick",
+    "brief": "The whole village queues with their chests. Count each one and hand Marigold the richest chest's total.",
+    "learningGoal": "Nested loops with a running total per row, and a biggest-so-far across rows.",
+    "signature": "def maximum_wealth(accounts: list[list[int]]) -> int",
+    "entrypoint": "maximum_wealth",
+    "starterCode": "def maximum_wealth(accounts: list[list[int]]) -> int:\n    \n",
+    "hints": [
+      {
+        "id": "h1",
+        "cost": "free"
+      },
+      {
+        "id": "h2",
+        "cost": "free"
+      },
+      {
+        "id": "h3",
+        "cost": "free"
+      }
+    ],
+    "tests": {
+      "run": [
+        {
+          "id": "pick-warmup",
+          "input": {
+            "accounts": [
+              [
+                1,
+                2,
+                3
+              ],
+              [
+                3,
+                2,
+                1
+              ]
+            ]
+          },
+          "expected": 6
+        },
+        {
+          "id": "pick-one",
+          "input": {
+            "accounts": [
+              [
+                2,
+                8,
+                7
+              ]
+            ]
+          },
+          "expected": 17
+        },
+        {
+          "id": "pick-uneven",
+          "input": {
+            "accounts": [
+              [
+                1,
+                5
+              ],
+              [
+                7,
+                3
+              ],
+              [
+                3,
+                5
+              ]
+            ]
+          },
+          "expected": 10
+        },
+        {
+          "id": "pick-queue",
+          "input": {
+            "accounts": [
+              [
+                3,
+                2,
+                1
+              ],
+              [
+                1,
+                1,
+                2
+              ],
+              [
+                4,
+                1,
+                4
+              ],
+              [
+                2,
+                7
+              ]
+            ]
+          },
+          "expected": 9
+        }
+      ],
+      "replayCaseId": "pick-queue"
+    },
+    "budget": {
+      "enabled": false
+    },
+    "unlock": {
+      "requiresQuestIds": [
+        "dragon-chests-wanted",
+        "dragon-count-one-chest",
+        "dragon-ooh-shiny",
+        "dragon-whole-queue"
+      ],
+      "requiresPassed": true
+    },
+    "rewards": {
+      "xp": 42,
+      "gold": 14
+    },
+    "difficulty": 2,
+    "problem": {
+      "statement": "accounts[i][j] is the amount of money customer i has in bank j. A customer's wealth is the total of their row. Return the wealth of the richest customer.",
+      "gamifiedStatement": "Spring in Puddlewick: every villager queues at Marigold's cave with a chest of coin pouches. accounts[i] is villager i's chest. She takes only the richest chest. How many coins are in it?",
+      "inputs": [
+        "accounts: 1 to 50 chests, each 1 to 50 pouches of 1 to 100 coins"
+      ],
+      "output": "Return the total of the richest chest.",
+      "guarantees": [
+        "Every chest has at least one pouch, and every pouch holds 1 to 100 coins."
+      ],
+      "examples": [
+        {
+          "input": "accounts = [[1, 2, 3], [3, 2, 1]]",
+          "output": "6",
+          "explanation": "Both chests hold 6. \"Not MORE, so my favourite keeps the crown. I'm loyal.\""
+        },
+        {
+          "input": "accounts = [[1, 5], [7, 3], [3, 5]]",
+          "output": "10",
+          "explanation": "6, 10, 8: the second chest is the richest."
+        }
+      ]
+    }
+  }
+}
