@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { parseSync } from "../../../../lib/party-boss";
+import { BOSS_MESSAGES, parseSync } from "../../../../lib/party-boss";
 import { getBossService } from "../../../../lib/party-boss-server";
 import type { BossOutcome } from "../../../../lib/party-boss-service";
 import { createRateLimiter } from "../../../../lib/rate-limit";
@@ -14,9 +14,11 @@ export const maxDuration = 60;
 
 /**
  * Party boss fight (C4). POST { action }:
- * - "start" (leader, from the questline card), "join", "leave";
+ * - "gate": { ready?, skip? } — the ready room's heartbeat (every 5 s while the boss gate card is up), Ready / Not yet,
+ *   and the vote to go in without members gone for 30 s; the fight starts when everyone (still here) is ready;
+ * - "start" (leader: Start anyway, everyone enters), "join", "leave";
  * - "submit": { head, on, localDate } — your Submit on version `head`; grading runs when every fighter submitted it;
- * - "vote": { member, on } — continue without a fighter gone for 60 s (everyone still connected must agree);
+ * - "vote": { member, on } — continue without a fighter gone for 30 s (everyone still connected must agree);
  * - "sync": { since, updates?, awareness?, ping? } — the shared editor's edits and cursor, every 250 ms while typing.
  */
 const MAX_BODY_BYTES = 64_000;
@@ -45,6 +47,14 @@ export async function POST(request: Request) {
     const sync = parseSync(body);
     if (!sync) return NextResponse.json({ error: "invalid sync" }, { status: 400 });
     return respond(await boss.sync(user, sync));
+  }
+  if (body.action === "gate") {
+    // Heartbeats share the sync budget (one every 5 s per open card).
+    if (!syncLimit(session.rateLimitKey).allowed) return NextResponse.json({ error: "Too many requests. Wait a moment.", code: "rate_limited" }, { status: 429 });
+    if ((body.ready !== undefined && typeof body.ready !== "boolean") || (body.skip !== undefined && typeof body.skip !== "boolean")) return NextResponse.json({ error: "invalid gate" }, { status: 400 });
+    const outcome = await boss.gate(user, { ready: body.ready as boolean | undefined, skip: body.skip as boolean | undefined });
+    await pingTopics(outcome.topics);
+    return NextResponse.json({ result: outcome.result, message: BOSS_MESSAGES[outcome.result] ?? null, gate: outcome.gate, started: outcome.started }, { headers: { "Cache-Control": "no-store" } });
   }
   if (!actionLimit(session.rateLimitKey).allowed) return NextResponse.json({ error: "Too many actions. Wait a moment.", code: "rate_limited" }, { status: 429 });
   switch (body.action) {

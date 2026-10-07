@@ -80,11 +80,13 @@ test("live editing between two fighters", async () => {
     for (const [u, q] of [["a", QUESTS[0]], ["b", QUESTS[1]], ["a", QUESTS[2]]] as const) { await act(u, { action: "claim", quest: q }); dir.prepare("UPDATE party_claims SET cleared = 1").run(); }
     const start = await boss.start("a");
     assert.equal(start.result, "ok");
-    assert.equal(start.response.boss?.fighters.map((f) => `${f.name}:${f.state}`).join(","), "Ada:joined,Bo:out");
+    // The leader's start takes the whole party in (Start anyway).
+    assert.equal(start.response.boss?.fighters.map((f) => `${f.name}:${f.state}`).join(","), "Ada:joined,Bo:joined");
     const ada = client(); ada.apply(start.response.updates);
     assert.equal(ada.text(), PACK.boss.starterCode);
 
-    // Bo reads before joining, can't edit, then joins.
+    // Bo steps out: he can read, can't edit, then joins again.
+    await boss.leave("b");
     const watch = await boss.sync("b", { since: 0, updates: ["AAAA"] });
     assert.equal(watch.result, "not_joined");
     const joined = await boss.join("b");
@@ -178,10 +180,10 @@ test("C4b: everyone submits the current version, edits reset, grading once, vote
     assert.equal(failed.response.boss?.result?.summary, "9 of 12 tests passed.");
     assert.ok(failed.response.boss?.fighters.every((f) => !f.submitted));
 
-    // Bo drops: after 60 s Ada votes; she's the only one connected, so Bo is out and Ada's Submit decides.
-    clock.t += 30_000;
+    // Bo drops: after 30 s Ada votes; she's the only one connected, so Bo is out and Ada's Submit decides.
+    clock.t += 20_000;
     await boss.sync("a", { since: 0 });
-    assert.equal((await boss.vote("a", failed.response.boss!.fighters[1].id, true)).result, "not_lost", "not before 60 s");
+    assert.equal((await boss.vote("a", failed.response.boss!.fighters[1].id, true)).result, "not_lost", "not before 30 s");
     clock.t += 31_000;
     await boss.sync("a", { since: 0 });
     const voted = await boss.vote("a", failed.response.boss!.fighters[1].id, true);
@@ -212,7 +214,7 @@ test("a reconnect cancels votes against you", async () => {
     await boss.start("a");
     const joined = await boss.join("b");
     const bo = joined.response.boss!.fighters[1].id;
-    clock.t += 61_000;
+    clock.t += 31_000;
     await boss.sync("a", { since: 0 });
     // Ada keeps waiting (no vote); Bo comes back: no vote is possible any more.
     await boss.vote("a", bo, false);
@@ -220,3 +222,62 @@ test("a reconnect cancels votes against you", async () => {
     assert.equal((await boss.vote("a", bo, true)).result, "not_lost", "Bo is back");
   });
 });
+
+/** Clear every quest of the run (as the party): the boss gate opens. */
+async function openGate(boss: BossService, act: (u: string, a: Record<string, unknown>) => Promise<unknown>) {
+  const db = (boss as unknown as { store: { db: { prepare: (s: string) => { run: (...a: unknown[]) => void } } } }).store.db;
+  for (const [u, q] of [["a", QUESTS[0]], ["b", QUESTS[1]], ["a", QUESTS[2]]] as const) { await act(u, { action: "claim", quest: q }); db.prepare("UPDATE party_claims SET cleared = 1").run(); }
+}
+
+test("ready room: closed until every quest is cleared; when both press Ready the fight starts for both", () => world(async ({ boss, act }) => {
+  assert.equal((await boss.gate("a")).result, "gate_closed");
+  await openGate(boss, act);
+  const first = await boss.gate("a");
+  assert.equal(first.result, "ok");
+  assert.deepEqual(first.gate?.members.map((m) => [m.ready, m.seenAgo]), [[false, 0], [false, null]], "Bo hasn't opened the card yet");
+  assert.ok(first.topics.length > 0, "a first sighting pings the party");
+  assert.equal((await boss.gate("a")).topics.length, 0, "plain heartbeats stay quiet");
+  const adaReady = await boss.gate("a", { ready: true });
+  assert.equal(adaReady.started, false);
+  assert.deepEqual(adaReady.gate?.members.map((m) => m.ready), [true, false]);
+  // Not yet takes it back; Ready again.
+  assert.deepEqual((await boss.gate("a", { ready: false })).gate?.members.map((m) => m.ready), [false, false]);
+  await boss.gate("a", { ready: true });
+  const both = await boss.gate("b", { ready: true });
+  assert.equal(both.started, true);
+  const fight = await boss.sync("a", { since: 0 });
+  assert.equal(fight.response.boss?.fighters.map((f) => `${f.name}:${f.state}`).join(","), "Ada:joined,Bo:joined");
+  // The fight replaced the ready room.
+  assert.equal((await boss.gate("a")).gate, null);
+}));
+
+test("ready room: a member gone for 30 s doesn't block; everyone here votes to go in without them", () => world(async ({ boss, act, clock }) => {
+  await openGate(boss, act);
+  await boss.gate("b");
+  await boss.gate("a", { ready: true });
+  assert.equal((await boss.gate("a", { skip: true })).result, "not_gone", "Bo is still here");
+  clock.t += 20_000;
+  await boss.gate("a");
+  assert.equal((await boss.gate("a", { skip: true })).result, "not_gone", "not before 30 s");
+  clock.t += 11_000;
+  const voted = await boss.gate("a", { skip: true });
+  assert.equal(voted.started, true, "Ada is the only one here and she agreed");
+  const fight = await boss.sync("a", { since: 0 });
+  assert.equal(fight.response.boss?.fighters.map((f) => `${f.name}:${f.state}`).join(","), "Ada:joined,Bo:out", "Bo can join from the toast");
+}));
+
+test("ready room: never-seen members count as gone 30 s after the gate opened; Ready resets on a new questline", () => world(async ({ boss, act, clock }) => {
+  await openGate(boss, act);
+  await boss.gate("a", { ready: true });
+  clock.t += 31_000;
+  const view = (await boss.gate("a")).gate!;
+  assert.equal(view.members[1].seenAgo, null);
+  assert.ok(view.openAgo! >= 30_000);
+  // A new questline (fresh claims): the old Ready no longer counts.
+  await act("a", { action: "end_run" });
+  await act("b", { action: "ready", ready: true });
+  assert.equal((await act("a", { action: "start" }) as { result: string }).result, "ok");
+  clock.t += 1_000;
+  await openGate(boss, act);
+  assert.deepEqual((await boss.gate("b")).gate?.members.map((m) => m.ready), [false, false]);
+}));
