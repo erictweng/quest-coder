@@ -3,8 +3,8 @@ import { expect, openMap, test, type Page } from "./fixtures";
 
 /**
  * Home, bulletin first (Eric's decisions): the Quest Bulletin is the page; the world map is wound up under the top
- * bar with a 40 px torn strip hanging out. Pull it down (past a third it drops open with gravity, less springs back),
- * tap the brass tab, Enter/Space; Esc, the tab, pushing the edge up or scrolling the page winds it away. Map controls
+ * bar with a 40 px torn strip hanging out. Only the brass tab opens it (click, Enter/Space; no dragging): it drops
+ * open with gravity. Esc, the tab or scrolling the page winds it away. Map controls
  * only show while it's open. The courier loading screen plays on full page loads only.
  */
 
@@ -47,14 +47,23 @@ test("Home opens on the bulletin with a strip of map hanging under the bar; map 
   expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`)).toEqual([]);
 });
 
-test("a short pull springs back; a pull past a third drops it open; Esc winds it away", async ({ page }) => {
+test("dragging the strip doesn't move the map: only the tab opens it; Esc winds it away", async ({ page }) => {
   await signIn(page, "Pull Ranger");
   const closed = await sheetBottom(page);
-  await dragTab(page, 120);
+  // A long drag on the strip (beside the tab) and on the tab itself: the map stays wound up.
+  const strip = (await page.locator(".mq-hm-map").boundingBox())!;
+  const x = strip.x + 80, y = strip.y + strip.height - 20;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y + 360, { steps: 12 });
+  await page.mouse.up();
   await expect(pull(page)).toHaveAttribute("aria-expanded", "false");
-  await expect.poll(() => sheetBottom(page)).toBe(closed);
-
+  expect(await sheetBottom(page)).toBe(closed);
   await dragTab(page, 360);
+  await expect(pull(page)).toHaveAttribute("aria-expanded", "false");
+  expect(await sheetBottom(page)).toBe(closed);
+
+  await pull(page).click();
   await expect(pull(page)).toHaveAttribute("aria-expanded", "true");
   await expect(page.locator(".mq-home.is-open")).toHaveCount(1);
   await expect(page.getByTestId("character-sheet")).toBeVisible();

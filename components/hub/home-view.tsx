@@ -7,7 +7,7 @@ import {
   toScreen, tornEdge, treesAround, type Camera, type Point
 } from "../../lib/world-map";
 import {
-  GRIP_OPEN, PEEK, SPRING_S, THUD_S, WIND_S, boardLayout, closedRolled, easeOut, fallAt, fallSeconds, pullState, settleTo, thudAt
+  THUD_S, WIND_S, boardLayout, closedRolled, easeOut, fallAt, fallSeconds, pullState, thudAt
 } from "../../lib/home-pull";
 import { HomeLoader } from "./home-loader";
 import { PixelSprite } from "../medieval/sprites";
@@ -42,9 +42,8 @@ type Card = { region: number; quest: string | null } | null;
 
 /**
  * Home, bulletin first: the cork Quest Bulletin is the page, and the world map is a parchment shade wound up under
- * the top bar with a strip of its torn edge hanging out. Pull the strip (or the brass tab) down to open the map over
- * the bulletin: past a third it drops open with gravity. Push it back up, tap the tab, press Esc or scroll the page
- * to wind it away. Dragging inside the open map moves the map, as before. Pure maths: lib/home-pull.ts.
+ * the top bar with a strip of its torn edge hanging out. Only the brass tab opens it: the map drops open with gravity
+ * over the bulletin (no dragging, so you read the bulletin first). The tab, Esc or scrolling the page winds it away. Dragging inside the open map moves the map, as before. Pure maths: lib/home-pull.ts.
  */
 export function HomeView({ regions, island, currentQuestId, player, ready, focusRegion = null, onFocused, onOpenQuest, onOpenRegion, onOpenProfile, children, partyHead, partyRows, partyMark, partyRegion, autoOpen = false }: {
   regions: MapRegion[];
@@ -95,7 +94,6 @@ export function HomeView({ regions, island, currentQuestId, player, ready, focus
   const sheetRef = useRef<HTMLDivElement>(null);
   const bulletinRef = useRef<HTMLDivElement>(null);
   const spacerRef = useRef<HTMLDivElement>(null);
-  const gripRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
 
@@ -220,7 +218,6 @@ export function HomeView({ regions, island, currentQuestId, player, ready, focus
       root.style.setProperty("--mq-roll-h", `${st.rollH}px`);
       root.style.setProperty("--mq-wind", `${st.wind}px`);
     }
-    if (gripRef.current) gripRef.current.style.height = `${openRef.current ? GRIP_OPEN : PEEK + 6}px`;
     apply(false);
   }, [apply]);
   const animate = useCallback((dur: number, step: (u: number) => void, done?: () => void) => {
@@ -263,10 +260,6 @@ export function HomeView({ regions, island, currentQuestId, player, ready, focus
     shakeRef.current = 0;
     animate(WIND_S * Math.max(0.3, 1 - from / Math.max(1, max)), (u) => { rolledRef.current = from + (max - from) * easeOut(u); });
   }, [animate, setOpen]);
-  const springTo = useCallback((target: number, done?: () => void) => {
-    const from = rolledRef.current ?? target;
-    animate(SPRING_S, (u) => { rolledRef.current = from + (target - from) * easeOut(u); }, done);
-  }, [animate]);
   const openMap = useCallback(() => { if (!openRef.current) dropOpen(); }, [dropOpen]);
   const toggleMap = useCallback(() => { if (openRef.current) windUp(); else dropOpen(); }, [dropOpen, windUp]);
 
@@ -307,40 +300,6 @@ export function HomeView({ regions, island, currentQuestId, player, ready, focus
     const t = window.setTimeout(openMap, 350);
     return () => window.clearTimeout(t);
   }, [autoOpen, shown, openMap]);
-
-  // The grip: the hanging strip (wound up) or the paper's bottom edge (open). Follows the pointer; a click toggles.
-  const pull = useRef<{ y: number; from: number; wasOpen: boolean; moved: boolean } | null>(null);
-  const onGripDown = (event: React.PointerEvent<HTMLElement>) => {
-    if (event.button !== 0) return;
-    cancelAnimationFrame(animRef.current); animRef.current = 0;
-    shakeRef.current = 0;
-    pull.current = { y: event.clientY, from: rolledRef.current ?? closedRolled(metrics.current.mapH), wasOpen: openRef.current, moved: false };
-    event.currentTarget.setPointerCapture(event.pointerId);
-    rootRef.current?.classList.add("is-pulling");
-  };
-  const onGripMove = (event: React.PointerEvent<HTMLElement>) => {
-    const p = pull.current;
-    if (!p) return;
-    const dy = event.clientY - p.y;
-    if (Math.abs(dy) > 4 && !p.moved) {
-      p.moved = true;
-      if (p.wasOpen) { openRef.current = false; rootRef.current?.classList.remove("is-open"); }
-    }
-    if (!p.moved) return;
-    rolledRef.current = Math.max(0, Math.min(closedRolled(metrics.current.mapH), p.from - dy));
-    paint();
-  };
-  const onGripUp = (event: React.PointerEvent<HTMLElement>) => {
-    const p = pull.current;
-    pull.current = null;
-    rootRef.current?.classList.remove("is-pulling");
-    if (!p) return;
-    if (!p.moved) { if (event.type === "pointerup") toggleMap(); return; }
-    const to = settleTo(rolledRef.current ?? 0, metrics.current.mapH, p.wasOpen);
-    if (to === "open") { if (p.wasOpen) springTo(0, () => setOpen(true)); else dropOpen(); }
-    else if (p.wasOpen) windUp();
-    else springTo(closedRolled(metrics.current.mapH));
-  };
 
   const skipToBulletin = () => { if (openRef.current) windUp(); window.scrollTo({ top: 0 }); titleRef.current?.focus({ preventScroll: true }); };
 
@@ -627,13 +586,9 @@ export function HomeView({ regions, island, currentQuestId, player, ready, focus
           )}
         </section>
         <span className="mq-hm-flap" aria-hidden="true" />
-        {/* The grip: the hanging strip while wound up, the bottom edge while open. */}
-        <div ref={gripRef} className="mq-hm-grip" aria-hidden="true" data-testid="map-grip"
-          onPointerDown={onGripDown} onPointerMove={onGripMove} onPointerUp={onGripUp} onPointerCancel={onGripUp} />
         <button type="button" className="mq-hm-pull" aria-controls="world-map" aria-expanded={mapOpen} data-testid="map-pull"
           aria-label={mapOpen ? "Roll up the world map" : "Pull down the world map"}
-          onPointerDown={onGripDown} onPointerMove={onGripMove} onPointerUp={onGripUp} onPointerCancel={onGripUp}
-          onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); toggleMap(); } }}>
+          onClick={toggleMap}>
           <span className="mq-hm-pull__plate" aria-hidden="true">{mapOpen ? "▴" : "▾"}</span>
         </button>
       </div>

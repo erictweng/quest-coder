@@ -1,6 +1,6 @@
 /**
  * Home, bulletin first: the world map is a pull-down shade wound up under the top bar. A strip of its torn bottom
- * edge hangs below the roll so it reads as a map; pull it (or the brass tab) down to open it over the bulletin.
+ * edge hangs below the roll so it reads as a map; the brass tab opens it over the bulletin (no dragging).
  *
  * Everything is measured as `rolled`: how far the sheet is wound up (0 = open, `closedRolled()` = wound up with
  * only the strip showing). Pure functions so the gesture and the fall are unit-tested.
@@ -9,20 +9,13 @@ import { ROLL_MAX, ROLL_MIN, TEAR } from "./world-map.ts";
 
 /** Paper left hanging below the roll when the map is wound up: the torn edge plus a sliver of land. */
 export const PEEK = 40;
-/** Pulling down: let go past this share of the way and it drops open; less and it rolls back up. */
-export const OPEN_AT = 1 / 3;
-/** Pushing an open map up: let go above this share (of open) and it winds away; less and it stays open. */
-export const CLOSE_AT = 2 / 3;
 /** A full drop takes this long; shorter drops take less (same gravity, see `fallSeconds`). */
 export const FALL_S = 0.8;
 export const WIND_S = 0.45;
-export const SPRING_S = 0.22;
 /** Landing: the paper stretches a few px and springs back; the map and board jolt once. */
 export const THUD_S = 0.2;
 export const THUD_PX = 5;
 export const SHAKE_PX = 2;
-/** The strip you grab to roll an open map back up (the bottom of the paper). */
-export const GRIP_OPEN = 18;
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -42,12 +35,6 @@ export function pullState(rolled: number, mapH: number, peek = PEEK) {
   const rollH = Math.round(ROLL_MIN + progress * (ROLL_MAX - ROLL_MIN));
   const camShift = Math.round(progress * (mapH / 2 - peek / 2 - TEAR / 2));
   return { progress, rollH, wind: 9 - progress * 5, camShift };
-}
-
-/** Let go after a drag: open or wound up? `wasOpen` = the map was open when the drag started. */
-export function settleTo(rolled: number, mapH: number, wasOpen: boolean, peek = PEEK): "open" | "closed" {
-  const opened = 1 - pullState(rolled, mapH, peek).progress;
-  return wasOpen ? (opened < CLOSE_AT ? "closed" : "open") : (opened > OPEN_AT ? "open" : "closed");
 }
 
 /** The fall: distance covered grows with time² (it starts slow and lands fast). `u` is 0…1 of the fall's time. */
