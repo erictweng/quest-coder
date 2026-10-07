@@ -175,6 +175,10 @@ scan = "class Solution:\n    def search(self, nums, target):\n        for i, v i
 vrun = lambda source: call("/v1/runs", {"source": source, "packSlug": vault["slug"], "challengeId": vault["boss"]["id"], "mode": "submit"})[1]
 checks.append(("vault boss: reference passes Submit", vrun(vault["boss"]["solution"]["code"]).get("passed") is True))
 checks.append(("vault boss: a full scan runs out of lockpicks", vrun(scan).get("status") == "over_budget"))
+joust = json.load(open("content/server/tutorial-island-royal-joust.json"))
+jrun = lambda source: call("/v1/runs", {"source": source, "packSlug": joust["slug"], "challengeId": joust["boss"]["id"], "mode": "submit"})[1]
+checks.append(("island joust boss: reference passes Submit", jrun(joust["boss"]["solution"]["code"]).get("passed") is True))
+checks.append(("island joust boss: a wrong-order combo fails Submit", jrun(joust["boss"]["solution"]["code"].replace("scroll[-1] + scroll[-2]", "scroll[0] + scroll[1]")).get("passed") is False))
 import glob
 regions = sorted(json.load(open(path))["slug"] for path in glob.glob("content/server/*.json"))
 loaded = call("/ready")[1].get("regions", [])

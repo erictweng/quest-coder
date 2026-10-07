@@ -52,7 +52,9 @@ PY
 test "$(docker exec "$container" python3 -c 'import os; print(os.getuid())')" = "65532"
 test "$(docker inspect -f '{{.HostConfig.ReadonlyRootfs}}' "$container")" = "true"
 # The baked-in hidden tests are readable but not writable by the runtime user.
-docker exec "$container" python3 -c 'import os; assert sorted(os.listdir("/app/packs")) == ["forest-of-patience-climbing-stairs.json.gz", "spun-vault-binary-search.json.gz"]; assert not os.access("/app/packs", os.W_OK); assert not os.access("/app/packs/spun-vault-binary-search.json.gz", os.W_OK); open("/app/packs/spun-vault-binary-search.json.gz", "rb").read(2)' 
+# Every region in content/server is baked in (one file each); the list comes from content, not a hard-coded copy.
+expected_packs="$(python3 -c 'import json, pathlib; print(" ".join(sorted(json.loads(p.read_text())["slug"] + ".json.gz" for p in pathlib.Path("content/server").glob("*.json"))))')"
+docker exec -e EXPECTED_PACKS="$expected_packs" "$container" python3 -c 'import os; found = sorted(os.listdir("/app/packs")); assert found == os.environ["EXPECTED_PACKS"].split(), found; assert not os.access("/app/packs", os.W_OK); assert not os.access("/app/packs/spun-vault-binary-search.json.gz", os.W_OK); open("/app/packs/spun-vault-binary-search.json.gz", "rb").read(2)' 
 test "$(docker network inspect -f '{{.Internal}}' "$network")" = "true"
 
 if docker exec "$container" python3 -c 'import socket; socket.create_connection(("1.1.1.1", 53), .5)' >/dev/null 2>&1; then

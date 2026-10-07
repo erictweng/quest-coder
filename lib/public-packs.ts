@@ -5,8 +5,10 @@
  */
 import forestOfPatience from "../content/public/forest-of-patience-climbing-stairs.json";
 import spunVault from "../content/public/spun-vault-binary-search.json";
+// Tutorial Island packs sit off the region chain (see lib/tutorial-island.ts); their order here doesn't matter.
+import royalJoust from "../content/public/tutorial-island-royal-joust.json";
 
-export const PUBLIC_PACKS = [forestOfPatience, spunVault] as const;
+export const PUBLIC_PACKS = [forestOfPatience, spunVault, royalJoust] as const;
 
 /** Regions players can see. A pack with status "preview" can be run through the API (for tests) but isn't shown yet. */
 export const RELEASED_PACKS = PUBLIC_PACKS.filter((pack) => pack.status !== "preview");

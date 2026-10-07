@@ -255,7 +255,7 @@ export function applyClear(current: StoredProgress, clear: ClearInput, now = new
       id: `${clear.challengeId}-first-clear`,
       at: now.toISOString(),
       challengeId: clear.challengeId,
-      xp: Math.max(5, Math.round(clear.baseXp * factor)),
+      xp: Math.max(Math.min(5, clear.baseXp), Math.round(clear.baseXp * factor)),
       shards: clear.shards,
       gold: Math.round((clear.gold ?? 0) * factor),
       ...(clear.skill ? { skill: clear.skill } : {}),
@@ -300,10 +300,10 @@ export function applyPartyReward(current: StoredProgress, clear: ClearInput, now
     id: `${clear.challengeId}-party-clear`,
     at: now.toISOString(),
     challengeId: clear.challengeId,
-    xp: Math.max(5, Math.round(clear.baseXp * factor)),
+    xp: Math.max(Math.min(5, clear.baseXp), Math.round(clear.baseXp * factor)),
     shards: clear.shards,
     gold: Math.round((clear.gold ?? 0) * factor),
-    ...(clear.skill ? { skill: clear.skill, skillXp: Math.max(5, Math.round(clear.baseXp * factor)) } : {}),
+    ...(clear.skill ? { skill: clear.skill, skillXp: Math.max(Math.min(5, clear.baseXp), Math.round(clear.baseXp * factor)) } : {}),
     reason: "party reward grant"
   };
   const rewards = {

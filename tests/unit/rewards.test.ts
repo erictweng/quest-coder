@@ -70,6 +70,13 @@ test("a first clear grants XP, Gold and skill XP once; help scales Gold and skil
   assert.equal(assisted.progress.rewards.skills["dynamic-programming"], 30);
 });
 
+test("the 5 XP floor never lifts a small quest above its own XP (island quests pay 4)", () => {
+  const small = applyClear(emptyProgress(), { challengeId: "q-small", baseXp: 4, gold: 1, shards: 0 });
+  assert.equal(small.grant?.xp, 4);
+  const helped = applyClear({ ...emptyProgress(), solutionOpened: { q: true } }, { challengeId: "q", baseXp: 15, gold: 5, shards: 0, solutionMultiplier: 0.2 });
+  assert.equal(helped.grant?.xp, 5, "bigger quests keep the floor");
+});
+
 test("old saves without Gold or skills load as zero", () => {
   const progress = normalizeProgress({ rewards: { xp: 210, shards: 1, grants: [] } });
   assert.equal(progress.rewards.gold, 0);
