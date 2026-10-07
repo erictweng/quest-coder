@@ -2,7 +2,7 @@
 
 For people who can't code yet. A **map category of its own**, apart from the campaign region chain (Forest → Spun Vault → …), labelled **"Recommended for beginners"**. Skippable: the Forest is never locked behind it.
 
-Plan: `.hermes/plans/2026-10-06_tutorial-island.md` (Eric, 2026-10-06). Build order: T1 plumbing → T2 the Joust pack (preview) → T3 the scroll scene → later T4 questlines 1–3 + the goblin, then release.
+Plan: `.hermes/plans/2026-10-06_tutorial-island.md` (Eric, 2026-10-06). Build order: T1 plumbing → T2 the Joust pack (preview) → T3 the scroll scene → T4 questlines 1–3 + the goblin → T5 release (done) → replay scenes for the Dragon, Wobblesworth, Masquerade and Goblin.
 
 ## Structure
 
@@ -33,7 +33,11 @@ Plan: `.hermes/plans/2026-10-06_tutorial-island.md` (Eric, 2026-10-06). Build or
 - **Quests:** island quests are listed with the region "Tutorial Island · <questline>".
 - Party play stays campaign-only for now (the server's party region list skips island packs).
 
-### Before release
+### Release (T5)
+
+All five island packs are `status: "validated"`: the island shows on the map, Campaigns and Quests, and new players get the first-login choice. Replays: the Joust has the Royal Scroll scene; the other four packs use the generic replay until their scenes ship. A future island pack can still be added as `preview` and stays hidden until it's flipped.
+
+### Before release (still applies to `preview` packs)
 
 While no island pack is released (`status: "validated"`), the island is **hidden** everywhere (map, Campaigns, Quests) and new players aren't asked to choose: a "coming soon" island would steer beginners to something they can't play. `/?preview=island` shows preview island packs as if released, in that browser tab only (sessionStorage) — for tests, screenshots and Vercel previews. It reveals nothing a direct `/?quest=<id>` link doesn't already open.
 
@@ -48,7 +52,7 @@ The answer is server-owned (`startChoice` in the progress blob, set once, ignore
 
 API: `POST /api/progress {"action": "choose_start", "choice": "island" | "forest"}`.
 
-## Questline 1: The Picky Dragon (T4, `status: "preview"`)
+## Questline 1: The Picky Dragon (T4, released in T5)
 
 `content/server/tutorial-island-picky-dragon.json` (throwaway builder with an oracle check, like the Joust). Mockup: `~/.hermes/cache/scratch/qc-dragon/mockup.html` (approved with all recommended decisions). Skill: Loops. Boss = LeetCode 1672 (Richest Customer Wealth). Marigold the dragon takes only the richest chest; `accounts[i]` is villager i's chest, drawn top to bottom like Python's list.
 
@@ -67,7 +71,7 @@ API: `POST /api/progress {"action": "choose_start", "choice": "island" | "forest
 - Unlocks: Questline 1 is open from the start; the Joust's first quest now requires `boss-big-pick` (the previous existing questline's boss).
 - Region files: production bakes one `<slug>.json.gz` per region into the runner image, so the old 64 KiB Secret Manager cap on the whole bundle is gone; each region's file is capped at 48 KiB instead (`REGION_LIMIT_BYTES`, `scripts/private_pack.py`).
 
-## Questline 2: Sir Wobblesworth Walks Home (T4, `status: "preview"`)
+## Questline 2: Sir Wobblesworth Walks Home (T4, released in T5)
 
 `content/server/tutorial-island-wobblesworth.json` (throwaway builder with an oracle check). Mockup: `~/.hermes/cache/scratch/qc-wobble/mockup.html` (approved, all recommended decisions). Skill: Strings. Boss = LeetCode 657 (Robot Return to Origin). Dizzy Sir Wobblesworth follows his Dance Card from his doormat at (0, 0); U is y + 1, drawn up the page like a maths graph (the statement says screens often count y downward).
 
@@ -85,7 +89,7 @@ API: `POST /api/progress {"action": "choose_start", "choice": "island" | "forest
 - Hidden cases: `wobble_hidden_cases` (blank cards, single steps, a 20,000-step boss card, balanced random cards, a card home on x but one tile off on y; oracle counts letters instead of walking). Runner tests: `runner/tests/test_wobblesworth.py` (references pass, hard-coded examples fail Submit, one-axis checks and "home at any point" fail, swapped U/D fails Quest 3, counting/dict/list styles pass).
 - Unlocks: Quest 1 requires `boss-big-pick`; the Joust's first quest now requires `boss-home-yet`. The Joust e2e specs clear every earlier island questline (read from content), so adding Questline 3 needs no spec change there.
 
-## Questline 3: The Masquerade Ball (T4, `status: "preview"`)
+## Questline 3: The Masquerade Ball (T4, released in T5)
 
 `content/server/tutorial-island-masquerade.json` (throwaway builder with an oracle check). Mockup: `~/.hermes/cache/scratch/qc-island/ql3-masquerade.html` (approved; Eric's calls M1a, M2b, M3a below). Skill: Dictionaries (and returning early). Boss = LeetCode 387 (First Unique Character in a String). Lady Featherwhistle's masquerade has one rule: wear a mask nobody else wears; the Duke wore a golden D and everyone copied him. The tally book is a dictionary: fill it in one pass, then walk the line again and stop at the first tally of 1.
 
@@ -106,7 +110,7 @@ API: `POST /api/progress {"action": "choose_start", "choice": "island" | "forest
 - Hidden cases: `masq_hidden_cases` (empty lines, one guest, all copied, the unique guest first / last / after copies of earlier guests, 1,000-guest quest lines, 20,000-guest boss lines; oracle uses `Counter`, never the reference loop). Runner tests: `runner/tests/test_masquerade.py` (references pass, hard-coded examples fail Submit, looking only ahead / one pass / no -1 / returning the letter fail the boss, the last palindrome fails Quest 1, `len(sentence) >= 26` fails Quest 4 on Submit, `count` / `get` / comprehension styles pass).
 - Unlocks: Quest 1 requires `boss-home-yet`; the Joust's first quest now requires `boss-prize-originality`.
 
-## Side boss: The Numerology Goblin (T4, `status: "preview"`)
+## Side boss: The Numerology Goblin (T4, released in T5)
 
 `content/server/tutorial-island-numerology-goblin.json`, `"island": {"kind": "side", "after": 1}` (throwaway builder with an oracle check). Mockup: `~/.hermes/cache/scratch/qc-island/side-goblin.html` (approved: G1a, G2a, G3a). Skill: Digits (`%` / `//`, while loops). Boss = LeetCode 258 (Add Digits). Grizzle, Numerology Goblin (licensed, sort of), hates numbers with too many digits: `% 10` is his peek claw, `// 10` his snip claw, the stew in his cauldron is the running total.
 
@@ -126,7 +130,7 @@ API: `POST /api/progress {"action": "choose_start", "choice": "island" | "forest
 - Hidden cases: `goblin_hidden_cases` (0, one digit, round tens, 2,147,483,647, multiples of 9, random numbers of every length; Quest 5 numbers never contain a 0; oracle reads the decimal string, never `%` / `//`). Runner tests: `runner/tests/test_numerology_goblin.py` (references pass, hard-coded examples fail Submit, adding the digits only once fails, the shortcut without its 0 guard fails, a missing snip hits the loop guard, product = 0 and checking the snipped copy fail, string/recursion/shortcut styles pass).
 - `divmod` isn't available in the runner's builtins, so `q, r = divmod(n, 10)` raises a NameError.
 
-## Questline 4: The Royal Joust Scorekeeper (T2, `status: "preview"`)
+## Questline 4: The Royal Joust Scorekeeper (T2, released in T5)
 
 `content/server/tutorial-island-royal-joust.json` (built by a throwaway script that checks every public case against an oracle). Skill: Stacks. Boss = LeetCode 682 (Baseball Game).
 

@@ -55,7 +55,7 @@ class MasqueradeTests(unittest.TestCase):
                               budget_for=case_budget(challenge), timeout_ms=2000, mode=mode, replay_test=replay)
 
     def test_island_slot_and_economy(self):
-        self.assertEqual(SERVER["status"], "preview")
+        self.assertEqual(SERVER["status"], "validated")
         self.assertEqual(SERVER["island"], {"kind": "questline", "order": 3})
         self.assertEqual([q["rewards"] for q in SERVER["quests"]],
                          [{"xp": 3, "gold": 1}, {"xp": 4, "gold": 2}, {"xp": 6, "gold": 2}, {"xp": 8, "gold": 2}, {"xp": 9, "gold": 3}])

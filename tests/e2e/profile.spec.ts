@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./fixtures";
 
 /** F4: the private profile, the public card, and the streak + training calendar recorded by the server. */
 

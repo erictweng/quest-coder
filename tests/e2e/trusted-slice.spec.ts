@@ -1,4 +1,4 @@
-import { expect, request as playwrightRequest, test, type Page } from "@playwright/test";
+import { expect, request as playwrightRequest, test, type Page } from "./fixtures";
 import { readFileSync } from "node:fs";
 
 /** Submit opens on its animation and the rewards wait for it: skip straight to them. */

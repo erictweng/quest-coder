@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "./fixtures";
 import { readFileSync } from "node:fs";
 
 /** The Spun Vault as a row of chests in the combat log: a preview before running, the replay after. */

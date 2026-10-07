@@ -3,7 +3,7 @@
   "id": "tutorial-island-numerology-goblin",
   "slug": "tutorial-island-numerology-goblin",
   "title": "The Numerology Goblin",
-  "status": "preview",
+  "status": "validated",
   "island": {
     "kind": "side",
     "after": 1

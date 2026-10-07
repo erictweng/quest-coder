@@ -3,7 +3,7 @@
   "id": "tutorial-island-picky-dragon",
   "slug": "tutorial-island-picky-dragon",
   "title": "The Picky Dragon",
-  "status": "preview",
+  "status": "validated",
   "island": {
     "kind": "questline",
     "order": 1

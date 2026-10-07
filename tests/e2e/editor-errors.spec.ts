@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./fixtures";
 
 /** Error marks: after Run / Submit the first error gets a red bar on its line and a squiggle under the exact spot. */
 

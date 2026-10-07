@@ -29,6 +29,30 @@ test("the first-login choice is stored once on the account (server-owned, a seco
   expect((await (await page.request.get("/api/progress")).json()).progress.startChoice).toBe("forest");
 });
 
+test("released: without preview mode, new players are asked once and the island shows on the map, Campaigns and Quests", async ({ page }) => {
+  test.skip(releasedIsland.length === 0, "no island questline is released");
+  await signIn(page, "Island Arrival");
+  const choice = page.getByTestId("start-choice");
+  await expect(choice).toBeVisible();
+  await choice.getByRole("button", { name: /Tutorial Island/ }).click();
+  await expect(choice).toHaveCount(0);
+  const island = page.getByTestId("campaigns-island");
+  for (const pack of releasedIsland) await expect(island.getByRole("button", { name: new RegExp(pack.title) })).toBeVisible();
+  await expect(page.getByTestId("campaign-detail")).toContainText("Questline 1");
+  await page.getByRole("button", { name: "Quest Coder home" }).first().click();
+  await expect(page.getByRole("button", { name: /Tutorial Island\s*Recommended for beginners/ })).toBeAttached();
+  await expect(page.getByTestId("island-stop")).toHaveCount(releasedIsland.length);
+  await page.getByRole("button", { name: "Quests", exact: true }).filter({ visible: true }).first().click();
+  const dragon = releasedIsland.find((p) => p.island.kind === "questline" && p.island.order === 1);
+  await expect(page.getByRole("table").getByText(dragon.quests[0].title, { exact: true })).toBeVisible();
+  // The Region filter lists the long island names; it must not widen the page (phones scrolled sideways).
+  const width = page.viewportSize()!.width;
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  await page.reload();
+  await expect(page.getByText("Signed in as").first()).toBeVisible();
+  await expect(page.getByTestId("start-choice")).toHaveCount(0);
+});
+
 test("with no island questline released, new players aren't asked and the island stays off the map and Campaigns", async ({ page }) => {
   test.skip(releasedIsland.length > 0, "an island questline is released");
   await signIn(page, "Fresh Recruit");
