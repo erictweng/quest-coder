@@ -25,6 +25,7 @@ import type { Attempt, BaseChallenge, Challenge, Pack, ReviewRecord, RewardGrant
 import { SignInControls } from "../components/sign-in-controls";
 import { AvatarButton, TabBar, TopBar, type NavTarget } from "../components/frame/top-bar";
 import { Friends } from "../components/friends/friends-book";
+import { failedReplayLabel, failureLine, submitAnimates, suspenseMs } from "../lib/submit-moment";
 import { PartyNextMoves } from "../components/party/party-next";
 import { BossGate } from "../components/party/boss-gate";
 import { PartyBossToast, PartyHead, PartyInviteToast, PartyMark, PartyRows, useParty, type BossAction, type PartyQuestInfo } from "../components/party/party";
@@ -250,6 +251,11 @@ export default function Home() {
   const [bossIntro, setBossIntro] = useState(false);
   const [passMoment, setPassMoment] = useState(false);
   const [completionAssistance, setCompletionAssistance] = useState<"solution" | "hint" | null>(null);
+  // Submit's moment: the rewards of a clear wait here until its animation ends (+ a suspense hold) or Skip.
+  const pendingRevealRef = useRef<{ run: () => void; holdMs: number } | null>(null);
+  const [revealPending, setRevealPending] = useState(false);
+  // Reduced motion: jump the animation to its last frame once the frames are known.
+  const jumpToEndRef = useRef(false);
 
   const replay = result?.replay ?? null;
   const events = replay?.events ?? [];
@@ -644,7 +650,38 @@ export default function Home() {
   }, [surface, activeChallenge.id, activeChallenge.isBoss, isActiveLocked, progress.cleared, sessionLoading, userName]);
 
   // A new result (or a new quest) always opens on the case list.
-  useEffect(() => { setLogView("cases"); }, [result]);
+  // A new result opens on the case list, except Submit, which opens on its animation (playing by itself).
+  useEffect(() => {
+    if (!submitAnimates(result)) { setLogView("cases"); return; }
+    setLogView("animation");
+    const reduced = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    jumpToEndRef.current = Boolean(reduced);
+    setPlaying(!reduced);
+  }, [result]);
+  useEffect(() => {
+    if (!jumpToEndRef.current || frameCount === 0) return;
+    jumpToEndRef.current = false;
+    setCursor(frameCount - 1);
+  }, [frameCount, result]);
+  /** Show the clear's rewards now (Skip, leaving the animation, or after the hold). */
+  const revealNow = useCallback(() => {
+    const pending = pendingRevealRef.current;
+    pendingRevealRef.current = null;
+    setRevealPending(false);
+    pending?.run();
+  }, []);
+  const animationEnded = frameCount > 0 && cursor >= frameCount - 1 && !playing;
+  useEffect(() => {
+    if (!revealPending) return;
+    // Edited the code: no reason to keep the rewards waiting. (Leaving for the case list reveals in its click.)
+    if (!resultMatchesCode) { revealNow(); return; }
+    if (!animationEnded) return;
+    const id = window.setTimeout(revealNow, pendingRevealRef.current?.holdMs ?? 0);
+    return () => window.clearTimeout(id);
+  }, [revealPending, animationEnded, resultMatchesCode, revealNow]);
+  // Another quest: a waiting celebration belongs to the old one.
+  useEffect(() => { pendingRevealRef.current = null; setRevealPending(false); }, [activeChallenge.id]);
+  const skipAnimation = () => { setPlaying(false); setCursor(Math.max(frameCount - 1, 0)); revealNow(); };
   // Editing pauses the replay; it can't play again until the code is run (or undone back exactly).
   useEffect(() => { if (!resultMatchesCode) setPlaying(false); }, [resultMatchesCode]);
   useEffect(() => {
@@ -762,6 +799,8 @@ export default function Home() {
         setResult(runResult);
         setRanSource(code);
         setCursor(0);
+        // The clear's moment: pop-ups, level up, boss finale. After a Submit animation it waits for the end + a hold.
+        const celebrate = () => {
         if (runResult.passed && mode === "submit") {
           setPassMoment(true);
           setCompletionAssistance(runResult.progress.solutionOpened[context.challengeId]
@@ -770,7 +809,6 @@ export default function Home() {
           window.setTimeout(() => { if (requestIsCurrent(generation)) setPassMoment(false); }, 1800);
         }
         setRecentReward(runResult.reward);
-        if (mode === "submit" && runResult.passed && (runResult as { party?: unknown }).party) void party.refresh();
         const grant = runResult.reward;
         if (grant && mode === "submit" && runResult.passed) {
           const rewardsAfter = runResult.progress.rewards;
@@ -813,6 +851,16 @@ export default function Home() {
             const toastCount = 1 + (grant.skillXp ? 1 : 0) + (grant.gold ? 1 : 0) + (grant.shards ? 1 : 0);
             if (gained) setLevelUp({ info: gained, delayMs: toastCount * TOAST_STAGGER_MS + 300, stackCount: toastCount });
           }
+        }
+        };
+        if (mode === "submit" && runResult.passed && (runResult as { party?: unknown }).party) void party.refresh();
+        if (runResult.passed && submitAnimates(runResult)) {
+          pendingRevealRef.current = { run: () => { if (requestIsCurrent(generation)) celebrate(); }, holdMs: suspenseMs(activeChallenge.isBoss) };
+          setRevealPending(true);
+        } else {
+          pendingRevealRef.current = null;
+          setRevealPending(false);
+          celebrate();
         }
       }
       recordAttempt(attemptFromResult(runResult, context));
@@ -1245,7 +1293,12 @@ export default function Home() {
                 replayLabel={result?.execution.replayCaseId ? `animation ${result.execution.replayCaseId}` : null}
                 attemptsCount={activeAttempts.length}
                 onOpenSubmissions={() => { setQuestNotebookOpen(true); setSolveTab("Log"); }}
-                headerAction={logView === "animation" ? <button type="button" className="mq-btn mq-btn--wood mq-notch !min-h-[36px] !px-3 !py-1 text-xs" onClick={() => { setPlaying(false); setLogView("cases"); }}>Back to cases</button> : null}
+                headerAction={logView === "animation" ? (
+                  <span className="flex flex-wrap gap-2">
+                    {revealPending ? <button type="button" className="mq-btn mq-btn--secondary mq-notch !min-h-[36px] !px-3 !py-1 text-xs" onClick={skipAnimation}>Skip</button> : null}
+                    <button type="button" className="mq-btn mq-btn--wood mq-notch !min-h-[36px] !px-3 !py-1 text-xs" onClick={() => { setPlaying(false); setLogView("cases"); if (pendingRevealRef.current) revealNow(); }}>View test cases</button>
+                  </span>
+                ) : null}
                 notices={<>
                   {!userName ? <p className="mq-notice-line mq-notice-line--gold" data-testid="signed-out-prompt"><b>Sign in to run code.</b> {authProvider === "supabase" ? "Use Sign in with Google in the top bar" : "Enter a display name in the top bar"}; your drafts and clears are saved to that account.</p> : isActiveLocked ? <p className="mq-notice-line"><PixelSprite name="lock" scale={2} /> This quest is locked. {LOCKED_REASON}.</p> : null}
                   {partyClaim ? <p className="mq-notice-line mq-notice-line--gold mq-party-quest-note" data-testid="party-quest-note"><b>⚔ Party quest.</b> {partyIsLeader ? "Your clear counts for the whole party." : `Your clear counts in ${partyLeaderName ?? "the leader"}'s world. You get the rewards if you haven't earned them for this quest yet.`}</p> : null}
@@ -1268,7 +1321,17 @@ export default function Home() {
                 {logView === "animation" && replay && !resultMatchesCode ? (
                   <p className="mq-notice-line mq-notice-line--amethyst" role="status" data-testid="replay-paused"><b>Replay paused: code changed.</b> Run again to replay this quest line by line.</p>
                 ) : logView === "animation" && replay ? (
-                  <ReplayView stacked showTrace={false} stairs={stairsScene} vault={vaultScene} stairsFrames={stairsFrames} scrollFrames={scrollFrames} events={events} replay={replay} stale={false} caseLabel={replayCaseLabel} playback={playback} activeReadIndex={activeReadIndex} vars={latestVars} mode={sceneMode} ranSource={ranSource} activeLine={activeLine} activeEvent={activeEvent} />
+                  <>
+                    {result?.execution.mode === "submit" ? (
+                      <p className={`mq-notice-line ${result.passed ? "mq-notice-line--emerald" : "mq-notice-line--ruby"}`} role="status" data-testid="submit-moment">
+                        {result.passed
+                          ? (animationEnded ? <><b>✓ Every test passed.</b>{revealPending ? " …" : null}</> : <><b>▶ Submitted.</b> Watch your code run.</>)
+                          : animationEnded ? <><b>✕ {failedReplayLabel(result) ?? "Failed"}.</b> {failureLine(result) ?? "This is where it went wrong."}</>
+                          : <><b>▶ Submitted.</b> Watch where it goes wrong.</>}
+                      </p>
+                    ) : null}
+                    <ReplayView stacked showTrace={false} stairs={stairsScene} vault={vaultScene} stairsFrames={stairsFrames} scrollFrames={scrollFrames} events={events} replay={replay} stale={false} caseLabel={failedReplayLabel(result) ?? replayCaseLabel} playback={playback} activeReadIndex={activeReadIndex} vars={latestVars} mode={sceneMode} ranSource={ranSource} activeLine={activeLine} activeEvent={activeEvent} />
+                  </>
                 ) : (
                   <>
                     {result ? <ResultSummary result={result} onHint={() => { setQuestNotebookOpen(true); setSolveTab("Hints"); }} /> : null}
@@ -1284,7 +1347,7 @@ export default function Home() {
             <RewardToasts grant={toastGrant} skillName={activePack.rewards?.skill?.name} />
             <LevelUpToast levelUp={levelUp?.info ?? null} delayMs={levelUp?.delayMs ?? 0} stackCount={levelUp?.stackCount ?? 0} />
             {finale ? <BossFinale finale={finale} onDone={() => { const next = finale.nextRegion; setFinale(null); moveToNextQuest(); if (next) setSelectedPackSlug(next.slug); }} /> : null}
-            {result?.passed && result.execution.mode === "submit" && resultMatchesCode && !finale ? <div inert={questNotebookOpen && notebookDocked ? true : undefined} className="fixed bottom-24 left-1/2 z-40 w-[min(42rem,calc(100vw-2rem))] -translate-x-1/2" data-testid="completion-floating-panel"><CompletionMoment showFireworks={passMoment} reward={recentReward} isBoss={activeChallenge.isBoss} assisted={completionAssistance} nextTitle={nextChallenge?.title ?? null} onNext={moveToNextQuest} party={inPartyRun ? partyMoves("What next?", activeChallenge.id) : undefined} /></div> : null}
+            {result?.passed && result.execution.mode === "submit" && resultMatchesCode && !finale && !revealPending ? <div inert={questNotebookOpen && notebookDocked ? true : undefined} className="fixed bottom-24 left-1/2 z-40 w-[min(42rem,calc(100vw-2rem))] -translate-x-1/2" data-testid="completion-floating-panel"><CompletionMoment showFireworks={passMoment} reward={recentReward} isBoss={activeChallenge.isBoss} assisted={completionAssistance} nextTitle={nextChallenge?.title ?? null} onNext={moveToNextQuest} party={inPartyRun ? partyMoves("What next?", activeChallenge.id) : undefined} /></div> : null}
 
             <button ref={notebookToggleRef} tabIndex={questNotebookOpen && notebookDocked ? -1 : 0} className="quest-notebook-toggle mq-btn mq-btn--primary mq-notch fixed bottom-5 right-3 z-[55] sm:right-5" aria-label={questNotebookOpen ? "Close quest notebook" : "Open quest notebook"} aria-expanded={questNotebookOpen} aria-controls="quest-notebook-dialog" aria-keyshortcuts={qShortcut ? "Q" : undefined} title={qShortcut ? "Quest Notebook (Q)" : "Quest Notebook"} onClick={() => setQuestNotebookOpen((value) => !value)}><span className="inline-flex items-center gap-2"><PixelSprite name="scroll" scale={2} />Quest Notebook{qShortcut ? <kbd className="mq-kbd" aria-hidden="true">Q</kbd> : null}</span></button>
 

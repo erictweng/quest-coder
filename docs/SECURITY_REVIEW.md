@@ -11,7 +11,7 @@
 - The runner service requires a bearer token (compared in constant time). Request bodies, worker stdout/stderr, CLI stdout/stderr, and app-side runner responses are streamed under byte caps; children/streams are cancelled as soon as a cap is crossed.
 - The CLI loads only the server-controlled absolute path in `QUEST_CODER_PRIVATE_PACK_PATH`; callers cannot provide paths, tests, entrypoints, commands, or image names. Missing or invalid packs fail closed at service startup and CLI invocation.
 - Grading is separated from execution. Each case runs in a throwaway worker process that receives only the source and the case inputs; the grader process holds the expected values and decides the verdict.
-- Authoritative Submit fixtures exist only in a mounted private JSON file outside git and the image. Submit responses redact inputs, expected values, actual values, private case IDs, and error text (which is produced by submitted code).
+- Authoritative Submit fixtures exist only in a mounted private JSON file outside git and the image. Submit responses redact inputs, expected values, actual values, private case IDs, and error text (which is produced by submitted code), with one deliberate exception (Eric, 2026-10-06): a failed Submit replays the **first case it failed on** and returns that one case in full (input, expected, actual, error, timeline) so the player can watch where the code went wrong. Every other hidden case stays redacted. Accepted trade-off: hidden inputs can be learned one failure at a time; any solution that passes every case counts.
 - Solutions and hint text are not shipped to the browser. The server releases them on request and records that it did, so the assisted-clear reward penalty cannot be skipped by the client.
 - Clears, rewards, and review schedules are written only by the server after a passing submit. The progress `PUT` accepts drafts and attempt history only.
 - Anonymous sessions use opaque 256-bit tokens in HttpOnly, SameSite=Lax cookies; only token hashes are stored. Logging out does not delete the save.
@@ -50,7 +50,7 @@ Automated tests prove:
 - `return 999` fails through real execution;
 - reference solutions pass the explicitly injected non-production fixture;
 - traversal and unknown fields are rejected;
-- submit details are redacted;
+- submit details are redacted, except the first failed case of a failed Submit (replayed and shown in full on purpose);
 - the browser receives no `tests.submit` projection;
 - hidden-case error text is replaced, and workers never receive expected values;
 - a non-terminating submit is classified as `loop_guard` inside the service deadline;

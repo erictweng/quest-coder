@@ -240,6 +240,9 @@ test("what next: after a party clear, assist a teammate, claim the open quest (a
   await a.goto(`/?quest=${Q1.id}`);
   await a.getByLabel("Python solution editor").fill(Q1.solution.code);
   await a.getByTestId("submit-button").click();
+  // Submit opens on its animation; the clear (and "What next?") waits for it, so skip.
+  await expect(a.getByTestId("submit-moment")).toBeVisible({ timeout: 15_000 });
+  await a.getByRole("button", { name: "Skip", exact: true }).click();
   const next = a.getByTestId("completion-moment").getByTestId("party-next");
   await expect(next).toBeVisible({ timeout: 30_000 });
   await expect(next.getByRole("button", { name: `Assist ${ben} on Q2` })).toBeVisible({ timeout: 15_000 });

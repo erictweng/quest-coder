@@ -189,15 +189,28 @@ def redact_hidden_cases(result, mode):
     if mode != "submit":
         return result
     safe = dict(result)
+    execution = dict(result.get("execution") or {})
+    # A failed Submit replays the first case it failed on; that one case is shown in full (Eric's call: watching
+    # where it failed beats keeping that input secret, and any solution that passes every case still counts).
+    shown = execution.get("replayCaseIndex") if execution.get("replayFailed") is True else None
     cases = []
     for index, case in enumerate(result.get("cases", []), 1):
+        if shown is not None and index - 1 == shown:
+            cases.append({**case, "caseId": f"hidden-{index}", "revealed": True})
+            continue
         cases.append({
             "caseId": f"hidden-{index}", "status": case.get("status"), "passed": case.get("passed"),
             "expected": None, "actual": None, "arguments": {}, "error": redact_hidden_error(case.get("error")),
             "budget": case.get("budget"), "summary": case.get("summary"), "input": None, "events": []
         })
     safe["cases"] = cases
-    # Validator guarantees replay is identical to a public Run case.
+    if shown is not None and isinstance(result.get("replay"), dict):
+        safe["replay"] = {**result["replay"], "caseId": f"hidden-{shown + 1}"}
+        execution["replayCaseId"] = f"hidden-{shown + 1}"
+        safe["execution"] = execution
+    else:
+        # Otherwise the replay is the pack's replay case: the validator guarantees it's identical to a public Run case.
+        safe["execution"] = {**execution, "replayFailed": False}
     return safe
 
 

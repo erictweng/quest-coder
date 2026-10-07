@@ -52,7 +52,7 @@ export type RunResult = {
   status: Status;
   passed: boolean;
   startedAt: string;
-  execution: { passes: string[]; replayCaseIndex: number; mode?: "run" | "submit"; suiteSize?: number; replayCaseId?: string | null };
+  execution: { passes: string[]; replayCaseIndex: number; mode?: "run" | "submit"; suiteSize?: number; replayCaseId?: string | null; /** Submit failed: the replay is the first failed case, shown in full. */ replayFailed?: boolean };
   cases: ReplayCase[];
   replay: ReplayCase | null;
   limits: { maxEvents: number; maxDurationMs: number; maxReads?: number };

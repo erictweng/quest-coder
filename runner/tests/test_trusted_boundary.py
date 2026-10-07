@@ -111,10 +111,51 @@ class TrustedRunnerBoundaryTests(unittest.TestCase):
     def test_hidden_case_errors_keep_the_kind_but_not_submitted_text(self):
         raw = json.loads(self.run_cli("def count_routes(n):\n    raise ValueError('leak-' + str(n))").stdout)
         redacted = redact_hidden_cases(raw, "submit")
-        for case in redacted["cases"]:
+        # The first failed case is replayed and shown in full; every other hidden case stays redacted.
+        first, *rest = redacted["cases"]
+        self.assertTrue(first["revealed"])
+        self.assertIn("leak-", json.dumps(first))
+        self.assertTrue(rest)
+        for case in rest:
             self.assertEqual(case["error"]["kind"], "runtime_error")
             self.assertNotIn("leak-", json.dumps(case))
             self.assertIsNone(case["expected"])
+            self.assertNotIn("revealed", case)
+
+    def test_failed_submit_replays_the_first_failed_case_and_reveals_only_that_one(self):
+        # Passes some cases, fails a later one: the replay is that case, not the pack's replay case.
+        raw = json.loads(self.run_cli("def count_routes(n):\n    return 1 if n < 3 else n").stdout)
+        self.assertFalse(raw["passed"])
+        failed = next(i for i, case in enumerate(raw["cases"]) if case["status"] != "passed")
+        self.assertTrue(raw["execution"]["replayFailed"])
+        self.assertEqual(raw["execution"]["replayCaseIndex"], failed)
+        redacted = redact_hidden_cases(raw, "submit")
+        self.assertEqual(redacted["execution"]["replayCaseId"], f"hidden-{failed + 1}")
+        self.assertEqual(redacted["replay"]["caseId"], f"hidden-{failed + 1}")
+        self.assertEqual(redacted["replay"]["status"], "wrong_answer")
+        shown = [case for case in redacted["cases"] if case.get("revealed")]
+        self.assertEqual([case["caseId"] for case in shown], [f"hidden-{failed + 1}"])
+        self.assertIsNotNone(shown[0]["expected"])
+        self.assertIsNotNone(shown[0]["input"])
+        for index, case in enumerate(redacted["cases"]):
+            if index != failed:
+                self.assertIsNone(case["expected"])
+                self.assertIsNone(case["input"])
+                self.assertEqual(case["events"], [])
+
+    def test_passing_and_syntax_error_submits_keep_the_public_replay_case(self):
+        for challenge_id, challenge in CHALLENGES.items():
+            raw = json.loads(self.run_cli(SOLUTIONS[challenge_id], challenge_id).stdout)
+            redacted = redact_hidden_cases(raw, "submit")
+            self.assertFalse(redacted["execution"]["replayFailed"])
+            self.assertEqual(redacted["replay"]["caseId"], challenge["tests"]["replayCaseId"])
+            self.assertFalse(any(case.get("revealed") for case in redacted["cases"]))
+            break
+        raw = json.loads(self.run_cli("def count_routes(n):\n    for i in range(n)\n        return i").stdout)
+        self.assertFalse(redact_hidden_cases(raw, "submit")["execution"]["replayFailed"])
+        # Run mode never reveals anything new: nothing is redacted there in the first place.
+        raw = json.loads(self.run_cli("def count_routes(n):\n    return n", mode="run").stdout)
+        self.assertFalse(raw["execution"]["replayFailed"])
 
     def test_hidden_case_syntax_errors_keep_their_position(self):
         # Compile errors depend only on the player's code (no hidden input runs), so the editor can mark them.
@@ -125,9 +166,11 @@ class TrustedRunnerBoundaryTests(unittest.TestCase):
             self.assertEqual(case["error"]["line"], 2)
             self.assertIn("col", case["error"])
             self.assertIsNone(case["expected"])
-        # Runtime errors on hidden cases still hide where they happened.
+        # Runtime errors on the other hidden cases still hide where they happened; the replayed one shows its line.
         raw = json.loads(self.run_cli("def count_routes(n):\n    return 1 // 0").stdout)
-        for case in redact_hidden_cases(raw, "submit")["cases"]:
+        first, *rest = redact_hidden_cases(raw, "submit")["cases"]
+        self.assertEqual(first["error"]["line"], 2)
+        for case in rest:
             self.assertEqual(set(case["error"]), {"kind", "message"})
 
     def test_chunked_request_reader_caps_before_buffering(self):

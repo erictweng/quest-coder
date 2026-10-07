@@ -881,8 +881,16 @@ def run_submission(
         guard_tripped = guard_tripped or case["status"] == "loop_guard"
         fast_cases.append(case)
 
-    replay_source = replay_test or (tests[choose_replay_case(fast_cases, tests)] if tests else None)
-    replay_index = choose_replay_case(fast_cases, tests, replay_source.get("id") if replay_source else None)
+    # Submit that fails: replay the first case it failed on, so the player watches where it went wrong (the service
+    # sends that one case unredacted). A syntax error never ran anything, so it keeps the usual replay case.
+    failed_index = next((idx for idx, case in enumerate(fast_cases) if case["status"] != "passed"), None)
+    replay_failed = mode == "submit" and failed_index is not None and fast_cases[failed_index]["status"] != "compile_error"
+    if replay_failed:
+        replay_source = tests[failed_index]
+        replay_index = failed_index
+    else:
+        replay_source = replay_test or (tests[choose_replay_case(fast_cases, tests)] if tests else None)
+        replay_index = choose_replay_case(fast_cases, tests, replay_source.get("id") if replay_source else None)
     replay_case = run_case(replay_source, trace=True) if replay_source is not None else None
 
     first_bad = next((case for case in fast_cases if case["status"] != "passed"), None)
@@ -898,7 +906,7 @@ def run_submission(
         "status": top_status,
         "passed": top_status == "passed",
         "startedAt": started_at,
-        "execution": {"passes": ["fast", "traced_replay"], "mode": mode, "suiteSize": len(tests), "replayCaseIndex": replay_index, "replayCaseId": replay_case.get("caseId") if replay_case else None},
+        "execution": {"passes": ["fast", "traced_replay"], "mode": mode, "suiteSize": len(tests), "replayCaseIndex": replay_index, "replayCaseId": replay_case.get("caseId") if replay_case else None, "replayFailed": replay_failed},
         "cases": fast_cases,
         "replay": replay_case,
         "limits": {"maxEvents": max_events, "maxDurationMs": timeout_ms, "maxReads": budget_limit},

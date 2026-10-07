@@ -58,6 +58,10 @@ test("fill-in quests mark their ✏️ lines in blue; the boss opens with only t
   await editor.fill(dragon.quests[0].solution.code);
   await expect(page.getByTestId("editor-todo-lines")).toHaveCount(0);
   await page.getByRole("button", { name: "Submit all" }).click();
+  // Submit opens on its animation and the clear waits for it: skip to the rewards.
+  await expect(page.getByTestId("submit-moment")).toBeVisible({ timeout: 15_000 });
+  const skip = page.getByRole("button", { name: "Skip", exact: true });
+  if (await skip.isVisible()) await skip.click();
   await expect(page.getByTestId("completion-floating-panel")).toBeVisible({ timeout: 30_000 });
 
   for (const item of dragon.quests.slice(1)) await run(page, dragon.slug, item.id, item.solution.code);
