@@ -8,6 +8,7 @@ import json
 import os
 import secrets
 import sys
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -370,6 +371,95 @@ def wobble_hidden_cases(challenge_id: str, public_inputs: list[dict], rng: secre
     return out
 
 
+MASQ_SLUG = "tutorial-island-masquerade"
+MASQ_BIG = 1000         # the quests' longest line of guests
+MASQ_MAX_S = 20_000     # the boss's longest line (LeetCode 387 allows 100,000; 20,000 keeps a beginner's s.count() per guest inside the time limit)
+MASQ_LETTERS = "abcdefghijklmnopqrstuvwxyz"
+
+
+def _masq_line(rng: secrets.SystemRandom, n: int, letters: str = MASQ_LETTERS) -> str:
+    return "".join(rng.choice(letters) for _ in range(n))
+
+
+def _masq_copied(rng: secrets.SystemRandom, n: int, letters: str = MASQ_LETTERS) -> str:
+    """n guests (n >= 2) where every mask is worn at least twice."""
+    pool = list(letters[: max(1, min(len(letters), n // 2))])
+    guests = [m for m in pool for _ in range(2)]
+    guests += [rng.choice(pool) for _ in range(n - len(guests))]
+    rng.shuffle(guests)
+    return "".join(guests)
+
+
+def _masq_unique_at(rng: secrets.SystemRandom, n: int, pos: int) -> str:
+    """n guests where only the guest at pos (and nobody before it) wears a mask nobody copied."""
+    rest = _masq_copied(rng, n - 1, MASQ_LETTERS[:-1])
+    return rest[:pos] + "z" + rest[pos:]
+
+
+def _masq_palindrome(rng: secrets.SystemRandom, n: int) -> str:
+    half = _masq_line(rng, n // 2)
+    return half + (rng.choice(MASQ_LETTERS) if n % 2 else "") + half[::-1]
+
+
+def _masq_word(rng: secrets.SystemRandom, n: int) -> str:
+    """A word of n >= 2 letters that is never a palindrome."""
+    word = _masq_line(rng, n)
+    return word if word[0] != word[-1] else ("a" if word[-1] != "a" else "b") + word[1:]
+
+
+def _masq_counts(guests: str) -> dict[str, int]:
+    """Independent oracle: Counter, never the reference tally loop."""
+    return dict(Counter(guests))
+
+
+def masq_hidden_cases(challenge_id: str, public_inputs: list[dict], rng: secrets.SystemRandom) -> list[dict]:
+    """Tutorial Island · the Masquerade Ball: fresh lines of guests, edges first, so hard-coded examples fail Submit.
+    Boss lines put the one-of-a-kind guest first, last, after copies of earlier guests (looking only ahead fails), or
+    nowhere, plus 20,000-guest lines."""
+    cases: list[tuple[dict, object]] = []
+    if challenge_id == "masq-mirror-spell":
+        lists = [["a"], ["ab", "ba"], ["ab", "c", "aba"], ["abca", "xyzzyx"], [_masq_word(rng, 100) for _ in range(99)] + [_masq_palindrome(rng, 100)],
+                 [_masq_word(rng, rng.randrange(2, 8)) for _ in range(rng.randrange(2, 10))],
+                 [_masq_word(rng, rng.randrange(2, 8)) for _ in range(rng.randrange(2, 6))] + [_masq_palindrome(rng, rng.randrange(2, 9)), _masq_palindrome(rng, rng.randrange(2, 9))]]
+        for words in lists:
+            cases.append(({"words": words}, next((w for w in words if w == "".join(reversed(w))), "")))
+    elif challenge_id == "masq-how-many-dukes":
+        for guests, mask in (("", "d"), ("d", "d"), ("aaaa", "a"), ("abc", "z"), (_masq_line(rng, MASQ_BIG), rng.choice(MASQ_LETTERS)),
+                             (_masq_line(rng, rng.randrange(2, 40), "dab"), "d"), (_masq_line(rng, rng.randrange(2, 40)), rng.choice(MASQ_LETTERS))):
+            cases.append(({"guests": guests, "mask": mask}, guests.count(mask)))
+    elif challenge_id == "masq-tally-book":
+        for guests in ("", "z", "aaaa", MASQ_LETTERS, _masq_line(rng, MASQ_BIG), _masq_line(rng, rng.randrange(2, 40)), _masq_line(rng, rng.randrange(2, 40), "dab")):
+            cases.append(({"guests": guests}, _masq_counts(guests)))
+    elif challenge_id == "masq-every-letter":
+        alphabet = list(MASQ_LETTERS)
+        rng.shuffle(alphabet)
+        missing = rng.choice(MASQ_LETTERS)
+        for sentence in ("a", MASQ_LETTERS, MASQ_LETTERS[::-1], MASQ_LETTERS[1:], "".join(alphabet) + _masq_line(rng, MASQ_BIG - 26),
+                         _masq_line(rng, MASQ_BIG, MASQ_LETTERS.replace(missing, "")), _masq_line(rng, rng.randrange(2, 40))):
+            cases.append(({"sentence": sentence}, all(c in sentence for c in MASQ_LETTERS)))
+    elif challenge_id == "masq-one-of-a-kind":
+        for guests in ("", "a", "aa", "aab", _masq_copied(rng, MASQ_BIG), _masq_unique_at(rng, MASQ_BIG, rng.randrange(MASQ_BIG)),
+                       _masq_line(rng, rng.randrange(2, 40)), _masq_line(rng, rng.randrange(2, 40))):
+            counts = _masq_counts(guests)
+            cases.append(({"guests": guests}, [i for i, m in enumerate(guests) if counts[m] == 1]))
+    elif challenge_id == "boss-prize-originality":
+        lines = ["a", "aa", "aab", "abcabcd", "zabab", "ab" * (MASQ_MAX_S // 2), "ab" * (MASQ_MAX_S // 2 - 1) + "abz",
+                 "z" + "ab" * (MASQ_MAX_S // 2 - 1), _masq_copied(rng, rng.randrange(10, 400)), _masq_line(rng, rng.randrange(10, 400)),
+                 _masq_line(rng, rng.randrange(2, 30))]
+        n = rng.randrange(10, 400)
+        lines.append(_masq_unique_at(rng, n, rng.randrange(n)))
+        for s in lines:
+            counts = _masq_counts(s)
+            cases.append(({"s": s}, next((i for i, m in enumerate(s) if counts[m] == 1), -1)))
+    else:
+        raise SystemExit(f"no masquerade cases for {challenge_id}")
+    public = {json.dumps(case, sort_keys=True) for case in public_inputs}
+    out = [{"id": f"p-{secrets.token_hex(4)}", "input": case_input, "expected": expected}
+           for case_input, expected in cases if json.dumps(case_input, sort_keys=True) not in public]
+    rng.shuffle(out)
+    return out
+
+
 # One hidden-case generator per region. A region without one can't be packed (generation fails loudly).
 HIDDEN_CASE_GENERATORS = {
     FOREST_SLUG: forest_hidden_cases,
@@ -377,6 +467,7 @@ HIDDEN_CASE_GENERATORS = {
     JOUST_SLUG: joust_hidden_cases,
     DRAGON_SLUG: dragon_hidden_cases,
     WOBBLE_SLUG: wobble_hidden_cases,
+    MASQ_SLUG: masq_hidden_cases,
 }
 
 

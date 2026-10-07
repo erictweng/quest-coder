@@ -113,6 +113,13 @@ TRACKED_NAMES = {
     "steps",
     "count",
     "letter",
+    # Tutorial Island · the Masquerade Ball: the tally book, the mask being read, and what was found.
+    "book",
+    "mask",
+    "masks",
+    "word",
+    "found",
+    "g",
 }
 
 
