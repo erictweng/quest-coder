@@ -238,3 +238,20 @@ test("training activity: local store counts runs per day; Supabase calls the act
   assert.match(sql, /revoke all on function quest_coder\.quest_coder_record_activity\(uuid, date\) from public, anon, authenticated/i);
   assert.match(sql, /grant execute on function quest_coder\.quest_coder_record_activity\(uuid, date\) to service_role/i);
 });
+
+test("the first-login choice is server-owned, set once, and survives client saves and snapshots", async () => {
+  const local = store();
+  const user = session(local, "Island Newbie");
+  const forged = await local.writeClient(user, { startChoice: "island", attempts: {} });
+  assert.equal(forged.startChoice, undefined, "a client save can't set the choice");
+  const chosen = await local.chooseStart(user, "island");
+  assert.equal(chosen.startChoice, "island");
+  const again = await local.chooseStart(user, "forest");
+  assert.equal(again.startChoice, "island", "a second choice is ignored");
+  assert.equal(again.version, chosen.version, "and doesn't bump the version");
+  const afterSave = await local.writeClient(user, { savedCode: { q: "x" }, savedCodeVersions: {} });
+  assert.equal(afterSave.startChoice, "island", "client saves keep it");
+  const current = { version: 1, cleared: {}, solutionOpened: {}, hintsOpened: {}, reviews: {}, rewards: {}, startChoice: "forest" as const };
+  assert.equal(mergeServerSnapshot(current, { ...current, version: 2, startChoice: undefined }).startChoice, "forest");
+  assert.equal(mergeServerSnapshot({ ...current, startChoice: undefined }, { ...current, version: 2 }).startChoice, "forest");
+});

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { readServerProgress, recordHintOpened, recordSolutionOpened, unlockShopPreview, writeClientProgress, type StoredProgress } from "../../../lib/progress-store";
+import { chooseStartOnce, readServerProgress, recordHintOpened, recordSolutionOpened, unlockShopPreview, writeClientProgress, type StoredProgress } from "../../../lib/progress-store";
 import { findChallengeById, revealedContent } from "../../../lib/quests";
 import { currentSession } from "../../../lib/session";
 import { JsonRequestError, readCappedJson } from "../../../lib/read-json-request";
@@ -33,12 +33,12 @@ export async function PUT(request: Request) {
   catch (error) { return NextResponse.json({ error: error instanceof Error ? error.message : "write failed" }, { status: 400 }); }
 }
 
-/** Player actions that change server-owned state: opening help and spending shards. */
+/** Player actions that change server-owned state: opening help, spending shards, and the first-login choice. */
 export async function POST(request: Request) {
   const session = await currentSession();
   if (!session) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  let body: { action?: unknown; challengeId?: unknown };
-  try { body = await readCappedJson(request, MAX_BODY_BYTES) as { action?: unknown; challengeId?: unknown }; }
+  let body: { action?: unknown; challengeId?: unknown; choice?: unknown };
+  try { body = await readCappedJson(request, MAX_BODY_BYTES) as { action?: unknown; challengeId?: unknown; choice?: unknown }; }
   catch (error) { return jsonBodyError(error); }
   const found = typeof body?.challengeId === "string" ? findChallengeById(body.challengeId) : null;
   // Help is only available for quests the player has reached.
@@ -57,6 +57,10 @@ export async function POST(request: Request) {
       return progressResponse(await recordSolutionOpened(session.progressKey, found.challenge.id));
     case "unlock_shop_preview":
       return progressResponse(await unlockShopPreview(session.progressKey));
+    case "choose_start":
+      // First-login choice (Tutorial Island or jump right in). Set once; repeats return the save unchanged.
+      if (body.choice !== "island" && body.choice !== "forest") return NextResponse.json({ error: "invalid choice" }, { status: 400 });
+      return progressResponse(await chooseStartOnce(session.progressKey, body.choice));
     default:
       return NextResponse.json({ error: "unknown action" }, { status: 400 });
   }

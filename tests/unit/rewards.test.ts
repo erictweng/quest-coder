@@ -2,9 +2,10 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { applyClear, emptyProgress, normalizeProgress } from "../../lib/progress.ts";
+import { ISLAND_QUESTLINE_REWARDS } from "../../lib/tutorial-island.ts";
 
 type Challenge = { id: string; title: string; difficulty?: number; rewards?: { xp?: number; gold?: number; shards?: number } };
-type Pack = { slug: string; quests: Challenge[]; boss: Challenge; rewards: { questline: { xp: number; gold: number; questShare: number }; skill: { id: string; name: string } } };
+type Pack = { slug: string; island?: { kind: string; order?: number; finale?: boolean }; quests: Challenge[]; boss: Challenge; rewards: { questline: { xp: number; gold: number; questShare: number }; skill: { id: string; name: string } } };
 
 const packs: Pack[] = readdirSync("content/server").filter((name) => name.endsWith(".json")).map((name) => JSON.parse(readFileSync(`content/server/${name}`, "utf8")));
 
@@ -37,9 +38,21 @@ test("harder quests pay more, every quest pays a different amount, and shards on
       }
     }
     assert.equal(new Set(pack.quests.map((quest) => quest.rewards?.xp)).size, pack.quests.length, `${pack.slug} quest XP values must differ`);
-    assert.ok((pack.boss.rewards?.shards ?? 0) >= 1, `${pack.slug} boss gives a shard`);
+    // Campaign regions: every boss gives a Shard. Tutorial Island: only the island's finale boss does (exactly one).
+    if (!pack.island) assert.ok((pack.boss.rewards?.shards ?? 0) >= 1, `${pack.slug} boss gives a shard`);
+    else assert.equal(pack.boss.rewards?.shards ?? 0, pack.island.finale ? 1 : 0, `${pack.slug}: only the island finale boss gives a Shard`);
     assert.match(pack.rewards.skill.id, /^[a-z0-9-]+$/);
   }
+});
+
+test("Tutorial Island questlines pay the smaller island scale (60/80/100/120 XP), below any campaign region", () => {
+  const campaignMin = Math.min(...packs.filter((pack) => !pack.island).map((pack) => pack.rewards.questline.xp));
+  for (const pack of packs.filter((pack) => pack.island)) {
+    assert.ok(pack.rewards.questline.xp < campaignMin, `${pack.slug} pays less than the campaign regions`);
+    if (pack.island!.kind === "questline") assert.deepEqual({ xp: pack.rewards.questline.xp, gold: pack.rewards.questline.gold }, ISLAND_QUESTLINE_REWARDS[pack.island!.order!], `${pack.slug} questline ${pack.island!.order} rewards`);
+  }
+  const finales = packs.filter((pack) => pack.island?.finale);
+  assert.ok(finales.length <= 1, "one island finale");
 });
 
 test("a first clear grants XP, Gold and skill XP once; help scales Gold and skill XP like XP", () => {

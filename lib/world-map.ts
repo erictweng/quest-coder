@@ -33,6 +33,17 @@ export const REGION_SLOTS: RegionSlot[] = [
   }
 ];
 
+/**
+ * Tutorial Island: its own island in the southern sea, apart from the region chain. The sign names the category;
+ * each questline (and the optional side boss) gets a flag on the island, in play order.
+ */
+export const ISLAND_SLOT: { centre: Point; sign: Point; dock: Point; stops: Point[] } = {
+  centre: { x: 2330, y: 1330 },
+  sign: { x: 2300, y: 1150 },
+  dock: { x: 2160, y: 1400 },
+  stops: [{ x: 2210, y: 1300 }, { x: 2300, y: 1250 }, { x: 2400, y: 1300 }, { x: 2470, y: 1380 }, { x: 2330, y: 1420 }, { x: 2420, y: 1450 }]
+};
+
 /** Undiscovered places shown under the fog (signs only). */
 export const FOG_SIGNS: { name: string; at: Point }[] = [
   { name: "??? Peaks", at: { x: 1720, y: 230 } },
@@ -87,7 +98,7 @@ function seeded(seed: number) {
  * Draws the parchment world into RGBA pixels (GRID_W × GRID_H, one pixel per cell; scaled up with
  * `image-rendering: pixelated`). Land far from every discovered region is under warm-grey fog.
  */
-export function drawTerrain(discovered: Point[]): Uint8ClampedArray<ArrayBuffer> {
+export function drawTerrain(discovered: Point[], island?: Point): Uint8ClampedArray<ArrayBuffer> {
   const rnd = seeded(7);
   const grid: number[][] = [];
   for (let y = 0; y <= 40; y += 1) { grid.push([]); for (let x = 0; x <= 66; x += 1) grid[y].push(rnd()); }
@@ -102,6 +113,7 @@ export function drawTerrain(discovered: Point[]): Uint8ClampedArray<ArrayBuffer>
   const hex = (h: string) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
   const centres = discovered.map((p) => ({ x: p.x / CELL, y: p.y / CELL }));
   const forest = centres[0] ?? { x: 118, y: 104 };
+  const isle = island ? { x: island.x / CELL, y: island.y / CELL } : null;
   const out = new Uint8ClampedArray(new ArrayBuffer(GRID_W * GRID_H * 4));
   for (let y = 0; y < GRID_H; y += 1) {
     for (let x = 0; x < GRID_W; x += 1) {
@@ -112,14 +124,18 @@ export function drawTerrain(discovered: Point[]): Uint8ClampedArray<ArrayBuffer>
       const mountain = y < 52 - noise(x, y, 10) * 18 && x > 120;
       const woods = Math.hypot((x - forest.x) / 1.35, y - forest.y) < 44 + noise(x, y, 8) * 14;
       let col: string;
-      if (sea) col = sp < 0.1 ? "#9DB8BE" : n > 0.55 ? "#7FA0A8" : "#8AABB2";
+      // Tutorial Island: a sandy-edged grass island in the sea (only drawn when the island is on the map).
+      const isleD = isle ? Math.hypot((x - isle.x) / 1.6, y - isle.y) - noise(x, y, 5) * 5 : 99;
+      if (isle && isleD < 14) col = isleD > 11.5 ? (sp < 0.2 ? "#D9C08A" : "#E8D4A8") : sp < 0.12 ? "#5E7A3E" : n > 0.55 ? "#6E8A4C" : "#83995C";
+      else if (sea) col = sp < 0.1 ? "#9DB8BE" : n > 0.55 ? "#7FA0A8" : "#8AABB2";
       else if (river) col = sp < 0.25 ? "#5E7F8C" : "#6F95A3";
       else if (mountain) col = n > 0.62 ? "#F4E8CC" : n > 0.45 ? "#A88B62" : "#8A6C47";
       else if (woods && n > 0.42) col = sp < 0.14 ? "#4E6B34" : n > 0.6 ? "#6E8A4C" : "#83995C";
       else col = sp < 0.05 ? "#C9AF7C" : n > 0.55 ? "#E0C998" : n > 0.4 ? "#E8D4A8" : "#EEDDB4";
       if (!sea && !river && !mountain && x > 238 && x < 252 && sp < 0.6) col = "#5B4632";
       let [r, g, b] = hex(col);
-      const d = Math.min(...centres.map((c) => Math.hypot((x - c.x) / 1.25, y - c.y)), 999);
+      // The island clears a smaller patch of fog than a region does.
+      const d = Math.min(...centres.map((c) => Math.hypot((x - c.x) / 1.25, y - c.y)), isle ? Math.hypot((x - isle.x) / 1.25, y - isle.y) + 28 : 999, 999);
       const fog = Math.min(1, Math.max(0, (d - 58) / 22));
       if (fog > 0 && rnd() < fog * 1.15) {
         const f = 122 + Math.floor(noise(x, y, 6) * 26) - (sp < 0.12 ? 18 : 0);

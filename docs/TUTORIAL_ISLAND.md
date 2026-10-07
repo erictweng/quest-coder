@@ -1,0 +1,52 @@
+# Tutorial Island
+
+For people who can't code yet. A **map category of its own**, apart from the campaign region chain (Forest → Spun Vault → …), labelled **"Recommended for beginners"**. Skippable: the Forest is never locked behind it.
+
+Plan: `.hermes/plans/2026-10-06_tutorial-island.md` (Eric, 2026-10-06). Build order: T1 plumbing → T2 the Joust pack (preview) → T3 the scroll scene → later T4 questlines 1–3 + the goblin, then release.
+
+## Structure
+
+- Several questlines (one pack each, up to 5 mini quests + 1 boss), played in order: questline N+1 opens after questline N's boss.
+- Optional side bosses, not needed to finish the island; each opens after a given questline's boss.
+- A pack joins the island with a top-level `island` field (campaign regions have none):
+  - `{"kind": "questline", "order": 4, "finale": true}` — questline 4, the island's last one.
+  - `{"kind": "side", "after": 1}` — side boss after questline 1.
+- Unlocks still live in content (`unlock.requiresQuestIds`; the server enforces them): a questline's first quest requires the previous **existing** questline's boss; a side boss's first quest requires the boss of the questline it follows. `tests/unit/tutorial-island.test.ts` fails when content and order disagree, and when any campaign quest requires an island quest.
+- Pure logic: `lib/tutorial-island.ts` (`splitPacks`, `islandLayout`, `requiredBossFor`, `islandEntries`, `visibleIslandPacks`, `shouldAskStart`).
+
+## Economy
+
+| Questline | XP | Gold | Shards |
+|---|---|---|---|
+| 1 The Picky Dragon | 60 | 20 | 0 |
+| 2 Sir Wobblesworth Walks Home | 80 | 27 | 0 |
+| 3 The Masquerade Ball | 100 | 33 | 0 |
+| 4 The Royal Joust Scorekeeper (finale) | 120 | 40 | 1 (the island's only Shard) |
+
+30% to the quests (all different, rising with difficulty), 70% to the boss, like every region. `tests/unit/rewards.test.ts`: campaign bosses give ≥1 Shard; on the island only the finale boss gives one (exactly 1), other island bosses 0; island questline totals match `ISLAND_QUESTLINE_REWARDS` and stay below every campaign region.
+
+## Where it shows
+
+- **Map:** an island in the southern sea with its own sign ("Tutorial Island · Recommended for beginners"), a dock and one flag per questline / side boss; clicking opens a card with the questlines and "Open in Campaigns". It clears its own small patch of fog.
+- **Campaigns:** its own section under the regions (dashed card for side bosses); the detail panel is the usual questline view with "Tutorial Island · Questline 4 · Finale".
+- **Quests:** island quests are listed with the region "Tutorial Island · <questline>".
+- Party play stays campaign-only for now (the server's party region list skips island packs).
+
+### Before release
+
+While no island pack is released (`status: "validated"`), the island is **hidden** everywhere (map, Campaigns, Quests) and new players aren't asked to choose: a "coming soon" island would steer beginners to something they can't play. `/?preview=island` shows preview island packs as if released, in that browser tab only (sessionStorage) — for tests, screenshots and Vercel previews. It reveals nothing a direct `/?quest=<id>` link doesn't already open.
+
+## First-login choice
+
+New players only (nothing cleared, no attempts, no XP), once, and only when an island questline is open: a parchment card (boss-finale style) with **Tutorial Island** (recommended for beginners) or **Jump right in** (the Forest). Island → Campaigns on the island's first open questline; Jump right in → stays on the map with the Forest. Existing players are never asked; both paths stay open afterwards.
+
+The answer is server-owned (`startChoice` in the progress blob, set once, ignored in client saves):
+
+- local mode: `LocalProgressStore.chooseStart`;
+- Supabase: `quest_coder.quest_coder_choose_start(p_user_id, p_choice)` — migration `supabase/migrations/202610140001_quest_coder_start_choice.sql` (paste it into the Supabase SQL editor before the island is released). Until it's applied the RPC fails, the app remembers the answer in the browser's localStorage instead and doesn't ask again there.
+
+API: `POST /api/progress {"action": "choose_start", "choice": "island" | "forest"}`.
+
+## Mini quests vs boss
+
+Mini quests open with mostly written code in the normal editor; the lines to write are marked `# ✏️ your line here`. The boss opens with only the `def` line.

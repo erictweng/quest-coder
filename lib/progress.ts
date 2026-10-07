@@ -34,7 +34,11 @@ export type ServerOwnedProgress = {
   rewards: RewardWallet;
   /** Runs per local day ("YYYY-MM-DD"), recorded by the server on every run: streak + training calendar. */
   activeDays: ActiveDays;
+  /** First-login choice for new players (Tutorial Island or the Forest). Set once; browsers can't write it in a save. */
+  startChoice?: StartChoice;
 };
+
+export type StartChoice = "island" | "forest";
 
 export type ClientOwnedProgress = {
   attempts: Record<string, unknown[]>;
@@ -103,6 +107,7 @@ export function normalizeProgress(value: unknown): StoredProgress {
       shopPreviewUnlocked: rewards.shopPreviewUnlocked === true
     },
     activeDays: normalizeActiveDays(raw.activeDays),
+    ...(raw.startChoice === "island" || raw.startChoice === "forest" ? { startChoice: raw.startChoice } : {}),
     ...normalizeClientProgress(raw)
   };
 }
@@ -215,6 +220,12 @@ export function recordActivity(current: StoredProgress, day: string): StoredProg
 export function recordHint(current: StoredProgress, challengeId: string, hintTotal: number): StoredProgress {
   const opened = Math.min(Math.max(0, hintTotal), (current.hintsOpened[challengeId] ?? 0) + 1);
   return { ...current, version: current.version + 1, hintsOpened: { ...current.hintsOpened, [challengeId]: opened } };
+}
+
+/** The first-login choice sticks: a second call (another tab, a replayed request) changes nothing. */
+export function chooseStart(current: StoredProgress, choice: StartChoice): StoredProgress {
+  if (current.startChoice) return current;
+  return { ...current, version: current.version + 1, startChoice: choice };
 }
 
 export function recordSolution(current: StoredProgress, challengeId: string): StoredProgress {
@@ -335,8 +346,8 @@ export function nextReview(
 }
 
 export function serverOwned(progress: StoredProgress): ServerOwnedProgress {
-  const { cleared, solutionOpened, hintsOpened, reviews, rewards, activeDays } = progress;
-  return { version: progress.version, cleared, solutionOpened, hintsOpened, reviews, rewards, activeDays };
+  const { cleared, solutionOpened, hintsOpened, reviews, rewards, activeDays, startChoice } = progress;
+  return { version: progress.version, cleared, solutionOpened, hintsOpened, reviews, rewards, activeDays, ...(startChoice ? { startChoice } : {}) };
 }
 
 function booleanRecord(value: unknown): Record<string, boolean> {

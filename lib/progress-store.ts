@@ -6,6 +6,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   applyClear,
   applyPartyReward,
+  chooseStart,
   creditClear,
   emptyProgress,
   mergeClientProgress,
@@ -18,6 +19,7 @@ import {
   unlockShop,
   type ClearInput,
   type RewardGrant,
+  type StartChoice,
   type StoredProgress
 } from "./progress.ts";
 
@@ -34,6 +36,8 @@ export type ProgressStore = {
   recordHintOpened(userId: string, challengeId: string, hintTotal: number): Promise<StoredProgress>;
   recordSolutionOpened(userId: string, challengeId: string): Promise<StoredProgress>;
   unlockShopPreview(userId: string): Promise<StoredProgress>;
+  /** First-login choice (Tutorial Island or the Forest); only the first call counts. */
+  chooseStart(userId: string, choice: StartChoice): Promise<StoredProgress>;
   /** One run on `day` (already validated with activityDay). */
   recordActivity(userId: string, day: string): Promise<StoredProgress>;
   applyAuthoritativeClear(userId: string, clear: ClearInput, now?: Date): Promise<{ progress: StoredProgress; grant: RewardGrant | null }>;
@@ -137,6 +141,10 @@ export class LocalProgressStore implements ProgressStore {
     return this.mutate(userId, (current) => ({ progress: unlockShop(current), result: null })).progress;
   }
 
+  async chooseStart(userId: string, choice: StartChoice): Promise<StoredProgress> {
+    return this.mutate(userId, (current) => ({ progress: chooseStart(current, choice), result: null })).progress;
+  }
+
   async recordActivity(userId: string, day: string): Promise<StoredProgress> {
     return this.mutate(userId, (current) => ({ progress: recordActivity(current, day), result: null })).progress;
   }
@@ -228,6 +236,11 @@ export class SupabaseProgressStore implements ProgressStore {
     return normalizeProgress(await this.rpc("quest_coder_unlock_shop_preview", { p_user_id: userId }));
   }
 
+  async chooseStart(userId: string, choice: StartChoice): Promise<StoredProgress> {
+    // Migration 202610140001.
+    return normalizeProgress(await this.rpc("quest_coder_choose_start", { p_user_id: userId, p_choice: choice }));
+  }
+
   async recordActivity(userId: string, day: string): Promise<StoredProgress> {
     // Migration 202610060001.
     return normalizeProgress(await this.rpc("quest_coder_record_activity", { p_user_id: userId, p_day: day }));
@@ -292,6 +305,7 @@ export async function writeClientProgress(userId: string, payload: unknown) { re
 export async function recordHintOpened(userId: string, challengeId: string, hintTotal: number) { return (await getProgressStore()).recordHintOpened(userId, challengeId, hintTotal); }
 export async function recordSolutionOpened(userId: string, challengeId: string) { return (await getProgressStore()).recordSolutionOpened(userId, challengeId); }
 export async function unlockShopPreview(userId: string) { return (await getProgressStore()).unlockShopPreview(userId); }
+export async function chooseStartOnce(userId: string, choice: StartChoice) { return (await getProgressStore()).chooseStart(userId, choice); }
 export async function recordRunActivity(userId: string, day: string) { return (await getProgressStore()).recordActivity(userId, day); }
 export async function applyAuthoritativeClear(userId: string, clear: ClearInput, now = new Date()) { return (await getProgressStore()).applyAuthoritativeClear(userId, clear, now); }
 

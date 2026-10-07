@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { levelFromXp } from "../../lib/levels";
 import {
-  FOG_SIGNS, GRID_H, GRID_W, REGION_SLOTS, WORLD_H, WORLD_W, clampCamera, drawTerrain, questlinePoints, rollMetrics, rollState,
+  FOG_SIGNS, GRID_H, GRID_W, ISLAND_SLOT, REGION_SLOTS, WORLD_H, WORLD_W, clampCamera, drawTerrain, questlinePoints, rollMetrics, rollState,
   toScreen, tornEdge, treesAround, type Camera, type Point
 } from "../../lib/world-map";
 import { PixelSprite } from "../medieval/sprites";
@@ -12,6 +12,9 @@ import { PublicCardBody, type PublicPlayer } from "../profile/public-card";
 import type { RegionArt } from "../../lib/region-art";
 
 export type MapRegion = { slug: string; title: string; topic: string; cleared: number; total: number; quests: HubQuest[]; art?: RegionArt };
+/** Tutorial Island on the map: one sign for the category, one flag per questline (in play order) and side boss. */
+export type MapIslandEntry = { slug: string; title: string; label: string; side: boolean; state: "open" | "locked" | "cleared"; lockedReason?: string; cleared: number; total: number; questIds: string[]; next: HubQuest | null };
+export type MapIsland = { name: string; label: string; blurb: string; entries: MapIslandEntry[] };
 export type MapPlayer = PublicPlayer;
 
 const HINT_KEY = "quest-coder:map-rolled-once";
@@ -38,8 +41,10 @@ type Card = { region: number; quest: string | null } | null;
  * Home: the world map is a parchment sheet hanging from the top bar, over a cork bulletin board. Dragging moves the
  * map; scrolling the page winds the sheet up into the top bar and uncovers the board (stop anywhere in between).
  */
-export function HomeView({ regions, currentQuestId, player, ready, focusRegion = null, onFocused, onOpenQuest, onOpenRegion, onOpenProfile, children, partyHead, partyRows, partyMark, partyRegion }: {
+export function HomeView({ regions, island, currentQuestId, player, ready, focusRegion = null, onFocused, onOpenQuest, onOpenRegion, onOpenProfile, children, partyHead, partyRows, partyMark, partyRegion }: {
   regions: MapRegion[];
+  /** Tutorial Island (its own category, off the region chain). Absent until an island questline is released. */
+  island?: MapIsland | null;
   currentQuestId: string;
   player: MapPlayer;
   /** False while the save is loading: the top bar may still change height, so the layers wait (no layout shift). */
@@ -64,7 +69,11 @@ export function HomeView({ regions, currentQuestId, player, ready, focusRegion =
     region, index, slot: REGION_SLOTS[index], points: questlinePoints(REGION_SLOTS[index], region.quests.length)
   })), [regions]);
   const discovered = useMemo(() => placed.filter((p) => p.region.quests.some((q) => q.state !== "locked") || p.index === 0).map((p) => p.slot.centre), [placed]);
+  const hasIsland = Boolean(island && island.entries.length);
+  const islandStops = useMemo(() => (island?.entries ?? []).slice(0, ISLAND_SLOT.stops.length).map((entry, i) => ({ entry, at: ISLAND_SLOT.stops[i] })), [island]);
   const playerAt = useMemo(() => {
+    const onIsland = islandStops.find((s) => s.entry.questIds.includes(currentQuestId));
+    if (onIsland) return { x: onIsland.at.x - 70, y: onIsland.at.y - 40 };
     for (const p of placed) {
       const i = p.region.quests.findIndex((q) => q.id === currentQuestId);
       if (i >= 0) return { x: p.points[i].x - 70, y: p.points[i].y - 40 };
@@ -88,6 +97,8 @@ export function HomeView({ regions, currentQuestId, player, ready, focusRegion =
   const measureRef = useRef<() => void>(() => {});
   const [expanded, setExpanded] = useState(false);
   const [card, setCard] = useState<Card>(null);
+  // The island's card: one questline (slug) or the whole island ("all").
+  const [islandCard, setIslandCard] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
   const cam = useRef<Camera>({ cx: playerAt.x, cy: playerAt.y, zoom: 1 });
   const drag = useRef<{ x: number; y: number; cx: number; cy: number; moved: number } | null>(null);
@@ -164,15 +175,15 @@ export function HomeView({ regions, currentQuestId, player, ready, focusRegion =
     if (window.matchMedia(PHONE_QUERY).matches) cam.current = { ...cam.current, zoom: 0.62 };
     apply(false);
   }, [apply]);
-  useLayoutEffect(() => { apply(false); }, [layout, card, apply]);
+  useLayoutEffect(() => { apply(false); }, [layout, card, islandCard, apply]);
 
   // ── terrain ───────────────────────────────────────────────────────────
   useEffect(() => {
     const ctx = canvasRef.current?.getContext("2d");
     if (!ctx) return;
-    const pixels = drawTerrain(discovered);
+    const pixels = drawTerrain(discovered, hasIsland ? ISLAND_SLOT.centre : undefined);
     ctx.putImageData(new ImageData(pixels, GRID_W, GRID_H), 0, 0);
-  }, [discovered]);
+  }, [discovered, hasIsland]);
 
   // ── the roll ──────────────────────────────────────────────────────────
   useEffect(() => {
@@ -240,7 +251,7 @@ export function HomeView({ regions, currentQuestId, player, ready, focusRegion =
     const d = drag.current;
     drag.current = null;
     event.currentTarget.classList.remove("is-dragging");
-    if (d && d.moved < 4) setCard(null);
+    if (d && d.moved < 4) { setCard(null); setIslandCard(null); }
   };
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     if (event.target !== event.currentTarget) return;
@@ -254,18 +265,21 @@ export function HomeView({ regions, currentQuestId, player, ready, focusRegion =
     else if (event.key === "-") { event.preventDefault(); zoomBy(0.8); }
   };
   useEffect(() => {
-    const onEsc = (event: KeyboardEvent) => { if (event.key === "Escape") { setCard(null); setExpanded(false); } };
+    const onEsc = (event: KeyboardEvent) => { if (event.key === "Escape") { setCard(null); setIslandCard(null); setExpanded(false); } };
     window.addEventListener("keydown", onEsc);
     return () => window.removeEventListener("keydown", onEsc);
   }, []);
 
-  const openStop = (p: Placed, quest: HubQuest, at: Point) => { setNotice(""); setExpanded(false); setCard({ region: p.index, quest: quest.id }); flyTo({ x: at.x + 120, y: at.y }); };
-  const openRegion = (p: Placed) => { setNotice(""); setExpanded(false); setCard({ region: p.index, quest: null }); flyTo(p.slot.centre, Math.max(cam.current.zoom, 1)); };
+  const openStop = (p: Placed, quest: HubQuest, at: Point) => { setNotice(""); setExpanded(false); setIslandCard(null); setCard({ region: p.index, quest: quest.id }); flyTo({ x: at.x + 120, y: at.y }); };
+  const openRegion = (p: Placed) => { setNotice(""); setExpanded(false); setIslandCard(null); setCard({ region: p.index, quest: null }); flyTo(p.slot.centre, Math.max(cam.current.zoom, 1)); };
+  const openIsland = (slug: string, at: Point) => { setNotice(""); setExpanded(false); setCard(null); setIslandCard(slug); flyTo({ x: at.x + 120, y: at.y }, Math.max(cam.current.zoom, 0.9)); };
 
   useEffect(() => {
     if (!shown || !focusRegion) return;
     const target = placed.find((p) => p.region.slug === focusRegion);
+    const stop = islandStops.find((s) => s.entry.slug === focusRegion);
     if (target) openRegion(target);
+    else if (stop) openIsland(stop.entry.slug, stop.at);
     onFocused?.();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run once per focus request
   }, [shown, focusRegion]);
@@ -280,6 +294,8 @@ export function HomeView({ regions, currentQuestId, player, ready, focusRegion =
   const fogSigns = FOG_SIGNS.filter((f) => !placed.some((p) => Math.hypot(p.slot.sign.x - f.at.x, p.slot.sign.y - f.at.y) < 200));
   const firstBoss = placed[0]?.region.quests[placed[0].region.quests.length - 1];
   const hideAtTop = { top: `${layout.navH - 4}px` };
+  const islandOpen = island && islandCard ? islandStops.find((s) => s.entry.slug === islandCard) ?? null : null;
+  const islandAnchor = islandCard ? (islandOpen?.at ?? ISLAND_SLOT.sign) : null;
 
   return (
     <section ref={rootRef} className={shown ? "mq-home" : "mq-home is-measuring"} aria-label="Town hub" style={{ ["--mq-nav-h" as string]: `${layout.navH}px` }}>
@@ -298,7 +314,7 @@ export function HomeView({ regions, currentQuestId, player, ready, focusRegion =
 
       {/* Top layer: the map sheet. */}
       <div ref={sheetRef} className="mq-hm-sheet" style={hideAtTop}>
-        <section className={card ? "mq-hm-map has-card" : "mq-hm-map"} aria-label="World map" style={{ height: layout.mapH, clipPath: tornEdge(layout.mapW, layout.mapH) }}>
+        <section className={card || islandCard ? "mq-hm-map has-card" : "mq-hm-map"} aria-label="World map" style={{ height: layout.mapH, clipPath: tornEdge(layout.mapW, layout.mapH) }}>
           <div
             ref={viewportRef}
             className="mq-hm-viewport"
@@ -354,6 +370,31 @@ export function HomeView({ regions, currentQuestId, player, ready, focusRegion =
                   {f.name}<small>Undiscovered</small>
                 </button>
               ))}
+              {island && hasIsland ? (
+                <>
+                  <svg className="mq-hm-paths" width={WORLD_W} height={WORLD_H} viewBox={`0 0 ${WORLD_W} ${WORLD_H}`} aria-hidden="true">
+                    <polyline points={[ISLAND_SLOT.dock, ...islandStops.filter((s) => !s.entry.side).map((s) => s.at)].map((pt) => `${pt.x},${pt.y}`).join(" ")} fill="none" stroke="#5B4632" strokeWidth="5" strokeDasharray="12 10" />
+                  </svg>
+                  <span className="mq-hm-node mq-hm-node--town" style={{ left: ISLAND_SLOT.dock.x, top: ISLAND_SLOT.dock.y }} aria-hidden="true">
+                    <span className="mq-hm-pin"><PixelSprite name="house" scale={3} /></span><span className="mq-hm-tag">Herald&apos;s Dock</span>
+                  </span>
+                  {islandStops.map(({ entry, at }) => {
+                    const current = entry.questIds.includes(currentQuestId);
+                    const word = entry.state === "cleared" ? "boss defeated" : entry.state === "locked" ? "locked" : "open";
+                    return (
+                      <span key={entry.slug} className={`mq-hm-node mq-hm-node--${entry.state === "open" ? "available" : entry.state}${entry.side ? " mq-hm-node--side" : ""}${current ? " is-current" : ""}`} style={{ left: at.x, top: at.y }} data-testid="island-stop">
+                        <button type="button" className="mq-hm-pin" aria-label={`Tutorial Island, ${entry.label}: ${entry.title}, ${word}`} onClick={() => openIsland(entry.slug, at)}>
+                          {entry.state === "locked" ? <PixelSprite name="lock" scale={3} /> : <PixelSprite name="banner" scale={3} />}
+                        </button>
+                        <span className="mq-hm-tag" aria-hidden="true">{entry.state === "cleared" ? "✓ " : entry.state === "locked" ? "Locked · " : current ? "▶ " : ""}{entry.title}</span>
+                      </span>
+                    );
+                  })}
+                  <button type="button" className="mq-hm-sign mq-hm-sign--island" style={{ left: ISLAND_SLOT.sign.x, top: ISLAND_SLOT.sign.y }} onClick={() => openIsland("all", ISLAND_SLOT.sign)}>
+                    {island.name}<small>{island.label}</small>
+                  </button>
+                </>
+              ) : null}
             </div>
           </div>
 
@@ -361,7 +402,7 @@ export function HomeView({ regions, currentQuestId, player, ready, focusRegion =
           <div className="mq-hm-left">
           {partyHead}
           <div className="mq-hm-ov mq-hm-badge" data-testid="character-sheet">
-            <button type="button" className="mq-hm-badge__toggle" aria-expanded={expanded} aria-controls="player-card" onClick={() => { setCard(null); setExpanded((v) => !v); }}>
+            <button type="button" className="mq-hm-badge__toggle" aria-expanded={expanded} aria-controls="player-card" onClick={() => { setCard(null); setIslandCard(null); setExpanded((v) => !v); }}>
               <span className="mq-hm-badge__av"><PixelSprite name="knight" scale={3} /></span>
               <span className="mq-hm-badge__name">{player.name ?? "Wandering guest"} <small>Lv {level.level}</small></span>
               <span className="mq-hm-badge__chev" aria-hidden="true">▼</span>
@@ -414,6 +455,30 @@ export function HomeView({ regions, currentQuestId, player, ready, focusRegion =
                   ? <p className="mq-hm-pop__party" role="status">♛ This is your party's region</p>
                   : <button type="button" className="mq-btn mq-btn--secondary mq-hm-pop__go" onClick={() => partyRegion.onPick(open.region.slug)}>♛ Make this the party's region</button>
               ) : null}
+            </div>
+          ) : null}
+
+          {island && islandCard && islandAnchor ? (
+            <div ref={cardRef} className="mq-hm-ov mq-hm-pop" role="dialog" aria-labelledby="map-card-title" data-anchor-x={islandAnchor.x} data-anchor-y={islandAnchor.y} data-testid="island-card">
+              <button type="button" className="mq-hm-pop__x" aria-label="Close map card" onClick={() => setIslandCard(null)}>✕</button>
+              <p className="mq-hm-pop__eb">{island.name} · {island.label}</p>
+              <h3 id="map-card-title">{islandOpen ? islandOpen.entry.title : island.name}</h3>
+              <p className="mq-hm-pop__sub">{islandOpen ? `${islandOpen.entry.label} · ${islandOpen.entry.cleared} of ${islandOpen.entry.total} cleared` : island.blurb}</p>
+              <ul className="mq-hm-pop__list">
+                {island.entries.map((e) => (
+                  <li key={e.slug} className={e.slug === islandOpen?.entry.slug ? "is-selected" : undefined}>
+                    <span aria-hidden="true" className={e.state === "cleared" ? "text-emerald-300" : e.state === "locked" ? "" : "text-gold-300"}>{e.state === "cleared" ? "✓" : e.state === "locked" ? "■" : "▶"}</span>
+                    <span>{e.label}: {e.title}</span>
+                    <span className="mq-hm-pop__st">{e.state === "cleared" ? "Cleared" : e.state === "locked" ? "Locked" : `${e.cleared} of ${e.total}`}</span>
+                  </li>
+                ))}
+              </ul>
+              {islandOpen?.entry.state === "locked" ? <p className="mq-hm-pop__locked">Locked: {islandOpen.entry.lockedReason}</p> : null}
+              {(() => {
+                const target = islandOpen?.entry ?? island.entries.find((e) => e.state === "open") ?? null;
+                return target?.next && target.state !== "locked" ? <button type="button" className="mq-btn mq-btn--primary mq-hm-pop__go" onClick={() => onOpenQuest(target.next!.id)}>{actionLabel(target.next)}: {stopLabel(target.next)}</button> : null;
+              })()}
+              <button type="button" className="mq-btn mq-btn--secondary mq-hm-pop__go" onClick={() => onOpenRegion(islandOpen?.entry.slug ?? (island.entries.find((e) => e.state === "open") ?? island.entries[0]).slug)}>Open in Campaigns</button>
             </div>
           ) : null}
 

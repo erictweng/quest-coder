@@ -7,6 +7,8 @@ export type VersionedServerProgress = {
   rewards: unknown;
   /** Older servers may not send it yet. */
   activeDays?: Record<string, number>;
+  /** First-login choice (Tutorial Island or the Forest); set once, so a snapshot without it keeps the current one. */
+  startChoice?: "island" | "forest";
 };
 
 /** Server-owned snapshots are monotonic. Late responses may not roll them back. */
@@ -24,7 +26,8 @@ export function mergeServerSnapshot<T extends VersionedServerProgress>(current: 
     hintsOpened: incoming.hintsOpened,
     reviews: incoming.reviews,
     rewards: incoming.rewards,
-    activeDays: incoming.activeDays ?? (current as VersionedServerProgress).activeDays ?? {}
+    activeDays: incoming.activeDays ?? (current as VersionedServerProgress).activeDays ?? {},
+    ...((incoming.startChoice ?? (current as VersionedServerProgress).startChoice) ? { startChoice: incoming.startChoice ?? (current as VersionedServerProgress).startChoice } : {})
   } as T;
 }
 
