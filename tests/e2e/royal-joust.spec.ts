@@ -15,6 +15,15 @@ async function skipToRewards(page: Page) {
  */
 const joust = JSON.parse(readFileSync("content/server/tutorial-island-royal-joust.json", "utf8"));
 const JOUST = joust.slug as string;
+// Questline 4 opens after the island's earlier questlines (Questline 1, the Picky Dragon, for now).
+const dragon = JSON.parse(readFileSync("content/server/tutorial-island-picky-dragon.json", "utf8"));
+
+async function clearDragon(page: Page) {
+  for (const item of [...dragon.quests, dragon.boss]) {
+    const response = await page.request.post("/api/run", { data: { source: item.solution.code, packSlug: dragon.slug, challengeId: item.id, mode: "submit" } });
+    expect((await response.json()).passed, item.id).toBe(true);
+  }
+}
 
 async function signIn(page: Page, name: string, path = "/") {
   await page.goto(path);
@@ -32,6 +41,8 @@ async function run(page: Page, challengeId: string, source: string, mode: "run" 
 test("the Joust questline is graded in order and its boss pays the island's only Shard", async ({ page }) => {
   test.setTimeout(60_000);
   await signIn(page, "Herald Recruit");
+  expect((await run(page, joust.quests[0].id, joust.quests[0].solution.code)).status).toBe(409);
+  await clearDragon(page);
   expect((await run(page, joust.boss.id, joust.boss.solution.code)).status).toBe(409);
   // Fill-in starter code fails until the ✏️ line is written.
   const untouched = await run(page, joust.quests[0].id, joust.quests[0].starterCode, "run");
@@ -42,13 +53,14 @@ test("the Joust questline is graded in order and its boss pays the island's only
   }
   const progress = (await (await page.request.get("/api/progress")).json()).progress;
   expect(progress.cleared[joust.boss.id]).toBe(true);
-  expect(progress.rewards).toMatchObject({ xp: 120, gold: 40, shards: 1 });
+  expect(progress.rewards).toMatchObject({ xp: 60 + 120, gold: 20 + 40, shards: 1 });
 });
 
 // Hard-coded examples failing Submit needs the real hidden cases: runner/tests/test_royal_joust.py covers it (the e2e
 // runner uses the public-only CI fixture).
 test("a wrong-order combo fails the Grand Tournament", async ({ page }) => {
   await signIn(page, "Sloppy Herald");
+  await clearDragon(page);
   for (const item of joust.quests) await run(page, item.id, item.solution.code);
   const wrongOrder = joust.boss.solution.code.replace("scroll[-1] + scroll[-2]", "scroll[0] + scroll[1]");
   const result = await run(page, joust.boss.id, wrongOrder, "run");
@@ -58,6 +70,7 @@ test("a wrong-order combo fails the Grand Tournament", async ({ page }) => {
 
 test("a fill-in quest opens with its ✏️ line marked in blue; the boss opens with only the def line", async ({ page }) => {
   await signIn(page, "Quill Owner");
+  await clearDragon(page);
   await page.goto(`/?quest=${joust.quests[0].id}`);
   const editor = page.getByLabel("Python solution editor");
   await expect(editor).toHaveValue(joust.quests[0].starterCode);
@@ -76,7 +89,7 @@ test("a fill-in quest opens with its ✏️ line marked in blue; the boss opens 
   await expect(page.getByTestId("editor-todo-lines")).toHaveCount(0);
 });
 
-test("preview mode: a new player chooses Tutorial Island and lands on the Joust in Campaigns", async ({ page }) => {
+test("preview mode: a new player chooses Tutorial Island and lands on its first questline in Campaigns", async ({ page }) => {
   await signIn(page, "Brand New Herald", "/?preview=island");
   const choice = page.getByTestId("start-choice");
   await expect(choice).toBeVisible();
@@ -86,8 +99,9 @@ test("preview mode: a new player chooses Tutorial Island and lands on the Joust 
   await expect(choice).toHaveCount(0);
   const island = page.getByTestId("campaigns-island");
   await expect(island).toContainText("Recommended for beginners");
-  await expect(island.getByRole("button", { name: /The Royal Joust Scorekeeper/ })).toHaveAttribute("aria-current", "true");
-  await expect(page.getByTestId("campaign-detail")).toContainText("Questline 4 · Finale");
+  await expect(island.getByRole("button", { name: /The Picky Dragon/ })).toHaveAttribute("aria-current", "true");
+  await expect(page.getByTestId("campaign-detail")).toContainText("Questline 1");
+  await expect(island.getByRole("button", { name: /The Royal Joust Scorekeeper/ })).toBeVisible();
   await expect.poll(async () => (await (await page.request.get("/api/progress")).json()).progress.startChoice).toBe("island");
   // The Forest is still right there.
   await expect(page.getByRole("navigation", { name: "Regions" }).getByRole("button", { name: /Forest of Patience/ })).toBeVisible();
@@ -95,7 +109,7 @@ test("preview mode: a new player chooses Tutorial Island and lands on the Joust 
   // Map: the island has its own sign, apart from the regions.
   await page.getByRole("button", { name: "Quest Coder home" }).first().click();
   await expect(page.getByRole("button", { name: /Tutorial Island\s*Recommended for beginners/ })).toBeAttached();
-  await expect(page.getByTestId("island-stop")).toHaveCount(1);
+  await expect(page.getByTestId("island-stop")).toHaveCount(2);
   await page.reload();
   await expect(page.getByText("Signed in as").first()).toBeVisible();
   await expect(page.getByTestId("start-choice")).toHaveCount(0);

@@ -39,6 +39,14 @@ ALLOWED_PACKS: dict[str, frozenset[str]] = {
         "joust-combo",
         "boss-grand-tournament",
     }),
+    # Tutorial Island · Questline 1 (preview until the island is released).
+    "tutorial-island-picky-dragon": frozenset({
+        "dragon-chests-wanted",
+        "dragon-count-one-chest",
+        "dragon-ooh-shiny",
+        "dragon-whole-queue",
+        "boss-big-pick",
+    }),
 }
 
 
