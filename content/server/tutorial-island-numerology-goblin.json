@@ -52,6 +52,8 @@
   },
   "scene": {
     "type": "array",
+    "renderer": "goblin-cauldron-v1",
+    "smallInputMode": "cauldron",
     "visualTokens": {
       "read": "last digit",
       "target": "lucky number",

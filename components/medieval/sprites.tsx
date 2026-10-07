@@ -119,6 +119,59 @@ export const SPRITES = {
     ],
     palette: { b: "#2B5DA8", B: "#1A3A6E", k: C.stoneEdge, s: "#F1C9A0", g: C.gold, G: C.goldDark, p: C.parchment }
   },
+  // Sir Wobblesworth (Tutorial Island · the Dance Card scene): plumed helm, blue tunic, gold sash.
+  wobblesworth: {
+    rows: [
+      "....rR....",
+      "...rr.....",
+      "..eeeee...",
+      ".eEkkkEe..",
+      ".eeeeeee..",
+      "..eeeee...",
+      ".bbbbbbbg.",
+      "sbbBbbbgg.",
+      ".bbbbbbb..",
+      ".BBB.BBB..",
+      ".kk...kk.."
+    ],
+    palette: { r: "#C0392B", R: "#7A2430", e: C.stoneLight, E: C.stone2, k: C.stoneEdge, b: "#2B5DA8", B: "#1A3A6E", g: C.gold, s: "#F1C9A0" }
+  },
+  // A turnip from the patch he ends in when the card doesn't bring him home.
+  turnip: {
+    rows: ["..yY.Yy..", "...yYy...", "..tttt...", ".tTtttt..", ".ttttTt..", "..tttt...", "...tt...."],
+    palette: { y: "#6BBF59", Y: "#2F6B2A", t: "#E8E0F0", T: "#B07FD0" }
+  },
+  // Marigold, the Picky Dragon (Tutorial Island · Marigold's Queue), her eye on the richest chest, and a villager.
+  marigold: {
+    rows: ["..........RR.....", "R........RrrR....", "RR......RrrkrRRR.", "RrR.....RrrrrrrrR", "RrrR....RrrrRRRw.", ".RrrR..RrrrR.....", "..RrrRRrrrrR.....", "..RrrrrrrggR.....", "...RrrrrgggrR....", "....RrrgggggrR...", "....RrrgggggrR..R", "....RrrrgggrrRRrR", ".....RrrrrrrrrrR.", ".....RRr.RRr.RR..", ".....kk..kk......"],
+    palette: { R: "#7A2430", r: "#C0392B", k: C.stoneEdge, w: C.text, g: C.gold }
+  },
+  marigoldEye: {
+    rows: ["...kkkkk...", ".kkgggggkk.", "kgvggkgggGk", "kvgggkgggGk", "kgggggkgggk", ".kkGgkggkk.", "...kkkkk..."],
+    palette: { k: C.stoneEdge, g: C.gold, G: C.goldDark, v: "#FFE7A3" }
+  },
+  villager: {
+    rows: ["...OOOO...", "..OOOOOO..", "..ksssk...", "..ksksk...", "..kssssk..", "...kssk...", "..oooooo..", ".oooooooo.", ".sooooooGg", "..oooooGgg", "..OOOO..G.", "..O..O....", "..k..k...."],
+    palette: { O: C.oak, o: C.oakLight, k: C.stoneEdge, s: "#F1C9A0", g: C.gold, G: C.goldDark }
+  },
+  // Grizzle the Numerology Goblin (Tutorial Island side boss): big ears, gold tooth, purple robe.
+  goblin: {
+    rows: [
+      "y..........y",
+      "yy.yyyyyy.yy",
+      ".yyyyyyyyyy.",
+      "..yykyykyy..",
+      "..yyyyyyyy..",
+      "...ywvwvy...",
+      "....yyyy....",
+      "..AAAAAAAA..",
+      ".yAAAgAAAAy.",
+      "..AAAAAAAA..",
+      "..AA....AA..",
+      "..kk....kk.."
+    ],
+    palette: { y: "#6BBF59", k: C.stoneEdge, w: C.text, v: "#FFE7A3", A: "#5A2E8A", g: C.gold }
+  },
   // The Masquerade Ball: the Prize of Originality crown, over the guest the code returned.
   prizeCrown: {
     rows: [

@@ -35,7 +35,7 @@ Plan: `.hermes/plans/2026-10-06_tutorial-island.md` (Eric, 2026-10-06). Build or
 
 ### Release (T5)
 
-All five island packs are `status: "validated"`: the island shows on the map, Campaigns and Quests, and new players get the first-login choice. Replays: the Joust has the Royal Scroll scene and the Masquerade the Masquerade Line; the other packs use the generic replay until their scenes ship. A future island pack can still be added as `preview` and stays hidden until it's flipped.
+All five island packs are `status: "validated"`: the island shows on the map, Campaigns and Quests, and new players get the first-login choice. Replays: every island pack has its own combat-log scene (the Joust's Royal Scroll, the Dragon's Marigold's Queue, Wobblesworth's Dance Card, the Masquerade Line, the Goblin's Grizzle's Cauldron); quests a scene doesn't fit keep the generic replay. A future island pack can still be added as `preview` and stays hidden until it's flipped.
 
 ### Before release (still applies to `preview` packs)
 
@@ -66,10 +66,22 @@ API: `POST /api/progress {"action": "choose_start", "choice": "island" | "forest
 
 - Decisions: ties keep the first chest (`>`); empty pouches (0) appear in Quests 2–4, the boss follows LeetCode (1–100 coins).
 - Quest 1 takes no input, so it has no hidden cases (its one case is the whole quest).
-- Replay case (`pick-queue`): `[[3,2,1],[1,1,2],[4,1,4],[2,7]]` → 9 (the crown moves to the third chest; the last one ties and doesn't take it). Generic replay for now; its own scene comes after the packs.
+- Replay case (`pick-queue`): `[[3,2,1],[1,1,2],[4,1,4],[2,7]]` → 9 (the crown moves to the third chest; the last one ties and doesn't take it). Replayed in Marigold's Queue (below).
 - Hidden cases: `dragon_hidden_cases` (single pouch/chest, 50×50 boards, richest last, ties; independent oracle). Runner tests: `runner/tests/test_picky_dragon.py` (references pass, hard-coded examples fail Submit, a count that never restarts per chest fails, unfilled starters fail, `>=` / `sum` / `max` pass).
 - Unlocks: Questline 1 is open from the start; the Joust's first quest now requires `boss-big-pick` (the previous existing questline's boss).
 - Region files: production bakes one `<slug>.json.gz` per region into the runner image, so the old 64 KiB Secret Manager cap on the whole bundle is gone; each region's file is capped at 48 KiB instead (`REGION_LIMIT_BYTES`, `scripts/private_pack.py`).
+
+### Marigold's Queue scene
+
+The Dragon's replay scene in the combat log (`scene.smallInputMode: "queue"`): pure state in `lib/dragon-queue.ts`, renderer `components/replay/dragon-queue.tsx`, sprites `marigold`, `marigoldEye`, `villager`.
+
+- Marigold above two jars (`total`, `richest`), one row per villager (Bertha, Old Tom, Wyn, Gus, …) with the chest's pouches and a `?` total until it's counted.
+- Frames come only from the recording (no runner change: `richest`, `total`, `totals`, `chest`, `pouch` were already tracked). A `read` of `accounts[k]` (Quest 3: `totals[k]`) = chest k steps up. The lines that change `total` (other than back to 0) are the adding lines; each time one runs is one pouch, so a pouch of 0 still counts. One frame per pouch ("Pouch 2: 3 + 2 = 5.") and one compare per chest (~17 frames for the example); `total = sum(chest)` counts a chest in one go.
+- Compare captions: `x > richest` → "New richest", her eye slides to that chest; a tie gets its own caption (`9 is not MORE than 9… "I'm loyal."`); `<` → she doesn't look up. A `>=` tie moves her eye as the code did and says so.
+- Wrong code is drawn as it ran: a `total` never reset shows a dashed ember carry-over chip (`+6`) and an ember total, caption "total still says 6 from before … Your code never set it back to 0."; the end says what the code returned against the richest chest. True sums only mark where it went wrong.
+- Big cases (a failed Submit replays its hidden case): more than 8 chests → only the current and richest rows plus a "+N chests" row; more than 40 pouches → one frame per chest; long chests show a window of 8 coins; the film stays under ~45 s at 1×; a recording cut at the event cap says where it stops.
+- Before the first Run: the example queue, nothing counted, no answer. Mini quests reuse it: Q2 one chest, Q3 the eye walking over the given totals (no pouches), Q4 rows with no eye (the `totals` list in the vars line); Q1 keeps the generic replay.
+- Fixtures: `tests/unit/fixtures/dragon-queue.json` (real `run_submission(..., mode="run", replay_test=case)` recordings: references, never-reset, `>=` tie, `sum`, 12 chests, a pouch of 0).
 
 ## Questline 2: Sir Wobblesworth Walks Home (T4, released in T5)
 
@@ -85,7 +97,7 @@ API: `POST /api/progress {"action": "choose_start", "choice": "island" | "forest
 
 - Pairs: the grader compares `(x, y)` and `[x, y]` the same (both become a JSON list).
 - The boss solution walks the card; its explanation shows the counting shortcut (`count("U") == count("D") and …`) as "another way".
-- Replay case (`home-detour`): `"UURDDLLR"` → True (he passes the doormat mid-way, walks off, comes back). Generic replay for now.
+- Replay case (`home-detour`): `"UURDDLLR"` → True (he passes the doormat mid-way, walks off, comes back). Replay scene: the Dance Card (below).
 - Hidden cases: `wobble_hidden_cases` (blank cards, single steps, a 20,000-step boss card, balanced random cards, a card home on x but one tile off on y; oracle counts letters instead of walking). Runner tests: `runner/tests/test_wobblesworth.py` (references pass, hard-coded examples fail Submit, one-axis checks and "home at any point" fail, swapped U/D fails Quest 3, counting/dict/list styles pass).
 - Unlocks: Quest 1 requires `boss-big-pick`; the Joust's first quest now requires `boss-home-yet`. The Joust e2e specs clear every earlier island questline (read from content), so adding Questline 3 needs no spec change there.
 
@@ -126,9 +138,21 @@ API: `POST /api/progress {"action": "choose_start", "choice": "island" | "forest
 - Optional: not needed to finish the island. Opens after Questline 1's boss (Quest 1 requires `boss-big-pick`); nothing requires the Goblin's boss. Listed after the questlines (dashed card / side flag).
 - Quest 5 is difficulty 2, not the mockup's 3: `tests/unit/rewards.test.ts` wants a harder quest to pay more Gold, and the approved split gives Quests 4 and 5 both 2 Gold.
 - The one-line shortcut `1 + (num - 1) % 9` (num > 0) appears only in the boss's Solution explanation, as "Grizzle's secret", after the loop version (with its `0` guard). The runner test checks no other text shows it.
-- Replay case (`spell-9875`): `9875` → 29 → 11 → 2 (three rounds). Generic replay for now; no cauldron scene yet. The runner also tracks `num`, `digit`, `product`.
+- Replay case (`spell-9875`): `9875` → 29 → 11 → 2 (three rounds), drawn as Grizzle's Cauldron (below). The runner also tracks `num`, `digit`, `product`.
 - Hidden cases: `goblin_hidden_cases` (0, one digit, round tens, 2,147,483,647, multiples of 9, random numbers of every length; Quest 5 numbers never contain a 0; oracle reads the decimal string, never `%` / `//`). Runner tests: `runner/tests/test_numerology_goblin.py` (references pass, hard-coded examples fail Submit, adding the digits only once fails, the shortcut without its 0 guard fails, a missing snip hits the loop guard, product = 0 and checking the snipped copy fail, string/recursion/shortcut styles pass).
 - `divmod` isn't available in the runner's builtins, so `q, r = divmod(n, 10)` raises a NameError.
+
+### Grizzle's Cauldron scene
+
+The Goblin's replay scene in the combat log (`scene.smallInputMode: "cauldron"`): pure state in `lib/goblin-cauldron.ts`, renderer `components/replay/goblin-cauldron.tsx`, Grizzle sprite `goblin`.
+
+- Grizzle beside a cauldron holding the number as green digit tiles; the stew (the player's `total`) below as chips, **newest first** (the way `% 10` peels digits off the right) with `= sum`; a history line `9875 → 29 → 11 → 2`.
+- Frames come only from recorded var changes (vars are values BEFORE a line ran, so the change at event i was made by the line before it): a number var (`num`, or a working copy `n`) becoming itself `// 10` is a snip, `total` going up is an add; one frame per digit = snip + add in either order ("Peek: 5 into the stew (total 5). Snip! 9875 → 987", the snipped digit struck through in gold). `num` jumping to the stew is a pour ("Pour the stew back in: num = 29. Still 2 digits. Again!"). The editor's replay line follows whichever change ran last. Adding a `0` doesn't change `total`, so a 0 digit goes in with its snip.
+- Wrong code is drawn as it ran: "Your code added 987 to the stew, but the last digit of 9875 is 5", "Your stew still holds 29 from the last round: total wasn't set back to 0", and `if` instead of `while` ends on 29 in an ember outline: "Your code returned 29: still 2 digits. The spell stopped after one round (9875 → 29); it has to go again while num >= 10."
+- Decisions (Eric): 10a Grizzle's secret one-liner (no loop recorded) gets only a start and an end frame, "Grizzle's secret: no stirring needed."; 11a chips newest first; 12a 10-digit hidden cases keep one frame per digit (2,147,483,647 is 19 frames). A stew that never stops folds into the end frame at 30 frames.
+- End frame: the lucky digit in gold. Before the first Run: the example's number only (never the answer).
+- Mini quests: Quest 1 (peek: the last tile gold), Quest 2 (snip: the last digit struck through), Quest 3 (one round of stew) and Quest 5 (num's digit tiles with ✓ counted / ✗ skipped, ember outline where the code disagrees with `num % digit == 0`) use the same scene, picked by the recorded function name. Quest 4 (tax form) keeps the generic replay.
+- Tests: `tests/unit/goblin-cauldron.test.ts` on real recordings (`tests/unit/fixtures/goblin-cauldron.json`), `tests/e2e/goblin-cauldron.spec.ts`.
 
 ## Questline 4: The Royal Joust Scorekeeper (T2, released in T5)
 
@@ -159,6 +183,16 @@ The Joust's replay scene in the combat log (`scene.smallInputMode: "scroll"`): p
 - C: red OBJECTION stamp on the top line, then it tears off and flutters away (reduced motion: simply removed). D / +: the read line(s) green ("read · was scroll[-1]/[-2]"), the new line inks in on top ("new top · scroll[-1]").
 - Call bar (current gold; C ruby, D ember, + emerald; done calls on darker stone, no opacity), story caption, `call` / `scroll` line, the editor's replay line follows the line that changed the scroll. End frame: sunset total.
 - Before the first Run: the example day's calls and a blank scroll (never the answer). Scroll quests (Q2–Q5) use the same scene; Q1 has no scroll.
+
+## The Dance Card scene (Wobblesworth)
+
+Wobblesworth's replay scene in the combat log (`scene.smallInputMode: "dance"`): pure state in `lib/wobble-dance.ts`, renderer `components/replay/wobble-dance.tsx`, sprites `wobblesworth` + `turnip`. No runner change: `x`, `y`, `step`, `steps`, `count`, `letter` were already tracked.
+
+- The Dance Card along the top (one tile per letter with its arrow; read ones on darker stone, the current one gold), over a grass grid with axis labels drawn like a maths graph (U = y + 1 goes up the page), his doormat at (0, 0), footprints on trodden tiles.
+- One frame per loop pass, read from the real timeline: the loop header is the first line the code runs twice, each visit starts a pass, and his tile is the code's own `x` / `y` after it, so a wrong walk is drawn as the code walked it ("your code took him to (3, 1), but one step left from (2, 1) is (1, 1)"). The editor line is the line that moved him. Rotating one-liners per step ("He salutes a goose."); passing the doormat mid-card: "on his doormat! But the card isn't finished: N more steps".
+- End frame reads what the code returned against where he stands: "Card finished on his own doormat, (0, 0). return True."; only x checked → "Your code said True: it only checked x == 0, but y is -1." in the turnips; returning the moment he touches the doormat → "said True after step 6, with "LR" still on the card", unread steps dashed, and a Run that passes this way still gets the ember "Right only by luck" caption. Any final tile that isn't home gets a turnip. Code that never walks (`moves.count(...)`) gets no invented steps.
+- Long cards (hidden 20,000 letters on a failed Submit): the card folds into "… N before / … N more" around the current step, the grid caps at 13 × 13 tiles around him with edge arrows (and a note pointing to the doormat when it's off the map), more than 40 passes play as the first 12 steps, ~12 folded skip frames and the last 6; a recording cut at the event cap says how many steps it follows and never puts him in the turnips.
+- Mini quests: Q1 `count_steps` and Q2 `count_letter` show the card only with the counted letters lit ("U isn't an L, but your code counted it"); Q3 `take_step` one step from the given tile; Q4 `walk_path` the whole walk ending on the returned tile. Before the first Run: the example card and his start tile (never the answer).
 
 ## The Masquerade Line scene
 
