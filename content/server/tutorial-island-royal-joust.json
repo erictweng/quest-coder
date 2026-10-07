@@ -3,7 +3,7 @@
   "id": "tutorial-island-royal-joust",
   "slug": "tutorial-island-royal-joust",
   "title": "The Royal Joust Scorekeeper",
-  "status": "preview",
+  "status": "validated",
   "island": {
     "kind": "questline",
     "order": 4,

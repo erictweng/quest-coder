@@ -55,7 +55,7 @@ class NumerologyGoblinTests(unittest.TestCase):
         return {c["caseId"]: c["status"] for c in result["cases"]}
 
     def test_island_slot_and_economy(self):
-        self.assertEqual(SERVER["status"], "preview")
+        self.assertEqual(SERVER["status"], "validated")
         self.assertEqual(SERVER["island"], {"kind": "side", "after": 1})
         self.assertEqual([q["rewards"] for q in SERVER["quests"]], [{"xp": 2, "gold": 1}, {"xp": 3, "gold": 1}, {"xp": 5, "gold": 2}, {"xp": 6, "gold": 2}, {"xp": 8, "gold": 2}])
         self.assertEqual(SERVER["boss"]["rewards"], {"xp": 56, "gold": 19})

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./fixtures";
 import { readFileSync } from "node:fs";
 
 /** B1: Run basic runs in the browser (Pyodide); Submit stays on the runner and alone counts toward the streak. */

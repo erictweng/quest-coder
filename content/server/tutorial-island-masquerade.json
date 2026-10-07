@@ -3,7 +3,7 @@
   "id": "tutorial-island-masquerade",
   "slug": "tutorial-island-masquerade",
   "title": "The Masquerade Ball",
-  "status": "preview",
+  "status": "validated",
   "island": {
     "kind": "questline",
     "order": 3

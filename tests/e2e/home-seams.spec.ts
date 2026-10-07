@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./fixtures";
 
 /** Home seams: the top bar, paper roll, map and bulletin are one oak-framed object that moves as one. */
 

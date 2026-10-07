@@ -3,7 +3,7 @@
   "id": "tutorial-island-wobblesworth",
   "slug": "tutorial-island-wobblesworth",
   "title": "Sir Wobblesworth Walks Home",
-  "status": "preview",
+  "status": "validated",
   "island": {
     "kind": "questline",
     "order": 2

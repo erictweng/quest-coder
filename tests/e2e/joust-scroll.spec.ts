@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./fixtures";
 import { readdirSync, readFileSync } from "node:fs";
 
 /** T3: the Royal Scroll in the combat log: a preview before the first Run, then the real replay, call by call. */

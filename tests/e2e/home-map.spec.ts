@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./fixtures";
 
 /** F2 home: the world map hangs from the top bar and rolls up over the quest bulletin as the page scrolls. */
 

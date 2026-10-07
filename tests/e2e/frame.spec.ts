@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./fixtures";
 
 /** F1 frame: one top bar on every screen, a slim solve header, the phone tab bar, Log out in Profile › Settings. */
 

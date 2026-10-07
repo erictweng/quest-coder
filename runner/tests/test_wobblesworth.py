@@ -53,7 +53,7 @@ class WobblesworthTests(unittest.TestCase):
                               budget_for=case_budget(challenge), timeout_ms=2000, mode=mode, replay_test=replay)
 
     def test_island_slot_and_economy(self):
-        self.assertEqual(SERVER["status"], "preview")
+        self.assertEqual(SERVER["status"], "validated")
         self.assertEqual(SERVER["island"], {"kind": "questline", "order": 2})
         self.assertEqual([q["rewards"] for q in SERVER["quests"]], [{"xp": 4, "gold": 1}, {"xp": 5, "gold": 2}, {"xp": 7, "gold": 2}, {"xp": 8, "gold": 3}])
         self.assertEqual([q["difficulty"] for q in SERVER["quests"]], [1, 2, 2, 3])
