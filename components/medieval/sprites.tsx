@@ -182,6 +182,85 @@ export const SPRITES = {
       "GGGGGGG"
     ],
     palette: { g: C.gold, G: C.goldDark, r: C.ruby, e: C.emerald }
+  },
+  // Story intros (Forest of Patience): Old Bramblehorn, a 30×44 treant with an antler crown, scowling amber eyes,
+  // a jagged mouth and root feet. Drawn into the story strip's scene at 1.5× (components/solve/story-strip.tsx).
+  bramblehorn: {
+    rows: [
+      "....b........b.........b......",
+      "...bb.......bb........bb......",
+      "..bbb......bbb.......bbb......",
+      "..b.bb....bb.bb.....bb.b......",
+      ".....bb..bb...bb...bb.........",
+      "......bbbb.....bbbbb..........",
+      ".......TTTTTTTTTTTTT..........",
+      "......TTTTTTTTTTTTTTT.........",
+      ".....TTTTTTTTTTTTTTTTT........",
+      ".....TTTTTTTTTTTTTTTTT........",
+      "....TTTAAATTTTTTTAAATTT.......",
+      "....TTAeeATTTTTTTAeeATT.......",
+      "....TTTAAATTTTTTTAAATTT.......",
+      "....TTTTTTTTTTTTTTTTTTT.......",
+      "....TTTTTTTTkkkkTTTTTTT.......",
+      "....TTTTTTkkkkkkkkTTTTT.......",
+      "....TTTTTTkTkkkkTkTTTTT.......",
+      ".....TTTTTTTTTTTTTTTTT........",
+      ".....TTTTTTTTTTTTTTTTT........",
+      "......TTTTTTTTTTTTTTT.........",
+      "......TTTTTTTTTTTTTTT.........",
+      "......TTTTTTTTTTTTTTT.........",
+      "......TTTDTTTTTTTDTTT.........",
+      "......TTTDTTTTTTTDTTT.........",
+      "......TTTTTTTTTTTTTTT.........",
+      ".......TTTTTTTTTTTTT..........",
+      ".......TTTTTTTTTTTTT..........",
+      ".......TTTTTTTTTTTTT..........",
+      ".......TTTTTTTTTTTTT..........",
+      ".......TTTDTTTTTDTTT..........",
+      ".......TTTDTTTTTDTTT..........",
+      ".......TTTTTTTTTTTTT..........",
+      ".......TTTTTTTTTTTTT..........",
+      ".......TTTTTTTTTTTTT..........",
+      ".......TTTTTTTTTTTTT..........",
+      "......TTTTTTTTTTTTTTT.........",
+      ".....TTTTT.TTTTT.TTTTT........",
+      "....TTTT....TTT....TTTT.......",
+      "...TTT......TTT......TTT......",
+      "..TTT.......TTT.......TTT.....",
+      ".TTT........TTT........TTT....",
+      "TTT.........TTT.........TTT...",
+      "TT..........TTT..........TT...",
+      "T............T............T..."
+    ],
+    palette: { b: "#2E1E12", T: "#4A3220", D: "#2E1E12", A: "#2E1E12", e: "#E5B94C", k: "#120B06" }
+  },
+  // The ghost climber: the knight in a translucent blue palette (story intros demonstrate moves with it).
+  ghostKnight: {
+    rows: [
+      ".....gg.....",
+      "....gGg.....",
+      "...iiiiii...",
+      "..iIIhhIIi..",
+      ".iIIhIIIIIi.",
+      ".iIkkkkkkIi.",
+      ".iIIIIIIIIi.",
+      ".iIIkIIkIIi.",
+      ".iIIIIIIIIi.",
+      "..iIIIIIIi..",
+      "...iiiiii...",
+      "..rrRRRRrr.."
+    ],
+    palette: { i: "#5A7A99", I: "#A9D8FF", h: "#E6F4FF", k: "#1C2A3A", g: "#7FB0D8", G: "#CFE8FF", r: "#4B6A8A", R: "#7FB0D8" }
+  },
+  // One step of living wood (8×5): moss on top, lighter grain on the left face.
+  woodStep: {
+    rows: ["mmmmmmmm", "LLwwwwww", "LLwwwwww", "LLwwwwww", "LLwwwwww"],
+    palette: { m: "#3FA862", L: "#7A5637", w: "#5C4028" }
+  },
+  // The summit flag (5×6): a stone pole with a red pennant.
+  flag: {
+    rows: ["prrrr", "prrrr", "prrr.", "p....", "p....", "p...."],
+    palette: { p: "#3C3A47", r: "#B8323C" }
   }
 } satisfies Record<string, Sprite>;
 
@@ -219,3 +298,25 @@ export function PixelSprite({ name, scale = 4, title, className }: { name: Sprit
     </svg>
   );
 }
+
+/**
+ * A sprite's rects for use inside a bigger SVG scene (story strips): placed at (x, y) in the scene's
+ * units and scaled by `scale`. Rows are run-length merged like PixelSprite.
+ */
+export function spriteRects(name: SpriteName, x: number, y: number, scale = 1, opacity?: number): React.ReactNode[] {
+  const { rows, palette } = SPRITES[name] as Sprite;
+  const rects: React.ReactNode[] = [];
+  rows.forEach((row, row_y) => {
+    let col = 0;
+    while (col < row.length) {
+      const key = row[col];
+      let end = col + 1;
+      while (end < row.length && row[end] === key) end++;
+      if (key !== "." && palette[key]) rects.push(<rect key={`${name}-${col}-${row_y}`} x={x + col * scale} y={y + row_y * scale} width={(end - col) * scale} height={scale} fill={palette[key]} opacity={opacity} />);
+      col = end;
+    }
+  });
+  return rects;
+}
+
+export const spriteSize = (name: SpriteName) => ({ width: Math.max(...(SPRITES[name] as Sprite).rows.map((row) => row.length)), height: (SPRITES[name] as Sprite).rows.length });

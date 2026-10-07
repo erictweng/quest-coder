@@ -942,15 +942,16 @@ test("big moments: level-up pop-up, first-time boss intro, and the three boss fi
   await expect(banner).toHaveCount(0, { timeout: 8_000 });
   await page.getByRole("button", { name: "Move to next quest" }).click();
 
-  // The boss intro shows over the editor without blocking it.
-  const intro = page.getByTestId("boss-intro");
+  // Old Bramblehorn has a story intro: it plays in the combat log instead of the boss intro card, without blocking the editor.
+  const intro = page.getByTestId("story-strip");
   await expect(intro).toContainText("Old Bramblehorn");
+  await expect(page.getByTestId("boss-intro")).toHaveCount(0);
   const editor = page.getByLabel("Python solution editor");
   await editor.click();
   await editor.pressSequentially("# ready");
   await expect(editor).toHaveValue(/# ready/);
   await expect(editor).toBeFocused();
-  await page.getByRole("button", { name: "Close boss intro" }).click();
+  await intro.getByRole("button", { name: "Skip" }).click();
   await expect(intro).toHaveCount(0);
 
   // Only the first time: leaving and coming back doesn't replay it.
