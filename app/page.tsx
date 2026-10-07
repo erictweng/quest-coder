@@ -27,6 +27,7 @@ import { AvatarButton, TabBar, TopBar, type NavTarget } from "../components/fram
 import { Friends } from "../components/friends/friends-book";
 import { failedReplayLabel, failureLine, submitAnimates, suspenseMs } from "../lib/submit-moment";
 import { PartyNextMoves } from "../components/party/party-next";
+import { BossGate } from "../components/party/boss-gate";
 import { PartyBossToast, PartyHead, PartyInviteToast, PartyMark, PartyRows, useParty, type BossAction, type PartyQuestInfo } from "../components/party/party";
 import { PartyDraft } from "../components/party/party-draft";
 
@@ -46,6 +47,8 @@ import { LOG_WIDTH_DEFAULT, LOG_WIDTH_MIN, ResizeHandle } from "../components/so
 import { AttemptHistory, CasesPanel } from "../components/solve/results";
 import { PUBLIC_PACKS } from "../lib/public-packs";
 import { VaultRow } from "../components/replay/vault-row";
+import { JoustScroll } from "../components/replay/joust-scroll";
+import { buildScrollFrames, scrollPreview } from "../lib/joust-scroll";
 import { discoveredRegions, regionArt } from "../lib/region-art";
 import { appendAttempt, attemptFromFailure, attemptFromResult } from "../lib/attempts";
 import { browserRunInputs, browserRunner, type BrowserRunStatus } from "../lib/browser-runner";
@@ -273,8 +276,18 @@ export default function Home() {
   }, [vaultScene, activeChallenge]);
   // The staircase plays a beat plan (four beats per loop step); the cursor walks its frames, each pointing at an event.
   const stairsFrames = useMemo(() => (stairsScene && replay && replay.input.values.length === 0 ? buildStairsFrames(replay, replay.events) : undefined), [stairsScene, replay]);
-  const frameCount = stairsFrames?.length ?? events.length;
-  const activeFrame = stairsFrames?.[Math.min(cursor, stairsFrames.length - 1)];
+  // Tutorial Island · the Royal Joust: Herald Pip's scroll, one frame per call (plus the blank scroll and sunset).
+  const scrollScene = PACK_BY_SLUG[activeChallenge.packSlug]?.scene.smallInputMode === "scroll";
+  const scrollFrames = useMemo(() => (scrollScene && replay ? buildScrollFrames(replay) ?? undefined : undefined), [scrollScene, replay]);
+  const scrollExample = useMemo(() => {
+    if (!scrollScene) return null;
+    const runs = activeChallenge.tests?.run ?? [];
+    const example = runs.find((item) => item.id === activeChallenge.tests?.replayCaseId) ?? runs[runs.length - 1];
+    return scrollPreview(example?.input);
+  }, [scrollScene, activeChallenge]);
+  const sceneFrames: Array<{ event: number; ms: number; line?: number }> | undefined = stairsFrames ?? scrollFrames;
+  const frameCount = sceneFrames?.length ?? events.length;
+  const activeFrame = sceneFrames?.[Math.min(cursor, sceneFrames.length - 1)];
   const eventCursor = activeFrame ? activeFrame.event : cursor;
   const activeEvent = events[Math.min(eventCursor, Math.max(events.length - 1, 0))];
   const activeLine = activeEvent?.line;
@@ -375,6 +388,12 @@ export default function Home() {
   const partyRun = party.state?.party?.run ?? null;
   // C4: this boss is the party's fight and you're in it (or walked away and may rejoin).
   const partyBoss = party.state?.party?.boss ?? null;
+  // The boss ready room (centred card once the party cleared the questline): the run's boss.
+  const gateRun = party.state?.party?.run?.region ?? null;
+  const gateQuests = gateRun ? partyQuestsOf(gateRun) : [];
+  const gateBoss = gateQuests.find((q) => q.isBoss) ?? null;
+  const gateQuestCount = gateQuests.filter((q) => !q.isBoss).length;
+  const onEnterBoss = useCallback((id: string) => void onBoss("open", id), [onBoss]);
   const inPartyFight = Boolean(userName && partyBoss && partyBoss.bossId === activeChallenge.id && partyBoss.you !== "out");
   // C4b: the shared Submit in the action bar follows the fight's state.
   const [bossView, setBossView] = useState<import("../lib/party-boss").BossView | null>(null);
@@ -868,9 +887,9 @@ export default function Home() {
   useEffect(() => {
     if (!playing || frameCount === 0) return;
     if (cursor >= frameCount - 1) { setPlaying(false); return; }
-    const id = window.setTimeout(() => setCursor((current) => Math.min(current + 1, frameCount - 1)), (stairsFrames?.[cursor]?.ms ?? 450) / speed);
+    const id = window.setTimeout(() => setCursor((current) => Math.min(current + 1, frameCount - 1)), (sceneFrames?.[cursor]?.ms ?? 450) / speed);
     return () => window.clearTimeout(id);
-  }, [cursor, frameCount, playing, speed, stairsFrames]);
+  }, [cursor, frameCount, playing, speed, sceneFrames]);
 
   async function signIn() {
     const identifier = userNameDraft.trim();
@@ -1311,12 +1330,13 @@ export default function Home() {
                           : <><b>▶ Submitted.</b> Watch where it goes wrong.</>}
                       </p>
                     ) : null}
-                    <ReplayView stacked showTrace={false} stairs={stairsScene} vault={vaultScene} stairsFrames={stairsFrames} events={events} replay={replay} stale={false} caseLabel={failedReplayLabel(result) ?? replayCaseLabel} playback={playback} activeReadIndex={activeReadIndex} vars={latestVars} mode={sceneMode} ranSource={ranSource} activeLine={activeLine} activeEvent={activeEvent} />
+                    <ReplayView stacked showTrace={false} stairs={stairsScene} vault={vaultScene} stairsFrames={stairsFrames} scrollFrames={scrollFrames} events={events} replay={replay} stale={false} caseLabel={failedReplayLabel(result) ?? replayCaseLabel} playback={playback} activeReadIndex={activeReadIndex} vars={latestVars} mode={sceneMode} ranSource={ranSource} activeLine={activeLine} activeEvent={activeEvent} />
                   </>
                 ) : (
                   <>
                     {result ? <ResultSummary result={result} onHint={() => { setQuestNotebookOpen(true); setSolveTab("Hints"); }} /> : null}
                     {!result && vaultPreview ? <VaultRow values={vaultPreview.values} target={vaultPreview.target} state={null} limit={vaultPreview.limit} caption="example vault" /> : null}
+                    {!result && scrollExample ? <JoustScroll calls={scrollExample.calls} frame={null} previewLines={scrollExample.lines} /> : null}
                     {result ? <CasesPanel result={result} /> : <p className="m-0 text-sm text-[var(--mq-textMuted)]">Run basic cases or submit the full suite. Open the Quest Notebook for the prompt, examples, hints, or solution gate.</p>}
                     {result?.replay && resultMatchesCode ? <button type="button" className="mq-btn mq-btn--secondary mq-notch mt-3 !min-h-[40px] text-sm" onClick={() => { setCursor(0); setLogView("animation"); }}>View Animation</button> : null}
                   </>
@@ -1371,6 +1391,7 @@ export default function Home() {
       {userName && !finale ? <PartyInviteToast party={party} regionTitle={regionTitle} /> : null}
       {userName ? <PartyDraft party={party} questsOf={partyQuestsOf} onOpenQuest={selectChallenge} /> : null}
       {userName && !finale && !inPartyFight ? <PartyBossToast party={party} bossTitle={bossTitle} onBoss={(a, id) => void onBoss(a, id)} /> : null}
+      {userName ? <BossGate party={party} bossId={gateBoss?.id ?? null} bossTitle={gateBoss ? bossTitle(gateBoss.id) : ""} questCount={gateQuestCount} onEnter={onEnterBoss} /> : null}
       {surface !== "solve" ? <TabBar surface={surface} onNavigate={navigate} /> : null}
       {askStart && userName ? <StartChoiceCard playerName={userName} islandName={TUTORIAL_ISLAND.name} islandLabel={TUTORIAL_ISLAND.label} forestTitle={DEFAULT_PACK.title} busy={startBusy} onChoose={(choice) => void chooseStart(choice)} /> : null}
     </main>

@@ -98,6 +98,26 @@ export const SPRITES = {
   banner: {
     rows: ["kRRRRRR.", "kRRGRRRR", "kRRRRRR.", "kRRRR...", "kRR.....", "k.......", "k.......", "kk......"],
     palette: { k: C.oakLight, R: "#B8323C", G: C.gold }
+  },
+  // Herald Pip (Tutorial Island · the Royal Joust), holding the Royal Scroll.
+  herald: {
+    rows: [
+      "....bbbb.......",
+      "...bbbbbb......",
+      "...ksssk.......",
+      "...ksksk.......",
+      "...kssssk......",
+      "....kssk.......",
+      "...bbbbbbgggg..",
+      "..bbBbbbsgggGG.",
+      "..sbbbbb..ggg..",
+      "..pppbbb.......",
+      "..pppbbb.......",
+      "..ppp.BB.......",
+      "....B..B.......",
+      "....k..k......."
+    ],
+    palette: { b: "#2B5DA8", B: "#1A3A6E", k: C.stoneEdge, s: "#F1C9A0", g: C.gold, G: C.goldDark, p: C.parchment }
   }
 } satisfies Record<string, Sprite>;
 

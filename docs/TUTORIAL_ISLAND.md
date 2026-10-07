@@ -67,6 +67,16 @@ API: `POST /api/progress {"action": "choose_start", "choice": "island" | "forest
 - XP floor: a first clear used to pay at least 5 XP, which lifted Quest 1 (4 XP) to 5. The floor now never exceeds the quest's own XP (`lib/progress.ts`, Supabase migration `202610150001_quest_coder_xp_floor_small_quests.sql`). Side effect: a help-assisted quest worth under 5 XP still pays its full XP.
 - The editor draws a blue bar (and a blue line number) on every line still containing `# ✏️ your line here`; it disappears once the line is rewritten.
 
+## The Royal Scroll scene (T3)
+
+The Joust's replay scene in the combat log (`scene.smallInputMode: "scroll"`): pure state in `lib/joust-scroll.ts`, renderer `components/replay/joust-scroll.tsx`.
+
+- Newest score drawn on TOP; the legend says once that Python keeps the newest at the END of the list (`scroll[-1]`).
+- One frame per call, read from the real timeline: the runner records a `read` of `operations[k]` per call plus the player's list (tracked names `scroll`, `stack`, `scores`, `res`, …), so a wrong combo is drawn as the code wrote it and the caption says "But your code wrote 3 on top". A list under an unknown name shows a hint to name it `scroll`.
+- C: red OBJECTION stamp on the top line, then it tears off and flutters away (reduced motion: simply removed). D / +: the read line(s) green ("read · was scroll[-1]/[-2]"), the new line inks in on top ("new top · scroll[-1]").
+- Call bar (current gold; C ruby, D ember, + emerald; done calls on darker stone, no opacity), story caption, `call` / `scroll` line, the editor's replay line follows the line that changed the scroll. End frame: sunset total.
+- Before the first Run: the example day's calls and a blank scroll (never the answer). Scroll quests (Q2–Q5) use the same scene; Q1 has no scroll.
+
 ## Mini quests vs boss
 
 Mini quests open with mostly written code in the normal editor; the lines to write are marked `# ✏️ your line here`. The boss opens with only the `def` line.

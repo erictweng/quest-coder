@@ -449,6 +449,23 @@ begin
 end
 $$;
 
+-- Party boss ready room (202610160001): one row per member, upsert by (party, user), goes with the party.
+do $$
+declare
+  a uuid := '00000000-0000-0000-0000-00000000000a';
+  pid uuid;
+begin
+  insert into quest_coder.parties(leader) values (a) returning id into pid;
+  insert into quest_coder.party_boss_gate(party_id, user_id, region, lineup) values (pid, a, 'spun-vault-binary-search', a::text);
+  insert into quest_coder.party_boss_gate(party_id, user_id, region, lineup, ready) values (pid, a, 'spun-vault-binary-search', a::text, true)
+    on conflict (party_id, user_id) do update set ready = excluded.ready, last_seen = now();
+  assert (select count(*) from quest_coder.party_boss_gate where party_id = pid) = 1, 'one gate row per member';
+  assert (select ready and not skip from quest_coder.party_boss_gate where party_id = pid), 'ready set, no vote yet';
+  delete from quest_coder.parties where id = pid;
+  assert not exists (select 1 from quest_coder.party_boss_gate where party_id = pid), 'the ready room goes with the party';
+end
+$$;
+
 set role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', false);
 do $$
@@ -483,6 +500,11 @@ begin
   begin
     perform 1 from quest_coder.friend_links;
     raise exception 'authenticated friend_links read unexpectedly allowed';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform 1 from quest_coder.party_boss_gate;
+    raise exception 'authenticated party_boss_gate read unexpectedly allowed';
   exception when insufficient_privilege then null;
   end;
   begin

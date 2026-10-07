@@ -8,7 +8,7 @@ import { configuredProgressBackend } from "./progress-store.ts";
 /**
  * Party boss fight storage (C4). A plain data layer: the rules live in lib/party-boss-service.ts, which reads
  * a `BossContext` (server-only: it carries user ids) and calls these small writes. Local SQLite or Supabase tables
- * (migration 202610100001, service_role only).
+ * (migrations 202610100001 + 202610160001, service_role only).
  */
 export type BossMemberInfo = { userId: string; memberId: string; name: string };
 export type BossRow = { bossId: string; region: string; status: BossStatus; result: BossResult; startedAt: string; changedBy: string | null; changedAt: string | null };
@@ -16,6 +16,8 @@ export type FighterRow = {
   userId: string; state: "joined" | "left"; joinedAt: string; lastSeen: string | null; awareness: string | null;
   pingLine: number | null; pingKind: PingKind | null; pingAt: string | null; submittedHead: number | null;
 };
+/** Ready room row (migration 202610160001). Valid only for its lineup + region, after the run's latest claim. */
+export type GateRow = { userId: string; region: string; lineup: string; firstSeen: string; lastSeen: string; ready: boolean; skip: boolean };
 export type BossContext = {
   partyId: string;
   leader: string;
@@ -26,14 +28,17 @@ export type BossContext = {
   boss: BossRow | null;
   fighters: FighterRow[];
   votes: Array<{ target: string; voter: string }>;
+  gate: GateRow[];
   head: number;
   updateCount: number;
 };
 
 export type BossStore = {
   context(userId: string): Promise<BossContext | null>;
-  /** Replaces any earlier fight of this party; the leader joins. */
-  start(partyId: string, bossId: string, region: string, seed: string, leader: string, now: Date): Promise<number>;
+  /** Replaces any earlier fight of this party and clears the ready room; `fighters` join (the first one seeds the code). */
+  start(partyId: string, bossId: string, region: string, seed: string, fighters: string[], now: Date): Promise<number>;
+  /** Ready room: write one member's whole row (upsert). */
+  gateWrite(partyId: string, row: GateRow): Promise<void>;
   setFighter(partyId: string, userId: string, state: "joined" | "left", now: Date): Promise<void>;
   touch(partyId: string, userId: string, awareness: string | null, now: Date): Promise<void>;
   ping(partyId: string, userId: string, line: number, kind: PingKind, now: Date): Promise<void>;
@@ -78,6 +83,10 @@ export class LocalBossStore implements BossStore {
       CREATE TABLE IF NOT EXISTS party_boss_updates (seq INTEGER PRIMARY KEY AUTOINCREMENT, party_id TEXT NOT NULL, user_id TEXT NOT NULL, data TEXT NOT NULL);
       CREATE INDEX IF NOT EXISTS party_boss_updates_party ON party_boss_updates (party_id, seq);
       CREATE TABLE IF NOT EXISTS party_boss_votes (party_id TEXT NOT NULL, target TEXT NOT NULL, voter TEXT NOT NULL, PRIMARY KEY (party_id, target, voter));
+      CREATE TABLE IF NOT EXISTS party_boss_gate (
+        party_id TEXT NOT NULL, user_id TEXT NOT NULL, region TEXT NOT NULL, lineup TEXT NOT NULL, first_seen TEXT NOT NULL,
+        last_seen TEXT NOT NULL, ready INTEGER NOT NULL DEFAULT 0, skip INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (party_id, user_id)
+      );
     `);
   }
 
@@ -101,21 +110,32 @@ export class LocalBossStore implements BossStore {
       submittedHead: f.submitted_head === null ? null : Number(f.submitted_head)
     }));
     const votes = this.db.prepare("SELECT target, voter FROM party_boss_votes WHERE party_id = ?").all(p.id) as Array<{ target: string; voter: string }>;
+    const gate = (this.db.prepare("SELECT * FROM party_boss_gate WHERE party_id = ?").all(p.id) as Array<Record<string, string | number>>).map((g) => ({
+      userId: String(g.user_id), region: String(g.region), lineup: String(g.lineup), firstSeen: String(g.first_seen), lastSeen: String(g.last_seen), ready: g.ready === 1, skip: g.skip === 1
+    }));
     const head = this.db.prepare("SELECT coalesce(max(seq), 0) AS head, count(*) AS n FROM party_boss_updates WHERE party_id = ?").get(p.id) as { head: number; n: number };
     return {
       partyId: p.id, leader: p.leader, runRegion: p.run_region, members, claims,
       boss: b ? { bossId: String(b.boss_id), region: String(b.region), status: b.status as BossStatus, result: parseResult(b.result), startedAt: String(b.started_at), changedBy: b.changed_by, changedAt: b.changed_at } : null,
-      fighters, votes: votes.map((v) => ({ target: v.target, voter: v.voter })), head: Number(head.head), updateCount: Number(head.n)
+      fighters, votes: votes.map((v) => ({ target: v.target, voter: v.voter })), gate, head: Number(head.head), updateCount: Number(head.n)
     };
   }
 
-  async start(partyId: string, bossId: string, region: string, seed: string, leader: string, now: Date) {
+  async start(partyId: string, bossId: string, region: string, seed: string, fighters: string[], now: Date) {
     return this.tx(() => {
       this.wipe(partyId);
+      this.db.prepare("DELETE FROM party_boss_gate WHERE party_id = ?").run(partyId);
       this.db.prepare("INSERT INTO party_boss(party_id, boss_id, region, status, started_at) VALUES(?, ?, ?, 'fighting', ?)").run(partyId, bossId, region, now.toISOString());
-      this.db.prepare("INSERT INTO party_boss_fighters(party_id, user_id, state, joined_at, last_seen) VALUES(?, ?, 'joined', ?, ?)").run(partyId, leader, now.toISOString(), now.toISOString());
-      return Number(this.db.prepare("INSERT INTO party_boss_updates(party_id, user_id, data) VALUES(?, ?, ?)").run(partyId, leader, seed).lastInsertRowid);
+      for (const user of fighters) this.db.prepare("INSERT INTO party_boss_fighters(party_id, user_id, state, joined_at, last_seen) VALUES(?, ?, 'joined', ?, ?)").run(partyId, user, now.toISOString(), now.toISOString());
+      return Number(this.db.prepare("INSERT INTO party_boss_updates(party_id, user_id, data) VALUES(?, ?, ?)").run(partyId, fighters[0], seed).lastInsertRowid);
     });
+  }
+
+  async gateWrite(partyId: string, row: GateRow) {
+    this.db.prepare(`INSERT INTO party_boss_gate(party_id, user_id, region, lineup, first_seen, last_seen, ready, skip) VALUES(?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(party_id, user_id) DO UPDATE SET region = excluded.region, lineup = excluded.lineup, first_seen = excluded.first_seen,
+        last_seen = excluded.last_seen, ready = excluded.ready, skip = excluded.skip`)
+      .run(partyId, row.userId, row.region, row.lineup, row.firstSeen, row.lastSeen, row.ready ? 1 : 0, row.skip ? 1 : 0);
   }
 
   async setFighter(partyId: string, userId: string, state: "joined" | "left", now: Date) {
@@ -214,14 +234,15 @@ export class SupabaseBossStore implements BossStore {
     const partyId = mine.party_id;
     const p = this.check(await this.t("parties").select("id, leader, run_region").eq("id", partyId).maybeSingle()) as { id: string; leader: string; run_region: string | null } | null;
     if (!p) return null;
-    const [members, claims, boss, fighters, votes, headRow, count] = await Promise.all([
+    const [members, claims, boss, fighters, votes, headRow, count, gate] = await Promise.all([
       this.t("party_members").select("id, user_id, joined_at").eq("party_id", partyId).order("joined_at").order("id"),
       this.t("party_claims").select("quest_id, cleared, user_id, claimed_at").eq("party_id", partyId),
       this.t("party_boss").select("*").eq("party_id", partyId).maybeSingle(),
       this.t("party_boss_fighters").select("*").eq("party_id", partyId),
       this.t("party_boss_votes").select("target, voter").eq("party_id", partyId),
       this.t("party_boss_updates").select("seq").eq("party_id", partyId).order("seq", { ascending: false }).limit(1),
-      this.t("party_boss_updates").select("seq", { count: "exact", head: true }).eq("party_id", partyId)
+      this.t("party_boss_updates").select("seq", { count: "exact", head: true }).eq("party_id", partyId),
+      this.t("party_boss_gate").select("*").eq("party_id", partyId)
     ]);
     const memberRows = this.check(members) as Array<{ id: number; user_id: string }>;
     const names = memberRows.length
@@ -240,17 +261,29 @@ export class SupabaseBossStore implements BossStore {
         submittedHead: f.submitted_head === null || f.submitted_head === undefined ? null : Number(f.submitted_head)
       })),
       votes: (this.check(votes) as Array<{ target: string; voter: string }>),
+      // Ready room rows (migration 202610160001). Until that migration is applied the table is missing: the fight
+      // itself must keep working (Start anyway), so a failed read is an empty ready room; writes still fail loudly.
+      gate: (gate.error ? (console.warn(`party_boss_gate unavailable: ${gate.error.message}`), []) : gate.data as Array<Record<string, unknown>>).map((g) => ({
+        userId: String(g.user_id), region: String(g.region), lineup: String(g.lineup), firstSeen: String(g.first_seen), lastSeen: String(g.last_seen), ready: g.ready === true, skip: g.skip === true
+      })),
       head: Number((this.check(headRow) as Array<{ seq: number }>)[0]?.seq ?? 0),
       updateCount: count.count ?? 0
     };
   }
 
-  async start(partyId: string, bossId: string, region: string, seed: string, leader: string, now: Date) {
+  async start(partyId: string, bossId: string, region: string, seed: string, fighters: string[], now: Date) {
     await this.end(partyId);
+    this.check(await this.t("party_boss_gate").delete().eq("party_id", partyId));
     this.check(await this.t("party_boss").insert({ party_id: partyId, boss_id: bossId, region, status: "fighting", started_at: now.toISOString() }));
-    this.check(await this.t("party_boss_fighters").insert({ party_id: partyId, user_id: leader, state: "joined", joined_at: now.toISOString(), last_seen: now.toISOString() }));
-    const row = this.check(await this.t("party_boss_updates").insert({ party_id: partyId, user_id: leader, data: seed }).select("seq").single()) as { seq: number };
+    this.check(await this.t("party_boss_fighters").insert(fighters.map((user) => ({ party_id: partyId, user_id: user, state: "joined", joined_at: now.toISOString(), last_seen: now.toISOString() }))));
+    const row = this.check(await this.t("party_boss_updates").insert({ party_id: partyId, user_id: fighters[0], data: seed }).select("seq").single()) as { seq: number };
     return Number(row.seq);
+  }
+
+  async gateWrite(partyId: string, row: GateRow) {
+    this.check(await this.t("party_boss_gate").upsert({
+      party_id: partyId, user_id: row.userId, region: row.region, lineup: row.lineup, first_seen: row.firstSeen, last_seen: row.lastSeen, ready: row.ready, skip: row.skip
+    }, { onConflict: "party_id,user_id" }));
   }
 
   async setFighter(partyId: string, userId: string, state: "joined" | "left", now: Date) {
