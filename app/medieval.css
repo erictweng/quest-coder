@@ -1265,3 +1265,8 @@ body { font-variant-ligatures: no-common-ligatures; }
 .mq-start__note { margin: 14px 0 0; font-size: 15px; color: var(--mq-inkMuted); }
 @media (max-width: 639px) { .mq-start__opts { grid-template-columns: minmax(0, 1fr); } .mq-start__art { height: 56px; } .mq-finale-backdrop:has(.mq-start) { align-items: start; overflow-y: auto; } }
 @media (prefers-reduced-motion: reduce) { .mq-start__opt:hover { transform: none; } }
+
+/* Fill-in quests (Tutorial Island): lines still marked "# ✏️ your line here" get a blue bar behind the textarea. */
+.mq-todo-bars { position: absolute; left: 0; right: 0; top: 0; height: 0; z-index: 0; pointer-events: none; }
+.mq-todo-bar { position: absolute; left: 0; right: 0; height: 24px; background: rgba(127, 178, 240, 0.16); border-left: 3px solid var(--mq-sapphire); }
+.mq-gutter-todo { color: var(--mq-sapphire); font-weight: 700; }

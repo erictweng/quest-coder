@@ -47,6 +47,26 @@ The answer is server-owned (`startChoice` in the progress blob, set once, ignore
 
 API: `POST /api/progress {"action": "choose_start", "choice": "island" | "forest"}`.
 
+## Questline 4: The Royal Joust Scorekeeper (T2, `status: "preview"`)
+
+`content/server/tutorial-island-royal-joust.json` (built by a throwaway script that checks every public case against an oracle). Skill: Stacks. Boss = LeetCode 682 (Baseball Game).
+
+| Quest | Signature | Teaches | Difficulty | XP / Gold |
+|---|---|---|---|---|
+| 1 Read the Shout | `read_the_shout(shout: str) -> int` | `int()` | 1 | 4 / 1 |
+| 2 Write It Down | `write_it_down(shouts: list[str]) -> list[int]` | `append` in a loop | 1 | 5 / 1 |
+| 3 "That Doesn't Count!" | `doesnt_count(scroll: list[int]) -> list[int]` | `pop()` | 2 | 7 / 3 |
+| 4 The Crowd Goes Wild | `crowd_goes_wild(scroll) -> list[int]` | `scroll[-1]` | 2 | 9 / 3 |
+| 5 COMBO! | `combo(scroll) -> list[int]` | `scroll[-2]` (two ✏️ lines) | 3 | 11 / 4 |
+| Boss: The Grand Tournament | `cal_points(operations: list[str]) -> int` | all of the above + sum | 3 | 84 / 28 / 1 Shard |
+
+- No running-total quest: Questline 1 teaches it.
+- Replay case (`tournament-day`): `["5","-2","4","C","D","9","+","+"]` → 27 (the mockup's Grand Tournament).
+- Hidden cases: `joust_hidden_cases` in `scripts/private_pack.py` (edges, random shouts/scrolls, valid random days up to 1,000 calls; independent oracle). Runner tests: `runner/tests/test_royal_joust.py` (references pass, hard-coded examples fail Submit, a wrong-order combo `scroll[0] + scroll[1]` fails, unfilled starters fail, other correct styles pass).
+- Runner change: list inputs (`CountingList`) now support the plain list writes (`append`, `pop`, `+`, `==`, …) so the scroll quests can change the list they're given. **Needs a runner redeploy** before the pack is playable in production.
+- XP floor: a first clear used to pay at least 5 XP, which lifted Quest 1 (4 XP) to 5. The floor now never exceeds the quest's own XP (`lib/progress.ts`, Supabase migration `202610150001_quest_coder_xp_floor_small_quests.sql`). Side effect: a help-assisted quest worth under 5 XP still pays its full XP.
+- The editor draws a blue bar (and a blue line number) on every line still containing `# ✏️ your line here`; it disappears once the line is rewritten.
+
 ## Mini quests vs boss
 
 Mini quests open with mostly written code in the normal editor; the lines to write are marked `# ✏️ your line here`. The boss opens with only the `def` line.

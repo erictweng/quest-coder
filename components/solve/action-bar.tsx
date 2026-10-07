@@ -58,11 +58,13 @@ const LINE_PX = 24;
  * During a replay, `replayLine` draws a bar behind that line of the textarea (a textarea can't style
  * single lines) and marks it in the gutter, and the editor scrolls to keep it in view.
  */
-export function CodeEditor({ gutterRef, textareaRef, lineCount, replayLine, errorMark, errorLineText = "", children }: {
+export function CodeEditor({ gutterRef, textareaRef, lineCount, replayLine, todoLines = [], errorMark, errorLineText = "", children }: {
   gutterRef: RefObject<HTMLPreElement | null>;
   textareaRef: RefObject<HTMLTextAreaElement | null>;
   lineCount: number;
   replayLine?: number;
+  /** Fill-in quests: lines still marked "# ✏️ your line here" get a blue bar (gone once the line is rewritten). */
+  todoLines?: number[];
   /** After Run / Submit: the first error's line (red bar) and spot (squiggle). Cleared when that line is edited. */
   errorMark?: ErrorMark | null;
   /** The current text of the error line, so the squiggle can sit under the exact characters. */
@@ -70,6 +72,19 @@ export function CodeEditor({ gutterRef, textareaRef, lineCount, replayLine, erro
   children: ReactNode;
 }) {
   const barRef = useRef<HTMLDivElement | null>(null);
+  const todoRef = useRef<HTMLDivElement | null>(null);
+  const todoKey = todoLines.join(",");
+  // The blue ✏️ bars ride one layer that follows the textarea's scroll.
+  useEffect(() => {
+    const area = textareaRef.current;
+    const layer = todoRef.current;
+    if (!area || !layer || !todoKey) return;
+    layer.style.top = getComputedStyle(area).paddingTop;
+    const place = () => { layer.style.transform = `translateY(${-area.scrollTop}px)`; };
+    place();
+    area.addEventListener("scroll", place);
+    return () => area.removeEventListener("scroll", place);
+  }, [todoKey, textareaRef]);
   const errorBarRef = useRef<HTMLDivElement | null>(null);
   const errorInkRef = useRef<HTMLPreElement | null>(null);
   const errorLine = errorMark?.line;
@@ -140,10 +155,15 @@ export function CodeEditor({ gutterRef, textareaRef, lineCount, replayLine, erro
         <div className="mq-code-grid grid grid-cols-[3rem_minmax(0,1fr)] gap-3">
           <pre ref={gutterRef} aria-hidden="true" className="m-0 select-none overflow-hidden text-right font-mono text-sm leading-6 text-[#9A948A]">
             {Array.from({ length: lineCount }, (_, index) => (
-              <span key={index} className={errorLine === index + 1 ? "mq-gutter-error" : replayLine === index + 1 ? "mq-gutter-active" : undefined}>{replayLine === index + 1 ? "▶" : ""}{index + 1}{"\n"}</span>
+              <span key={index} className={errorLine === index + 1 ? "mq-gutter-error" : replayLine === index + 1 ? "mq-gutter-active" : todoLines.includes(index + 1) ? "mq-gutter-todo" : undefined}>{replayLine === index + 1 ? "▶" : ""}{index + 1}{"\n"}</span>
             ))}
           </pre>
           <div className="mq-editor-well relative min-w-0 overflow-hidden">
+            {todoLines.length ? (
+              <div ref={todoRef} aria-hidden="true" className="mq-todo-bars" data-testid="editor-todo-lines" data-lines={todoKey}>
+                {todoLines.map((line) => <span key={line} className="mq-todo-bar" style={{ top: (line - 1) * LINE_PX }} />)}
+              </div>
+            ) : null}
             {replayLine ? <div ref={barRef} aria-hidden="true" className="mq-replay-bar" data-testid="editor-replay-line" data-line={replayLine} /> : null}
             {errorMark ? <div ref={errorBarRef} aria-hidden="true" className="mq-error-bar" data-testid="editor-error-line" data-line={errorMark.line} /> : null}
             {children}

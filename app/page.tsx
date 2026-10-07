@@ -114,6 +114,8 @@ const CHALLENGE_BY_ID = Object.fromEntries(ALL_CHALLENGES.map((challenge) => [ch
 // Resumable quests: released campaign regions and released island questlines.
 const CHALLENGE_IDS = new Set([...CHALLENGES, ...ALL_CHALLENGES.filter((challenge) => visibleIslandPacks(ISLAND_PACKS, false).some((pack) => pack.slug === challenge.packSlug))].map((challenge) => challenge.id));
 const PLAY_SPEEDS = [0.5, 1, 2, 4];
+/** Tutorial Island mini quests mark the lines to write with this comment. */
+const FILL_IN_MARK = "✏️ your line here";
 const EMPTY_REWARDS: RewardWallet = { xp: 0, shards: 0, gold: 0, skills: {}, grants: [], shopPreviewUnlocked: false };
 const EMPTY_REVEALED: Revealed = { hints: {}, solutions: {} };
 const SESSION_NAME_KEY = "quest-coder:session";
@@ -447,6 +449,8 @@ export default function Home() {
     return undefined;
   }, [activeFrame, eventCursor, events]);
   const editorReplayLine = logView === "animation" && replay && resultMatchesCode ? lastRanLine : undefined;
+  // Fill-in quests: the lines the player still has to write (blue bars in the editor).
+  const todoLines = useMemo(() => code.split("\n").flatMap((line, index) => (line.includes(FILL_IN_MARK) ? [index + 1] : [])), [code]);
 
   const activeChallengeRef = useRef(activeChallenge);
   activeChallengeRef.current = activeChallenge;
@@ -1210,7 +1214,7 @@ export default function Home() {
                   <AssistTogether partyId={party.state.party.id} myName={userName ?? "You"} onText={setCode}
                     onClosed={() => { void party.refresh(); }} />
                 ) : (
-                  <CodeEditor gutterRef={gutterRef} textareaRef={textareaRef} lineCount={code.split("\n").length} replayLine={editorReplayLine} errorMark={errorMark} errorLineText={errorMark ? code.split("\n")[errorMark.line - 1] ?? "" : ""}>
+                  <CodeEditor gutterRef={gutterRef} textareaRef={textareaRef} lineCount={code.split("\n").length} replayLine={editorReplayLine} todoLines={todoLines} errorMark={errorMark} errorLineText={errorMark ? code.split("\n")[errorMark.line - 1] ?? "" : ""}>
                     <textarea ref={textareaRef} aria-label="Python solution editor" className="mq-editor-input min-h-[max(16rem,calc(100dvh-15.25rem))] resize-none bg-transparent font-mono text-sm leading-6 outline-none [font-feature-settings:'liga'_0,'calt'_0]" spellCheck={false} wrap="off" value={code} onChange={(event) => { editorGenerationRef.current += 1; setCode(event.target.value); }} onKeyDown={handleEditorKeyDown} onScroll={(event) => { if (gutterRef.current) gutterRef.current.scrollTop = event.currentTarget.scrollTop; }} />
                   </CodeEditor>
                 )}

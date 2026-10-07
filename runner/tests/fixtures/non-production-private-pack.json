@@ -822,6 +822,566 @@
           }
         }
       ]
+    },
+    {
+      "schemaVersion": "quest-private-pack.v1",
+      "slug": "tutorial-island-royal-joust",
+      "runtime": {
+        "timeLimitMs": 2000,
+        "timelineEventCap": 3000
+      },
+      "challenges": [
+        {
+          "id": "joust-read-the-shout",
+          "entrypoint": "read_the_shout",
+          "budget": {
+            "enabled": false
+          },
+          "tests": {
+            "run": [
+              {
+                "id": "shout-neg",
+                "input": {
+                  "shout": "-2"
+                },
+                "expected": -2
+              },
+              {
+                "id": "shout-30",
+                "input": {
+                  "shout": "30"
+                },
+                "expected": 30
+              },
+              {
+                "id": "shout-5",
+                "input": {
+                  "shout": "5"
+                },
+                "expected": 5
+              }
+            ],
+            "submit": [
+              {
+                "id": "shout-neg",
+                "input": {
+                  "shout": "-2"
+                },
+                "expected": -2
+              },
+              {
+                "id": "shout-30",
+                "input": {
+                  "shout": "30"
+                },
+                "expected": 30
+              },
+              {
+                "id": "shout-5",
+                "input": {
+                  "shout": "5"
+                },
+                "expected": 5
+              }
+            ],
+            "replayCaseId": "shout-5"
+          }
+        },
+        {
+          "id": "joust-write-it-down",
+          "entrypoint": "write_it_down",
+          "budget": {
+            "enabled": false
+          },
+          "tests": {
+            "run": [
+              {
+                "id": "write-three",
+                "input": {
+                  "shouts": [
+                    "3",
+                    "-1",
+                    "10"
+                  ]
+                },
+                "expected": [
+                  3,
+                  -1,
+                  10
+                ]
+              },
+              {
+                "id": "write-quiet",
+                "input": {
+                  "shouts": []
+                },
+                "expected": []
+              },
+              {
+                "id": "write-two",
+                "input": {
+                  "shouts": [
+                    "5",
+                    "2"
+                  ]
+                },
+                "expected": [
+                  5,
+                  2
+                ]
+              }
+            ],
+            "submit": [
+              {
+                "id": "write-three",
+                "input": {
+                  "shouts": [
+                    "3",
+                    "-1",
+                    "10"
+                  ]
+                },
+                "expected": [
+                  3,
+                  -1,
+                  10
+                ]
+              },
+              {
+                "id": "write-quiet",
+                "input": {
+                  "shouts": []
+                },
+                "expected": []
+              },
+              {
+                "id": "write-two",
+                "input": {
+                  "shouts": [
+                    "5",
+                    "2"
+                  ]
+                },
+                "expected": [
+                  5,
+                  2
+                ]
+              }
+            ],
+            "replayCaseId": "write-two"
+          }
+        },
+        {
+          "id": "joust-doesnt-count",
+          "entrypoint": "doesnt_count",
+          "budget": {
+            "enabled": false
+          },
+          "tests": {
+            "run": [
+              {
+                "id": "objection-last",
+                "input": {
+                  "scroll": [
+                    7
+                  ]
+                },
+                "expected": []
+              },
+              {
+                "id": "objection-neg",
+                "input": {
+                  "scroll": [
+                    -3,
+                    10
+                  ]
+                },
+                "expected": [
+                  -3
+                ]
+              },
+              {
+                "id": "objection-three",
+                "input": {
+                  "scroll": [
+                    5,
+                    2,
+                    4
+                  ]
+                },
+                "expected": [
+                  5,
+                  2
+                ]
+              }
+            ],
+            "submit": [
+              {
+                "id": "objection-last",
+                "input": {
+                  "scroll": [
+                    7
+                  ]
+                },
+                "expected": []
+              },
+              {
+                "id": "objection-neg",
+                "input": {
+                  "scroll": [
+                    -3,
+                    10
+                  ]
+                },
+                "expected": [
+                  -3
+                ]
+              },
+              {
+                "id": "objection-three",
+                "input": {
+                  "scroll": [
+                    5,
+                    2,
+                    4
+                  ]
+                },
+                "expected": [
+                  5,
+                  2
+                ]
+              }
+            ],
+            "replayCaseId": "objection-three"
+          }
+        },
+        {
+          "id": "joust-crowd-goes-wild",
+          "entrypoint": "crowd_goes_wild",
+          "budget": {
+            "enabled": false
+          },
+          "tests": {
+            "run": [
+              {
+                "id": "wild-one",
+                "input": {
+                  "scroll": [
+                    3
+                  ]
+                },
+                "expected": [
+                  3,
+                  6
+                ]
+              },
+              {
+                "id": "wild-three",
+                "input": {
+                  "scroll": [
+                    1,
+                    2,
+                    10
+                  ]
+                },
+                "expected": [
+                  1,
+                  2,
+                  10,
+                  20
+                ]
+              },
+              {
+                "id": "wild-neg",
+                "input": {
+                  "scroll": [
+                    5,
+                    -2
+                  ]
+                },
+                "expected": [
+                  5,
+                  -2,
+                  -4
+                ]
+              }
+            ],
+            "submit": [
+              {
+                "id": "wild-one",
+                "input": {
+                  "scroll": [
+                    3
+                  ]
+                },
+                "expected": [
+                  3,
+                  6
+                ]
+              },
+              {
+                "id": "wild-three",
+                "input": {
+                  "scroll": [
+                    1,
+                    2,
+                    10
+                  ]
+                },
+                "expected": [
+                  1,
+                  2,
+                  10,
+                  20
+                ]
+              },
+              {
+                "id": "wild-neg",
+                "input": {
+                  "scroll": [
+                    5,
+                    -2
+                  ]
+                },
+                "expected": [
+                  5,
+                  -2,
+                  -4
+                ]
+              }
+            ],
+            "replayCaseId": "wild-neg"
+          }
+        },
+        {
+          "id": "joust-combo",
+          "entrypoint": "combo",
+          "budget": {
+            "enabled": false
+          },
+          "tests": {
+            "run": [
+              {
+                "id": "combo-two",
+                "input": {
+                  "scroll": [
+                    5,
+                    2
+                  ]
+                },
+                "expected": [
+                  5,
+                  2,
+                  7
+                ]
+              },
+              {
+                "id": "combo-three",
+                "input": {
+                  "scroll": [
+                    1,
+                    2,
+                    3
+                  ]
+                },
+                "expected": [
+                  1,
+                  2,
+                  3,
+                  5
+                ]
+              },
+              {
+                "id": "combo-neg",
+                "input": {
+                  "scroll": [
+                    5,
+                    -2,
+                    -4
+                  ]
+                },
+                "expected": [
+                  5,
+                  -2,
+                  -4,
+                  -6
+                ]
+              }
+            ],
+            "submit": [
+              {
+                "id": "combo-two",
+                "input": {
+                  "scroll": [
+                    5,
+                    2
+                  ]
+                },
+                "expected": [
+                  5,
+                  2,
+                  7
+                ]
+              },
+              {
+                "id": "combo-three",
+                "input": {
+                  "scroll": [
+                    1,
+                    2,
+                    3
+                  ]
+                },
+                "expected": [
+                  1,
+                  2,
+                  3,
+                  5
+                ]
+              },
+              {
+                "id": "combo-neg",
+                "input": {
+                  "scroll": [
+                    5,
+                    -2,
+                    -4
+                  ]
+                },
+                "expected": [
+                  5,
+                  -2,
+                  -4,
+                  -6
+                ]
+              }
+            ],
+            "replayCaseId": "combo-neg"
+          }
+        },
+        {
+          "id": "boss-grand-tournament",
+          "entrypoint": "cal_points",
+          "budget": {
+            "enabled": false
+          },
+          "tests": {
+            "run": [
+              {
+                "id": "tournament-short",
+                "input": {
+                  "operations": [
+                    "5",
+                    "2",
+                    "C",
+                    "D",
+                    "+"
+                  ]
+                },
+                "expected": 30
+              },
+              {
+                "id": "tournament-objection",
+                "input": {
+                  "operations": [
+                    "1",
+                    "C"
+                  ]
+                },
+                "expected": 0
+              },
+              {
+                "id": "tournament-combo-chain",
+                "input": {
+                  "operations": [
+                    "1",
+                    "4",
+                    "9",
+                    "+",
+                    "D",
+                    "C",
+                    "+"
+                  ]
+                },
+                "expected": 49
+              },
+              {
+                "id": "tournament-day",
+                "input": {
+                  "operations": [
+                    "5",
+                    "-2",
+                    "4",
+                    "C",
+                    "D",
+                    "9",
+                    "+",
+                    "+"
+                  ]
+                },
+                "expected": 27
+              }
+            ],
+            "submit": [
+              {
+                "id": "tournament-short",
+                "input": {
+                  "operations": [
+                    "5",
+                    "2",
+                    "C",
+                    "D",
+                    "+"
+                  ]
+                },
+                "expected": 30
+              },
+              {
+                "id": "tournament-objection",
+                "input": {
+                  "operations": [
+                    "1",
+                    "C"
+                  ]
+                },
+                "expected": 0
+              },
+              {
+                "id": "tournament-combo-chain",
+                "input": {
+                  "operations": [
+                    "1",
+                    "4",
+                    "9",
+                    "+",
+                    "D",
+                    "C",
+                    "+"
+                  ]
+                },
+                "expected": 49
+              },
+              {
+                "id": "tournament-day",
+                "input": {
+                  "operations": [
+                    "5",
+                    "-2",
+                    "4",
+                    "C",
+                    "D",
+                    "9",
+                    "+",
+                    "+"
+                  ]
+                },
+                "expected": 27
+              }
+            ],
+            "replayCaseId": "tournament-day"
+          }
+        }
+      ]
     }
   ]
 }
