@@ -42,11 +42,16 @@ export type BossStore = {
   setFighter(partyId: string, userId: string, state: "joined" | "left", now: Date): Promise<void>;
   touch(partyId: string, userId: string, awareness: string | null, now: Date): Promise<void>;
   ping(partyId: string, userId: string, line: number, kind: PingKind, now: Date): Promise<void>;
-  /** Appends updates; returns the new head. Records who changed the code. */
-  append(partyId: string, userId: string, updates: string[], now: Date): Promise<number>;
+  /** Appends updates; returns their seqs (ascending; the last is the new head). Records who changed the code. */
+  append(partyId: string, userId: string, updates: string[], now: Date): Promise<number[]>;
   since(partyId: string, since: number): Promise<Array<{ seq: number; data: string }>>;
   all(partyId: string): Promise<Array<{ seq: number; data: string }>>;
-  compact(partyId: string, upto: number, merged: string): Promise<void>;
+  /**
+   * Replaces the rows `seqs` (exactly the ones read and merged into `merged`) with one snapshot at the highest of
+   * them, so the head stays put. Rows outside `seqs` (another request's append that landed meanwhile) are kept:
+   * deleting by `seq < head` would lose them for good.
+   */
+  compact(partyId: string, seqs: number[], merged: string): Promise<void>;
   submit(partyId: string, userId: string, head: number | null): Promise<void>;
   clearSubmits(partyId: string): Promise<void>;
   /** Compare-and-set the status; true if this call changed it. */
@@ -156,10 +161,10 @@ export class LocalBossStore implements BossStore {
 
   async append(partyId: string, userId: string, updates: string[], now: Date) {
     return this.tx(() => {
-      let head = 0;
-      for (const data of updates) head = Number(this.db.prepare("INSERT INTO party_boss_updates(party_id, user_id, data) VALUES(?, ?, ?)").run(partyId, userId, data).lastInsertRowid);
+      const seqs: number[] = [];
+      for (const data of updates) seqs.push(Number(this.db.prepare("INSERT INTO party_boss_updates(party_id, user_id, data) VALUES(?, ?, ?)").run(partyId, userId, data).lastInsertRowid));
       this.db.prepare("UPDATE party_boss SET changed_by = ?, changed_at = ? WHERE party_id = ?").run(userId, now.toISOString(), partyId);
-      return head;
+      return seqs;
     });
   }
 
@@ -170,12 +175,14 @@ export class LocalBossStore implements BossStore {
 
   async all(partyId: string) { return this.since(partyId, 0); }
 
-  async compact(partyId: string, upto: number, merged: string) {
+  async compact(partyId: string, seqs: number[], merged: string) {
+    const keep = Math.max(0, ...seqs);
+    if (!keep) return;
     this.tx(() => {
-      const owner = (this.db.prepare("SELECT user_id FROM party_boss_updates WHERE party_id = ? AND seq = ?").get(partyId, upto) as { user_id?: string } | undefined)?.user_id;
-      if (!owner) return;
-      this.db.prepare("DELETE FROM party_boss_updates WHERE party_id = ? AND seq <= ?").run(partyId, upto);
-      this.db.prepare("INSERT INTO party_boss_updates(seq, party_id, user_id, data) VALUES(?, ?, ?, ?)").run(upto, partyId, owner, merged);
+      const changed = Number(this.db.prepare("UPDATE party_boss_updates SET data = ? WHERE party_id = ? AND seq = ?").run(merged, partyId, keep).changes);
+      if (!changed) return;
+      const gone = seqs.filter((s) => s !== keep);
+      if (gone.length) this.db.prepare(`DELETE FROM party_boss_updates WHERE party_id = ? AND seq IN (${gone.map(() => "?").join(",")})`).run(partyId, ...gone);
     });
   }
 
@@ -304,7 +311,7 @@ export class SupabaseBossStore implements BossStore {
   async append(partyId: string, userId: string, updates: string[], now: Date) {
     const rows = this.check(await this.t("party_boss_updates").insert(updates.map((data) => ({ party_id: partyId, user_id: userId, data }))).select("seq")) as Array<{ seq: number }>;
     this.check(await this.t("party_boss").update({ changed_by: userId, changed_at: now.toISOString() }).eq("party_id", partyId));
-    return Math.max(0, ...rows.map((r) => Number(r.seq)));
+    return rows.map((r) => Number(r.seq)).sort((a, b) => a - b);
   }
 
   async since(partyId: string, since: number) {
@@ -314,9 +321,14 @@ export class SupabaseBossStore implements BossStore {
 
   async all(partyId: string) { return this.since(partyId, 0); }
 
-  async compact(partyId: string, upto: number, merged: string) {
-    this.check(await this.t("party_boss_updates").update({ data: merged }).eq("party_id", partyId).eq("seq", upto));
-    this.check(await this.t("party_boss_updates").delete().eq("party_id", partyId).lt("seq", upto));
+  async compact(partyId: string, seqs: number[], merged: string) {
+    const keep = Math.max(0, ...seqs);
+    if (!keep) return;
+    // The snapshot lands first: a reader between the two statements sees it plus old rows (harmless repeats),
+    // never a log with a hole in it.
+    this.check(await this.t("party_boss_updates").update({ data: merged }).eq("party_id", partyId).eq("seq", keep));
+    const gone = seqs.filter((s) => s !== keep);
+    if (gone.length) this.check(await this.t("party_boss_updates").delete().eq("party_id", partyId).in("seq", gone));
   }
 
   async submit(partyId: string, userId: string, head: number | null) {

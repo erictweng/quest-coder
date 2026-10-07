@@ -28,6 +28,27 @@ export function codeOf(rows: Array<{ data: string }>): string {
 }
 
 /**
+ * True while the doc holds an update it can't apply yet: one it depends on never arrived. Yjs keeps such updates
+ * aside (`pendingStructs`) and shows nothing from that author until the missing piece comes.
+ */
+export function hasGap(doc: Y.Doc): boolean {
+  return doc.store.pendingStructs !== null;
+}
+
+/**
+ * What a reader asks for next, after applying the batch it fetched with `since`. Normally the highest seq seen.
+ * When the doc holds pending structs the log had a seq gap: on Supabase two writers' rows commit out of order, so
+ * a reader can fetch N+1 before N exists; `since = N+1` would then skip N for good. Ask for the whole log once
+ * (`since: 0`: at most COMPACT_AFTER rows) so N arrives on the next round trip. `resyncing` says this batch was
+ * already that full fetch: then advance normally (N may still be uncommitted; the next batch gets one more try),
+ * so a persisting gap costs at most every other request, never a tight loop.
+ */
+export function nextSince(args: { since: number; received: Array<{ seq: number }>; gap: boolean; resyncing: boolean }): { since: number; resync: boolean } {
+  if (args.gap && !args.resyncing) return { since: 0, resync: true };
+  return { since: Math.max(args.since, ...args.received.map((u) => u.seq)), resync: false };
+}
+
+/**
  * Apply a browser's updates to the stored log. "bad_update" if any update is malformed, "too_long" if the code
  * would pass `maxChars`; otherwise the merged state (for compaction).
  */

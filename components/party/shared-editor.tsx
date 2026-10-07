@@ -15,6 +15,7 @@ import {
   type BossSyncResponse, type BossView, type PingKind
 } from "../../lib/party-boss";
 import { partyTopic } from "../../lib/party";
+import { hasGap, nextSince } from "../../lib/shared-doc";
 
 const REMOTE = "remote";
 const toB64 = (bytes: Uint8Array) => { let s = ""; for (const b of bytes) s += String.fromCharCode(b); return btoa(s); };
@@ -73,7 +74,7 @@ export function useSharedRoom<V>({ endpoint, partyId, me, onText, viewOf, colorO
   const docRef = useRef<{ doc: Y.Doc; awareness: Awareness } | null>(null);
   const latest = useRef<V | null>(null);
   if (!docRef.current) { const doc = new Y.Doc(); docRef.current = { doc, awareness: new Awareness(doc) }; }
-  const sync = useRef({ since: 0, pending: [] as string[], awarenessDirty: true, ping: null as null | { line: number; kind: PingKind }, inFlight: false, again: false });
+  const sync = useRef({ since: 0, pending: [] as string[], awarenessDirty: true, ping: null as null | { line: number; kind: PingKind }, inFlight: false, again: false, resyncing: false, warned: false });
   const onTextRef = useRef(onText);
   onTextRef.current = onText;
   const viewOfRef = useRef(viewOf);
@@ -112,9 +113,18 @@ export function useSharedRoom<V>({ endpoint, partyId, me, onText, viewOf, colorO
         docRef.current = { doc: fresh, awareness: freshAwareness };
         s.since = Math.max(0, ...data.updates.map((u) => u.seq));
         s.pending = [];
+        s.resyncing = false;
         setGeneration((g) => g + 1);
       } else {
-        for (const u of data.updates) { Y.applyUpdate(doc, fromB64(u.data), REMOTE); s.since = Math.max(s.since, u.seq); }
+        for (const u of data.updates) Y.applyUpdate(doc, fromB64(u.data), REMOTE);
+        // A seq gap (an update that arrived before one it depends on) is healed by one full fetch, right away.
+        const next = nextSince({ since: s.since, received: data.updates, gap: hasGap(doc), resyncing: s.resyncing });
+        s.since = next.since;
+        s.resyncing = next.resync;
+        if (next.resync) {
+          if (!s.warned) { s.warned = true; console.warn("Shared editor: an update is missing from the log (seq gap); fetching the whole log once."); }
+          s.again = true;
+        }
       }
       for (const a of data.awareness) { try { applyAwarenessUpdate(docRef.current!.awareness, fromB64(a.data), REMOTE); } catch { /* stale */ } }
       setMessage(data.result === "ok" ? null : data.message ?? null);
