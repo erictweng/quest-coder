@@ -1236,3 +1236,32 @@ body { font-variant-ligatures: no-common-ligatures; }
   @keyframes mq-draft-sh1 { 50% { transform: translateY(100px); } }
   @keyframes mq-draft-sh3 { 50% { transform: translateY(-100px); } }
 }
+
+
+/* ── Tutorial Island (T1): map sign + flags, Campaigns section, first-login choice ─────────────────────────── */
+.mq-hm-sign--island { background: #2E5A6B; border-color: #102A33; box-shadow: 0 4px 0 #102A33, inset 0 0 0 2px #4C7F92; color: var(--mq-text); }
+.mq-hm-sign--island small { color: var(--mq-text); }
+.mq-hm-node--side .mq-hm-pin { border-style: dashed; }
+.mq-camps__island { display: grid; gap: 10px; margin-top: 6px; padding-top: 14px; border-top: 3px dashed var(--mq-stoneLight); }
+.mq-camps__island-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 0; font-size: 22px; color: var(--mq-text); }
+.mq-camps__island-blurb { margin: 0; font-size: 15px; color: var(--mq-textMuted); }
+.mq-chip-beginner { display: inline-block; padding: 2px 8px; font-size: 14px; font-weight: 600; background: var(--mq-stone2); color: var(--mq-emerald); border: 2px solid var(--mq-emerald); }
+.mq-camp--side { border-style: dashed; }
+.mq-camp__art--island { background: #2E5A6B; }
+.mq-camp-banner--island { background: linear-gradient(#BFD6DC 0 40%, #6F95A3 40% 62%, #E8D4A8 62% 70%, #83995C 70%); }
+.mq-camp-detail__kicker { margin: -6px 0 0; font-size: 15px; font-weight: 600; color: var(--mq-emerald); }
+@media (max-width: 1100px) { .mq-camps__island { grid-column: 1 / -1; } }
+.mq-start { width: min(44rem, 100%); }
+.mq-start__opts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; text-align: left; }
+.mq-start__opt { display: grid; grid-template-rows: auto 1fr; gap: 10px; min-width: 0; padding: 14px; background: var(--mq-parchment2); color: var(--mq-ink); border: 3px solid var(--mq-parchmentEdge); box-shadow: 0 4px 0 var(--mq-oakEdge); font: inherit; font-size: 16px; text-align: left; cursor: pointer; }
+.mq-start__opt:hover { transform: translateY(-2px); }
+.mq-start__opt:focus-visible { outline: 3px solid var(--mq-inkSapphire); outline-offset: 3px; }
+.mq-start__opt--island { border-color: var(--mq-inkEmerald); box-shadow: 0 4px 0 var(--mq-inkEmerald), inset 0 0 0 2px var(--mq-parchment); }
+.mq-start__opt:disabled { cursor: progress; }
+.mq-start__art { display: grid; place-items: center; height: 76px; background: var(--mq-parchment); border: 2px solid var(--mq-parchmentEdge); }
+.mq-start__body { display: grid; gap: 6px; align-content: start; min-width: 0; overflow-wrap: anywhere; }
+.mq-start__body b { font-size: 21px; }
+.mq-start__chip { justify-self: start; padding: 1px 8px; font-size: 14px; font-weight: 700; color: var(--mq-inkEmerald); background: var(--mq-parchment); border: 2px solid var(--mq-inkEmerald); }
+.mq-start__note { margin: 14px 0 0; font-size: 15px; color: var(--mq-inkMuted); }
+@media (max-width: 639px) { .mq-start__opts { grid-template-columns: minmax(0, 1fr); } .mq-start__art { height: 56px; } .mq-finale-backdrop:has(.mq-start) { align-items: start; overflow-y: auto; } }
+@media (prefers-reduced-motion: reduce) { .mq-start__opt:hover { transform: none; } }

@@ -10,8 +10,10 @@ import { isNotebookShortcut } from "../lib/shortcuts";
 import { buildStairsFrames } from "../lib/stairs-beats";
 import { ResultSummary } from "../components/result-summary";
 import { PixelSprite } from "../components/medieval/sprites";
-import { HomeView, type MapRegion } from "../components/hub/home-view";
-import { CampaignsView, type CampaignRegion } from "../components/campaigns/campaigns-view";
+import { HomeView, type MapIsland, type MapRegion } from "../components/hub/home-view";
+import { CampaignsView, type CampaignIsland, type CampaignRegion } from "../components/campaigns/campaigns-view";
+import { StartChoiceCard } from "../components/hub/start-choice";
+import { TUTORIAL_ISLAND, islandEntries, shouldAskStart, splitPacks, visibleIslandPacks, type StartChoice } from "../lib/tutorial-island";
 import { QuestsView } from "../components/quests/quests-view";
 import { difficultyOf, type QuestRow } from "../lib/quest-list";
 import { localDayKey, normalizeActiveDays, withAttemptDays } from "../lib/activity";
@@ -51,7 +53,7 @@ import { normalizeNotebookLayout, type NotebookLayout } from "../lib/progress";
 import { backspaceEdit, colonEdit, enterEdit, shiftTabEdit, tabEdit, type EditorEdit } from "../lib/python-editing";
 
 /** State only the server can change. Run and action responses return it so the client never computes it. */
-type ServerOwned = Pick<ProgressState, "version" | "cleared" | "solutionOpened" | "hintsOpened" | "reviews" | "rewards"> & { activeDays?: Record<string, number> };
+type ServerOwned = Pick<ProgressState, "version" | "cleared" | "solutionOpened" | "hintsOpened" | "reviews" | "rewards" | "startChoice"> & { activeDays?: Record<string, number> };
 type RunResponse = RunResult & { reward: RewardGrant | null; progress: ServerOwned };
 /** Hint text and solutions the server has released for this player, keyed by challenge id. */
 type Revealed = { hints: Record<string, string[]>; solutions: Record<string, string> };
@@ -83,12 +85,20 @@ type ProgressState = {
   notebookLayout?: NotebookLayout;
   /** Server-owned: runs per local day (streak + training calendar). */
   activeDays: Record<string, number>;
+  /** Server-owned: the first-login choice (Tutorial Island or the Forest), asked of new players only. */
+  startChoice?: StartChoice;
 };
 
 /** Every region, including "preview" ones that can only be opened by a direct link (/?quest=<id>). */
 const ALL_PACKS = PUBLIC_PACKS as unknown as Pack[];
-/** Regions players see on the map, in Campaigns and Quests, and in every count. */
-const PACKS = ALL_PACKS.filter((pack) => pack.status !== "preview");
+/** Campaign regions (the map's region chain) and Tutorial Island's packs, which sit apart from that chain. */
+const { campaign: CAMPAIGN_PACKS, island: ISLAND_PACKS } = splitPacks(ALL_PACKS);
+/** Campaign regions players see on the map, in Campaigns and Quests, and in every count. */
+const PACKS = CAMPAIGN_PACKS.filter((pack) => pack.status !== "preview");
+/** /?preview=island shows "preview" island packs as if released, in this tab only (testing and screenshots). */
+const PREVIEW_ISLAND_KEY = "quest-coder:preview-island";
+/** Fallback when the server can't store the first-login choice yet (e.g. migration not applied): don't ask again here. */
+const START_CHOICE_KEY = "quest-coder:start-choice";
 const DEFAULT_PACK = PACKS[0];
 const PACK_BY_SLUG = Object.fromEntries(ALL_PACKS.map((pack) => [pack.slug, pack]));
 const ALL_CHALLENGES: Challenge[] = ALL_PACKS.flatMap((pack) => [...pack.quests, pack.boss].map((challenge) => ({
@@ -101,7 +111,8 @@ const ALL_CHALLENGES: Challenge[] = ALL_PACKS.flatMap((pack) => [...pack.quests,
 })));
 const CHALLENGES = ALL_CHALLENGES.filter((challenge) => PACKS.some((pack) => pack.slug === challenge.packSlug));
 const CHALLENGE_BY_ID = Object.fromEntries(ALL_CHALLENGES.map((challenge) => [challenge.id, challenge]));
-const CHALLENGE_IDS = new Set(CHALLENGES.map((challenge) => challenge.id));
+// Resumable quests: released campaign regions and released island questlines.
+const CHALLENGE_IDS = new Set([...CHALLENGES, ...ALL_CHALLENGES.filter((challenge) => visibleIslandPacks(ISLAND_PACKS, false).some((pack) => pack.slug === challenge.packSlug))].map((challenge) => challenge.id));
 const PLAY_SPEEDS = [0.5, 1, 2, 4];
 const EMPTY_REWARDS: RewardWallet = { xp: 0, shards: 0, gold: 0, skills: {}, grants: [], shopPreviewUnlocked: false };
 const EMPTY_REVEALED: Revealed = { hints: {}, solutions: {} };
@@ -268,6 +279,20 @@ export default function Home() {
   // Regions beyond the next undefeated boss stay under the fog: off the map, Campaigns, Quests and every count.
   const discovered = useMemo(() => discoveredRegions(PACKS, progress.cleared), [progress.cleared]);
   const statBar = useMemo(() => buildStatBar(progress, discovered), [progress, discovered]);
+  // Tutorial Island: hidden until an island questline is released (or previewed with /?preview=island).
+  const [previewIsland, setPreviewIsland] = useState(false);
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("preview") === "island") {
+      try { window.sessionStorage.setItem(PREVIEW_ISLAND_KEY, "1"); } catch { /* storage blocked: this page view only */ }
+      url.searchParams.delete("preview");
+      window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+      setPreviewIsland(true);
+      return;
+    }
+    try { if (window.sessionStorage.getItem(PREVIEW_ISLAND_KEY) === "1") setPreviewIsland(true); } catch { /* storage blocked */ }
+  }, []);
+  const islandModel = useMemo(() => islandEntries(visibleIslandPacks(ISLAND_PACKS, previewIsland), progress.cleared), [previewIsland, progress.cleared]);
   const activePack = PACK_BY_SLUG[activeChallenge.packSlug];
 
   // Load Python for Run basic in the background as soon as a signed-in player opens a quest, so it's
@@ -293,6 +318,41 @@ export default function Home() {
     const quests = questRowsByPack[index];
     return { slug: pack.slug, title: pack.title, topic: pack.metadata.topic ?? "", description: pack.metadata.shortDescription, concepts: pack.concepts, art: regionArt(pack.slug).tile, cleared: hubRegions[index].cleared, total: hubRegions[index].total, rewards: quests.reduce((sum, q) => ({ xp: sum.xp + q.xp, gold: sum.gold + q.gold, shards: sum.shards + q.shards }), { xp: 0, gold: 0, shards: 0 }), quests };
   });
+  const islandQuestRow = (pack: Pack, item: BaseChallenge): QuestRow => {
+    const challenge = CHALLENGE_BY_ID[item.id];
+    const hub = toHubQuest(challenge, progress, false);
+    return { id: hub.id, title: hub.title, brief: hub.brief, regionSlug: pack.slug, regionTitle: `${TUTORIAL_ISLAND.name} · ${pack.title}`, topic: pack.metadata.topic ?? pack.concepts[0] ?? "", concepts: pack.concepts, difficulty: difficultyOf(challenge.difficulty, challenge.isBoss), isBoss: challenge.isBoss, xp: hub.xp, gold: hub.gold, shards: hub.shards, tries: (progress.attempts[item.id] ?? []).length, state: hub.state, lockedReason: hub.lockedReason };
+  };
+  const bossName = (id: string) => (CHALLENGE_BY_ID[id]?.title ?? "the previous boss").replace(/^Boss:\s*/, "");
+  const islandRows = islandModel.map((entry) => [...entry.pack.quests, entry.pack.boss].map((item) => islandQuestRow(entry.pack, item)));
+  const mapIsland: MapIsland | null = islandModel.length ? {
+    name: TUTORIAL_ISLAND.name,
+    label: TUTORIAL_ISLAND.label,
+    blurb: TUTORIAL_ISLAND.blurb,
+    entries: islandModel.map((entry, index) => {
+      const rows = islandRows[index];
+      return {
+        slug: entry.pack.slug, title: entry.pack.title, label: entry.label, side: entry.side, state: entry.state,
+        lockedReason: entry.lockedBy ? `Beat ${bossName(entry.lockedBy)} first` : undefined,
+        cleared: rows.filter((row) => row.state === "cleared").length, total: rows.length, questIds: rows.map((row) => row.id),
+        next: (() => { const row = rows.find((r) => r.state === "available" || r.state === "review"); return row ? toHubQuest(CHALLENGE_BY_ID[row.id], progress, false) : null; })()
+      };
+    })
+  } : null;
+  const campaignIsland: CampaignIsland | null = mapIsland ? {
+    name: TUTORIAL_ISLAND.name,
+    label: TUTORIAL_ISLAND.label,
+    blurb: TUTORIAL_ISLAND.blurb,
+    regions: islandModel.map((entry, index) => {
+      const quests = islandRows[index];
+      return {
+        slug: entry.pack.slug, title: entry.pack.title, topic: entry.pack.metadata.topic ?? "", description: entry.pack.metadata.shortDescription, concepts: entry.pack.concepts, art: "island",
+        cleared: quests.filter((q) => q.state === "cleared").length, total: quests.length,
+        rewards: quests.reduce((sum, q) => ({ xp: sum.xp + q.xp, gold: sum.gold + q.gold, shards: sum.shards + q.shards }), { xp: 0, gold: 0, shards: 0 }), quests,
+        island: { label: entry.label, side: entry.side, locked: entry.state === "locked", lockedReason: mapIsland.entries[index].lockedReason }
+      };
+    })
+  } : null;
   const publicPlayer = { name: userName, xp: progress.rewards.xp, shards: progress.rewards.shards, questsCleared: CHALLENGES.filter((challenge) => progress.cleared[challenge.id]).length, bossesLabel: statBar.label, bestSkill: bestSkillName(progress.rewards.skills) };
   const allAttempts = Object.values(progress.attempts).flat();
   const submissions: ProfileSubmission[] = allAttempts
@@ -712,6 +772,14 @@ export default function Home() {
               skillName: activePack.rewards?.skill?.name,
               skillXp: sum((item) => item.skillXp),
               nextRegion: (() => {
+                // Tutorial Island: the next questline on the island; after the island's last one, the Forest.
+                if (activePack.island) {
+                  const line = islandModel.filter((entry) => !entry.side);
+                  const at = line.findIndex((entry) => entry.pack.slug === activePack.slug);
+                  const nextLine = at >= 0 ? line[at + 1]?.pack : undefined;
+                  const target = activePack.island.kind === "side" ? undefined : nextLine ?? PACKS[0];
+                  return target ? { slug: target.slug, title: target.title, blurb: target.metadata.shortDescription, art: target.island ? "banner" as const : regionArt(target.slug).prop } : undefined;
+                }
                 const next = PACKS[PACKS.findIndex((pack) => pack.slug === activePack.slug) + 1];
                 return next ? { slug: next.slug, title: next.title, blurb: next.metadata.shortDescription, art: regionArt(next.slug).prop } : undefined;
               })(),
@@ -742,7 +810,7 @@ export default function Home() {
         setIsRunning(false);
       }
     }
-  }, [activeChallenge, activePack, adoptServerOwned, beginRequest, code, endRequest, handleAuthResponse, isActiveLocked, progress.hintsOpened, progress.solutionOpened, requestIsCurrent, sessionLoading, userName]);
+  }, [activeChallenge, activePack, adoptServerOwned, beginRequest, code, endRequest, handleAuthResponse, isActiveLocked, islandModel, progress.hintsOpened, progress.solutionOpened, requestIsCurrent, sessionLoading, userName]);
 
   // Each frame has its own duration (slow first beats, faster later), so play with a timeout per frame.
   useEffect(() => {
@@ -811,6 +879,33 @@ export default function Home() {
     } finally {
       endRequest(controller);
     }
+  }
+
+  // First login (new players only): Tutorial Island or jump right in. Asked once per account; the server keeps the answer.
+  const [startBusy, setStartBusy] = useState(false);
+  const [startAnswered, setStartAnswered] = useState(false);
+  const islandOpenLine = islandModel.find((entry) => !entry.side && entry.state === "open") ?? null;
+  const askStart = Boolean(userName) && !sessionLoading && !startAnswered && surface === "hub" && !finale
+    && shouldAskStart(progress, Boolean(islandOpenLine)) && safeLocalStorageGet(`${START_CHOICE_KEY}:${userName}`) === null;
+  async function chooseStart(choice: StartChoice) {
+    if (!userName || startBusy) return;
+    setStartBusy(true);
+    const { controller, generation } = beginRequest();
+    try {
+      const response = await fetch("/api/progress", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "choose_start", choice }), signal: controller.signal });
+      if (handleAuthResponse(response) || !requestIsCurrent(generation)) return;
+      const payload = await readApiPayload(response, "Could not save your choice.") as { progress?: unknown };
+      if (!response.ok) throw new Error("choice not saved");
+      adoptServerOwned(normalizeProgress(payload.progress));
+    } catch (error) {
+      // The server couldn't keep it (e.g. its database is behind): remember it on this browser instead of asking again.
+      if (!isAbortError(error)) safeLocalStorageSet(`${START_CHOICE_KEY}:${userName}`, choice);
+    } finally {
+      endRequest(controller);
+      setStartBusy(false);
+      setStartAnswered(true);
+    }
+    if (choice === "island" && islandOpenLine) openCampaign(islandOpenLine.pack.slug);
   }
 
   function applyEditorEdit(edit: EditorEdit) {
@@ -1011,6 +1106,7 @@ export default function Home() {
         {surface === "hub" ? (
           <HomeView
             regions={mapRegions}
+            island={mapIsland}
             currentQuestId={activeChallenge.id}
             ready={!sessionLoading}
             focusRegion={mapFocus}
@@ -1069,6 +1165,7 @@ export default function Home() {
         ) : surface === "campaigns" ? (
           <CampaignsView
             regions={campaignRegions}
+            island={campaignIsland}
             selected={selectedPackSlug}
             fogNames={FOG_SIGNS.slice(discovered.length - 1).map((sign) => sign.name)}
             revealHint={`Beat ${firstBossName} to reveal new regions.`}
@@ -1077,7 +1174,7 @@ export default function Home() {
             onViewOnMap={(slug) => { setMapFocus(slug); setSurface("hub"); }}
           />
         ) : surface === "questions" ? (
-          <QuestsView rows={questRowsByPack.flat()} regions={discovered.map((pack) => ({ slug: pack.slug, title: pack.title }))} onOpenQuest={selectChallenge} />
+          <QuestsView rows={[...questRowsByPack.flat(), ...islandRows.flat()]} regions={[...discovered.map((pack) => ({ slug: pack.slug, title: pack.title })), ...islandModel.map((entry) => ({ slug: entry.pack.slug, title: `${TUTORIAL_ISLAND.name} · ${entry.pack.title}` }))]} onOpenQuest={selectChallenge} />
         ) : (
           <section className="one-question-workspace relative min-h-[calc(100vh-4rem)] pb-20 xl:min-h-0 xl:pb-0" aria-label="Full-screen compiler workspace">
             <section ref={solveRowRef} inert={questNotebookOpen && notebookDocked ? true : undefined} className="mq-solve-grid grid grid-cols-1 gap-3" style={{ ["--log-w" as string]: `${logWidth}px` }} aria-label="Code editor">
@@ -1208,6 +1305,7 @@ export default function Home() {
       {userName ? <PartyDraft party={party} questsOf={partyQuestsOf} onOpenQuest={selectChallenge} /> : null}
       {userName && !finale && !inPartyFight ? <PartyBossToast party={party} bossTitle={bossTitle} onBoss={(a, id) => void onBoss(a, id)} /> : null}
       {surface !== "solve" ? <TabBar surface={surface} onNavigate={navigate} /> : null}
+      {askStart && userName ? <StartChoiceCard playerName={userName} islandName={TUTORIAL_ISLAND.name} islandLabel={TUTORIAL_ISLAND.label} forestTitle={DEFAULT_PACK.title} busy={startBusy} onChoose={(choice) => void chooseStart(choice)} /> : null}
     </main>
   );
 }

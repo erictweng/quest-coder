@@ -71,6 +71,8 @@ export type Pack = {
   concepts: string[];
   scene: { type: "array" | "linked_list"; renderer?: string; smallInputMode?: string };
   status?: string;
+  /** Tutorial Island packs (lib/tutorial-island.ts): a questline in order, or an optional side boss. Campaign regions have none. */
+  island?: { kind: "questline"; order: number; finale?: boolean } | { kind: "side"; after: number };
   /** Limits shared by the runner and the browser's Run basic. */
   runtime?: { timeLimitMs: number; timelineEventCap: number };
   quests: BaseChallenge[];

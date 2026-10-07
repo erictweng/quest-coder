@@ -13,11 +13,18 @@ export type CampaignRegion = {
   cleared: number;
   total: number;
   rewards: { xp: number; gold: number; shards: number };
-  /** Art tile: "forest" (trees) or "vault" (chests). */
-  art?: "forest" | "vault";
+  /** Art tile: "forest" (trees), "vault" (chests) or "island" (Tutorial Island pennants). */
+  art?: "forest" | "vault" | "island";
   /** Quests in order, boss last. */
   quests: QuestRow[];
+  /** Tutorial Island packs: "Questline 4 · Finale" / "Optional side boss", and why a questline is still closed. */
+  island?: { label: string; side: boolean; locked: boolean; lockedReason?: string };
 };
+
+/** Tutorial Island in Campaigns: its own section under the regions, never part of the region chain. */
+export type CampaignIsland = { name: string; label: string; blurb: string; regions: CampaignRegion[] };
+
+const ART_SPRITE = { forest: "tree", vault: "chest", island: "banner" } as const;
 
 /** Difficulty as pips plus a word (never pips alone). */
 export function DifficultyPips({ level, showWord = true }: { level: number; showWord?: boolean }) {
@@ -54,8 +61,9 @@ function rewardText(row: Pick<QuestRow, "xp" | "gold" | "shards">) {
  * Campaigns: "everything" about every region. A region list on the left (fogged regions say how to reveal them),
  * and the selected region's questline on the right.
  */
-export function CampaignsView({ regions, selected, fogNames, revealHint, onSelect, onOpenQuest, onViewOnMap }: {
+export function CampaignsView({ regions, island, selected, fogNames, revealHint, onSelect, onOpenQuest, onViewOnMap }: {
   regions: CampaignRegion[];
+  island?: CampaignIsland | null;
   selected: string;
   fogNames: string[];
   revealHint: string;
@@ -63,7 +71,7 @@ export function CampaignsView({ regions, selected, fogNames, revealHint, onSelec
   onOpenQuest: (id: string) => void;
   onViewOnMap: (slug: string) => void;
 }) {
-  const region = regions.find((r) => r.slug === selected) ?? regions[0];
+  const region = regions.find((r) => r.slug === selected) ?? island?.regions.find((r) => r.slug === selected) ?? regions[0];
   const [fogNote, setFogNote] = useState("");
   if (!region) return null;
   const next = region.quests.find((q) => q.state === "review") ?? region.quests.find((q) => q.state === "available");
@@ -83,7 +91,7 @@ export function CampaignsView({ regions, selected, fogNames, revealHint, onSelec
         <nav className="mq-camps__list" aria-label="Regions">
           {regions.map((r, index) => (
             <button key={r.slug} type="button" className="mq-camp" aria-current={r.slug === region.slug ? "true" : undefined} onClick={() => { setFogNote(""); onSelect(r.slug); }}>
-              <span className={`mq-camp__art mq-camp__art--${r.art ?? "forest"}`} aria-hidden="true"><PixelSprite name={r.art === "vault" ? "chest" : "tree"} scale={4} /></span>
+              <span className={`mq-camp__art mq-camp__art--${r.art ?? "forest"}`} aria-hidden="true"><PixelSprite name={ART_SPRITE[r.art ?? "forest"]} scale={4} /></span>
               <span className="mq-camp__body">
                 <b>{r.title}</b>
                 <small>{r.topic} · Region {index + 1}</small>
@@ -98,14 +106,32 @@ export function CampaignsView({ regions, selected, fogNames, revealHint, onSelec
             </button>
           ))}
           <p className="mq-camps__note" role="status">{fogNote}</p>
+          {island && island.regions.length ? (
+            <section className="mq-camps__island" aria-labelledby="island-title" data-testid="campaigns-island">
+              <h2 id="island-title" className="mq-camps__island-head">{island.name}<span className="mq-chip-beginner">{island.label}</span></h2>
+              <p className="mq-camps__island-blurb">{island.blurb}</p>
+              {island.regions.map((r) => (
+                <button key={r.slug} type="button" className={`mq-camp mq-camp--island${r.island?.side ? " mq-camp--side" : ""}`} aria-current={r.slug === region.slug ? "true" : undefined} onClick={() => { setFogNote(""); onSelect(r.slug); }}>
+                  <span className="mq-camp__art mq-camp__art--island" aria-hidden="true"><PixelSprite name={r.island?.locked ? "lock" : "banner"} scale={4} /></span>
+                  <span className="mq-camp__body">
+                    <b>{r.title}</b>
+                    <small>{r.island?.label}{r.island?.locked ? " · Locked" : ""}</small>
+                    <span className="mq-camp__prog"><span className="mq-hm-bar" aria-hidden="true"><i style={{ width: `${Math.round((r.cleared / Math.max(1, r.total)) * 100)}%` }} /></span>{r.cleared} of {r.total} cleared</span>
+                  </span>
+                </button>
+              ))}
+            </section>
+          ) : null}
         </nav>
 
         <article className="mq-panel mq-panel--stone mq-camp-detail" aria-labelledby="region-title" data-testid="campaign-detail">
           <div className={`mq-camp-banner mq-camp-banner--${region.art ?? "forest"}`} aria-hidden="true">
-            <span className="mq-camp-banner__trees">{Array.from({ length: region.art === "vault" ? 14 : 24 }, (_, i) => <PixelSprite key={i} name={region.art === "vault" ? "chest" : "tree"} scale={3 + (i % 3)} />)}</span>
+            <span className="mq-camp-banner__trees">{Array.from({ length: region.art === "vault" ? 14 : region.art === "island" ? 12 : 24 }, (_, i) => <PixelSprite key={i} name={ART_SPRITE[region.art ?? "forest"]} scale={3 + (i % 3)} />)}</span>
           </div>
           <h2 id="region-title" className="mq-camp-banner__sign">{region.title}</h2>
+          {region.island ? <p className="mq-camp-detail__kicker">{island?.name ?? "Tutorial Island"} · {region.island.label}</p> : null}
           <p className="mq-camp-detail__desc">{region.description}</p>
+          {region.island?.locked && region.island.lockedReason ? <p className="mq-notice-line"><PixelSprite name="lock" scale={2} /> Locked: {region.island.lockedReason}</p> : null}
           <ul className="mq-chips" aria-label="Topics">
             {topicChips(region).map((c) => <li key={c}>{c}</li>)}
           </ul>

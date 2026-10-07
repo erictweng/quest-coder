@@ -541,4 +541,27 @@ end
 $$;
 reset role;
 
+-- Tutorial Island first-login choice (202610140001): set once, bumps the version once, clients can't write it.
+do $$
+declare
+  c uuid := '00000000-0000-0000-0000-00000000000c';
+  p jsonb;
+  v bigint;
+begin
+  p := quest_coder.quest_coder_merge_client_progress(c, '{"startChoice":"island"}');
+  assert p->'startChoice' is null, format('client save must not set startChoice: %s', p->'startChoice');
+  p := quest_coder.quest_coder_choose_start(c, 'forest');
+  assert p->>'startChoice' = 'forest', format('choice saved: %s', p->'startChoice');
+  v := (p->>'version')::bigint;
+  p := quest_coder.quest_coder_choose_start(c, 'island');
+  assert p->>'startChoice' = 'forest' and (p->>'version')::bigint = v, format('second choice ignored: %s', p);
+  begin
+    perform quest_coder.quest_coder_choose_start(c, 'volcano');
+    raise exception 'invalid start choice unexpectedly accepted';
+  exception when raise_exception then
+    if sqlerrm <> 'invalid start choice' then raise; end if;
+  end;
+end
+$$;
+
 \echo 'quest_coder migration checks passed'

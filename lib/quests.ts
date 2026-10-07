@@ -13,6 +13,8 @@ export type QuestPack = {
   slug: string;
   title: string;
   concepts: string[];
+  /** Tutorial Island packs only (see lib/tutorial-island.ts). */
+  island?: { kind: string; order?: number; finale?: boolean; after?: number };
   quests: QuestChallenge[];
   boss: QuestChallenge;
   review?: { enabled: boolean; defaultSchedule: number[] };

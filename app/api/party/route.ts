@@ -109,11 +109,11 @@ export async function POST(request: Request) {
     }
     if (ctx && action.action === "end_run" && ctx.leader === user) await drafts.cancel(ctx.partyId);
   }
-  // The leader's world: any region the leader has discovered.
+  // The leader's world: any campaign region the leader has discovered (Tutorial Island isn't a party region yet).
   let allowed: string[] = [];
   if (action.action === "region") {
     const { cleared } = await readServerProgress(session.progressKey);
-    allowed = discoveredRegions(listPackSlugs().map((slug) => loadQuestPack(slug)), cleared).map((pack) => pack.slug);
+    allowed = discoveredRegions(listPackSlugs().map((slug) => loadQuestPack(slug)).filter((pack) => !pack.island), cleared).map((pack) => pack.slug);
   }
   // Claimable: every quest of every region except bosses (the store checks it's the party's region).
   if (action.action === "claim") {
