@@ -22,7 +22,7 @@ const measure = (page: Page, fractions: number[]) =>
       return { l: r.left + parseFloat(cs.borderLeftWidth), r: r.right - parseFloat(cs.borderRightWidth), t: r.top, b: r.bottom };
     };
     const q = (s: string) => document.querySelector(s)!;
-    const mapH = (q(".mq-hm-map") as HTMLElement).offsetHeight;
+    const mapH = (q(".mq-hm-board") as HTMLElement).offsetHeight;
     const out: Geo[] = [];
     for (const f of fs) {
       window.scrollTo(0, Math.round(f * mapH));
@@ -32,37 +32,28 @@ const measure = (page: Page, fractions: number[]) =>
     return out;
   }, fractions);
 
-test("the bulletin stays attached to the roll the whole way: no gap and no jump when the roll finishes", async ({ page }) => {
+test("the bulletin starts right under the hanging map strip and scrolls 1:1 under it, with no gap", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await signIn(page, "Seam Warden");
-  await expect(page.getByRole("region", { name: "World map" })).toBeVisible();
-  const fractions = Array.from({ length: 61 }, (_, i) => i * 0.025); // 0 → 150% of the map height
-  const rows = await measure(page, fractions);
-  let prevTop: number | null = null;
-  let prevY = 0;
+  await expect(page.getByTestId("map-pull")).toBeVisible();
+  const rows = await measure(page, Array.from({ length: 21 }, (_, i) => i * 0.05));
+  const first = rows[0];
+  // The strip's torn edge overlaps the top of the board (the board is tucked under the paper, never a gap).
+  expect(first.sheet.b - first.board.t, "board tucked under the strip's torn edge").toBeGreaterThanOrEqual(6);
+  expect(first.sheet.b - first.board.t).toBeLessThanOrEqual(14);
   for (const row of rows) {
-    // Until the map is wound away the board hangs right under the roll; after that it scrolls up under the roll 1:1.
-    const scrolledPast = Math.max(0, row.y - row.rollDistance);
-    // Phones scroll in fractional pixels, so allow the board to tuck up to 2px under the roll, but never show a gap.
-    const off = row.board.t - (row.roll.b - scrolledPast);
-    expect(off, `gap between roll and board at scroll ${row.y}`).toBeLessThanOrEqual(1);
-    expect(off, `board too far under the roll at scroll ${row.y}`).toBeGreaterThanOrEqual(-2);
-    if (prevTop !== null) {
-      // While the roll winds up the board creeps down by at most its thickening; after that it scrolls 1:1.
-      const moved = row.board.t - prevTop;
-      const scrolled = row.y - prevY;
-      expect(moved, `board jumped at scroll ${row.y}`).toBeLessThanOrEqual(19);
-      expect(moved, `board jumped at scroll ${row.y}`).toBeGreaterThanOrEqual(-scrolled - 1);
-    }
-    prevTop = row.board.t;
-    prevY = row.y;
+    // The roll and strip stay put; the board moves exactly with the page. Phones scroll in fractional pixels.
+    expect(Math.abs(row.roll.b - first.roll.b), `roll moved at scroll ${row.y}`).toBeLessThanOrEqual(0.5);
+    const off = row.board.t - (first.board.t - (row.y - first.y));
+    expect(off, `board drifted at scroll ${row.y}`).toBeLessThanOrEqual(1);
+    expect(off, `board drifted at scroll ${row.y}`).toBeGreaterThanOrEqual(-2);
   }
 });
 
 test("the top bar, roll, map and bulletin share one frame edge", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await signIn(page, "Frame Warden");
-  await expect(page.getByRole("region", { name: "World map" })).toBeVisible();
+  await expect(page.getByTestId("map-pull")).toBeVisible();
   for (const row of await measure(page, [0, 0.5])) {
     // Outer edges of the oak frame line up from top to bottom.
     for (const part of [row.roll, row.board]) {
@@ -96,7 +87,7 @@ test("the top bar, roll, map and bulletin share one frame edge", async ({ page }
 test("at the end of the page the frame closes with a gap below it", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await signIn(page, "Floor Warden");
-  await expect(page.getByRole("region", { name: "World map" })).toBeVisible();
+  await expect(page.getByTestId("map-pull")).toBeVisible();
   // Scroll to the very end (the page length can settle once after the board is measured, so keep going until it holds).
   const gap = () => page.evaluate(async () => {
     window.scrollTo(0, document.documentElement.scrollHeight);
@@ -130,7 +121,7 @@ test("the oak-framed top bar keeps the same size on every page", async ({ page }
 test("on Home every layer is pinned to the window, so overscroll bounce can't pull the top bar away from the roll", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await signIn(page, "Bounce Warden");
-  await expect(page.getByRole("region", { name: "World map" })).toBeVisible();
+  await expect(page.getByTestId("map-pull")).toBeVisible();
   const pinned = () => page.evaluate(() => ({
     bar: getComputedStyle(document.querySelector(".mq-topbar-wrap")!).position,
     roll: getComputedStyle(document.querySelector(".mq-hm-roll")!).position,

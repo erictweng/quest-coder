@@ -1325,6 +1325,7 @@ export default function Home() {
             ready={!sessionLoading}
             focusRegion={mapFocus}
             onFocused={() => setMapFocus(null)}
+            autoOpen={Boolean(party.state?.party)}
             player={publicPlayer}
             onOpenQuest={selectChallenge}
             onOpenRegion={openCampaign}

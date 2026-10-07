@@ -1,4 +1,4 @@
-import { expect, request as playwrightRequest, test, type Page } from "./fixtures";
+import { expect, openMap, request as playwrightRequest, test, type Page } from "./fixtures";
 import { readFileSync } from "node:fs";
 
 /** Submit opens on its animation and the rewards wait for it: skip straight to them. */
@@ -110,6 +110,7 @@ test("trusted Climbing Stairs journey is submit-gated and durable", async ({ pag
 
   await page.reload();
   await expect(page.getByText("Signed in as")).toContainText("E2E Ranger");
+  await openMap(page);
   await page.getByRole("button", { name: /Player card/ }).click();
   // Beating Old Bramblehorn reveals the Spun Vault, so there are now two bosses to count.
   await expect(page.getByText("1/2 bosses defeated").first()).toBeVisible();
@@ -365,6 +366,7 @@ test("last quest resumes after reload and assisted completion is labeled", async
   await expect(page.getByText("Signed in as")).toContainText("Resume Ranger");
   // The bulletin's "Up next" notice and the map both point at the resumed quest.
   await expect(page.getByRole("button", { name: /Up next/ })).toContainText(path[1].title);
+  await openMap(page);
   await expect(page.getByRole("button", { name: `${path[1].title}: available` })).toBeVisible();
   await page.getByRole("button", { name: "Continue Last Quest" }).click();
   await expect(page.getByRole("heading", { name: path[1].title })).toBeVisible();
@@ -660,6 +662,7 @@ test("the design style tile is not served by the production build", async ({ pag
 
 test("town hub: notices open quests, locks are explained, and the character sheet levels up", async ({ page }) => {
   await signIn(page, "Hub Ranger");
+  await openMap(page);
   const sheet = page.getByTestId("character-sheet");
   await expect(sheet).toContainText("Level 1 · Squire");
   await expect(sheet).toContainText("0/1 bosses defeated");
@@ -690,7 +693,7 @@ test("town hub: notices open quests, locks are explained, and the character shee
   await expect(sheet).toContainText(`${path[0].rewards.xp} XP total`);
 
   // The map's region sign opens the region's card, which links to the region page.
-  await page.evaluate(() => window.scrollTo(0, 0)); // scrolling back up unrolls the map
+  await openMap(page); // Home is bulletin-first: pull the map down again
   await map.getByRole("button", { name: new RegExp(pack.title) }).click();
   await page.getByTestId("map-card").getByRole("button", { name: "Open campaign" }).click();
   await expect(page.getByTestId("campaign-detail")).toContainText(pack.title);

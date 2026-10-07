@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openMap } from "./fixtures";
 import { readdirSync, readFileSync } from "node:fs";
 
 /**
@@ -40,6 +41,7 @@ test("released: without preview mode, new players are asked once and the island 
   for (const pack of releasedIsland) await expect(island.getByRole("button", { name: new RegExp(pack.title) })).toBeVisible();
   await expect(page.getByTestId("campaign-detail")).toContainText("Questline 1");
   await page.getByRole("button", { name: "Quest Coder home" }).first().click();
+  await openMap(page);
   await expect(page.getByRole("button", { name: /Tutorial Island\s*Recommended for beginners/ })).toBeAttached();
   await expect(page.getByTestId("island-stop")).toHaveCount(releasedIsland.length);
   await page.getByRole("button", { name: "Quests", exact: true }).filter({ visible: true }).first().click();

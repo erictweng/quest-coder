@@ -3,9 +3,13 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { levelFromXp } from "../../lib/levels";
 import {
-  FOG_SIGNS, GRID_H, GRID_W, ISLAND_SLOT, REGION_SLOTS, WORLD_H, WORLD_W, clampCamera, drawTerrain, questlinePoints, rollMetrics, rollState,
+  FOG_SIGNS, FRAME_GAP, GRID_H, GRID_W, ISLAND_SLOT, REGION_SLOTS, WORLD_H, WORLD_W, clampCamera, drawTerrain, questlinePoints,
   toScreen, tornEdge, treesAround, type Camera, type Point
 } from "../../lib/world-map";
+import {
+  GRIP_OPEN, PEEK, SPRING_S, THUD_S, WIND_S, boardLayout, closedRolled, easeOut, fallAt, fallSeconds, pullState, settleTo, thudAt
+} from "../../lib/home-pull";
+import { HomeLoader } from "./home-loader";
 import { PixelSprite } from "../medieval/sprites";
 import type { HubQuest } from "./types";
 import { PublicCardBody, type PublicPlayer } from "../profile/public-card";
@@ -17,7 +21,6 @@ export type MapIslandEntry = { slug: string; title: string; label: string; side:
 export type MapIsland = { name: string; label: string; blurb: string; entries: MapIslandEntry[] };
 export type MapPlayer = PublicPlayer;
 
-const HINT_KEY = "quest-coder:map-rolled-once";
 const PHONE_QUERY = "(max-width: 639px)";
 const TAB_BAR = 64;
 
@@ -38,10 +41,12 @@ type Placed = { region: MapRegion; index: number; points: Point[]; slot: (typeof
 type Card = { region: number; quest: string | null } | null;
 
 /**
- * Home: the world map is a parchment sheet hanging from the top bar, over a cork bulletin board. Dragging moves the
- * map; scrolling the page winds the sheet up into the top bar and uncovers the board (stop anywhere in between).
+ * Home, bulletin first: the cork Quest Bulletin is the page, and the world map is a parchment shade wound up under
+ * the top bar with a strip of its torn edge hanging out. Pull the strip (or the brass tab) down to open the map over
+ * the bulletin: past a third it drops open with gravity. Push it back up, tap the tab, press Esc or scroll the page
+ * to wind it away. Dragging inside the open map moves the map, as before. Pure maths: lib/home-pull.ts.
  */
-export function HomeView({ regions, island, currentQuestId, player, ready, focusRegion = null, onFocused, onOpenQuest, onOpenRegion, onOpenProfile, children, partyHead, partyRows, partyMark, partyRegion }: {
+export function HomeView({ regions, island, currentQuestId, player, ready, focusRegion = null, onFocused, onOpenQuest, onOpenRegion, onOpenProfile, children, partyHead, partyRows, partyMark, partyRegion, autoOpen = false }: {
   regions: MapRegion[];
   /** Tutorial Island (its own category, off the region chain). Absent until an island questline is released. */
   island?: MapIsland | null;
@@ -64,6 +69,8 @@ export function HomeView({ regions, island, currentQuestId, player, ready, focus
   partyMark?: ReactNode;
   /** In a party: the leader can make a region the party's region from its map card. */
   partyRegion?: { leader: boolean; current: string | null; onPick: (slug: string) => void };
+  /** In a party lobby or a running questline the map drops open by itself (the party lives on the map). */
+  autoOpen?: boolean;
 }) {
   const placed: Placed[] = useMemo(() => regions.slice(0, REGION_SLOTS.length).map((region, index) => ({
     region, index, slot: REGION_SLOTS[index], points: questlinePoints(REGION_SLOTS[index], region.quests.length)
@@ -88,11 +95,12 @@ export function HomeView({ regions, island, currentQuestId, player, ready, focus
   const sheetRef = useRef<HTMLDivElement>(null);
   const bulletinRef = useRef<HTMLDivElement>(null);
   const spacerRef = useRef<HTMLDivElement>(null);
+  const gripRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
 
   const [phone, setPhone] = useState(false);
-  const [layout, setLayout] = useState({ navH: 110, mapH: 600, mapW: 1200, roll: 614, scrollHeight: 2000 });
+  const [layout, setLayout] = useState({ navH: 110, mapH: 600, mapW: 1200, boardTop: 58, scrollHeight: 2000 });
   const [shown, setShown] = useState(false);
   const measureRef = useRef<() => void>(() => {});
   const [expanded, setExpanded] = useState(false);
@@ -104,6 +112,13 @@ export function HomeView({ regions, island, currentQuestId, player, ready, focus
   const drag = useRef<{ x: number; y: number; cx: number; cy: number; moved: number } | null>(null);
   const metrics = useRef(layout);
   metrics.current = layout;
+  // The shade: how far the sheet is wound up (0 = open), whether it's open, and a running animation.
+  const rolledRef = useRef<number | null>(null);
+  const shakeRef = useRef(0);
+  const [mapOpen, setMapOpen] = useState(false);
+  const openRef = useRef(false);
+  const animRef = useRef(0);
+  const scrollAtOpen = useRef(0);
 
   // ── camera ────────────────────────────────────────────────────────────
   const apply = useCallback((animate: boolean) => {
@@ -112,8 +127,10 @@ export function HomeView({ regions, island, currentQuestId, player, ready, focus
     const w = vp.clientWidth, h = metrics.current.mapH;
     cam.current = clampCamera(cam.current, w, h);
     const { cx, cy, zoom } = cam.current;
+    // Wound up, the picture slides down so the hanging strip shows the land around you.
+    const shift = pullState(rolledRef.current ?? closedRolled(h), h).camShift;
     world.classList.toggle("is-animating", animate);
-    world.style.transform = `translate(${w / 2 - cx * zoom}px, ${h / 2 - cy * zoom}px) scale(${zoom})`;
+    world.style.transform = `translate(${w / 2 - cx * zoom}px, ${h / 2 - cy * zoom + shift}px) scale(${zoom})`;
     const el = cardRef.current;
     if (el && el.dataset.anchorX && !window.matchMedia(PHONE_QUERY).matches) {
       const s = toScreen({ x: Number(el.dataset.anchorX), y: Number(el.dataset.anchorY) }, cam.current, w, h);
@@ -145,11 +162,14 @@ export function HomeView({ regions, island, currentQuestId, player, ready, focus
       const bulletinH = bulletinRef.current?.offsetHeight ?? 0;
       // The gap under the frame's bottom edge matches the gap above the top bar.
       const gap = nav ? parseFloat(getComputedStyle(nav).paddingTop) || undefined : undefined;
-      const m = rollMetrics({ viewportH: window.innerHeight, navH, peek: isPhone ? 34 : 46, tabBar: isPhone ? TAB_BAR : 0, bulletinH, gap });
-      // The page also holds the sticky top bar and padding; the spacer makes up the rest of the scroll length.
+      const tabBar = isPhone ? TAB_BAR : 0;
+      // Open, the map fills the screen under the bar (a strip of cork peeks below it, as before).
+      const mapH = Math.max(320, window.innerHeight - navH + 4 - (isPhone ? 34 : 46) - tabBar);
+      const b = boardLayout({ viewportH: window.innerHeight, navH, tabBar, bulletinH, gap: gap ?? FRAME_GAP });
+      // The page also holds the top bar and padding; the spacer makes up the rest of the scroll length.
       const spacerH = spacerRef.current?.offsetHeight ?? 0;
       const other = Math.max(0, document.documentElement.scrollHeight - spacerH);
-      setLayout({ navH, mapH: m.mapH, mapW: viewportRef.current?.offsetWidth ?? window.innerWidth, roll: m.roll, scrollHeight: Math.max(0, m.scrollHeight - other) });
+      setLayout({ navH, mapH, mapW: viewportRef.current?.offsetWidth ?? window.innerWidth, boardTop: b.boardTop, scrollHeight: Math.max(0, b.scrollHeight - other) });
     };
     measureRef.current = measure;
     measure();
@@ -185,38 +205,144 @@ export function HomeView({ regions, island, currentQuestId, player, ready, focus
     ctx.putImageData(new ImageData(pixels, GRID_W, GRID_H), 0, 0);
   }, [discovered, hasIsland]);
 
-  // ── the roll ──────────────────────────────────────────────────────────
-  useEffect(() => {
+  // ── the shade ─────────────────────────────────────────────────────────
+  const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /** Put everything where `rolled` says: sheet, roll thickness, the board under it, the strip's picture. */
+  const paint = useCallback(() => {
+    const { mapH, boardTop } = metrics.current;
+    const rolled = rolledRef.current ?? closedRolled(mapH);
+    const st = pullState(rolled, mapH);
+    const shake = shakeRef.current;
+    if (sheetRef.current) sheetRef.current.style.transform = `translateY(${-rolled + shake}px)`;
+    if (bulletinRef.current) bulletinRef.current.style.transform = `translateY(${boardTop - window.scrollY + shake}px)`;
     const root = rootRef.current;
-    let hintSeen = false;
-    try { hintSeen = window.localStorage.getItem(HINT_KEY) === "1"; } catch { /* storage blocked */ }
-    const onScroll = () => {
-      const { roll } = metrics.current;
-      const s = rollState(window.scrollY, roll);
-      if (sheetRef.current) {
-        sheetRef.current.style.transform = `translateY(${-s.rolled}px)`;
-        sheetRef.current.classList.toggle("is-gone", s.progress >= 1);
-      }
-      // The board hangs from the bottom of the roll (one formula for the whole scroll: no step when the roll ends).
-      if (bulletinRef.current) bulletinRef.current.style.transform = `translateY(${s.bulletinY}px)`;
-      if (root) {
-        root.style.setProperty("--mq-roll-h", `${s.rollH}px`);
-        root.style.setProperty("--mq-wind", `${9 - s.progress * 5}px`);
-        if (s.progress > 0.3 && !hintSeen) {
-          hintSeen = true;
-          try { window.localStorage.setItem(HINT_KEY, "1"); } catch { /* storage blocked */ }
-        }
-        root.classList.toggle("hint-hidden", hintSeen || window.scrollY > 10);
-      }
+    if (root) {
+      root.style.setProperty("--mq-roll-h", `${st.rollH}px`);
+      root.style.setProperty("--mq-wind", `${st.wind}px`);
+    }
+    if (gripRef.current) gripRef.current.style.height = `${openRef.current ? GRIP_OPEN : PEEK + 6}px`;
+    apply(false);
+  }, [apply]);
+  const animate = useCallback((dur: number, step: (u: number) => void, done?: () => void) => {
+    cancelAnimationFrame(animRef.current);
+    if (dur <= 0 || reduced()) { step(1); paint(); done?.(); return; }
+    const t0 = performance.now();
+    const tick = (now: number) => {
+      const u = Math.min(1, (now - t0) / 1000 / dur);
+      step(u); paint();
+      if (u < 1) animRef.current = requestAnimationFrame(tick); else { animRef.current = 0; done?.(); }
     };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [layout]);
+    animRef.current = requestAnimationFrame(tick);
+  }, [paint]);
+  const setOpen = useCallback((value: boolean) => {
+    openRef.current = value;
+    setMapOpen(value);
+    rootRef.current?.classList.toggle("is-open", value);
+    if (value) scrollAtOpen.current = window.scrollY;
+  }, []);
+  /** Drop it open from wherever it is: distance grows with time² (slow, then fast), then a small thud. */
+  const dropOpen = useCallback(() => {
+    const max = closedRolled(metrics.current.mapH);
+    const from = rolledRef.current ?? max;
+    rootRef.current?.classList.remove("is-open");
+    // Falling: the Friends button (it sits on the map) is already there, so focus can return to it.
+    rootRef.current?.classList.add("is-opening");
+    animate(fallSeconds(from, max), (u) => { rolledRef.current = from * (1 - fallAt(u)); }, () => {
+      rootRef.current?.classList.remove("is-opening");
+      setOpen(true);
+      animate(THUD_S, (u) => { const t = thudAt(u); rolledRef.current = u >= 1 ? 0 : t.rolled; shakeRef.current = u >= 1 ? 0 : t.shake; });
+    });
+  }, [animate, setOpen]);
+  /** Wind it back up into the bar: fast, then easing in. */
+  const windUp = useCallback(() => {
+    const max = closedRolled(metrics.current.mapH);
+    const from = rolledRef.current ?? max;
+    setOpen(false);
+    rootRef.current?.classList.remove("is-opening");
+    setCard(null); setIslandCard(null); setExpanded(false);
+    shakeRef.current = 0;
+    animate(WIND_S * Math.max(0.3, 1 - from / Math.max(1, max)), (u) => { rolledRef.current = from + (max - from) * easeOut(u); });
+  }, [animate, setOpen]);
+  const springTo = useCallback((target: number, done?: () => void) => {
+    const from = rolledRef.current ?? target;
+    animate(SPRING_S, (u) => { rolledRef.current = from + (target - from) * easeOut(u); }, done);
+  }, [animate]);
+  const openMap = useCallback(() => { if (!openRef.current) dropOpen(); }, [dropOpen]);
+  const toggleMap = useCallback(() => { if (openRef.current) windUp(); else dropOpen(); }, [dropOpen, windUp]);
 
-  const smooth = () => (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth") as ScrollBehavior;
-  const rollAway = () => window.scrollTo({ top: metrics.current.roll, behavior: smooth() });
-  const skipToBulletin = () => { window.scrollTo({ top: metrics.current.roll }); titleRef.current?.focus({ preventScroll: true }); };
+  // New layout (first measure, resize): keep the shade where it is (open stays open, wound up stays wound up).
+  useEffect(() => {
+    rolledRef.current = openRef.current ? 0 : closedRolled(layout.mapH);
+    paint();
+  }, [layout, paint]);
+
+  // The page scrolls the bulletin; scrolling (or a wheel turn down) while the map is open winds it away.
+  useEffect(() => {
+    const onScroll = () => {
+      paint();
+      if (openRef.current && !animRef.current && Math.abs(window.scrollY - scrollAtOpen.current) > 8) windUp();
+    };
+    const onWheel = (event: WheelEvent) => {
+      if (event.ctrlKey || event.metaKey) return;
+      if (openRef.current && !animRef.current && event.deltaY > 0) windUp();
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("wheel", onWheel, { passive: true });
+    return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("wheel", onWheel); cancelAnimationFrame(animRef.current); };
+  }, [paint, windUp]);
+
+  // Something that lives on the map opened (the Friends book): pull the map down.
+  useEffect(() => {
+    const onOpen = () => openMap();
+    window.addEventListener("quest-coder:open-map", onOpen);
+    return () => window.removeEventListener("quest-coder:open-map", onOpen);
+  }, [openMap]);
+
+  // Party lobby / running questline: drop it open once (closing it again is up to you).
+  const autoDone = useRef(false);
+  useEffect(() => {
+    if (!autoOpen) { autoDone.current = false; return; }
+    if (!shown || autoDone.current) return;
+    autoDone.current = true;
+    const t = window.setTimeout(openMap, 350);
+    return () => window.clearTimeout(t);
+  }, [autoOpen, shown, openMap]);
+
+  // The grip: the hanging strip (wound up) or the paper's bottom edge (open). Follows the pointer; a click toggles.
+  const pull = useRef<{ y: number; from: number; wasOpen: boolean; moved: boolean } | null>(null);
+  const onGripDown = (event: React.PointerEvent<HTMLElement>) => {
+    if (event.button !== 0) return;
+    cancelAnimationFrame(animRef.current); animRef.current = 0;
+    shakeRef.current = 0;
+    pull.current = { y: event.clientY, from: rolledRef.current ?? closedRolled(metrics.current.mapH), wasOpen: openRef.current, moved: false };
+    event.currentTarget.setPointerCapture(event.pointerId);
+    rootRef.current?.classList.add("is-pulling");
+  };
+  const onGripMove = (event: React.PointerEvent<HTMLElement>) => {
+    const p = pull.current;
+    if (!p) return;
+    const dy = event.clientY - p.y;
+    if (Math.abs(dy) > 4 && !p.moved) {
+      p.moved = true;
+      if (p.wasOpen) { openRef.current = false; rootRef.current?.classList.remove("is-open"); }
+    }
+    if (!p.moved) return;
+    rolledRef.current = Math.max(0, Math.min(closedRolled(metrics.current.mapH), p.from - dy));
+    paint();
+  };
+  const onGripUp = (event: React.PointerEvent<HTMLElement>) => {
+    const p = pull.current;
+    pull.current = null;
+    rootRef.current?.classList.remove("is-pulling");
+    if (!p) return;
+    if (!p.moved) { if (event.type === "pointerup") toggleMap(); return; }
+    const to = settleTo(rolledRef.current ?? 0, metrics.current.mapH, p.wasOpen);
+    if (to === "open") { if (p.wasOpen) springTo(0, () => setOpen(true)); else dropOpen(); }
+    else if (p.wasOpen) windUp();
+    else springTo(closedRolled(metrics.current.mapH));
+  };
+
+  const skipToBulletin = () => { if (openRef.current) windUp(); window.scrollTo({ top: 0 }); titleRef.current?.focus({ preventScroll: true }); };
 
   // ── input ─────────────────────────────────────────────────────────────
   useEffect(() => {
@@ -264,11 +390,20 @@ export function HomeView({ regions, island, currentQuestId, player, ready, focus
     } else if (event.key === "+" || event.key === "=") { event.preventDefault(); zoomBy(1.25); }
     else if (event.key === "-") { event.preventDefault(); zoomBy(0.8); }
   };
+  // Esc closes an open card first, then winds the map away.
+  const popupOpen = useRef(false);
+  popupOpen.current = Boolean(card || islandCard || expanded);
   useEffect(() => {
-    const onEsc = (event: KeyboardEvent) => { if (event.key === "Escape") { setCard(null); setIslandCard(null); setExpanded(false); } };
+    const onEsc = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      // Esc in a book or dialog over the map (Friends, a party card) closes that, not the map.
+      if (document.querySelector('[role="dialog"]:not(.mq-hm-pop), [data-testid="friends-book"]')) return;
+      if (popupOpen.current) { setCard(null); setIslandCard(null); setExpanded(false); }
+      else if (openRef.current) windUp();
+    };
     window.addEventListener("keydown", onEsc);
     return () => window.removeEventListener("keydown", onEsc);
-  }, []);
+  }, [windUp]);
 
   const openStop = (p: Placed, quest: HubQuest, at: Point) => { setNotice(""); setExpanded(false); setIslandCard(null); setCard({ region: p.index, quest: quest.id }); flyTo({ x: at.x + 120, y: at.y }); };
   const openRegion = (p: Placed) => { setNotice(""); setExpanded(false); setIslandCard(null); setCard({ region: p.index, quest: null }); flyTo(p.slot.centre, Math.max(cam.current.zoom, 1)); };
@@ -276,6 +411,7 @@ export function HomeView({ regions, island, currentQuestId, player, ready, focus
 
   useEffect(() => {
     if (!shown || !focusRegion) return;
+    openMap();
     const target = placed.find((p) => p.region.slug === focusRegion);
     const stop = islandStops.find((s) => s.entry.slug === focusRegion);
     if (target) openRegion(target);
@@ -298,10 +434,11 @@ export function HomeView({ regions, island, currentQuestId, player, ready, focus
   const islandAnchor = islandCard ? (islandOpen?.at ?? ISLAND_SLOT.sign) : null;
 
   return (
-    <section ref={rootRef} className={shown ? "mq-home" : "mq-home is-measuring"} aria-label="Town hub" style={{ ["--mq-nav-h" as string]: `${layout.navH}px` }}>
+    <section ref={rootRef} className={`mq-home${shown ? "" : " is-measuring"}${mapOpen ? " is-open" : ""}`} aria-label="Town hub" style={{ ["--mq-nav-h" as string]: `${layout.navH}px`, ["--mq-board-top" as string]: `${layout.boardTop}px` }}>
+      <HomeLoader loaded={shown} />
       <a className="mq-skip" href="#quest-bulletin" onClick={(event) => { event.preventDefault(); skipToBulletin(); }}>Skip to Quest Bulletin</a>
 
-      {/* The paper wound up under the top bar; it thickens as you scroll. */}
+      {/* The paper wound up under the top bar; it thickens as the map winds away. */}
       <div className="mq-hm-roll" style={hideAtTop} aria-hidden="true"><span className="mq-hm-roll__paper" /><span className="mq-hm-roll__cap mq-hm-roll__cap--l" /><span className="mq-hm-roll__cap mq-hm-roll__cap--r" /></div>
 
       {/* Bottom layer: the bulletin board. */}
@@ -314,7 +451,7 @@ export function HomeView({ regions, island, currentQuestId, player, ready, focus
 
       {/* Top layer: the map sheet. */}
       <div ref={sheetRef} className="mq-hm-sheet" style={hideAtTop}>
-        <section className={card || islandCard ? "mq-hm-map has-card" : "mq-hm-map"} aria-label="World map" style={{ height: layout.mapH, clipPath: tornEdge(layout.mapW, layout.mapH) }}>
+        <section id="world-map" className={card || islandCard ? "mq-hm-map has-card" : "mq-hm-map"} aria-label="World map" inert={!mapOpen} data-testid="world-map" style={{ height: layout.mapH, clipPath: tornEdge(layout.mapW, layout.mapH) }}>
           <div
             ref={viewportRef}
             className="mq-hm-viewport"
@@ -483,9 +620,6 @@ export function HomeView({ regions, island, currentQuestId, player, ready, focus
           ) : null}
 
           <p className="mq-hm-notice" role="status">{notice}</p>
-          <button type="button" className="mq-hm-ov mq-hm-hint" onClick={rollAway}>
-            <span className="mq-hm-hint__arrow" aria-hidden="true">▼</span>{phone ? "Quest Board" : "Scroll to roll up the map"}
-          </button>
           {phone ? null : (
             <div className="mq-hm-ov mq-hm-legend" aria-hidden="true">
               <span><i style={{ background: "#CDEBC9" }} />Cleared</span><span><i style={{ background: "var(--mq-gold)" }} />Up next</span><span><i style={{ background: "#837D72" }} />Undiscovered</span>
@@ -493,9 +627,18 @@ export function HomeView({ regions, island, currentQuestId, player, ready, focus
           )}
         </section>
         <span className="mq-hm-flap" aria-hidden="true" />
+        {/* The grip: the hanging strip while wound up, the bottom edge while open. */}
+        <div ref={gripRef} className="mq-hm-grip" aria-hidden="true" data-testid="map-grip"
+          onPointerDown={onGripDown} onPointerMove={onGripMove} onPointerUp={onGripUp} onPointerCancel={onGripUp} />
+        <button type="button" className="mq-hm-pull" aria-controls="world-map" aria-expanded={mapOpen} data-testid="map-pull"
+          aria-label={mapOpen ? "Roll up the world map" : "Pull down the world map"}
+          onPointerDown={onGripDown} onPointerMove={onGripMove} onPointerUp={onGripUp} onPointerCancel={onGripUp}
+          onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); toggleMap(); } }}>
+          <span className="mq-hm-pull__plate" aria-hidden="true">{mapOpen ? "▴" : "▾"}</span>
+        </button>
       </div>
 
-      {/* Gives the page its scroll length: the roll, then the bulletin. */}
+      {/* Gives the page its scroll length: the bulletin. */}
       <div ref={spacerRef} className="mq-hm-spacer" style={{ height: layout.scrollHeight }} aria-hidden="true" />
     </section>
   );

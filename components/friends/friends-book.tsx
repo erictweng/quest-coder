@@ -56,6 +56,8 @@ function useFriends(signedIn: boolean) {
  * The Friends book (C1): opened from the Friends button on the map or with F. Same book as the Quest Notebook:
  * Friends (your list, waiting requests), Requests (accept/decline) and Add friend (your code and link, enter a code).
  */
+export const OPEN_MAP_EVENT = "quest-coder:open-map";
+
 export function Friends({ visible, signedIn, docked, party, openSignal = 0 }: {
   visible: boolean; signedIn: boolean; docked: boolean;
   /** Party invites from the friends list (C2). */
@@ -101,6 +103,9 @@ export function Friends({ visible, signedIn, docked, party, openSignal = 0 }: {
     setTab("Friends");
     setOpen(true);
   }, [openSignal]);
+  // The book lives on the map: opening it (F, Co-op, a link) pulls the map down on Home, so its toggle is there to
+  // return focus to. Home listens for this event (components/hub/home-view.tsx).
+  useEffect(() => { if (open) window.dispatchEvent(new Event(OPEN_MAP_EVENT)); }, [open]);
   const changeShortcut = (on: boolean) => {
     setShortcut(on);
     try { window.localStorage.setItem(F_SHORTCUT_KEY, on ? "on" : "off"); } catch { /* this visit only */ }

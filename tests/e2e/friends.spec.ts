@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
+import { expect, openMap, test, type Browser, type BrowserContext, type Page } from "./fixtures";
 
 // Players get their own browser contexts; close them after each test so their pages stop polling the server.
 const contexts: BrowserContext[] = [];
@@ -20,7 +20,11 @@ async function player(browser: Browser, name: string, path = "/"): Promise<Page>
 }
 
 async function openBook(page: Page, tab?: "Friends" | "Requests" | "Add friend") {
-  if (!(await page.getByTestId("friends-book").isVisible().catch(() => false))) await page.getByTestId("friends-toggle").click();
+  if (!(await page.getByTestId("friends-book").isVisible().catch(() => false))) {
+    // Home is bulletin-first: the Friends button sits on the map, so pull the map down first.
+    if (await page.locator(".mq-home").count()) await openMap(page);
+    await page.getByTestId("friends-toggle").click();
+  }
   await expect(page.getByTestId("friends-book")).toBeVisible();
   if (tab) await page.getByTestId("friends-book").getByRole("tab", { name: tab }).click();
 }
@@ -48,6 +52,7 @@ test("two players become friends by code, then one removes the other", async ({ 
 
   // Ada sees the request on the button and in Requests.
   await ada.reload();
+  await openMap(ada);
   await expect(ada.getByTestId("friends-toggle")).toHaveAccessibleName(/1 new request/);
   await openBook(ada, "Requests");
   await expect(ada.getByTestId("incoming-row")).toContainText("Bo");
@@ -121,6 +126,7 @@ test("F opens the book on the map but not while typing; guests are asked to sign
   await expect(page.getByTestId("friends-book")).toHaveCount(0);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page.getByText("Signed in as").first()).toContainText("Fiona");
+  await openMap(page);
   await page.getByTestId("friends-toggle").click();
   await openBook(page, "Add friend");
   const results = await new AxeBuilder({ page }).include('[data-testid="friends-book"]').withTags(["wcag2a", "wcag2aa"]).analyze();
