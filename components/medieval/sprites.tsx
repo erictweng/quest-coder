@@ -118,6 +118,24 @@ export const SPRITES = {
       "....k..k......."
     ],
     palette: { b: "#2B5DA8", B: "#1A3A6E", k: C.stoneEdge, s: "#F1C9A0", g: C.gold, G: C.goldDark, p: C.parchment }
+  },
+  // Grizzle the Numerology Goblin (Tutorial Island side boss): big ears, gold tooth, purple robe.
+  goblin: {
+    rows: [
+      "y..........y",
+      "yy.yyyyyy.yy",
+      ".yyyyyyyyyy.",
+      "..yykyykyy..",
+      "..yyyyyyyy..",
+      "...ywvwvy...",
+      "....yyyy....",
+      "..AAAAAAAA..",
+      ".yAAAgAAAAy.",
+      "..AAAAAAAA..",
+      "..AA....AA..",
+      "..kk....kk.."
+    ],
+    palette: { y: "#6BBF59", k: C.stoneEdge, w: C.text, v: "#FFE7A3", A: "#5A2E8A", g: C.gold }
   }
 } satisfies Record<string, Sprite>;
 
