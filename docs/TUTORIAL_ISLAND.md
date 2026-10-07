@@ -66,10 +66,22 @@ API: `POST /api/progress {"action": "choose_start", "choice": "island" | "forest
 
 - Decisions: ties keep the first chest (`>`); empty pouches (0) appear in Quests 2–4, the boss follows LeetCode (1–100 coins).
 - Quest 1 takes no input, so it has no hidden cases (its one case is the whole quest).
-- Replay case (`pick-queue`): `[[3,2,1],[1,1,2],[4,1,4],[2,7]]` → 9 (the crown moves to the third chest; the last one ties and doesn't take it). Generic replay for now; its own scene comes after the packs.
+- Replay case (`pick-queue`): `[[3,2,1],[1,1,2],[4,1,4],[2,7]]` → 9 (the crown moves to the third chest; the last one ties and doesn't take it). Replayed in Marigold's Queue (below).
 - Hidden cases: `dragon_hidden_cases` (single pouch/chest, 50×50 boards, richest last, ties; independent oracle). Runner tests: `runner/tests/test_picky_dragon.py` (references pass, hard-coded examples fail Submit, a count that never restarts per chest fails, unfilled starters fail, `>=` / `sum` / `max` pass).
 - Unlocks: Questline 1 is open from the start; the Joust's first quest now requires `boss-big-pick` (the previous existing questline's boss).
 - Region files: production bakes one `<slug>.json.gz` per region into the runner image, so the old 64 KiB Secret Manager cap on the whole bundle is gone; each region's file is capped at 48 KiB instead (`REGION_LIMIT_BYTES`, `scripts/private_pack.py`).
+
+### Marigold's Queue scene
+
+The Dragon's replay scene in the combat log (`scene.smallInputMode: "queue"`): pure state in `lib/dragon-queue.ts`, renderer `components/replay/dragon-queue.tsx`, sprites `marigold`, `marigoldEye`, `villager`.
+
+- Marigold above two jars (`total`, `richest`), one row per villager (Bertha, Old Tom, Wyn, Gus, …) with the chest's pouches and a `?` total until it's counted.
+- Frames come only from the recording (no runner change: `richest`, `total`, `totals`, `chest`, `pouch` were already tracked). A `read` of `accounts[k]` (Quest 3: `totals[k]`) = chest k steps up. The lines that change `total` (other than back to 0) are the adding lines; each time one runs is one pouch, so a pouch of 0 still counts. One frame per pouch ("Pouch 2: 3 + 2 = 5.") and one compare per chest (~17 frames for the example); `total = sum(chest)` counts a chest in one go.
+- Compare captions: `x > richest` → "New richest", her eye slides to that chest; a tie gets its own caption (`9 is not MORE than 9… "I'm loyal."`); `<` → she doesn't look up. A `>=` tie moves her eye as the code did and says so.
+- Wrong code is drawn as it ran: a `total` never reset shows a dashed ember carry-over chip (`+6`) and an ember total, caption "total still says 6 from before … Your code never set it back to 0."; the end says what the code returned against the richest chest. True sums only mark where it went wrong.
+- Big cases (a failed Submit replays its hidden case): more than 8 chests → only the current and richest rows plus a "+N chests" row; more than 40 pouches → one frame per chest; long chests show a window of 8 coins; the film stays under ~45 s at 1×; a recording cut at the event cap says where it stops.
+- Before the first Run: the example queue, nothing counted, no answer. Mini quests reuse it: Q2 one chest, Q3 the eye walking over the given totals (no pouches), Q4 rows with no eye (the `totals` list in the vars line); Q1 keeps the generic replay.
+- Fixtures: `tests/unit/fixtures/dragon-queue.json` (real `run_submission(..., mode="run", replay_test=case)` recordings: references, never-reset, `>=` tie, `sum`, 12 chests, a pouch of 0).
 
 ## Questline 2: Sir Wobblesworth Walks Home (T4, released in T5)
 

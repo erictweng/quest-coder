@@ -53,6 +53,8 @@ import { JoustScroll } from "../components/replay/joust-scroll";
 import { buildScrollFrames, scrollPreview } from "../lib/joust-scroll";
 import { WobbleDance } from "../components/replay/wobble-dance";
 import { buildDanceScene, dancePreview } from "../lib/wobble-dance";
+import { DragonQueue } from "../components/replay/dragon-queue";
+import { buildQueueFrames, queuePreview } from "../lib/dragon-queue";
 import { discoveredRegions, regionArt } from "../lib/region-art";
 import { appendAttempt, attemptFromFailure, attemptFromResult } from "../lib/attempts";
 import { browserRunInputs, browserRunner, type BrowserRunStatus } from "../lib/browser-runner";
@@ -299,7 +301,17 @@ export default function Home() {
     const example = runs.find((item) => item.id === activeChallenge.tests?.replayCaseId) ?? runs[runs.length - 1];
     return dancePreview(example?.input);
   }, [danceSceneOn, activeChallenge]);
-  const sceneFrames: Array<{ event: number; ms: number; line?: number }> | undefined = stairsFrames ?? scrollFrames ?? danceScene?.frames;
+    // Tutorial Island · the Picky Dragon: Marigold's Queue, one frame per pouch and one compare per chest.
+  const queueScene = PACK_BY_SLUG[activeChallenge.packSlug]?.scene.smallInputMode === "queue";
+  const queueFrames = useMemo(() => (queueScene && replay ? buildQueueFrames(replay) ?? undefined : undefined), [queueScene, replay]);
+  const queueExample = useMemo(() => {
+    if (!queueScene) return null;
+    const runs = activeChallenge.tests?.run ?? [];
+    const example = runs.find((item) => item.id === activeChallenge.tests?.replayCaseId) ?? runs[runs.length - 1];
+    const found = queuePreview(example?.input);
+    return found ? { ...found, mode: found.mode === "pick" && Array.isArray(example?.expected) ? "list" as const : found.mode } : null;
+  }, [queueScene, activeChallenge]);
+  const sceneFrames: Array<{ event: number; ms: number; line?: number }> | undefined = stairsFrames ?? scrollFrames ?? danceScene?.frames ?? queueFrames;
   const frameCount = sceneFrames?.length ?? events.length;
   const activeFrame = sceneFrames?.[Math.min(cursor, sceneFrames.length - 1)];
   const eventCursor = activeFrame ? activeFrame.event : cursor;
@@ -1436,7 +1448,7 @@ export default function Home() {
                           : <><b>▶ Submitted.</b> Watch where it goes wrong.</>}
                       </p>
                     ) : null}
-                    <ReplayView stacked showTrace={false} stairs={stairsScene} vault={vaultScene} stairsFrames={stairsFrames} scrollFrames={scrollFrames} danceScene={danceScene} events={events} replay={replay} stale={false} caseLabel={failedReplayLabel(result) ?? replayCaseLabel} playback={playback} activeReadIndex={activeReadIndex} vars={latestVars} mode={sceneMode} ranSource={ranSource} activeLine={activeLine} activeEvent={activeEvent} />
+                    <ReplayView stacked showTrace={false} stairs={stairsScene} vault={vaultScene} stairsFrames={stairsFrames} scrollFrames={scrollFrames} danceScene={danceScene} queueFrames={queueFrames} events={events} replay={replay} stale={false} caseLabel={failedReplayLabel(result) ?? replayCaseLabel} playback={playback} activeReadIndex={activeReadIndex} vars={latestVars} mode={sceneMode} ranSource={ranSource} activeLine={activeLine} activeEvent={activeEvent} />
                   </>
                 ) : (
                   <>
@@ -1444,6 +1456,7 @@ export default function Home() {
                     {!result && vaultPreview ? <VaultRow values={vaultPreview.values} target={vaultPreview.target} state={null} limit={vaultPreview.limit} caption="example vault" /> : null}
                     {!result && scrollExample ? <JoustScroll calls={scrollExample.calls} frame={null} previewLines={scrollExample.lines} /> : null}
                     {!result && danceExample ? <WobbleDance mode={danceExample.mode} card={danceExample.card} letter={danceExample.letter} frame={null} previewStart={danceExample.start} previewCaption={danceExample.caption} /> : null}
+                    {!result && queueExample ? <DragonQueue mode={queueExample.mode} rows={queueExample.rows} given={queueExample.given} frame={null} previewCaption={queueExample.caption} /> : null}
                     {result ? <CasesPanel result={result} /> : <p className="m-0 text-sm text-[var(--mq-textMuted)]">Run basic cases or submit the full suite. Open the Quest Notebook for the prompt, examples, hints, or solution gate.</p>}
                     {result?.replay && resultMatchesCode ? <button type="button" className="mq-btn mq-btn--secondary mq-notch mt-3 !min-h-[40px] text-sm" onClick={() => { setCursor(0); setLogView("animation"); }}>View Animation</button> : null}
                   </>

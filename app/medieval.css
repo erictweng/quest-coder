@@ -1448,3 +1448,47 @@ body { font-variant-ligatures: no-common-ligatures; }
   .mq-wq-knight { animation: mq-wq-hop 0.45s steps(3); }
 }
 @keyframes mq-wq-hop { 0% { transform: translateY(-30%) rotate(-8deg); } 60% { transform: translateY(-8%) rotate(6deg); } 100% { transform: none; } }
+
+/* ── Tutorial Island · the Picky Dragon: Marigold's Queue replay scene in the combat log ──────────────────── */
+.mq-dq { margin: 0; display: grid; gap: 8px; min-width: 0; }
+.mq-dq-top { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; min-width: 0; }
+.mq-dq-dragon { display: grid; place-items: center; }
+.mq-dq-jar { min-width: 92px; padding: 4px 10px; background: var(--mq-stone2); border: 2px solid var(--mq-stoneLight); }
+.mq-dq-jar span { display: block; font-size: 13px; color: var(--mq-textMuted); }
+.mq-dq-jar b { display: block; font-size: 22px; line-height: 1.1; color: var(--mq-text); }
+.mq-dq-jar.is-hot { border-color: var(--mq-gold); }
+.mq-dq-rows { display: flex; flex-direction: column; gap: 5px; min-width: 0; margin: 0; padding: 0; list-style: none; }
+.mq-dq-row { display: grid; grid-template-columns: 96px minmax(0, 1fr) 40px 26px; gap: 6px; align-items: center; min-height: 42px; padding: 4px 6px;
+  background: var(--mq-stone2); border: 2px solid var(--mq-stoneLight); }
+.mq-dq-row.is-cur { border-color: var(--mq-gold); }
+.mq-dq-row.is-rich { box-shadow: inset 4px 0 0 var(--mq-ember); }
+.mq-dq-name { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 14px; color: var(--mq-textMuted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mq-dq-name svg { flex: none; }
+.mq-dq-coins { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; align-items: center; }
+.mq-dq-coin { width: 26px; height: 26px; display: grid; place-items: center; font-size: 14px; color: var(--mq-textMuted); box-shadow: inset 0 0 0 2px var(--mq-stoneLight); }
+/* Counted pouches are gold coins (stone ink); the pouch being added is lit parchment with a gold ring. */
+.mq-dq-coin.is-done { background: var(--mq-gold); color: var(--mq-stone); box-shadow: inset -3px -3px 0 var(--mq-goldDark); }
+.mq-dq-coin.is-cur { background: var(--mq-parchment); color: var(--mq-ink); box-shadow: inset -3px -3px 0 var(--mq-parchmentEdge); outline: 3px solid var(--mq-gold); outline-offset: 1px; }
+.mq-dq-carry { height: 26px; padding: 0 5px; display: grid; place-items: center; font-size: 13px; color: var(--mq-ember); border: 2px dashed var(--mq-ember); }
+.mq-dq-more { font-size: 13px; color: var(--mq-textMuted); white-space: nowrap; }
+.mq-dq-tot { text-align: right; font-size: 17px; color: var(--mq-text); }
+.mq-dq-tot.is-q { color: var(--mq-textMuted); }
+.mq-dq-row.is-off .mq-dq-tot { color: var(--mq-ember); }
+.mq-dq-eye { display: grid; place-items: center; }
+.mq-dq-fold { display: block; min-height: 0; text-align: center; font-size: 14px; color: var(--mq-textMuted); border-style: dashed; }
+.mq-dq-key-coin { background: var(--mq-parchment); box-shadow: inset -3px -3px 0 var(--mq-parchmentEdge); outline: 2px solid var(--mq-gold); }
+.mq-dq-key-eye { background: var(--mq-stone2); box-shadow: inset 4px 0 0 var(--mq-ember); }
+.mq-dq-key-off { border: 2px dashed var(--mq-ember); }
+@media (prefers-reduced-motion: no-preference) {
+  .mq-dq-eyepop { animation: mq-dq-eye 0.4s steps(3); }
+  .mq-dq-coin.is-cur { animation: mq-dq-drop 0.35s steps(3); }
+}
+@keyframes mq-dq-eye { from { transform: translateY(-10px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes mq-dq-drop { from { transform: translateY(-6px); } to { transform: none; } }
+@media (max-width: 639px) {
+  .mq-dq-row { grid-template-columns: 80px minmax(0, 1fr) 32px 24px; gap: 4px; padding: 3px 5px; }
+  .mq-dq-name { font-size: 13px; gap: 4px; }
+  .mq-dq-coin { width: 24px; height: 24px; font-size: 13px; }
+  .mq-dq-dragon svg { width: 51px; height: auto; }
+  .mq-dq-jar { min-width: 76px; }
+}
