@@ -688,21 +688,17 @@ button.mq-hm-pin:hover { filter: brightness(1.05); transform: translateY(-2px); 
 .mq-hm-pop__go { width: 100%; justify-content: center; margin-top: 10px; }
 .mq-hm-notice { position: absolute; z-index: 5; left: 50%; top: 22px; transform: translateX(-50%); margin: 0; max-width: calc(100% - 120px); }
 .mq-hm-notice:not(:empty) { padding: 8px 14px; background: var(--mq-stone); color: var(--mq-text); box-shadow: 0 0 0 3px var(--mq-stoneEdge); font-size: 16px; }
-.mq-hm-hint { left: 50%; bottom: 26px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 9px 16px; border: 0; font: inherit; font-size: 17px; white-space: nowrap; cursor: pointer; transition: opacity 0.25s; }
-.mq-hm-hint__arrow { color: var(--mq-gold); animation: mq-hm-bob 1.2s steps(2) infinite; }
-@keyframes mq-hm-bob { 50% { transform: translateY(3px); } }
-.mq-home.hint-hidden .mq-hm-hint, .mq-hm-map.has-card .mq-hm-hint { opacity: 0; pointer-events: none; }
 .mq-hm-legend { right: 18px; bottom: 26px; display: flex; gap: 14px; padding: 8px 12px; font-size: 14px; color: var(--mq-textMuted); }
 .mq-hm-legend span { display: flex; align-items: center; gap: 6px; }
 .mq-hm-legend i { width: 12px; height: 12px; box-shadow: 0 0 0 2px var(--mq-stoneEdge); }
 .mq-hm-flap { position: absolute; right: 0; bottom: 10px; width: 28px; height: 28px; background: linear-gradient(135deg, #C9AF7C, #E4CD9C 60%, #F1E2BF); clip-path: polygon(0 0, 100% 0, 0 100%); pointer-events: none; }
 .mq-hm-bulletin { position: fixed; z-index: 1; left: 0; right: 0; padding: 0 var(--mq-side); will-change: transform; }
-.mq-hm-board { min-height: calc(100vh - var(--mq-nav-h) + 4px); padding: 34px 22px 60px; background: #6B4A2C; background-image: radial-gradient(rgba(0, 0, 0, 0.2) 1px, transparent 1.5px), radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1.5px); background-size: 9px 9px, 13px 13px; border: var(--mq-post, 10px) solid var(--mq-oak); border-top: 0; box-shadow: inset 4px 0 0 var(--mq-oakEdge), inset -4px -4px 0 var(--mq-oakEdge); }
+.mq-hm-board { min-height: calc(100vh - var(--mq-nav-h) + 4px - var(--mq-board-top, 0px)); padding: 34px 22px 60px; background: #6B4A2C; background-image: radial-gradient(rgba(0, 0, 0, 0.2) 1px, transparent 1.5px), radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1.5px); background-size: 9px 9px, 13px 13px; border: var(--mq-post, 10px) solid var(--mq-oak); border-top: 0; box-shadow: inset 4px 0 0 var(--mq-oakEdge), inset -4px -4px 0 var(--mq-oakEdge); }
 .mq-hm-board > * { max-width: 80rem; margin-inline: auto; }
 .mq-hm-board__title { margin-bottom: 18px; font-size: 28px; color: var(--mq-parchment); text-shadow: 2px 2px 0 var(--mq-oakEdge); }
 .mq-hm-board__title:focus-visible { outline: 3px solid var(--mq-gold); outline-offset: 4px; }
 .mq-hm-spacer { pointer-events: none; }
-.mq-hm-sheet.is-gone, .mq-home.is-measuring { visibility: hidden; }
+.mq-home.is-measuring > :not(.mq-loader) { visibility: hidden; }
 @media (max-width: 639px) {
   .mq-home { --mq-side: 8px; }
   .mq-page { --mq-post: 6px; }
@@ -710,7 +706,6 @@ button.mq-hm-pin:hover { filter: brightness(1.05); transform: translateY(-2px); 
   .mq-hm-badge__av { width: 40px; height: 40px; }
   .mq-hm-ctrls { right: 10px; top: 16px; }
   .mq-hm-ctrls button { width: 38px; height: 38px; font-size: 22px; }
-  .mq-hm-hint { font-size: 15px; bottom: 22px; }
   .mq-hm-pop { left: 10px !important; right: 10px; top: auto !important; bottom: 18px; width: auto; max-height: 70%; overflow: auto; }
   .mq-hm-notice { top: auto; bottom: 74px; max-width: calc(100% - 20px); }
   .mq-hm-board { padding: 26px 10px 96px; }
@@ -718,7 +713,7 @@ button.mq-hm-pin:hover { filter: brightness(1.05); transform: translateY(-2px); 
 }
 @media (prefers-reduced-motion: reduce) {
   .mq-hm-world.is-animating { transition: none; }
-  .mq-hm-player__ring, .mq-hm-hint__arrow { animation: none; }
+  .mq-hm-player__ring { animation: none; }
 }
 
 /* ── F3: Campaigns (everything about every region) and Quests (one searchable table on cork) ── */
@@ -1612,3 +1607,26 @@ body { font-variant-ligatures: no-common-ligatures; }
 @keyframes mq-mb-hop { 50% { transform: translateY(-4px); } }
 @keyframes mq-mb-ink { from { background: var(--mq-parchment); } }
 @keyframes mq-mb-stamp { from { transform: scale(1.8); } }
+/* ── Home, bulletin first: the map is a pull-down shade (lib/home-pull.ts) ── */
+/* Wound up, only the strip shows: the map's own controls, cards and the party mark appear once it's open. */
+.mq-home .mq-hm-left, .mq-home .mq-hm-map .mq-hm-ov, .mq-home .mq-party-mark, .mq-home .mq-hm-notice { transition: opacity 0.25s steps(4); }
+.mq-home:not(.is-open) .mq-hm-left, .mq-home:not(.is-open) .mq-hm-map .mq-hm-ov, .mq-home:not(.is-open) .mq-party-mark, .mq-home:not(.is-open) .mq-hm-notice { opacity: 0; visibility: hidden; transition: none; }
+body:has(.mq-home:not(.is-open):not(.is-opening)) .mq-friends-toggle { display: none; }
+.mq-hm-grip { position: absolute; z-index: 6; left: 0; right: 0; bottom: 0; height: 46px; cursor: grab; touch-action: none; }
+.mq-home.is-pulling .mq-hm-grip, .mq-home.is-pulling .mq-hm-pull { cursor: grabbing; }
+.mq-home.is-pulling .mq-hm-viewport { pointer-events: none; }
+/* The brass pull tab hangs from the middle of the paper's bottom edge. */
+.mq-hm-pull { position: absolute; z-index: 7; left: 50%; top: calc(100% - 8px); transform: translateX(-50%); width: 64px; height: 32px; padding: 0; background: none; border: 0; cursor: grab; touch-action: none; }
+.mq-hm-pull__plate { position: absolute; left: 6px; right: 6px; top: 0; height: 22px; display: grid; place-items: center; background: var(--mq-gold, #C9962E); color: #2A1A0E; font-size: 15px; font-weight: 700; line-height: 1; box-shadow: inset 0 -4px 0 var(--mq-goldDark), inset 0 3px 0 #FFE6A0, 0 0 0 3px #2A1A0E, 0 5px 0 3px rgba(0, 0, 0, 0.35); }
+.mq-hm-pull:hover .mq-hm-pull__plate { filter: brightness(1.08); }
+.mq-hm-pull:focus-visible { outline: none; }
+.mq-hm-pull:focus-visible .mq-hm-pull__plate { outline: 3px solid var(--mq-gold); outline-offset: 4px; }
+
+/* Loading screen (full page loads only): the courier runs until the save, fonts and map are ready. */
+.mq-loader { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; background: #0F0E13; pointer-events: none; transition: opacity 0.35s steps(5) 0.1s; }
+.mq-loader.is-leaving { opacity: 0; }
+.mq-loader__inner { display: grid; justify-items: center; gap: 14px; transform: translateY(-6%); }
+.mq-loader__inner canvas { display: block; image-rendering: pixelated; }
+.mq-loader__inner p { margin: 0; min-width: 14ch; font-size: 18px; letter-spacing: 0.06em; color: var(--mq-parchment, #F1E2BF); text-align: center; }
+@media (max-width: 639px) { .mq-loader__inner p { font-size: 16px; } }
+@media (prefers-reduced-motion: reduce) { .mq-loader { transition: none; } }

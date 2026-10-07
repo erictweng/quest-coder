@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { readFileSync } from "node:fs";
-import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
+import { expect, openMap, test, type Browser, type BrowserContext, type Page } from "./fixtures";
 
 // Players get their own browser contexts; close them after each test so their pages stop polling the server.
 const contexts: BrowserContext[] = [];
@@ -31,6 +31,7 @@ async function befriend(a: Page, b: Page) {
 }
 
 async function inviteFromBook(page: Page, friend: string) {
+  await openMap(page); // the Friends button sits on the map (Home is bulletin-first)
   await page.getByTestId("friends-toggle").click();
   const book = page.getByTestId("friends-book");
   await expect(book).toBeVisible();
@@ -51,6 +52,7 @@ test("party up: invite, join, ready, region, leader leaves, remove", async ({ br
 
   // Friends show online, and Ada invites Bo from the book.
   await a.reload();
+  await openMap(a);
   await a.getByTestId("friends-toggle").click();
   await expect(a.getByTestId("friend-row").filter({ hasText: bo })).toContainText("Online");
   await a.keyboard.press("Escape");
@@ -74,6 +76,7 @@ test("party up: invite, join, ready, region, leader leaves, remove", async ({ br
 
   // The leader picks a region from the map card: READY stays (only START needs everyone READY).
   // Keyboard: the sign may sit under the top bar or the party list until the map is panned.
+  await openMap(a);
   await a.locator(".mq-hm-sign", { hasText: "Forest of Patience" }).press("Enter");
   await a.getByRole("button", { name: "♛ Make this the party's region" }).click();
   await expect(a.getByText("This is your party's region")).toBeVisible();

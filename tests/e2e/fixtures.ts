@@ -29,5 +29,18 @@ export const test = base.extend<object, { browser: Browser }>({
   }, { scope: "worker" }]
 });
 
+/**
+ * Home is bulletin-first: the world map is wound up under the top bar until it's pulled down. Specs that use the
+ * map open it first (the brass tab); it's a no-op when the map is already open (e.g. auto-opened in a party).
+ */
+export async function openMap(page: import("@playwright/test").Page) {
+  const pull = page.getByTestId("map-pull");
+  await base.expect(pull).toBeVisible();
+  await base.expect(page.getByTestId("home-loader")).toHaveCount(0, { timeout: 10_000 });
+  if ((await pull.getAttribute("aria-expanded")) !== "true") await pull.click();
+  await base.expect(pull).toHaveAttribute("aria-expanded", "true");
+  await base.expect(page.locator(".mq-home.is-open")).toHaveCount(1);
+}
+
 export { expect, request } from "@playwright/test";
 export type { Browser, BrowserContext, Locator, Page } from "@playwright/test";

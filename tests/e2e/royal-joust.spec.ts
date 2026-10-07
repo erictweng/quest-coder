@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openMap } from "./fixtures";
 import { readdirSync, readFileSync } from "node:fs";
 
 /** Submit opens on its animation and the rewards wait for it: skip straight to them. */
@@ -114,6 +115,7 @@ test("preview mode: a new player chooses Tutorial Island and lands on its first 
 
   // Map: the island has its own sign, apart from the regions.
   await page.getByRole("button", { name: "Quest Coder home" }).first().click();
+  await openMap(page);
   await expect(page.getByRole("button", { name: /Tutorial Island\s*Recommended for beginners/ })).toBeAttached();
   await expect(page.getByTestId("island-stop")).toHaveCount(islandPacks);
   await page.reload();
@@ -134,6 +136,7 @@ test("preview mode: Jump right in stays on the map; existing players are never a
   await veteran.request.post("/api/run", { data: { source: forest.quests[0].solution.code, packSlug: forest.slug, challengeId: forest.quests[0].id, mode: "submit" } });
   await veteran.goto("/?preview=island");
   await expect(veteran.getByText("Signed in as").first()).toBeVisible();
+  await openMap(veteran);
   await expect(veteran.getByRole("button", { name: /Tutorial Island\s*Recommended for beginners/ })).toBeAttached();
   await expect(veteran.getByTestId("start-choice")).toHaveCount(0);
 });

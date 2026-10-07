@@ -1,6 +1,6 @@
-import { expect, test, type Page } from "./fixtures";
+import { expect, openMap, test, type Page } from "./fixtures";
 
-/** F2 home: the world map hangs from the top bar and rolls up over the quest bulletin as the page scrolls. */
+/** Home: the world map is pulled down from the top bar over the quest bulletin (pull gestures: home-pull-map.spec.ts). */
 
 async function signIn(page: Page, name: string) {
   await page.goto("/");
@@ -10,13 +10,13 @@ async function signIn(page: Page, name: string) {
   await expect(page.getByText("Signed in as").first()).toContainText(name);
 }
 
-const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1280) < 640;
 const worldTransform = (page: Page) => page.getByTestId("map-world").evaluate((el) => (el as HTMLElement).style.transform);
 const sheetTop = (page: Page) => page.locator(".mq-hm-sheet").evaluate((el) => el.getBoundingClientRect().top);
 
 test("the map hangs right under the top bar and can be dragged, zoomed and moved with keys", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await signIn(page, "Map Ranger");
+  await openMap(page);
   const map = page.getByRole("region", { name: "World map" });
   await expect(map).toBeVisible();
   // No gap between the top bar and the map sheet.
@@ -47,6 +47,7 @@ test("the map hangs right under the top bar and can be dragged, zoomed and moved
 
 test("the player badge opens the public player card", async ({ page }) => {
   await signIn(page, "Card Ranger");
+  await openMap(page);
   const toggle = page.getByRole("button", { name: /Player card/ });
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await toggle.click();
@@ -61,6 +62,7 @@ test("the player badge opens the public player card", async ({ page }) => {
 
 test("quest pins open the questline card, which starts the quest", async ({ page }) => {
   await signIn(page, "Pin Ranger");
+  await openMap(page);
   await page.getByRole("button", { name: "Quest 1: The last jump: available" }).click();
   const card = page.getByTestId("map-card");
   await expect(card).toContainText("Quest 1: The last jump");
@@ -69,40 +71,11 @@ test("quest pins open the questline card, which starts the quest", async ({ page
   await expect(page.getByLabel("Python solution editor")).toBeVisible();
 });
 
-test("scrolling rolls the map up into the top bar and uncovers the bulletin; scrolling back unrolls it", async ({ page }) => {
-  await signIn(page, "Roll Ranger");
-  const bulletinTitle = page.getByRole("heading", { name: "Quest Bulletin" });
-  await expect(page.getByRole("button", { name: "Sign in", exact: true })).toHaveCount(0);
-  const mapHeight = await page.locator(".mq-hm-map").evaluate((el) => el.getBoundingClientRect().height);
-  const top0 = await sheetTop(page);
-
-  // Half way: the sheet has moved up by the scroll amount, the map is still partly visible.
-  await page.evaluate((h) => window.scrollTo(0, h / 2), mapHeight);
-  await expect.poll(() => sheetTop(page)).toBeLessThan(top0 - mapHeight / 2 + 4);
-  await expect(page.locator(".mq-hm-sheet")).toBeVisible();
-
-  // All the way: the map is wound away and the bulletin is uncovered. Scrolling back up unrolls it.
-  // (Measured at scroll time: the top bar can still change height right after signing in.)
-  await page.evaluate(() => window.scrollTo(0, (document.querySelector(".mq-hm-map") as HTMLElement).offsetHeight + 20));
-  await expect(page.locator(".mq-hm-sheet")).toBeHidden();
-  await expect(bulletinTitle).toBeInViewport();
-  await expect(page.getByRole("button", { name: "Unroll map" })).toHaveCount(0);
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await expect(page.locator(".mq-hm-sheet")).toBeVisible();
-});
-
 test("keyboard users can skip past the map to the bulletin", async ({ page }) => {
   await signIn(page, "Skip Ranger");
+  await openMap(page);
   const skip = page.getByRole("link", { name: "Skip to Quest Bulletin" });
   await skip.press("Enter");
   await expect(page.getByRole("heading", { name: "Quest Bulletin" })).toBeFocused();
-  await expect(page.locator(".mq-hm-sheet")).toBeHidden();
-});
-
-test("on phones the Quest Board button rolls the map away", async ({ page }) => {
-  test.skip(!isPhone(page), "phone layout only");
-  await signIn(page, "Phone Map Ranger");
-  await page.getByRole("button", { name: "Quest Board" }).click();
-  await expect(page.locator(".mq-hm-sheet")).toBeHidden();
-  await expect(page.getByRole("heading", { name: "Quest Bulletin" })).toBeInViewport();
+  await expect(page.getByTestId("map-pull")).toHaveAttribute("aria-expanded", "false");
 });
