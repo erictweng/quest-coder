@@ -14,13 +14,15 @@ import type { PartyApi, PartyQuestInfo } from "./party";
  * - Open my quest: your unfinished one.
  * Shown on the completion card after a party clear and on the solve screen of a party quest you aren't solving.
  */
-export function PartyNextMoves({ party, quests, current, onOpenQuest, onAssist, title = "What next?" }: {
+export function PartyNextMoves({ party, quests, current, onOpenQuest, onResumeQuest, onAssist, title = "What next?" }: {
   party: PartyApi;
   /** The running region's quests (bosses are skipped). */
   quests: PartyQuestInfo[];
   /** Your own quest on screen (left out); empty to list every quest. */
   current: string;
   onOpenQuest: (id: string) => void;
+  /** Back to your own unfinished quest: keeps the code you left (every other open starts fresh). */
+  onResumeQuest?: (id: string) => void;
   onAssist: (quest: string) => Promise<string | null>;
   title?: string;
 }) {
@@ -62,7 +64,7 @@ export function PartyNextMoves({ party, quests, current, onOpenQuest, onAssist, 
           if (c?.you && c.cleared) {
             action = <button type="button" className="mq-btn mq-btn--secondary mq-notch mq-party-next__go" onClick={() => onOpenQuest(q.id)}>↺ Back to {q.label}</button>;
           } else if (c?.you) {
-            action = <button type="button" className="mq-btn mq-btn--primary mq-notch mq-party-next__go" onClick={() => onOpenQuest(q.id)}>Open my quest · {q.label}</button>;
+            action = <button type="button" className="mq-btn mq-btn--primary mq-notch mq-party-next__go" onClick={() => (onResumeQuest ?? onOpenQuest)(q.id)}>Open my quest · {q.label}</button>;
           } else if (c?.cleared) {
             action = <span className="mq-party-chip mq-party-chip--ok">✓ {c.name}</span>;
           } else if (free) {
