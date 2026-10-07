@@ -32,10 +32,12 @@ export type AssistStore = {
   dropHelper(partyId: string, userId: string): Promise<void>;
   touch(key: AssistRoomKey, userId: string, awareness: string | null, now: Date): Promise<void>;
   ping(key: AssistRoomKey, userId: string, line: number, kind: PingKind, now: Date): Promise<void>;
-  append(key: AssistRoomKey, userId: string, updates: string[]): Promise<number>;
+  /** Appends updates; returns their seqs (ascending; the last is the new head). */
+  append(key: AssistRoomKey, userId: string, updates: string[]): Promise<number[]>;
   since(key: AssistRoomKey, since: number): Promise<Array<{ seq: number; data: string }>>;
   all(key: AssistRoomKey): Promise<Array<{ seq: number; data: string }>>;
-  compact(key: AssistRoomKey, upto: number, merged: string): Promise<void>;
+  /** Replaces exactly the rows `seqs` (read and merged into `merged`) with one snapshot at the highest; see BossStore.compact. */
+  compact(key: AssistRoomKey, seqs: number[], merged: string): Promise<void>;
   end(key: AssistRoomKey): Promise<void>;
 };
 
@@ -119,9 +121,9 @@ export class LocalAssistStore implements AssistStore {
 
   async append(key: AssistRoomKey, userId: string, updates: string[]) {
     return this.tx(() => {
-      let head = 0;
-      for (const data of updates) head = Number(this.db.prepare("INSERT INTO party_assist_updates(party_id, quest_id, user_id, data) VALUES(?, ?, ?, ?)").run(key.partyId, key.quest, userId, data).lastInsertRowid);
-      return head;
+      const seqs: number[] = [];
+      for (const data of updates) seqs.push(Number(this.db.prepare("INSERT INTO party_assist_updates(party_id, quest_id, user_id, data) VALUES(?, ?, ?, ?)").run(key.partyId, key.quest, userId, data).lastInsertRowid));
+      return seqs;
     });
   }
 
@@ -132,10 +134,14 @@ export class LocalAssistStore implements AssistStore {
 
   async all(key: AssistRoomKey) { return this.since(key, 0); }
 
-  async compact(key: AssistRoomKey, upto: number, merged: string) {
+  async compact(key: AssistRoomKey, seqs: number[], merged: string) {
+    const keep = Math.max(0, ...seqs);
+    if (!keep) return;
     this.tx(() => {
-      this.db.prepare("UPDATE party_assist_updates SET data = ? WHERE party_id = ? AND quest_id = ? AND seq = ?").run(merged, key.partyId, key.quest, upto);
-      this.db.prepare("DELETE FROM party_assist_updates WHERE party_id = ? AND quest_id = ? AND seq < ?").run(key.partyId, key.quest, upto);
+      const changed = Number(this.db.prepare("UPDATE party_assist_updates SET data = ? WHERE party_id = ? AND quest_id = ? AND seq = ?").run(merged, key.partyId, key.quest, keep).changes);
+      if (!changed) return;
+      const gone = seqs.filter((s) => s !== keep);
+      if (gone.length) this.db.prepare(`DELETE FROM party_assist_updates WHERE party_id = ? AND quest_id = ? AND seq IN (${gone.map(() => "?").join(",")})`).run(key.partyId, key.quest, ...gone);
     });
   }
 
@@ -216,7 +222,7 @@ export class SupabaseAssistStore implements AssistStore {
 
   async append(key: AssistRoomKey, userId: string, updates: string[]) {
     const rows = this.check(await this.t("party_assist_updates").insert(updates.map((data) => ({ party_id: key.partyId, quest_id: key.quest, user_id: userId, data }))).select("seq")) as Array<{ seq: number }>;
-    return Math.max(0, ...rows.map((r) => Number(r.seq)));
+    return rows.map((r) => Number(r.seq)).sort((a, b) => a - b);
   }
 
   async since(key: AssistRoomKey, since: number) {
@@ -226,9 +232,13 @@ export class SupabaseAssistStore implements AssistStore {
 
   async all(key: AssistRoomKey) { return this.since(key, 0); }
 
-  async compact(key: AssistRoomKey, upto: number, merged: string) {
-    this.check(await this.t("party_assist_updates").update({ data: merged }).eq("party_id", key.partyId).eq("quest_id", key.quest).eq("seq", upto));
-    this.check(await this.t("party_assist_updates").delete().eq("party_id", key.partyId).eq("quest_id", key.quest).lt("seq", upto));
+  async compact(key: AssistRoomKey, seqs: number[], merged: string) {
+    const keep = Math.max(0, ...seqs);
+    if (!keep) return;
+    // Snapshot first, then the old rows: a reader in between sees repeats, never a hole.
+    this.check(await this.t("party_assist_updates").update({ data: merged }).eq("party_id", key.partyId).eq("quest_id", key.quest).eq("seq", keep));
+    const gone = seqs.filter((s) => s !== keep);
+    if (gone.length) this.check(await this.t("party_assist_updates").delete().eq("party_id", key.partyId).eq("quest_id", key.quest).in("seq", gone));
   }
 
   async end(key: AssistRoomKey) {
