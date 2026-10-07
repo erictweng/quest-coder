@@ -422,8 +422,15 @@ function BossRowState({ p, bossId, gateOpen, total, leader, onBoss, busy }: {
       ? <button type="button" className="mq-btn mq-btn--primary mq-notch mq-party-run__go" onClick={() => onBoss("open", bossId)}>⚔ Open the fight</button>
       : <button type="button" className="mq-btn mq-btn--primary mq-notch mq-party-run__go" disabled={busy} onClick={() => onBoss("join", bossId)}>⚔ Join the fight</button>;
   }
-  if (leader && onBoss) return <button type="button" className="mq-btn mq-btn--primary mq-notch mq-party-run__go" disabled={busy} onClick={() => onBoss("start", bossId)}>⚔ Fight together</button>;
-  return <span className="mq-party-chip mq-party-chip--ok">⚔ Gate open · waiting for the leader</span>;
+  // The ready room card (components/party/boss-gate.tsx) handles Ready; here: the count, and the leader's override.
+  const gate = p.gate;
+  const ready = gate ? gate.members.filter((m) => m.ready).length : 0;
+  return (
+    <>
+      <span className="mq-party-chip mq-party-chip--ok">⚔ Gate open{gate ? ` · ${ready} of ${gate.members.length} ready` : ""}</span>
+      {leader && onBoss ? <button type="button" className="mq-party-link" disabled={busy} onClick={() => onBoss("start", bossId)}>Start anyway</button> : null}
+    </>
+  );
 }
 
 /** C4: the boss fight invite for members, in the level-up toast's style. */

@@ -7,7 +7,7 @@ import { createRateLimiter } from "../../../lib/rate-limit";
 import { JsonRequestError, readCappedJson } from "../../../lib/read-json-request";
 import { pingTopics } from "../../../lib/realtime";
 import { getBossStore } from "../../../lib/party-boss-store";
-import { bossSummary } from "../../../lib/party-boss-service";
+import { bossSummary, gateView } from "../../../lib/party-boss-service";
 import { getDraftService } from "../../../lib/party-draft-server";
 import { getAssistService } from "../../../lib/party-assist-server";
 import { discoveredRegions } from "../../../lib/region-art";
@@ -38,10 +38,12 @@ async function respond(outcome: PartyOutcome, userId: string, displayName: strin
   }
   if (outcome.state.party) {
     const boss = bossSummary(ctx, userId);
+    // The ready room while the boss gate is open (no fight yet).
+    const gate = ctx?.runRegion && listPackSlugs().includes(ctx.runRegion) ? gateView(ctx, loadQuestPack(ctx.runRegion), new Date()) : null;
     const draft = ctx ? await drafts.view(ctx, userId).catch(() => null) : null;
     // Assist rooms (ended ones are tidied here, with a ping so helpers' editors close).
     const assist = ctx ? await (await getAssistService()).summary(userId, ctx).catch(() => ({ assists: [], topics: [] as string[] })) : { assists: [], topics: [] as string[] };
-    outcome = { ...outcome, topics: [...outcome.topics, ...assist.topics], state: { ...outcome.state, party: { ...outcome.state.party, boss, draft, assists: assist.assists } } };
+    outcome = { ...outcome, topics: [...outcome.topics, ...assist.topics], state: { ...outcome.state, party: { ...outcome.state.party, boss, gate, draft, assists: assist.assists } } };
   }
   // Awaited (2 s cap): serverless functions may stop as soon as the response is sent.
   await pingTopics([...new Set(outcome.topics)]);

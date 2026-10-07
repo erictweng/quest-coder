@@ -1,7 +1,9 @@
 /**
  * Party boss fight (C4): the party fights the region's boss together in one shared editor.
- * - The leader starts it from the questline card once the party cleared every quest of the run ("⚔ Fight together").
- *   Members join from a toast. The shared code is a Yjs document (Y.Text "code"), seeded with the boss's starter code.
+ * - Ready room: once the party cleared every quest of the run, everyone gets a centred "boss gate is open" card. When
+ *   every member presses Ready, the fight starts for everyone after a 3-2-1 (COUNTDOWN_MS). The leader can Start
+ *   anyway (everyone enters, ready or not). A member not seen for OFFLINE_MS doesn't block: the ready players can vote
+ *   to go in without them (they can still join from the toast later). Late joiners use the toast. The shared code is a Yjs document (Y.Text "code"), seeded with the boss's starter code.
  * - Edits travel through the app server (server relay): browsers send Yjs updates + their awareness (cursor, name)
  *   every SYNC_MS; the server appends them to a log and pings `party:<id>` with an empty Realtime broadcast; the
  *   others fetch what's new. The server holds the document, so the code it grades is exactly what everyone sees.
@@ -18,7 +20,13 @@ export const BOSS_HEARTBEAT_MS = 5_000;
 export const BOSS_POLL_MS = 1_000;
 /** "Connection lost" after this long without a sync; the vote opens after VOTE_AFTER_MS. */
 export const LOST_AFTER_MS = 12_000;
-export const VOTE_AFTER_MS = 60_000;
+/** One rule for "gone": the ready room and the fight both wait this long before the others can vote to go on. */
+export const OFFLINE_MS = 30_000;
+export const VOTE_AFTER_MS = OFFLINE_MS;
+/** Ready room: everyone's browser beats this often while the gate is open (presence for the 30 s rule). */
+export const GATE_BEAT_MS = 5_000;
+/** The shared 3-2-1 before everyone lands in the fight. */
+export const COUNTDOWN_MS = 3_500;
 export const PING_MS = 10_000;
 export const MAX_CODE_CHARS = 20_000;
 /** Per request: base64 of all updates + awareness. */
@@ -59,8 +67,31 @@ export type BossView = {
   fighters: BossFighter[];
   result: BossResult;
 };
-/** In the party state: is there a fight, and where am I in it. */
-export type PartyBossSummary = { bossId: string; region: string; status: BossStatus; you: BossFighter["state"] } | null;
+/** In the party state: is there a fight, and where am I in it. `startedAgo`: ms since it started (the 3-2-1). */
+export type PartyBossSummary = { bossId: string; region: string; status: BossStatus; you: BossFighter["state"]; startedAgo: number } | null;
+
+/** Ready room, per member (member row ids only). `seenAgo` null = hasn't opened the card yet. */
+export type GateMember = { id: string; ready: boolean; skip: boolean; seenAgo: number | null };
+/** In the party state while the gate is open and no fight runs. `openAgo`: ms since the first member saw the gate. */
+export type PartyGate = { members: GateMember[]; openAgo: number | null } | null;
+
+/** Gone = not seen for OFFLINE_MS, or never seen once the gate has been open that long. */
+export function gateOffline(member: Pick<GateMember, "seenAgo">, openAgo: number | null): boolean {
+  if (member.seenAgo !== null) return member.seenAgo >= OFFLINE_MS;
+  return openAgo !== null && openAgo >= OFFLINE_MS;
+}
+
+/**
+ * Should the fight start, and who's in? Everyone ready → everyone. Otherwise, when every member still here is ready
+ * and has voted to go without the ones who are gone → the ones here. Null = keep waiting.
+ */
+export function gateDecision(gate: NonNullable<PartyGate>): { enter: string[] } | null {
+  const here = gate.members.filter((m) => !gateOffline(m, gate.openAgo));
+  const gone = gate.members.filter((m) => gateOffline(m, gate.openAgo));
+  if (!here.length || !here.every((m) => m.ready)) return null;
+  if (!gone.length) return { enter: here.map((m) => m.id) };
+  return here.every((m) => m.skip) ? { enter: here.map((m) => m.id) } : null;
+}
 
 export type BossSyncRequest = { since: number; updates?: string[]; awareness?: string; ping?: { line: number; kind: PingKind } };
 export type BossSyncResponse = { result: string; message?: string | null; boss: BossView | null; updates: Array<{ seq: number; data: string }>; awareness: Array<{ id: string; data: string }> };
@@ -106,5 +137,6 @@ export const BOSS_MESSAGES: Record<string, string> = {
   finished: "The boss already fell.",
   stale: "Someone changed the code. Read the change, then Submit again.",
   grading: "Grading is already under way.",
-  not_lost: "They're still connected."
+  not_lost: "They're still connected.",
+  not_gone: "Everyone is still here. Wait for them to press Ready."
 };

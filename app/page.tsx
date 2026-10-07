@@ -26,6 +26,7 @@ import { SignInControls } from "../components/sign-in-controls";
 import { AvatarButton, TabBar, TopBar, type NavTarget } from "../components/frame/top-bar";
 import { Friends } from "../components/friends/friends-book";
 import { PartyNextMoves } from "../components/party/party-next";
+import { BossGate } from "../components/party/boss-gate";
 import { PartyBossToast, PartyHead, PartyInviteToast, PartyMark, PartyRows, useParty, type BossAction, type PartyQuestInfo } from "../components/party/party";
 import { PartyDraft } from "../components/party/party-draft";
 
@@ -381,6 +382,12 @@ export default function Home() {
   const partyRun = party.state?.party?.run ?? null;
   // C4: this boss is the party's fight and you're in it (or walked away and may rejoin).
   const partyBoss = party.state?.party?.boss ?? null;
+  // The boss ready room (centred card once the party cleared the questline): the run's boss.
+  const gateRun = party.state?.party?.run?.region ?? null;
+  const gateQuests = gateRun ? partyQuestsOf(gateRun) : [];
+  const gateBoss = gateQuests.find((q) => q.isBoss) ?? null;
+  const gateQuestCount = gateQuests.filter((q) => !q.isBoss).length;
+  const onEnterBoss = useCallback((id: string) => void onBoss("open", id), [onBoss]);
   const inPartyFight = Boolean(userName && partyBoss && partyBoss.bossId === activeChallenge.id && partyBoss.you !== "out");
   // C4b: the shared Submit in the action bar follows the fight's state.
   const [bossView, setBossView] = useState<import("../lib/party-boss").BossView | null>(null);
@@ -1321,6 +1328,7 @@ export default function Home() {
       {userName && !finale ? <PartyInviteToast party={party} regionTitle={regionTitle} /> : null}
       {userName ? <PartyDraft party={party} questsOf={partyQuestsOf} onOpenQuest={selectChallenge} /> : null}
       {userName && !finale && !inPartyFight ? <PartyBossToast party={party} bossTitle={bossTitle} onBoss={(a, id) => void onBoss(a, id)} /> : null}
+      {userName ? <BossGate party={party} bossId={gateBoss?.id ?? null} bossTitle={gateBoss ? bossTitle(gateBoss.id) : ""} questCount={gateQuestCount} onEnter={onEnterBoss} /> : null}
       {surface !== "solve" ? <TabBar surface={surface} onNavigate={navigate} /> : null}
       {askStart && userName ? <StartChoiceCard playerName={userName} islandName={TUTORIAL_ISLAND.name} islandLabel={TUTORIAL_ISLAND.label} forestTitle={DEFAULT_PACK.title} busy={startBusy} onChoose={(choice) => void chooseStart(choice)} /> : null}
     </main>

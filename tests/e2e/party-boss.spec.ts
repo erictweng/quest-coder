@@ -6,7 +6,7 @@ import { expect, test, type Browser, type BrowserContext, type Page } from "@pla
 const contexts: BrowserContext[] = [];
 test.afterEach(async () => { await Promise.all(contexts.splice(0).map((c) => c.close())); });
 
-/** C4: the party boss fight together: Fight together, join from the toast, shared live editing, cursors, pings. */
+/** C4: the party boss fight together: the leader's Start anyway, shared live editing, cursors, pings. */
 const forest = JSON.parse(readFileSync("content/server/forest-of-patience-climbing-stairs.json", "utf8"));
 
 async function player(browser: Browser, name: string): Promise<Page> {
@@ -71,25 +71,17 @@ test("fight together: shared live editing, cursors, pings, leaving", async ({ br
   const b = await player(browser, ben);
   await partyAtTheGate(a, b, ben);
 
-  // Ann starts the fight from the questline card.
-  await a.reload();
-  const card = a.getByTestId("party-questline");
-  const toggle = card.getByRole("button", { name: /Party questline/ });
-  // The card folds itself on phones right after it mounts.
-  await expect(card).toContainText("3 of 3 cleared");
-  await expect.poll(async () => { if (await toggle.getAttribute("aria-expanded") === "false") await toggle.click(); return toggle.getAttribute("aria-expanded"); }).toBe("true");
-  await card.getByRole("button", { name: "⚔ Fight together" }).click();
+  // The gate is open: both get the ready room. Ann (leader) starts anyway; both get the 3-2-1 and land in the fight.
+  await expect(a.getByTestId("boss-gate")).toBeVisible({ timeout: 15_000 });
+  await expect(b.getByTestId("boss-gate")).toBeVisible({ timeout: 15_000 });
+  await a.getByTestId("boss-gate").getByRole("button", { name: "Start anyway" }).click();
+  for (const p of [a, b]) await expect(p.getByTestId("boss-countdown")).toBeVisible({ timeout: 15_000 });
   const aFight = a.getByTestId("boss-together");
-  await expect(aFight).toBeVisible();
+  await expect(aFight).toBeVisible({ timeout: 15_000 });
   await expect(a.getByTestId("shared-editor").locator(".cm-content")).toContainText("class Solution", { timeout: 15_000 });
-  await expect(a.getByTestId("submit-button")).toContainText("Submit Boss · 0 of 1");
-
-  // Ben gets the boss toast and joins.
-  const toast = b.getByTestId("boss-toast");
-  await expect(toast).toContainText(`${ann} is at the gate`, { timeout: 15_000 });
-  await toast.getByRole("button", { name: "Join" }).click();
-  await expect(b.getByTestId("boss-together")).toBeVisible();
+  await expect(b.getByTestId("boss-together")).toBeVisible({ timeout: 15_000 });
   await expect(b.getByTestId("shared-editor").locator(".cm-content")).toContainText("class Solution", { timeout: 15_000 });
+  await expect(a.getByTestId("submit-button")).toContainText("Submit Boss · 0 of 2", { timeout: 15_000 });
   await expect(aFight.getByTestId("boss-stamp").filter({ hasText: ben })).toBeVisible({ timeout: 15_000 });
   // Ben's own campaign hasn't cleared the forest quests: the party fight is open to him anyway.
   await expect(b.getByText("This quest is locked.")).toHaveCount(0);

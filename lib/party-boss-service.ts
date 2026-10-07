@@ -1,8 +1,8 @@
 import {
-  BOSS_MESSAGES, FIGHTER_COLORS, LOST_AFTER_MS, MAX_CODE_CHARS, PING_MS, VOTE_AFTER_MS, COMPACT_AFTER,
-  type BossFighter, type BossSyncRequest, type BossSyncResponse, type BossView, type PartyBossSummary
+  BOSS_MESSAGES, FIGHTER_COLORS, LOST_AFTER_MS, MAX_CODE_CHARS, PING_MS, VOTE_AFTER_MS, COMPACT_AFTER, gateDecision, gateOffline,
+  type BossFighter, type BossSyncRequest, type BossSyncResponse, type BossView, type PartyBossSummary, type PartyGate
 } from "./party-boss.ts";
-import type { BossContext, BossStore } from "./party-boss-store.ts";
+import type { BossContext, BossStore, GateRow } from "./party-boss-store.ts";
 import { partyTopic } from "./party.ts";
 import { applyIncoming, codeOf, seedUpdate } from "./shared-doc.ts";
 
@@ -70,12 +70,45 @@ export function bossView(ctx: BossContext, userId: string, now: Date): BossView 
   };
 }
 
-export function bossSummary(ctx: BossContext | null, userId: string): PartyBossSummary {
+export function bossSummary(ctx: BossContext | null, userId: string, now = new Date()): PartyBossSummary {
   const fight = activeFight(ctx);
   if (!ctx || !fight) return null;
   const me = ctx.fighters.find((f) => f.userId === userId);
-  return { bossId: fight.bossId, region: fight.region, status: fight.status, you: me ? me.state : "out" };
+  return { bossId: fight.bossId, region: fight.region, status: fight.status, you: me ? me.state : "out", startedAgo: Math.max(0, now.getTime() - Date.parse(fight.startedAt)) };
 }
+
+/** Everyone in the party right now, as one key: a lineup change makes every ready-room row stale. */
+export const lineupKey = (ctx: BossContext) => ctx.members.map((m) => m.userId).sort().join(",");
+
+/** Is the boss gate open (every quest of the run cleared) with no fight yet? */
+export function gateIsOpen(ctx: BossContext | null, pack: BossPack | null): boolean {
+  if (!ctx?.runRegion || !pack || pack.slug !== ctx.runRegion || activeFight(ctx)) return false;
+  const cleared = new Set(ctx.claims.filter((c) => c.cleared).map((c) => c.quest));
+  return pack.quests.every((q) => cleared.has(q.id));
+}
+
+/** A ready-room row counts only for this lineup and region, and only after the run's latest claim (a new run). */
+export function validGateRows(ctx: BossContext): GateRow[] {
+  const lineup = lineupKey(ctx);
+  const latestClaim = Math.max(0, ...ctx.claims.map((c) => Date.parse(c.claimedAt) || 0));
+  return ctx.gate.filter((g) => g.region === ctx.runRegion && g.lineup === lineup && Date.parse(g.firstSeen) >= latestClaim);
+}
+
+/** The ready room as the party sees it (member row ids only, never user ids). */
+export function gateView(ctx: BossContext | null, pack: BossPack | null, now: Date): PartyGate {
+  if (!ctx || !gateIsOpen(ctx, pack)) return null;
+  const rows = validGateRows(ctx);
+  const firstSeen = rows.length ? Math.min(...rows.map((g) => Date.parse(g.firstSeen))) : null;
+  return {
+    openAgo: firstSeen === null ? null : Math.max(0, now.getTime() - firstSeen),
+    members: ctx.members.map((m) => {
+      const row = rows.find((g) => g.userId === m.userId);
+      return { id: m.memberId, ready: Boolean(row?.ready), skip: Boolean(row?.skip), seenAgo: row ? Math.max(0, now.getTime() - Date.parse(row.lastSeen)) : null };
+    })
+  };
+}
+
+export type GateOutcome = { result: string; topics: string[]; gate: PartyGate; started: boolean };
 
 export class BossService {
   private store: BossStore;
@@ -109,7 +142,7 @@ export class BossService {
     return { result, topics, response: { result, message: BOSS_MESSAGES[result] ?? null, boss: bossView(ctx, userId, now), updates, awareness } };
   }
 
-  /** The leader opens the fight once the party cleared every quest of the running questline. */
+  /** The leader's "Start anyway": the fight starts for the whole party, ready or not (everyone gets the 3-2-1). */
   async start(userId: string): Promise<BossOutcome> {
     const ctx = await this.store.context(userId);
     if (!ctx) return this.empty("not_in_party");
@@ -117,13 +150,61 @@ export class BossService {
     if (!ctx.runRegion) return this.empty("no_run");
     const pack = this.pack(ctx.runRegion);
     if (!pack) return this.empty("no_run");
-    const cleared = new Set(ctx.claims.filter((c) => c.cleared).map((c) => c.quest));
-    if (!pack.quests.every((q) => cleared.has(q.id))) return this.empty("gate_closed");
     const fight = activeFight(ctx);
     // Already fighting this boss: just (re)join.
     if (fight && fight.status !== "won") return this.join(userId);
-    await this.store.start(ctx.partyId, pack.boss.id, pack.slug, seedUpdate(pack.boss.starterCode), userId, this.now());
+    if (!gateIsOpen(ctx, pack)) return this.empty("gate_closed");
+    await this.startFight(ctx, pack, ctx.members.map((m) => m.userId));
     return this.respond(userId, "ok", 0, [partyTopic(ctx.partyId)]);
+  }
+
+  /** Seed the shared code and put `users` in the fight (the leader first when present, so they seed it). */
+  private async startFight(ctx: BossContext, pack: BossPack, users: string[]) {
+    const ordered = [...users].sort((a, b) => Number(b === ctx.leader) - Number(a === ctx.leader));
+    try {
+      await this.store.start(ctx.partyId, pack.boss.id, pack.slug, seedUpdate(pack.boss.starterCode), ordered, this.now());
+    } catch (error) {
+      // Two players' last Ready landed at once and the other request started it: that's fine.
+      const again = await this.store.context(ctx.leader);
+      if (!activeFight(again)) throw error;
+    }
+  }
+
+  /**
+   * Ready room heartbeat + choices: `ready` (Ready / Not yet), `skip` (go in without the members who are gone).
+   * Every open card calls this every GATE_BEAT_MS, so "gone" means not seen for OFFLINE_MS. When everyone is ready
+   * (or everyone still here is ready and agreed to go on without the rest) the fight starts for them.
+   */
+  async gate(userId: string, change: { ready?: boolean; skip?: boolean } = {}): Promise<GateOutcome> {
+    const ctx = await this.store.context(userId);
+    if (!ctx) return { result: "not_in_party", topics: [], gate: null, started: false };
+    const pack = ctx.runRegion ? this.pack(ctx.runRegion) : null;
+    if (!gateIsOpen(ctx, pack) || !pack) return { result: activeFight(ctx) ? "ok" : "gate_closed", topics: [], gate: null, started: false };
+    const now = this.now();
+    const view = gateView(ctx, pack, now)!;
+    if (change.skip) {
+      const gone = view.members.filter((m) => gateOffline(m, view.openAgo));
+      if (!gone.length) return { result: "not_gone", topics: [], gate: view, started: false };
+    }
+    const old = validGateRows(ctx).find((g) => g.userId === userId);
+    const ready = change.ready ?? old?.ready ?? false;
+    const row: GateRow = {
+      userId, region: pack.slug, lineup: lineupKey(ctx), firstSeen: old?.firstSeen ?? now.toISOString(), lastSeen: now.toISOString(),
+      ready, skip: ready ? (change.skip ?? old?.skip ?? false) : false
+    };
+    await this.store.gateWrite(ctx.partyId, row);
+    // Others redraw on a change (a first sighting, Ready, a vote); plain heartbeats stay quiet.
+    const changed = !old || old.ready !== row.ready || old.skip !== row.skip;
+    const topics = changed ? [partyTopic(ctx.partyId)] : [];
+    const after = await this.store.context(userId);
+    const next = after ? gateView(after, pack, now) : null;
+    const decision = next ? gateDecision(next) : null;
+    if (after && decision) {
+      const users = decision.enter.map((id) => after.members.find((m) => m.memberId === id)?.userId).filter((u): u is string => Boolean(u));
+      await this.startFight(after, pack, users);
+      return { result: "ok", topics: [partyTopic(ctx.partyId)], gate: null, started: true };
+    }
+    return { result: "ok", topics, gate: next, started: false };
   }
 
   async join(userId: string): Promise<BossOutcome> {
