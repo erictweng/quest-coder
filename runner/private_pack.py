@@ -55,6 +55,15 @@ ALLOWED_PACKS: dict[str, frozenset[str]] = {
         "wobble-whole-dance",
         "boss-home-yet",
     }),
+    # Tutorial Island · Questline 3 (preview until the island is released).
+    "tutorial-island-masquerade": frozenset({
+        "masq-mirror-spell",
+        "masq-how-many-dukes",
+        "masq-tally-book",
+        "masq-every-letter",
+        "masq-one-of-a-kind",
+        "boss-prize-originality",
+    }),
     # Tutorial Island · optional side boss after Questline 1 (preview until the island is released).
     "tutorial-island-numerology-goblin": frozenset({
         "goblin-peek-last-coin",

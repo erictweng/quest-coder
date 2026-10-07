@@ -85,6 +85,27 @@ API: `POST /api/progress {"action": "choose_start", "choice": "island" | "forest
 - Hidden cases: `wobble_hidden_cases` (blank cards, single steps, a 20,000-step boss card, balanced random cards, a card home on x but one tile off on y; oracle counts letters instead of walking). Runner tests: `runner/tests/test_wobblesworth.py` (references pass, hard-coded examples fail Submit, one-axis checks and "home at any point" fail, swapped U/D fails Quest 3, counting/dict/list styles pass).
 - Unlocks: Quest 1 requires `boss-big-pick`; the Joust's first quest now requires `boss-home-yet`. The Joust e2e specs clear every earlier island questline (read from content), so adding Questline 3 needs no spec change there.
 
+## Questline 3: The Masquerade Ball (T4, `status: "preview"`)
+
+`content/server/tutorial-island-masquerade.json` (throwaway builder with an oracle check). Mockup: `~/.hermes/cache/scratch/qc-island/ql3-masquerade.html` (approved; Eric's calls M1a, M2b, M3a below). Skill: Dictionaries (and returning early). Boss = LeetCode 387 (First Unique Character in a String). Lady Featherwhistle's masquerade has one rule: wear a mask nobody else wears; the Duke wore a golden D and everyone copied him. The tally book is a dictionary: fill it in one pass, then walk the line again and stop at the first tally of 1.
+
+| Quest | Signature | Teaches | Difficulty | XP / Gold |
+|---|---|---|---|---|
+| 1 The Mirror Spell (LC 2108, plain quest) | `first_palindrome(words: list[str]) -> str` | return the first match and stop; `word[::-1]` (two ✏️ lines) | 1 | 3 / 1 |
+| 2 How Many Dukes? | `count_mask(guests: str, mask: str) -> int` | counting one letter; sets up why the tally book is better (one walk instead of one per mask) | 2 | 4 / 2 |
+| 3 The Tally Book | `tally(guests: str) -> dict[str, int]` | dictionaries, `book[mask] += 1` | 2 | 6 / 2 |
+| 4 The Spell of Every Letter (LC 1832, plain quest) | `check_if_pangram(sentence: str) -> bool` | `set()`: a guest list where each mask is written once; `len(set(sentence)) == 26` | 2 | 8 / 2 |
+| 5 One of a Kind? | `one_of_a_kind(guests: str) -> list[int]` | `range(len(...))`, `s[i]`, tally lookup `== 1` (Quest 3's `tally` is pre-written above) | 3 | 9 / 3 |
+| Boss: The Prize of Originality | `first_uniq_char(s: str) -> int` | tally (Q3) + lookup (Q5) + stop at the first (Q1), else -1 | 3 | 70 / 23 |
+
+- Decisions (Eric): M1a Quest 5 returns every one-of-a-kind position (`one_of_a_kind("dadbd") → [1, 3]`); M2b Quest 4 introduces `set()`; M3a Quest 2 stays as a warm-up.
+- Quest 2 is difficulty 2 (the mockup said 1): `tests/unit/rewards.test.ts` requires a harder quest to pay strictly more Gold, and Quests 2 and 3 both pay 2 Gold. Rewards are unchanged.
+- Dictionaries are graded by content, not key order (`{"d": 3, "a": 1}` == `{"a": 1, "d": 3}`).
+- Boss length: up to 20,000 guests (LeetCode allows 100,000). At 100,000 a beginner's `s.count(s[i])` per guest runs past the time limit; at 20,000 it passes in about 0.25 s.
+- Replay case (`prize-loveleetcode`): `"loveleetcode"` → 2 (48 events with the reference). Generic replay for now; the ballroom scene comes later.
+- Hidden cases: `masq_hidden_cases` (empty lines, one guest, all copied, the unique guest first / last / after copies of earlier guests, 1,000-guest quest lines, 20,000-guest boss lines; oracle uses `Counter`, never the reference loop). Runner tests: `runner/tests/test_masquerade.py` (references pass, hard-coded examples fail Submit, looking only ahead / one pass / no -1 / returning the letter fail the boss, the last palindrome fails Quest 1, `len(sentence) >= 26` fails Quest 4 on Submit, `count` / `get` / comprehension styles pass).
+- Unlocks: Quest 1 requires `boss-home-yet`; the Joust's first quest now requires `boss-prize-originality`.
+
 ## Side boss: The Numerology Goblin (T4, `status: "preview"`)
 
 `content/server/tutorial-island-numerology-goblin.json`, `"island": {"kind": "side", "after": 1}` (throwaway builder with an oracle check). Mockup: `~/.hermes/cache/scratch/qc-island/side-goblin.html` (approved: G1a, G2a, G3a). Skill: Digits (`%` / `//`, while loops). Boss = LeetCode 258 (Add Digits). Grizzle, Numerology Goblin (licensed, sort of), hates numbers with too many digits: `% 10` is his peek claw, `// 10` his snip claw, the stew in his cauldron is the running total.

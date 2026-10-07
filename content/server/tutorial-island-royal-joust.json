@@ -221,7 +221,7 @@
       },
       "unlock": {
         "requiresQuestIds": [
-          "boss-home-yet"
+          "boss-prize-originality"
         ],
         "requiresPassed": true
       },

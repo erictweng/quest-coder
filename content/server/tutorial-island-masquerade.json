@@ -1,0 +1,806 @@
+{
+  "schemaVersion": "quest-pack.v0",
+  "id": "tutorial-island-masquerade",
+  "slug": "tutorial-island-masquerade",
+  "title": "The Masquerade Ball",
+  "status": "preview",
+  "island": {
+    "kind": "questline",
+    "order": 3
+  },
+  "metadata": {
+    "displayName": "First Unique Character in a String",
+    "shortDescription": "Lady Featherwhistle's masquerade has one rule: wear a mask nobody else wears. Find the first guest nobody copied. Dictionaries (the tally book) and returning early.",
+    "difficulty": "easy",
+    "sourceInspiredBy": "First Unique Character in a String (LeetCode 387)",
+    "originalTextConfirmed": true,
+    "authors": [
+      "Eric Weng",
+      "Hermes"
+    ],
+    "createdAt": "2026-10-06T00:00:00.000Z",
+    "updatedAt": "2026-10-06T00:00:00.000Z",
+    "category": "Dictionaries",
+    "topic": "Dictionaries"
+  },
+  "story": {
+    "worldName": "Tutorial Island · The Masquerade Ball",
+    "premise": "Lady Featherwhistle's masquerade has one rule: wear a mask nobody else is wearing. So of course the Duke arrived in a golden D, and every guest since has copied him. The guests stand in a line, one letter-mask each. Find the first guest whose mask nobody copied: they win the Prize of Originality (a slightly better chair). If there's nobody, say -1.",
+    "playerRole": "The hostess's herald",
+    "dataMetaphor": "the line of guests (one letter-mask each)",
+    "targetMetaphor": "the first mask nobody copied",
+    "readMetaphor": "looking up a mask in the tally book",
+    "guide": "Lady Featherwhistle",
+    "victoryText": "Lady Featherwhistle pins the Prize of Originality on the winner and shows them to the slightly better chair.",
+    "failureText": "Wrong guest! Fill the tally book with EVERY guest first: a mask can be copied further down the line."
+  },
+  "concepts": [
+    "return_early",
+    "string_reverse",
+    "count_matches",
+    "dictionary",
+    "set",
+    "index_loop"
+  ],
+  "runtime": {
+    "language": "python",
+    "signature": "def first_uniq_char(s: str) -> int:",
+    "entrypoint": "first_uniq_char",
+    "importsAllowed": [],
+    "timeLimitMs": 2000,
+    "timelineEventCap": 3000
+  },
+  "scene": {
+    "type": "array",
+    "visualTokens": {
+      "read": "mask",
+      "target": "one-of-a-kind guest",
+      "node": "guest"
+    },
+    "trackedVariables": [
+      "book",
+      "mask",
+      "masks",
+      "i",
+      "word",
+      "found",
+      "count",
+      "g"
+    ],
+    "outcomeVisuals": {
+      "passed": "prize_chair",
+      "wrong_answer": "copied_mask",
+      "compile_error": "smudged_invitation",
+      "runtime_error": "dropped_tray",
+      "over_budget": "ball_runs_late",
+      "loop_guard": "endless_waltz",
+      "off_end_read": "past_the_last_guest"
+    }
+  },
+  "review": {
+    "enabled": true,
+    "defaultSchedule": [
+      1,
+      3,
+      7,
+      14,
+      30
+    ],
+    "variants": [
+      {
+        "id": "review-masquerade-core",
+        "title": "Review: next season's ball",
+        "mutation": "A new line of guests to keep the tally-book habits sharp."
+      }
+    ],
+    "rules": {
+      "failedReviewIntervalDays": 1,
+      "solutionAssistedIntervalDays": 1,
+      "heavyHintMaxIntervalDays": 3,
+      "snoozeAllowed": true
+    }
+  },
+  "rewards": {
+    "questline": {
+      "xp": 100,
+      "gold": 33,
+      "questShare": 0.3
+    },
+    "skill": {
+      "id": "dictionaries",
+      "name": "Dictionaries"
+    },
+    "xp": {
+      "solutionAssistedMultiplier": 0.5
+    },
+    "currency": {
+      "gold": {
+        "name": "Gold"
+      },
+      "shards": {
+        "name": "Shards",
+        "bossOnly": true
+      },
+      "shopEnabled": false
+    }
+  },
+  "validation": {
+    "referenceMustPass": true,
+    "linearScanShouldFailBudget": false,
+    "requiredOutcomeFixtures": [
+      "passed",
+      "wrong_answer",
+      "compile_error",
+      "runtime_error",
+      "loop_guard",
+      "off_end_read"
+    ],
+    "maxTimelineEvents": 3000,
+    "originalTextChecklist": {
+      "noCopiedProblemStatement": true,
+      "originalStory": true,
+      "noRealGameCharactersArtLogosMapsOrUi": true
+    },
+    "visualQualityChecklist": {
+      "lineMovementVisible": true,
+      "pointerMovementVisible": true,
+      "sceneMetaphorOriginal": true,
+      "outcomeVisualsDistinct": true
+    }
+  },
+  "oneQuestionMode": {
+    "enabled": true,
+    "activeProblem": "first-unique-character-in-a-string",
+    "questionBuildOrder": "one-at-a-time",
+    "runSuite": "tests.run",
+    "submitSuite": "tests.submit",
+    "animationReplay": "tests.replayCaseId"
+  },
+  "quests": [
+    {
+      "id": "masq-mirror-spell",
+      "order": 1,
+      "title": "Quest 1: The Mirror Spell",
+      "brief": "The ballroom door only opens for a password that reads the same backwards. Return the first one, or \"\" if there's none.",
+      "learningGoal": "return hands back the first match and stops the loop on the spot; word[::-1] is the word backwards.",
+      "signature": "first_palindrome(words: list[str]) -> str",
+      "entrypoint": "first_palindrome",
+      "starterCode": "def first_palindrome(words: list[str]) -> str:\n    for word in words:\n        if word == word[::-1]:       # [::-1] is the word backwards\n            # ✏️ your line here: hand this word back right away\n    # ✏️ your line here: nobody matched, so return \"\"\n",
+      "hints": [
+        {
+          "id": "h1",
+          "text": "return ends the function on the spot, even in the middle of a loop. That's how you stop at the first match.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "The second line sits after the loop (not indented under it): it only runs if no word matched.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Two lines: return word (inside the if) and return \"\" (after the loop).",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "def first_palindrome(words: list[str]) -> str:\n    for word in words:\n        if word == word[::-1]:       # [::-1] is the word backwards\n            return word\n    return \"\"\n",
+        "explanation": "The loop checks the words in order. The first word that equals itself backwards is returned right away, so the loop never looks at the rest. If the loop finishes, nobody matched: return \"\".",
+        "complexity": {
+          "time": "O(total letters)",
+          "space": "O(longest word)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "mirror-none",
+            "input": {
+              "words": [
+                "def",
+                "ghi"
+              ]
+            },
+            "expected": ""
+          },
+          {
+            "id": "mirror-last",
+            "input": {
+              "words": [
+                "notapalindrome",
+                "racecar"
+              ]
+            },
+            "expected": "racecar"
+          },
+          {
+            "id": "mirror-door",
+            "input": {
+              "words": [
+                "abc",
+                "car",
+                "ada",
+                "racecar",
+                "cool"
+              ]
+            },
+            "expected": "ada"
+          }
+        ],
+        "replayCaseId": "mirror-door"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [
+          "boss-home-yet"
+        ],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 3,
+        "gold": 1
+      },
+      "difficulty": 1,
+      "fillIn": true,
+      "problem": {
+        "statement": "words is a list of lowercase words. Return the first word that reads the same forwards and backwards (a palindrome), or \"\" if there is none. return ends the function on the spot, even in the middle of a loop.",
+        "gamifiedStatement": "Lady Featherwhistle's ballroom door is enchanted: it only opens for a password that reads the same backwards. The guests shout their guesses in order. Which password opens it first?",
+        "inputs": [
+          "words: 1 to 100 words, each 1 to 100 lowercase letters"
+        ],
+        "output": "Return the first palindrome in words, or \"\" if there is none.",
+        "guarantees": [
+          "A one-letter word reads the same backwards, so it counts."
+        ],
+        "examples": [
+          {
+            "input": "words = [\"abc\", \"car\", \"ada\", \"racecar\", \"cool\"]",
+            "output": "\"ada\"",
+            "explanation": "\"racecar\" works too, but \"ada\" came first. The door is already open."
+          },
+          {
+            "input": "words = [\"def\", \"ghi\"]",
+            "output": "\"\"",
+            "explanation": "Nobody guessed it. The door stays shut."
+          }
+        ]
+      }
+    },
+    {
+      "id": "masq-how-many-dukes",
+      "order": 2,
+      "title": "Quest 2: How Many Dukes?",
+      "brief": "How many guests are wearing this mask?",
+      "learningGoal": "Counting one letter: an if inside a loop, comparing with ==.",
+      "signature": "count_mask(guests: str, mask: str) -> int",
+      "entrypoint": "count_mask",
+      "starterCode": "def count_mask(guests: str, mask: str) -> int:\n    count = 0\n    for g in guests:\n        # ✏️ your line here: if g is the same as mask...\n            # ✏️ your line here: ...add 1 to count\n    return count\n",
+      "hints": [
+        {
+          "id": "h1",
+          "text": "Two letters are the same when g == mask (two equals signs).",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "Only the line indented under the if runs when they match.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Two lines: if g == mask: then (indented) count = count + 1",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "def count_mask(guests: str, mask: str) -> int:\n    count = 0\n    for g in guests:\n        if g == mask:\n            count = count + 1\n    return count\n",
+        "explanation": "The loop visits every guest; the if lets only the matching masks through. It works, but to count every mask this way you'd walk the line once per mask. The next quest's tally book walks it once, total.",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(1)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "dukes-none",
+            "input": {
+              "guests": "dadbd",
+              "mask": "z"
+            },
+            "expected": 0
+          },
+          {
+            "id": "dukes-three",
+            "input": {
+              "guests": "dadbd",
+              "mask": "d"
+            },
+            "expected": 3
+          },
+          {
+            "id": "dukes-fans",
+            "input": {
+              "guests": "ddaddbd",
+              "mask": "d"
+            },
+            "expected": 5
+          }
+        ],
+        "replayCaseId": "dukes-fans"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [
+          "masq-mirror-spell"
+        ],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 4,
+        "gold": 2
+      },
+      "difficulty": 2,
+      "fillIn": true,
+      "problem": {
+        "statement": "guests is a string, one letter per guest, and mask is one letter. Return how many times mask appears in guests. This works, but to count every mask you'd walk the line once per mask; the next quest walks it once, total.",
+        "gamifiedStatement": "The Duke arrived in a golden D, and every guest since has copied him. Lady Featherwhistle wants numbers. How many guests are wearing this mask?",
+        "inputs": [
+          "guests: 0 to 1,000 lowercase letters (one per guest)",
+          "mask: one lowercase letter"
+        ],
+        "output": "Return how many guests wear that mask.",
+        "guarantees": [
+          "An empty ballroom (\"\") has 0 of every mask."
+        ],
+        "examples": [
+          {
+            "input": "guests = \"dadbd\", mask = \"d\"",
+            "output": "3",
+            "explanation": "The Duke and two copiers."
+          },
+          {
+            "input": "guests = \"dadbd\", mask = \"z\"",
+            "output": "0"
+          }
+        ]
+      }
+    },
+    {
+      "id": "masq-tally-book",
+      "order": 3,
+      "title": "Quest 3: The Tally Book",
+      "brief": "Count every mask in a single walk down the line.",
+      "learningGoal": "Dictionaries: a key (the mask) paired with a value (how many). book[mask] += 1.",
+      "signature": "tally(guests: str) -> dict[str, int]",
+      "entrypoint": "tally",
+      "starterCode": "def tally(guests: str) -> dict[str, int]:\n    book = {}                        # mask -> how many\n    for mask in guests:\n        if mask in book:\n            # ✏️ your line here: one more of this mask\n        else:\n            # ✏️ your line here: first time we see it, so 1\n    return book\n",
+      "hints": [
+        {
+          "id": "h1",
+          "text": "book[mask] reads (or writes) the number written next to that mask.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "One more: book[mask] += 1 (the same as book[mask] = book[mask] + 1).",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Two lines: book[mask] += 1 under the if, book[mask] = 1 under the else.",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "def tally(guests: str) -> dict[str, int]:\n    book = {}                        # mask -> how many\n    for mask in guests:\n        if mask in book:\n            book[mask] += 1\n        else:\n            book[mask] = 1\n    return book\n",
+        "explanation": "A dictionary pairs a key with a value: book[\"d\"] = 3 means three guests wear D. mask in book asks \"is this mask written down yet?\" A new mask starts at 1; a mask we've seen gets one more. One walk down the line counts every mask at once. (Python's book.get(mask, 0) + 1 does the if/else in one line.)",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(different masks)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "tally-one",
+            "input": {
+              "guests": "a"
+            },
+            "expected": {
+              "a": 1
+            }
+          },
+          {
+            "id": "tally-dukes",
+            "input": {
+              "guests": "dadbd"
+            },
+            "expected": {
+              "d": 3,
+              "a": 1,
+              "b": 1
+            }
+          },
+          {
+            "id": "tally-dazzled",
+            "input": {
+              "guests": "dazzled"
+            },
+            "expected": {
+              "d": 2,
+              "a": 1,
+              "z": 2,
+              "l": 1,
+              "e": 1
+            }
+          }
+        ],
+        "replayCaseId": "tally-dazzled"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [
+          "masq-how-many-dukes"
+        ],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 6,
+        "gold": 2
+      },
+      "difficulty": 2,
+      "fillIn": true,
+      "problem": {
+        "statement": "guests is a string, one letter per guest. Return a dictionary that maps each letter to how many times it appears. A dictionary pairs a key with a value: book[\"d\"] = 3. mask in book asks \"is this key written down yet?\"",
+        "gamifiedStatement": "Lady Featherwhistle hands you her tally book. Walk down the line once and write every mask in it: mask → how many guests wear it.",
+        "inputs": [
+          "guests: 0 to 1,000 lowercase letters (one per guest)"
+        ],
+        "output": "Return the tally book: a dictionary {mask: how many}.",
+        "guarantees": [
+          "The order of the masks in the book doesn't matter.",
+          "An empty ballroom (\"\") gives an empty book: {}."
+        ],
+        "examples": [
+          {
+            "input": "guests = \"dadbd\"",
+            "output": "{\"d\": 3, \"a\": 1, \"b\": 1}",
+            "explanation": "Three Dukes, one A, one B."
+          },
+          {
+            "input": "guests = \"a\"",
+            "output": "{\"a\": 1}"
+          }
+        ]
+      }
+    },
+    {
+      "id": "masq-every-letter",
+      "order": 4,
+      "title": "Quest 4: The Spell of Every Letter",
+      "brief": "The midnight spell needs all 26 letter-masks at the ball. Is everyone here?",
+      "learningGoal": "set(): a guest list where each mask is written once. len(set(sentence)) == 26.",
+      "signature": "check_if_pangram(sentence: str) -> bool",
+      "entrypoint": "check_if_pangram",
+      "starterCode": "def check_if_pangram(sentence: str) -> bool:\n    # set(sentence) is a guest list: each mask written once, however many guests wear it\n    # ✏️ your line here: masks = the guest list of sentence\n    # ✏️ your line here: return whether masks holds all 26 letters\n",
+      "hints": [
+        {
+          "id": "h1",
+          "text": "set(\"dadbd\") is {\"d\", \"a\", \"b\"}: three different masks, each written once.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "len(masks) is how many different masks came. The alphabet has 26.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Two lines: masks = set(sentence) then return len(masks) == 26",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "def check_if_pangram(sentence: str) -> bool:\n    # set(sentence) is a guest list: each mask written once, however many guests wear it\n    masks = set(sentence)\n    return len(masks) == 26\n",
+        "explanation": "A set keeps each mask once, so len(masks) counts the different masks. Only lowercase letters come to this ball, so 26 different masks means every letter is here. len(masks) == 26 is already True or False: return it directly. The tally book works too: len(tally(sentence)) == 26, since the book also writes each mask once.",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(1) (at most 26 masks)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "letters-leetcode",
+            "input": {
+              "sentence": "leetcode"
+            },
+            "expected": false
+          },
+          {
+            "id": "letters-no-z",
+            "input": {
+              "sentence": "abcdefghijklmnopqrstuvwxy"
+            },
+            "expected": false
+          },
+          {
+            "id": "letters-fox",
+            "input": {
+              "sentence": "thequickbrownfoxjumpsoverthelazydog"
+            },
+            "expected": true
+          }
+        ],
+        "replayCaseId": "letters-fox"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [
+          "masq-tally-book"
+        ],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 8,
+        "gold": 2
+      },
+      "difficulty": 2,
+      "fillIn": true,
+      "problem": {
+        "statement": "sentence is a string of lowercase letters. Return True if every letter from a to z appears in it at least once, otherwise False. set(sentence) keeps each letter once, so len(set(sentence)) counts the different letters.",
+        "gamifiedStatement": "At midnight Lady Featherwhistle casts the Spell of Every Letter, and it only works if all 26 letter-masks are at the ball. Is everyone here?",
+        "inputs": [
+          "sentence: 1 to 1,000 lowercase letters"
+        ],
+        "output": "Return True if all 26 letters are there, otherwise False.",
+        "guarantees": [
+          "Only lowercase letters a to z: no spaces, no capitals."
+        ],
+        "examples": [
+          {
+            "input": "sentence = \"thequickbrownfoxjumpsoverthelazydog\"",
+            "output": "True",
+            "explanation": "Every mask from A to Z turned up."
+          },
+          {
+            "input": "sentence = \"leetcode\"",
+            "output": "False",
+            "explanation": "Only 5 different masks. The spell fizzles."
+          }
+        ]
+      }
+    },
+    {
+      "id": "masq-one-of-a-kind",
+      "order": 5,
+      "title": "Quest 5: One of a Kind?",
+      "brief": "List the position of every guest whose mask nobody copied.",
+      "learningGoal": "Positions with range(len(guests)) and guests[i], and asking the tally book: book[mask] == 1.",
+      "signature": "one_of_a_kind(guests: str) -> list[int]",
+      "entrypoint": "one_of_a_kind",
+      "starterCode": "def tally(guests: str) -> dict[str, int]:   # Quest 3's tally book, already written for you\n    book = {}\n    for mask in guests:\n        if mask in book:\n            book[mask] += 1\n        else:\n            book[mask] = 1\n    return book\n\n\ndef one_of_a_kind(guests: str) -> list[int]:\n    book = tally(guests)\n    found = []\n    for i in range(len(guests)):     # i = 0, 1, 2, ... one per guest\n        mask = guests[i]\n        # ✏️ your line here: if the book says mask appears once...\n            # ✏️ your line here: ...add i to found\n    return found\n",
+      "hints": [
+        {
+          "id": "h1",
+          "text": "book[mask] is how many guests wear this mask. Nobody copied it when that's 1.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "found.append(i) writes position i at the end of the list.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Two lines: if book[mask] == 1: then (indented) found.append(i)",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "def tally(guests: str) -> dict[str, int]:   # Quest 3's tally book, already written for you\n    book = {}\n    for mask in guests:\n        if mask in book:\n            book[mask] += 1\n        else:\n            book[mask] = 1\n    return book\n\n\ndef one_of_a_kind(guests: str) -> list[int]:\n    book = tally(guests)\n    found = []\n    for i in range(len(guests)):     # i = 0, 1, 2, ... one per guest\n        mask = guests[i]\n        if book[mask] == 1:\n            found.append(i)\n    return found\n",
+        "explanation": "range(len(guests)) counts 0, 1, 2… so you know each guest's position, and guests[i] is the mask at that position. The tally book was filled first, so it already knows about every guest, even the ones further down the line. A tally of 1 means nobody copied that mask.",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(n)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "kind-pairs",
+            "input": {
+              "guests": "aabb"
+            },
+            "expected": []
+          },
+          {
+            "id": "kind-dukes",
+            "input": {
+              "guests": "dadbd"
+            },
+            "expected": [
+              1,
+              3
+            ]
+          },
+          {
+            "id": "kind-leetcode",
+            "input": {
+              "guests": "leetcode"
+            },
+            "expected": [
+              0,
+              3,
+              4,
+              5,
+              6
+            ]
+          }
+        ],
+        "replayCaseId": "kind-leetcode"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [
+          "masq-every-letter"
+        ],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 9,
+        "gold": 3
+      },
+      "difficulty": 3,
+      "fillIn": true,
+      "problem": {
+        "statement": "guests is a string, one letter per guest. Return the positions (0, 1, 2, …) of every letter that appears exactly once, in order. range(len(guests)) counts the positions and guests[i] is the letter at position i.",
+        "gamifiedStatement": "Lady Featherwhistle wants a shortlist for the Prize of Originality: every guest whose mask nobody copied. Her tally book (Quest 3) is already in the file.",
+        "inputs": [
+          "guests: 0 to 1,000 lowercase letters (one per guest)"
+        ],
+        "output": "Return a list of positions, smallest first. [] if everyone was copied.",
+        "guarantees": [
+          "Positions start at 0: the first guest is guest 0."
+        ],
+        "examples": [
+          {
+            "input": "guests = \"dadbd\"",
+            "output": "[1, 3]",
+            "explanation": "Guest 1 (A) and guest 3 (B). Every D is a copy."
+          },
+          {
+            "input": "guests = \"leetcode\"",
+            "output": "[0, 3, 4, 5, 6]"
+          }
+        ]
+      }
+    }
+  ],
+  "boss": {
+    "id": "boss-prize-originality",
+    "order": 6,
+    "title": "Boss: The Prize of Originality",
+    "brief": "Return the position of the first guest whose mask nobody copied, or -1.",
+    "learningGoal": "Two passes: fill the tally book (Quest 3), then walk the line again and stop at the first tally of 1 (Quests 5 and 1).",
+    "signature": "def first_uniq_char(s: str) -> int",
+    "entrypoint": "first_uniq_char",
+    "starterCode": "def first_uniq_char(s: str) -> int:\n    \n",
+    "hints": [
+      {
+        "id": "h1",
+        "text": "Your quests are the pieces: Quest 3 fills the tally book, Quest 5 asks it about each position, Quest 1 stops at the first match.",
+        "cost": "free"
+      },
+      {
+        "id": "h2",
+        "text": "You can't know a guest is unique until you've seen everyone, so walk the line twice: first fill the book, then look for a 1.",
+        "cost": "free"
+      },
+      {
+        "id": "h3",
+        "text": "Second pass: for i in range(len(s)): if book[s[i]] == 1: return i. After that loop: return -1.",
+        "cost": "free"
+      }
+    ],
+    "solution": {
+      "code": "def first_uniq_char(s: str) -> int:\n    book = {}\n    for mask in s:\n        if mask in book:\n            book[mask] += 1\n        else:\n            book[mask] = 1\n    for i in range(len(s)):\n        if book[s[i]] == 1:\n            return i\n    return -1\n",
+      "explanation": "Pass 1 writes every mask in the tally book. Pass 2 walks the line again from the front and returns the first position whose tally is 1, which stops the loop right there. If the loop finishes, everyone was copied: return -1. Checking only the guests AFTER each one doesn't work: in \"aabb\" the second A has no copy after it, but it is a copy itself.",
+      "complexity": {
+        "time": "O(n)",
+        "space": "O(1) (at most 26 masks)"
+      }
+    },
+    "tests": {
+      "run": [
+        {
+          "id": "prize-leetcode",
+          "input": {
+            "s": "leetcode"
+          },
+          "expected": 0
+        },
+        {
+          "id": "prize-pairs",
+          "input": {
+            "s": "aabb"
+          },
+          "expected": -1
+        },
+        {
+          "id": "prize-fans",
+          "input": {
+            "s": "ddaddbd"
+          },
+          "expected": 2
+        },
+        {
+          "id": "prize-loveleetcode",
+          "input": {
+            "s": "loveleetcode"
+          },
+          "expected": 2
+        }
+      ],
+      "replayCaseId": "prize-loveleetcode"
+    },
+    "budget": {
+      "enabled": false
+    },
+    "unlock": {
+      "requiresQuestIds": [
+        "masq-mirror-spell",
+        "masq-how-many-dukes",
+        "masq-tally-book",
+        "masq-every-letter",
+        "masq-one-of-a-kind"
+      ],
+      "requiresPassed": true
+    },
+    "rewards": {
+      "xp": 70,
+      "gold": 23
+    },
+    "difficulty": 3,
+    "problem": {
+      "statement": "s is a string of lowercase letters. Return the index of the first character that appears exactly once in s. If there is none, return -1.",
+      "gamifiedStatement": "\"My masquerade has one rule: wear a mask nobody else is wearing. So of course the Duke arrived in a golden D, and every guest since has copied him. The guests stand in a line, one letter-mask each. Find me the first guest whose mask nobody copied. They win the Prize of Originality (a slightly better chair). If there's nobody, say -1 and I'll go and lie down.\"",
+      "inputs": [
+        "s: 1 to 20,000 lowercase letters (one per guest)"
+      ],
+      "output": "Return the position of the first one-of-a-kind guest, or -1.",
+      "guarantees": [
+        "Positions start at 0.",
+        "Only lowercase letters a to z."
+      ],
+      "examples": [
+        {
+          "input": "s = \"leetcode\"",
+          "output": "0",
+          "explanation": "Guest 0 wears L, and nobody copied it."
+        },
+        {
+          "input": "s = \"loveleetcode\"",
+          "output": "2",
+          "explanation": "L and O are copied further down the line; guest 2's V is one of a kind."
+        },
+        {
+          "input": "s = \"aabb\"",
+          "output": "-1",
+          "explanation": "Everyone came in pairs. Lady Featherwhistle goes to lie down."
+        }
+      ]
+    }
+  }
+}

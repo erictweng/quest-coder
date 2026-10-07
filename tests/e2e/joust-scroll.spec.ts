@@ -18,7 +18,7 @@ async function closeIntro(page: Page) {
 }
 
 const earlier = readdirSync("content/server").filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(`content/server/${f}`, "utf8")))
-  .filter((p) => p.island?.kind === "questline" && p.island.order < 4);
+  .filter((p) => p.island?.kind === "questline" && p.island.order < 4).sort((a, b) => a.island.order - b.island.order);
 
 async function clearQuests(page: Page) {
   // Questline 4 opens after the island's earlier questlines.
