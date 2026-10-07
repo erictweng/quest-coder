@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { levelFromXp } from "../../lib/levels";
+import { MAX_HELPERS } from "../../lib/party-assist";
 import {
   everyoneReady, HEARTBEAT_MS, IDLE_POLL_MS_WITHOUT_REALTIME, inboxTopic, PARTY_SIZE, partyTopic, POLL_MS_WITHOUT_REALTIME,
   type Party, type PartyAction, type PartyMember, type PartyState
@@ -11,14 +12,18 @@ import { PixelSprite } from "../medieval/sprites";
 /** A region's questline as the party card shows it (from the page's quest packs). */
 export type PartyQuestInfo = { id: string; label: string; title: string; isBoss: boolean; brief?: string; xp?: number; gold?: number };
 
-/** "✎ Solving Q2" / "✓ Cleared Q1" for a member during a party questline. */
+/** "✎ Solving Q2 · Bo helping" / "✚ Helping Ada" / "✓ Cleared 1" for a member during a party questline. */
 function claimChip(p: Party, member: PartyMember, labelOf: (quest: string) => string) {
   const mine = (p.run?.claims ?? []).filter((c) => c.memberId === member.id);
   const solving = mine.find((c) => !c.cleared);
   const done = mine.filter((c) => c.cleared).length;
+  const room = solving ? (p.assists ?? []).find((a) => a.quest === solving.quest && a.owner === member.id) : undefined;
+  const helping = (p.assists ?? []).find((a) => a.helpers.some((h) => h.id === member.id));
+  const names = room?.helpers.map((h) => (h.you ? "you" : h.name)).join(" & ");
   return (
     <>
-      {solving ? <span className="mq-party-chip mq-party-chip--wait">✎ Solving {labelOf(solving.quest)}</span> : null}
+      {solving ? <span className="mq-party-chip mq-party-chip--wait">✎ Solving {labelOf(solving.quest)}{names ? ` · ${names} helping` : ""}</span> : null}
+      {helping ? <span className="mq-party-chip mq-party-chip--wait">✚ Helping {helping.ownerName} {labelOf(helping.quest)}</span> : null}
       {done ? <span className="mq-party-chip mq-party-chip--ok">✓ Cleared {done}</span> : null}
     </>
   );
@@ -206,7 +211,7 @@ export function PartyRows({ party, onInvite, labelOf = (q) => q }: { party: Part
  */
 export type BossAction = "start" | "join" | "open";
 
-export function PartyMark({ party, regionTitle, questsOf, onOpenQuest, onBoss }: {
+export function PartyMark({ party, regionTitle, questsOf, onOpenQuest, onBoss, onAssist }: {
   party: PartyApi;
   regionTitle: (slug: string | null) => string | null;
   /** C3: the region's quests (and boss) for the questline card. */
@@ -214,6 +219,8 @@ export function PartyMark({ party, regionTitle, questsOf, onOpenQuest, onBoss }:
   onOpenQuest?: (id: string) => void;
   /** C4: Fight together (leader) / Join the fight / Open the fight. */
   onBoss?: (action: BossAction, bossId: string) => void;
+  /** Assist: join a teammate's quest in the shared editor. Resolves to a problem to show, or null. */
+  onAssist?: (quest: string) => Promise<string | null>;
 }) {
   const { state, busy, act, message } = party;
   const [mode, setMode] = useState<"pick" | "shuffle">("pick");
@@ -224,7 +231,7 @@ export function PartyMark({ party, regionTitle, questsOf, onOpenQuest, onBoss }:
   const cancelled = draft?.stage === "cancelled" && draft.note ? <p className="mq-party-mark__note is-warn" role="alert">{draft.note}</p> : null;
   // A refused START/READY used to show only inside the friends book; say it here too.
   const problem = message?.tone === "warn" ? <p className="mq-party-mark__note is-warn" role="alert">{message.text}</p> : null;
-  if (p.run && questsOf && onOpenQuest) return <PartyQuestline party={party} p={p} quests={questsOf(p.run.region)} regionTitle={regionTitle(p.run.region)} onOpenQuest={onOpenQuest} onBoss={onBoss} />;
+  if (p.run && questsOf && onOpenQuest) return <PartyQuestline party={party} p={p} quests={questsOf(p.run.region)} regionTitle={regionTitle(p.run.region)} onOpenQuest={onOpenQuest} onBoss={onBoss} onAssist={onAssist} />;
   if (p.members.length < 2) return null;
   const me = p.members.find((m) => m.you);
   const region = regionTitle(p.region);
@@ -294,9 +301,10 @@ export function PartyInviteToast({ party, regionTitle }: { party: PartyApi; regi
  * C3: the party questline card (bottom-right of the map, where the READY mark was). Each member claims one quest,
  * solves it alone, then claims another. Clears count in the leader's world; the boss fight together is C4.
  */
-function PartyQuestline({ party, p, quests, regionTitle, onOpenQuest, onBoss }: {
+function PartyQuestline({ party, p, quests, regionTitle, onOpenQuest, onBoss, onAssist }: {
   party: PartyApi; p: Party; quests: PartyQuestInfo[]; regionTitle: string | null; onOpenQuest: (id: string) => void;
   onBoss?: (action: BossAction, bossId: string) => void;
+  onAssist?: (quest: string) => Promise<string | null>;
 }) {
   const { busy, act } = party;
   const me = p.members.find((m) => m.you);
@@ -306,6 +314,23 @@ function PartyQuestline({ party, p, quests, regionTitle, onOpenQuest, onBoss }: 
   const normal = quests.filter((q) => !q.isBoss);
   const boss = quests.find((q) => q.isBoss);
   const cleared = normal.filter((q) => byQuest.get(q.id)?.cleared).length;
+  // Assist: once your own quest is done (no unfinished claim), join a teammate's quest in the shared editor.
+  const assists = p.assists ?? [];
+  const busyMine = claims.some((c) => c.you && !c.cleared);
+  const memberIds = new Set(p.members.map((m) => m.id));
+  const assistable = (c: { you: boolean; cleared: boolean; memberId: string }) => !c.you && !c.cleared && memberIds.has(c.memberId);
+  const canAssist = Boolean(onAssist) && !busyMine && claims.some(assistable);
+  const [assistProblem, setAssistProblem] = useState<string | null>(null);
+  const [joining, setJoining] = useState<string | null>(null);
+  // Claiming while you help someone takes you out of their editor: ask first.
+  const helpingRoom = assists.find((a) => a.you === "helper") ?? null;
+  const [confirmClaim, setConfirmClaim] = useState<string | null>(null);
+  const assist = async (quest: string) => {
+    if (!onAssist) return;
+    setJoining(quest);
+    setAssistProblem(null);
+    try { setAssistProblem(await onAssist(quest)); } finally { setJoining(null); }
+  };
   // Folded by default on phones, where the card would cover the map.
   const [open, setOpen] = useState(true);
   useEffect(() => { if (window.matchMedia("(max-width: 639px)").matches) setOpen(false); }, []);
@@ -325,22 +350,44 @@ function PartyQuestline({ party, p, quests, regionTitle, onOpenQuest, onBoss }: 
       <ol className="mq-party-run__list">
         {normal.map((quest) => {
           const claim = byQuest.get(quest.id);
+          const room = claim && !claim.cleared ? assists.find((a) => a.quest === quest.id) : undefined;
           return (
             <li key={quest.id} className="mq-party-run__row" data-testid="party-quest" data-quest={quest.id}>
               <span className="mq-party-run__label">{quest.label}</span>
               <span className="mq-party-run__title">{quest.title}</span>
               <span className="mq-party-run__state">
                 {!claim ? (
-                  <button type="button" className="mq-party-link" disabled={busy} onClick={() => void act({ action: "claim", quest: quest.id })} aria-label={`Claim ${quest.label}: ${quest.title}`}>Claim</button>
+                  confirmClaim === quest.id && helpingRoom ? (
+                    <span className="mq-party-run__confirm" role="alert">
+                      <span>Claiming {quest.label} takes you out of {helpingRoom.ownerName}&apos;s editor.</span>
+                      <button type="button" className="mq-party-link" disabled={busy} onClick={() => { setConfirmClaim(null); void act({ action: "claim", quest: quest.id }).then((r) => { if (r === "ok") onOpenQuest(quest.id); }); }}>Claim {quest.label}</button>
+                      <button type="button" className="mq-party-link" onClick={() => setConfirmClaim(null)}>Keep helping</button>
+                    </span>
+                  ) : (
+                    <button type="button" className="mq-party-link" disabled={busy} onClick={() => (helpingRoom ? setConfirmClaim(quest.id) : void act({ action: "claim", quest: quest.id }))} aria-label={`Claim ${quest.label}: ${quest.title}`}>Claim</button>
+                  )
                 ) : claim.cleared ? (
-                  <span className="mq-party-chip mq-party-chip--ok">✓ {claim.you ? "You" : claim.name}</span>
+                  <>
+                    <span className="mq-party-chip mq-party-chip--ok">✓ {claim.you ? "You" : claim.name}</span>
+                    {claim.you ? <button type="button" className="mq-party-link" onClick={() => onOpenQuest(quest.id)} aria-label={`Replay ${quest.label}`}>↺ Replay</button> : null}
+                  </>
                 ) : claim.you ? (
                   <>
+                    {room?.helpers.length ? <span className="mq-party-chip mq-party-chip--wait">✚ {room.helpers.map((h) => h.name).join(" & ")} helping</span> : null}
                     <button type="button" className="mq-btn mq-btn--primary mq-notch mq-party-run__go" onClick={() => onOpenQuest(quest.id)}>Open my quest</button>
-                    <button type="button" className="mq-party-link" disabled={busy} onClick={() => void act({ action: "unclaim", quest: quest.id })} aria-label={`Release ${quest.label}`}>Release</button>
+                    {room ? null : <button type="button" className="mq-party-link" disabled={busy} onClick={() => void act({ action: "unclaim", quest: quest.id })} aria-label={`Release ${quest.label}`}>Release</button>}
                   </>
                 ) : (
-                  <span className="mq-party-chip mq-party-chip--wait">✎ {claim.name}</span>
+                  <>
+                    <span className="mq-party-chip mq-party-chip--wait">✎ {claim.name}{room?.helpers.length ? ` · ${room.helpers.map((h) => (h.you ? "you" : h.name)).join(" & ")} helping` : ""}</span>
+                    {room?.you === "helper" ? (
+                      <button type="button" className="mq-btn mq-btn--primary mq-notch mq-party-run__go" onClick={() => onOpenQuest(quest.id)} aria-label={`Back to ${claim.name}'s editor`}>Back to editor</button>
+                    ) : canAssist && assistable(claim) ? (
+                      (room?.helpers.length ?? 0) >= MAX_HELPERS
+                        ? <span className="mq-party-chip mq-party-chip--wait">Full · {MAX_HELPERS} helping</span>
+                        : <button type="button" className="mq-btn mq-btn--secondary mq-notch mq-party-run__go" disabled={joining !== null} onClick={() => void assist(quest.id)} aria-label={`Assist ${claim.name}`}>{joining === quest.id ? "Joining…" : "✚ Assist"}</button>
+                    ) : null}
+                  </>
                 )}
               </span>
             </li>
@@ -356,6 +403,8 @@ function PartyQuestline({ party, p, quests, regionTitle, onOpenQuest, onBoss }: 
           </li>
         ) : null}
       </ol>
+      {canAssist ? <p className="mq-party-run__note" data-testid="assist-note">Your quest is done. Assist a teammate: you join their editor, they keep the Submit and the rewards.</p> : null}
+      {assistProblem ? <p className="mq-party-run__note is-warn" role="alert">{assistProblem}</p> : null}
       {me?.leader ? <button type="button" className="mq-party-link mq-party-run__end" disabled={busy} onClick={() => void act({ action: "end_run" })}>End questline</button> : null}
       </div>
     </section>

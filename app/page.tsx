@@ -23,11 +23,14 @@ import type { Attempt, BaseChallenge, Challenge, Pack, ReviewRecord, RewardGrant
 import { SignInControls } from "../components/sign-in-controls";
 import { AvatarButton, TabBar, TopBar, type NavTarget } from "../components/frame/top-bar";
 import { Friends } from "../components/friends/friends-book";
+import { PartyNextMoves } from "../components/party/party-next";
 import { PartyBossToast, PartyHead, PartyInviteToast, PartyMark, PartyRows, useParty, type BossAction, type PartyQuestInfo } from "../components/party/party";
 import { PartyDraft } from "../components/party/party-draft";
 
 // The party boss fight's shared editor (CodeMirror 6 + Yjs) only loads when a party fight opens.
 const BossTogether = dynamic(() => import("../components/party/boss-together"), { ssr: false, loading: () => <p className="mq-boss-loading" role="status">Loading the shared editor…</p> });
+// Assist: a teammate's quest in the same shared editor (also loaded on demand).
+const AssistTogether = dynamic(() => import("../components/party/assist-together"), { ssr: false, loading: () => <p className="mq-boss-loading" role="status">Loading the shared editor…</p> });
 import type { StatBarData } from "../components/ui-bits";
 import { HintsPanel, ProblemDetails, SolutionGate } from "../components/solve/journal-panels";
 import { ActionBar, CodeEditor } from "../components/solve/action-bar";
@@ -158,6 +161,19 @@ export default function Home() {
       if (!response.ok || data?.result !== "ok") return;
     }
     selectChallengeRefForBoss.current(bossId);
+  }, [party]);
+  /** Assist: join a teammate's unfinished quest, then open it (the shared editor takes over). */
+  const onAssist = useCallback(async (quest: string) => {
+    try {
+      const response = await fetch("/api/party/assist", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "join", quest }) });
+      const data = await response.json().catch(() => null) as { result?: string; message?: string | null } | null;
+      await party.refresh();
+      if (!response.ok || data?.result !== "ok") return data?.message ?? "That didn't work. Try again.";
+      selectChallengeRefForBoss.current(quest);
+      return null;
+    } catch {
+      return "Can't reach the server. Check your connection.";
+    }
   }, [party]);
   const [authProvider, setAuthProvider] = useState<"local" | "supabase" | null>(null);
   const [sessionLoading, setSessionLoading] = useState(true);
@@ -301,7 +317,20 @@ export default function Home() {
   const partyClaim = partyRun && partyRun.region === activeChallenge.packSlug ? partyRun.claims.find((c) => c.you && c.quest === activeChallenge.id) ?? null : null;
   const partyLeaderName = party.state?.party?.members.find((m) => m.leader)?.name ?? null;
   const partyIsLeader = Boolean(party.state?.party?.members.find((m) => m.you)?.leader);
-  const isActiveLocked = !partyClaim && !inPartyFight && !isUnlocked(activeChallenge, progress);
+  // Assist: a live room on this quest that you're in (as its owner or a helper).
+  const assistRoom = userName ? (party.state?.party?.assists ?? []).find((a) => a.quest === activeChallenge.id && a.you) ?? null : null;
+  const assistRole = assistRoom?.you ?? null;
+  const assistHelper = assistRole === "helper";
+  // Helpers see the room's text but never save it as their own draft.
+  const sharedGuest = inPartyFight || assistHelper;
+  const [assistNote, setAssistNote] = useState<string | null>(null);
+  const isActiveLocked = !partyClaim && !inPartyFight && !assistHelper && !isUnlocked(activeChallenge, progress);
+  // Party questline: this quest belongs to the running run (bosses excluded), so "what next" moves apply here.
+  const inPartyRun = Boolean(userName && partyRun && partyRun.region === activeChallenge.packSlug && !activeChallenge.isBoss);
+  const solvingOwn = Boolean(partyClaim && !partyClaim.cleared);
+  const partyMoves = (title: string, current: string) => (
+    <PartyNextMoves party={party} quests={partyQuestsOf(activeChallenge.packSlug)} current={current} onOpenQuest={selectChallenge} onAssist={onAssist} title={title} />
+  );
   const playback: ReplayPlayback = {
     cursor,
     total: frameCount,
@@ -323,8 +352,10 @@ export default function Home() {
   const replayCaseLabel = result?.execution.replayCaseId ?? result?.replay?.caseId ?? "run code first";
   const journalPath: JournalPathNode[] = [...activePack.quests, activePack.boss].map((challenge) => {
     const full = CHALLENGE_BY_ID[challenge.id];
-    const locked = full ? !isUnlocked(full, progress) : false;
     const isBoss = challenge.id === activePack.boss.id;
+    // In a running party questline every quest of the region can be opened (claim, assist or replay from there).
+    const partyOpen = Boolean(userName && partyRun && partyRun.region === activePack.slug && !isBoss);
+    const locked = full && !partyOpen ? !isUnlocked(full, progress) : false;
     const state = challenge.id === activeChallenge.id ? "current" : locked ? "locked" : progress.cleared[challenge.id] ? "cleared" : "open";
     return { id: challenge.id, label: isBoss ? "Boss" : `Q${challenge.order ?? "?"}`, state, isBoss, lockedReason: locked ? LOCKED_REASON : undefined };
   });
@@ -546,18 +577,29 @@ export default function Home() {
     setPlaying(false);
   }, [activeChallenge.id]);
 
-  // Leaving a party fight: back to your own draft (the shared code never overwrites it).
+  // Leaving a party fight or a teammate's editor: back to your own draft (the shared code never overwrites it).
+  // The owner of an Assist room keeps the shared code: it's their quest.
   const wasInFight = useRef(false);
   useEffect(() => {
-    if (wasInFight.current && !inPartyFight) setCode(progress.savedCode[activeChallenge.id] ?? activeChallenge.starterCode);
-    wasInFight.current = inPartyFight;
+    if (wasInFight.current && !sharedGuest) setCode(progress.savedCode[activeChallenge.id] ?? activeChallenge.starterCode);
+    wasInFight.current = sharedGuest;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [inPartyFight]);
+  }, [sharedGuest]);
+  // A helper's room closed under them (cleared, stopped sharing, party changed): say so once.
+  const lastAssist = useRef<{ quest: string; owner: string } | null>(null);
+  useEffect(() => {
+    if (assistHelper && assistRoom) { lastAssist.current = { quest: assistRoom.quest, owner: assistRoom.ownerName }; setAssistNote(null); return; }
+    const before = lastAssist.current;
+    lastAssist.current = null;
+    if (before && before.quest === activeChallenge.id && surface === "solve") setAssistNote(`${before.owner}'s shared editor closed. You're back on your own copy of this quest.`);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [assistHelper, assistRoom?.quest]);
+  useEffect(() => { setAssistNote(null); }, [activeChallenge.id]);
 
   useEffect(() => {
-    if (!userName || inPartyFight) return;
+    if (!userName || sharedGuest) return;
     setProgress((current) => current.savedCode[activeChallenge.id] === code ? current : ({ ...current, savedCode: { ...current.savedCode, [activeChallenge.id]: code } }));
-  }, [activeChallenge.id, code, userName, inPartyFight]);
+  }, [activeChallenge.id, code, userName, sharedGuest]);
 
   const adoptServerOwned = useCallback((incoming: ServerOwned, released?: Revealed) => {
     if (!shouldApplyServerSnapshot(serverVersionRef.current, incoming.version)) return false;
@@ -979,7 +1021,7 @@ export default function Home() {
             onOpenProfile={() => setSurface("profile")}
             partyHead={<PartyHead party={party} />}
             partyRows={<PartyRows party={party} onInvite={() => setFriendsSignal((n) => n + 1)} labelOf={partyLabelOf} />}
-            partyMark={<PartyMark party={party} regionTitle={regionTitle} questsOf={partyQuestsOf} onOpenQuest={selectChallenge} onBoss={(a, id) => void onBoss(a, id)} />}
+            partyMark={<PartyMark party={party} regionTitle={regionTitle} questsOf={partyQuestsOf} onOpenQuest={selectChallenge} onBoss={(a, id) => void onBoss(a, id)} onAssist={onAssist} />}
             partyRegion={party.state?.party ? {
               leader: Boolean(party.state.party.members.find((m) => m.you)?.leader),
               current: party.state.party.region,
@@ -1054,6 +1096,9 @@ export default function Home() {
                   onRun={() => void submit("run")}
                   onSubmit={() => void submit("submit")}
                   onSubmitParty={() => void bossFightRef.current?.submit(!bossMe?.submitted)}
+                  shared={!inPartyFight && assistRoom ? (assistHelper
+                    ? { note: `Assisting ${assistRoom.ownerName} · only ${assistRoom.ownerName} can submit`, submitLock: `Only ${assistRoom.ownerName} can submit` }
+                    : { note: `Shared editor · ${assistRoom.helpers.map((h) => h.name).join(" & ") || "your party"} helping. Your Submit counts.` }) : undefined}
                   party={inPartyFight ? {
                     submitLabel: bossView?.status === "grading" ? "Grading…" : bossView?.status === "won" ? "Boss defeated" : `${bossMe?.submitted ? "Submitted" : "Submit Boss"} · ${bossDone} of ${bossNeed}`,
                     submitDisabled: !bossView || bossView.status !== "fighting" || bossMe?.state !== "joined",
@@ -1064,6 +1109,9 @@ export default function Home() {
                 {inPartyFight && party.state?.party ? (
                   <BossTogether partyId={party.state.party.id} myName={userName ?? "You"} onText={setCode} onLeft={() => { void party.refresh(); setSurface("hub"); }}
                     onView={(view, fight) => { setBossView(view); bossFightRef.current = fight; }} onWon={() => { void refreshServerProgress(); void party.refresh(); }} />
+                ) : assistRoom && party.state?.party ? (
+                  <AssistTogether partyId={party.state.party.id} myName={userName ?? "You"} onText={setCode}
+                    onClosed={() => { void party.refresh(); }} />
                 ) : (
                   <CodeEditor gutterRef={gutterRef} textareaRef={textareaRef} lineCount={code.split("\n").length} replayLine={editorReplayLine} errorMark={errorMark} errorLineText={errorMark ? code.split("\n")[errorMark.line - 1] ?? "" : ""}>
                     <textarea ref={textareaRef} aria-label="Python solution editor" className="mq-editor-input min-h-[max(16rem,calc(100dvh-15.25rem))] resize-none bg-transparent font-mono text-sm leading-6 outline-none [font-feature-settings:'liga'_0,'calt'_0]" spellCheck={false} wrap="off" value={code} onChange={(event) => { editorGenerationRef.current += 1; setCode(event.target.value); }} onKeyDown={handleEditorKeyDown} onScroll={(event) => { if (gutterRef.current) gutterRef.current.scrollTop = event.currentTarget.scrollTop; }} />
@@ -1081,6 +1129,17 @@ export default function Home() {
                 notices={<>
                   {!userName ? <p className="mq-notice-line mq-notice-line--gold" data-testid="signed-out-prompt"><b>Sign in to run code.</b> {authProvider === "supabase" ? "Use Sign in with Google in the top bar" : "Enter a display name in the top bar"}; your drafts and clears are saved to that account.</p> : isActiveLocked ? <p className="mq-notice-line"><PixelSprite name="lock" scale={2} /> This quest is locked. {LOCKED_REASON}.</p> : null}
                   {partyClaim ? <p className="mq-notice-line mq-notice-line--gold mq-party-quest-note" data-testid="party-quest-note"><b>⚔ Party quest.</b> {partyIsLeader ? "Your clear counts for the whole party." : `Your clear counts in ${partyLeaderName ?? "the leader"}'s world. You get the rewards if you haven't earned them for this quest yet.`}</p> : null}
+                  {assistHelper && assistRoom ? <p className="mq-notice-line mq-notice-line--gold" data-testid="assist-note-solve"><b>✚ Assisting {assistRoom.ownerName}.</b> Only {assistRoom.ownerName} can submit; they get the rewards. Run basic runs the shared code in your browser.</p> : null}
+                  {assistRole === "owner" && assistRoom?.helpers.length ? <p className="mq-notice-line mq-notice-line--gold" data-testid="assist-owner-note"><b>✚ {assistRoom.helpers.map((h) => h.name).join(" & ")} {assistRoom.helpers.length === 1 ? "is" : "are"} helping.</b> Your Submit sends the shared code; the clear and the rewards are yours.</p> : null}
+                  {assistNote ? <p className="mq-notice-line mq-notice-line--amethyst" role="status">{assistNote}</p> : null}
+                  {inPartyRun && !solvingOwn && !assistRoom && !(result?.passed && result.execution.mode === "submit" && resultMatchesCode) ? (
+                    <div className="mq-notice-line mq-notice-line--gold mq-party-moves" data-testid="party-moves-solve">
+                      {partyClaim?.cleared ? <p className="m-0"><b>↺ Replaying {partyLabelOf(activeChallenge.id)}.</b> You cleared it for the party; a replay pays no rewards again.</p>
+                        : partyRun?.claims.find((c) => c.quest === activeChallenge.id && !c.cleared) ? <p className="m-0"><b>⚔ {partyRun.claims.find((c) => c.quest === activeChallenge.id)!.name}&apos;s party quest.</b> Assist them to work on it together.</p>
+                        : <p className="m-0"><b>⚔ Party quest.</b> Claim it to solve it for the party.</p>}
+                      {partyMoves("Party quests", partyClaim?.cleared ? activeChallenge.id : "")}
+                    </div>
+                  ) : null}
                   {runError ? <p className="mq-notice-line mq-notice-line--sapphire" role="alert">{runError}</p> : null}
                   {result && !resultMatchesCode ? <p className="mq-notice-line mq-notice-line--amethyst" role="status"><b>Previous run.</b> The editor has changed; run the current code to refresh this result.</p> : null}
                   {result?.passed && result.execution.mode === "run" && resultMatchesCode ? <p className="mq-notice-line mq-notice-line--emerald" role="status"><b>Basic checks passed.</b> Submit all to clear this quest and unlock the next stage.</p> : null}
@@ -1104,7 +1163,7 @@ export default function Home() {
             <RewardToasts grant={toastGrant} skillName={activePack.rewards?.skill?.name} />
             <LevelUpToast levelUp={levelUp?.info ?? null} delayMs={levelUp?.delayMs ?? 0} stackCount={levelUp?.stackCount ?? 0} />
             {finale ? <BossFinale finale={finale} onDone={() => { const next = finale.nextRegion; setFinale(null); moveToNextQuest(); if (next) setSelectedPackSlug(next.slug); }} /> : null}
-            {result?.passed && result.execution.mode === "submit" && resultMatchesCode && !finale ? <div inert={questNotebookOpen && notebookDocked ? true : undefined} className="fixed bottom-24 left-1/2 z-40 w-[min(42rem,calc(100vw-2rem))] -translate-x-1/2" data-testid="completion-floating-panel"><CompletionMoment showFireworks={passMoment} reward={recentReward} isBoss={activeChallenge.isBoss} assisted={completionAssistance} nextTitle={nextChallenge?.title ?? null} onNext={moveToNextQuest} /></div> : null}
+            {result?.passed && result.execution.mode === "submit" && resultMatchesCode && !finale ? <div inert={questNotebookOpen && notebookDocked ? true : undefined} className="fixed bottom-24 left-1/2 z-40 w-[min(42rem,calc(100vw-2rem))] -translate-x-1/2" data-testid="completion-floating-panel"><CompletionMoment showFireworks={passMoment} reward={recentReward} isBoss={activeChallenge.isBoss} assisted={completionAssistance} nextTitle={nextChallenge?.title ?? null} onNext={moveToNextQuest} party={inPartyRun ? partyMoves("What next?", activeChallenge.id) : undefined} /></div> : null}
 
             <button ref={notebookToggleRef} tabIndex={questNotebookOpen && notebookDocked ? -1 : 0} className="quest-notebook-toggle mq-btn mq-btn--primary mq-notch fixed bottom-5 right-3 z-[55] sm:right-5" aria-label={questNotebookOpen ? "Close quest notebook" : "Open quest notebook"} aria-expanded={questNotebookOpen} aria-controls="quest-notebook-dialog" aria-keyshortcuts={qShortcut ? "Q" : undefined} title={qShortcut ? "Quest Notebook (Q)" : "Quest Notebook"} onClick={() => setQuestNotebookOpen((value) => !value)}><span className="inline-flex items-center gap-2"><PixelSprite name="scroll" scale={2} />Quest Notebook{qShortcut ? <kbd className="mq-kbd" aria-hidden="true">Q</kbd> : null}</span></button>
 
@@ -1124,6 +1183,7 @@ export default function Home() {
                 docked={notebookDocked}
                 layout={userName ? progress.notebookLayout : guestLayout}
                 onLayoutCommit={commitNotebookLayout}
+                lockedTabs={assistHelper && assistRoom ? { Hints: helperLock(assistRoom.ownerName, "hints"), Solution: helperLock(assistRoom.ownerName, "the solution") } : undefined}
                 footer={
                   <label className="mq-switch">
                     <input type="checkbox" checked={qShortcut} onChange={(event) => changeQShortcut(event.target.checked)} />
@@ -1134,8 +1194,9 @@ export default function Home() {
               >
                 {solveTab === "Question" ? <ProblemDetails challenge={activeChallenge} attempts={activeAttempts.length} helpUsed={progress.hintsOpened[activeChallenge.id] ?? 0} /> : null}
                 {solveTab === "Notes" ? <NotesPanel questTitle={activeChallenge.title} value={(userName ? progress.notes : guestNotes)[activeChallenge.id] ?? ""} status={userName ? saveStatus : "local"} onChange={(value) => updateNote(activeChallenge.id, value)} /> : null}
-                {solveTab === "Hints" ? <HintsPanel opened={revealed.hints[activeChallenge.id] ?? []} total={activeChallenge.hints?.length ?? 0} signedIn={userName !== null} xpShare={activePack.rewards?.xp?.hintAssistedMultiplier ?? 1} onReveal={() => void progressAction("open_hint", activeChallenge.id)} /> : null}
-                {solveTab === "Solution" ? <SolutionGate solution={revealed.solutions[activeChallenge.id]} signedIn={userName !== null} xpShare={activePack.rewards?.xp?.solutionAssistedMultiplier ?? 0.5} confirming={solutionConfirmOpen} onAskConfirm={() => setSolutionConfirmOpen(true)} onCancel={() => setSolutionConfirmOpen(false)} onReveal={() => { void progressAction("open_solution", activeChallenge.id); setSolutionConfirmOpen(false); }} /> : null}
+                {assistHelper && assistRoom && (solveTab === "Hints" || solveTab === "Solution") ? <p className="mq-notice-line" data-testid="assist-locked-tab"><PixelSprite name="lock" scale={2} /> {helperLock(assistRoom.ownerName, solveTab === "Hints" ? "hints" : "the solution")}</p> : null}
+                {solveTab === "Hints" && !assistHelper ? <HintsPanel opened={revealed.hints[activeChallenge.id] ?? []} total={activeChallenge.hints?.length ?? 0} signedIn={userName !== null} xpShare={activePack.rewards?.xp?.hintAssistedMultiplier ?? 1} onReveal={() => void progressAction("open_hint", activeChallenge.id)} /> : null}
+                {solveTab === "Solution" && !assistHelper ? <SolutionGate solution={revealed.solutions[activeChallenge.id]} signedIn={userName !== null} xpShare={activePack.rewards?.xp?.solutionAssistedMultiplier ?? 0.5} confirming={solutionConfirmOpen} onAskConfirm={() => setSolutionConfirmOpen(true)} onCancel={() => setSolutionConfirmOpen(false)} onReveal={() => { void progressAction("open_solution", activeChallenge.id); setSolutionConfirmOpen(false); }} /> : null}
                 {solveTab === "Log" ? <StoneTray><div className="space-y-4">{runError ? <p className="mq-notice-line mq-notice-line--sapphire">{runError}</p> : null}<CasesPanel result={result} /><AttemptHistory attempts={activeAttempts} /></div></StoneTray> : null}
               </QuestJournal>
             ) : null}
@@ -1166,6 +1227,8 @@ function bestSkillName(skills: Record<string, number>) {
   const words = best[0].replace(/[-_]+/g, " ").trim();
   return `${words.charAt(0).toUpperCase()}${words.slice(1)} · ${best[1]} XP`;
 }
+/** Why a helper can't open hints or the solution: they'd cost the owner XP. */
+function helperLock(owner: string, what: string) { return `Only ${owner} can open ${what} while you assist, so nothing you open costs them XP.`; }
 function isUnlocked(challenge: Challenge, progress: ProgressState) { return challenge.unlock.requiresQuestIds.every((id) => progress.cleared[id]); }
 function collectVars(events: TimelineEvent[], cursor: number) { const vars: Record<string, unknown> = {}; for (let i = 0; i <= cursor && i < events.length; i += 1) Object.assign(vars, events[i].vars ?? {}); return vars; }
 function normalizeProgress(value: unknown): ProgressState {

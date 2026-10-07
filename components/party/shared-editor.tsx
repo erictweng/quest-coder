@@ -36,23 +36,48 @@ export type BossFight = {
   vote: (memberId: string, on: boolean) => Promise<void>;
 };
 
+/** One shared document over the server relay (the boss fight and Assist rooms use the same engine). */
+export type SharedRoom<V> = {
+  view: V | null;
+  doc: Y.Doc;
+  awareness: Awareness;
+  generation: number;
+  message: string | null;
+  ping: (line: number, kind: PingKind) => void;
+  /** POST another action to the room's endpoint; adopts the view in the answer. Returns the result code. */
+  act: (body: Record<string, unknown>) => Promise<string>;
+  /** Wait for our edits to reach the server. */
+  settle: () => Promise<void>;
+  /** The latest view, readable right after a sync (React state only updates on the next render). */
+  latest: { current: V | null };
+};
+type SyncAnswer = { result: string; message?: string | null; updates: Array<{ seq: number; data: string }>; awareness: Array<{ id: string; data: string }> };
+
 /**
- * The shared boss document over the server relay: local Yjs updates and our awareness are sent every SYNC_MS while
+ * A shared document over the server relay: local Yjs updates and our awareness are sent every SYNC_MS while
  * typing; what's new comes back in the same response. Realtime pings on `party:<id>` trigger a sync; without
- * Realtime we poll every BOSS_POLL_MS.
+ * Realtime we poll every BOSS_POLL_MS. `viewOf` picks the room's view out of an answer; `colorOf` our colour.
  */
-export function useBossFight(partyId: string, me: { name: string } | null, onText: (text: string) => void): BossFight {
+export function useSharedRoom<V>({ endpoint, partyId, me, onText, viewOf, colorOf }: {
+  endpoint: string;
+  partyId: string;
+  me: { name: string } | null;
+  onText: (text: string) => void;
+  viewOf: (data: Record<string, unknown>) => V | null;
+  colorOf: (view: V | null) => string | undefined;
+}): SharedRoom<V> {
   const [generation, setGeneration] = useState(0);
-  const [view, setView] = useState<BossView | null>(null);
+  const [view, setView] = useState<V | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [live, setLive] = useState(false);
   const docRef = useRef<{ doc: Y.Doc; awareness: Awareness } | null>(null);
-  // The latest fight state, readable right after a sync (React state only updates on the next render).
-  const latest = useRef<BossView | null>(null);
+  const latest = useRef<V | null>(null);
   if (!docRef.current) { const doc = new Y.Doc(); docRef.current = { doc, awareness: new Awareness(doc) }; }
   const sync = useRef({ since: 0, pending: [] as string[], awarenessDirty: true, ping: null as null | { line: number; kind: PingKind }, inFlight: false, again: false });
   const onTextRef = useRef(onText);
   onTextRef.current = onText;
+  const viewOfRef = useRef(viewOf);
+  viewOfRef.current = viewOf;
 
   const flush = useCallback(async () => {
     const s = sync.current;
@@ -64,12 +89,12 @@ export function useBossFight(partyId: string, me: { name: string } | null, onTex
     s.awarenessDirty = false;
     const ping = s.ping; s.ping = null;
     try {
-      const response = await fetch("/api/party/boss", {
+      const response = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "sync", since: s.since, ...(updates.length ? { updates: mergeB64(updates) } : {}), ...(sentAwareness ? { awareness: toB64(encodeAwarenessUpdate(awareness, [doc.clientID])) } : {}), ...(ping ? { ping } : {}) })
       });
-      const data = await response.json().catch(() => null) as BossSyncResponse | null;
+      const data = await response.json().catch(() => null) as (SyncAnswer & Record<string, unknown>) | null;
       if (!response.ok || !data) {
         // Keep the edits for the next try.
         s.pending.unshift(...updates);
@@ -93,8 +118,9 @@ export function useBossFight(partyId: string, me: { name: string } | null, onTex
       }
       for (const a of data.awareness) { try { applyAwarenessUpdate(docRef.current!.awareness, fromB64(a.data), REMOTE); } catch { /* stale */ } }
       setMessage(data.result === "ok" ? null : data.message ?? null);
-      latest.current = data.boss;
-      setView(data.boss);
+      const next = viewOfRef.current(data);
+      latest.current = next;
+      setView(next);
       onTextRef.current(docRef.current!.doc.getText(DOC_TEXT).toString());
     } catch {
       s.pending.unshift(...updates);
@@ -103,7 +129,7 @@ export function useBossFight(partyId: string, me: { name: string } | null, onTex
       s.inFlight = false;
       if (s.again) { s.again = false; void flush(); }
     }
-  }, []);
+  }, [endpoint]);
 
   // Local edits and cursor moves → queue; send every SYNC_MS while something is waiting.
   useEffect(() => {
@@ -130,11 +156,11 @@ export function useBossFight(partyId: string, me: { name: string } | null, onTex
   }, [flush, live]);
 
   // Our name and colour for the others' cursors.
-  const mine = view?.fighters.find((f) => f.you);
+  const color = colorOf(view);
   useEffect(() => {
-    if (!mine || !me) return;
-    docRef.current!.awareness.setLocalStateField("user", { name: me.name, color: mine.color, colorLight: `${mine.color}33` });
-  }, [mine?.color, me?.name, generation, me, mine]);
+    if (!color || !me) return;
+    docRef.current!.awareness.setLocalStateField("user", { name: me.name, color, colorLight: `${color}33` });
+  }, [color, me?.name, generation, me]);
 
   // Realtime: an empty ping on the party topic means "something changed".
   useEffect(() => {
@@ -156,36 +182,41 @@ export function useBossFight(partyId: string, me: { name: string } | null, onTex
   }, [partyId, flush]);
 
   const ping = useCallback((line: number, kind: PingKind) => { sync.current.ping = { line, kind }; void flush(); }, [flush]);
-  const post = useCallback(async (action: "join" | "leave") => {
-    const response = await fetch("/api/party/boss", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action }) });
-    const data = await response.json().catch(() => null) as BossSyncResponse | null;
-    if (data) { setView(data.boss); setMessage(data.result === "ok" ? null : data.message ?? null); }
-    void flush();
-  }, [flush]);
-
   const act = useCallback(async (body: Record<string, unknown>) => {
-    const response = await fetch("/api/party/boss", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    const data = await response.json().catch(() => null) as BossSyncResponse | null;
-    if (data) { latest.current = data.boss; setView(data.boss); setMessage(data.result === "ok" ? null : data.message ?? null); }
+    const response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const data = await response.json().catch(() => null) as (SyncAnswer & Record<string, unknown>) | null;
+    if (data) { const next = viewOfRef.current(data); latest.current = next; setView(next); setMessage(data.result === "ok" ? null : data.message ?? null); }
     if (!response.ok && !data) setMessage("That didn't work. Try again.");
+    void flush();
     return data?.result ?? "error";
-  }, []);
-  /** Wait for our edits to reach the server, so the version we submit is the code we're looking at. */
+  }, [endpoint, flush]);
   const settle = useCallback(async () => {
     for (let i = 0; i < 40 && (sync.current.inFlight || sync.current.pending.length); i += 1) {
       if (!sync.current.inFlight) await flush(); else await new Promise((r) => setTimeout(r, 50));
     }
     await flush();
   }, [flush]);
+
+  return { view, doc: docRef.current.doc, awareness: docRef.current.awareness, generation, message, ping, act, settle, latest };
+}
+
+/** The shared boss document (C4) over the room engine. */
+export function useBossFight(partyId: string, me: { name: string } | null, onText: (text: string) => void): BossFight {
+  const room = useSharedRoom<BossView>({
+    endpoint: "/api/party/boss", partyId, me, onText,
+    viewOf: (data) => (data as unknown as BossSyncResponse).boss ?? null,
+    colorOf: (view) => view?.fighters.find((f) => f.you)?.color
+  });
+  const { act, settle, latest } = room;
+  const post = useCallback(async (action: "join" | "leave") => { await act({ action }); }, [act]);
   const submit = useCallback(async (on: boolean) => {
     const localDate = new Date().toLocaleDateString("en-CA");
     await settle();
     // If someone else's edit lands first, the server answers "stale": read the change, then Submit again.
     await act({ action: "submit", head: latest.current?.head ?? 0, on, localDate });
-  }, [act, settle]);
+  }, [act, settle, latest]);
   const vote = useCallback(async (memberId: string, on: boolean) => { await act({ action: "vote", member: memberId, on }); }, [act]);
-
-  return { view, doc: docRef.current.doc, awareness: docRef.current.awareness, generation, message, ping, post, submit, vote };
+  return { view: room.view, doc: room.doc, awareness: room.awareness, generation: room.generation, message: room.message, ping: room.ping, post, submit, vote };
 }
 
 /** Several queued Yjs updates → one (smaller requests). */
@@ -253,15 +284,23 @@ const pingField = StateField.define<PingMark[]>({
   ]
 });
 
-/** The shared editor. Remounts when the local copy is rebuilt (`fight.generation`). */
-export function SharedEditor({ fight, readOnly, onCursorLine }: { fight: BossFight; readOnly: boolean; onCursorLine: (line: number) => void }) {
+/** The shared editor. Remounts when the local copy is rebuilt (key it on the room's `generation`). */
+export type SharedPerson = { name: string; color: string; you: boolean; ping: { line: number; kind: PingKind } | null };
+export function SharedEditor({ fight, people, readOnly, onCursorLine, label = "Shared Python solution editor" }: {
+  fight: { doc: Y.Doc; awareness: Awareness };
+  /** Who is in the room (for pings pinned to their cursor line). */
+  people: SharedPerson[];
+  readOnly: boolean;
+  onCursorLine: (line: number) => void;
+  label?: string;
+}) {
   const host = useRef<HTMLDivElement | null>(null);
   const viewRef = useRef<EditorView | null>(null);
   const cursorRef = useRef(onCursorLine);
   cursorRef.current = onCursorLine;
-  const pings = useMemo<PingMark[]>(() => (fight.view?.fighters ?? []).filter((f) => f.ping).map((f) => ({
+  const pings = useMemo<PingMark[]>(() => people.filter((f) => f.ping).map((f) => ({
     line: f.ping!.line, icon: PING_KINDS[f.ping!.kind].icon, text: `${f.you ? "You" : f.name}: ${PING_KINDS[f.ping!.kind].label}`, color: f.color
-  })), [fight.view]);
+  })), [people]);
 
   useEffect(() => {
     if (!host.current) return;
@@ -272,7 +311,7 @@ export function SharedEditor({ fight, readOnly, onCursorLine }: { fight: BossFig
         lineNumbers(), history(), drawSelection(), highlightActiveLine(), bracketMatching(),
         indentUnit.of("    "), EditorState.tabSize.of(4), python(), syntaxHighlighting(highlight), theme,
         keymap.of([indentWithTab, ...defaultKeymap, ...historyKeymap]),
-        EditorView.contentAttributes.of({ "aria-label": "Shared Python solution editor", spellcheck: "false", autocorrect: "off", autocapitalize: "off" }),
+        EditorView.contentAttributes.of({ "aria-label": label, spellcheck: "false", autocorrect: "off", autocapitalize: "off" }),
         EditorView.editable.of(!readOnly), EditorState.readOnly.of(readOnly),
         pingField,
         EditorView.updateListener.of((u) => { if (u.selectionSet || u.docChanged) cursorRef.current(u.state.doc.lineAt(u.state.selection.main.head).number); }),
@@ -285,7 +324,7 @@ export function SharedEditor({ fight, readOnly, onCursorLine }: { fight: BossFig
     viewRef.current = view;
     return () => { view.destroy(); viewRef.current = null; };
     // Remount on a rebuilt copy or a read-only change.
-  }, [fight.doc, fight.awareness, readOnly]);
+  }, [fight.doc, fight.awareness, readOnly, label]);
 
   useEffect(() => { viewRef.current?.dispatch({ effects: setPings.of(pings) }); }, [pings]);
 
