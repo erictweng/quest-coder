@@ -6,6 +6,8 @@ import { TOAST_STAGGER_MS } from "./reward-toasts";
 
 export type { LevelUp } from "../lib/levels";
 import type { LevelUp } from "../lib/levels";
+import type { FireworkTheme } from "../lib/fireworks";
+import { Fireworks } from "./fireworks";
 
 const LEVEL_HOLD_MS = 4000;
 const LEVEL_FADE_MS = 600;
@@ -78,7 +80,17 @@ export type Finale = {
   levelUp: LevelUp | null;
   /** The region this boss reveals, if any. */
   nextRegion?: { slug: string; title: string; blurb: string; art: SpriteName };
+  /** Subtle themed fireworks behind the cards (none under reduced motion). */
+  fireworks?: FireworkTheme;
+  /** Party fight: who got what (one stamp per fighter), under your own rewards. */
+  party?: PartySpoil[];
+  /** Party fight: you had already earned this boss's rewards (the clear still counts). */
+  alreadyEarned?: boolean;
+  /** Party member: the clear counts in the leader's world, so card 3 says that instead of a new region. */
+  leaderWorld?: string;
 };
+
+export type PartySpoil = { name: string; color: string; you: boolean; leader: boolean; label: string; amounts: string };
 
 type Entry = { key: string; icon: SpriteName; item: string; amount: string };
 
@@ -95,9 +107,10 @@ export function BossFinale({ finale, onDone }: { finale: Finale; onDone: () => v
     ...(finale.skillName && finale.skillXp ? [{ key: "skill", icon: "scroll" as const, item: `${finale.skillName} skill`, amount: `+${finale.skillXp} XP` }] : [])
   ];
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => { if (event.key === "Escape" && step < 2) { event.preventDefault(); setStep(2); } };
-  const headings = ["Boss cleared!", "Rewards", "Next region"];
+  const headings = ["Boss cleared!", "Rewards", finale.leaderWorld ? "Your party's world" : "Next region"];
   return (
-    <div className="mq-finale-backdrop" data-testid="boss-finale">
+    <div className="mq-finale-backdrop" data-testid="boss-finale" data-party={finale.party ? "true" : undefined}>
+      {finale.fireworks ? <Fireworks theme={finale.fireworks} /> : null}
       <div className="mq-finale mq-panel mq-panel--parchment" role="dialog" aria-modal="false" aria-labelledby="finale-title" onKeyDown={onKeyDown} data-step={step} key={step}>
         <p className="mq-finale__step">{step + 1} / 3</p>
         <h2 id="finale-title" className="mq-finale__title">{headings[step]}</h2>
@@ -112,7 +125,8 @@ export function BossFinale({ finale, onDone }: { finale: Finale; onDone: () => v
             <span className="mq-scroll__rod" aria-hidden="true" />
             <div className="mq-ledger">
             <p className="mq-ledger__head">Spoils of {finale.regionTitle}</p>
-            <ul className="mq-ledger__list" aria-label="Rewards earned">
+            {finale.alreadyEarned ? <p className="mq-ledger__note" data-testid="finale-already-earned">Rewards already earned for this boss. The clear still counts.</p> : null}
+            <ul className="mq-ledger__list" aria-label="Rewards earned" hidden={finale.alreadyEarned}>
               {entries.map((entry, index) => (
                 <li key={entry.key} className="mq-ledger__row" style={{ animationDelay: `${index * TOAST_STAGGER_MS}ms` }}>
                   <span className="mq-ledger__icon"><PixelSprite name={entry.icon} scale={2} /></span>
@@ -121,8 +135,27 @@ export function BossFinale({ finale, onDone }: { finale: Finale; onDone: () => v
                 </li>
               ))}
             </ul>
+            {finale.party ? (
+              <div className="mq-finale-party" data-testid="finale-party">
+                <p className="mq-finale-party__head">Party spoils</p>
+                <ul aria-label="Party spoils">
+                  {finale.party.map((spoil) => (
+                    <li key={spoil.name} className="mq-finale-party__row" data-name={spoil.name}>
+                      <span className="mq-finale-party__who" style={{ ["--c" as string]: spoil.color }}><i aria-hidden="true" />{spoil.you ? "You" : spoil.name}{spoil.leader ? " ♛" : ""}</span>
+                      <span className="mq-finale-party__what"><b>✓ {spoil.label}</b>{spoil.amounts ? <small>{spoil.amounts}</small> : null}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
             </div>
             <span className="mq-scroll__rod" aria-hidden="true" />
+          </div>
+        ) : finale.leaderWorld ? (
+          <div className="mq-finale__body" data-testid="finale-leader-world">
+            <PixelSprite name="party" scale={5} />
+            <p><b>The clear counts in {finale.leaderWorld}&apos;s world.</b></p>
+            <p>Your own map doesn&apos;t change. Beat this boss in your own campaign (or lead a party) to move it.</p>
           </div>
         ) : (
           finale.nextRegion ? (
