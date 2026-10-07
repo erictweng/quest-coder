@@ -113,6 +113,10 @@ TRACKED_NAMES = {
     "steps",
     "count",
     "letter",
+    # Tutorial Island · the Numerology Goblin: the number in the cauldron, the peeked digit and the running values.
+    "num",
+    "digit",
+    "product",
 }
 
 

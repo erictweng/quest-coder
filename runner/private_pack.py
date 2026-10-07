@@ -55,6 +55,15 @@ ALLOWED_PACKS: dict[str, frozenset[str]] = {
         "wobble-whole-dance",
         "boss-home-yet",
     }),
+    # Tutorial Island · optional side boss after Questline 1 (preview until the island is released).
+    "tutorial-island-numerology-goblin": frozenset({
+        "goblin-peek-last-coin",
+        "goblin-snip",
+        "goblin-digit-stew",
+        "goblin-tax-form",
+        "goblin-digits-divide",
+        "boss-shrinking-spell",
+    }),
 }
 
 

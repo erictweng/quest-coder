@@ -18,6 +18,9 @@ const JOUST = joust.slug as string;
 // Questline 4 opens after the island's earlier questlines (every island questline with a lower order).
 const earlier = readdirSync("content/server").filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(`content/server/${f}`, "utf8")))
   .filter((p) => p.island?.kind === "questline" && p.island.order < 4).sort((a, b) => a.island.order - b.island.order);
+// The map shows one stop per island pack: every questline and every optional side boss.
+const islandPacks = readdirSync("content/server").filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(`content/server/${f}`, "utf8")))
+  .filter((p) => p.island?.kind === "questline" || p.island?.kind === "side").length;
 
 async function clearEarlierQuestlines(page: Page) {
   for (const pack of earlier) {
@@ -112,7 +115,7 @@ test("preview mode: a new player chooses Tutorial Island and lands on its first 
   // Map: the island has its own sign, apart from the regions.
   await page.getByRole("button", { name: "Quest Coder home" }).first().click();
   await expect(page.getByRole("button", { name: /Tutorial Island\s*Recommended for beginners/ })).toBeAttached();
-  await expect(page.getByTestId("island-stop")).toHaveCount(earlier.length + 1);
+  await expect(page.getByTestId("island-stop")).toHaveCount(islandPacks);
   await page.reload();
   await expect(page.getByText("Signed in as").first()).toBeVisible();
   await expect(page.getByTestId("start-choice")).toHaveCount(0);

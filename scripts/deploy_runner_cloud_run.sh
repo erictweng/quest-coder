@@ -186,6 +186,10 @@ wobble = json.load(open("content/server/tutorial-island-wobblesworth.json"))
 wrun = lambda source: call("/v1/runs", {"source": source, "packSlug": wobble["slug"], "challengeId": wobble["boss"]["id"], "mode": "submit"})[1]
 checks.append(("island wobblesworth boss: reference passes Submit", wrun(wobble["boss"]["solution"]["code"]).get("passed") is True))
 checks.append(("island wobblesworth boss: checking only one axis fails Submit", wrun(wobble["boss"]["solution"]["code"].replace("return x == 0 and y == 0", "return x == 0")).get("passed") is False))
+goblin = json.load(open("content/server/tutorial-island-numerology-goblin.json"))
+grun = lambda source: call("/v1/runs", {"source": source, "packSlug": goblin["slug"], "challengeId": goblin["boss"]["id"], "mode": "submit"})[1]
+checks.append(("island goblin boss: reference passes Submit", grun(goblin["boss"]["solution"]["code"]).get("passed") is True))
+checks.append(("island goblin boss: adding the digits only once fails Submit", grun(goblin["boss"]["solution"]["code"].replace("    while num >= 10:\n", "    if num >= 10:\n")).get("passed") is False))
 checks.append(("island joust boss: a wrong-order combo fails Submit", jrun(joust["boss"]["solution"]["code"].replace("scroll[-1] + scroll[-2]", "scroll[0] + scroll[1]")).get("passed") is False))
 import glob
 regions = sorted(json.load(open(path))["slug"] for path in glob.glob("content/server/*.json"))

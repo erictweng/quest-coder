@@ -22,6 +22,7 @@ Plan: `.hermes/plans/2026-10-06_tutorial-island.md` (Eric, 2026-10-06). Build or
 | 2 Sir Wobblesworth Walks Home | 80 | 27 | 0 |
 | 3 The Masquerade Ball | 100 | 33 | 0 |
 | 4 The Royal Joust Scorekeeper (finale) | 120 | 40 | 1 (the island's only Shard) |
+| Side boss: The Numerology Goblin (optional, after 1) | 80 | 27 | 0 |
 
 30% to the quests (all different, rising with difficulty), 70% to the boss, like every region. `tests/unit/rewards.test.ts`: campaign bosses give ≥1 Shard; on the island only the finale boss gives one (exactly 1), other island bosses 0; island questline totals match `ISLAND_QUESTLINE_REWARDS` and stay below every campaign region.
 
@@ -83,6 +84,26 @@ API: `POST /api/progress {"action": "choose_start", "choice": "island" | "forest
 - Replay case (`home-detour`): `"UURDDLLR"` → True (he passes the doormat mid-way, walks off, comes back). Generic replay for now.
 - Hidden cases: `wobble_hidden_cases` (blank cards, single steps, a 20,000-step boss card, balanced random cards, a card home on x but one tile off on y; oracle counts letters instead of walking). Runner tests: `runner/tests/test_wobblesworth.py` (references pass, hard-coded examples fail Submit, one-axis checks and "home at any point" fail, swapped U/D fails Quest 3, counting/dict/list styles pass).
 - Unlocks: Quest 1 requires `boss-big-pick`; the Joust's first quest now requires `boss-home-yet`. The Joust e2e specs clear every earlier island questline (read from content), so adding Questline 3 needs no spec change there.
+
+## Side boss: The Numerology Goblin (T4, `status: "preview"`)
+
+`content/server/tutorial-island-numerology-goblin.json`, `"island": {"kind": "side", "after": 1}` (throwaway builder with an oracle check). Mockup: `~/.hermes/cache/scratch/qc-island/side-goblin.html` (approved: G1a, G2a, G3a). Skill: Digits (`%` / `//`, while loops). Boss = LeetCode 258 (Add Digits). Grizzle, Numerology Goblin (licensed, sort of), hates numbers with too many digits: `% 10` is his peek claw, `// 10` his snip claw, the stew in his cauldron is the running total.
+
+| Quest | Signature | Teaches | Difficulty | XP / Gold |
+|---|---|---|---|---|
+| 1 Peek at the Last Coin | `last_digit(n: int) -> int` | `% 10` | 1 | 2 / 1 |
+| 2 Snip! | `drop_last_digit(n: int) -> int` | `// 10` | 1 | 3 / 1 |
+| 3 The Digit Stew (LC 2535's digit-sum half) | `digit_sum(n: int) -> int` | `while n > 0` + running total (two ✏️ lines) | 2 | 5 / 2 |
+| 4 Grizzle's Tax Form (LC 1281) | `subtract_product_and_sum(n: int) -> int` | two running values; a product starts at 1 (two ✏️ lines) | 2 | 6 / 2 |
+| 5 Digits That Divide (LC 2520) | `count_digits(num: int) -> int` | snip a copy, keep the original (two ✏️ lines) | 2 | 8 / 2 |
+| Boss: The Shrinking Spell | `add_digits(num: int) -> int` | a loop around the digit-stew loop (`while num >= 10`) | 3 | 56 / 19, no Shard |
+
+- Optional: not needed to finish the island. Opens after Questline 1's boss (Quest 1 requires `boss-big-pick`); nothing requires the Goblin's boss. Listed after the questlines (dashed card / side flag).
+- Quest 5 is difficulty 2, not the mockup's 3: `tests/unit/rewards.test.ts` wants a harder quest to pay more Gold, and the approved split gives Quests 4 and 5 both 2 Gold.
+- The one-line shortcut `1 + (num - 1) % 9` (num > 0) appears only in the boss's Solution explanation, as "Grizzle's secret", after the loop version (with its `0` guard). The runner test checks no other text shows it.
+- Replay case (`spell-9875`): `9875` → 29 → 11 → 2 (three rounds). Generic replay for now; no cauldron scene yet. The runner also tracks `num`, `digit`, `product`.
+- Hidden cases: `goblin_hidden_cases` (0, one digit, round tens, 2,147,483,647, multiples of 9, random numbers of every length; Quest 5 numbers never contain a 0; oracle reads the decimal string, never `%` / `//`). Runner tests: `runner/tests/test_numerology_goblin.py` (references pass, hard-coded examples fail Submit, adding the digits only once fails, the shortcut without its 0 guard fails, a missing snip hits the loop guard, product = 0 and checking the snipped copy fail, string/recursion/shortcut styles pass).
+- `divmod` isn't available in the runner's builtins, so `q, r = divmod(n, 10)` raises a NameError.
 
 ## Questline 4: The Royal Joust Scorekeeper (T2, `status: "preview"`)
 
