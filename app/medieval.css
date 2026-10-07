@@ -1270,3 +1270,61 @@ body { font-variant-ligatures: no-common-ligatures; }
 .mq-todo-bars { position: absolute; left: 0; right: 0; top: 0; height: 0; z-index: 0; pointer-events: none; }
 .mq-todo-bar { position: absolute; left: 0; right: 0; height: 24px; background: rgba(127, 178, 240, 0.16); border-left: 3px solid var(--mq-sapphire); }
 .mq-gutter-todo { color: var(--mq-sapphire); font-weight: 700; }
+
+/* ── Tutorial Island · the Royal Joust: the Royal Scroll replay scene in the combat log (T3) ──────────────── */
+.mq-js { margin: 0; display: grid; gap: 8px; min-width: 0; }
+.mq-js-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; color: var(--mq-text); }
+.mq-js-step { font-size: 13px; color: var(--mq-textMuted); }
+.mq-js-calls { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.mq-js-call { min-width: 34px; padding: 2px 6px; text-align: center; font-family: var(--font-mono, ui-monospace), monospace; font-weight: 700; font-size: 15px;
+  background: var(--mq-stone2); border: 2px solid var(--mq-stoneLight); color: var(--mq-textMuted); }
+.mq-js-call--C { color: var(--mq-ruby); }
+.mq-js-call--D { color: var(--mq-ember); }
+.mq-js-call--P { color: var(--mq-emerald); }
+/* Done calls: darker stone, no opacity (opacity fails contrast). */
+.mq-js-call.is-done { background: var(--mq-stone); border-color: var(--mq-stone2); }
+.mq-js-call.is-cur { background: var(--mq-gold); border-color: #FFE7A3; color: var(--mq-stone); }
+.mq-js-scene { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 10px; align-items: start; }
+.mq-js-pip { display: grid; place-items: center; padding-top: 18px; }
+.mq-js-scroll { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.mq-js-rod { position: relative; width: 100%; max-width: 300px; height: 14px; background: var(--mq-oakLight); box-shadow: inset 0 -4px 0 var(--mq-oak), 0 3px 0 var(--mq-oakEdge); }
+.mq-js-rod::before, .mq-js-rod::after { content: ""; position: absolute; top: -4px; width: 12px; height: 22px; background: var(--mq-gold); box-shadow: inset 0 -4px 0 var(--mq-goldDark); }
+.mq-js-rod::before { left: -8px; }
+.mq-js-rod::after { right: -8px; }
+.mq-js-sheet { position: relative; width: calc(100% - 24px); max-width: 276px; min-height: 140px; padding: 10px 12px 18px; background: var(--mq-parchment); color: var(--mq-ink);
+  border-left: 3px solid var(--mq-parchmentEdge); border-right: 3px solid var(--mq-parchmentEdge);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 92% calc(100% - 6px), 82% 100%, 70% calc(100% - 5px), 58% 100%, 46% calc(100% - 6px), 34% 100%, 22% calc(100% - 5px), 10% 100%, 0 calc(100% - 6px)); }
+.mq-js-lines { margin: 0; padding: 0; list-style: none; }
+.mq-js-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 0 6px; line-height: 32px; border-bottom: 2px dotted #C8AE7E; }
+.mq-js-val { font-family: var(--font-mono, ui-monospace), monospace; font-weight: 700; font-size: 19px; }
+.mq-js-why { font-size: 13px; color: var(--mq-inkMuted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mq-js-line.is-top { background: #E9D6A4; box-shadow: inset 4px 0 0 var(--mq-inkSapphire); }
+.mq-js-line.is-read { background: #D7E6C6; box-shadow: inset 4px 0 0 var(--mq-inkEmerald); }
+.mq-js-empty { margin: 0; padding: 28px 4px; text-align: center; font-size: 15px; color: var(--mq-inkMuted); }
+.mq-js-empty code { font-size: 14px; color: var(--mq-ink); }
+.mq-js-torn { position: relative; height: 0; }
+.mq-js-ghost { position: absolute; left: 0; right: 0; top: 0; z-index: 2; padding: 0 8px; line-height: 32px; background: var(--mq-parchment); color: var(--mq-inkRuby);
+  font-family: var(--font-mono, ui-monospace), monospace; font-weight: 700; font-size: 19px; text-decoration: line-through; pointer-events: none; }
+.mq-js-stamp { position: absolute; right: 4px; top: 2px; z-index: 3; padding: 0 6px; border: 3px solid var(--mq-inkRuby); color: var(--mq-inkRuby); background: var(--mq-parchment);
+  font-weight: 700; font-size: 15px; letter-spacing: .08em; transform: rotate(-12deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .mq-js-ghost { animation: mq-js-flutter 1.1s ease-in 0.35s forwards; }
+  .mq-js-stamp { animation: mq-js-stamp 0.35s steps(3) both, mq-js-fade 0.3s linear 1.2s forwards; }
+  .mq-js-line.is-new { animation: mq-js-ink 0.5s steps(4); }
+}
+/* Reduced motion: the torn line is simply gone (no stamp left over the new top line); the caption says what happened. */
+@media (prefers-reduced-motion: reduce) { .mq-js-torn { display: none; } }
+@keyframes mq-js-flutter { 0% { transform: none; opacity: 1; } 25% { transform: translate(4px, 6px) rotate(4deg); } 100% { transform: translate(40px, 150px) rotate(38deg); opacity: 0; } }
+@keyframes mq-js-stamp { from { transform: rotate(-12deg) scale(1.8); opacity: 0; } to { transform: rotate(-12deg) scale(1); opacity: 1; } }
+@keyframes mq-js-fade { to { opacity: 0; } }
+@keyframes mq-js-ink { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+.mq-js-say { margin: 0; min-height: 2.6em; font-size: 16px; color: var(--mq-text); }
+.mq-js-say.is-off { color: var(--mq-ember); }
+.mq-js-vars { margin: 0; font-size: 13px; color: var(--mq-textMuted); overflow-wrap: anywhere; }
+.mq-js-vars code { color: var(--mq-textMuted); }
+.mq-js-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; font-size: 13px; color: var(--mq-textMuted); }
+.mq-js-legend b { color: var(--mq-text); }
+.mq-js-key { display: inline-block; width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; }
+.mq-js-key--top { background: #E9D6A4; box-shadow: inset 4px 0 0 var(--mq-inkSapphire); }
+.mq-js-key--read { background: #D7E6C6; box-shadow: inset 4px 0 0 var(--mq-inkEmerald); }
+@media (max-width: 639px) { .mq-js-scene { grid-template-columns: 44px minmax(0, 1fr); } .mq-js-pip svg { width: 44px; height: auto; } }

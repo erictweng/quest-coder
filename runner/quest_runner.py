@@ -82,6 +82,24 @@ TRACKED_NAMES = {
     "curr",
     "next",
     "target",
+    # Tutorial Island · the Royal Joust: the player's scroll (a stack) and the call being handled, for the scroll scene.
+    "scroll",
+    "stack",
+    "scores",
+    "score_list",
+    "record",
+    "records",
+    "points",
+    "st",
+    "res",
+    "result",
+    "ans",
+    "call",
+    "op",
+    "operation",
+    "score",
+    "top",
+    "second",
 }
 
 
