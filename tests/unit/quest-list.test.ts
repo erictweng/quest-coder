@@ -3,14 +3,14 @@ import { test } from "node:test";
 import { actionWord, difficultyOf, filterQuests, progressOf, statusWord, summarise, type QuestRow } from "../../lib/quest-list.ts";
 
 const row = (over: Partial<QuestRow>): QuestRow => ({
-  id: "q", title: "Quest 1: The last jump", brief: "", regionSlug: "forest", regionTitle: "Forest of Patience", topic: "Dynamic Programming",
+  id: "q", title: "Quest 1: The Squirrel Chain", brief: "", regionSlug: "forest", regionTitle: "Forest of Patience", topic: "Dynamic Programming",
   concepts: ["climbing_stairs"], difficulty: 1, isBoss: false, xp: 15, gold: 5, shards: 0, tries: 0, state: "available", ...over
 });
 
 const rows = [
   row({ id: "a", state: "cleared", tries: 2 }),
-  row({ id: "b", title: "Quest 2: The route scroll", difficulty: 2, tries: 3, xp: 30 }),
-  row({ id: "c", title: "Quest 3: Two-slot pouch", difficulty: 3, state: "locked" }),
+  row({ id: "b", title: "Quest 2: The Owl's Ledger", difficulty: 2, tries: 3, xp: 30 }),
+  row({ id: "c", title: "Quest 3: Rows of Roots", difficulty: 3, state: "locked" }),
   row({ id: "boss", title: "Boss: Old Bramblehorn", isBoss: true, difficulty: 3, state: "review", tries: 1, xp: 210 }),
   row({ id: "x", title: "Quest 1: Tide pools", regionSlug: "bay", regionTitle: "Salt Bay", topic: "Two Pointers", concepts: ["two_pointers"] })
 ];
@@ -28,7 +28,7 @@ test("search matches title, region, topic and concepts, word by word", () => {
   assert.deepEqual(f("bramble"), ["boss"]);
   assert.deepEqual(f("two pointers"), ["x"]);
   assert.deepEqual(f("salt tide"), ["x"]);
-  assert.deepEqual(f("  POUCH! "), ["c"]);
+  assert.deepEqual(f("  ROOTS! "), ["c"]);
   assert.deepEqual(f("nothing like this"), []);
 });
 

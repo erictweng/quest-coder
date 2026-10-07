@@ -59,10 +59,10 @@ test("trusted Climbing Stairs journey is submit-gated and durable", async ({ pag
   await page.getByRole("button", { name: "Continue Last Quest" }).click();
 
   const failureCases = [
-    { source: "def count_routes(n)\n    return 1", text: /compile_error|syntax/i },
-    { source: "def count_routes(n):\n    raise Exception('boom')", text: /runtime_error|boom/i },
-    { source: "def count_routes(n):\n    while True:\n        pass", text: /loop_guard|terminate/i, timeout: 15_000 },
-    { source: "import os\ndef count_routes(n):\n    return 1", text: /imports are disabled|runtime_error/i }
+    { source: "def acorn_toll(acorns)\n    return 1", text: /compile_error|syntax/i },
+    { source: "def acorn_toll(acorns):\n    raise Exception('boom')", text: /runtime_error|boom/i },
+    { source: "def acorn_toll(acorns):\n    while True:\n        pass", text: /loop_guard|terminate/i, timeout: 15_000 },
+    { source: "import os\ndef acorn_toll(acorns):\n    return 1", text: /imports are disabled|runtime_error/i }
   ];
   for (const sample of failureCases) {
     await setCode(page, sample.source);
@@ -70,7 +70,7 @@ test("trusted Climbing Stairs journey is submit-gated and durable", async ({ pag
     await expect(page.getByTestId("result-summary")).toContainText(sample.text, { timeout: sample.timeout ?? 5_000 });
   }
 
-  await setCode(page, "def count_routes(n):\n    return 999");
+  await setCode(page, "def acorn_toll(acorns):\n    return 999");
   await page.getByRole("button", { name: "Submit all" }).click();
   // Submit opens on its animation; the case list is one click away.
   await expect(page.getByTestId("submit-moment")).toBeVisible();
@@ -79,7 +79,7 @@ test("trusted Climbing Stairs journey is submit-gated and durable", async ({ pag
   await expect(page.getByTestId("completion-floating-panel")).toHaveCount(0);
 
   // A non-terminating Submit must come back classified, not as a gateway timeout.
-  await setCode(page, "def count_routes(n):\n    while True:\n        pass");
+  await setCode(page, "def acorn_toll(acorns):\n    while True:\n        pass");
   await page.getByRole("button", { name: "Submit all" }).click();
   await expect(page.getByTestId("submit-moment")).toBeVisible({ timeout: 15_000 });
   await page.getByRole("button", { name: "View test cases" }).click();
@@ -225,8 +225,9 @@ test("hints and solutions come from the server", async ({ page, context }) => {
   await page.getByRole("button", { name: "Run basic" }).click();
   await expect(page.getByText("Basic checks passed.")).toBeVisible();
   await page.getByRole("button", { name: "View Animation" }).click();
-  // The replay plays inside the combat log; the notebook stays closed.
-  await expect(page.getByTestId("combat-log").getByTestId("stairs-scene")).toBeVisible();
+  // The replay plays inside the combat log (the generic replay: the staircase is the boss's scene); the notebook stays closed.
+  await expect(page.getByTestId("combat-log").getByTestId("replay-view")).toBeVisible();
+  await expect(page.getByTestId("combat-log").getByTestId("stairs-scene")).toHaveCount(0);
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.getByRole("button", { name: "View test cases" }).click();
 
@@ -572,7 +573,7 @@ test("runner boundary fails closed and hides submit fixtures", async ({ request 
 
   // Hidden-case errors keep their kind but never echo text produced by the submission, except the first failed
   // case: Submit replays it, so that one case is shown in full.
-  const leaky = await request.post("/api/run", { data: { ...run, source: "def count_routes(n):\n    raise ValueError('leak-' + str(n))", mode: "submit" } });
+  const leaky = await request.post("/api/run", { data: { ...run, source: "def acorn_toll(acorns):\n    raise ValueError('leak-' + str(len(acorns)))", mode: "submit" } });
   const leakyPayload = await leaky.json();
   expect(leakyPayload.status).toBe("runtime_error");
   expect(leakyPayload.cases[0].revealed).toBe(true);
@@ -584,7 +585,7 @@ test("runner boundary fails closed and hides submit fixtures", async ({ request 
   expect(lockedHelp.status()).toBe(409);
 
   // A submission returning a non-finite number is graded, not turned into a gateway error.
-  const infinite = await request.post("/api/run", { data: { ...run, source: "def count_routes(n):\n    return float('inf')", mode: "run" } });
+  const infinite = await request.post("/api/run", { data: { ...run, source: "def acorn_toll(acorns):\n    return float('inf')", mode: "run" } });
   expect(infinite.status()).toBe(200);
   expect((await infinite.json()).status).toBe("wrong_answer");
 
@@ -996,27 +997,42 @@ test("big moments: level-up pop-up, first-time boss intro, and the three boss fi
   await expect(page.getByRole("heading", { name: "Binary Search: The Spun Vault" })).toBeVisible();
 });
 
+/** The castle staircase is the boss's scene (the quests teach recursion, the ledger and root rows on other problems). */
+async function openBoss(page: Page) {
+  for (const item of pack.quests) {
+    const response = await page.request.post("/api/run", { data: { source: item.solution.code, packSlug: pack.slug, challengeId: item.id, mode: "submit" } });
+    expect((await response.json()).passed, item.id).toBe(true);
+  }
+  await page.goto(`/?quest=${pack.boss.id}`);
+  await expect(page.getByLabel("Python solution editor")).toBeVisible();
+  const close = page.getByRole("button", { name: "Close boss intro" });
+  if (await close.isVisible({ timeout: 2_000 }).catch(() => false)) await close.click();
+}
+
+const RECURSIVE_BOSS = "class Solution:\n    def climbStairs(self, n: int) -> int:\n        if n <= 1:\n            return 1\n        return self.climbStairs(n - 1) + self.climbStairs(n - 2)\n";
+
 test("castle staircase replays the real run: split knights for recursion, and it fails where the code fails", async ({ page }) => {
+  test.setTimeout(90_000);
   await signIn(page, "Stairs Ranger");
-  await page.getByRole("button", { name: "Continue Last Quest" }).click();
+  await openBoss(page);
   const log = page.getByTestId("combat-log");
   const scene = log.getByTestId("stairs-scene");
 
-  // Correct recursive solution (n = 5).
-  await setCode(page, path[0].solution.code);
+  // Correct recursive solution (the boss replays n = 10).
+  await setCode(page, RECURSIVE_BOSS);
   await page.getByRole("button", { name: "Run basic" }).click();
   await expect(page.getByText("Basic checks passed.")).toBeVisible();
   await page.getByRole("button", { name: "View Animation" }).click();
   await expect(scene).toHaveAttribute("data-mode", "recursion");
   await expect(scene.getByTestId("stairs-knight")).toBeVisible();
   // Step until the first merge: 1 + 1 = 2 on step 2.
-  for (let i = 0; i < 40 && !(await scene.getByTestId("stairs-merge").isVisible()); i += 1) await log.getByRole("button", { name: "Step" }).click();
+  for (let i = 0; i < 120 && !(await scene.getByTestId("stairs-merge").isVisible()); i += 1) await log.getByRole("button", { name: "Step" }).click();
   await expect(scene.getByTestId("stairs-merge")).toHaveText("1 + 1 = 2");
   await expect(scene.getByTestId("stair-2")).toHaveAttribute("data-value", "2");
   // The call tree names the call that just finished and where its answer goes.
-  await expect(scene.getByTestId("stairs-caption")).toContainText("count_routes(2) returns 1 + 1 = 2 → back up to count_routes(3).");
+  await expect(scene.getByTestId("stairs-caption")).toContainText("climbStairs(2) returns 1 + 1 = 2 → back up to climbStairs(3).");
   await expect(scene.getByTestId("call-coin")).toHaveText("2");
-  await expect(scene.getByTestId("call-node").first()).toContainText("count_routes(5)");
+  await expect(scene.getByTestId("call-node").first()).toContainText("climbStairs(10)");
   await expect(scene.getByTestId("call-node").first()).toHaveAttribute("data-status", "waiting");
 
   // Playing paces the climb (about 20 s in total), so it is not over after a second.
@@ -1026,19 +1042,19 @@ test("castle staircase replays the real run: split knights for recursion, and it
   await expect(scene.getByTestId("stairs-outcome")).toHaveCount(0);
   await log.getByRole("button", { name: "Pause" }).click();
   await log.getByRole("button", { name: "⏭" }).click();
-  await expect(scene.getByTestId("stairs-outcome")).toContainText("Summit reached: 8 routes");
-  await expect(scene.getByTestId("stairs-calls")).toHaveText("15 calls");
-  // Repeated work is flagged: count_routes(3) is computed twice.
+  await expect(scene.getByTestId("stairs-outcome")).toContainText("Summit reached: 89 routes");
+  await expect(scene.getByTestId("stairs-calls")).toHaveText("177 calls");
+  // Repeated work is flagged: climbStairs(8) is computed twice.
   await expect(scene.getByTestId("call-seen").first()).toBeVisible();
-  await expect(scene.getByTestId("call-node")).toHaveCount(15);
+  await expect(scene.getByTestId("call-node")).toHaveCount(177);
 
   // A wrong base case: the climb is marked at the step that went wrong and the summit shows the mismatch.
-  await setCode(page, path[0].solution.code.replace("return 1", "return n"));
+  await setCode(page, RECURSIVE_BOSS.replace("return 1", "return n"));
   await page.getByRole("button", { name: "Run basic" }).click();
   await expect(log.getByTestId("cases-panel")).toBeVisible();
   await page.getByRole("button", { name: "View Animation" }).click();
   await log.getByRole("button", { name: "⏭" }).click();
-  await expect(scene.getByTestId("stairs-outcome")).toContainText("Returned 5, expected 8");
+  await expect(scene.getByTestId("stairs-outcome")).toContainText("Returned 55, expected 89");
   await expect(scene.getByTestId("stair-0")).toHaveAttribute("data-wrong", "true");
   await expect(scene.getByTestId("stair-0")).toContainText("should be 1");
 });
@@ -1102,11 +1118,12 @@ test("the Q shortcut can be switched off, and stays off after a reload", async (
 });
 
 test("loop replay plays each step as four beats you can pause and step through", async ({ page }) => {
+  test.setTimeout(90_000);
   await signIn(page, "Beat Ranger");
-  await page.getByRole("button", { name: "Continue Last Quest" }).click();
+  await openBoss(page);
   const log = page.getByTestId("combat-log");
   const scene = log.getByTestId("stairs-scene");
-  await setCode(page, "def count_routes(n):\n    prev, curr = 1, 1\n    for i in range(2, n + 1):\n        prev, curr = curr, prev + curr\n    return curr\n");
+  await setCode(page, "class Solution:\n    def climbStairs(self, n: int) -> int:\n        prev, curr = 1, 1\n        for i in range(2, n + 1):\n            prev, curr = curr, prev + curr\n        return curr\n");
   await page.getByRole("button", { name: "Run basic" }).click();
   await expect(page.getByText("Basic checks passed.")).toBeVisible();
   await page.getByRole("button", { name: "View Animation" }).click();
@@ -1114,7 +1131,7 @@ test("loop replay plays each step as four beats you can pause and step through",
 
   // Step to loop step 3 (step 4 = 2 + 3) and walk its beats with the keyboard.
   const label = log.getByTestId("beat-label");
-  for (let i = 0; i < 40 && !(await label.innerText()).startsWith("Loop step 3 of 4 · beat 1"); i += 1) await log.getByRole("button", { name: "Step ▶" }).click();
+  for (let i = 0; i < 40 && !(await label.innerText()).startsWith("Loop step 3 of 9 · beat 1"); i += 1) await log.getByRole("button", { name: "Step ▶" }).click();
   await expect(scene).toHaveAttribute("data-beat", "add");
   await expect(scene.getByTestId("stairs-merge")).toHaveText("2 + 3 = 5");
   // The pouch uses the player's own names.
@@ -1152,5 +1169,5 @@ test("loop replay plays each step as four beats you can pause and step through",
   await log.getByRole("button", { name: "2×" }).click();
   await expect(log.getByRole("button", { name: "2×" })).toHaveAttribute("aria-pressed", "true");
   await log.getByRole("button", { name: "⏭" }).click();
-  await expect(scene.getByTestId("stairs-outcome")).toContainText("Summit reached: 8 routes");
+  await expect(scene.getByTestId("stairs-outcome")).toContainText("Summit reached: 89 routes");
 });

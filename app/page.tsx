@@ -270,8 +270,9 @@ export default function Home() {
 
   const replay = result?.replay ?? null;
   const events = replay?.events ?? [];
-  // Climbing Stairs packs draw the castle staircase and pace the replay to about 20 seconds.
-  const stairsScene = PACK_BY_SLUG[activeChallenge.packSlug]?.scene.smallInputMode === "stairs";
+  // Climbing Stairs packs draw the castle staircase for the BOSS and pace the replay to about 20 seconds; the Forest's
+  // quests teach recursion, memoization and root rows on other problems, so they keep the generic replay.
+  const stairsScene = PACK_BY_SLUG[activeChallenge.packSlug]?.scene.smallInputMode === "stairs" && activeChallenge.isBoss;
   // Binary-search packs draw the Spun Vault as a row of chests: the example vault before running, the replay after.
   const vaultScene = PACK_BY_SLUG[activeChallenge.packSlug]?.scene.smallInputMode === "row";
   const vaultPreview = useMemo(() => {

@@ -9,6 +9,7 @@ import os
 import secrets
 import sys
 from collections import Counter
+from math import comb
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,37 +31,72 @@ def ways(n: int) -> int:
     return b if n > 0 else 1
 
 
+FOREST_CHAIN_MAX = 50      # the Squirrel Chain's longest line (recursion depth; far below Python's limit)
+FOREST_ROOT_MAX_R = 30     # the Owl's deepest fork: row 30 has 155,117,520 paths, so unmemoised recursion times out
+FOREST_ROWS_MAX_R = 200    # Rows of Roots' deepest row (bottom-up: 20,000 additions, milliseconds)
+
+
+def _acorn_total(acorns: list[int]) -> int:
+    """Independent oracle: a plain loop, never the recursive reference."""
+    total = 0
+    for value in acorns:
+        total += value
+    return total
+
+
+def _acorn_chain(rng: secrets.SystemRandom, n: int) -> list[int]:
+    return [rng.randrange(0, 101) for _ in range(n)]
+
+
 def forest_hidden_cases(challenge_id: str, public_inputs: list[dict], rng: secrets.SystemRandom) -> list[dict]:
-    """Draws new cases within each quest's stated constraints, always including the edges."""
-    if challenge_id == "patience-last-jump":
-        domain, edges = range(1, 11), [1, 10]          # recursive discovery quest: 1 <= n <= 10
-    elif challenge_id == "patience-two-slot-pouch":
-        domain, edges = range(2, 46), [2, 45]          # pouch for ledge i: a = ways(i-2), b = ways(i-1)
+    """The Bet of Old Bramblehorn: fresh squirrel chains, root forks and root rows, edges first, so hard-coded examples
+    fail Submit. The oracles are math.comb and a plain sum, never the reference solutions. The Owl's ledger has forks at
+    row 30 (recursion without a memo exceeds the time limit: that is the lesson); Rows of Roots goes to row 200 and is
+    kept in rising order so a wrong answer is replayed on the smallest failing row."""
+    cases: list[tuple[dict, object]] = []
+    if challenge_id == "patience-squirrel-chain":
+        chains = [[], [0], [100] * FOREST_CHAIN_MAX, _acorn_chain(rng, FOREST_CHAIN_MAX), _acorn_chain(rng, 2),
+                  _acorn_chain(rng, rng.randrange(5, 20)), _acorn_chain(rng, rng.randrange(20, FOREST_CHAIN_MAX)), _acorn_chain(rng, rng.randrange(5, FOREST_CHAIN_MAX))]
+        for acorns in chains:
+            cases.append(({"acorns": acorns}, _acorn_total(acorns)))
+    elif challenge_id == "patience-owls-ledger":
+        r_max = FOREST_ROOT_MAX_R
+        forks = [(0, 0), (1, 1), (r_max, 0), (r_max, r_max), (r_max, r_max // 2), (r_max - 1, r_max // 2 - 1)]
+        while len(forks) < HIDDEN_CASES_PER_CHALLENGE:
+            r = rng.randrange(3, r_max + 1)
+            forks.append((r, rng.randrange(1, r)))
+        for r, c in forks:
+            cases.append(({"r": r, "c": c}, comb(r, c)))
+    elif challenge_id == "patience-rows-of-roots":
+        rows = sorted({1, 3, FOREST_ROWS_MAX_R, FOREST_ROWS_MAX_R - 1, rng.randrange(4, 30), rng.randrange(30, 80), rng.randrange(80, 150), rng.randrange(150, FOREST_ROWS_MAX_R - 1)})
+        while len(rows) < HIDDEN_CASES_PER_CHALLENGE:
+            rows = sorted({*rows, rng.randrange(4, FOREST_ROWS_MAX_R - 1)})
+        for r in rows:
+            cases.append(({"r": r}, [comb(r, k) for k in range(r + 1)]))
+    elif challenge_id == "boss-old-bramblehorn":
+        chosen: list[int] = []
+        for value in [1, 45, *rng.sample(range(1, 46), 45)]:          # boss: 1 <= n <= 45
+            if len(chosen) >= HIDDEN_CASES_PER_CHALLENGE:
+                break
+            if value not in chosen and {"n": value} not in public_inputs:
+                chosen.append(value)
+        rng.shuffle(chosen)
+        for value in chosen:
+            cases.append(({"n": value}, ways(value)))
     else:
-        domain, edges = range(1, 46), [1, 45]          # route scroll and boss: 1 <= n <= 45
+        raise SystemExit(f"no forest cases for {challenge_id}")
     public = {json.dumps(case, sort_keys=True) for case in public_inputs}
-    chosen: list[int] = []
-    for value in [*edges, *rng.sample(list(domain), len(domain))]:
-        if len(chosen) >= HIDDEN_CASES_PER_CHALLENGE:
-            break
-        if value in chosen:
+    seen: set[str] = set()
+    out = []
+    for case_input, expected in cases:
+        key = json.dumps(case_input, sort_keys=True)
+        if key in public or key in seen:
             continue
-        case_input = {"a": ways(value - 2), "b": ways(value - 1)} if challenge_id == "patience-two-slot-pouch" else {"n": value}
-        if json.dumps(case_input, sort_keys=True) in public:
-            continue
-        chosen.append(value)
-    rng.shuffle(chosen)
-    cases = []
-    for value in chosen:
-        if challenge_id == "patience-two-slot-pouch":
-            a, b = ways(value - 2), ways(value - 1)
-            case_input, expected = {"a": a, "b": b}, [b, a + b]
-        elif challenge_id == "patience-route-scroll":
-            case_input, expected = {"n": value}, [ways(i) for i in range(value + 1)]
-        else:
-            case_input, expected = {"n": value}, ways(value)
-        cases.append({"id": f"p-{secrets.token_hex(4)}", "input": case_input, "expected": expected})
-    return cases
+        seen.add(key)
+        out.append({"id": f"p-{secrets.token_hex(4)}", "input": case_input, "expected": expected})
+    if challenge_id != "patience-rows-of-roots":
+        rng.shuffle(out)
+    return out
 
 
 VAULT_SLUG = "spun-vault-binary-search"

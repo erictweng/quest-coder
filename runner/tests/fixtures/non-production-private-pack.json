@@ -11,8 +11,8 @@
       },
       "challenges": [
         {
-          "id": "patience-last-jump",
-          "entrypoint": "count_routes",
+          "id": "patience-squirrel-chain",
+          "entrypoint": "acorn_toll",
           "budget": {
             "enabled": false,
             "unit": "line_step",
@@ -21,42 +21,144 @@
           "tests": {
             "run": [
               {
-                "id": "two-ledges",
+                "id": "one-squirrel",
                 "input": {
-                  "n": 2
+                  "acorns": [
+                    3
+                  ]
+                },
+                "expected": 3
+              },
+              {
+                "id": "three-squirrels",
+                "input": {
+                  "acorns": [
+                    2,
+                    5,
+                    1
+                  ]
+                },
+                "expected": 8
+              },
+              {
+                "id": "five-squirrels",
+                "input": {
+                  "acorns": [
+                    4,
+                    0,
+                    6,
+                    2,
+                    1
+                  ]
+                },
+                "expected": 13
+              }
+            ],
+            "submit": [
+              {
+                "id": "one-squirrel",
+                "input": {
+                  "acorns": [
+                    3
+                  ]
+                },
+                "expected": 3
+              },
+              {
+                "id": "three-squirrels",
+                "input": {
+                  "acorns": [
+                    2,
+                    5,
+                    1
+                  ]
+                },
+                "expected": 8
+              },
+              {
+                "id": "five-squirrels",
+                "input": {
+                  "acorns": [
+                    4,
+                    0,
+                    6,
+                    2,
+                    1
+                  ]
+                },
+                "expected": 13
+              }
+            ],
+            "replayCaseId": "five-squirrels"
+          }
+        },
+        {
+          "id": "patience-owls-ledger",
+          "entrypoint": "root_paths",
+          "budget": {
+            "enabled": false,
+            "unit": "line_step",
+            "failureMode": "hard_fail"
+          },
+          "tests": {
+            "run": [
+              {
+                "id": "fork-2-1",
+                "input": {
+                  "r": 2,
+                  "c": 1
                 },
                 "expected": 2
               },
               {
-                "id": "five-ledges",
+                "id": "fork-6-3",
                 "input": {
-                  "n": 5
+                  "r": 6,
+                  "c": 3
                 },
-                "expected": 8
+                "expected": 20
+              },
+              {
+                "id": "fork-4-2",
+                "input": {
+                  "r": 4,
+                  "c": 2
+                },
+                "expected": 6
               }
             ],
             "submit": [
               {
-                "id": "two-ledges",
+                "id": "fork-2-1",
                 "input": {
-                  "n": 2
+                  "r": 2,
+                  "c": 1
                 },
                 "expected": 2
               },
               {
-                "id": "five-ledges",
+                "id": "fork-6-3",
                 "input": {
-                  "n": 5
+                  "r": 6,
+                  "c": 3
                 },
-                "expected": 8
+                "expected": 20
+              },
+              {
+                "id": "fork-4-2",
+                "input": {
+                  "r": 4,
+                  "c": 2
+                },
+                "expected": 6
               }
             ],
-            "replayCaseId": "five-ledges"
+            "replayCaseId": "fork-4-2"
           }
         },
         {
-          "id": "patience-route-scroll",
-          "entrypoint": "fill_scroll",
+          "id": "patience-rows-of-roots",
+          "entrypoint": "root_row",
           "budget": {
             "enabled": false,
             "unit": "line_step",
@@ -65,157 +167,77 @@
           "tests": {
             "run": [
               {
-                "id": "scroll-2",
+                "id": "row-0",
                 "input": {
-                  "n": 2
+                  "r": 0
                 },
                 "expected": [
-                  1,
-                  1,
-                  2
+                  1
                 ]
               },
               {
-                "id": "scroll-5",
+                "id": "row-2",
                 "input": {
-                  "n": 5
+                  "r": 2
                 },
                 "expected": [
                   1,
-                  1,
                   2,
-                  3,
-                  5,
-                  8
+                  1
                 ]
               },
               {
-                "id": "scroll-10",
+                "id": "row-5",
                 "input": {
-                  "n": 10
+                  "r": 5
                 },
                 "expected": [
                   1,
-                  1,
-                  2,
-                  3,
                   5,
-                  8,
-                  13,
-                  21,
-                  34,
-                  55,
-                  89
+                  10,
+                  10,
+                  5,
+                  1
                 ]
               }
             ],
             "submit": [
               {
-                "id": "scroll-2",
+                "id": "row-0",
                 "input": {
-                  "n": 2
+                  "r": 0
                 },
                 "expected": [
-                  1,
-                  1,
-                  2
+                  1
                 ]
               },
               {
-                "id": "scroll-5",
+                "id": "row-2",
                 "input": {
-                  "n": 5
+                  "r": 2
                 },
                 "expected": [
-                  1,
                   1,
                   2,
-                  3,
+                  1
+                ]
+              },
+              {
+                "id": "row-5",
+                "input": {
+                  "r": 5
+                },
+                "expected": [
+                  1,
                   5,
-                  8
-                ]
-              },
-              {
-                "id": "scroll-10",
-                "input": {
-                  "n": 10
-                },
-                "expected": [
-                  1,
-                  1,
-                  2,
-                  3,
+                  10,
+                  10,
                   5,
-                  8,
-                  13,
-                  21,
-                  34,
-                  55,
-                  89
+                  1
                 ]
               }
             ],
-            "replayCaseId": "scroll-10"
-          }
-        },
-        {
-          "id": "patience-two-slot-pouch",
-          "entrypoint": "next_pair",
-          "budget": {
-            "enabled": false,
-            "unit": "line_step",
-            "failureMode": "hard_fail"
-          },
-          "tests": {
-            "run": [
-              {
-                "id": "ground-to-one",
-                "input": {
-                  "a": 1,
-                  "b": 1
-                },
-                "expected": [
-                  1,
-                  2
-                ]
-              },
-              {
-                "id": "two-to-three",
-                "input": {
-                  "a": 2,
-                  "b": 3
-                },
-                "expected": [
-                  3,
-                  5
-                ]
-              }
-            ],
-            "submit": [
-              {
-                "id": "ground-to-one",
-                "input": {
-                  "a": 1,
-                  "b": 1
-                },
-                "expected": [
-                  1,
-                  2
-                ]
-              },
-              {
-                "id": "two-to-three",
-                "input": {
-                  "a": 2,
-                  "b": 3
-                },
-                "expected": [
-                  3,
-                  5
-                ]
-              }
-            ],
-            "replayCaseId": "two-to-three"
+            "replayCaseId": "row-5"
           }
         },
         {

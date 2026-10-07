@@ -6,7 +6,7 @@
   "status": "validated",
   "metadata": {
     "displayName": "Climbing Stairs",
-    "shortDescription": "Learn 1-DP through a Forest of Patience jump-quest story.",
+    "shortDescription": "Learn 1-DP in the Forest of Patience: win Old Bramblehorn's bet with recursion, a ledger and root rows.",
     "difficulty": "easy",
     "sourceInspiredBy": "Climbing Stairs",
     "originalTextConfirmed": true,
@@ -15,20 +15,20 @@
       "Hermes"
     ],
     "createdAt": "2026-10-02T00:00:00.000Z",
-    "updatedAt": "2026-10-02T00:00:00.000Z",
+    "updatedAt": "2026-10-07T00:00:00.000Z",
     "category": "1-DP",
     "topic": "Dynamic Programming"
   },
   "story": {
     "worldName": "Forest of Patience Dojo",
-    "premise": "A neon forest jump quest trains coders to count every route up a tower of ledges using one-ledge hops and two-ledge Flash Jumps before the MP runs out.",
-    "playerRole": "Dojo climber",
-    "dataMetaphor": "ledges",
-    "targetMetaphor": "summit flag",
+    "premise": "The Forest of Patience is wilting. Deep in the dark, the bitter treant Old Bramblehorn has clenched his roots around the Heartwood shrine and bets that nobody is patient enough to reach him. Ranger Wren presses the last Heartwood Seed into your hands: plant it at the shrine, or the forest dies.",
+    "playerRole": "Seed bearer",
+    "dataMetaphor": "roots and stairs",
+    "targetMetaphor": "Heartwood shrine",
     "readMetaphor": "line step",
     "guide": "Ranger Wren",
-    "victoryText": "Route scroll sealed.",
-    "failureText": "Replay the ledges and find the repeated work."
+    "victoryText": "The Seed takes root. Old Bramblehorn lost his bet, and the forest breathes.",
+    "failureText": "Bramblehorn creaks: 'Lost count? Then you lost the bet.'"
   },
   "concepts": [
     "1-DP",
@@ -53,9 +53,9 @@
     "smallInputMode": "stairs",
     "largeInputMode": "route-scroll",
     "visualTokens": {
-      "read": "MP",
-      "target": "summit flag",
-      "node": "ledge"
+      "read": "patience",
+      "target": "Heartwood shrine",
+      "node": "stair"
     },
     "trackedVariables": [
       "n",
@@ -66,7 +66,13 @@
       "curr",
       "ways",
       "dp",
-      "memo"
+      "memo",
+      "acorns",
+      "rest",
+      "r",
+      "c",
+      "row",
+      "j"
     ],
     "outcomeVisuals": {
       "passed": "route_scroll_glow",
@@ -80,14 +86,14 @@
   },
   "quests": [
     {
-      "id": "patience-last-jump",
+      "id": "patience-squirrel-chain",
       "order": 1,
-      "title": "Quest 1: The last jump",
-      "brief": "Ranger Wren asks you to count short Forest of Patience routes by looking at the final hop or Flash Jump into the summit.",
-      "learningGoal": "See the recurrence: ways(n) = ways(n - 1) + ways(n - 2).",
-      "signature": "count_routes(n) -> int",
-      "entrypoint": "count_routes",
-      "starterCode": "def count_routes(n):\n    # Count routes to ledge n using hops of 1 or 2.\n    pass\n",
+      "title": "Quest 1: The Squirrel Chain",
+      "brief": "Squirrels line the path, each guarding a pile of acorns. You may only ask the first one how many the whole chain holds.",
+      "learningGoal": "Write a recursive function: a base case for the empty chain, and one pile plus the answer for the rest.",
+      "signature": "acorn_toll(acorns: list[int]) -> int",
+      "entrypoint": "acorn_toll",
+      "starterCode": "def acorn_toll(acorns):\n    # acorns: one pile per squirrel, first squirrel first.\n    # Return the total: an empty chain owes 0; otherwise the first pile plus the toll of the rest.\n    pass\n",
       "hints": [
         {
           "id": "h1",
@@ -105,21 +111,40 @@
       "tests": {
         "run": [
           {
-            "id": "two-ledges",
+            "id": "one-squirrel",
             "input": {
-              "n": 2
+              "acorns": [
+                3
+              ]
             },
-            "expected": 2
+            "expected": 3
           },
           {
-            "id": "five-ledges",
+            "id": "three-squirrels",
             "input": {
-              "n": 5
+              "acorns": [
+                2,
+                5,
+                1
+              ]
             },
             "expected": 8
+          },
+          {
+            "id": "five-squirrels",
+            "input": {
+              "acorns": [
+                4,
+                0,
+                6,
+                2,
+                1
+              ]
+            },
+            "expected": 13
           }
         ],
-        "replayCaseId": "five-ledges"
+        "replayCaseId": "five-squirrels"
       },
       "budget": {
         "enabled": false,
@@ -135,41 +160,46 @@
         "gold": 5
       },
       "problem": {
-        "statement": "Given a ledge number n, count how many distinct routes reach ledge n when each move can climb either 1 ledge or 2 ledges.",
-        "gamifiedStatement": "Ranger Wren points at the summit ledge. Every safe route through the Forest of Patience ends with either a normal hop from n - 1 or a Flash Jump from n - 2. Count both route families.",
+        "statement": "Given a list of acorn piles, return the total number of acorns. Solve it recursively: an empty list totals 0; otherwise the answer is the first pile plus the total of the rest of the list.",
+        "gamifiedStatement": "The path into the deep forest is lined with squirrels, each guarding a pile of acorns: Bramblehorn's toll. You can't walk the line (the squirrels bite). You may only ask the first squirrel how many acorns the whole chain holds, and each squirrel can only count its own pile and ask the squirrel behind it. Bramblehorn: \"Count them yourself, if you can reach the last one.\" You: \"I don't have to reach the last one. I just have to ask.\"",
         "inputs": [
-          "n: an integer ledge number where 1 <= n <= 10 for this discovery quest"
+          "acorns: a list of 0 to 50 pile sizes, each a whole number from 0 to 100"
         ],
-        "output": "Return the number of distinct routes to ledge n.",
+        "output": "Return the total number of acorns in the chain.",
         "guarantees": [
-          "n is a positive integer.",
-          "Every move is exactly 1 or 2 ledges.",
-          "The answer fits in a Python integer."
+          "An empty chain owes 0 acorns.",
+          "The toll of a chain is its first pile plus the toll of the rest of the chain.",
+          "The chain is never longer than 50 squirrels, so asking down the whole line is safe."
         ],
         "examples": [
           {
-            "input": "n = 2",
-            "output": "2",
-            "explanation": "Routes are 1+1 and 2."
+            "input": "acorns = [3]",
+            "output": "3",
+            "explanation": "One squirrel, one pile, and the rest of the chain is empty: 3 + 0."
           },
           {
-            "input": "n = 5",
+            "input": "acorns = [2, 5, 1]",
             "output": "8",
-            "explanation": "The route count follows 1, 1, 2, 3, 5, 8 from ledge 0 through ledge 5."
+            "explanation": "The first squirrel answers 2 + toll([5, 1]); the second answers 5 + toll([1]); the last answers 1 + toll([]) = 1."
+          },
+          {
+            "input": "acorns = [4, 0, 6, 2, 1]",
+            "output": "13",
+            "explanation": "Five squirrels, five nested questions, and the answers hop back: 1, 3, 9, 9, 13."
           }
         ]
       },
       "difficulty": 1
     },
     {
-      "id": "patience-route-scroll",
+      "id": "patience-owls-ledger",
       "order": 2,
-      "title": "Quest 2: The route scroll",
-      "brief": "The forest is taller now. Fill one route count per ledge instead of recounting the same vines.",
-      "learningGoal": "Build a bottom-up DP table where each state uses the previous two states.",
-      "signature": "fill_scroll(n) -> List[int]",
-      "entrypoint": "fill_scroll",
-      "starterCode": "def fill_scroll(n):\n    # Return [ways to ledge 0, ways to ledge 1, ..., ways to ledge n].\n    pass\n",
+      "title": "Quest 2: The Owl's Ledger",
+      "brief": "The Owl counts root-paths for one feather per new riddle, and reads repeats from her ledger for free. Don't go bald.",
+      "learningGoal": "Memoize a recursive function: check the ledger before computing, write the answer down after.",
+      "signature": "root_paths(r: int, c: int, memo: dict | None = None) -> int",
+      "entrypoint": "root_paths",
+      "starterCode": "def root_paths(r, c, memo=None):\n    # Fork (r, c): row r below the surface, position c from the left (0 <= c <= r).\n    # Root edges (c == 0 or c == r) have exactly one path.\n    # Every other fork is reached from (r - 1, c - 1) and (r - 1, c).\n    pass\n",
       "hints": [
         {
           "id": "h1",
@@ -187,51 +217,31 @@
       "tests": {
         "run": [
           {
-            "id": "scroll-2",
+            "id": "fork-2-1",
             "input": {
-              "n": 2
+              "r": 2,
+              "c": 1
             },
-            "expected": [
-              1,
-              1,
-              2
-            ]
+            "expected": 2
           },
           {
-            "id": "scroll-5",
+            "id": "fork-6-3",
             "input": {
-              "n": 5
+              "r": 6,
+              "c": 3
             },
-            "expected": [
-              1,
-              1,
-              2,
-              3,
-              5,
-              8
-            ]
+            "expected": 20
           },
           {
-            "id": "scroll-10",
+            "id": "fork-4-2",
             "input": {
-              "n": 10
+              "r": 4,
+              "c": 2
             },
-            "expected": [
-              1,
-              1,
-              2,
-              3,
-              5,
-              8,
-              13,
-              21,
-              34,
-              55,
-              89
-            ]
+            "expected": 6
           }
         ],
-        "replayCaseId": "scroll-10"
+        "replayCaseId": "fork-4-2"
       },
       "budget": {
         "enabled": false,
@@ -240,7 +250,7 @@
       },
       "unlock": {
         "requiresQuestIds": [
-          "patience-last-jump"
+          "patience-squirrel-chain"
         ],
         "requiresPassed": true
       },
@@ -249,41 +259,49 @@
         "gold": 10
       },
       "problem": {
-        "statement": "Given n, build a scroll/list where index i stores the number of distinct ways to reach ledge i.",
-        "gamifiedStatement": "The forest is too tall to recount every vine. Ranger Wren gives you a route scroll: write each ledge count once, then use the last two written counts to fill the next ledge.",
+        "statement": "Bramblehorn's roots fork and fork again. Fork (r, c) sits r rows below the surface at position c from the left. The edge forks (c = 0 or c = r) have exactly one path from the surface; every other fork is reached from the two forks above it, (r - 1, c - 1) and (r - 1, c). Return the number of root-paths from the surface to fork (r, c). Repeated riddles must be read from a ledger, not worked out again: hidden forks go as deep as row 30.",
+        "gamifiedStatement": "The Owl knows the root map and will tell you how many root-paths reach any fork, but she charges one feather per new riddle and reads repeats from her ledger for free. A fork reached from two parent forks is the same riddle asked twice; waste feathers and you're bald before the shrine. Bramblehorn: \"My roots fork a thousand times. You'll run out of feathers.\" You: \"Only if I ask the same thing twice.\"",
         "inputs": [
-          "n: an integer ledge number where 1 <= n <= 45"
+          "r: the row, a whole number from 0 to 30",
+          "c: the position, a whole number from 0 to r",
+          "memo: the ledger, a dict that starts as None on the first call"
         ],
-        "output": "Return a list of length n + 1. The value at index i is the number of routes to ledge i.",
+        "output": "Return the number of root-paths from the surface to fork (r, c).",
         "guarantees": [
-          "ways[0] is 1 because standing on the ground counts as one empty route.",
-          "ways[1] is 1.",
-          "For i >= 2, ways[i] = ways[i - 1] + ways[i - 2]."
+          "0 <= c <= r <= 30.",
+          "Edge forks (c = 0 or c = r) have exactly one path.",
+          "paths(r, c) = paths(r - 1, c - 1) + paths(r - 1, c) for every inner fork.",
+          "Row 30 has forks with over 155 million paths: asking every riddle again runs out of time."
         ],
         "examples": [
           {
-            "input": "n = 2",
-            "output": "[1, 1, 2]",
-            "explanation": "Ground has 1 empty route, ledge 1 has 1 route, ledge 2 has 2 routes."
+            "input": "r = 2, c = 1",
+            "output": "2",
+            "explanation": "Fork (2, 1) is reached from (1, 0) and (1, 1), both edges with one path each."
           },
           {
-            "input": "n = 5",
-            "output": "[1, 1, 2, 3, 5, 8]",
-            "explanation": "Each new scroll mark is the sum of the previous two marks."
+            "input": "r = 4, c = 2",
+            "output": "6",
+            "explanation": "paths(3, 1) + paths(3, 2) = 3 + 3. Fork (2, 1) is asked by both: the second time comes from the ledger."
+          },
+          {
+            "input": "r = 6, c = 3",
+            "output": "20",
+            "explanation": "The ledger holds every inner fork once; no riddle is paid for twice."
           }
         ]
       },
       "difficulty": 2
     },
     {
-      "id": "patience-two-slot-pouch",
+      "id": "patience-rows-of-roots",
       "order": 3,
-      "title": "Quest 3: Two-slot pouch",
-      "brief": "Scrolls are heavy. Carry only the two route counts needed for the next ledge.",
-      "learningGoal": "Compress 1-DP tabulation from O(n) space to O(1) space.",
-      "signature": "next_pair(a, b) -> tuple",
-      "entrypoint": "next_pair",
-      "starterCode": "def next_pair(a, b):\n    # a = routes to ledge i-2, b = routes to ledge i-1.\n    # Return the pouch for ledges i-1 and i.\n    pass\n",
+      "title": "Quest 3: Rows of Roots",
+      "brief": "The Owl flew off with her ledger. Draw the root map yourself, from the surface down, each row built only from the row before it.",
+      "learningGoal": "Build the answer bottom-up: start from the base row and compute each new row from the previous one.",
+      "signature": "root_row(r: int) -> list[int]",
+      "entrypoint": "root_row",
+      "starterCode": "def root_row(r):\n    # Row 0 is [1]. Every row starts and ends with 1.\n    # Every inner number is the sum of the two numbers above it in the previous row.\n    # Return row r as a list.\n    pass\n",
       "hints": [
         {
           "id": "h1",
@@ -301,29 +319,41 @@
       "tests": {
         "run": [
           {
-            "id": "ground-to-one",
+            "id": "row-0",
             "input": {
-              "a": 1,
-              "b": 1
+              "r": 0
             },
             "expected": [
-              1,
-              2
+              1
             ]
           },
           {
-            "id": "two-to-three",
+            "id": "row-2",
             "input": {
-              "a": 2,
-              "b": 3
+              "r": 2
             },
             "expected": [
-              3,
-              5
+              1,
+              2,
+              1
+            ]
+          },
+          {
+            "id": "row-5",
+            "input": {
+              "r": 5
+            },
+            "expected": [
+              1,
+              5,
+              10,
+              10,
+              5,
+              1
             ]
           }
         ],
-        "replayCaseId": "two-to-three"
+        "replayCaseId": "row-5"
       },
       "budget": {
         "enabled": false,
@@ -332,7 +362,7 @@
       },
       "unlock": {
         "requiresQuestIds": [
-          "patience-route-scroll"
+          "patience-owls-ledger"
         ],
         "requiresPassed": true
       },
@@ -341,28 +371,33 @@
         "gold": 15
       },
       "problem": {
-        "statement": "Given two consecutive route counts a and b, return the next pair after climbing one more ledge.",
-        "gamifiedStatement": "The full route scroll is heavy. The two-slot pouch only carries the two counts needed for the next ledge: the lower count a and the upper count b.",
+        "statement": "Return row r of the root map as a list. Row 0 is [1]; every row starts and ends with 1, and every inner number is the sum of the two numbers directly above it in the previous row. Build it from row 0 upward: hidden rows go as deep as r = 200.",
+        "gamifiedStatement": "You reach the deepest fork, and the Owl leaves, ledger and all. Bramblehorn laughs through the roots: \"Your clever bird is gone. Start over.\" You: \"I don't need her. I watched how the rows were made.\" Chalk [1] on the first root and fill the rows downward under your own hand: no riddles, no feathers, no asking anyone.",
         "inputs": [
-          "a: routes to the lower previous ledge i - 2",
-          "b: routes to the previous ledge i - 1"
+          "r: the row to draw, a whole number from 0 to 200"
         ],
-        "output": "Return a pair/list/tuple representing (b, a + b), the shifted pouch after one climb.",
+        "output": "Return row r as a list of r + 1 whole numbers.",
         "guarantees": [
-          "a and b are non-negative integers.",
-          "a and b represent consecutive Climbing Stairs route counts.",
-          "Returning a tuple is accepted because the runner normalizes tuples to JSON arrays."
+          "Row 0 is [1].",
+          "Every row starts and ends with 1.",
+          "Each inner number is the sum of the two numbers above it in the previous row.",
+          "Python integers never overflow, so row 200's big numbers are fine."
         ],
         "examples": [
           {
-            "input": "a = 1, b = 1",
-            "output": "[1, 2]",
-            "explanation": "The old upper slot becomes the lower slot, and the new upper slot is 1 + 1."
+            "input": "r = 0",
+            "output": "[1]",
+            "explanation": "The surface root: one number, no rows to build."
           },
           {
-            "input": "a = 13, b = 21",
-            "output": "[21, 34]",
-            "explanation": "Shift the pouch up one ledge: keep 21, then create 13 + 21 = 34."
+            "input": "r = 2",
+            "output": "[1, 2, 1]",
+            "explanation": "Row 1 is [1, 1]; the inner 2 is 1 + 1 from the row above."
+          },
+          {
+            "input": "r = 5",
+            "output": "[1, 5, 10, 10, 5, 1]",
+            "explanation": "Built from [1, 4, 6, 4, 1]: 1+4, 4+6, 6+4, 4+1, with a 1 at each end."
           }
         ]
       },
@@ -373,7 +408,7 @@
     "id": "boss-old-bramblehorn",
     "order": 4,
     "title": "Boss: Old Bramblehorn",
-    "brief": "Clear the real Climbing Stairs problem: count all routes up n steps with 1-step or 2-step moves.",
+    "brief": "The bet is called in. A staircase of living wood rises to the shrine; count every way up with one step or a vault of two, and plant the Seed.",
     "learningGoal": "Solve Climbing Stairs in O(n) time with a 1-DP recurrence.",
     "signature": "class Solution:\n    def climbStairs(self, n: int) -> int",
     "entrypoint": "Solution().climbStairs",
@@ -425,9 +460,9 @@
     },
     "unlock": {
       "requiresQuestIds": [
-        "patience-last-jump",
-        "patience-route-scroll",
-        "patience-two-slot-pouch"
+        "patience-squirrel-chain",
+        "patience-owls-ledger",
+        "patience-rows-of-roots"
       ],
       "requiresPassed": true
     },
@@ -438,7 +473,7 @@
     },
     "problem": {
       "statement": "Given n stairs, count how many distinct ways you can reach the top when each move climbs either 1 stair or 2 stairs.",
-      "gamifiedStatement": "Old Bramblehorn guards the summit gate. To open it, count every legal route through the Forest of Patience without recounting the same ledges again and again.",
+      "gamifiedStatement": "Old Bramblehorn uproots. A staircase of living wood rises from the loam, the lowest steps already splintering. He leans down: \"I bet you can't reach me.\" You: \"...What are all the possibilities to reach him?\" The heavy Seed allows only two moves: one step, or a vault of two. The stairs behind you crumble; there is no going back to recount.",
       "inputs": [
         "n: an integer number of stairs where 1 <= n <= 45"
       ],
@@ -457,7 +492,7 @@
         {
           "input": "n = 5",
           "output": "8",
-          "explanation": "The route counts build as 1, 1, 2, 3, 5, 8, so ledge 5 has 8 routes."
+          "explanation": "The route counts build as 1, 1, 2, 3, 5, 8, so stair 5 has 8 routes."
         }
       ]
     }
@@ -475,7 +510,7 @@
       {
         "id": "review-climbing-stairs-core",
         "title": "Review: Old Bramblehorn rematch",
-        "mutation": "Repeat the boss with saved forest towers to reinforce the 1-DP recurrence."
+        "mutation": "Repeat the boss with new staircases to reinforce the 1-DP recurrence."
       }
     ],
     "rules": {
