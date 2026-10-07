@@ -51,6 +51,8 @@
   },
   "scene": {
     "type": "array",
+    "renderer": "dragon-queue-v1",
+    "smallInputMode": "queue",
     "visualTokens": {
       "read": "pouch",
       "target": "richest chest",
