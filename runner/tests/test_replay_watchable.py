@@ -30,10 +30,11 @@ class ReplayWatchableTests(unittest.TestCase):
             self.assertEqual(tests["replayCaseId"], tests["run"][-1]["id"], challenge["id"])
 
     def test_replay_cases_are_medium_sized_and_short(self):
-        for _, challenge in challenges():
+        for pack, challenge in challenges():
             case = challenge["tests"]["run"][-1]
             n = case["input"].get("n")
-            if n is not None:
+            # n is a staircase only in the stairs scene; elsewhere (the Numerology Goblin's digits) the event cap decides.
+            if n is not None and pack["scene"].get("smallInputMode") == "stairs":
                 self.assertLessEqual(n, MAX_STEPS, f"{challenge['id']} replays n={n}")
             result = run_submission(
                 challenge["solution"]["code"], [case], quest_id=challenge["id"], entrypoint=challenge["entrypoint"],

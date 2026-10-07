@@ -64,6 +64,15 @@ ALLOWED_PACKS: dict[str, frozenset[str]] = {
         "masq-one-of-a-kind",
         "boss-prize-originality",
     }),
+    # Tutorial Island · optional side boss after Questline 1 (preview until the island is released).
+    "tutorial-island-numerology-goblin": frozenset({
+        "goblin-peek-last-coin",
+        "goblin-snip",
+        "goblin-digit-stew",
+        "goblin-tax-form",
+        "goblin-digits-divide",
+        "boss-shrinking-spell",
+    }),
 }
 
 

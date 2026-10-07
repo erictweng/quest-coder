@@ -190,6 +190,10 @@ masq = json.load(open("content/server/tutorial-island-masquerade.json"))
 mrun = lambda source: call("/v1/runs", {"source": source, "packSlug": masq["slug"], "challengeId": masq["boss"]["id"], "mode": "submit"})[1]
 checks.append(("island masquerade boss: reference passes Submit", mrun(masq["boss"]["solution"]["code"]).get("passed") is True))
 checks.append(("island masquerade boss: looking only ahead of each guest fails Submit", mrun("def first_uniq_char(s):\n    for i in range(len(s)):\n        if s[i] not in s[i + 1:]:\n            return i\n    return -1\n").get("passed") is False))
+goblin = json.load(open("content/server/tutorial-island-numerology-goblin.json"))
+grun = lambda source: call("/v1/runs", {"source": source, "packSlug": goblin["slug"], "challengeId": goblin["boss"]["id"], "mode": "submit"})[1]
+checks.append(("island goblin boss: reference passes Submit", grun(goblin["boss"]["solution"]["code"]).get("passed") is True))
+checks.append(("island goblin boss: adding the digits only once fails Submit", grun(goblin["boss"]["solution"]["code"].replace("    while num >= 10:\n", "    if num >= 10:\n")).get("passed") is False))
 checks.append(("island joust boss: a wrong-order combo fails Submit", jrun(joust["boss"]["solution"]["code"].replace("scroll[-1] + scroll[-2]", "scroll[0] + scroll[1]")).get("passed") is False))
 import glob
 regions = sorted(json.load(open(path))["slug"] for path in glob.glob("content/server/*.json"))

@@ -10,8 +10,9 @@ import royalJoust from "../content/public/tutorial-island-royal-joust.json";
 import pickyDragon from "../content/public/tutorial-island-picky-dragon.json";
 import wobblesworth from "../content/public/tutorial-island-wobblesworth.json";
 import masquerade from "../content/public/tutorial-island-masquerade.json";
+import numerologyGoblin from "../content/public/tutorial-island-numerology-goblin.json";
 
-export const PUBLIC_PACKS = [forestOfPatience, spunVault, royalJoust, pickyDragon, wobblesworth, masquerade] as const;
+export const PUBLIC_PACKS = [forestOfPatience, spunVault, royalJoust, pickyDragon, wobblesworth, masquerade, numerologyGoblin] as const;
 
 /** Regions players can see. A pack with status "preview" can be run through the API (for tests) but isn't shown yet. */
 export const RELEASED_PACKS = PUBLIC_PACKS.filter((pack) => pack.status !== "preview");

@@ -1,0 +1,760 @@
+{
+  "schemaVersion": "quest-pack.v0",
+  "id": "tutorial-island-numerology-goblin",
+  "slug": "tutorial-island-numerology-goblin",
+  "title": "The Numerology Goblin",
+  "status": "preview",
+  "island": {
+    "kind": "side",
+    "after": 1
+  },
+  "metadata": {
+    "displayName": "Add Digits",
+    "shortDescription": "Grizzle the Numerology Goblin hates numbers with too many digits. Peek with % 10, snip with // 10, and shrink a pile of gold to one lucky digit. Digits and while loops.",
+    "difficulty": "easy",
+    "sourceInspiredBy": "Add Digits (LeetCode 258)",
+    "originalTextConfirmed": true,
+    "authors": [
+      "Eric Weng",
+      "Hermes"
+    ],
+    "createdAt": "2026-10-06T00:00:00.000Z",
+    "updatedAt": "2026-10-06T00:00:00.000Z",
+    "category": "Digits",
+    "topic": "Digits"
+  },
+  "story": {
+    "worldName": "Tutorial Island · The Numerology Goblin",
+    "premise": "In a cave off the island's path lives Grizzle, Numerology Goblin (licensed, sort of). He hates numbers with too many digits. His two claws do the work: % 10 peeks at the last digit, // 10 snips it off. Every peeked digit goes into the stew in his cauldron (a running total). Still more than one digit? Pour the stew back in and go again, until one lucky digit is left. Optional: skip it and the island still lets you leave.",
+    "playerRole": "Grizzle's apprentice",
+    "dataMetaphor": "the gold count in the cauldron (one digit per coin stack)",
+    "targetMetaphor": "one lucky digit",
+    "readMetaphor": "peeking at the last digit",
+    "guide": "Grizzle",
+    "victoryText": "\"Lucky number! Pleasure doing business. Mostly mine.\" Grizzle cackles and pockets the spare digits.",
+    "failureText": "The stew's gone lumpy. Peek with % 10, snip with // 10, and keep going until one digit is left."
+  },
+  "concepts": [
+    "modulo",
+    "floor_division",
+    "while_loop",
+    "running_total",
+    "running_product",
+    "nested_loops"
+  ],
+  "runtime": {
+    "language": "python",
+    "signature": "def add_digits(num: int) -> int:",
+    "entrypoint": "add_digits",
+    "importsAllowed": [],
+    "timeLimitMs": 2000,
+    "timelineEventCap": 3000
+  },
+  "scene": {
+    "type": "array",
+    "visualTokens": {
+      "read": "last digit",
+      "target": "lucky number",
+      "node": "digit"
+    },
+    "trackedVariables": [
+      "n",
+      "num",
+      "digit",
+      "total",
+      "product",
+      "count"
+    ],
+    "outcomeVisuals": {
+      "passed": "lucky_number",
+      "wrong_answer": "lumpy_stew",
+      "compile_error": "smudged_spell",
+      "runtime_error": "cauldron_boils_over",
+      "over_budget": "stew_too_long",
+      "loop_guard": "stirring_forever",
+      "off_end_read": "empty_cauldron"
+    }
+  },
+  "review": {
+    "enabled": true,
+    "defaultSchedule": [
+      1,
+      3,
+      7,
+      14,
+      30
+    ],
+    "variants": [
+      {
+        "id": "review-numerology-goblin-core",
+        "title": "Review: Grizzle's next customer",
+        "mutation": "A fresh pile of gold to shrink, to keep the peek and snip claws sharp."
+      }
+    ],
+    "rules": {
+      "failedReviewIntervalDays": 1,
+      "solutionAssistedIntervalDays": 1,
+      "heavyHintMaxIntervalDays": 3,
+      "snoozeAllowed": true
+    }
+  },
+  "rewards": {
+    "questline": {
+      "xp": 80,
+      "gold": 27,
+      "questShare": 0.3
+    },
+    "skill": {
+      "id": "digits",
+      "name": "Digits"
+    },
+    "xp": {
+      "solutionAssistedMultiplier": 0.5
+    },
+    "currency": {
+      "gold": {
+        "name": "Gold"
+      },
+      "shards": {
+        "name": "Shards",
+        "bossOnly": true
+      },
+      "shopEnabled": false
+    }
+  },
+  "validation": {
+    "referenceMustPass": true,
+    "linearScanShouldFailBudget": false,
+    "requiredOutcomeFixtures": [
+      "passed",
+      "wrong_answer",
+      "compile_error",
+      "runtime_error",
+      "loop_guard",
+      "off_end_read"
+    ],
+    "maxTimelineEvents": 3000,
+    "originalTextChecklist": {
+      "noCopiedProblemStatement": true,
+      "originalStory": true,
+      "noRealGameCharactersArtLogosMapsOrUi": true
+    },
+    "visualQualityChecklist": {
+      "lineMovementVisible": true,
+      "pointerMovementVisible": true,
+      "sceneMetaphorOriginal": true,
+      "outcomeVisualsDistinct": true
+    }
+  },
+  "oneQuestionMode": {
+    "enabled": true,
+    "activeProblem": "add-digits",
+    "questionBuildOrder": "one-at-a-time",
+    "runSuite": "tests.run",
+    "submitSuite": "tests.submit",
+    "animationReplay": "tests.replayCaseId"
+  },
+  "quests": [
+    {
+      "id": "goblin-peek-last-coin",
+      "order": 1,
+      "title": "Quest 1: Peek at the Last Coin",
+      "brief": "Grizzle only ever reads the last digit. Peek at it: 1234 → 4.",
+      "learningGoal": "% 10 gives the remainder after dividing by 10: the last digit.",
+      "signature": "last_digit(n: int) -> int",
+      "entrypoint": "last_digit",
+      "starterCode": "def last_digit(n: int) -> int:\n    # ✏️ your line here: return the last digit of n\n",
+      "hints": [
+        {
+          "id": "h1",
+          "text": "% gives the remainder: 1234 % 10 is 4, because 1234 = 123 × 10 + 4.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "Dividing by 10 leaves exactly the last digit over, whatever the number.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Replace the ✏️ line with: return n % 10",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "def last_digit(n: int) -> int:\n    return n % 10\n",
+        "explanation": "n % 10 is what's left over after taking out as many tens as fit. Everything except the last digit is a whole number of tens, so the leftover is the last digit: 1234 % 10 is 4, 7 % 10 is 7, 10 % 10 is 0. This is Grizzle's peek claw.",
+        "complexity": {
+          "time": "O(1)",
+          "space": "O(1)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "peek-seven",
+            "input": {
+              "n": 7
+            },
+            "expected": 7
+          },
+          {
+            "id": "peek-ten",
+            "input": {
+              "n": 10
+            },
+            "expected": 0
+          },
+          {
+            "id": "peek-1234",
+            "input": {
+              "n": 1234
+            },
+            "expected": 4
+          }
+        ],
+        "replayCaseId": "peek-1234"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [
+          "boss-big-pick"
+        ],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 2,
+        "gold": 1
+      },
+      "difficulty": 1,
+      "fillIn": true,
+      "problem": {
+        "statement": "n is a whole number, 0 or more. Return its last digit.",
+        "gamifiedStatement": "Grizzle, Numerology Goblin (licensed, sort of), hates numbers with too many digits. He starts every reading the same way: a peek at the very last coin.",
+        "inputs": [
+          "n: a whole number from 0 to 2,147,483,647"
+        ],
+        "output": "Return the last digit of n (0 to 9).",
+        "guarantees": [
+          "n is never negative."
+        ],
+        "examples": [
+          {
+            "input": "n = 1234",
+            "output": "4"
+          },
+          {
+            "input": "n = 7",
+            "output": "7",
+            "explanation": "One digit: it's its own last digit."
+          }
+        ]
+      }
+    },
+    {
+      "id": "goblin-snip",
+      "order": 2,
+      "title": "Quest 2: Snip!",
+      "brief": "Snip the last digit off. 1234 → 123.",
+      "learningGoal": "// 10 divides and throws away the remainder: the number without its last digit.",
+      "signature": "drop_last_digit(n: int) -> int",
+      "entrypoint": "drop_last_digit",
+      "starterCode": "def drop_last_digit(n: int) -> int:\n    # ✏️ your line here: return n without its last digit\n",
+      "hints": [
+        {
+          "id": "h1",
+          "text": "// divides and throws the remainder away: 1234 // 10 is 123.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "A one-digit number has nothing left after the snip: 7 // 10 is 0.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Replace the ✏️ line with: return n // 10",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "def drop_last_digit(n: int) -> int:\n    return n // 10\n",
+        "explanation": "n // 10 counts how many whole tens fit in n, which is n with its last digit snipped off: 1234 // 10 is 123. One / would give 123.4; two slashes keep it a whole number. This is Grizzle's snip claw.",
+        "complexity": {
+          "time": "O(1)",
+          "space": "O(1)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "snip-seven",
+            "input": {
+              "n": 7
+            },
+            "expected": 0
+          },
+          {
+            "id": "snip-ninety",
+            "input": {
+              "n": 90
+            },
+            "expected": 9
+          },
+          {
+            "id": "snip-1234",
+            "input": {
+              "n": 1234
+            },
+            "expected": 123
+          }
+        ],
+        "replayCaseId": "snip-1234"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [
+          "goblin-peek-last-coin"
+        ],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 3,
+        "gold": 1
+      },
+      "difficulty": 1,
+      "fillIn": true,
+      "problem": {
+        "statement": "n is a whole number, 0 or more. Return n with its last digit removed (0 if n has only one digit).",
+        "gamifiedStatement": "Peeked? Now snip! Grizzle's other claw clips the last digit clean off the number.",
+        "inputs": [
+          "n: a whole number from 0 to 2,147,483,647"
+        ],
+        "output": "Return n without its last digit.",
+        "guarantees": [
+          "A one-digit n leaves nothing behind: return 0."
+        ],
+        "examples": [
+          {
+            "input": "n = 1234",
+            "output": "123"
+          },
+          {
+            "input": "n = 7",
+            "output": "0",
+            "explanation": "Snip the only digit and nothing is left."
+          }
+        ]
+      }
+    },
+    {
+      "id": "goblin-digit-stew",
+      "order": 3,
+      "title": "Quest 3: The Digit Stew",
+      "brief": "Peek, add it to the stew, snip, repeat. 1234 → 10.",
+      "learningGoal": "A while loop repeats while its check is true: Quests 1 and 2 inside a loop, with a running total.",
+      "signature": "digit_sum(n: int) -> int",
+      "entrypoint": "digit_sum",
+      "starterCode": "def digit_sum(n: int) -> int:\n    total = 0\n    while n > 0:  # until every digit is snipped\n        # ✏️ your line here: add the last digit to total (Quest 1)\n        # ✏️ your line here: snip the last digit off n (Quest 2)\n    return total\n",
+      "hints": [
+        {
+          "id": "h1",
+          "text": "while repeats as long as its check is true. Forget the snip line and n never shrinks: the loop runs forever (the runner stops it).",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "Peek with n % 10 and add it on: total = total + n % 10 (or total += n % 10).",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Two lines: total = total + n % 10 / n = n // 10",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "def digit_sum(n: int) -> int:\n    total = 0\n    while n > 0:  # until every digit is snipped\n        total = total + n % 10\n        n = n // 10\n    return total\n",
+        "explanation": "Each trip round the loop peeks at the last digit (n % 10), drops it in the stew (total), and snips it off (n // 10). When every digit is snipped, n is 0, the check n > 0 is False and the loop stops. The loop never needs to know how many digits there are. For 0 the loop doesn't run at all and the stew stays 0.",
+        "complexity": {
+          "time": "O(number of digits)",
+          "space": "O(1)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "stew-zero",
+            "input": {
+              "n": 0
+            },
+            "expected": 0
+          },
+          {
+            "id": "stew-38",
+            "input": {
+              "n": 38
+            },
+            "expected": 11
+          },
+          {
+            "id": "stew-1234",
+            "input": {
+              "n": 1234
+            },
+            "expected": 10
+          }
+        ],
+        "replayCaseId": "stew-1234"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [
+          "goblin-snip"
+        ],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 5,
+        "gold": 2
+      },
+      "difficulty": 2,
+      "fillIn": true,
+      "problem": {
+        "statement": "n is a whole number, 0 or more. Return the sum of its digits.",
+        "gamifiedStatement": "Into the cauldron! Grizzle peeks at the last digit, drops it in the stew, snips it off, and goes again until the number is gone. The stew is the sum of every digit.",
+        "inputs": [
+          "n: a whole number from 0 to 2,147,483,647"
+        ],
+        "output": "Return the sum of n's digits.",
+        "guarantees": [
+          "0 has no digits to add: the stew is 0."
+        ],
+        "examples": [
+          {
+            "input": "n = 1234",
+            "output": "10",
+            "explanation": "4 + 3 + 2 + 1, last digit first."
+          },
+          {
+            "input": "n = 0",
+            "output": "0"
+          }
+        ]
+      }
+    },
+    {
+      "id": "goblin-tax-form",
+      "order": 4,
+      "title": "Quest 4: Grizzle's Tax Form",
+      "brief": "All the digits multiplied, minus all the digits added. 234 → 24 − 9 = 15.",
+      "learningGoal": "Two running values in one loop; a product starts at 1, not 0.",
+      "signature": "subtract_product_and_sum(n: int) -> int",
+      "entrypoint": "subtract_product_and_sum",
+      "starterCode": "def subtract_product_and_sum(n: int) -> int:\n    product = 1  # start at 1: 0 would wipe out every multiply\n    total = 0\n    while n > 0:\n        digit = n % 10\n        # ✏️ your line here: multiply product by digit\n        # ✏️ your line here: add digit to total\n        n = n // 10\n    return product - total\n",
+      "hints": [
+        {
+          "id": "h1",
+          "text": "product *= digit is product = product × digit.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "The adding line is the stew from Quest 3, with the digit already peeked for you.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Two lines: product = product * digit / total = total + digit",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "def subtract_product_and_sum(n: int) -> int:\n    product = 1  # start at 1: 0 would wipe out every multiply\n    total = 0\n    while n > 0:\n        digit = n % 10\n        product = product * digit\n        total = total + digit\n        n = n // 10\n    return product - total\n",
+        "explanation": "One loop keeps two running values: product multiplies every digit in, total adds every digit in. product starts at 1 because multiplying by 1 changes nothing (starting at 0 would make every product 0). For 234: product 4 × 3 × 2 = 24, total 4 + 3 + 2 = 9, and 24 − 9 = 15.",
+        "complexity": {
+          "time": "O(number of digits)",
+          "space": "O(1)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "tax-seven",
+            "input": {
+              "n": 7
+            },
+            "expected": 0
+          },
+          {
+            "id": "tax-4421",
+            "input": {
+              "n": 4421
+            },
+            "expected": 21
+          },
+          {
+            "id": "tax-234",
+            "input": {
+              "n": 234
+            },
+            "expected": 15
+          }
+        ],
+        "replayCaseId": "tax-234"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [
+          "goblin-digit-stew"
+        ],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 6,
+        "gold": 2
+      },
+      "difficulty": 2,
+      "fillIn": true,
+      "problem": {
+        "statement": "n is a positive whole number. Return the product of its digits minus the sum of its digits.",
+        "gamifiedStatement": "Grizzle's tax form has two boxes: every digit multiplied together, and every digit added up. The tax is the first box minus the second. Grizzle keeps the tax. Naturally.",
+        "inputs": [
+          "n: a whole number from 1 to 100,000"
+        ],
+        "output": "Return (product of the digits) − (sum of the digits).",
+        "guarantees": [
+          "A 0 digit makes the product 0 (the answer can be negative)."
+        ],
+        "examples": [
+          {
+            "input": "n = 234",
+            "output": "15",
+            "explanation": "4 × 3 × 2 = 24 and 4 + 3 + 2 = 9, so 24 − 9 = 15."
+          },
+          {
+            "input": "n = 4421",
+            "output": "21",
+            "explanation": "1 × 2 × 4 × 4 = 32 and 1 + 2 + 4 + 4 = 11."
+          }
+        ]
+      }
+    },
+    {
+      "id": "goblin-digits-divide",
+      "order": 5,
+      "title": "Quest 5: Digits That Divide",
+      "brief": "Count the digits that divide the whole number evenly. 1248 → 4.",
+      "learningGoal": "Snip a copy, keep the original: the loop shrinks n while num stays whole for the check.",
+      "signature": "count_digits(num: int) -> int",
+      "entrypoint": "count_digits",
+      "starterCode": "def count_digits(num: int) -> int:\n    n = num  # snip a copy, keep num whole\n    count = 0\n    while n > 0:\n        digit = n % 10\n        # ✏️ your line here: if num divides evenly by digit...\n            # ✏️ your line here: ...add 1 to count\n        n = n // 10\n    return count\n",
+      "hints": [
+        {
+          "id": "h1",
+          "text": "\"Divides evenly\" means no remainder: num % digit == 0.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "Check the whole number num, not the shrinking copy n: n has already lost digits.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Two lines: if num % digit == 0: then (indented) count = count + 1",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "def count_digits(num: int) -> int:\n    n = num  # snip a copy, keep num whole\n    count = 0\n    while n > 0:\n        digit = n % 10\n        if num % digit == 0:\n            count = count + 1\n        n = n // 10\n    return count\n",
+        "explanation": "The loop snips the copy n to visit each digit, while num stays whole for the check. num % digit == 0 means the digit divides num with nothing left over. Checking n instead would test a number that has already lost digits: 121 would count 3 instead of 2. A digit that repeats counts every time it appears.",
+        "complexity": {
+          "time": "O(number of digits)",
+          "space": "O(1)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "divide-seven",
+            "input": {
+              "num": 7
+            },
+            "expected": 1
+          },
+          {
+            "id": "divide-121",
+            "input": {
+              "num": 121
+            },
+            "expected": 2
+          },
+          {
+            "id": "divide-1248",
+            "input": {
+              "num": 1248
+            },
+            "expected": 4
+          }
+        ],
+        "replayCaseId": "divide-1248"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [
+          "goblin-tax-form"
+        ],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 8,
+        "gold": 2
+      },
+      "difficulty": 2,
+      "fillIn": true,
+      "problem": {
+        "statement": "num is a positive whole number with no 0 digits. Return how many of its digits divide num with no remainder (count repeated digits every time).",
+        "gamifiedStatement": "Grizzle calls a digit loyal if it divides the whole number evenly. Count the loyal digits, and keep the whole number safe while you snip a copy.",
+        "inputs": [
+          "num: a whole number from 1 to 1,000,000,000, with no 0 digits"
+        ],
+        "output": "Return how many of num's digits divide num evenly.",
+        "guarantees": [
+          "num never contains a 0 digit, so you never divide by 0."
+        ],
+        "examples": [
+          {
+            "input": "num = 121",
+            "output": "2",
+            "explanation": "121 % 1 == 0 twice; 121 % 2 is 1."
+          },
+          {
+            "input": "num = 1248",
+            "output": "4",
+            "explanation": "1, 2, 4 and 8 all divide 1248."
+          }
+        ]
+      }
+    }
+  ],
+  "boss": {
+    "id": "boss-shrinking-spell",
+    "order": 6,
+    "title": "Boss: The Shrinking Spell",
+    "brief": "Shrink the number to one digit by adding its digits, again and again. 38 → 11 → 2.",
+    "learningGoal": "A loop around the digit-stew loop: repeat Quest 3 while the number has more than one digit.",
+    "signature": "def add_digits(num: int) -> int",
+    "entrypoint": "add_digits",
+    "starterCode": "def add_digits(num: int) -> int:\n    \n",
+    "hints": [
+      {
+        "id": "h1",
+        "text": "Make the digit stew (Quest 3), and keep making it while the number has more than one digit.",
+        "cost": "free"
+      },
+      {
+        "id": "h2",
+        "text": "More than one digit means num >= 10. A fresh stew each round: total = 0 inside the outer loop.",
+        "cost": "free"
+      },
+      {
+        "id": "h3",
+        "text": "Outer loop: while num >= 10: … inner loop: the stew from Quest 3 … then num = total. Return num after the outer loop.",
+        "cost": "free"
+      }
+    ],
+    "solution": {
+      "code": "def add_digits(num: int) -> int:\n    while num >= 10:\n        total = 0\n        while num > 0:\n            total += num % 10\n            num = num // 10\n        num = total\n    return num\n",
+      "explanation": "The inner loop is Quest 3's digit stew. The outer loop pours the stew back into the cauldron (num = total) and goes again while num still has two or more digits (num >= 10). A one-digit number (0 included) skips the loop entirely and comes straight back. 9875 → 29 → 11 → 2. Grizzle's secret: the lucky number repeats every 9 numbers (1, 2, …, 9, then 1 again at 10), so for num > 0 it's 1 + (num - 1) % 9, and 0 stays 0: return 0 if num == 0 else 1 + (num - 1) % 9. Spell it out with the loops first; the secret is for showing off.",
+      "complexity": {
+        "time": "O(number of digits)",
+        "space": "O(1)"
+      }
+    },
+    "tests": {
+      "run": [
+        {
+          "id": "spell-zero",
+          "input": {
+            "num": 0
+          },
+          "expected": 0
+        },
+        {
+          "id": "spell-seven",
+          "input": {
+            "num": 7
+          },
+          "expected": 7
+        },
+        {
+          "id": "spell-38",
+          "input": {
+            "num": 38
+          },
+          "expected": 2
+        },
+        {
+          "id": "spell-9875",
+          "input": {
+            "num": 9875
+          },
+          "expected": 2
+        }
+      ],
+      "replayCaseId": "spell-9875"
+    },
+    "budget": {
+      "enabled": false
+    },
+    "unlock": {
+      "requiresQuestIds": [
+        "goblin-peek-last-coin",
+        "goblin-snip",
+        "goblin-digit-stew",
+        "goblin-tax-form",
+        "goblin-digits-divide"
+      ],
+      "requiresPassed": true
+    },
+    "rewards": {
+      "xp": 56,
+      "gold": 19
+    },
+    "difficulty": 3,
+    "problem": {
+      "statement": "num is a whole number, 0 or more. Repeatedly replace num with the sum of its digits until it has only one digit, and return that digit.",
+      "gamifiedStatement": "\"Nine thousand eight hundred and seventy-five gold? Ugh. Far too many digits. Very unlucky. Let Grizzle fix it. Add up the digits. Still more than one? Add those up. Keep going until one digit is left: your lucky number. Grizzle charges nothing. Grizzle just keeps the digits you're not using.\"",
+      "inputs": [
+        "num: a whole number from 0 to 2,147,483,647"
+      ],
+      "output": "Return the single digit left at the end (the lucky number).",
+      "guarantees": [
+        "A number that already has one digit (0 to 9) is its own lucky number."
+      ],
+      "examples": [
+        {
+          "input": "num = 38",
+          "output": "2",
+          "explanation": "3 + 8 = 11, still two digits; 1 + 1 = 2."
+        },
+        {
+          "input": "num = 0",
+          "output": "0",
+          "explanation": "Already one digit: zero rounds."
+        }
+      ]
+    }
+  }
+}

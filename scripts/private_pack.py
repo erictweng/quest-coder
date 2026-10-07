@@ -460,6 +460,72 @@ def masq_hidden_cases(challenge_id: str, public_inputs: list[dict], rng: secrets
     return out
 
 
+GOBLIN_SLUG = "tutorial-island-numerology-goblin"
+GOBLIN_MAX = 2**31 - 1  # LeetCode 258's largest num
+
+
+def _goblin_digits(n: int) -> list[int]:
+    """Independent oracle: reads the decimal string, never % or //."""
+    return [int(c) for c in str(n)]
+
+
+def _goblin_lucky(num: int) -> int:
+    while len(str(num)) > 1:
+        num = sum(_goblin_digits(num))
+    return num
+
+
+def _goblin_no_zero(rng: secrets.SystemRandom, length: int) -> int:
+    return int("".join(rng.choice("123456789") for _ in range(length)))
+
+
+def goblin_hidden_cases(challenge_id: str, public_inputs: list[dict], rng: secrets.SystemRandom) -> list[dict]:
+    """Tutorial Island · the Numerology Goblin: edges first (0, one digit, round tens, the largest num), then random
+    numbers of every length, so hard-coded examples fail Submit. Boss numbers include multiples of 9 and ones that take
+    three rounds."""
+    cases: list[tuple[dict, object]] = []
+    any_n = lambda: rng.randrange(0, 10 ** rng.randrange(1, 11)) % (GOBLIN_MAX + 1)  # noqa: E731
+    if challenge_id in ("goblin-peek-last-coin", "goblin-snip", "goblin-digit-stew"):
+        oracle = {
+            "goblin-peek-last-coin": lambda n: _goblin_digits(n)[-1],
+            "goblin-snip": lambda n: int(str(n)[:-1] or "0"),
+            "goblin-digit-stew": lambda n: sum(_goblin_digits(n)),
+        }[challenge_id]
+        for n in (0, 9, 10, 99, 1_000_000_000, GOBLIN_MAX, any_n(), any_n(), any_n()):
+            cases.append(({"n": n}, oracle(n)))
+    elif challenge_id == "goblin-tax-form":
+        def tax(n: int) -> int:
+            product = 1
+            for d in _goblin_digits(n):
+                product *= d
+            return product - sum(_goblin_digits(n))
+        for n in (1, 10, 99_999, 100_000, rng.randrange(11, 100), rng.randrange(100, 10_000), rng.randrange(10_000, 100_001), _goblin_no_zero(rng, 5)):
+            cases.append(({"n": n}, tax(n)))
+    elif challenge_id == "goblin-digits-divide":
+        def loyal(num: int) -> int:
+            return sum(1 for d in _goblin_digits(num) if num % d == 0)
+        for num in (1, 9, 111_111_111, 999_999_999, 987_654_321, 122, _goblin_no_zero(rng, rng.randrange(2, 5)),
+                    _goblin_no_zero(rng, rng.randrange(5, 10)), _goblin_no_zero(rng, 9)):
+            cases.append(({"num": num}, loyal(num)))
+    elif challenge_id == "boss-shrinking-spell":
+        for num in (9, 10, 18, 19, 99, 199, 999_999_999, GOBLIN_MAX, 9 * rng.randrange(2, GOBLIN_MAX // 9),
+                    rng.randrange(10, 1000), rng.randrange(1000, 10**6), rng.randrange(10**6, GOBLIN_MAX + 1), any_n()):
+            cases.append(({"num": num}, _goblin_lucky(num)))
+    else:
+        raise SystemExit(f"no numerology goblin cases for {challenge_id}")
+    public = {json.dumps(case, sort_keys=True) for case in public_inputs}
+    seen: set[str] = set()
+    out = []
+    for case_input, expected in cases:
+        key = json.dumps(case_input, sort_keys=True)
+        if key in public or key in seen:
+            continue
+        seen.add(key)
+        out.append({"id": f"p-{secrets.token_hex(4)}", "input": case_input, "expected": expected})
+    rng.shuffle(out)
+    return out
+
+
 # One hidden-case generator per region. A region without one can't be packed (generation fails loudly).
 HIDDEN_CASE_GENERATORS = {
     FOREST_SLUG: forest_hidden_cases,
@@ -468,6 +534,7 @@ HIDDEN_CASE_GENERATORS = {
     DRAGON_SLUG: dragon_hidden_cases,
     WOBBLE_SLUG: wobble_hidden_cases,
     MASQ_SLUG: masq_hidden_cases,
+    GOBLIN_SLUG: goblin_hidden_cases,
 }
 
 

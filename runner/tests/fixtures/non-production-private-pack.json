@@ -2648,6 +2648,366 @@
           }
         }
       ]
+    },
+    {
+      "schemaVersion": "quest-private-pack.v1",
+      "slug": "tutorial-island-numerology-goblin",
+      "runtime": {
+        "timeLimitMs": 2000,
+        "timelineEventCap": 3000
+      },
+      "challenges": [
+        {
+          "id": "goblin-peek-last-coin",
+          "entrypoint": "last_digit",
+          "budget": {
+            "enabled": false
+          },
+          "tests": {
+            "run": [
+              {
+                "id": "peek-seven",
+                "input": {
+                  "n": 7
+                },
+                "expected": 7
+              },
+              {
+                "id": "peek-ten",
+                "input": {
+                  "n": 10
+                },
+                "expected": 0
+              },
+              {
+                "id": "peek-1234",
+                "input": {
+                  "n": 1234
+                },
+                "expected": 4
+              }
+            ],
+            "submit": [
+              {
+                "id": "peek-seven",
+                "input": {
+                  "n": 7
+                },
+                "expected": 7
+              },
+              {
+                "id": "peek-ten",
+                "input": {
+                  "n": 10
+                },
+                "expected": 0
+              },
+              {
+                "id": "peek-1234",
+                "input": {
+                  "n": 1234
+                },
+                "expected": 4
+              }
+            ],
+            "replayCaseId": "peek-1234"
+          }
+        },
+        {
+          "id": "goblin-snip",
+          "entrypoint": "drop_last_digit",
+          "budget": {
+            "enabled": false
+          },
+          "tests": {
+            "run": [
+              {
+                "id": "snip-seven",
+                "input": {
+                  "n": 7
+                },
+                "expected": 0
+              },
+              {
+                "id": "snip-ninety",
+                "input": {
+                  "n": 90
+                },
+                "expected": 9
+              },
+              {
+                "id": "snip-1234",
+                "input": {
+                  "n": 1234
+                },
+                "expected": 123
+              }
+            ],
+            "submit": [
+              {
+                "id": "snip-seven",
+                "input": {
+                  "n": 7
+                },
+                "expected": 0
+              },
+              {
+                "id": "snip-ninety",
+                "input": {
+                  "n": 90
+                },
+                "expected": 9
+              },
+              {
+                "id": "snip-1234",
+                "input": {
+                  "n": 1234
+                },
+                "expected": 123
+              }
+            ],
+            "replayCaseId": "snip-1234"
+          }
+        },
+        {
+          "id": "goblin-digit-stew",
+          "entrypoint": "digit_sum",
+          "budget": {
+            "enabled": false
+          },
+          "tests": {
+            "run": [
+              {
+                "id": "stew-zero",
+                "input": {
+                  "n": 0
+                },
+                "expected": 0
+              },
+              {
+                "id": "stew-38",
+                "input": {
+                  "n": 38
+                },
+                "expected": 11
+              },
+              {
+                "id": "stew-1234",
+                "input": {
+                  "n": 1234
+                },
+                "expected": 10
+              }
+            ],
+            "submit": [
+              {
+                "id": "stew-zero",
+                "input": {
+                  "n": 0
+                },
+                "expected": 0
+              },
+              {
+                "id": "stew-38",
+                "input": {
+                  "n": 38
+                },
+                "expected": 11
+              },
+              {
+                "id": "stew-1234",
+                "input": {
+                  "n": 1234
+                },
+                "expected": 10
+              }
+            ],
+            "replayCaseId": "stew-1234"
+          }
+        },
+        {
+          "id": "goblin-tax-form",
+          "entrypoint": "subtract_product_and_sum",
+          "budget": {
+            "enabled": false
+          },
+          "tests": {
+            "run": [
+              {
+                "id": "tax-seven",
+                "input": {
+                  "n": 7
+                },
+                "expected": 0
+              },
+              {
+                "id": "tax-4421",
+                "input": {
+                  "n": 4421
+                },
+                "expected": 21
+              },
+              {
+                "id": "tax-234",
+                "input": {
+                  "n": 234
+                },
+                "expected": 15
+              }
+            ],
+            "submit": [
+              {
+                "id": "tax-seven",
+                "input": {
+                  "n": 7
+                },
+                "expected": 0
+              },
+              {
+                "id": "tax-4421",
+                "input": {
+                  "n": 4421
+                },
+                "expected": 21
+              },
+              {
+                "id": "tax-234",
+                "input": {
+                  "n": 234
+                },
+                "expected": 15
+              }
+            ],
+            "replayCaseId": "tax-234"
+          }
+        },
+        {
+          "id": "goblin-digits-divide",
+          "entrypoint": "count_digits",
+          "budget": {
+            "enabled": false
+          },
+          "tests": {
+            "run": [
+              {
+                "id": "divide-seven",
+                "input": {
+                  "num": 7
+                },
+                "expected": 1
+              },
+              {
+                "id": "divide-121",
+                "input": {
+                  "num": 121
+                },
+                "expected": 2
+              },
+              {
+                "id": "divide-1248",
+                "input": {
+                  "num": 1248
+                },
+                "expected": 4
+              }
+            ],
+            "submit": [
+              {
+                "id": "divide-seven",
+                "input": {
+                  "num": 7
+                },
+                "expected": 1
+              },
+              {
+                "id": "divide-121",
+                "input": {
+                  "num": 121
+                },
+                "expected": 2
+              },
+              {
+                "id": "divide-1248",
+                "input": {
+                  "num": 1248
+                },
+                "expected": 4
+              }
+            ],
+            "replayCaseId": "divide-1248"
+          }
+        },
+        {
+          "id": "boss-shrinking-spell",
+          "entrypoint": "add_digits",
+          "budget": {
+            "enabled": false
+          },
+          "tests": {
+            "run": [
+              {
+                "id": "spell-zero",
+                "input": {
+                  "num": 0
+                },
+                "expected": 0
+              },
+              {
+                "id": "spell-seven",
+                "input": {
+                  "num": 7
+                },
+                "expected": 7
+              },
+              {
+                "id": "spell-38",
+                "input": {
+                  "num": 38
+                },
+                "expected": 2
+              },
+              {
+                "id": "spell-9875",
+                "input": {
+                  "num": 9875
+                },
+                "expected": 2
+              }
+            ],
+            "submit": [
+              {
+                "id": "spell-zero",
+                "input": {
+                  "num": 0
+                },
+                "expected": 0
+              },
+              {
+                "id": "spell-seven",
+                "input": {
+                  "num": 7
+                },
+                "expected": 7
+              },
+              {
+                "id": "spell-38",
+                "input": {
+                  "num": 38
+                },
+                "expected": 2
+              },
+              {
+                "id": "spell-9875",
+                "input": {
+                  "num": 9875
+                },
+                "expected": 2
+              }
+            ],
+            "replayCaseId": "spell-9875"
+          }
+        }
+      ]
     }
   ]
 }
