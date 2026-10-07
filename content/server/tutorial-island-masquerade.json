@@ -52,6 +52,8 @@
   },
   "scene": {
     "type": "array",
+    "renderer": "masquerade-line-v1",
+    "smallInputMode": "tally",
     "visualTokens": {
       "read": "mask",
       "target": "one-of-a-kind guest",

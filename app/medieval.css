@@ -1554,3 +1554,61 @@ body { font-variant-ligatures: no-common-ligatures; }
   .mq-gc-grizzle svg { width: 48px; height: auto; }
   .mq-gc-dg { width: 26px; height: 36px; font-size: 19px; }
 }
+
+/* ── Tutorial Island · the Masquerade Ball: the Masquerade Line + tally book replay scene in the combat log ──────────
+   Masks are palette colours with stone letters (pairs in MEDIEVAL_TEXT_PAIRS); copied masks turn stone2 with muted
+   text and a red ✕, never opacity. Long lines squash into stretches (lib/masquerade-line.ts lineLayout). */
+.mq-mb { margin: 0; display: grid; gap: 8px; min-width: 0; }
+.mq-mb, .mq-mb * { font-variant-ligatures: no-common-ligatures; }
+.mq-mb code, .mq-mb-face, .mq-mb-ix, .mq-mb-n, .mq-mb-tm, .mq-mb-stretch span { font-variant-ligatures: none; font-feature-settings: "calt" 0, "liga" 0; }
+.mq-mb-chip { justify-self: start; padding: 1px 8px; font-size: 13px; border: 2px solid var(--mq-stoneLight); color: var(--mq-textMuted); background: var(--mq-stone2); }
+.mq-mb-chip.is-gold { border-color: var(--mq-gold); color: var(--mq-gold); }
+.mq-mb-chip.is-em { border-color: var(--mq-emerald); color: var(--mq-emerald); }
+.mq-mb-line { display: flex; flex-wrap: wrap; gap: 6px 4px; min-width: 0; margin: 0; padding: 0 5px; list-style: none; }
+.mq-mb-g { width: 30px; display: flex; flex-direction: column; align-items: center; gap: 7px; }
+.mq-mb-crown { display: grid; place-items: end center; height: 15px; margin-bottom: -2px; }
+.mq-mb-face { position: relative; width: 30px; height: 30px; display: grid; place-items: center; font-family: var(--mq-digits), var(--font-mono, ui-monospace), monospace; font-weight: 700; font-size: 16px;
+  color: var(--mq-stone); box-shadow: inset -3px -3px 0 rgba(0, 0, 0, 0.25); }
+.mq-mb-ix { font-family: var(--mq-digits), var(--font-mono, ui-monospace), monospace; font-size: 11px; color: var(--mq-textMuted); }
+.mq-mb-g.is-cur .mq-mb-face { outline: 3px solid #FFE7A3; outline-offset: 2px; }
+.mq-mb-g.is-cur .mq-mb-ix { color: var(--mq-gold); font-weight: 700; }
+/* Already counted / walked past: a darker inner wash keeps the letter readable (no opacity). */
+.mq-mb-g.is-counted .mq-mb-face, .mq-mb-g.is-passed .mq-mb-face { box-shadow: inset -3px -3px 0 rgba(0, 0, 0, 0.25), inset 0 0 0 2px var(--mq-stone); }
+.mq-mb-g.is-copied .mq-mb-face { background: var(--mq-stone2); color: var(--mq-textMuted); box-shadow: inset 0 0 0 2px var(--mq-stoneLight); }
+/* Copied: a red ✕ in the slot above the mask (where the crown goes), never over a neighbour. */
+.mq-mb-x { font-style: normal; font-weight: 700; font-size: 15px; line-height: 1; color: var(--mq-ruby); }
+.mq-mb-g.is-uniq .mq-mb-face, .mq-mb-g.is-marked .mq-mb-face { outline: 3px solid var(--mq-emerald); outline-offset: 2px; }
+.mq-mb-g.is-uniq .mq-mb-ix, .mq-mb-g.is-marked .mq-mb-ix { color: var(--mq-emerald); font-weight: 700; }
+.mq-mb-g.is-bad .mq-mb-face { outline: 3px solid var(--mq-ruby); outline-offset: 2px; }
+.mq-mb-g.is-bad .mq-mb-ix, .mq-mb-g.is-twin .mq-mb-ix { color: var(--mq-ruby); font-weight: 700; }
+.mq-mb-g.is-twin .mq-mb-face { outline: 3px dashed var(--mq-ruby); outline-offset: 2px; }
+.mq-mb-g.is-missed .mq-mb-face { outline: 3px dashed var(--mq-emerald); outline-offset: 2px; }
+.mq-mb-stretch { display: grid; align-content: center; justify-items: center; min-width: 44px; height: 32px; margin-top: 18px; padding: 0 6px; border: 2px dashed var(--mq-stoneLight);
+  background: var(--mq-stone); color: var(--mq-textMuted); font-size: 12px; line-height: 1.1; }
+.mq-mb-stretch small { font-size: 10px; }
+.mq-mb-stretch.is-walked { border-style: solid; background: var(--mq-stone2); }
+.mq-mb-empty { margin: 0; font-size: 14px; color: var(--mq-textMuted); }
+.mq-mb-book { min-width: 0; min-height: 70px; padding: 8px 10px; background: var(--mq-parchment); color: var(--mq-ink); border: 3px solid var(--mq-parchmentEdge); box-shadow: 0 3px 0 var(--mq-oakEdge); }
+.mq-mb-book h4 { margin: 0 0 4px; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mq-inkMuted); }
+.mq-mb-book p { margin: 0; font-size: 14px; color: var(--mq-inkMuted); }
+.mq-mb-book.is-none { background: var(--mq-parchment2); }
+.mq-mb-ents { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 86px), 1fr)); gap: 3px 10px; margin: 0; padding: 0; list-style: none; }
+.mq-mb-ent { display: flex; align-items: baseline; gap: 6px; min-width: 0; padding: 1px 4px; border-bottom: 2px dotted #C8AE7E; font-size: 15px; color: var(--mq-ink); }
+.mq-mb-tm { flex: 1; min-width: 0; overflow: hidden; color: var(--mq-inkMuted); letter-spacing: 1px; font-family: var(--font-mono, ui-monospace), monospace; }
+.mq-mb-n { font-family: var(--mq-digits), var(--font-mono, ui-monospace), monospace; font-weight: 700; color: var(--mq-ink); }
+.mq-mb-ent.is-hot { background: #D7E6C6; box-shadow: inset 3px 0 0 var(--mq-inkEmerald); }
+.mq-mb-ent.is-look { background: #E9D6A4; box-shadow: inset 3px 0 0 var(--mq-inkSapphire); }
+.mq-mb-say b { color: var(--mq-gold); }
+.mq-mb-say.is-good { color: var(--mq-emerald); }
+.mq-mb-key-cur { background: var(--mq-stone2); outline: 3px solid #FFE7A3; outline-offset: -3px; }
+.mq-mb-key-bad { outline: 3px solid var(--mq-ruby); outline-offset: -3px; }
+.mq-mb-key-twin { outline: 3px dashed var(--mq-ruby); outline-offset: -3px; }
+.mq-mb-key-match { outline: 3px solid var(--mq-emerald); outline-offset: -3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .mq-mb-g.is-cur .mq-mb-face { animation: mq-mb-hop 0.3s steps(3); }
+  .mq-mb-ent.is-hot { animation: mq-mb-ink 0.35s steps(3); }
+  .mq-mb-x { animation: mq-mb-stamp 0.25s steps(2); }
+}
+@keyframes mq-mb-hop { 50% { transform: translateY(-4px); } }
+@keyframes mq-mb-ink { from { background: var(--mq-parchment); } }
+@keyframes mq-mb-stamp { from { transform: scale(1.8); } }

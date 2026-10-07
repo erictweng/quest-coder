@@ -50,7 +50,9 @@ export const MEDIEVAL_TEXT_PAIRS = [
   ...(["text", "gold"] as const).flatMap((fg) => [pair(fg, "leather"), pair(fg, "leatherLight")]),
   pair("inkBlue", "parchment"),
   pair("inkBlue", "parchment2"),
-  pair("parchment", "inkRuby") // friends request count badge
+  pair("parchment", "inkRuby"), // friends request count badge
+  // The Masquerade Ball: letter masks (stone letters on palette colours).
+  ...(["emerald", "ruby", "sapphire", "amethyst", "ember"] as const).map((bg) => pair("stone", bg))
 ];
 
 /** Swatches shown on the style tile, with the background each one is checked against. */

@@ -35,7 +35,7 @@ Plan: `.hermes/plans/2026-10-06_tutorial-island.md` (Eric, 2026-10-06). Build or
 
 ### Release (T5)
 
-All five island packs are `status: "validated"`: the island shows on the map, Campaigns and Quests, and new players get the first-login choice. Replays: the Joust has the Royal Scroll scene; the other four packs use the generic replay until their scenes ship. A future island pack can still be added as `preview` and stays hidden until it's flipped.
+All five island packs are `status: "validated"`: the island shows on the map, Campaigns and Quests, and new players get the first-login choice. Replays: every island pack has its own combat-log scene (the Joust's Royal Scroll, the Dragon's Marigold's Queue, Wobblesworth's Dance Card, the Masquerade Line, the Goblin's Grizzle's Cauldron); quests a scene doesn't fit keep the generic replay. A future island pack can still be added as `preview` and stays hidden until it's flipped.
 
 ### Before release (still applies to `preview` packs)
 
@@ -118,7 +118,7 @@ The Dragon's replay scene in the combat log (`scene.smallInputMode: "queue"`): p
 - Quest 2 is difficulty 2 (the mockup said 1): `tests/unit/rewards.test.ts` requires a harder quest to pay strictly more Gold, and Quests 2 and 3 both pay 2 Gold. Rewards are unchanged.
 - Dictionaries are graded by content, not key order (`{"d": 3, "a": 1}` == `{"a": 1, "d": 3}`).
 - Boss length: up to 20,000 guests (LeetCode allows 100,000). At 100,000 a beginner's `s.count(s[i])` per guest runs past the time limit; at 20,000 it passes in about 0.25 s.
-- Replay case (`prize-loveleetcode`): `"loveleetcode"` → 2 (48 events with the reference). Generic replay for now; the ballroom scene comes later.
+- Replay case (`prize-loveleetcode`): `"loveleetcode"` → 2 (48 events with the reference). Replay scene: the Masquerade Line (below).
 - Hidden cases: `masq_hidden_cases` (empty lines, one guest, all copied, the unique guest first / last / after copies of earlier guests, 1,000-guest quest lines, 20,000-guest boss lines; oracle uses `Counter`, never the reference loop). Runner tests: `runner/tests/test_masquerade.py` (references pass, hard-coded examples fail Submit, looking only ahead / one pass / no -1 / returning the letter fail the boss, the last palindrome fails Quest 1, `len(sentence) >= 26` fails Quest 4 on Submit, `count` / `get` / comprehension styles pass).
 - Unlocks: Quest 1 requires `boss-home-yet`; the Joust's first quest now requires `boss-prize-originality`.
 
@@ -193,6 +193,17 @@ Wobblesworth's replay scene in the combat log (`scene.smallInputMode: "dance"`):
 - End frame reads what the code returned against where he stands: "Card finished on his own doormat, (0, 0). return True."; only x checked → "Your code said True: it only checked x == 0, but y is -1." in the turnips; returning the moment he touches the doormat → "said True after step 6, with "LR" still on the card", unread steps dashed, and a Run that passes this way still gets the ember "Right only by luck" caption. Any final tile that isn't home gets a turnip. Code that never walks (`moves.count(...)`) gets no invented steps.
 - Long cards (hidden 20,000 letters on a failed Submit): the card folds into "… N before / … N more" around the current step, the grid caps at 13 × 13 tiles around him with edge arrows (and a note pointing to the doormat when it's off the map), more than 40 passes play as the first 12 steps, ~12 folded skip frames and the last 6; a recording cut at the event cap says how many steps it follows and never puts him in the turnips.
 - Mini quests: Q1 `count_steps` and Q2 `count_letter` show the card only with the counted letters lit ("U isn't an L, but your code counted it"); Q3 `take_step` one step from the given tile; Q4 `walk_path` the whole walk ending on the returned tile. Before the first Run: the example card and his start tile (never the answer).
+
+## The Masquerade Line scene
+
+The Masquerade Ball's replay scene in the combat log (`scene.smallInputMode: "tally"`): pure state in `lib/masquerade-line.ts`, renderer `components/replay/masquerade-line.tsx`.
+
+- The guests stand in one line, one coloured letter-mask each (palette colours, stone letters; the Duke's D is gold), index under each; the parchment tally book below is the player's own dict (tracked `book`), with a pass chip on top.
+- Strings record no `read` events, so frames come from the code's loops as recorded: a loop header is a line the code jumps back to (same call depth); each iteration starts where the header is followed by the body's first line. Pass 1 = the loop whose iterations change the book, one frame per guest (the changed tally green, the editor on the line that wrote it); pass 2 = the next loop, one frame per guest looked up (`i`, else the iteration number), the read tally sapphire, copied masks grey with a red ✕, a 1 outlined emerald. A loop that ran once (one guest, or a return on the first look) falls back to new values of `i`; a book that fills without a loop (`Counter`, a comprehension) is one "fills in one go" frame.
+- Pass 1 plays fast (480 ms a guest), pass 2 slower (1.1 s, 1.5 s on a 1) (Eric 9a). End: the Prize of Originality crown over the guest the code returned ("Guest 2 wins the Prize of Originality.").
+- Wrong code is drawn as it ran. No book at all (e.g. looking only ahead, `s[i] not in s[i + 1:]`): chip "One walk · no book", book panel "No tally book in your code.", one frame per guest the code stood at. Only the end frame uses the true tallies, to point at the copy (Eric 7a): the crowned guest red, the nearest copy dashed red, "Your code crowned guest 1 (A), but guest 0 wears A too… Everyone came in pairs, so the answer is -1."
+- Long lines (a failed Submit on 1,000-20,000 guests, Eric 8a): past 24 guests the line squashes the stretch already walked (and the stretch still waiting) into boxes, as the Spun Vault row does; a pass with more than 40 guests keeps its first and last 12 as frames and folds the middle into one. A recording cut by the 3,000-event cap still ends on what the code returned and says the line was too long to film.
+- Before the first Run: the example line and an empty book (never the answer). Mini quests: Q2 (one walk counting one mask, `count`), Q3 (pass 1 only, ends on the full book), Q5 (pass 2 marks every 1 on `found`) use the scene; Q1 (words) and Q4 (sentence) keep the generic replay.
 
 ## Mini quests vs boss
 
