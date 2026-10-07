@@ -1391,6 +1391,64 @@ body { font-variant-ligatures: no-common-ligatures; }
 .mq-finale-party__what { display: grid; min-width: 0; font-size: 14px; color: var(--mq-ink); }
 .mq-finale-party__what small { font-size: 13px; color: var(--mq-inkMuted); overflow-wrap: anywhere; }
 
+/* ── Tutorial Island · Sir Wobblesworth: the Dance Card scene (components/replay/wobble-dance.tsx) ──
+   Card tiles on stone (text / gold / ember / emerald only: MEDIEVAL_TEXT_PAIRS), a grass grid with no text on it, axis
+   labels on stone. The grid is minmax(0, 1fr) columns capped at 34px so a 13-tile map fits a 390px phone. */
+.mq-wq { margin: 0; display: grid; gap: 8px; min-width: 0; }
+.mq-wq[data-kind="preview"] { margin-bottom: 14px; }
+.mq-wq-count { font-weight: 400; color: var(--mq-textMuted); }
+.mq-wq-card { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.mq-wq-tile { min-width: 36px; padding: 2px 5px; text-align: center; font-family: var(--font-mono, ui-monospace), monospace; font-weight: 700; font-size: 15px;
+  font-variant-ligatures: none; color: var(--mq-text); background: var(--mq-stone2); border: 2px solid var(--mq-stoneLight); }
+.mq-wq-arrow { margin-left: 2px; font-size: 13px; }
+.mq-wq-tile.is-done { background: var(--mq-stone); border-color: var(--mq-stone2); color: var(--mq-textMuted); }
+.mq-wq-tile.is-cur { background: var(--mq-gold); border-color: #FFE7A3; color: var(--mq-stone); }
+.mq-wq-tile.is-cur.is-off { box-shadow: 0 0 0 2px var(--mq-ember); }
+.mq-wq-tile.is-lit { border-color: var(--mq-emerald); box-shadow: inset 0 -4px 0 var(--mq-emerald); }
+.mq-wq-tile.is-done.is-lit { color: var(--mq-emerald); }
+.mq-wq-tile.is-unread { background: var(--mq-stone2); border: 2px dashed var(--mq-ember); color: var(--mq-ember); }
+.mq-wq-fold { align-self: center; padding: 0 4px; font-size: 13px; color: var(--mq-textMuted); white-space: nowrap; }
+.mq-wq-blank { margin: 0; font-size: 14px; color: var(--mq-textMuted); }
+.mq-wq-blank code { color: var(--mq-text); }
+.mq-wq-mapwrap { min-width: 0; }
+.mq-wq-map { position: relative; display: grid; gap: 2px; padding: 4px; background: var(--mq-stone); border: 3px solid var(--mq-stoneEdge); }
+.mq-wq-map.cut-left { padding-left: 14px; }
+.mq-wq-map.cut-right { padding-right: 14px; }
+.mq-wq-map.cut-up { padding-top: 14px; }
+.mq-wq-map.cut-down { padding-bottom: 14px; }
+.mq-wq-ax { display: grid; place-items: center; min-width: 0; font-size: 11px; color: var(--mq-textMuted); font-family: var(--font-mono, ui-monospace), monospace; overflow: hidden; }
+.mq-wq-cell { position: relative; display: grid; place-items: center; min-width: 0; aspect-ratio: 1; background: #3F6B35; box-shadow: inset 0 0 0 1px #24401F; }
+.mq-wq-cell.is-trod { background: #4E7A3E; }
+.mq-wq-cell.is-trod::before { content: ""; position: absolute; left: 18%; bottom: 18%; width: 18%; height: 18%; background: #C9B27A; }
+.mq-wq-cell.is-home { background: repeating-linear-gradient(90deg, #8A5E37 0 4px, #6B4A2A 4px 8px); box-shadow: inset 0 0 0 3px #3A2414; }
+.mq-wq-cell.is-here { outline: 2px solid var(--mq-gold); outline-offset: -2px; z-index: 1; }
+.mq-wq-cell.is-turnips { background: repeating-linear-gradient(0deg, #6B5530 0 4px, #4F3C1E 4px 8px); }
+.mq-wq-knight { position: relative; z-index: 1; display: grid; place-items: center; width: 100%; height: 100%; }
+.mq-wq-knight svg { width: 82%; height: auto; }
+.mq-wq-turnips { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.mq-wq-turnip { position: absolute; width: 46%; }
+.mq-wq-turnip--a { right: -4%; bottom: -2%; }
+.mq-wq-turnip--b { left: -4%; top: 2%; width: 36%; }
+.mq-wq-turnip svg { display: block; width: 100%; height: auto; }
+.mq-wq-cell.is-turnips .mq-wq-knight { left: -12%; }
+.mq-wq-edge { position: absolute; font-size: 10px; line-height: 1; color: var(--mq-gold); }
+.mq-wq-edge--left { left: 2px; top: 50%; transform: translateY(-50%); }
+.mq-wq-edge--right { right: 2px; top: 50%; transform: translateY(-50%); }
+.mq-wq-edge--up { top: 2px; left: 50%; transform: translateX(-50%); }
+.mq-wq-edge--down { bottom: 2px; left: 50%; transform: translateX(-50%); }
+.mq-wq-note { margin: 4px 0 0; font-size: 13px; color: var(--mq-textMuted); }
+.mq-wq-say.is-good { color: var(--mq-emerald); }
+.mq-wq-key-home { background: repeating-linear-gradient(90deg, #8A5E37 0 3px, #6B4A2A 3px 6px); box-shadow: inset 0 0 0 2px #3A2414; }
+.mq-wq-key-trod { background: #4E7A3E; box-shadow: inset 4px -4px 0 #C9B27A; }
+.mq-wq-key-cur { background: var(--mq-gold); }
+.mq-wq-key-lit { background: var(--mq-stone2); box-shadow: inset 0 -4px 0 var(--mq-emerald); border: 2px solid var(--mq-emerald); }
+.mq-wq-key-unread { border: 2px dashed var(--mq-ember); }
+/* A small wobble-hop each time he lands on a tile; reduced motion: he simply stands on it. */
+@media (prefers-reduced-motion: no-preference) {
+  .mq-wq-knight { animation: mq-wq-hop 0.45s steps(3); }
+}
+@keyframes mq-wq-hop { 0% { transform: translateY(-30%) rotate(-8deg); } 60% { transform: translateY(-8%) rotate(6deg); } 100% { transform: none; } }
+
 /* ── Tutorial Island · the Picky Dragon: Marigold's Queue replay scene in the combat log ──────────────────── */
 .mq-dq { margin: 0; display: grid; gap: 8px; min-width: 0; }
 .mq-dq-top { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; min-width: 0; }

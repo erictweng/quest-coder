@@ -97,7 +97,7 @@ The Dragon's replay scene in the combat log (`scene.smallInputMode: "queue"`): p
 
 - Pairs: the grader compares `(x, y)` and `[x, y]` the same (both become a JSON list).
 - The boss solution walks the card; its explanation shows the counting shortcut (`count("U") == count("D") and …`) as "another way".
-- Replay case (`home-detour`): `"UURDDLLR"` → True (he passes the doormat mid-way, walks off, comes back). Generic replay for now.
+- Replay case (`home-detour`): `"UURDDLLR"` → True (he passes the doormat mid-way, walks off, comes back). Replay scene: the Dance Card (below).
 - Hidden cases: `wobble_hidden_cases` (blank cards, single steps, a 20,000-step boss card, balanced random cards, a card home on x but one tile off on y; oracle counts letters instead of walking). Runner tests: `runner/tests/test_wobblesworth.py` (references pass, hard-coded examples fail Submit, one-axis checks and "home at any point" fail, swapped U/D fails Quest 3, counting/dict/list styles pass).
 - Unlocks: Quest 1 requires `boss-big-pick`; the Joust's first quest now requires `boss-home-yet`. The Joust e2e specs clear every earlier island questline (read from content), so adding Questline 3 needs no spec change there.
 
@@ -171,6 +171,16 @@ The Joust's replay scene in the combat log (`scene.smallInputMode: "scroll"`): p
 - C: red OBJECTION stamp on the top line, then it tears off and flutters away (reduced motion: simply removed). D / +: the read line(s) green ("read · was scroll[-1]/[-2]"), the new line inks in on top ("new top · scroll[-1]").
 - Call bar (current gold; C ruby, D ember, + emerald; done calls on darker stone, no opacity), story caption, `call` / `scroll` line, the editor's replay line follows the line that changed the scroll. End frame: sunset total.
 - Before the first Run: the example day's calls and a blank scroll (never the answer). Scroll quests (Q2–Q5) use the same scene; Q1 has no scroll.
+
+## The Dance Card scene (Wobblesworth)
+
+Wobblesworth's replay scene in the combat log (`scene.smallInputMode: "dance"`): pure state in `lib/wobble-dance.ts`, renderer `components/replay/wobble-dance.tsx`, sprites `wobblesworth` + `turnip`. No runner change: `x`, `y`, `step`, `steps`, `count`, `letter` were already tracked.
+
+- The Dance Card along the top (one tile per letter with its arrow; read ones on darker stone, the current one gold), over a grass grid with axis labels drawn like a maths graph (U = y + 1 goes up the page), his doormat at (0, 0), footprints on trodden tiles.
+- One frame per loop pass, read from the real timeline: the loop header is the first line the code runs twice, each visit starts a pass, and his tile is the code's own `x` / `y` after it, so a wrong walk is drawn as the code walked it ("your code took him to (3, 1), but one step left from (2, 1) is (1, 1)"). The editor line is the line that moved him. Rotating one-liners per step ("He salutes a goose."); passing the doormat mid-card: "on his doormat! But the card isn't finished: N more steps".
+- End frame reads what the code returned against where he stands: "Card finished on his own doormat, (0, 0). return True."; only x checked → "Your code said True: it only checked x == 0, but y is -1." in the turnips; returning the moment he touches the doormat → "said True after step 6, with "LR" still on the card", unread steps dashed, and a Run that passes this way still gets the ember "Right only by luck" caption. Any final tile that isn't home gets a turnip. Code that never walks (`moves.count(...)`) gets no invented steps.
+- Long cards (hidden 20,000 letters on a failed Submit): the card folds into "… N before / … N more" around the current step, the grid caps at 13 × 13 tiles around him with edge arrows (and a note pointing to the doormat when it's off the map), more than 40 passes play as the first 12 steps, ~12 folded skip frames and the last 6; a recording cut at the event cap says how many steps it follows and never puts him in the turnips.
+- Mini quests: Q1 `count_steps` and Q2 `count_letter` show the card only with the counted letters lit ("U isn't an L, but your code counted it"); Q3 `take_step` one step from the given tile; Q4 `walk_path` the whole walk ending on the returned tile. Before the first Run: the example card and his start tile (never the answer).
 
 ## Mini quests vs boss
 

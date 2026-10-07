@@ -52,6 +52,8 @@
   },
   "scene": {
     "type": "array",
+    "renderer": "wobble-dance-v1",
+    "smallInputMode": "dance",
     "visualTokens": {
       "read": "step",
       "target": "doormat",
