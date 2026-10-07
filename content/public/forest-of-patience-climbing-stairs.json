@@ -460,6 +460,75 @@
           "explanation": "The route counts build as 1, 1, 2, 3, 5, 8, so ledge 5 has 8 routes."
         }
       ]
+    },
+    "story": {
+      "intro": {
+        "beats": [
+          {
+            "picture": "bramblehorn/shrine",
+            "caption": "The map ends at the Heartwood shrine. The Seed is warm in your hand.",
+            "ms": 2500
+          },
+          {
+            "picture": "bramblehorn/uproot",
+            "caption": "Old Bramblehorn uproots.",
+            "ms": 3000
+          },
+          {
+            "picture": "bramblehorn/stairs",
+            "caption": "A staircase of living wood rises from the loam. The lowest steps are already splintering.",
+            "ms": 3500
+          },
+          {
+            "picture": "bramblehorn/taunt",
+            "caption": "I bet you can't reach me.",
+            "kind": "taunt",
+            "ms": 3000
+          },
+          {
+            "picture": "bramblehorn/thought",
+            "caption": "…What are all the possibilities to reach him?",
+            "kind": "thought",
+            "ms": 4000
+          },
+          {
+            "picture": "bramblehorn/moves",
+            "caption": "The Seed is heavy. One step… or a vault of two. Nothing else.",
+            "ms": 3500
+          },
+          {
+            "picture": "bramblehorn/crumble",
+            "caption": "The stairs behind you crumble. There is no going back to recount.",
+            "ms": 3000
+          }
+        ]
+      },
+      "panels": [
+        {
+          "picture": "bramblehorn/panel-stairs",
+          "caption": "n stairs of living wood lead up to Old Bramblehorn."
+        },
+        {
+          "picture": "bramblehorn/panel-moves",
+          "caption": "Each move climbs 1 step or vaults 2."
+        },
+        {
+          "picture": "bramblehorn/panel-crumble",
+          "caption": "Stairs crumble behind you. Count every distinct way to the top."
+        }
+      ],
+      "example": [
+        {
+          "call": "climbStairs(3)",
+          "result": "3",
+          "note": "1+1+1 · 1+2 · 2+1"
+        },
+        {
+          "call": "climbStairs(5)",
+          "result": "8",
+          "note": "hidden cases go to n = 45"
+        }
+      ]
     }
   },
   "review": {

@@ -1,4 +1,5 @@
 import type { AttemptRecord } from "./attempts";
+import type { Story } from "./story-beats";
 
 /** Shapes shared by the page and its components. */
 export type Status =
@@ -102,6 +103,8 @@ export type BaseChallenge = {
   budget?: { enabled: boolean; unit?: string; absoluteLimit?: number };
   /** Public Run cases (the replay case is one of them). */
   tests?: { run: Array<{ id: string; input: Record<string, unknown>; expected: unknown }>; replayCaseId?: string };
+  /** Opening story (intro beats) and the illustrated statement (panels); absent or null = none. */
+  story?: Story | null;
 };
 export type PackChallenge = BaseChallenge & {
   packSlug: string;

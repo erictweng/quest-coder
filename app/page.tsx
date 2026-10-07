@@ -45,6 +45,8 @@ import { CombatLog } from "../components/solve/combat-log";
 import { SolveHud } from "../components/solve/hud";
 import { NotesPanel, QuestJournal, StoneTray, type JournalPathNode, type NotesStatus } from "../components/solve/quest-journal";
 import { ReplayView, type ReplayPlayback } from "../components/solve/replay-view";
+import { IllustratedStatement, StoryStrip, useStoryOverlay } from "../components/solve/story-strip";
+import { hasStoryIntro, hasStoryPanels, storySeenKey } from "../lib/story-beats";
 import { LOG_WIDTH_DEFAULT, LOG_WIDTH_MIN, ResizeHandle } from "../components/solve/resize-handle";
 import { AttemptHistory, CasesPanel } from "../components/solve/results";
 import { PUBLIC_PACKS } from "../lib/public-packs";
@@ -260,6 +262,10 @@ export default function Home() {
   const [levelUp, setLevelUp] = useState<{ info: LevelUp; delayMs: number; stackCount: number } | null>(null);
   const [finale, setFinale] = useState<Finale | null>(null);
   const [bossIntro, setBossIntro] = useState(false);
+  // Story intro (pack `story.intro`): plays in the combat log once per quest per browser; ▶ Story replays it.
+  const [storyOpen, setStoryOpen] = useState(false);
+  // Under 640px the strip is a card over the editor, so the combat log keeps its own contents behind it.
+  const storyOverlay = useStoryOverlay();
   const [passMoment, setPassMoment] = useState(false);
   const [completionAssistance, setCompletionAssistance] = useState<"solution" | "hint" | null>(null);
   // Submit's moment: the rewards of a clear wait here until its animation ends (+ a suspense hold) or Skip.
@@ -693,13 +699,26 @@ export default function Home() {
   }, [flushSave]);
 
   // The boss intro plays the first time this account opens an unlocked, uncleared boss on this browser.
+  // A quest with a story intro plays it in the combat log instead (once per quest per browser, see storyOpen).
+  const storyIntro = hasStoryIntro(activeChallenge.story) ? activeChallenge.story.intro.beats : null;
   useEffect(() => {
-    if (surface !== "solve" || !activeChallenge.isBoss || isActiveLocked || progress.cleared[activeChallenge.id] || sessionLoading) return;
+    if (surface !== "solve" || !activeChallenge.isBoss || isActiveLocked || progress.cleared[activeChallenge.id] || sessionLoading || storyIntro) return;
     const key = `quest-coder:boss-intro:${userName ?? "guest"}:${activeChallenge.id}`;
     if (safeLocalStorageGet(key)) return;
     safeLocalStorageSet(key, "seen");
     setBossIntro(true);
-  }, [surface, activeChallenge.id, activeChallenge.isBoss, isActiveLocked, progress.cleared, sessionLoading, userName]);
+  }, [surface, activeChallenge.id, activeChallenge.isBoss, isActiveLocked, progress.cleared, sessionLoading, userName, storyIntro]);
+  // Another quest or a result (Run/Submit) ends the story; the combat log goes back to its usual contents.
+  // (Declared before the first-open effect so that, on the render that opens a new quest, the open wins.)
+  useEffect(() => { setStoryOpen(false); }, [activeChallenge.id]);
+  useEffect(() => { if (result) setStoryOpen(false); }, [result]);
+  useEffect(() => {
+    if (surface !== "solve" || !storyIntro || isActiveLocked || sessionLoading) return;
+    const key = storySeenKey(activeChallenge.id);
+    if (safeLocalStorageGet(key)) return;
+    safeLocalStorageSet(key, "seen");
+    setStoryOpen(true);
+  }, [surface, activeChallenge.id, storyIntro, isActiveLocked, sessionLoading]);
 
   // A new result (or a new quest) always opens on the case list.
   // A new result opens on the case list, except Submit, which opens on its animation (playing by itself).
@@ -1438,11 +1457,14 @@ export default function Home() {
                 replayLabel={result?.execution.replayCaseId ? `animation ${result.execution.replayCaseId}` : null}
                 attemptsCount={activeAttempts.length}
                 onOpenSubmissions={() => { setQuestNotebookOpen(true); setSolveTab("Log"); }}
-                headerAction={logView === "animation" ? (
+                headerAction={storyOpen && storyIntro ? null : logView === "animation" ? (
                   <span className="flex flex-wrap gap-2">
+                    {storyIntro ? <button type="button" className="mq-btn mq-btn--secondary mq-notch !min-h-[36px] !px-3 !py-1 text-xs" onClick={() => setStoryOpen(true)}>▶ Story</button> : null}
                     {revealPending ? <button type="button" className="mq-btn mq-btn--secondary mq-notch !min-h-[36px] !px-3 !py-1 text-xs" onClick={skipAnimation}>Skip</button> : null}
                     <button type="button" className="mq-btn mq-btn--wood mq-notch !min-h-[36px] !px-3 !py-1 text-xs" onClick={() => { setPlaying(false); setLogView("cases"); if (pendingRevealRef.current) revealNow(); }}>View test cases</button>
                   </span>
+                ) : storyIntro ? (
+                  <button type="button" className="mq-btn mq-btn--secondary mq-notch !min-h-[36px] !px-3 !py-1 text-xs" onClick={() => setStoryOpen(true)}>▶ Story</button>
                 ) : null}
                 notices={<>
                   {!userName ? <p className="mq-notice-line mq-notice-line--gold" data-testid="signed-out-prompt"><b>Sign in to run code.</b> {authProvider === "supabase" ? "Use Sign in with Google in the top bar" : "Enter a display name in the top bar"}; your drafts and clears are saved to that account.</p> : isActiveLocked ? <p className="mq-notice-line"><PixelSprite name="lock" scale={2} /> This quest is locked. {LOCKED_REASON}.</p> : null}
@@ -1463,7 +1485,8 @@ export default function Home() {
                   {result?.passed && result.execution.mode === "run" && resultMatchesCode ? <p className="mq-notice-line mq-notice-line--emerald" role="status"><b>Basic checks passed.</b> Submit all to clear this quest and unlock the next stage.</p> : null}
                 </>}
               >
-                {logView === "animation" && replay && !resultMatchesCode ? (
+                {storyOpen && storyIntro ? <StoryStrip title={activeChallenge.title.replace(/^Boss:\s*/, "")} beats={storyIntro} onDone={() => setStoryOpen(false)} /> : null}
+                {storyOpen && storyIntro && !storyOverlay ? null : logView === "animation" && replay && !resultMatchesCode ? (
                   <p className="mq-notice-line mq-notice-line--amethyst" role="status" data-testid="replay-paused"><b>Replay paused: code changed.</b> Run again to replay this quest line by line.</p>
                 ) : logView === "animation" && replay ? (
                   <>
@@ -1486,7 +1509,7 @@ export default function Home() {
                     {!result && queueExample ? <DragonQueue mode={queueExample.mode} rows={queueExample.rows} given={queueExample.given} frame={null} previewCaption={queueExample.caption} /> : null}
                     {!result && cauldronExample ? <GoblinCauldron kind={cauldronExample.kind} frame={null} preview={cauldronExample} /> : null}
                     {!result && masqExample ? <MasqueradeLine kase={masqExample} frame={null} /> : null}
-                    {result ? <CasesPanel result={result} /> : <p className="m-0 text-sm text-[var(--mq-textMuted)]">Run basic cases or submit the full suite. Open the Quest Notebook for the prompt, examples, hints, or solution gate.</p>}
+                    {result ? <CasesPanel result={result} /> : hasStoryPanels(activeChallenge.story) ? <IllustratedStatement panels={activeChallenge.story.panels} example={activeChallenge.story.example} submitLabel={activeChallenge.isBoss ? "Submit Boss" : "Submit all"} /> : <p className="m-0 text-sm text-[var(--mq-textMuted)]">Run basic cases or submit the full suite. Open the Quest Notebook for the prompt, examples, hints, or solution gate.</p>}
                     {result?.replay && resultMatchesCode ? <button type="button" className="mq-btn mq-btn--secondary mq-notch mt-3 !min-h-[40px] text-sm" onClick={() => { setCursor(0); setLogView("animation"); }}>View Animation</button> : null}
                   </>
                 )}

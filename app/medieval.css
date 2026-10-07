@@ -1627,3 +1627,35 @@ body:has(.mq-home:not(.is-open):not(.is-opening)) .mq-friends-toggle { display: 
 .mq-loader__inner p { margin: 0; min-width: 14ch; font-size: 18px; letter-spacing: 0.06em; color: var(--mq-parchment, #F1E2BF); text-align: center; }
 @media (max-width: 639px) { .mq-loader__inner p { font-size: 16px; } }
 @media (prefers-reduced-motion: reduce) { .mq-loader { transition: none; } }
+
+/* ── Story intro + illustrated statement (components/solve/story-strip.tsx) ── */
+/* The strip lives inside the combat log on desktop (replacing its contents); under 640px it is a card over the dimmed editor. */
+.mq-story { position: relative; display: grid; gap: 8px; padding: 10px; background: #0F0D14; border: 3px solid var(--mq-oak); box-shadow: inset 0 0 0 2px #2A2231; font-variant-ligatures: no-common-ligatures; }
+.mq-story__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mq-gold); }
+.mq-story__head b { font-weight: 700; overflow-wrap: anywhere; }
+.mq-story__btn.mq-btn { min-height: 32px; padding: 2px 10px; font-size: 13px; }
+.mq-story__stage { position: relative; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; background: #0B0A10; border: 2px solid #2A2231; }
+.mq-story__stage svg { position: absolute; inset: 0; width: 100%; height: 100%; shape-rendering: crispEdges; image-rendering: pixelated; }
+.mq-story__caption { margin: 0; min-height: 2.6em; padding: 2px 6px; font-size: 15px; line-height: 1.3; color: var(--mq-text); text-align: center; }
+.mq-story__caption.is-taunt { color: var(--mq-ember); font-style: italic; }
+.mq-story__caption.is-thought { color: var(--mq-sapphire); font-style: italic; }
+.mq-story__caption q { quotes: "\201C" "\201D"; }
+.mq-story__beats { display: flex; justify-content: center; gap: 4px; }
+.mq-story__beats i { display: block; width: 18px; height: 5px; background: #3A3345; }
+.mq-story__beats i.is-on { background: var(--mq-gold); }
+.mq-story__beats i.is-done { background: #8A7246; }
+.mq-story__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--mq-textMuted); }
+.mq-story-overlay { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(6, 5, 9, 0.72); }
+.mq-story-overlay .mq-story { width: min(760px, 100%); min-width: 0; max-width: 100%; max-height: 100%; overflow: auto; }
+.mq-story-overlay .mq-story__caption { font-size: 15px; min-height: 2.4em; }
+/* Illustrated statement = the combat log's empty state for quests with story panels. */
+.mq-statement { display: grid; gap: 8px; font-variant-ligatures: no-common-ligatures; }
+.mq-statement__kicker { margin: 0; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mq-gold); }
+.mq-statement__panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+.mq-statement__panel { display: grid; gap: 6px; margin: 0; padding: 6px; background: #0F0D14; border: 2px solid #2A2231; }
+.mq-statement__panel figcaption { margin: 0; font-size: 13px; line-height: 1.3; color: var(--mq-text); text-align: center; }
+.mq-statement__example { display: grid; gap: 2px; padding: 8px 10px; font-size: 13px; color: var(--mq-text); background: #15121C; border: 2px solid #2A2231; }
+.mq-statement__example code { font-family: ui-monospace, "JetBrains Mono", Menlo, monospace; color: #FFE9A8; font-variant-ligatures: none; font-feature-settings: "calt" 0; }
+.mq-statement__note { margin-left: 0.6em; word-spacing: 0.35em; }
+.mq-statement__links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; font-size: 12px; color: var(--mq-textMuted); }
+@media (max-width: 639px) { .mq-story__caption { font-size: 14px; } .mq-statement__panels { grid-template-columns: 1fr 1fr; } }
