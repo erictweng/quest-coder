@@ -138,6 +138,9 @@ test("shared Submit: everyone submits, an edit resets, a failed grade resets, a 
   await submitB.click();
   await expect(a.getByText(/tests passed\. Everyone's Submit was reset/)).toBeVisible({ timeout: 30_000 });
   await expect(submitA).toHaveAttribute("aria-pressed", "false");
+  // Decision B: each fighter's own browser plays the failed run (the hidden case it failed on).
+  for (const p of [a, b]) await expect(p.getByTestId("submit-moment")).toBeVisible({ timeout: 15_000 });
+  await expect(b.getByTestId("submit-moment")).toContainText("failed", { timeout: 15_000 });
 
   // Ann writes the solution; Ben sees it.
   await a.getByTestId("shared-editor").locator(".cm-content").click();
@@ -159,6 +162,14 @@ test("shared Submit: everyone submits, an edit resets, a failed grade resets, a 
   await expect(submitB).toContainText("1 of 2", { timeout: 15_000 });
   await submitB.click();
   await expect(a.getByTestId("boss-won")).toContainText("tests passed", { timeout: 30_000 });
+  // Decision B: both watch the winning run before the victory cards, each in their own browser. Ben (reduced motion)
+  // jumps to the end and gets his cards after the hold while Ann is still watching; only her Skip moves her on.
+  await expect(a.getByTestId("submit-moment")).toContainText("Watch your code run", { timeout: 15_000 });
+  await expect(a.getByRole("button", { name: "Skip", exact: true })).toBeVisible();
+  await expect(b.getByTestId("submit-moment")).toContainText("Every test passed", { timeout: 15_000 });
+  await expect(b.getByTestId("boss-finale")).toContainText("Boss cleared!", { timeout: 15_000 });
+  await expect(a.getByTestId("boss-finale")).toHaveCount(0);
+  await a.getByRole("button", { name: "Skip", exact: true }).click();
   // Both get the solo-style finale: Boss cleared → your spoils + party spoils → (leader) next region / (member) leader's world.
   // Ann's browser allows motion: themed fireworks play behind the cards. Ben's prefers reduced motion: none.
   const finaleA = a.getByTestId("boss-finale");

@@ -16,7 +16,9 @@ async function grade(source: string, region: string, bossId: string): Promise<Gr
   const result = await submitToRunner({ source, packSlug: region, challengeId: bossId, mode: "submit" });
   const cases = Array.isArray(result.cases) ? result.cases as Array<{ passed?: boolean }> : [];
   const execution = (result.execution ?? {}) as { suiteSize?: number };
-  return { passed: result.passed === true, passedCount: cases.filter((c) => c.passed === true).length, total: execution.suiteSize ?? cases.length };
+  const { passed, status, replay, limits, schemaVersion, questId, language, startedAt } = result as Record<string, unknown>;
+  const run = { passed: passed === true, status, cases, replay: replay ?? null, execution: result.execution ?? {}, limits, schemaVersion, questId, language, startedAt };
+  return { passed: result.passed === true, passedCount: cases.filter((c) => c.passed === true).length, total: execution.suiteSize ?? cases.length, run };
 }
 
 /** A won party fight: the clear counts in the leader's world; every fighter gets the boss rewards once, ever. */

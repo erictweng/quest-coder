@@ -56,7 +56,13 @@ export type BossFighter = {
   votes: string[];
   ping: { line: number; kind: PingKind; ago: number } | null;
 };
-export type BossResult = { passed: boolean; summary: string; at: string; rewards?: Array<{ name: string; text: string }> } | null;
+/**
+ * The graded run (the runner's Submit result + the code it graded), kept on the server for the animation.
+ * Every fighter fetches it once per result and plays it in their own browser; it is never in the sync view.
+ */
+export type BossRun = { source: string; passed: boolean; status?: unknown; cases: unknown[]; replay: unknown; execution: unknown; limits?: unknown; schemaVersion?: unknown; questId?: unknown; language?: unknown; startedAt?: unknown };
+/** `replay` (view only): this result has an animation to fetch. `run` (stored only): the graded run. */
+export type BossResult = { passed: boolean; summary: string; at: string; rewards?: Array<{ name: string; text: string }>; replay?: boolean; run?: BossRun } | null;
 export type BossView = {
   bossId: string;
   region: string;

@@ -19,6 +19,7 @@ export const maxDuration = 60;
  * - "start" (leader: Start anyway, everyone enters), "join", "leave";
  * - "submit": { head, on, localDate } — your Submit on version `head`; grading runs when every fighter submitted it;
  * - "vote": { member, on } — continue without a fighter gone for 30 s (everyone still connected must agree);
+ * - "run": the latest result's graded run, for the Submit animation (fetched once per result);
  * - "sync": { since, updates?, awareness?, ping? } — the shared editor's edits and cursor, every 250 ms while typing.
  */
 const MAX_BODY_BYTES = 64_000;
@@ -58,6 +59,7 @@ export async function POST(request: Request) {
   }
   if (!actionLimit(session.rateLimitKey).allowed) return NextResponse.json({ error: "Too many actions. Wait a moment.", code: "rate_limited" }, { status: 429 });
   switch (body.action) {
+    case "run": return NextResponse.json(await boss.run(user), { headers: { "Cache-Control": "no-store" } });
     case "start": return respond(await boss.start(user));
     case "join": return respond(await boss.join(user));
     case "leave": return respond(await boss.leave(user));

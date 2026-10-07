@@ -207,6 +207,40 @@ test("C4b: everyone submits the current version, edits reset, grading once, vote
   });
 });
 
+test("decision B: the graded run stays out of the sync view; every member fetches it once per result", async () => {
+  let pass = false;
+  const replay = { id: "c5", status: "wrong_answer", events: [{ line: 3 }] };
+  await world(async ({ boss, act }) => {
+    const db = (boss as unknown as { store: { db: { prepare: (s: string) => { run: (...a: unknown[]) => void } } } }).store.db;
+    for (const [u, q] of [["a", QUESTS[0]], ["b", QUESTS[1]], ["a", QUESTS[2]]] as const) { await act(u, { action: "claim", quest: q }); db.prepare("UPDATE party_claims SET cleared = 1").run(); }
+    assert.equal((await boss.run("a")).result, "no_fight");
+    const ada = client(); ada.apply((await boss.start("a")).response.updates);
+    await boss.join("b");
+    const head = () => boss.sync("a", { since: 0 }).then((r) => r.response.boss!.head);
+    assert.deepEqual(await boss.run("b"), { result: "ok", at: null, run: null }, "nothing graded yet");
+
+    await boss.submit("a", await head(), true);
+    const failed = (await boss.submit("b", await head(), true)).response.boss!;
+    assert.equal(failed.result?.replay, true, "the view says there's an animation");
+    assert.equal("run" in (failed.result ?? {}), false, "but never carries it (syncs stay small)");
+    const seen = await boss.run("b");
+    assert.equal(seen.at, failed.result?.at);
+    assert.deepEqual(seen.run?.replay, replay, "the failed case, for the whole party");
+    assert.equal(seen.run?.source.startsWith("class Solution"), true, "with the code the server graded");
+
+    pass = true;
+    await boss.submit("a", await head(), true);
+    const won = (await boss.submit("b", await head(), true)).response.boss!;
+    assert.equal(won.status, "won");
+    const late = await boss.run("a");
+    assert.equal(late.at, won.result?.at, "a late or reconnecting fighter gets the winning run too");
+    assert.equal(late.run?.passed, true);
+  }, {
+    grade: async () => ({ passed: pass, passedCount: pass ? 12 : 9, total: 12, run: { passed: pass, cases: [], replay, execution: { mode: "submit" } } }),
+    payout: async (fight) => fight.fighters.map((f) => ({ name: f.name, text: "+210 XP" }))
+  });
+});
+
 test("a reconnect cancels votes against you", async () => {
   await world(async ({ boss, act, clock }) => {
     const db = (boss as unknown as { store: { db: { prepare: (s: string) => { run: (...a: unknown[]) => void } } } }).store.db;
