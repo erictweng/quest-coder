@@ -136,8 +136,9 @@ export class BossService {
     return { result, topics: [], response: { result, message: BOSS_MESSAGES[result] ?? null, boss: null, updates: [], awareness: [] } };
   }
 
-  private async respond(userId: string, result: string, since: number | null, topics: string[]): Promise<BossOutcome> {
-    const ctx = await this.store.context(userId);
+  /** Answer with the room as `ctx` describes it (a fresh read unless the caller already has one with its writes applied). */
+  private async respond(userId: string, result: string, since: number | null, topics: string[], given?: BossContext | null): Promise<BossOutcome> {
+    const ctx = given === undefined ? await this.store.context(userId) : given;
     const fight = activeFight(ctx);
     if (!ctx || !fight) return { ...this.empty(result === "ok" ? "no_fight" : result), topics };
     const now = this.now();
@@ -316,7 +317,11 @@ export class BossService {
     return { result: "ok", at: fight.result?.at ?? null, run: fight.result?.run ?? null };
   }
 
-  /** Edits + awareness + an optional ping in; everything newer than `since` out. Every sync is a heartbeat. */
+  /**
+   * Edits + awareness + an optional ping in; everything newer than `since` out. Every sync is a heartbeat.
+   * The context is read once: the answer is built from that read with this request's own writes applied to it
+   * (a second read would cost another round of Supabase queries on every keystroke batch).
+   */
   async sync(userId: string, request: BossSyncRequest): Promise<BossOutcome> {
     const ctx = await this.store.context(userId);
     const fight = activeFight(ctx);
@@ -327,31 +332,43 @@ export class BossService {
     let result = "ok";
     if (!me || me.state !== "joined") {
       // Not in the fight: read-only (watch the code, see who's there).
-      return this.respond(userId, request.updates?.length || request.ping ? "not_joined" : "ok", request.since, topics);
+      return this.respond(userId, request.updates?.length || request.ping ? "not_joined" : "ok", request.since, topics, ctx);
     }
     if (request.updates?.length) {
       if (fight.status !== "fighting") result = fight.status === "won" ? "finished" : "grading";
       else {
         const rows = await this.store.all(ctx.partyId);
         const applied = applyIncoming(rows, request.updates, MAX_CODE_CHARS);
-        if (!applied.ok && applied.result === "bad_update") return this.respond(userId, "bad_update", 0, topics);
+        if (!applied.ok && applied.result === "bad_update") return this.respond(userId, "bad_update", 0, topics, ctx);
         if (!applied.ok) result = applied.result;
         else {
-          const head = await this.store.append(ctx.partyId, userId, request.updates, now);
-          if (rows.length + request.updates.length > COMPACT_AFTER) await this.store.compact(ctx.partyId, head, applied.merged);
+          const seqs = await this.store.append(ctx.partyId, userId, request.updates, now);
+          ctx.head = Math.max(ctx.head, ...seqs);
+          ctx.updateCount += seqs.length;
+          fight.changedBy = userId; fight.changedAt = now.toISOString();
+          // Compaction folds exactly the rows this request read and appended; a row another request slipped in
+          // between stays in the log (it isn't part of `merged`).
+          if (rows.length + seqs.length > COMPACT_AFTER) await this.store.compact(ctx.partyId, [...rows.map((r) => r.seq), ...seqs], applied.merged);
           topics.push(partyTopic(ctx.partyId));
         }
       }
     }
     await this.store.touch(ctx.partyId, userId, request.awareness ?? null, now);
+    me.lastSeen = now.toISOString();
+    if (request.awareness) me.awareness = request.awareness;
     // Back online: any vote to continue without you is dropped.
-    if (ctx.votes.some((v) => v.target === userId)) { await this.store.clearVotes(ctx.partyId, userId); topics.push(partyTopic(ctx.partyId)); }
+    if (ctx.votes.some((v) => v.target === userId)) {
+      await this.store.clearVotes(ctx.partyId, userId);
+      ctx.votes = ctx.votes.filter((v) => v.target !== userId);
+      topics.push(partyTopic(ctx.partyId));
+    }
     if (request.awareness) topics.push(partyTopic(ctx.partyId));
     if (request.ping) {
       await this.store.ping(ctx.partyId, userId, request.ping.line, request.ping.kind, now);
+      me.pingLine = request.ping.line; me.pingKind = request.ping.kind; me.pingAt = now.toISOString();
       topics.push(partyTopic(ctx.partyId));
     }
     // A rejected edit: send the whole document so the browser can get back in line.
-    return this.respond(userId, result, result === "ok" ? request.since : 0, [...new Set(topics)]);
+    return this.respond(userId, result, result === "ok" ? request.since : 0, [...new Set(topics)], ctx);
   }
 }

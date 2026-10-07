@@ -102,8 +102,9 @@ export class AssistService {
     return { quest: room.quest, region: room.region, head: room.head, people };
   }
 
-  private async respond(userId: string, result: string, since: number | null, topics: string[]): Promise<AssistOutcome> {
-    const { ctx, tidied } = await this.context(userId);
+  /** Answer with the room as `ctx` describes it (a fresh, tidying read unless the caller passes its own with its writes applied). */
+  private async respond(userId: string, result: string, since: number | null, topics: string[], given?: Ctx | null): Promise<AssistOutcome> {
+    const { ctx, tidied } = given === undefined ? await this.context(userId) : { ctx: given, tidied: false };
     const all = tidied && ctx ? [...new Set([...topics, partyTopic(ctx.partyId)])] : topics;
     const room = ctx ? this.roomOf(ctx, userId) : null;
     if (!ctx || !room) return this.empty(result === "ok" ? "no_room" : result, all);
@@ -161,7 +162,10 @@ export class AssistService {
     return this.empty("ok", [partyTopic(ctx.partyId)]);
   }
 
-  /** Edits + awareness + an optional ping in; everything newer than `since` out. Every sync is a heartbeat. */
+  /**
+   * Edits + awareness + an optional ping in; everything newer than `since` out. Every sync is a heartbeat.
+   * The context is read (and tidied) once; the answer is built from that read with this request's writes applied.
+   */
   async sync(userId: string, request: BossSyncRequest): Promise<AssistOutcome> {
     const { ctx, tidied } = await this.context(userId);
     const room = ctx ? this.roomOf(ctx, userId) : null;
@@ -171,25 +175,37 @@ export class AssistService {
     const topics: string[] = tidied ? [partyTopic(ctx.partyId)] : [];
     let result = "ok";
     // The owner's row exists from the start; make sure it does (e.g. after a partial write).
-    if (!room.people.some((p) => p.userId === userId)) await this.store.join(key, userId, room.owner === userId ? "owner" : "helper", now);
+    let me = room.people.find((p) => p.userId === userId);
+    if (!me) {
+      const role = room.owner === userId ? "owner" as const : "helper" as const;
+      await this.store.join(key, userId, role, now);
+      me = { userId, role, joinedAt: now.toISOString(), lastSeen: now.toISOString(), awareness: null, pingLine: null, pingKind: null, pingAt: null };
+      room.people.push(me);
+    }
     if (request.updates?.length) {
       const rows = await this.store.all(key);
       const applied = applyIncoming(rows, request.updates, MAX_CODE_CHARS);
-      if (!applied.ok && applied.result === "bad_update") return this.respond(userId, "bad_update", 0, topics);
+      if (!applied.ok && applied.result === "bad_update") return this.respond(userId, "bad_update", 0, topics, ctx);
       if (!applied.ok) result = applied.result;
       else {
-        const head = await this.store.append(key, userId, request.updates);
-        if (rows.length + request.updates.length > COMPACT_AFTER) await this.store.compact(key, head, applied.merged);
+        const seqs = await this.store.append(key, userId, request.updates);
+        room.head = Math.max(room.head, ...seqs);
+        room.updateCount += seqs.length;
+        // Compaction folds exactly the rows this request read and appended; a row another request slipped in
+        // between stays in the log (it isn't part of `merged`).
+        if (rows.length + seqs.length > COMPACT_AFTER) await this.store.compact(key, [...rows.map((r) => r.seq), ...seqs], applied.merged);
         topics.push(partyTopic(ctx.partyId));
       }
     }
     await this.store.touch(key, userId, request.awareness ?? null, now);
-    if (request.awareness) topics.push(partyTopic(ctx.partyId));
+    me.lastSeen = now.toISOString();
+    if (request.awareness) { me.awareness = request.awareness; topics.push(partyTopic(ctx.partyId)); }
     if (request.ping) {
       await this.store.ping(key, userId, request.ping.line, request.ping.kind, now);
+      me.pingLine = request.ping.line; me.pingKind = request.ping.kind; me.pingAt = now.toISOString();
       topics.push(partyTopic(ctx.partyId));
     }
     // A rejected edit: send the whole document so the browser can get back in line.
-    return this.respond(userId, result, result === "ok" ? request.since : 0, [...new Set(topics)]);
+    return this.respond(userId, result, result === "ok" ? request.since : 0, [...new Set(topics)], ctx);
   }
 }
