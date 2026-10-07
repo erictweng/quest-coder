@@ -1858,6 +1858,364 @@
           }
         }
       ]
+    },
+    {
+      "schemaVersion": "quest-private-pack.v1",
+      "slug": "tutorial-island-wobblesworth",
+      "runtime": {
+        "timeLimitMs": 2000,
+        "timelineEventCap": 3000
+      },
+      "challenges": [
+        {
+          "id": "wobble-read-dance-card",
+          "entrypoint": "count_steps",
+          "budget": {
+            "enabled": false
+          },
+          "tests": {
+            "run": [
+              {
+                "id": "card-blank",
+                "input": {
+                  "card": ""
+                },
+                "expected": 0
+              },
+              {
+                "id": "card-one",
+                "input": {
+                  "card": "L"
+                },
+                "expected": 1
+              },
+              {
+                "id": "card-square",
+                "input": {
+                  "card": "URDL"
+                },
+                "expected": 4
+              }
+            ],
+            "submit": [
+              {
+                "id": "card-blank",
+                "input": {
+                  "card": ""
+                },
+                "expected": 0
+              },
+              {
+                "id": "card-one",
+                "input": {
+                  "card": "L"
+                },
+                "expected": 1
+              },
+              {
+                "id": "card-square",
+                "input": {
+                  "card": "URDL"
+                },
+                "expected": 4
+              }
+            ],
+            "replayCaseId": "card-square"
+          }
+        },
+        {
+          "id": "wobble-so-many-lefts",
+          "entrypoint": "count_letter",
+          "budget": {
+            "enabled": false
+          },
+          "tests": {
+            "run": [
+              {
+                "id": "lefts-none",
+                "input": {
+                  "card": "UUDR",
+                  "letter": "L"
+                },
+                "expected": 0
+              },
+              {
+                "id": "lefts-ups",
+                "input": {
+                  "card": "UDU",
+                  "letter": "U"
+                },
+                "expected": 2
+              },
+              {
+                "id": "lefts-three",
+                "input": {
+                  "card": "LULLR",
+                  "letter": "L"
+                },
+                "expected": 3
+              }
+            ],
+            "submit": [
+              {
+                "id": "lefts-none",
+                "input": {
+                  "card": "UUDR",
+                  "letter": "L"
+                },
+                "expected": 0
+              },
+              {
+                "id": "lefts-ups",
+                "input": {
+                  "card": "UDU",
+                  "letter": "U"
+                },
+                "expected": 2
+              },
+              {
+                "id": "lefts-three",
+                "input": {
+                  "card": "LULLR",
+                  "letter": "L"
+                },
+                "expected": 3
+              }
+            ],
+            "replayCaseId": "lefts-three"
+          }
+        },
+        {
+          "id": "wobble-one-step",
+          "entrypoint": "take_step",
+          "budget": {
+            "enabled": false
+          },
+          "tests": {
+            "run": [
+              {
+                "id": "step-right",
+                "input": {
+                  "x": 0,
+                  "y": 0,
+                  "step": "R"
+                },
+                "expected": [
+                  1,
+                  0
+                ]
+              },
+              {
+                "id": "step-up",
+                "input": {
+                  "x": -2,
+                  "y": 3,
+                  "step": "U"
+                },
+                "expected": [
+                  -2,
+                  4
+                ]
+              },
+              {
+                "id": "step-left",
+                "input": {
+                  "x": 2,
+                  "y": 1,
+                  "step": "L"
+                },
+                "expected": [
+                  1,
+                  1
+                ]
+              }
+            ],
+            "submit": [
+              {
+                "id": "step-right",
+                "input": {
+                  "x": 0,
+                  "y": 0,
+                  "step": "R"
+                },
+                "expected": [
+                  1,
+                  0
+                ]
+              },
+              {
+                "id": "step-up",
+                "input": {
+                  "x": -2,
+                  "y": 3,
+                  "step": "U"
+                },
+                "expected": [
+                  -2,
+                  4
+                ]
+              },
+              {
+                "id": "step-left",
+                "input": {
+                  "x": 2,
+                  "y": 1,
+                  "step": "L"
+                },
+                "expected": [
+                  1,
+                  1
+                ]
+              }
+            ],
+            "replayCaseId": "step-left"
+          }
+        },
+        {
+          "id": "wobble-whole-dance",
+          "entrypoint": "walk_path",
+          "budget": {
+            "enabled": false
+          },
+          "tests": {
+            "run": [
+              {
+                "id": "dance-blank",
+                "input": {
+                  "path": ""
+                },
+                "expected": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "id": "dance-right",
+                "input": {
+                  "path": "RRUL"
+                },
+                "expected": [
+                  1,
+                  1
+                ]
+              },
+              {
+                "id": "dance-wander",
+                "input": {
+                  "path": "UURDL"
+                },
+                "expected": [
+                  0,
+                  1
+                ]
+              }
+            ],
+            "submit": [
+              {
+                "id": "dance-blank",
+                "input": {
+                  "path": ""
+                },
+                "expected": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "id": "dance-right",
+                "input": {
+                  "path": "RRUL"
+                },
+                "expected": [
+                  1,
+                  1
+                ]
+              },
+              {
+                "id": "dance-wander",
+                "input": {
+                  "path": "UURDL"
+                },
+                "expected": [
+                  0,
+                  1
+                ]
+              }
+            ],
+            "replayCaseId": "dance-wander"
+          }
+        },
+        {
+          "id": "boss-home-yet",
+          "entrypoint": "judge_circle",
+          "budget": {
+            "enabled": false
+          },
+          "tests": {
+            "run": [
+              {
+                "id": "home-ud",
+                "input": {
+                  "moves": "UD"
+                },
+                "expected": true
+              },
+              {
+                "id": "home-ll",
+                "input": {
+                  "moves": "LL"
+                },
+                "expected": false
+              },
+              {
+                "id": "home-turnips",
+                "input": {
+                  "moves": "RRDDLLU"
+                },
+                "expected": false
+              },
+              {
+                "id": "home-detour",
+                "input": {
+                  "moves": "UURDDLLR"
+                },
+                "expected": true
+              }
+            ],
+            "submit": [
+              {
+                "id": "home-ud",
+                "input": {
+                  "moves": "UD"
+                },
+                "expected": true
+              },
+              {
+                "id": "home-ll",
+                "input": {
+                  "moves": "LL"
+                },
+                "expected": false
+              },
+              {
+                "id": "home-turnips",
+                "input": {
+                  "moves": "RRDDLLU"
+                },
+                "expected": false
+              },
+              {
+                "id": "home-detour",
+                "input": {
+                  "moves": "UURDDLLR"
+                },
+                "expected": true
+              }
+            ],
+            "replayCaseId": "home-detour"
+          }
+        }
+      ]
     }
   ]
 }

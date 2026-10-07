@@ -66,6 +66,24 @@ API: `POST /api/progress {"action": "choose_start", "choice": "island" | "forest
 - Unlocks: Questline 1 is open from the start; the Joust's first quest now requires `boss-big-pick` (the previous existing questline's boss).
 - Region files: production bakes one `<slug>.json.gz` per region into the runner image, so the old 64 KiB Secret Manager cap on the whole bundle is gone; each region's file is capped at 48 KiB instead (`REGION_LIMIT_BYTES`, `scripts/private_pack.py`).
 
+## Questline 2: Sir Wobblesworth Walks Home (T4, `status: "preview"`)
+
+`content/server/tutorial-island-wobblesworth.json` (throwaway builder with an oracle check). Mockup: `~/.hermes/cache/scratch/qc-wobble/mockup.html` (approved, all recommended decisions). Skill: Strings. Boss = LeetCode 657 (Robot Return to Origin). Dizzy Sir Wobblesworth follows his Dance Card from his doormat at (0, 0); U is y + 1, drawn up the page like a maths graph (the statement says screens often count y downward).
+
+| Quest | Signature | Teaches | Difficulty | XP / Gold |
+|---|---|---|---|---|
+| 1 Read the Dance Card | `count_steps(card: str) -> int` | `for` over a string's letters | 1 | 4 / 1 |
+| 2 So Many Lefts | `count_letter(card: str, letter: str) -> int` | `if` + `==` inside a loop (two ✏️ lines) | 2 | 5 / 2 |
+| 3 One Wobbly Step | `take_step(x: int, y: int, step: str) -> tuple[int, int]` | `elif`, x/y, returning a pair (four ✏️ lines; U/D written) | 2 | 7 / 2 |
+| 4 The Whole Dance | `walk_path(path: str) -> tuple[int, int]` | x/y updated in a loop from (0, 0) (three ✏️ lines) | 3 | 8 / 3 |
+| Boss: Is He Home Yet? | `judge_circle(moves: str) -> bool` | walk + `return x == 0 and y == 0` | 3 | 56 / 19 |
+
+- Pairs: the grader compares `(x, y)` and `[x, y]` the same (both become a JSON list).
+- The boss solution walks the card; its explanation shows the counting shortcut (`count("U") == count("D") and …`) as "another way".
+- Replay case (`home-detour`): `"UURDDLLR"` → True (he passes the doormat mid-way, walks off, comes back). Generic replay for now.
+- Hidden cases: `wobble_hidden_cases` (blank cards, single steps, a 20,000-step boss card, balanced random cards, a card home on x but one tile off on y; oracle counts letters instead of walking). Runner tests: `runner/tests/test_wobblesworth.py` (references pass, hard-coded examples fail Submit, one-axis checks and "home at any point" fail, swapped U/D fails Quest 3, counting/dict/list styles pass).
+- Unlocks: Quest 1 requires `boss-big-pick`; the Joust's first quest now requires `boss-home-yet`. The Joust e2e specs clear every earlier island questline (read from content), so adding Questline 3 needs no spec change there.
+
 ## Questline 4: The Royal Joust Scorekeeper (T2, `status: "preview"`)
 
 `content/server/tutorial-island-royal-joust.json` (built by a throwaway script that checks every public case against an oracle). Skill: Stacks. Boss = LeetCode 682 (Baseball Game).

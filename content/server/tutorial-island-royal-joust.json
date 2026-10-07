@@ -221,7 +221,7 @@
       },
       "unlock": {
         "requiresQuestIds": [
-          "boss-big-pick"
+          "boss-home-yet"
         ],
         "requiresPassed": true
       },

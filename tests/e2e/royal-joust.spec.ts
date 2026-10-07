@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 
 /** Submit opens on its animation and the rewards wait for it: skip straight to them. */
 async function skipToRewards(page: Page) {
@@ -15,13 +15,16 @@ async function skipToRewards(page: Page) {
  */
 const joust = JSON.parse(readFileSync("content/server/tutorial-island-royal-joust.json", "utf8"));
 const JOUST = joust.slug as string;
-// Questline 4 opens after the island's earlier questlines (Questline 1, the Picky Dragon, for now).
-const dragon = JSON.parse(readFileSync("content/server/tutorial-island-picky-dragon.json", "utf8"));
+// Questline 4 opens after the island's earlier questlines (every island questline with a lower order).
+const earlier = readdirSync("content/server").filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(`content/server/${f}`, "utf8")))
+  .filter((p) => p.island?.kind === "questline" && p.island.order < 4).sort((a, b) => a.island.order - b.island.order);
 
-async function clearDragon(page: Page) {
-  for (const item of [...dragon.quests, dragon.boss]) {
-    const response = await page.request.post("/api/run", { data: { source: item.solution.code, packSlug: dragon.slug, challengeId: item.id, mode: "submit" } });
-    expect((await response.json()).passed, item.id).toBe(true);
+async function clearEarlierQuestlines(page: Page) {
+  for (const pack of earlier) {
+    for (const item of [...pack.quests, pack.boss]) {
+      const response = await page.request.post("/api/run", { data: { source: item.solution.code, packSlug: pack.slug, challengeId: item.id, mode: "submit" } });
+      expect((await response.json()).passed, item.id).toBe(true);
+    }
   }
 }
 
@@ -42,7 +45,7 @@ test("the Joust questline is graded in order and its boss pays the island's only
   test.setTimeout(60_000);
   await signIn(page, "Herald Recruit");
   expect((await run(page, joust.quests[0].id, joust.quests[0].solution.code)).status).toBe(409);
-  await clearDragon(page);
+  await clearEarlierQuestlines(page);
   expect((await run(page, joust.boss.id, joust.boss.solution.code)).status).toBe(409);
   // Fill-in starter code fails until the ✏️ line is written.
   const untouched = await run(page, joust.quests[0].id, joust.quests[0].starterCode, "run");
@@ -53,14 +56,14 @@ test("the Joust questline is graded in order and its boss pays the island's only
   }
   const progress = (await (await page.request.get("/api/progress")).json()).progress;
   expect(progress.cleared[joust.boss.id]).toBe(true);
-  expect(progress.rewards).toMatchObject({ xp: 60 + 120, gold: 20 + 40, shards: 1 });
+  expect(progress.rewards).toMatchObject({ xp: earlier.reduce((sum, p) => sum + p.rewards.questline.xp, 0) + 120, gold: earlier.reduce((sum, p) => sum + p.rewards.questline.gold, 0) + 40, shards: 1 });
 });
 
 // Hard-coded examples failing Submit needs the real hidden cases: runner/tests/test_royal_joust.py covers it (the e2e
 // runner uses the public-only CI fixture).
 test("a wrong-order combo fails the Grand Tournament", async ({ page }) => {
   await signIn(page, "Sloppy Herald");
-  await clearDragon(page);
+  await clearEarlierQuestlines(page);
   for (const item of joust.quests) await run(page, item.id, item.solution.code);
   const wrongOrder = joust.boss.solution.code.replace("scroll[-1] + scroll[-2]", "scroll[0] + scroll[1]");
   const result = await run(page, joust.boss.id, wrongOrder, "run");
@@ -70,7 +73,7 @@ test("a wrong-order combo fails the Grand Tournament", async ({ page }) => {
 
 test("a fill-in quest opens with its ✏️ line marked in blue; the boss opens with only the def line", async ({ page }) => {
   await signIn(page, "Quill Owner");
-  await clearDragon(page);
+  await clearEarlierQuestlines(page);
   await page.goto(`/?quest=${joust.quests[0].id}`);
   const editor = page.getByLabel("Python solution editor");
   await expect(editor).toHaveValue(joust.quests[0].starterCode);
@@ -109,7 +112,7 @@ test("preview mode: a new player chooses Tutorial Island and lands on its first 
   // Map: the island has its own sign, apart from the regions.
   await page.getByRole("button", { name: "Quest Coder home" }).first().click();
   await expect(page.getByRole("button", { name: /Tutorial Island\s*Recommended for beginners/ })).toBeAttached();
-  await expect(page.getByTestId("island-stop")).toHaveCount(2);
+  await expect(page.getByTestId("island-stop")).toHaveCount(earlier.length + 1);
   await page.reload();
   await expect(page.getByText("Signed in as").first()).toBeVisible();
   await expect(page.getByTestId("start-choice")).toHaveCount(0);

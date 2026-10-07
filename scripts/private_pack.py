@@ -310,12 +310,73 @@ def dragon_hidden_cases(challenge_id: str, public_inputs: list[dict], rng: secre
     return out
 
 
+WOBBLE_SLUG = "tutorial-island-wobblesworth"
+WOBBLE_BIG_CARD = 1000     # the quests' longest card
+WOBBLE_MAX_MOVES = 20_000  # LeetCode 657's longest card (built from repeats so it compresses)
+WOBBLE_DELTA = {"U": (0, 1), "D": (0, -1), "R": (1, 0), "L": (-1, 0)}
+
+
+def _wobble_card(rng: secrets.SystemRandom, n: int, home: bool | None = None) -> str:
+    """n random moves; home=True balances them so he ends on (0, 0) (n must be even)."""
+    if home:
+        ups, rights = rng.randrange(0, n // 2 + 1), 0
+        rights = n // 2 - ups
+        steps = ["U"] * ups + ["D"] * ups + ["R"] * rights + ["L"] * rights
+        rng.shuffle(steps)
+        return "".join(steps)
+    return "".join(rng.choice("UDLR") for _ in range(n))
+
+
+def _wobble_walk(card: str) -> list[int]:
+    """Independent oracle: counts, never the reference walk."""
+    return [card.count("R") - card.count("L"), card.count("U") - card.count("D")]
+
+
+def wobble_hidden_cases(challenge_id: str, public_inputs: list[dict], rng: secrets.SystemRandom) -> list[dict]:
+    """Tutorial Island · Sir Wobblesworth: fresh Dance Cards, edges first, so hard-coded examples fail Submit. Boss
+    cards include near-misses (home on x but not y, passing the doormat mid-way) and a 20,000-step card."""
+    cases: list[tuple[dict, object]] = []
+    if challenge_id == "wobble-read-dance-card":
+        for card in ("", "U", "UDLR" * 250, _wobble_card(rng, rng.randrange(2, 40)), _wobble_card(rng, rng.randrange(2, 40)), _wobble_card(rng, rng.randrange(40, 200))):
+            cases.append(({"card": card}, len(card)))
+    elif challenge_id == "wobble-so-many-lefts":
+        for letter, card in (("U", ""), ("R", "R"), ("D", "UUUU"), ("L", _wobble_card(rng, WOBBLE_BIG_CARD)),
+                             (rng.choice("UDLR"), _wobble_card(rng, rng.randrange(2, 40))), (rng.choice("UDLR"), _wobble_card(rng, rng.randrange(2, 40)))):
+            cases.append(({"card": card, "letter": letter}, sum(1 for s in card if s == letter)))
+    elif challenge_id == "wobble-one-step":
+        for x, y, step in ((0, 0, "U"), (0, 0, "D"), (0, 0, "L"), (-1000, 1000, "R"), (rng.randrange(-50, 51), rng.randrange(-50, 51), "L"),
+                           (rng.randrange(-50, 51), rng.randrange(-50, 51), "D"), (rng.randrange(-50, 51), rng.randrange(-50, 51), "R")):
+            dx, dy = WOBBLE_DELTA[step]
+            cases.append(({"x": x, "y": y, "step": step}, [x + dx, y + dy]))
+    elif challenge_id == "wobble-whole-dance":
+        for card in ("", "D", "LLLL", _wobble_card(rng, WOBBLE_BIG_CARD), _wobble_card(rng, rng.randrange(2, 40)),
+                     _wobble_card(rng, rng.randrange(2, 40)), _wobble_card(rng, 2 * rng.randrange(2, 20), home=True)):
+            cases.append(({"path": card}, _wobble_walk(card)))
+    elif challenge_id == "boss-home-yet":
+        cards = ["U", "LR", "UDUD", "RL" * 9 + "U", "UL", "UDLRUDLL", "URDL" * (WOBBLE_MAX_MOVES // 4), "UD" * 9_999 + "UU",
+                 _wobble_card(rng, 2 * rng.randrange(10, 400), home=True), _wobble_card(rng, 2 * rng.randrange(10, 400), home=True),
+                 _wobble_card(rng, rng.randrange(10, 400)), _wobble_card(rng, rng.randrange(10, 400))]
+        # Home on x but one tile off on y: only checking one axis fails.
+        near = _wobble_card(rng, 2 * rng.randrange(10, 100), home=True) + "U"
+        cards.append(near)
+        for card in cards:
+            cases.append(({"moves": card}, _wobble_walk(card) == [0, 0]))
+    else:
+        raise SystemExit(f"no wobblesworth cases for {challenge_id}")
+    public = {json.dumps(case, sort_keys=True) for case in public_inputs}
+    out = [{"id": f"p-{secrets.token_hex(4)}", "input": case_input, "expected": expected}
+           for case_input, expected in cases if json.dumps(case_input, sort_keys=True) not in public]
+    rng.shuffle(out)
+    return out
+
+
 # One hidden-case generator per region. A region without one can't be packed (generation fails loudly).
 HIDDEN_CASE_GENERATORS = {
     FOREST_SLUG: forest_hidden_cases,
     VAULT_SLUG: vault_hidden_cases,
     JOUST_SLUG: joust_hidden_cases,
     DRAGON_SLUG: dragon_hidden_cases,
+    WOBBLE_SLUG: wobble_hidden_cases,
 }
 
 
