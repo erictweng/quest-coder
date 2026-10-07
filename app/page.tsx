@@ -25,6 +25,7 @@ import type { Attempt, BaseChallenge, Challenge, Pack, ReviewRecord, RewardGrant
 import { SignInControls } from "../components/sign-in-controls";
 import { AvatarButton, TabBar, TopBar, type NavTarget } from "../components/frame/top-bar";
 import { openingCode } from "../lib/editor-open";
+import { ownPartyQuest, partyLock, type PartyLock } from "../lib/party-lock";
 import { Friends } from "../components/friends/friends-book";
 import { BOSS_SUSPENSE_MS, failedReplayLabel, failureLine, submitAnimates, suspenseMs } from "../lib/submit-moment";
 import { PartyNextMoves } from "../components/party/party-next";
@@ -180,6 +181,15 @@ export default function Home() {
   const partyLabelOf = useCallback((quest: string) => `Q${CHALLENGE_BY_ID[quest]?.order ?? "?"}`, []);
   const partyTitleOf = useCallback((quest: string) => (CHALLENGE_BY_ID[quest]?.title ?? quest).replace(/^(Quest \d+|Boss):\s*/, ""), []);
   const bossTitle = useCallback((id: string) => (CHALLENGE_BY_ID[id]?.title ?? "the boss").replace(/^Boss:\s*/, ""), []);
+  /**
+   * Party lock (lib/party-lock.ts): during a party questline a member opens only their own party quest, their run
+   * clears, an Assist room they're in or the live boss. `peek()` sees a state set by `act`/`refresh` a moment ago,
+   * so a pick / claim / Assist / boss join opens the quest by the rule, not by a bypass flag.
+   */
+  const lockOf = (questId: string): PartyLock => partyLock(party.peek() ?? party.state, questId, undefined, partyLabelOf);
+  const partyLocked = Boolean(userName && party.state?.party?.run);
+  // Hub rows (QuestBoard, map pins, Campaigns, Quests) render the lock from the rendered state.
+  const rowLock = (questId: string): PartyLock | undefined => (partyLocked ? partyLock(party.state, questId, undefined, partyLabelOf) : undefined);
   const selectChallengeRefForBoss = useRef<(id: string) => void>(() => undefined);
   const onBoss = useCallback(async (action: BossAction, bossId: string) => {
     if (action !== "open") {
@@ -376,15 +386,15 @@ export default function Home() {
   }, [surface, userName]);
   const hubRegions: HubRegion[] = discovered.map((pack) => {
     const challenges = [...pack.quests, pack.boss];
-    return { slug: pack.slug, title: pack.title, cleared: challenges.filter((challenge) => progress.cleared[challenge.id]).length, total: challenges.length, boss: toHubQuest(CHALLENGE_BY_ID[pack.boss.id], progress, dueReviews.some((item) => item.record.bossId === pack.boss.id)) };
+    return { slug: pack.slug, title: pack.title, cleared: challenges.filter((challenge) => progress.cleared[challenge.id]).length, total: challenges.length, boss: toHubQuest(CHALLENGE_BY_ID[pack.boss.id], progress, dueReviews.some((item) => item.record.bossId === pack.boss.id), rowLock(pack.boss.id)) };
   });
   const mapRegions: MapRegion[] = discovered.map((pack, index) => {
-    const quests = [...pack.quests.map((quest) => toHubQuest(CHALLENGE_BY_ID[quest.id], progress, false)), hubRegions[index].boss];
+    const quests = [...pack.quests.map((quest) => toHubQuest(CHALLENGE_BY_ID[quest.id], progress, false, rowLock(quest.id))), hubRegions[index].boss];
     return { slug: pack.slug, title: pack.title, topic: pack.metadata.topic ?? pack.concepts[0] ?? "", cleared: hubRegions[index].cleared, total: hubRegions[index].total, quests, art: regionArt(pack.slug) };
   });
   const questRowsByPack = discovered.map((pack) => [...pack.quests, pack.boss].map((item): QuestRow => {
     const challenge = CHALLENGE_BY_ID[item.id];
-    const hub = toHubQuest(challenge, progress, dueReviews.some((review) => review.record.bossId === item.id));
+    const hub = toHubQuest(challenge, progress, dueReviews.some((review) => review.record.bossId === item.id), rowLock(item.id));
     return { id: hub.id, title: hub.title, brief: hub.brief, regionSlug: pack.slug, regionTitle: pack.title, topic: pack.metadata.topic ?? pack.concepts[0] ?? "", concepts: pack.concepts, difficulty: difficultyOf(challenge.difficulty, challenge.isBoss), isBoss: challenge.isBoss, xp: hub.xp, gold: hub.gold, shards: hub.shards, tries: (progress.attempts[item.id] ?? []).length, state: hub.state, lockedReason: hub.lockedReason };
   }));
   const campaignRegions: CampaignRegion[] = discovered.map((pack, index) => {
@@ -393,7 +403,7 @@ export default function Home() {
   });
   const islandQuestRow = (pack: Pack, item: BaseChallenge): QuestRow => {
     const challenge = CHALLENGE_BY_ID[item.id];
-    const hub = toHubQuest(challenge, progress, false);
+    const hub = toHubQuest(challenge, progress, false, rowLock(item.id));
     return { id: hub.id, title: hub.title, brief: hub.brief, regionSlug: pack.slug, regionTitle: `${TUTORIAL_ISLAND.name} · ${pack.title}`, topic: pack.metadata.topic ?? pack.concepts[0] ?? "", concepts: pack.concepts, difficulty: difficultyOf(challenge.difficulty, challenge.isBoss), isBoss: challenge.isBoss, xp: hub.xp, gold: hub.gold, shards: hub.shards, tries: (progress.attempts[item.id] ?? []).length, state: hub.state, lockedReason: hub.lockedReason };
   };
   const bossName = (id: string) => (CHALLENGE_BY_ID[id]?.title ?? "the previous boss").replace(/^Boss:\s*/, "");
@@ -408,7 +418,7 @@ export default function Home() {
         slug: entry.pack.slug, title: entry.pack.title, label: entry.label, side: entry.side, state: entry.state,
         lockedReason: entry.lockedBy ? `Beat ${bossName(entry.lockedBy)} first` : undefined,
         cleared: rows.filter((row) => row.state === "cleared").length, total: rows.length, questIds: rows.map((row) => row.id),
-        next: (() => { const row = rows.find((r) => r.state === "available" || r.state === "review"); return row ? toHubQuest(CHALLENGE_BY_ID[row.id], progress, false) : null; })()
+        next: (() => { const row = rows.find((r) => r.state === "available" || r.state === "review"); return row ? toHubQuest(CHALLENGE_BY_ID[row.id], progress, false, rowLock(row.id)) : null; })()
       };
     })
   } : null;
@@ -434,8 +444,11 @@ export default function Home() {
     .sort((a, b) => (a.at < b.at ? 1 : -1));
   const firstBossName = DEFAULT_PACK.boss.title.replace(/^Boss:\s*/, "");
   const hubPack = PACK_BY_SLUG[activeChallenge.packSlug] ?? DEFAULT_PACK;
-  const hubQuests: HubQuest[] = hubPack.quests.map((quest) => toHubQuest(CHALLENGE_BY_ID[quest.id], progress, false));
-  const hubBoss = hubRegions.find((region) => region.slug === hubPack.slug)?.boss ?? toHubQuest(CHALLENGE_BY_ID[hubPack.boss.id], progress, false);
+  const hubQuests: HubQuest[] = hubPack.quests.map((quest) => toHubQuest(CHALLENGE_BY_ID[quest.id], progress, false, rowLock(quest.id)));
+  const hubBoss = hubRegions.find((region) => region.slug === hubPack.slug)?.boss ?? toHubQuest(CHALLENGE_BY_ID[hubPack.boss.id], progress, false, rowLock(hubPack.boss.id));
+  // Continue / "Up next" while party-locked: your own party quest (resume), else your last run clear (Replay).
+  const continueChallenge = partyLocked && !lockOf(activeChallenge.id).allowed ? CHALLENGE_BY_ID[ownPartyQuest(party.state) ?? ""] ?? activeChallenge : activeChallenge;
+  const continuePack = PACK_BY_SLUG[continueChallenge.packSlug] ?? hubPack;
   // Party questline (C3): a quest you claimed is playable in the leader's world even if it's locked in yours.
   const partyRun = party.state?.party?.run ?? null;
   // C4: this boss is the party's fight and you're in it (or walked away and may rejoin).
@@ -626,15 +639,17 @@ export default function Home() {
 
   // A direct link to a quest (/?quest=<id>) opens it once the save has loaded, then tidies the URL.
   const selectChallengeRef = useRef<(id: string) => void>(() => undefined);
+  // Signed in, it also waits for the party state: a party-locked quest must land on the map with the notice.
+  const partyKnown = !userName || party.state !== null;
   useEffect(() => {
-    if (sessionLoading) return;
+    if (sessionLoading || !partyKnown) return;
     const url = new URL(window.location.href);
     const id = url.searchParams.get("quest");
     if (!id) return;
     url.searchParams.delete("quest");
     window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
     if (CHALLENGE_BY_ID[id]) selectChallengeRef.current(id);
-  }, [sessionLoading]);
+  }, [sessionLoading, partyKnown]);
 
   // /auth/callback and /auth/confirm report the outcome in the URL; show it once, then tidy the URL.
   useEffect(() => {
@@ -1137,6 +1152,15 @@ export default function Home() {
   function selectChallenge(id: string, resume = false) {
     const challenge = CHALLENGE_BY_ID[id];
     if (!challenge) return;
+    // Party lock: a locked quest doesn't open; the questline card on the map says why (Eric's rule: once co-op
+    // starts you're in it until you leave). Solo players never get here with a run.
+    const lock = userName ? lockOf(id) : { allowed: true };
+    if (!lock.allowed) {
+      party.notify(lock.reason ?? "Party questline in progress", "warn");
+      setSurface("hub");
+      return;
+    }
+    party.clearMessage();
     setFinale(null);
     setBossIntro(false);
     editorGenerationRef.current += 1;
@@ -1305,7 +1329,7 @@ export default function Home() {
             <TopBar
               surface={surface}
               onNavigate={navigate}
-              onContinue={() => selectChallenge(activeChallenge.id, true)}
+              onContinue={() => selectChallenge(continueChallenge.id, true)}
               playerName={userName}
               xp={progress.rewards.xp}
               gold={progress.rewards.gold}
@@ -1341,7 +1365,7 @@ export default function Home() {
             } : undefined}
           >
             <div className="grid gap-5">
-              <button className="pixel-button mq-note-card w-full p-5 text-left" onClick={() => selectChallenge(activeChallenge.id, true)}><span className="block text-xs uppercase tracking-[0.25em] text-[var(--mq-gold)]">Up next · {hubPack.title}</span><b className="mt-1 flex items-center gap-2 text-lg"><PixelSprite name="sword" scale={2} />{activeChallenge.title}</b><p className="mt-1 text-sm text-emerald-100">Pick up where you left off.</p></button>
+              <button className="pixel-button mq-note-card w-full p-5 text-left" onClick={() => selectChallenge(continueChallenge.id, true)}><span className="block text-xs uppercase tracking-[0.25em] text-[var(--mq-gold)]">Up next · {continuePack.title}</span><b className="mt-1 flex items-center gap-2 text-lg"><PixelSprite name="sword" scale={2} />{continueChallenge.title}</b><p className="mt-1 text-sm text-emerald-100">Pick up where you left off.</p></button>
               <QuestBoard regionTitle={hubPack.title} quests={hubQuests} boss={hubBoss} onOpen={selectChallenge} />
             </div>
           </HomeView>
@@ -1555,13 +1579,16 @@ export default function Home() {
 }
 
 type ReviewItem = { pack: Pack; record: ReviewRecord; isDue: boolean; isSnoozed: boolean };
-function toHubQuest(challenge: Challenge, progress: ProgressState, reviewDue: boolean): HubQuest {
+/** `partyLock`: during a party questline (lib/party-lock.ts) a refused quest renders as locked with the party's reason. */
+function toHubQuest(challenge: Challenge, progress: ProgressState, reviewDue: boolean, partyLock?: PartyLock): HubQuest {
   const locked = !isUnlocked(challenge, progress);
   const cleared = Boolean(progress.cleared[challenge.id]);
-  const state = reviewDue ? "review" : cleared ? "cleared" : locked ? "locked" : "available";
   const required = challenge.unlock.requiresQuestIds.length;
+  const base = { id: challenge.id, title: challenge.title, brief: challenge.brief, xp: challenge.rewards?.xp ?? 0, gold: challenge.rewards?.gold ?? 0, shards: challenge.rewards?.shards ?? 0, isBoss: challenge.isBoss };
+  if (partyLock && !partyLock.allowed) return { ...base, state: "locked", lockedReason: partyLock.reason };
+  const state = reviewDue ? "review" : cleared ? "cleared" : locked ? "locked" : "available";
   const lockedReason = challenge.isBoss ? `Clear all ${required} quests to open the gate` : LOCKED_REASON;
-  return { id: challenge.id, title: challenge.title, brief: challenge.brief, xp: challenge.rewards?.xp ?? 0, gold: challenge.rewards?.gold ?? 0, shards: challenge.rewards?.shards ?? 0, isBoss: challenge.isBoss, state, lockedReason: locked ? lockedReason : undefined };
+  return { ...base, state, lockedReason: locked ? lockedReason : undefined };
 }
 function bestSkillName(skills: Record<string, number>) {
   const best = Object.entries(skills).sort((a, b) => b[1] - a[1])[0];

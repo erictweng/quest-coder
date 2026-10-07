@@ -209,16 +209,24 @@ test("C3 questline: START, claim a locked quest, clear it in the leader's world,
 
   await expect(card.getByTestId("party-quest").filter({ hasText: q2Title })).toContainText(`✓ ${bo}`, { timeout: 15_000 });
 
-  // Replays are fine, rewards aren't paid twice: Ben cleared Q1 solo, so his party clear of Q1 pays nothing...
+  // Party lock: mid-run Ben can't grade a quest he hasn't claimed, even one that's open in his own campaign...
   const q1 = forest.quests[0];
-  const solo = await (await b.request.post("/api/run", { data: { source: q1.solution.code, packSlug: forest.slug, challengeId: q1.id, mode: "submit" } })).json();
-  expect(solo.reward.xp).toBeGreaterThan(0);
+  const soloSubmit = () => b.request.post("/api/run", { data: { source: q1.solution.code, packSlug: forest.slug, challengeId: q1.id, mode: "submit" } });
+  const refused = await soloSubmit();
+  expect(refused.status()).toBe(409);
+  expect((await refused.json()).code).toBe("party_locked");
+  // ...once claimed it grades and pays (first clear ever); a replay pays nothing and still counts for the party.
   await b.request.post("/api/party", { data: { action: "claim", quest: q1.id } });
-  const replay = await (await b.request.post("/api/run", { data: { source: q1.solution.code, packSlug: forest.slug, challengeId: q1.id, mode: "submit" } })).json();
+  const claimed = await (await soloSubmit()).json();
+  expect(claimed.reward.xp).toBeGreaterThan(0);
+  const replay = await (await soloSubmit()).json();
   expect(replay.party).toEqual({ cleared: true, leaderWorld: true });
   expect(replay.reward).toBeNull();
-  // ...and Q2, already rewarded in the party, clears in his own campaign without paying again.
+  // ...and after leaving, Q1 and Q2, already rewarded in the party, clear in his own campaign without paying again.
   await b.request.post("/api/party", { data: { action: "leave" } });
+  const ownQ1 = await (await soloSubmit()).json();
+  expect(ownQ1.progress.cleared[q1.id]).toBe(true);
+  expect(ownQ1.reward).toBeNull();
   const own = await (await submit()).json();
   expect(own.progress.cleared[q2.id]).toBe(true);
   expect(own.reward).toBeNull();

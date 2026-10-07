@@ -35,6 +35,10 @@ export type PartyApi = {
   message: Message;
   act: (action: PartyAction) => Promise<string>;
   clearMessage: () => void;
+  /** Show a notice on the party card (e.g. a refused quest open: lib/party-lock.ts). */
+  notify: (text: string, tone?: "ok" | "warn") => void;
+  /** The newest state, including one set a moment ago by `act`/`refresh` that hasn't rendered yet. */
+  peek: () => PartyState | null;
   /** Fetch the party again now (e.g. after a party clear). */
   refresh: () => Promise<void>;
 };
@@ -44,11 +48,14 @@ export type PartyApi = {
  * `inbox:<key>` and `party:<id>` trigger a refetch and the heartbeat slows to 30 s; without it, poll every 3 s.
  */
 export function useParty(signedIn: boolean): PartyApi {
-  const [state, setState] = useState<PartyState | null>(null);
+  const [state, setStateRaw] = useState<PartyState | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<Message>(null);
   const [live, setLive] = useState(false);
   const inFlight = useRef(false);
+  // The newest state, readable before React renders it (a quest opened right after `act`/`refresh`).
+  const latest = useRef<PartyState | null>(null);
+  const setState = useCallback((next: PartyState | null) => { latest.current = next; setStateRaw(next); }, []);
 
   const load = useCallback(async () => {
     if (!signedIn || inFlight.current) return;
@@ -115,7 +122,7 @@ export function useParty(signedIn: boolean): PartyApi {
     return () => { cancelled = true; cleanup(); };
   }, [signedIn, inbox, partyId, load]);
 
-  return { state, busy, message, act, clearMessage: () => setMessage(null), refresh: load };
+  return { state, busy, message, act, clearMessage: () => setMessage(null), notify: (text, tone = "warn") => setMessage({ text, tone }), peek: () => latest.current, refresh: load };
 }
 
 function Knight() {
@@ -204,7 +211,7 @@ export function PartyRows({ party, onInvite, labelOf = (q) => q, assist }: {
         ))}
       </ul>
       {p.notice ? <p className="mq-party-notice" role="status">{p.notice}</p> : null}
-      {message ? <p className={`mq-party-notice${message.tone === "warn" ? " is-warn" : ""}`} role="status">{message.text}</p> : null}
+      {message && !p.run ? <p className={`mq-party-notice${message.tone === "warn" ? " is-warn" : ""}`} role="status">{message.text}</p> : null}
     </div>
   );
 }
@@ -310,7 +317,7 @@ function PartyQuestline({ party, p, quests, regionTitle, onOpenQuest, onBoss, on
   onBoss?: (action: BossAction, bossId: string) => void;
   onAssist?: (quest: string) => Promise<string | null>;
 }) {
-  const { busy, act } = party;
+  const { busy, act, message } = party;
   const me = p.members.find((m) => m.you);
   const leader = p.members.find((m) => m.leader);
   const claims = p.run?.claims ?? [];
@@ -341,6 +348,8 @@ function PartyQuestline({ party, p, quests, regionTitle, onOpenQuest, onBoss, on
   // A boss fight you haven't joined: fold, so the boss toast (Join) has room above the card.
   const waitingFight = p.boss && p.boss.status === "fighting" && p.boss.you === "out" ? p.boss.bossId : null;
   useEffect(() => { if (waitingFight) setOpen(false); }, [waitingFight]);
+  // A refused move (e.g. a locked quest) unfolds the card so the reason is seen.
+  useEffect(() => { if (message?.tone === "warn") setOpen(true); }, [message]);
   return (
     <section className="mq-party-run" data-testid="party-questline" aria-label="Party questline">
       <header className="mq-party-run__head">
@@ -409,6 +418,7 @@ function PartyQuestline({ party, p, quests, regionTitle, onOpenQuest, onBoss, on
       </ol>
       {canAssist ? <p className="mq-party-run__note" data-testid="assist-note">Your quest is done. Assist a teammate: you join their editor, they keep the Submit and the rewards.</p> : null}
       {assistProblem ? <p className="mq-party-run__note is-warn" role="alert">{assistProblem}</p> : null}
+      {message ? <p className={`mq-party-run__note${message.tone === "warn" ? " is-warn" : ""}`} role={message.tone === "warn" ? "alert" : "status"} data-testid="party-run-notice">{message.text}</p> : null}
       {me?.leader ? <button type="button" className="mq-party-link mq-party-run__end" disabled={busy} onClick={() => void act({ action: "end_run" })}>End questline</button> : null}
       </div>
     </section>
