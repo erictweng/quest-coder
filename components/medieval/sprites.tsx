@@ -118,6 +118,28 @@ export const SPRITES = {
       "....k..k......."
     ],
     palette: { b: "#2B5DA8", B: "#1A3A6E", k: C.stoneEdge, s: "#F1C9A0", g: C.gold, G: C.goldDark, p: C.parchment }
+  },
+  // Sir Wobblesworth (Tutorial Island · the Dance Card scene): plumed helm, blue tunic, gold sash.
+  wobblesworth: {
+    rows: [
+      "....rR....",
+      "...rr.....",
+      "..eeeee...",
+      ".eEkkkEe..",
+      ".eeeeeee..",
+      "..eeeee...",
+      ".bbbbbbbg.",
+      "sbbBbbbgg.",
+      ".bbbbbbb..",
+      ".BBB.BBB..",
+      ".kk...kk.."
+    ],
+    palette: { r: "#C0392B", R: "#7A2430", e: C.stoneLight, E: C.stone2, k: C.stoneEdge, b: "#2B5DA8", B: "#1A3A6E", g: C.gold, s: "#F1C9A0" }
+  },
+  // A turnip from the patch he ends in when the card doesn't bring him home.
+  turnip: {
+    rows: ["..yY.Yy..", "...yYy...", "..tttt...", ".tTtttt..", ".ttttTt..", "..tttt...", "...tt...."],
+    palette: { y: "#6BBF59", Y: "#2F6B2A", t: "#E8E0F0", T: "#B07FD0" }
   }
 } satisfies Record<string, Sprite>;
 
