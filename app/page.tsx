@@ -24,6 +24,7 @@ import type { HubQuest, HubRegion } from "../components/hub/types";
 import type { Attempt, BaseChallenge, Challenge, Pack, ReviewRecord, RewardGrant, RewardWallet, RunResult, TimelineEvent } from "../lib/game-types";
 import { SignInControls } from "../components/sign-in-controls";
 import { AvatarButton, TabBar, TopBar, type NavTarget } from "../components/frame/top-bar";
+import { openingCode } from "../lib/editor-open";
 import { Friends } from "../components/friends/friends-book";
 import { BOSS_SUSPENSE_MS, failedReplayLabel, failureLine, submitAnimates, suspenseMs } from "../lib/submit-moment";
 import { PartyNextMoves } from "../components/party/party-next";
@@ -418,7 +419,7 @@ export default function Home() {
   const inPartyRun = Boolean(userName && partyRun && partyRun.region === activeChallenge.packSlug && !activeChallenge.isBoss);
   const solvingOwn = Boolean(partyClaim && !partyClaim.cleared);
   const partyMoves = (title: string, current: string) => (
-    <PartyNextMoves party={party} quests={partyQuestsOf(activeChallenge.packSlug)} current={current} onOpenQuest={selectChallenge} onAssist={onAssist} title={title} />
+    <PartyNextMoves party={party} quests={partyQuestsOf(activeChallenge.packSlug)} current={current} onOpenQuest={selectChallenge} onResumeQuest={(id) => selectChallenge(id, true)} onAssist={onAssist} title={title} />
   );
   const playback: ReplayPlayback = {
     cursor,
@@ -1079,7 +1080,12 @@ export default function Home() {
 
   useEffect(() => { selectChallengeRef.current = selectChallenge; });
   selectChallengeRefForBoss.current = (id: string) => selectChallenge(id);
-  function selectChallenge(id: string) {
+  /**
+   * Opens a quest. Every open starts a fresh attempt from the starter code (map, Campaigns, Quests, Replay, Next quest,
+   * links, party picks); only `resume` (Continue, or going back to your own unfinished party quest) brings back the
+   * code you left. Past attempts stay in the Log. The draft is overwritten so a later Continue resumes THIS attempt.
+   */
+  function selectChallenge(id: string, resume = false) {
     const challenge = CHALLENGE_BY_ID[id];
     if (!challenge) return;
     setFinale(null);
@@ -1087,7 +1093,14 @@ export default function Home() {
     editorGenerationRef.current += 1;
     setSelectedPackSlug(challenge.packSlug);
     setActiveId(id);
-    if (userName) setProgress((current) => current.lastChallengeId === id ? current : ({ ...current, lastChallengeId: id }));
+    const opening = openingCode(challenge.starterCode, progress.savedCode[id], resume);
+    setCode(opening);
+    setProgress((current) => {
+      const draftSame = current.savedCode[id] === opening;
+      const lastSame = !userName || current.lastChallengeId === id;
+      if (draftSame && lastSame) return current;
+      return { ...current, ...(draftSame ? {} : { savedCode: { ...current.savedCode, [id]: opening } }), ...(lastSame ? {} : { lastChallengeId: id }) };
+    });
     setSurface("solve");
     setQuestNotebookOpen(false);
     setSolutionConfirmOpen(false);
@@ -1243,7 +1256,7 @@ export default function Home() {
             <TopBar
               surface={surface}
               onNavigate={navigate}
-              onContinue={() => selectChallenge(activeChallenge.id)}
+              onContinue={() => selectChallenge(activeChallenge.id, true)}
               playerName={userName}
               xp={progress.rewards.xp}
               gold={progress.rewards.gold}
@@ -1278,7 +1291,7 @@ export default function Home() {
             } : undefined}
           >
             <div className="grid gap-5">
-              <button className="pixel-button mq-note-card w-full p-5 text-left" onClick={() => selectChallenge(activeChallenge.id)}><span className="block text-xs uppercase tracking-[0.25em] text-[var(--mq-gold)]">Up next · {hubPack.title}</span><b className="mt-1 flex items-center gap-2 text-lg"><PixelSprite name="sword" scale={2} />{activeChallenge.title}</b><p className="mt-1 text-sm text-emerald-100">Pick up where you left off.</p></button>
+              <button className="pixel-button mq-note-card w-full p-5 text-left" onClick={() => selectChallenge(activeChallenge.id, true)}><span className="block text-xs uppercase tracking-[0.25em] text-[var(--mq-gold)]">Up next · {hubPack.title}</span><b className="mt-1 flex items-center gap-2 text-lg"><PixelSprite name="sword" scale={2} />{activeChallenge.title}</b><p className="mt-1 text-sm text-emerald-100">Pick up where you left off.</p></button>
               <QuestBoard regionTitle={hubPack.title} quests={hubQuests} boss={hubBoss} onOpen={selectChallenge} />
             </div>
           </HomeView>

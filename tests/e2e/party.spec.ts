@@ -156,6 +156,11 @@ test("C3 questline: START, claim a locked quest, clear it in the leader's world,
 
   // The leader STARTs (☝ Pick): 3 → 2 → 1, then everyone points at a quest.
   const q3 = forest.quests[2];
+  // Ben left code in Q2 earlier; a party pick still opens it fresh.
+  const oldDraft = "# Ben's old attempt";
+  expect((await b.request.put("/api/progress", { data: { progress: { savedCode: { [q2.id]: oldDraft } } } })).ok()).toBeTruthy();
+  await b.reload();
+  await expect(b.getByText("Signed in as").first()).toBeVisible();
   await a.reload();
   await expect(a.getByRole("button", { name: "☝ Pick" })).toHaveAttribute("aria-pressed", "true");
   await a.getByRole("button", { name: "✕ START" }).click();
@@ -170,6 +175,7 @@ test("C3 questline: START, claim a locked quest, clear it in the leader's world,
   // The deal ends and each quest opens by itself: Ben's is playable and marked as a party quest.
   await expect(b.getByTestId("party-quest-note")).toContainText(`${ada}'s world`, { timeout: 15_000 });
   await expect(b.getByText("This quest is locked.")).toHaveCount(0);
+  await expect(b.getByLabel("Python solution editor")).toHaveValue(q2.starterCode);
   await expect(a.getByTestId("party-draft")).toHaveCount(0, { timeout: 15_000 });
 
   await a.goto("/");
