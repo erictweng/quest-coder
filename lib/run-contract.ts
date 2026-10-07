@@ -7,7 +7,8 @@ export const PACK_CHALLENGE_IDS: Readonly<Record<string, readonly string[]>> = {
   "forest-of-patience-climbing-stairs": ["patience-last-jump", "patience-route-scroll", "patience-two-slot-pouch", "boss-old-bramblehorn"],
   "spun-vault-binary-search": ["vault-keepers-ledger", "vault-find-the-seam", "vault-smooth-stretch", "boss-mimic-king"],
   "tutorial-island-royal-joust": ["joust-read-the-shout", "joust-write-it-down", "joust-doesnt-count", "joust-crowd-goes-wild", "joust-combo", "boss-grand-tournament"],
-  "tutorial-island-picky-dragon": ["dragon-chests-wanted", "dragon-count-one-chest", "dragon-ooh-shiny", "dragon-whole-queue", "boss-big-pick"]
+  "tutorial-island-picky-dragon": ["dragon-chests-wanted", "dragon-count-one-chest", "dragon-ooh-shiny", "dragon-whole-queue", "boss-big-pick"],
+  "tutorial-island-wobblesworth": ["wobble-read-dance-card", "wobble-so-many-lefts", "wobble-one-step", "wobble-whole-dance", "boss-home-yet"]
 };
 
 export type RunMode = "run" | "submit";

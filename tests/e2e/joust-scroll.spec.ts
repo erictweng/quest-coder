@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 
 /** T3: the Royal Scroll in the combat log: a preview before the first Run, then the real replay, call by call. */
 const joust = JSON.parse(readFileSync("content/server/tutorial-island-royal-joust.json", "utf8"));
@@ -17,13 +17,16 @@ async function closeIntro(page: Page) {
   if (await close.isVisible({ timeout: 2_000 }).catch(() => false)) await close.click();
 }
 
-const dragon = JSON.parse(readFileSync("content/server/tutorial-island-picky-dragon.json", "utf8"));
+const earlier = readdirSync("content/server").filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(`content/server/${f}`, "utf8")))
+  .filter((p) => p.island?.kind === "questline" && p.island.order < 4);
 
 async function clearQuests(page: Page) {
-  // Questline 4 opens after the Picky Dragon (Questline 1).
-  for (const item of [...dragon.quests, dragon.boss]) {
-    const response = await page.request.post("/api/run", { data: { source: item.solution.code, packSlug: dragon.slug, challengeId: item.id, mode: "submit" } });
-    expect((await response.json()).passed, item.id).toBe(true);
+  // Questline 4 opens after the island's earlier questlines.
+  for (const pack of earlier) {
+    for (const item of [...pack.quests, pack.boss]) {
+      const response = await page.request.post("/api/run", { data: { source: item.solution.code, packSlug: pack.slug, challengeId: item.id, mode: "submit" } });
+      expect((await response.json()).passed, item.id).toBe(true);
+    }
   }
   for (const item of joust.quests) {
     const response = await page.request.post("/api/run", { data: { source: item.solution.code, packSlug: joust.slug, challengeId: item.id, mode: "submit" } });

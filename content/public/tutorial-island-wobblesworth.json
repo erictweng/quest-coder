@@ -1,0 +1,634 @@
+{
+  "schemaVersion": "quest-pack.v0",
+  "id": "tutorial-island-wobblesworth",
+  "slug": "tutorial-island-wobblesworth",
+  "title": "Sir Wobblesworth Walks Home",
+  "status": "preview",
+  "island": {
+    "kind": "questline",
+    "order": 2
+  },
+  "metadata": {
+    "displayName": "Robot Return to Origin",
+    "shortDescription": "Follow dizzy Sir Wobblesworth's Dance Card across the village map: does he end on his own doormat? Strings, if / elif and x, y.",
+    "difficulty": "easy",
+    "sourceInspiredBy": "Robot Return to Origin (LeetCode 657)",
+    "originalTextConfirmed": true,
+    "authors": [
+      "Eric Weng",
+      "Hermes"
+    ],
+    "createdAt": "2026-10-06T00:00:00.000Z",
+    "updatedAt": "2026-10-06T00:00:00.000Z",
+    "category": "Strings",
+    "topic": "Strings"
+  },
+  "story": {
+    "worldName": "Tutorial Island · Sir Wobblesworth Walks Home",
+    "premise": "The Harvest Feast's Spinning Jig has left Sir Wobblesworth the Slightly Spun dizzy. His feet follow his Dance Card, one village tile per letter (U, D, L, R), starting on his own doormat at (0, 0). The map is drawn like a maths graph: U goes up the page. Follow his steps and tell him whether he ends on his doormat or in the turnip patch.",
+    "playerRole": "Steady-headed friend",
+    "dataMetaphor": "the Dance Card (one letter per step)",
+    "targetMetaphor": "his own doormat at (0, 0)",
+    "readMetaphor": "reading the next step",
+    "guide": "Sir Wobblesworth",
+    "victoryText": "He flops onto his own doormat. \"Home! I knew the way all along.\"",
+    "failureText": "He's snoring in the turnip patch. Check every letter moves the right way, and only where he ENDS counts."
+  },
+  "concepts": [
+    "string_loop",
+    "count_matches",
+    "if_elif",
+    "coordinates",
+    "tuple_return",
+    "boolean_return"
+  ],
+  "runtime": {
+    "language": "python",
+    "signature": "def judge_circle(moves: str) -> bool:",
+    "entrypoint": "judge_circle",
+    "importsAllowed": [],
+    "timeLimitMs": 2000,
+    "timelineEventCap": 3000
+  },
+  "scene": {
+    "type": "array",
+    "visualTokens": {
+      "read": "step",
+      "target": "doormat",
+      "node": "village tile"
+    },
+    "trackedVariables": [
+      "x",
+      "y",
+      "step",
+      "steps",
+      "count",
+      "letter"
+    ],
+    "outcomeVisuals": {
+      "passed": "knight_home",
+      "wrong_answer": "turnip_patch",
+      "compile_error": "smudged_card",
+      "runtime_error": "knight_trips",
+      "over_budget": "dance_too_long",
+      "loop_guard": "spinning_forever",
+      "off_end_read": "card_ran_out"
+    }
+  },
+  "review": {
+    "enabled": true,
+    "defaultSchedule": [
+      1,
+      3,
+      7,
+      14,
+      30
+    ],
+    "variants": [
+      {
+        "id": "review-wobblesworth-core",
+        "title": "Review: next year's feast",
+        "mutation": "A new Dance Card to keep the walking habits sharp."
+      }
+    ],
+    "rules": {
+      "failedReviewIntervalDays": 1,
+      "solutionAssistedIntervalDays": 1,
+      "heavyHintMaxIntervalDays": 3,
+      "snoozeAllowed": true
+    }
+  },
+  "rewards": {
+    "questline": {
+      "xp": 80,
+      "gold": 27,
+      "questShare": 0.3
+    },
+    "skill": {
+      "id": "strings",
+      "name": "Strings"
+    },
+    "xp": {
+      "solutionAssistedMultiplier": 0.5
+    },
+    "currency": {
+      "gold": {
+        "name": "Gold"
+      },
+      "shards": {
+        "name": "Shards",
+        "bossOnly": true
+      },
+      "shopEnabled": false
+    }
+  },
+  "validation": {
+    "referenceMustPass": true,
+    "linearScanShouldFailBudget": false,
+    "requiredOutcomeFixtures": [
+      "passed",
+      "wrong_answer",
+      "compile_error",
+      "runtime_error",
+      "loop_guard",
+      "off_end_read"
+    ],
+    "maxTimelineEvents": 3000,
+    "originalTextChecklist": {
+      "noCopiedProblemStatement": true,
+      "originalStory": true,
+      "noRealGameCharactersArtLogosMapsOrUi": true
+    },
+    "visualQualityChecklist": {
+      "lineMovementVisible": true,
+      "pointerMovementVisible": true,
+      "sceneMetaphorOriginal": true,
+      "outcomeVisualsDistinct": true
+    }
+  },
+  "oneQuestionMode": {
+    "enabled": true,
+    "activeProblem": "robot-return-to-origin",
+    "questionBuildOrder": "one-at-a-time",
+    "runSuite": "tests.run",
+    "submitSuite": "tests.submit",
+    "animationReplay": "tests.replayCaseId"
+  },
+  "quests": [
+    {
+      "id": "wobble-read-dance-card",
+      "order": 1,
+      "title": "Quest 1: Read the Dance Card",
+      "brief": "How long is tonight's dance? Visit every letter on the card and count the steps.",
+      "learningGoal": "A for loop visits the letters of a string one at a time.",
+      "signature": "count_steps(card: str) -> int",
+      "entrypoint": "count_steps",
+      "starterCode": "def count_steps(card: str) -> int:\n    steps = 0\n    # ✏️ your line here: for each letter in card...\n        steps = steps + 1\n    return steps\n",
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "card-blank",
+            "input": {
+              "card": ""
+            },
+            "expected": 0
+          },
+          {
+            "id": "card-one",
+            "input": {
+              "card": "L"
+            },
+            "expected": 1
+          },
+          {
+            "id": "card-square",
+            "input": {
+              "card": "URDL"
+            },
+            "expected": 4
+          }
+        ],
+        "replayCaseId": "card-square"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [
+          "boss-big-pick"
+        ],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 4,
+        "gold": 1
+      },
+      "difficulty": 1,
+      "fillIn": true,
+      "problem": {
+        "statement": "card is a string. Return how many letters it has.",
+        "gamifiedStatement": "The Harvest Feast's Spinning Jig has left Sir Wobblesworth the Slightly Spun rather dizzy. His feet follow his Dance Card, one step per letter. How many steps is tonight's dance?",
+        "inputs": [
+          "card: 0 to 1,000 letters, each \"U\", \"D\", \"L\" or \"R\""
+        ],
+        "output": "Return the number of letters (steps).",
+        "guarantees": [
+          "A blank card (\"\") is allowed: zero steps, straight to bed."
+        ],
+        "examples": [
+          {
+            "input": "card = \"URDL\"",
+            "output": "4"
+          },
+          {
+            "input": "card = \"\"",
+            "output": "0",
+            "explanation": "A blank card. He didn't dance. He napped."
+          }
+        ]
+      }
+    },
+    {
+      "id": "wobble-so-many-lefts",
+      "order": 2,
+      "title": "Quest 2: So Many Lefts",
+      "brief": "\"I only turned left once,\" he insists. Count how often one letter shows up on the card.",
+      "learningGoal": "An if inside a loop, comparing letters with ==, and counting the matches.",
+      "signature": "count_letter(card: str, letter: str) -> int",
+      "entrypoint": "count_letter",
+      "starterCode": "def count_letter(card: str, letter: str) -> int:\n    count = 0\n    for step in card:\n        # ✏️ your line here: if step is the same letter as letter...\n            # ✏️ your line here: ...add 1 to count\n    return count\n",
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "lefts-none",
+            "input": {
+              "card": "UUDR",
+              "letter": "L"
+            },
+            "expected": 0
+          },
+          {
+            "id": "lefts-ups",
+            "input": {
+              "card": "UDU",
+              "letter": "U"
+            },
+            "expected": 2
+          },
+          {
+            "id": "lefts-three",
+            "input": {
+              "card": "LULLR",
+              "letter": "L"
+            },
+            "expected": 3
+          }
+        ],
+        "replayCaseId": "lefts-three"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [
+          "wobble-read-dance-card"
+        ],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 5,
+        "gold": 2
+      },
+      "difficulty": 2,
+      "fillIn": true,
+      "problem": {
+        "statement": "card is a string and letter is one character. Return how many times letter appears in card.",
+        "gamifiedStatement": "\"I only turned left ONCE,\" says Sir Wobblesworth. The Dance Card may disagree. Count how often one letter shows up.",
+        "inputs": [
+          "card: 0 to 1,000 letters, each \"U\", \"D\", \"L\" or \"R\"",
+          "letter: one of \"U\", \"D\", \"L\", \"R\""
+        ],
+        "output": "Return how many steps on the card are that letter.",
+        "guarantees": [
+          "letter is always one capital letter."
+        ],
+        "examples": [
+          {
+            "input": "card = \"LULLR\", letter = \"L\"",
+            "output": "3",
+            "explanation": "Once, he said. Three times, says the card."
+          },
+          {
+            "input": "card = \"UUDR\", letter = \"L\"",
+            "output": "0"
+          }
+        ]
+      }
+    },
+    {
+      "id": "wobble-one-step",
+      "order": 3,
+      "title": "Quest 3: One Wobbly Step",
+      "brief": "One letter, one tile. U and D are written. Add R and L, then return where he lands.",
+      "learningGoal": "if / elif on a letter, with x and y as numbers. A pair (x, y) holds two values in one answer.",
+      "signature": "take_step(x: int, y: int, step: str) -> tuple[int, int]",
+      "entrypoint": "take_step",
+      "starterCode": "def take_step(x: int, y: int, step: str) -> tuple[int, int]:\n    if step == \"U\":\n        y = y + 1      # up the map\n    elif step == \"D\":\n        y = y - 1      # down the map\n    # ✏️ your line here: elif step is \"R\"...\n        # ✏️ your line here: ...x goes up by 1\n    # ✏️ your line here: elif step is \"L\"...\n        # ✏️ your line here: ...x goes down by 1\n    return (x, y)\n",
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "step-right",
+            "input": {
+              "x": 0,
+              "y": 0,
+              "step": "R"
+            },
+            "expected": [
+              1,
+              0
+            ]
+          },
+          {
+            "id": "step-up",
+            "input": {
+              "x": -2,
+              "y": 3,
+              "step": "U"
+            },
+            "expected": [
+              -2,
+              4
+            ]
+          },
+          {
+            "id": "step-left",
+            "input": {
+              "x": 2,
+              "y": 1,
+              "step": "L"
+            },
+            "expected": [
+              1,
+              1
+            ]
+          }
+        ],
+        "replayCaseId": "step-left"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [
+          "wobble-so-many-lefts"
+        ],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 7,
+        "gold": 2
+      },
+      "difficulty": 2,
+      "fillIn": true,
+      "problem": {
+        "statement": "(x, y) is a position on a grid and step is \"U\", \"D\", \"L\" or \"R\". Move one square: U adds 1 to y, D subtracts 1 from y, R adds 1 to x, L subtracts 1 from x. Return the new position as a pair (x, y).",
+        "gamifiedStatement": "Sir Wobblesworth stands on village tile (x, y). One letter, one wobbly step. The map is drawn like a maths graph: U goes up the page (y + 1). Screens often count y downward; this map doesn't.",
+        "inputs": [
+          "x, y: whole numbers from -1,000 to 1,000",
+          "step: \"U\", \"D\", \"L\" or \"R\""
+        ],
+        "output": "Return (x, y) after the step: a pair, two numbers in brackets.",
+        "guarantees": [
+          "step is always one of the four letters."
+        ],
+        "examples": [
+          {
+            "input": "x = 2, y = 1, step = \"L\"",
+            "output": "(1, 1)",
+            "explanation": "One tile to the left: x goes down by 1."
+          },
+          {
+            "input": "x = 0, y = 0, step = \"R\"",
+            "output": "(1, 0)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "wobble-whole-dance",
+      "order": 4,
+      "title": "Quest 4: The Whole Dance",
+      "brief": "Start on the doormat, follow the whole card, report the final tile.",
+      "learningGoal": "Updating x and y inside a loop over a string, starting from (0, 0).",
+      "signature": "walk_path(path: str) -> tuple[int, int]",
+      "entrypoint": "walk_path",
+      "starterCode": "def walk_path(path: str) -> tuple[int, int]:\n    # ✏️ your line here: start x and y at 0 (the doormat)\n    # ✏️ your line here: for each step in path...\n        if step == \"U\":\n            y = y + 1\n        elif step == \"D\":\n            y = y - 1\n        elif step == \"R\":\n            x = x + 1\n        elif step == \"L\":\n            x = x - 1\n    # ✏️ your line here: return where he ends up, as (x, y)\n",
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "dance-blank",
+            "input": {
+              "path": ""
+            },
+            "expected": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": "dance-right",
+            "input": {
+              "path": "RRUL"
+            },
+            "expected": [
+              1,
+              1
+            ]
+          },
+          {
+            "id": "dance-wander",
+            "input": {
+              "path": "UURDL"
+            },
+            "expected": [
+              0,
+              1
+            ]
+          }
+        ],
+        "replayCaseId": "dance-wander"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [
+          "wobble-one-step"
+        ],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 8,
+        "gold": 3
+      },
+      "difficulty": 3,
+      "fillIn": true,
+      "problem": {
+        "statement": "Start at (0, 0). path is a string of moves \"U\", \"D\", \"L\", \"R\" (one square each; U is y + 1). Return the final position as (x, y).",
+        "gamifiedStatement": "Sir Wobblesworth starts on his own doormat at (0, 0) and follows the whole Dance Card. Where does he end up?",
+        "inputs": [
+          "path: 0 to 1,000 letters, each \"U\", \"D\", \"L\" or \"R\""
+        ],
+        "output": "Return his final tile as (x, y).",
+        "guarantees": [
+          "A blank card leaves him on the doormat: (0, 0)."
+        ],
+        "examples": [
+          {
+            "input": "path = \"UURDL\"",
+            "output": "(0, 1)",
+            "explanation": "Up, up, right, down, left: one tile north of his doormat."
+          },
+          {
+            "input": "path = \"RRUL\"",
+            "output": "(1, 1)",
+            "explanation": "The turnip patch."
+          }
+        ]
+      }
+    }
+  ],
+  "boss": {
+    "id": "boss-home-yet",
+    "order": 5,
+    "title": "Boss: Is He Home Yet?",
+    "brief": "Read the whole Dance Card. True if he ends on his doormat, False if he ends anywhere else (turnips included).",
+    "learningGoal": "Walk a string of moves with x and y, then one check at the end: x == 0 and y == 0.",
+    "signature": "def judge_circle(moves: str) -> bool",
+    "entrypoint": "judge_circle",
+    "starterCode": "def judge_circle(moves: str) -> bool:\n    \n",
+    "hints": [
+      {
+        "id": "h1",
+        "cost": "free"
+      },
+      {
+        "id": "h2",
+        "cost": "free"
+      },
+      {
+        "id": "h3",
+        "cost": "free"
+      }
+    ],
+    "tests": {
+      "run": [
+        {
+          "id": "home-ud",
+          "input": {
+            "moves": "UD"
+          },
+          "expected": true
+        },
+        {
+          "id": "home-ll",
+          "input": {
+            "moves": "LL"
+          },
+          "expected": false
+        },
+        {
+          "id": "home-turnips",
+          "input": {
+            "moves": "RRDDLLU"
+          },
+          "expected": false
+        },
+        {
+          "id": "home-detour",
+          "input": {
+            "moves": "UURDDLLR"
+          },
+          "expected": true
+        }
+      ],
+      "replayCaseId": "home-detour"
+    },
+    "budget": {
+      "enabled": false
+    },
+    "unlock": {
+      "requiresQuestIds": [
+        "wobble-read-dance-card",
+        "wobble-so-many-lefts",
+        "wobble-one-step",
+        "wobble-whole-dance"
+      ],
+      "requiresPassed": true
+    },
+    "rewards": {
+      "xp": 56,
+      "gold": 19
+    },
+    "difficulty": 3,
+    "problem": {
+      "statement": "A robot starts at (0, 0) on a grid. moves is a string of moves: \"U\" up, \"D\" down, \"L\" left, \"R\" right, one square each. Return True if the robot ends at (0, 0) after all the moves, otherwise False.",
+      "gamifiedStatement": "Sir Wobblesworth starts on his doormat and follows the whole Dance Card. Does he end up back on his doormat, or curled up in the turnip patch?",
+      "inputs": [
+        "moves: 1 to 20,000 letters, each \"U\", \"D\", \"L\" or \"R\""
+      ],
+      "output": "Return True if he ends on (0, 0), otherwise False.",
+      "guarantees": [
+        "moves only holds the four capital letters."
+      ],
+      "examples": [
+        {
+          "input": "moves = \"UD\"",
+          "output": "True",
+          "explanation": "Up, then straight back down. Home!"
+        },
+        {
+          "input": "moves = \"LL\"",
+          "output": "False",
+          "explanation": "Two tiles west. The turnips are cozy, honestly."
+        }
+      ]
+    }
+  }
+}

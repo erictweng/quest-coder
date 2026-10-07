@@ -106,6 +106,13 @@ TRACKED_NAMES = {
     "totals",
     "chest",
     "pouch",
+    # Tutorial Island · Sir Wobblesworth: where he stands and the step being read.
+    "x",
+    "y",
+    "step",
+    "steps",
+    "count",
+    "letter",
 }
 
 

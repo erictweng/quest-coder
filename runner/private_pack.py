@@ -47,6 +47,14 @@ ALLOWED_PACKS: dict[str, frozenset[str]] = {
         "dragon-whole-queue",
         "boss-big-pick",
     }),
+    # Tutorial Island · Questline 2 (preview until the island is released).
+    "tutorial-island-wobblesworth": frozenset({
+        "wobble-read-dance-card",
+        "wobble-so-many-lefts",
+        "wobble-one-step",
+        "wobble-whole-dance",
+        "boss-home-yet",
+    }),
 }
 
 

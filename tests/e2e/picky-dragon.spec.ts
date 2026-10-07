@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
  */
 const dragon = JSON.parse(readFileSync("content/server/tutorial-island-picky-dragon.json", "utf8"));
 const joust = JSON.parse(readFileSync("content/server/tutorial-island-royal-joust.json", "utf8"));
+const wobble = JSON.parse(readFileSync("content/server/tutorial-island-wobblesworth.json", "utf8"));
 
 async function signIn(page: Page, name: string, path = "/") {
   await page.goto(path);
@@ -21,7 +22,7 @@ async function run(page: Page, packSlug: string, challengeId: string, source: st
   return { status: response.status(), body: await response.json() };
 }
 
-test("the Dragon questline is graded in order, pays 60 XP / 20 Gold and no Shard, then opens the Joust", async ({ page }) => {
+test("the Dragon questline is graded in order, pays 60 XP / 20 Gold and no Shard, then opens Questline 2", async ({ page }) => {
   test.setTimeout(60_000);
   await signIn(page, "Dragon Counter");
   // Questline 1 is open from the start; its boss and Questline 4 are not.
@@ -36,7 +37,8 @@ test("the Dragon questline is graded in order, pays 60 XP / 20 Gold and no Shard
   const progress = (await (await page.request.get("/api/progress")).json()).progress;
   expect(progress.cleared[dragon.boss.id]).toBe(true);
   expect(progress.rewards).toMatchObject({ xp: 60, gold: 20, shards: 0 });
-  expect((await run(page, joust.slug, joust.quests[0].id, joust.quests[0].solution.code)).body.passed).toBe(true);
+  expect((await run(page, wobble.slug, wobble.quests[0].id, wobble.quests[0].solution.code)).body.passed).toBe(true);
+  expect((await run(page, joust.slug, joust.quests[0].id, joust.quests[0].solution.code)).status).toBe(409);
 });
 
 test("a count that never restarts per chest fails The Big Pick", async ({ page }) => {
@@ -83,6 +85,8 @@ test("preview mode: the island shows Questline 1 first and the Joust as Questlin
   await signIn(page, "Island Scout", "/?preview=island");
   await page.getByTestId("start-choice").getByRole("button", { name: /Tutorial Island/ }).click();
   const island = page.getByTestId("campaigns-island");
+  await expect(island.getByRole("button", { name: /The Picky Dragon/ })).toBeVisible();
+  await expect(island.getByRole("button", { name: /The Royal Joust Scorekeeper/ })).toBeVisible();
   const names = await island.getByRole("button").evaluateAll((els) => els.map((el) => `${el.getAttribute("aria-label") ?? ""} ${el.textContent ?? ""}`));
   const dragonAt = names.findIndex((n) => n.includes("The Picky Dragon"));
   const joustAt = names.findIndex((n) => n.includes("The Royal Joust Scorekeeper"));
