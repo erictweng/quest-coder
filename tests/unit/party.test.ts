@@ -61,7 +61,9 @@ test("invite, join, ready, region, lead hand-over, kick", world(async ({ act, se
   assert.equal((await act("a", { action: "region", region: "nowhere" })).result, "unknown_region");
   const region = await act("a", { action: "region", region: REGIONS[1] });
   assert.equal(region.state.party!.region, REGIONS[1]);
-  assert.equal(everyoneReady(region.state.party), false, "a region change clears READY");
+  assert.ok(everyoneReady(region.state.party), "picking the region keeps READY (only START needs it)");
+  assert.equal(region.state.party!.notice, "Ada changed the party region.");
+  assert.ok(everyoneReady((await act("a", { action: "region", region: REGIONS[0] })).state.party), "changing it again keeps READY too");
 
   assert.equal((await act("a", { action: "leave" })).state.party, null);
   const lead = (await see("b")).state.party!;

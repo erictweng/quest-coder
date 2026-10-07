@@ -230,7 +230,7 @@ begin
   assert r->>'result' = 'unknown_region', 'region must be allowed';
   r := quest_coder.quest_coder_party(a, 'Ada', '{"action":"region","region":"spun-vault-binary-search"}', regions);
   assert r->'state'->'party'->>'region' = 'spun-vault-binary-search', 'region set';
-  assert not (r->'state'->'party'->'members'->1->>'ready')::boolean, 'region change clears ready';
+  assert not (r->'state'->'party'->'members'->1->>'ready')::boolean, 'the base function still clears ready (the app calls the wrapper, 202610120001)';
 
   -- The leader leaves: Bo (longest-standing) leads.
   r := quest_coder.quest_coder_party(a, 'Ada', '{"action":"leave"}');
@@ -286,7 +286,13 @@ begin
   perform quest_coder.quest_coder_party_run(b, 'Bo', jsonb_build_object('action', 'join', 'id', inv));
   r := quest_coder.quest_coder_party_run(a, 'Ada', '{"action":"start"}');
   assert r->>'result' = 'no_region', format('start without region: %s', r);
-  perform quest_coder.quest_coder_party_run(a, 'Ada', jsonb_build_object('action', 'region', 'region', vault), array[vault]);
+  perform quest_coder.quest_coder_party_run(b, 'Bo', '{"action":"ready","ready":true}');
+  r := quest_coder.quest_coder_party_run(a, 'Ada', jsonb_build_object('action', 'region', 'region', vault), array[vault]);
+  assert r->>'result' = 'ok' and r->'state'->'party'->>'region' = vault, format('region via wrapper: %s', r);
+  assert (r->'state'->'party'->'members'->1->>'ready')::boolean, format('picking the region keeps READY (202610120001): %s', r);
+  assert r->'state'->'party'->>'notice' = 'Ada changed the party region.', format('region notice: %s', r);
+  assert r->'topics' ? ('party:' || (r->'state'->'party'->>'id')), 'region change pings the party';
+  perform quest_coder.quest_coder_party_run(b, 'Bo', '{"action":"ready","ready":false}');
   assert (quest_coder.quest_coder_party_run(a, 'Ada', '{"action":"start"}'))->>'result' = 'not_ready', 'start needs READY';
   perform quest_coder.quest_coder_party_run(b, 'Bo', '{"action":"ready","ready":true}');
   assert (quest_coder.quest_coder_party_run(b, 'Bo', '{"action":"start"}'))->>'result' = 'not_leader', 'only the leader starts';

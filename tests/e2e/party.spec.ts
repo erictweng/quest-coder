@@ -72,13 +72,15 @@ test("party up: invite, join, ready, region, leader leaves, remove", async ({ br
   await expect(b.getByRole("button", { name: "READY ✓" })).toHaveAttribute("aria-pressed", "true");
   await expect(a.getByTestId("party-mark")).toContainText("Everyone's ready", { timeout: 15_000 });
 
-  // The leader picks a region from the map card: READY starts over.
+  // The leader picks a region from the map card: READY stays (only START needs everyone READY).
   // Keyboard: the sign may sit under the top bar or the party list until the map is panned.
   await a.locator(".mq-hm-sign", { hasText: "Forest of Patience" }).press("Enter");
   await a.getByRole("button", { name: "♛ Make this the party's region" }).click();
   await expect(a.getByText("This is your party's region")).toBeVisible();
   await expect(b.getByTestId("party-mark")).toContainText("Party region: 1-DP: Forest of Patience Dojo", { timeout: 15_000 });
-  await expect(b.getByRole("button", { name: "READY?" })).toBeVisible();
+  await expect(b.getByRole("button", { name: "READY ✓" })).toHaveAttribute("aria-pressed", "true");
+  await expect(a.getByRole("button", { name: "✕ START" })).toBeVisible({ timeout: 15_000 });
+  await expect(b.getByTestId("party")).toContainText(`${ada} changed the party region.`);
 
   const results = await new AxeBuilder({ page: a }).include('[data-testid="party"]').withTags(["wcag2a", "wcag2aa"]).analyze();
   expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`)).toEqual([]);

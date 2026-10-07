@@ -257,7 +257,8 @@ export function PartyMark({ party, regionTitle, questsOf, onOpenQuest, onBoss }:
       <button type="button" className="mq-party-mark__word" aria-pressed={Boolean(me?.ready)} disabled={busy} onClick={() => void act({ action: "ready", ready: !me?.ready })}>
         {me?.ready ? "READY ✓" : "READY?"}
       </button>
-      <p className="mq-party-mark__note">{me?.ready ? "Waiting for the leader · press again to cancel" : where}</p>
+      <p className="mq-party-mark__note">{where}</p>
+      {me?.ready ? <p className="mq-party-mark__note">Waiting for the leader · press again to cancel</p> : null}
       {problem}
       {cancelled}
     </div>
