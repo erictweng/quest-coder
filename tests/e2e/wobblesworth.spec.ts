@@ -63,6 +63,10 @@ test("fill-in quests mark their ✏️ lines; a pair answer runs in the editor; 
   await expect(page.getByTestId("editor-todo-lines")).toHaveAttribute("data-lines", "6,7,8,9");
   await editor.fill(wobble.quests[2].solution.code);
   await page.getByRole("button", { name: "Submit all" }).click();
+  // Submit opens on its animation and the clear waits for it: skip to the rewards.
+  await expect(page.getByTestId("submit-moment")).toBeVisible({ timeout: 15_000 });
+  const skip = page.getByRole("button", { name: "Skip", exact: true });
+  if (await skip.isVisible()) await skip.click();
   await expect(page.getByTestId("completion-floating-panel")).toBeVisible({ timeout: 30_000 });
   await page.goto(`/?quest=${wobble.quests[3].id}`);
   await expect(page.getByTestId("editor-todo-lines")).toHaveAttribute("data-lines", "2,3,12");
