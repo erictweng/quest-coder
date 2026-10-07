@@ -27,6 +27,7 @@ import { AvatarButton, TabBar, TopBar, type NavTarget } from "../components/fram
 import { Friends } from "../components/friends/friends-book";
 import { failedReplayLabel, failureLine, submitAnimates, suspenseMs } from "../lib/submit-moment";
 import { PartyNextMoves } from "../components/party/party-next";
+import { AssistRowChip, AssistTray } from "../components/party/assist-tray";
 import { BossGate } from "../components/party/boss-gate";
 import { PartyBossToast, PartyHead, PartyInviteToast, PartyMark, PartyRows, useParty, type BossAction, type PartyQuestInfo } from "../components/party/party";
 import { PartyDraft } from "../components/party/party-draft";
@@ -168,6 +169,7 @@ export default function Home() {
     })), { id: pack.boss.id, label: "Boss", title: short(pack.boss.title), isBoss: true }];
   }, []);
   const partyLabelOf = useCallback((quest: string) => `Q${CHALLENGE_BY_ID[quest]?.order ?? "?"}`, []);
+  const partyTitleOf = useCallback((quest: string) => (CHALLENGE_BY_ID[quest]?.title ?? quest).replace(/^(Quest \d+|Boss):\s*/, ""), []);
   const bossTitle = useCallback((id: string) => (CHALLENGE_BY_ID[id]?.title ?? "the boss").replace(/^Boss:\s*/, ""), []);
   const selectChallengeRefForBoss = useRef<(id: string) => void>(() => undefined);
   const onBoss = useCallback(async (action: BossAction, bossId: string) => {
@@ -730,14 +732,57 @@ export default function Home() {
   }, []);
 
   /** After a party boss win: the server changed our rewards and clears. */
-  const refreshServerProgress = useCallback(async () => {
+  // Party boss won: the same three finale cards as a solo clear (your region spoils + who in the party got what).
+  const xpRef = useRef(progress.rewards.xp);
+  useEffect(() => { xpRef.current = progress.rewards.xp; }, [progress.rewards.xp]);
+  const onPartyWon = useCallback(async (view: import("../lib/party-boss").BossView) => {
+    // Once per win on this browser (a reload of the won fight doesn't replay it).
+    const key = `quest-coder:party-finale:${view.bossId}:${view.result?.at ?? ""}`;
+    try { if (window.localStorage.getItem(key)) return; window.localStorage.setItem(key, "1"); } catch { /* private mode: show it */ }
+    const before = xpRef.current;
+    let after: ServerOwned | null = null;
     try {
       const response = await fetch("/api/progress", { cache: "no-store" });
-      if (!response.ok) return;
-      const saved = await response.json() as { progress?: ServerOwned; revealed?: Revealed };
-      if (saved.progress) adoptServerOwned(saved.progress, saved.revealed);
-    } catch { /* next load picks it up */ }
+      const saved = response.ok ? await response.json() as { progress?: ServerOwned; revealed?: Revealed } : null;
+      if (saved?.progress) { adoptServerOwned(saved.progress, saved.revealed); after = saved.progress; }
+    } catch { /* the cards still show the party lines */ }
+    const pack = ALL_PACKS.find((item) => item.slug === view.region);
+    if (!pack) return;
+    const packIds = new Set([...pack.quests.map((quest) => quest.id), pack.boss.id]);
+    const grants = (after?.rewards.grants ?? []).filter((item) => packIds.has(item.challengeId));
+    const sum = (pick: (item: RewardGrant) => number | undefined) => grants.reduce((total, item) => total + (pick(item) ?? 0), 0);
+    const lines = view.result?.rewards ?? [];
+    const me = view.fighters.find((f) => f.you);
+    const leader = view.fighters.find((f) => f.leader);
+    const mine = lines.find((line) => line.name === me?.name)?.text ?? "";
+    const amountsOf = (text: string) => text.match(/\+\d+ XP(?: · \+\d+ gold)?(?: · \+\d+ Shards?)?/)?.[0] ?? "";
+    const next = PACKS[PACKS.findIndex((item) => item.slug === pack.slug) + 1];
+    setBossIntro(false);
+    setToastGrant(null);
+    setLevelUp(null);
+    setFinale({
+      bossTitle: pack.boss.title.replace(/^Boss:\s*/, ""),
+      regionTitle: pack.title,
+      questsCleared: packIds.size,
+      questsTotal: packIds.size,
+      xp: sum((item) => item.xp),
+      gold: sum((item) => item.gold),
+      shards: sum((item) => item.shards),
+      skillName: pack.rewards?.skill?.name,
+      skillXp: sum((item) => item.skillXp),
+      levelUp: after ? levelUpBetween(before, after.rewards.xp) : null,
+      nextRegion: me?.leader && next ? { slug: next.slug, title: next.title, blurb: next.metadata.shortDescription, art: regionArt(next.slug).prop } : undefined,
+      leaderWorld: me?.leader ? undefined : leader?.name ?? "the leader",
+      fireworks: regionArt(pack.slug).fireworks,
+      alreadyEarned: !amountsOf(mine),
+      party: view.fighters.filter((f) => lines.some((line) => line.name === f.name)).map((f) => {
+        const text = lines.find((line) => line.name === f.name)?.text ?? "";
+        const earned = amountsOf(text);
+        return { name: f.name, color: f.color, you: f.you, leader: f.leader, amounts: earned, label: !earned ? "Already earned" : f.leader ? "Cleared in their world" : "Rewards paid" };
+      })
+    });
   }, [adoptServerOwned]);
+
 
   const submit = useCallback(async (mode: "run" | "submit" = "run") => {
     if (runInFlightRef.current || !userName || sessionLoading) return;
@@ -844,7 +889,8 @@ export default function Home() {
                 const next = PACKS[PACKS.findIndex((pack) => pack.slug === activePack.slug) + 1];
                 return next ? { slug: next.slug, title: next.title, blurb: next.metadata.shortDescription, art: regionArt(next.slug).prop } : undefined;
               })(),
-              levelUp: gained
+              levelUp: gained,
+              fireworks: regionArt(activePack.slug).fireworks
             });
           } else {
             setToastGrant(grant);
@@ -1156,6 +1202,7 @@ export default function Home() {
               statusLabel={result?.execution.mode ? (resultMatchesCode ? `${result.execution.mode} · ${result.cases.length} cases` : "previous run") : "compiler ready"}
               statusGood={Boolean(result?.passed && resultMatchesCode)}
               onHome={() => setSurface("hub")}
+              party={userName ? <AssistTray party={party} labelOf={partyLabelOf} titleOf={partyTitleOf} onAssist={onAssist} onOpenQuest={selectChallenge} /> : null}
               account={userName ? <AvatarButton onOpen={() => setSurface("profile")} current={false} /> : <SignInControls compact provider={authProvider} loading={sessionLoading} draft={userNameDraft} onDraft={setUserNameDraft} onSignIn={() => void signIn()} />}
             />
           ) : (
@@ -1187,7 +1234,8 @@ export default function Home() {
             onOpenRegion={openCampaign}
             onOpenProfile={() => setSurface("profile")}
             partyHead={<PartyHead party={party} />}
-            partyRows={<PartyRows party={party} onInvite={() => setFriendsSignal((n) => n + 1)} labelOf={partyLabelOf} />}
+            partyRows={<PartyRows party={party} onInvite={() => setFriendsSignal((n) => n + 1)} labelOf={partyLabelOf}
+              assist={(memberId) => <AssistRowChip party={party} memberId={memberId} labelOf={partyLabelOf} titleOf={partyTitleOf} onAssist={onAssist} onOpenQuest={selectChallenge} />} />}
             partyMark={<PartyMark party={party} regionTitle={regionTitle} questsOf={partyQuestsOf} onOpenQuest={selectChallenge} onBoss={(a, id) => void onBoss(a, id)} onAssist={onAssist} />}
             partyRegion={party.state?.party ? {
               leader: Boolean(party.state.party.members.find((m) => m.you)?.leader),
@@ -1276,7 +1324,7 @@ export default function Home() {
                 />
                 {inPartyFight && party.state?.party ? (
                   <BossTogether partyId={party.state.party.id} myName={userName ?? "You"} onText={setCode} onLeft={() => { void party.refresh(); setSurface("hub"); }}
-                    onView={(view, fight) => { setBossView(view); bossFightRef.current = fight; }} onWon={() => { void refreshServerProgress(); void party.refresh(); }} />
+                    onView={(view, fight) => { setBossView(view); bossFightRef.current = fight; }} onWon={(view) => { void onPartyWon(view); void party.refresh(); }} />
                 ) : assistRoom && party.state?.party ? (
                   <AssistTogether partyId={party.state.party.id} myName={userName ?? "You"} onText={setCode}
                     onClosed={() => { void party.refresh(); }} />
@@ -1346,7 +1394,14 @@ export default function Home() {
 
             <RewardToasts grant={toastGrant} skillName={activePack.rewards?.skill?.name} />
             <LevelUpToast levelUp={levelUp?.info ?? null} delayMs={levelUp?.delayMs ?? 0} stackCount={levelUp?.stackCount ?? 0} />
-            {finale ? <BossFinale finale={finale} onDone={() => { const next = finale.nextRegion; setFinale(null); moveToNextQuest(); if (next) setSelectedPackSlug(next.slug); }} /> : null}
+            {finale ? <BossFinale finale={finale} onDone={() => {
+              const next = finale.nextRegion;
+              setFinale(null);
+              // Party fight: back to the map (the questline card shows the boss as defeated).
+              if (finale.party) { void party.refresh(); setSurface("hub"); if (next) setSelectedPackSlug(next.slug); return; }
+              moveToNextQuest();
+              if (next) setSelectedPackSlug(next.slug);
+            }} /> : null}
             {result?.passed && result.execution.mode === "submit" && resultMatchesCode && !finale && !revealPending ? <div inert={questNotebookOpen && notebookDocked ? true : undefined} className="fixed bottom-24 left-1/2 z-40 w-[min(42rem,calc(100vw-2rem))] -translate-x-1/2" data-testid="completion-floating-panel"><CompletionMoment showFireworks={passMoment} reward={recentReward} isBoss={activeChallenge.isBoss} assisted={completionAssistance} nextTitle={nextChallenge?.title ?? null} onNext={moveToNextQuest} party={inPartyRun ? partyMoves("What next?", activeChallenge.id) : undefined} /></div> : null}
 
             <button ref={notebookToggleRef} tabIndex={questNotebookOpen && notebookDocked ? -1 : 0} className="quest-notebook-toggle mq-btn mq-btn--primary mq-notch fixed bottom-5 right-3 z-[55] sm:right-5" aria-label={questNotebookOpen ? "Close quest notebook" : "Open quest notebook"} aria-expanded={questNotebookOpen} aria-controls="quest-notebook-dialog" aria-keyshortcuts={qShortcut ? "Q" : undefined} title={qShortcut ? "Quest Notebook (Q)" : "Quest Notebook"} onClick={() => setQuestNotebookOpen((value) => !value)}><span className="inline-flex items-center gap-2"><PixelSprite name="scroll" scale={2} />Quest Notebook{qShortcut ? <kbd className="mq-kbd" aria-hidden="true">Q</kbd> : null}</span></button>

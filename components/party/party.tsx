@@ -173,7 +173,11 @@ export function PartyHead({ party }: { party: PartyApi }) {
  * The rest of the party under your player card: your state chips, the others as player cards, invites on the way,
  * and empty seats.
  */
-export function PartyRows({ party, onInvite, labelOf = (q) => q }: { party: PartyApi; onInvite: () => void; labelOf?: (quest: string) => string }) {
+export function PartyRows({ party, onInvite, labelOf = (q) => q, assist }: {
+  party: PartyApi; onInvite: () => void; labelOf?: (quest: string) => string;
+  /** Party questline: the ✚ chip for a member you can help (components/party/assist-tray.tsx). */
+  assist?: (memberId: string) => ReactNode;
+}) {
   const { state, busy, act, message } = party;
   const p = state?.party;
   if (!p) return null;
@@ -185,7 +189,7 @@ export function PartyRows({ party, onInvite, labelOf = (q) => q }: { party: Part
     <div className="mq-party" data-testid="party">
       {mine ? <div className="mq-party-me">{mine}</div> : null}
       <ul className="mq-party-list" aria-label={`Party, ${p.members.length} of ${PARTY_SIZE}`}>
-        {others.map((member) => <MemberRow key={member.id} member={member} canKick={Boolean(me?.leader)} busy={busy} act={act} extra={p.run ? claimChip(p, member, labelOf) : undefined} />)}
+        {others.map((member) => <MemberRow key={member.id} member={member} canKick={Boolean(me?.leader)} busy={busy} act={act} extra={p.run ? <>{claimChip(p, member, labelOf)}{assist?.(member.id)}</> : undefined} />)}
         {p.invites.map((invite) => (
           <li key={`i-${invite.id}`} className="mq-party-seat" data-testid="party-invite">
             <span>✉ Invite sent to <b>{invite.name}</b>… waiting</span>

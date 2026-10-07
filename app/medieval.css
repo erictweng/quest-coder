@@ -1351,3 +1351,40 @@ body { font-variant-ligatures: no-common-ligatures; }
 .mq-gate-chip.mq-btn { position: fixed; top: 76px; left: 0; right: 0; margin-inline: auto; width: fit-content; z-index: 64; display: inline-flex; align-items: center; gap: 8px; max-width: calc(100vw - 24px); }
 .mq-gate-chip small { font-size: 13px; opacity: 0.9; }
 @media (max-width: 639px) { .mq-gate-chip.mq-btn { top: 64px; } .mq-gate__title { font-size: 22px; } }
+
+/* Assist chips (party): a teammate still solving = colour square + initial, a bobbing green ✚, "Ben · Q2".
+   Solve top bar (tray) and the map's party cards; each opens a small parchment "Hop in" card. */
+.mq-assist-tray { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-left: 10px; border-left: 2px solid #3A3746; }
+.mq-assist-tray__label { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--mq-textMuted); }
+.mq-assist-slot { position: relative; display: inline-flex; }
+.mq-assist-chip { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 3px 8px 3px 3px; background: #2B2934; color: var(--mq-text); border: 2px solid var(--c); font: inherit; font-size: 13px; cursor: pointer; box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.08), 0 2px 0 #000; }
+.mq-assist-chip:hover, .mq-assist-chip[aria-expanded="true"] { background: #3A3746; }
+.mq-assist-chip:focus-visible { outline: 2px solid var(--mq-gold); outline-offset: 2px; }
+.mq-assist-chip__av { display: grid; place-items: center; width: 22px; height: 22px; background: var(--c); color: #15141A; font-weight: 700; }
+.mq-assist-chip__plus { position: absolute; left: 14px; top: -7px; display: grid; place-items: center; width: 15px; height: 15px; font-size: 11px; line-height: 1; background: var(--mq-emerald); color: #10251A; border: 2px solid #10251A; animation: mq-assist-bob 1.6s steps(2) infinite; }
+.mq-assist-chip.is-helping .mq-assist-chip__plus { animation: none; }
+@keyframes mq-assist-bob { 50% { transform: translateY(-2px); } }
+@media (prefers-reduced-motion: reduce) { .mq-assist-chip__plus { animation: none; } }
+.mq-assist-pop { position: absolute; z-index: 66; top: calc(100% + 8px); left: 0; display: grid; gap: 4px; width: 280px; max-width: calc(100vw - 24px); padding: 10px 12px; text-align: left; background: var(--mq-parchment); color: var(--mq-ink); border: 4px solid #2A1A0E; box-shadow: inset 0 0 0 3px #8A5E37, 0 4px 0 rgba(0, 0, 0, 0.4); font-size: 14px; }
+.mq-assist-pop__note { font-size: 13px; color: var(--mq-inkMuted); }
+.mq-assist-pop__note.is-warn { color: var(--mq-inkRuby); }
+.mq-assist-pop__btns { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+.mq-assist-slot--row .mq-assist-pop { left: auto; right: 0; }
+@media (max-width: 639px) {
+  .mq-assist-chip__txt { display: none; }
+  .mq-assist-chip { padding-right: 3px; }
+  .mq-assist-pop { position: fixed; top: 64px; left: 12px; right: 12px; width: auto; }
+}
+
+/* Boss finale extras: fireworks behind the card, party spoils under the ledger. */
+.mq-finale-backdrop .mq-finale { position: relative; z-index: 1; }
+.mq-fireworks { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; image-rendering: pixelated; }
+.mq-ledger__note { margin: 4px 0 8px; font-size: 15px; color: var(--mq-ink); }
+.mq-finale-party { margin-top: 10px; padding-top: 8px; border-top: 2px dashed rgba(42, 26, 14, 0.35); }
+.mq-finale-party__head { margin: 0 0 6px; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--mq-inkMuted); }
+.mq-finale-party ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.mq-finale-party__row { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); align-items: center; gap: 10px; text-align: left; }
+.mq-finale-party__who { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border: 2px solid var(--c); background: #17151C; color: var(--mq-text); font-weight: 700; font-size: 14px; overflow-wrap: anywhere; }
+.mq-finale-party__who i { width: 10px; height: 10px; flex: none; background: var(--c); }
+.mq-finale-party__what { display: grid; min-width: 0; font-size: 14px; color: var(--mq-ink); }
+.mq-finale-party__what small { font-size: 13px; color: var(--mq-inkMuted); overflow-wrap: anywhere; }

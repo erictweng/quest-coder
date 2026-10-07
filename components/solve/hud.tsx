@@ -6,7 +6,7 @@ import { MEDIEVAL } from "../medieval/tokens";
 import { BrandButton } from "../frame/top-bar";
 
 /** Slim top bar for the solve screen: brand (way home), the quest, the player's level, and the avatar (or sign-in). */
-export function SolveHud({ playerName, xp, questTitle, regionTitle, isBoss, statusLabel, statusGood, onHome, account }: {
+export function SolveHud({ playerName, xp, questTitle, regionTitle, isBoss, statusLabel, statusGood, onHome, account, party }: {
   playerName: string | null;
   xp: number;
   questTitle: string;
@@ -16,6 +16,8 @@ export function SolveHud({ playerName, xp, questTitle, regionTitle, isBoss, stat
   statusGood: boolean;
   onHome: () => void;
   account: ReactNode;
+  /** Party: the ✚ teammate chips (help someone still solving), after the quest title. */
+  party?: ReactNode;
 }) {
   const level = levelFromXp(xp);
   return (
@@ -29,6 +31,7 @@ export function SolveHud({ playerName, xp, questTitle, regionTitle, isBoss, stat
         <span className="hidden sm:inline" role="status">
           <span className="mq-hud-chip text-xs"><PixelSprite name={statusGood ? "check" : "sword"} scale={2} />{statusLabel}</span>
         </span>
+        {party}
       </div>
       <div className="flex flex-wrap items-center gap-3">
         {playerName ? (

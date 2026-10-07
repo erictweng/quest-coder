@@ -116,6 +116,7 @@ test("shared Submit: everyone submits, an edit resets, a failed grade resets, a 
   const a = await player(browser, ann);
   const b = await player(browser, ben);
   await partyAtTheGate(a, b, ben);
+  await b.emulateMedia({ reducedMotion: "reduce" });
   const boss = forest.boss;
   expect((await (await a.request.post("/api/party/boss", { data: { action: "start" } })).json()).result).toBe("ok");
   expect((await (await b.request.post("/api/party/boss", { data: { action: "join" } })).json()).result).toBe("ok");
@@ -157,11 +158,27 @@ test("shared Submit: everyone submits, an edit resets, a failed grade resets, a 
   await submitA.click();
   await expect(submitB).toContainText("1 of 2", { timeout: 15_000 });
   await submitB.click();
-  const won = a.getByTestId("boss-won");
-  await expect(won).toContainText("tests passed", { timeout: 30_000 });
-  await expect(won).toContainText(`${ann}: boss cleared in their world · +`);
-  await expect(won).toContainText(`${ben}: +`);
-  await expect(b.getByTestId("boss-won")).toBeVisible({ timeout: 15_000 });
+  await expect(a.getByTestId("boss-won")).toContainText("tests passed", { timeout: 30_000 });
+  // Both get the solo-style finale: Boss cleared → your spoils + party spoils → (leader) next region / (member) leader's world.
+  // Ann's browser allows motion: themed fireworks play behind the cards. Ben's prefers reduced motion: none.
+  const finaleA = a.getByTestId("boss-finale");
+  await expect(finaleA).toContainText("Boss cleared!", { timeout: 15_000 });
+  await expect(a.getByTestId("fireworks")).toHaveAttribute("data-theme", "forest");
+  const finaleB = b.getByTestId("boss-finale");
+  await expect(finaleB).toContainText("Boss cleared!", { timeout: 15_000 });
+  await expect(b.getByTestId("fireworks")).toHaveCount(0);
+  await finaleA.getByRole("button", { name: "Next →" }).click();
+  await expect(finaleA.getByRole("list", { name: "Rewards earned" })).toContainText("XP");
+  const spoils = a.getByTestId("finale-party");
+  await expect(spoils.locator(`[data-name="${ann}"]`)).toContainText("Cleared in their world");
+  await expect(spoils.locator(`[data-name="${ann}"]`)).toContainText("+");
+  await expect(spoils.locator(`[data-name="${ben}"]`)).toContainText("Rewards paid");
+  await finaleB.getByRole("button", { name: "Next →" }).click();
+  await finaleB.getByRole("button", { name: "Next →" }).click();
+  await expect(b.getByTestId("finale-leader-world")).toContainText(`counts in ${ann}'s world`);
+  await finaleB.getByRole("button", { name: "Return to campaign" }).click();
+  await expect(finaleB).toHaveCount(0);
+  await expect(b.getByTestId("party-questline")).toBeVisible({ timeout: 15_000 });
 
   // Leader's world cleared; Ben got rewards but his own campaign didn't move.
   const annProgress = (await (await a.request.get("/api/progress")).json()).progress;
@@ -170,6 +187,8 @@ test("shared Submit: everyone submits, an edit resets, a failed grade resets, a 
   expect(benProgress.cleared[boss.id]).toBeUndefined();
   expect(benProgress.rewards.shards).toBeGreaterThanOrEqual(1);
 
-  await won.getByRole("button", { name: "Back to the map" }).click();
+  await finaleA.getByRole("button", { name: "Next →" }).click();
+  await expect(a.getByTestId("finale-next-region")).toBeVisible();
+  await finaleA.getByRole("button", { name: "Return to campaign" }).click();
   await expect(a.getByTestId("party-questline")).toContainText("Boss defeated", { timeout: 15_000 });
 });
