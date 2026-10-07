@@ -1,0 +1,796 @@
+{
+  "schemaVersion": "quest-pack.v0",
+  "id": "tutorial-island-royal-joust",
+  "slug": "tutorial-island-royal-joust",
+  "title": "The Royal Joust Scorekeeper",
+  "status": "preview",
+  "island": {
+    "kind": "questline",
+    "order": 4,
+    "finale": true
+  },
+  "metadata": {
+    "displayName": "Baseball Game",
+    "shortDescription": "Keep score for King Bertram's tournament on the Royal Scroll: write, tear off, double and combo. Your first stack.",
+    "difficulty": "easy",
+    "sourceInspiredBy": "Baseball Game (LeetCode 682)",
+    "originalTextConfirmed": true,
+    "authors": [
+      "Eric Weng",
+      "Hermes"
+    ],
+    "createdAt": "2026-10-06T00:00:00.000Z",
+    "updatedAt": "2026-10-06T00:00:00.000Z",
+    "category": "Stacks",
+    "topic": "Stacks"
+  },
+  "story": {
+    "worldName": "Tutorial Island · The Royal Joust",
+    "premise": "King Bertram the Mostly Fair's last herald retired after the Great Arithmetic Incident of last spring. You own a quill, so you're hired. Herald Pip writes every score on the Royal Scroll: a number is written on top; \"That doesn't count!\" tears the top line off; when the crowd goes wild the top line counts double; a combo adds the top two lines. At sunset, read the King the total.",
+    "playerRole": "Royal herald",
+    "dataMetaphor": "the Royal Scroll (newest line on top)",
+    "targetMetaphor": "the sunset total",
+    "readMetaphor": "reading the top line",
+    "guide": "Herald Pip",
+    "victoryText": "\"Splendid!\" You keep your job. Sir Moo-ington keeps his cow.",
+    "failureText": "The King counts on his fingers… not quite. Check the top of the scroll after every call."
+  },
+  "concepts": [
+    "stack",
+    "list_append",
+    "list_pop",
+    "negative_index",
+    "int_conversion"
+  ],
+  "runtime": {
+    "language": "python",
+    "signature": "def cal_points(operations: list[str]) -> int:",
+    "entrypoint": "cal_points",
+    "importsAllowed": [],
+    "timeLimitMs": 2000,
+    "timelineEventCap": 3000
+  },
+  "scene": {
+    "type": "array",
+    "renderer": "joust-scroll-v1",
+    "smallInputMode": "scroll",
+    "visualTokens": {
+      "read": "top line",
+      "target": "sunset total",
+      "node": "scroll line"
+    },
+    "trackedVariables": [
+      "scroll",
+      "call",
+      "score",
+      "top",
+      "second"
+    ],
+    "outcomeVisuals": {
+      "passed": "king_applauds",
+      "wrong_answer": "king_counts_fingers",
+      "compile_error": "smudged_ink",
+      "runtime_error": "torn_scroll",
+      "over_budget": "sunset_passed",
+      "loop_guard": "endless_tournament",
+      "off_end_read": "blank_scroll"
+    }
+  },
+  "review": {
+    "enabled": true,
+    "defaultSchedule": [
+      1,
+      3,
+      7,
+      14,
+      30
+    ],
+    "variants": [
+      {
+        "id": "review-royal-joust-core",
+        "title": "Review: Grand Tournament rematch",
+        "mutation": "A fresh day of calls to keep the scroll habits sharp."
+      }
+    ],
+    "rules": {
+      "failedReviewIntervalDays": 1,
+      "solutionAssistedIntervalDays": 1,
+      "heavyHintMaxIntervalDays": 3,
+      "snoozeAllowed": true
+    }
+  },
+  "rewards": {
+    "questline": {
+      "xp": 120,
+      "gold": 40,
+      "questShare": 0.3
+    },
+    "skill": {
+      "id": "stacks",
+      "name": "Stacks"
+    },
+    "xp": {
+      "solutionAssistedMultiplier": 0.5
+    },
+    "currency": {
+      "gold": {
+        "name": "Gold"
+      },
+      "shards": {
+        "name": "Shards",
+        "bossOnly": true
+      },
+      "shopEnabled": false
+    }
+  },
+  "validation": {
+    "referenceMustPass": true,
+    "linearScanShouldFailBudget": false,
+    "requiredOutcomeFixtures": [
+      "passed",
+      "wrong_answer",
+      "compile_error",
+      "runtime_error",
+      "loop_guard",
+      "off_end_read"
+    ],
+    "maxTimelineEvents": 3000,
+    "originalTextChecklist": {
+      "noCopiedProblemStatement": true,
+      "originalStory": true,
+      "noRealGameCharactersArtLogosMapsOrUi": true
+    },
+    "visualQualityChecklist": {
+      "lineMovementVisible": true,
+      "pointerMovementVisible": true,
+      "sceneMetaphorOriginal": true,
+      "outcomeVisualsDistinct": true
+    }
+  },
+  "oneQuestionMode": {
+    "enabled": true,
+    "activeProblem": "baseball-game",
+    "questionBuildOrder": "one-at-a-time",
+    "runSuite": "tests.run",
+    "submitSuite": "tests.submit",
+    "animationReplay": "tests.replayCaseId"
+  },
+  "quests": [
+    {
+      "id": "joust-read-the-shout",
+      "order": 1,
+      "title": "Quest 1: Read the Shout",
+      "brief": "The herald shouts \"5\". That's text, not a number. Turn it into one.",
+      "learningGoal": "Text vs numbers: int() turns the text \"5\" into the number 5.",
+      "signature": "read_the_shout(shout: str) -> int",
+      "entrypoint": "read_the_shout",
+      "starterCode": "def read_the_shout(shout):\n    # shout is text, like \"5\" or \"-2\"\n    # ✏️ your line here: turn shout into a number and return it\n",
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "shout-neg",
+            "input": {
+              "shout": "-2"
+            },
+            "expected": -2
+          },
+          {
+            "id": "shout-30",
+            "input": {
+              "shout": "30"
+            },
+            "expected": 30
+          },
+          {
+            "id": "shout-5",
+            "input": {
+              "shout": "5"
+            },
+            "expected": 5
+          }
+        ],
+        "replayCaseId": "shout-5"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 4,
+        "gold": 1
+      },
+      "difficulty": 1,
+      "fillIn": true,
+      "problem": {
+        "statement": "shout is a piece of text holding a whole number, maybe negative, such as \"5\", \"-2\" or \"30\". Return that number as an int.",
+        "gamifiedStatement": "Herald Pip hears every score as a shout. Shouts are text, and the King can't add up text: \"5\" + \"1\" would be \"51\". Turn the shout into a real number.",
+        "inputs": [
+          "shout: the text of a whole number from -30,000 to 30,000"
+        ],
+        "output": "Return the number as an int.",
+        "guarantees": [
+          "shout is always digits, with a leading - when the score is negative."
+        ],
+        "examples": [
+          {
+            "input": "shout = \"5\"",
+            "output": "5",
+            "explanation": "A number now, so 5 + 1 = 6 (not \"51\")."
+          },
+          {
+            "input": "shout = \"-2\"",
+            "output": "-2",
+            "explanation": "Sir Oopsalot hit his own horse."
+          }
+        ]
+      }
+    },
+    {
+      "id": "joust-write-it-down",
+      "order": 2,
+      "title": "Quest 2: Write It Down",
+      "brief": "Write every shouted score on the Royal Scroll, in order.",
+      "learningGoal": "Lists: append adds an item to the end of a list, inside a for loop.",
+      "signature": "write_it_down(shouts: list[str]) -> list[int]",
+      "entrypoint": "write_it_down",
+      "starterCode": "def write_it_down(shouts):\n    scroll = []\n    for shout in shouts:\n        score = int(shout)\n        # ✏️ your line here: add score to the scroll\n    return scroll\n",
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "write-three",
+            "input": {
+              "shouts": [
+                "3",
+                "-1",
+                "10"
+              ]
+            },
+            "expected": [
+              3,
+              -1,
+              10
+            ]
+          },
+          {
+            "id": "write-quiet",
+            "input": {
+              "shouts": []
+            },
+            "expected": []
+          },
+          {
+            "id": "write-two",
+            "input": {
+              "shouts": [
+                "5",
+                "2"
+              ]
+            },
+            "expected": [
+              5,
+              2
+            ]
+          }
+        ],
+        "replayCaseId": "write-two"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [
+          "joust-read-the-shout"
+        ],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 5,
+        "gold": 1
+      },
+      "difficulty": 1,
+      "fillIn": true,
+      "problem": {
+        "statement": "shouts is a list of scores as text. Return a list of the same scores as numbers, in the same order.",
+        "gamifiedStatement": "The tournament starts. Every knight's score is shouted once; Pip writes each one on a new line of the Royal Scroll. The newest line goes on top.",
+        "inputs": [
+          "shouts: 0 to 1,000 scores as text, each from \"-30000\" to \"30000\""
+        ],
+        "output": "Return the scores as a list of ints, oldest first.",
+        "guarantees": [
+          "Every shout is a whole number written in digits."
+        ],
+        "examples": [
+          {
+            "input": "shouts = [\"5\", \"2\"]",
+            "output": "[5, 2]",
+            "explanation": "2 is the newest score: the end of the list, the top of the scroll."
+          },
+          {
+            "input": "shouts = []",
+            "output": "[]",
+            "explanation": "A quiet day. Blank scroll."
+          }
+        ]
+      }
+    },
+    {
+      "id": "joust-doesnt-count",
+      "order": 3,
+      "title": "Quest 3: \"That Doesn't Count!\"",
+      "brief": "The King objects: tear the top (newest) score off the scroll.",
+      "learningGoal": "pop() removes the last item of a list: the newest score, the top of the scroll.",
+      "signature": "doesnt_count(scroll: list[int]) -> list[int]",
+      "entrypoint": "doesnt_count",
+      "starterCode": "def doesnt_count(scroll):\n    # The King objects to the top (newest) score: the last one in the list.\n    # ✏️ your line here: remove it from scroll\n    return scroll\n",
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "objection-last",
+            "input": {
+              "scroll": [
+                7
+              ]
+            },
+            "expected": []
+          },
+          {
+            "id": "objection-neg",
+            "input": {
+              "scroll": [
+                -3,
+                10
+              ]
+            },
+            "expected": [
+              -3
+            ]
+          },
+          {
+            "id": "objection-three",
+            "input": {
+              "scroll": [
+                5,
+                2,
+                4
+              ]
+            },
+            "expected": [
+              5,
+              2
+            ]
+          }
+        ],
+        "replayCaseId": "objection-three"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [
+          "joust-write-it-down"
+        ],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 7,
+        "gold": 3
+      },
+      "difficulty": 2,
+      "fillIn": true,
+      "problem": {
+        "statement": "scroll is a list of scores, oldest first. Remove the newest score (the last item) and return the list.",
+        "gamifiedStatement": "\"That doesn't count! He was riding a cow!\" King Bertram objects to the score Pip just wrote. Tear the top line off the Royal Scroll.",
+        "inputs": [
+          "scroll: 1 to 1,000 scores, oldest first"
+        ],
+        "output": "Return scroll without its newest score.",
+        "guarantees": [
+          "The scroll always has at least one score."
+        ],
+        "examples": [
+          {
+            "input": "scroll = [5, 2, 4]",
+            "output": "[5, 2]",
+            "explanation": "4 was written last, so it's the top line. It goes."
+          },
+          {
+            "input": "scroll = [7]",
+            "output": "[]",
+            "explanation": "Sir Moo-ington's only score. The cow didn't help."
+          }
+        ]
+      }
+    },
+    {
+      "id": "joust-crowd-goes-wild",
+      "order": 4,
+      "title": "Quest 4: The Crowd Goes Wild",
+      "brief": "The crowd roars: write the top (newest) score again, times two.",
+      "learningGoal": "scroll[-1] reads the last item of a list: the newest score.",
+      "signature": "crowd_goes_wild(scroll: list[int]) -> list[int]",
+      "entrypoint": "crowd_goes_wild",
+      "starterCode": "def crowd_goes_wild(scroll):\n    top = scroll[-1]   # [-1] = the newest score (top of the scroll)\n    # ✏️ your line here: add top times two to the scroll\n    return scroll\n",
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "wild-one",
+            "input": {
+              "scroll": [
+                3
+              ]
+            },
+            "expected": [
+              3,
+              6
+            ]
+          },
+          {
+            "id": "wild-three",
+            "input": {
+              "scroll": [
+                1,
+                2,
+                10
+              ]
+            },
+            "expected": [
+              1,
+              2,
+              10,
+              20
+            ]
+          },
+          {
+            "id": "wild-neg",
+            "input": {
+              "scroll": [
+                5,
+                -2
+              ]
+            },
+            "expected": [
+              5,
+              -2,
+              -4
+            ]
+          }
+        ],
+        "replayCaseId": "wild-neg"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [
+          "joust-doesnt-count"
+        ],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 9,
+        "gold": 3
+      },
+      "difficulty": 2,
+      "fillIn": true,
+      "problem": {
+        "statement": "scroll is a list of scores, oldest first. Add one more score at the end: the newest score times two. Return the list.",
+        "gamifiedStatement": "The crowd goes wild! The last score counts double: Pip writes it again, times two, on a new line on top. The old line stays.",
+        "inputs": [
+          "scroll: 1 to 1,000 scores, oldest first"
+        ],
+        "output": "Return scroll with the newest score × 2 added at the end.",
+        "guarantees": [
+          "The scroll always has at least one score."
+        ],
+        "examples": [
+          {
+            "input": "scroll = [5, -2]",
+            "output": "[5, -2, -4]",
+            "explanation": "The top line is -2. Even the crowd can't fix that: -2 × 2 = -4."
+          },
+          {
+            "input": "scroll = [3]",
+            "output": "[3, 6]"
+          }
+        ]
+      }
+    },
+    {
+      "id": "joust-combo",
+      "order": 5,
+      "title": "Quest 5: COMBO!",
+      "brief": "A knight lands a combo: write the top two scores added together.",
+      "learningGoal": "scroll[-2] is the item before the last: the score written just before the newest.",
+      "signature": "combo(scroll: list[int]) -> list[int]",
+      "entrypoint": "combo",
+      "starterCode": "def combo(scroll):\n    top = scroll[-1]   # the newest score\n    # ✏️ your line here: second = the score written just before top\n    # ✏️ your line here: add top + second to the scroll\n    return scroll\n",
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "combo-two",
+            "input": {
+              "scroll": [
+                5,
+                2
+              ]
+            },
+            "expected": [
+              5,
+              2,
+              7
+            ]
+          },
+          {
+            "id": "combo-three",
+            "input": {
+              "scroll": [
+                1,
+                2,
+                3
+              ]
+            },
+            "expected": [
+              1,
+              2,
+              3,
+              5
+            ]
+          },
+          {
+            "id": "combo-neg",
+            "input": {
+              "scroll": [
+                5,
+                -2,
+                -4
+              ]
+            },
+            "expected": [
+              5,
+              -2,
+              -4,
+              -6
+            ]
+          }
+        ],
+        "replayCaseId": "combo-neg"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [
+          "joust-crowd-goes-wild"
+        ],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 11,
+        "gold": 4
+      },
+      "difficulty": 3,
+      "fillIn": true,
+      "problem": {
+        "statement": "scroll is a list of at least two scores, oldest first. Add one more score at the end: the sum of the two newest scores. Return the list.",
+        "gamifiedStatement": "COMBO! Dame Pokesalot hits twice in one pass. Her combo is worth the top two lines added together, written as a new line on top.",
+        "inputs": [
+          "scroll: 2 to 1,000 scores, oldest first"
+        ],
+        "output": "Return scroll with scroll[-1] + scroll[-2] added at the end.",
+        "guarantees": [
+          "The scroll always has at least two scores."
+        ],
+        "examples": [
+          {
+            "input": "scroll = [1, 2, 3]",
+            "output": "[1, 2, 3, 5]",
+            "explanation": "The top two lines are 3 and 2 (not 1 and 2): 3 + 2 = 5."
+          },
+          {
+            "input": "scroll = [5, 2]",
+            "output": "[5, 2, 7]"
+          }
+        ]
+      }
+    }
+  ],
+  "boss": {
+    "id": "boss-grand-tournament",
+    "order": 6,
+    "title": "Boss: The Grand Tournament",
+    "brief": "A whole day of calls, all mixed together. Keep the Royal Scroll right and read the King the total at sunset.",
+    "learningGoal": "A stack in a list: append to write, pop() to undo, [-1] and [-2] to read the newest scores; if / elif per call; sum at the end.",
+    "signature": "def cal_points(operations: list[str]) -> int",
+    "entrypoint": "cal_points",
+    "starterCode": "def cal_points(operations: list[str]) -> int:\n    \n",
+    "hints": [
+      {
+        "id": "h1",
+        "cost": "free"
+      },
+      {
+        "id": "h2",
+        "cost": "free"
+      },
+      {
+        "id": "h3",
+        "cost": "free"
+      }
+    ],
+    "tests": {
+      "run": [
+        {
+          "id": "tournament-short",
+          "input": {
+            "operations": [
+              "5",
+              "2",
+              "C",
+              "D",
+              "+"
+            ]
+          },
+          "expected": 30
+        },
+        {
+          "id": "tournament-objection",
+          "input": {
+            "operations": [
+              "1",
+              "C"
+            ]
+          },
+          "expected": 0
+        },
+        {
+          "id": "tournament-combo-chain",
+          "input": {
+            "operations": [
+              "1",
+              "4",
+              "9",
+              "+",
+              "D",
+              "C",
+              "+"
+            ]
+          },
+          "expected": 49
+        },
+        {
+          "id": "tournament-day",
+          "input": {
+            "operations": [
+              "5",
+              "-2",
+              "4",
+              "C",
+              "D",
+              "9",
+              "+",
+              "+"
+            ]
+          },
+          "expected": 27
+        }
+      ],
+      "replayCaseId": "tournament-day"
+    },
+    "budget": {
+      "enabled": false
+    },
+    "unlock": {
+      "requiresQuestIds": [
+        "joust-read-the-shout",
+        "joust-write-it-down",
+        "joust-doesnt-count",
+        "joust-crowd-goes-wild",
+        "joust-combo"
+      ],
+      "requiresPassed": true
+    },
+    "rewards": {
+      "xp": 84,
+      "gold": 28,
+      "shards": 1
+    },
+    "difficulty": 3,
+    "problem": {
+      "statement": "operations is the list of calls made during a game, in order. A call is either a whole number written as text, which records that score; \"C\", which cancels the most recent score still recorded; \"D\", which records double the most recent score; or \"+\", which records the sum of the two most recent scores. Return the sum of all scores still recorded after the last call.",
+      "gamifiedStatement": "The Grand Tournament: calls arrive all day. A number: write it on the Royal Scroll. \"C\": the King objects, tear off the top line. \"D\": the crowd goes wild, write the top line × 2. \"+\": COMBO, write the top two lines added. At sunset, read King Bertram the total of every line still on the scroll.",
+      "inputs": [
+        "operations: 1 to 1,000 calls, each a number from \"-30000\" to \"30000\", \"C\", \"D\" or \"+\""
+      ],
+      "output": "Return the total of the scores left on the scroll.",
+      "guarantees": [
+        "\"C\" and \"D\" only come when there's at least one score; \"+\" only when there are at least two.",
+        "Every score and the total fit comfortably in an int."
+      ],
+      "examples": [
+        {
+          "input": "operations = [\"5\", \"2\", \"C\", \"D\", \"+\"]",
+          "output": "30",
+          "explanation": "Scroll: [5] → [5, 2] → [5] → [5, 10] → [5, 10, 15]. 5 + 10 + 15 = 30."
+        },
+        {
+          "input": "operations = [\"1\", \"C\"]",
+          "output": "0",
+          "explanation": "The King objected to the only score. Blank scroll, total 0."
+        }
+      ]
+    }
+  }
+}

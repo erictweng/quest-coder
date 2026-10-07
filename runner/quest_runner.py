@@ -243,6 +243,56 @@ class CountingList:
                 total += 1
         return total
 
+    # Writing works like a plain list (Tutorial Island's scroll quests append and pop the list they're given).
+    # Writes aren't reads, so they never cost budget; reading the result back still counts.
+    def append(self, value: Any) -> None:
+        self._values.append(value)
+
+    def extend(self, values: Iterable[Any]) -> None:
+        self._values.extend(values.raw() if isinstance(values, CountingList) else values)
+
+    def insert(self, index: int, value: Any) -> None:
+        self._values.insert(index, value)
+
+    def pop(self, index: int = -1) -> Any:
+        return self._values.pop(index)
+
+    def remove(self, value: Any) -> None:
+        self._values.remove(value)
+
+    def clear(self) -> None:
+        self._values.clear()
+
+    def reverse(self) -> None:
+        self._values.reverse()
+
+    def sort(self, *, key: Any = None, reverse: bool = False) -> None:
+        self._values.sort(key=key, reverse=reverse)
+
+    def copy(self) -> PyList[Any]:
+        return list(self._values)
+
+    def __setitem__(self, index: Any, value: Any) -> None:
+        self._values[index] = value
+
+    def __delitem__(self, index: Any) -> None:
+        del self._values[index]
+
+    def __add__(self, other: Any) -> PyList[Any]:
+        return list(self._values) + (other.raw() if isinstance(other, CountingList) else list(other))
+
+    def __radd__(self, other: Any) -> PyList[Any]:
+        return list(other) + list(self._values)
+
+    def __iadd__(self, other: Any) -> "CountingList":
+        self.extend(other)
+        return self
+
+    def __eq__(self, other: Any) -> bool:
+        return self._values == (other.raw() if isinstance(other, CountingList) else other)
+
+    __hash__ = None  # type: ignore[assignment]  # unhashable, like a list
+
     def raw(self) -> PyList[Any]:
         return list(self._values)
 

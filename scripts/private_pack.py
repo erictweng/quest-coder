@@ -136,10 +136,106 @@ def vault_hidden_cases(challenge_id: str, public_inputs: list[dict], rng: secret
     return out
 
 
+JOUST_SLUG = "tutorial-island-royal-joust"
+JOUST_MAX_N = 1000      # the boss's longest day of calls
+JOUST_BIG_SCROLL = 300  # the quests' longest scroll (no budget here, so it only has to prove the loop/the end is used)
+
+
+def _joust_score(rng: secrets.SystemRandom) -> int:
+    return rng.randrange(-30_000, 30_001)
+
+
+def _joust_scroll(rng: secrets.SystemRandom, n: int) -> list[int]:
+    # Long scrolls use small scores so the region file stays small (gzip); short ones mix in the full range.
+    if n > 50:
+        return [rng.randrange(-9, 10) for _ in range(n - 2)] + [_joust_score(rng), _joust_score(rng)]
+    return [rng.randrange(-60, 61) if rng.random() < 0.7 else _joust_score(rng) for _ in range(n)]
+
+
+def _joust_calls(rng: secrets.SystemRandom, n: int) -> list[str]:
+    """A valid day of calls: C/D need one score on the scroll, + needs two; scores stay small enough to read."""
+    calls: list[str] = []
+    scroll: list[int] = []
+    while len(calls) < n:
+        options = ["n", "n"] + (["C", "D"] if scroll else []) + (["+"] if len(scroll) >= 2 else [])
+        pick = rng.choice(options)
+        if pick == "D" and abs(scroll[-1] * 2) > 10**6 or pick == "+" and abs(scroll[-1] + scroll[-2]) > 10**6:
+            pick = "C"
+        if pick == "n":
+            value = (rng.randrange(-9, 10) if n > 300 else rng.randrange(-100, 101)) if rng.random() < 0.9 else _joust_score(rng)
+            calls.append(str(value))
+            scroll.append(value)
+        elif pick == "C":
+            calls.append("C")
+            scroll.pop()
+        elif pick == "D":
+            calls.append("D")
+            scroll.append(scroll[-1] * 2)
+        else:
+            calls.append("+")
+            scroll.append(scroll[-1] + scroll[-2])
+    return calls
+
+
+def _joust_total(calls: list[str]) -> int:
+    """Independent oracle: replays the calls on a plain list (never the reference solution)."""
+    scroll: list[int] = []
+    for call in calls:
+        if call == "C":
+            del scroll[len(scroll) - 1]
+        elif call == "D":
+            scroll += [scroll[len(scroll) - 1] * 2]
+        elif call == "+":
+            scroll += [scroll[len(scroll) - 1] + scroll[len(scroll) - 2]]
+        else:
+            scroll += [int(call)]
+    total = 0
+    for value in scroll:
+        total += value
+    return total
+
+
+def joust_hidden_cases(challenge_id: str, public_inputs: list[dict], rng: secrets.SystemRandom) -> list[dict]:
+    """Tutorial Island · the Royal Joust: fresh shouts, scrolls and tournament days, edges first, so hard-coded
+    examples fail Submit. Big days (1,000 calls) make sure the loop really runs."""
+    cases: list[tuple[dict, object]] = []
+    if challenge_id == "joust-read-the-shout":
+        for value in [0, -1, 30_000, -30_000, *(_joust_score(rng) for _ in range(6))]:
+            cases.append(({"shout": str(value)}, value))
+    elif challenge_id == "joust-write-it-down":
+        for n in (1, 0, 2, JOUST_BIG_SCROLL, rng.randrange(3, 40), rng.randrange(3, 40)):
+            scores = _joust_scroll(rng, n)
+            cases.append(({"shouts": [str(v) for v in scores]}, scores))
+    elif challenge_id == "joust-doesnt-count":
+        for n in (1, 2, JOUST_BIG_SCROLL, rng.randrange(3, 40), rng.randrange(3, 40), rng.randrange(3, 40)):
+            scroll = _joust_scroll(rng, n)
+            cases.append(({"scroll": scroll}, scroll[: len(scroll) - 1]))
+    elif challenge_id == "joust-crowd-goes-wild":
+        for n in (1, 2, JOUST_BIG_SCROLL, rng.randrange(3, 40), rng.randrange(3, 40), rng.randrange(3, 40)):
+            scroll = _joust_scroll(rng, n)
+            cases.append(({"scroll": scroll}, [*scroll, scroll[len(scroll) - 1] * 2]))
+    elif challenge_id == "joust-combo":
+        for n in (2, 3, JOUST_BIG_SCROLL, rng.randrange(4, 40), rng.randrange(4, 40), rng.randrange(4, 40)):
+            scroll = _joust_scroll(rng, n)
+            cases.append(({"scroll": scroll}, [*scroll, scroll[len(scroll) - 1] + scroll[len(scroll) - 2]]))
+    elif challenge_id == "boss-grand-tournament":
+        for calls in (["7"], ["-4", "D"], ["3", "C", "9"], ["1", "2", "+", "C", "C"], _joust_calls(rng, JOUST_MAX_N),
+                      _joust_calls(rng, rng.randrange(8, 60)), _joust_calls(rng, rng.randrange(8, 60)), _joust_calls(rng, rng.randrange(60, 300))):
+            cases.append(({"operations": calls}, _joust_total(calls)))
+    else:
+        raise SystemExit(f"no joust cases for {challenge_id}")
+    public = {json.dumps(case, sort_keys=True) for case in public_inputs}
+    out = [{"id": f"p-{secrets.token_hex(4)}", "input": case_input, "expected": expected}
+           for case_input, expected in cases if json.dumps(case_input, sort_keys=True) not in public]
+    rng.shuffle(out)
+    return out
+
+
 # One hidden-case generator per region. A region without one can't be packed (generation fails loudly).
 HIDDEN_CASE_GENERATORS = {
     FOREST_SLUG: forest_hidden_cases,
     VAULT_SLUG: vault_hidden_cases,
+    JOUST_SLUG: joust_hidden_cases,
 }
 
 

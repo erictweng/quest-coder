@@ -564,4 +564,18 @@ begin
 end
 $$;
 
+-- Small quests (202610150001): the 5 XP floor never lifts a quest above its own base XP.
+do $$
+declare
+  c uuid := '00000000-0000-0000-0000-00000000000c';
+  result jsonb;
+begin
+  result := quest_coder.quest_coder_apply_clear(c, '{"challengeId":"joust-read-the-shout","baseXp":4,"gold":1,"shards":0}');
+  assert (result->'grant'->>'xp')::int = 4, format('a 4 XP quest pays 4: %s', result->'grant');
+  perform quest_coder.quest_coder_record_solution(c, 'joust-write-it-down');
+  result := quest_coder.quest_coder_apply_clear(c, '{"challengeId":"joust-write-it-down","baseXp":15,"gold":5,"shards":0,"solutionMultiplier":0.2}');
+  assert (result->'grant'->>'xp')::int = 5, format('the floor still applies to bigger quests: %s', result->'grant');
+end
+$$;
+
 \echo 'quest_coder migration checks passed'

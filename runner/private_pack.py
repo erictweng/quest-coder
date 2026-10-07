@@ -30,6 +30,15 @@ ALLOWED_PACKS: dict[str, frozenset[str]] = {
         "vault-smooth-stretch",
         "boss-mimic-king",
     }),
+    # Tutorial Island · Questline 4 (preview until the island is released).
+    "tutorial-island-royal-joust": frozenset({
+        "joust-read-the-shout",
+        "joust-write-it-down",
+        "joust-doesnt-count",
+        "joust-crowd-goes-wild",
+        "joust-combo",
+        "boss-grand-tournament",
+    }),
 }
 
 
