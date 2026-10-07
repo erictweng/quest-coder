@@ -3,7 +3,7 @@ import { PixelSprite } from "../medieval/sprites";
 import { squiggleRange, type ErrorMark } from "../../lib/error-mark";
 
 /** Quest title and the Run / Submit action bar above the editor. Labels stay plain so the action is obvious. */
-export function ActionBar({ title, isBoss, disabled, running, readying = false, resetConfirmOpen, onAskReset, onReset, onKeep, onRun, onSubmit, onSubmitParty, party }: {
+export function ActionBar({ title, isBoss, disabled, running, readying = false, resetConfirmOpen, onAskReset, onReset, onKeep, onRun, onSubmit, onSubmitParty, party, shared }: {
   title: string;
   isBoss: boolean;
   disabled: boolean;
@@ -19,16 +19,19 @@ export function ActionBar({ title, isBoss, disabled, running, readying = false, 
   /** C4 party boss fight: the shared Submit (no Reset: the code is shared). */
   party?: { submitLabel: string; submitDisabled: boolean; submitPressed: boolean; note: string };
   onSubmitParty?: () => void;
+  /** Assist: the code is shared (no Reset). `submitLock`: a helper's Submit is off, with this text on the button. */
+  shared?: { note: string; submitLock?: string };
 }) {
+  const lock = shared?.submitLock;
   return (
     <div className="mq-panel mq-panel--stone mq-notch flex flex-wrap items-center justify-between gap-3 !px-3 !py-2">
       <div className="min-w-0">
         <h2 className="truncate text-lg font-bold">{title}</h2>
-        <p className="m-0 hidden text-xs text-[var(--mq-textMuted)] sm:block">{party ? party.note : <>Run basic checks the examples. {isBoss ? "Submit Boss" : "Submit all"} runs every test and clears the quest.</>}</p>
+        <p className="m-0 hidden text-xs text-[var(--mq-textMuted)] sm:block">{party ? party.note : shared ? shared.note : <>Run basic checks the examples. {isBoss ? "Submit Boss" : "Submit all"} runs every test and clears the quest.</>}</p>
         <p className="sr-only" role="status" data-testid="run-readying">{readying ? "Readying the training dummy. Python is loading in your browser; your run starts as soon as it's ready." : ""}</p>
       </div>
       <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Quest actions">
-        {party ? null : resetConfirmOpen ? (
+        {party || shared ? null : resetConfirmOpen ? (
           <>
             <span className="text-xs text-[var(--mq-ember)]">Replace your code with the starter code?</span>
             <button type="button" className="mq-btn mq-btn--wood mq-notch !min-h-[40px] !px-3 !py-1 text-sm" onClick={onReset}>Reset code</button>
@@ -40,8 +43,8 @@ export function ActionBar({ title, isBoss, disabled, running, readying = false, 
         <button type="button" className="mq-btn mq-btn--secondary mq-notch !min-h-[40px] !px-4 !py-1 text-sm" disabled={disabled} onClick={onRun}>
           {readying ? "Readying the training dummy…" : running ? "Running…" : <><PixelSprite name="sword" scale={2} />Run basic</>}
         </button>
-        <button type="button" className="mq-btn mq-btn--primary mq-notch !min-h-[40px] !px-4 !py-1 text-sm" disabled={disabled || Boolean(party?.submitDisabled)} aria-pressed={party ? party.submitPressed : undefined} onClick={party && onSubmitParty ? onSubmitParty : onSubmit} data-testid="submit-button">
-          <PixelSprite name="banner" scale={2} />{party ? party.submitLabel : isBoss ? "Submit Boss" : "Submit all"}
+        <button type="button" className="mq-btn mq-btn--primary mq-notch !min-h-[40px] !px-4 !py-1 text-sm" disabled={disabled || Boolean(party?.submitDisabled) || Boolean(lock)} aria-pressed={party ? party.submitPressed : undefined} onClick={party && onSubmitParty ? onSubmitParty : onSubmit} data-testid="submit-button">
+          <PixelSprite name="banner" scale={2} />{party ? party.submitLabel : lock ? lock : isBoss ? "Submit Boss" : "Submit all"}
         </button>
       </div>
     </div>

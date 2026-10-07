@@ -69,7 +69,7 @@ export default function BossTogether({ partyId, myName, onText, onLeft, onView, 
             <span className="font-mono">solution.py · shared</span>
             <span>Tab/Shift+Tab indent · names show where your party is typing</span>
           </div>
-          {view ? <SharedEditor key={fight.generation} fight={fight} readOnly={readOnly} onCursorLine={(n) => { line.current = n; }} /> : <p className="mq-boss-loading" role="status">Loading the shared code…</p>}
+          {view ? <SharedEditor key={fight.generation} fight={fight} people={view.fighters} readOnly={readOnly} onCursorLine={(n) => { line.current = n; }} /> : <p className="mq-boss-loading" role="status">Loading the shared code…</p>}
         </div>
       </div>
     </div>
