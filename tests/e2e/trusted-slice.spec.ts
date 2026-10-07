@@ -937,6 +937,10 @@ test("big moments: level-up pop-up, first-time boss intro, and the three boss fi
   await expect(finale.getByRole("heading", { name: "Boss cleared!" })).toBeVisible();
   await expect(finale).toContainText("Old Bramblehorn defeated!");
   await expect(finale).toContainText("4/4 quests");
+  // Solo clears get the region's fireworks too (forest: leaves + fireflies), unless the player prefers reduced motion.
+  const reduced = await page.evaluate(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  if (reduced) await expect(page.getByTestId("fireworks")).toHaveCount(0);
+  else await expect(page.getByTestId("fireworks")).toHaveAttribute("data-theme", "forest");
   await expect(finale.getByRole("button", { name: "Next →" })).toBeFocused();
   await expect(page.getByTestId("reward-toast")).toHaveCount(0);
   await expect(page.getByTestId("completion-floating-panel")).toHaveCount(0);

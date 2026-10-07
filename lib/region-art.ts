@@ -2,11 +2,12 @@
  * How each region looks on the map, in Campaigns and in the boss finale: the prop scattered around it, its town,
  * and the art tile. Keyed by pack slug; unknown regions fall back to the forest look.
  */
-export type RegionArt = { prop: "tree" | "chest"; town: string; tile: "forest" | "vault" };
+/** `fireworks`: the boss-cleared fireworks theme (lib/fireworks.ts). */
+export type RegionArt = { prop: "tree" | "chest"; town: string; tile: "forest" | "vault"; fireworks: "forest" | "vault" | "gold" };
 
 const ART: Record<string, RegionArt> = {
-  "forest-of-patience-climbing-stairs": { prop: "tree", town: "Haven Town", tile: "forest" },
-  "spun-vault-binary-search": { prop: "chest", town: "Odo's Keep", tile: "vault" }
+  "forest-of-patience-climbing-stairs": { prop: "tree", town: "Haven Town", tile: "forest", fireworks: "forest" },
+  "spun-vault-binary-search": { prop: "chest", town: "Odo's Keep", tile: "vault", fireworks: "vault" }
 };
 
 export function regionArt(slug: string): RegionArt {

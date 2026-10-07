@@ -1374,3 +1374,16 @@ body { font-variant-ligatures: no-common-ligatures; }
   .mq-assist-chip { padding-right: 3px; }
   .mq-assist-pop { position: fixed; top: 64px; left: 12px; right: 12px; width: auto; }
 }
+
+/* Boss finale extras: fireworks behind the card, party spoils under the ledger. */
+.mq-finale-backdrop .mq-finale { position: relative; z-index: 1; }
+.mq-fireworks { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; image-rendering: pixelated; }
+.mq-ledger__note { margin: 4px 0 8px; font-size: 15px; color: var(--mq-ink); }
+.mq-finale-party { margin-top: 10px; padding-top: 8px; border-top: 2px dashed rgba(42, 26, 14, 0.35); }
+.mq-finale-party__head { margin: 0 0 6px; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--mq-inkMuted); }
+.mq-finale-party ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.mq-finale-party__row { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); align-items: center; gap: 10px; text-align: left; }
+.mq-finale-party__who { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border: 2px solid var(--c); background: #17151C; color: var(--mq-text); font-weight: 700; font-size: 14px; overflow-wrap: anywhere; }
+.mq-finale-party__who i { width: 10px; height: 10px; flex: none; background: var(--c); }
+.mq-finale-party__what { display: grid; min-width: 0; font-size: 14px; color: var(--mq-ink); }
+.mq-finale-party__what small { font-size: 13px; color: var(--mq-inkMuted); overflow-wrap: anywhere; }
