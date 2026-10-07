@@ -138,9 +138,21 @@ The Dragon's replay scene in the combat log (`scene.smallInputMode: "queue"`): p
 - Optional: not needed to finish the island. Opens after Questline 1's boss (Quest 1 requires `boss-big-pick`); nothing requires the Goblin's boss. Listed after the questlines (dashed card / side flag).
 - Quest 5 is difficulty 2, not the mockup's 3: `tests/unit/rewards.test.ts` wants a harder quest to pay more Gold, and the approved split gives Quests 4 and 5 both 2 Gold.
 - The one-line shortcut `1 + (num - 1) % 9` (num > 0) appears only in the boss's Solution explanation, as "Grizzle's secret", after the loop version (with its `0` guard). The runner test checks no other text shows it.
-- Replay case (`spell-9875`): `9875` → 29 → 11 → 2 (three rounds). Generic replay for now; no cauldron scene yet. The runner also tracks `num`, `digit`, `product`.
+- Replay case (`spell-9875`): `9875` → 29 → 11 → 2 (three rounds), drawn as Grizzle's Cauldron (below). The runner also tracks `num`, `digit`, `product`.
 - Hidden cases: `goblin_hidden_cases` (0, one digit, round tens, 2,147,483,647, multiples of 9, random numbers of every length; Quest 5 numbers never contain a 0; oracle reads the decimal string, never `%` / `//`). Runner tests: `runner/tests/test_numerology_goblin.py` (references pass, hard-coded examples fail Submit, adding the digits only once fails, the shortcut without its 0 guard fails, a missing snip hits the loop guard, product = 0 and checking the snipped copy fail, string/recursion/shortcut styles pass).
 - `divmod` isn't available in the runner's builtins, so `q, r = divmod(n, 10)` raises a NameError.
+
+### Grizzle's Cauldron scene
+
+The Goblin's replay scene in the combat log (`scene.smallInputMode: "cauldron"`): pure state in `lib/goblin-cauldron.ts`, renderer `components/replay/goblin-cauldron.tsx`, Grizzle sprite `goblin`.
+
+- Grizzle beside a cauldron holding the number as green digit tiles; the stew (the player's `total`) below as chips, **newest first** (the way `% 10` peels digits off the right) with `= sum`; a history line `9875 → 29 → 11 → 2`.
+- Frames come only from recorded var changes (vars are values BEFORE a line ran, so the change at event i was made by the line before it): a number var (`num`, or a working copy `n`) becoming itself `// 10` is a snip, `total` going up is an add; one frame per digit = snip + add in either order ("Peek: 5 into the stew (total 5). Snip! 9875 → 987", the snipped digit struck through in gold). `num` jumping to the stew is a pour ("Pour the stew back in: num = 29. Still 2 digits. Again!"). The editor's replay line follows whichever change ran last. Adding a `0` doesn't change `total`, so a 0 digit goes in with its snip.
+- Wrong code is drawn as it ran: "Your code added 987 to the stew, but the last digit of 9875 is 5", "Your stew still holds 29 from the last round: total wasn't set back to 0", and `if` instead of `while` ends on 29 in an ember outline: "Your code returned 29: still 2 digits. The spell stopped after one round (9875 → 29); it has to go again while num >= 10."
+- Decisions (Eric): 10a Grizzle's secret one-liner (no loop recorded) gets only a start and an end frame, "Grizzle's secret: no stirring needed."; 11a chips newest first; 12a 10-digit hidden cases keep one frame per digit (2,147,483,647 is 19 frames). A stew that never stops folds into the end frame at 30 frames.
+- End frame: the lucky digit in gold. Before the first Run: the example's number only (never the answer).
+- Mini quests: Quest 1 (peek: the last tile gold), Quest 2 (snip: the last digit struck through), Quest 3 (one round of stew) and Quest 5 (num's digit tiles with ✓ counted / ✗ skipped, ember outline where the code disagrees with `num % digit == 0`) use the same scene, picked by the recorded function name. Quest 4 (tax form) keeps the generic replay.
+- Tests: `tests/unit/goblin-cauldron.test.ts` on real recordings (`tests/unit/fixtures/goblin-cauldron.json`), `tests/e2e/goblin-cauldron.spec.ts`.
 
 ## Questline 4: The Royal Joust Scorekeeper (T2, released in T5)
 

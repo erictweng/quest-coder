@@ -1492,3 +1492,65 @@ body { font-variant-ligatures: no-common-ligatures; }
   .mq-dq-dragon svg { width: 51px; height: auto; }
   .mq-dq-jar { min-width: 76px; }
 }
+
+/* ── Tutorial Island · the Numerology Goblin: Grizzle's Cauldron replay scene in the combat log ────────────── */
+.mq-gc { margin: 0; display: grid; gap: 8px; min-width: 0; }
+.mq-gc-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; color: var(--mq-text); }
+.mq-gc-step { font-size: 13px; color: var(--mq-textMuted); }
+.mq-gc-scene { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 10px; align-items: start; }
+.mq-gc-grizzle { display: grid; place-items: center; padding-top: 8px; }
+.mq-gc-pot { min-width: 0; padding: 8px 10px 10px; background: var(--mq-stone); border: 3px solid var(--mq-stoneEdge); box-shadow: inset 0 3px 0 var(--mq-stoneLight), inset 0 -6px 0 var(--mq-stoneEdge); }
+.mq-gc-lbl { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; font-size: 13px; color: var(--mq-textMuted); }
+.mq-gc-digits { display: flex; flex-wrap: wrap; gap: 5px; min-height: 46px; align-items: flex-start; margin: 4px 0 8px; }
+.mq-gc-slot { display: grid; justify-items: center; gap: 2px; }
+.mq-gc-dg { width: 30px; height: 40px; display: grid; place-items: center; font-family: var(--font-mono, ui-monospace), monospace; font-weight: 700; font-size: 22px;
+  color: var(--mq-emerald); background: var(--mq-stone2); box-shadow: inset 0 0 0 2px var(--mq-emerald), inset -4px -4px 0 #24592C; }
+.mq-gc-dg.is-gone { background: var(--mq-stone); color: var(--mq-textMuted); box-shadow: inset 0 0 0 2px var(--mq-stoneLight); text-decoration: line-through; text-decoration-thickness: 2px; }
+.mq-gc-dg.is-just { color: var(--mq-gold); box-shadow: inset 0 0 0 2px var(--mq-gold); }
+.mq-gc-dg.is-peek { color: var(--mq-gold); box-shadow: inset 0 0 0 3px var(--mq-gold); }
+.mq-gc-dg.is-lucky { background: var(--mq-gold); color: var(--mq-stone); box-shadow: inset -4px -4px 0 var(--mq-goldDark); outline: 3px solid #FFE7A3; outline-offset: 2px; }
+.mq-gc-dg.is-bad { color: var(--mq-text); box-shadow: inset 0 0 0 3px var(--mq-ember), inset 0 0 0 5px var(--mq-stone); }
+.mq-gc-mark { min-height: 18px; font-size: 15px; line-height: 18px; font-weight: 700; }
+.mq-gc-mark.is-yes, .mq-gc-yes { color: var(--mq-emerald); }
+.mq-gc-mark.is-no { color: var(--mq-textMuted); }
+.mq-gc-mark.is-off { padding: 0 3px; box-shadow: inset 0 0 0 2px var(--mq-ember); }
+.mq-gc-stew { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 28px; font-size: 15px; }
+.mq-gc-chipwrap { display: inline-flex; align-items: center; gap: 4px; }
+.mq-gc-chip { min-width: 24px; padding: 0 4px; text-align: center; font-family: var(--font-mono, ui-monospace), monospace; font-weight: 700; color: var(--mq-text); background: var(--mq-stone2); border: 2px solid var(--mq-stoneLight); }
+.mq-gc-chip.is-new { border-color: var(--mq-gold); color: var(--mq-gold); }
+.mq-gc-chip.is-stale { border-style: dashed; border-color: var(--mq-ember); color: var(--mq-ember); }
+.mq-gc-plus { color: var(--mq-textMuted); }
+.mq-gc-sum { font-family: var(--font-mono, ui-monospace), monospace; color: var(--mq-gold); font-size: 17px; }
+.mq-gc-ret { font-family: var(--font-mono, ui-monospace), monospace; color: var(--mq-gold); font-size: 17px; }
+.mq-gc-ret.is-bad { color: var(--mq-ember); }
+.mq-gc-empty { color: var(--mq-textMuted); font-size: 14px; }
+.mq-gc-empty code { color: var(--mq-text); }
+.mq-gc-hist { margin-top: 6px; font-size: 14px; color: var(--mq-textMuted); overflow-wrap: anywhere; }
+.mq-gc-hist b { font-family: var(--font-mono, ui-monospace), monospace; color: var(--mq-text); }
+.mq-gc-hist b.is-bad { padding: 0 3px; color: var(--mq-ember); box-shadow: inset 0 0 0 2px var(--mq-ember); }
+.mq-gc-say { margin: 0; min-height: 2.6em; font-size: 16px; color: var(--mq-text); overflow-wrap: anywhere; }
+.mq-gc-say.is-off { color: var(--mq-ember); }
+.mq-gc-say.is-good { color: var(--mq-gold); }
+.mq-gc-vars { margin: 0; font-size: 13px; color: var(--mq-textMuted); overflow-wrap: anywhere; }
+.mq-gc-vars code { color: var(--mq-textMuted); font-variant-ligatures: none; font-feature-settings: "calt" 0; }
+.mq-gc-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; font-size: 13px; color: var(--mq-textMuted); }
+.mq-gc-legend b { color: var(--mq-text); }
+.mq-gc-key { display: inline-block; width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; }
+.mq-gc-key--just { box-shadow: inset 0 0 0 2px var(--mq-gold); }
+.mq-gc-key--chip { background: var(--mq-stone2); border: 2px solid var(--mq-gold); }
+.mq-gc-key--peek { background: var(--mq-stone2); box-shadow: inset 0 0 0 3px var(--mq-gold); }
+/* Motion only when allowed: the newest snipped digit drops off, the new chip lands, poured digits pop in. Reduced motion
+   shows each frame's final state (the caption says what happened). */
+@media (prefers-reduced-motion: no-preference) {
+  .mq-gc-dg.is-just { animation: mq-gc-snip 0.45s steps(3); }
+  .mq-gc-chip.is-new { animation: mq-gc-drop 0.4s steps(4); }
+  .mq-gc-dg.is-poured, .mq-gc-dg.is-lucky { animation: mq-gc-pop 0.5s steps(4); }
+}
+@keyframes mq-gc-snip { from { transform: translate(-8px, -6px); } to { transform: none; } }
+@keyframes mq-gc-drop { from { transform: translateY(-14px); } to { transform: none; } }
+@keyframes mq-gc-pop { from { transform: scale(0.6); } to { transform: none; } }
+@media (max-width: 639px) {
+  .mq-gc-scene { grid-template-columns: 48px minmax(0, 1fr); }
+  .mq-gc-grizzle svg { width: 48px; height: auto; }
+  .mq-gc-dg { width: 26px; height: 36px; font-size: 19px; }
+}

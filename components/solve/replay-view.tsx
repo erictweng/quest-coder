@@ -9,6 +9,8 @@ import type { DanceScene } from "../../lib/wobble-dance";
 import { WobbleDance } from "../replay/wobble-dance";
 import { queueMode, queueOf, type QueueFrame } from "../../lib/dragon-queue";
 import { DragonQueue } from "../replay/dragon-queue";
+import type { CauldronFrame, CauldronKind } from "../../lib/goblin-cauldron";
+import { GoblinCauldron } from "../replay/goblin-cauldron";
 
 export type ReplayPlayback = {
   cursor: number;
@@ -25,7 +27,7 @@ export type ReplayPlayback = {
 };
 
 /** Step-through replay of one test case. `stacked` lays it out for a narrow column such as the combat log. */
-export function ReplayView({ replay, stale, caseLabel, playback, activeReadIndex, vars, mode, ranSource, activeLine, activeEvent, stacked = false, showTrace = true, stairs = false, vault = false, events, stairsFrames, scrollFrames, danceScene, queueFrames }: {
+export function ReplayView({ replay, stale, caseLabel, playback, activeReadIndex, vars, mode, ranSource, activeLine, activeEvent, stacked = false, showTrace = true, stairs = false, vault = false, events, stairsFrames, scrollFrames, danceScene, queueFrames, cauldron }: {
   replay: ReplayCase;
   stale: boolean;
   caseLabel: string;
@@ -52,6 +54,8 @@ export function ReplayView({ replay, stale, caseLabel, playback, activeReadIndex
   danceScene?: DanceScene;
   /** Tutorial Island · the Picky Dragon: Marigold's Queue, one frame per pouch and one compare per chest. */
   queueFrames?: QueueFrame[];
+  /** Tutorial Island · the Numerology Goblin: Grizzle's Cauldron, one frame per digit / pour. */
+  cauldron?: { kind: CauldronKind; frames: CauldronFrame[] };
 }) {
   const frame = stairsFrames?.[Math.min(playback.cursor, stairsFrames.length - 1)] ?? scrollFrames?.[Math.min(playback.cursor, scrollFrames.length - 1)] ?? queueFrames?.[Math.min(playback.cursor, queueFrames.length - 1)];
   const scrollFrame = scrollFrames?.[Math.min(playback.cursor, scrollFrames.length - 1)];
@@ -77,7 +81,9 @@ export function ReplayView({ replay, stale, caseLabel, playback, activeReadIndex
         <PlaybackControls {...playback} />
       </div>
       <div tabIndex={0} className="mq-replay-focus" aria-label="Replay scene. Space plays or pauses; left and right arrows step.">
-        {danceScene && danceFrame ? (
+        {cauldron && cauldron.frames.length ? (
+          <GoblinCauldron kind={cauldron.kind} frame={cauldron.frames[Math.min(playback.cursor, cauldron.frames.length - 1)]} step={{ index: Math.min(playback.cursor, cauldron.frames.length - 1), count: cauldron.frames.length }} />
+        ) : danceScene && danceFrame ? (
           <WobbleDance mode={danceScene.mode} card={danceScene.card} letter={danceScene.letter} frame={danceFrame} step={{ index: Math.min(playback.cursor, danceScene.frames.length - 1), count: danceScene.frames.length }} />
         ) : queueFrames && queueFrame && queue ? (
           <DragonQueue mode={queueMode(replay) ?? queue.mode} rows={queue.rows} given={queue.given} frame={queueFrame} step={{ index: Math.min(playback.cursor, queueFrames.length - 1), count: queueFrames.length }} />
@@ -87,7 +93,7 @@ export function ReplayView({ replay, stale, caseLabel, playback, activeReadIndex
           <SceneRenderer replay={replay} activeReadIndex={activeReadIndex} vars={vars} mode={mode} stairs={stairs} vault={vault} events={events} cursor={sceneCursor} frames={stairsFrames} frameIndex={stairsFrames ? playback.cursor : undefined} source={ranSource} />
         )}
       </div>
-      {scrollFrames || danceScene || queueFrames ? null : showTrace ? (
+      {scrollFrames || danceScene || queueFrames || cauldron ? null : showTrace ? (
         <div className={stacked ? "grid gap-4" : "grid gap-4 lg:grid-cols-2"}>
           <CodeTrace code={ranSource} activeLine={activeLine} />
           <VarsPanel vars={vars} event={activeEvent} />
