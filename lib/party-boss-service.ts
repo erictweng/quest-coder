@@ -1,6 +1,6 @@
 import {
   BOSS_MESSAGES, FIGHTER_COLORS, LOST_AFTER_MS, MAX_CODE_CHARS, PING_MS, VOTE_AFTER_MS, COMPACT_AFTER, gateDecision, gateOffline,
-  type BossFighter, type BossSyncRequest, type BossSyncResponse, type BossView, type PartyBossSummary, type PartyGate
+  type BossFighter, type BossSyncRequest, type BossSyncResponse, type BossView, type PartyBossSummary, type PartyGate, type BossRun, type BossResult
 } from "./party-boss.ts";
 import type { BossContext, BossStore, GateRow } from "./party-boss-store.ts";
 import { partyTopic } from "./party.ts";
@@ -11,7 +11,7 @@ export { codeOf, docFrom, seedUpdate } from "./shared-doc.ts";
 
 /** The party boss fight rules (C4). Pure logic over a BossStore; the route adds the session and the HTTP. */
 export type BossPack = { slug: string; quests: Array<{ id: string }>; boss: { id: string; starterCode: string } };
-export type GradeResult = { passed: boolean; passedCount: number; total: number };
+export type GradeResult = { passed: boolean; passedCount: number; total: number; run?: Omit<BossRun, "source"> };
 export type BossDeps = {
   store: BossStore;
   now?: () => Date;
@@ -66,8 +66,15 @@ export function bossView(ctx: BossContext, userId: string, now: Date): BossView 
     // Named only when an edit made someone's Submit out of date.
     changedBy: anySubmitted && staleSubmit && fight.changedBy ? ctx.members.find((m) => m.userId === fight.changedBy)?.name ?? null : null,
     fighters: fighterView(ctx, userId, now),
-    result: fight.result
+    result: viewResult(fight.result)
   };
+}
+
+/** The view carries only whether there is an animation; the run itself is fetched once (`run()`). */
+function viewResult(result: BossResult): BossResult {
+  if (!result) return null;
+  const { run, ...rest } = result;
+  return { ...rest, replay: Boolean(run?.replay) };
 }
 
 export function bossSummary(ctx: BossContext | null, userId: string, now = new Date()): PartyBossSummary {
@@ -284,16 +291,29 @@ export class BossService {
     await this.deps.notify?.([partyTopic(partyId)]);
     const at = this.now().toISOString();
     let graded: GradeResult | null = null;
-    try { graded = await this.deps.grade(codeOf(await this.store.all(partyId)), fight.region, fight.bossId); } catch { graded = null; }
+    const source = codeOf(await this.store.all(partyId));
+    try { graded = await this.deps.grade(source, fight.region, fight.bossId); } catch { graded = null; }
+    const run: BossRun | undefined = graded?.run ? { ...graded.run, source } : undefined;
     if (graded?.passed) {
       const names = (id: string) => ctx.members.find((m) => m.userId === id)?.name ?? "Player";
       const rewards = this.deps.payout ? await this.deps.payout({ leader: ctx.leader, bossId: fight.bossId, region: fight.region, fighters: joined.map((f) => ({ userId: f.userId, name: names(f.userId) })) }) : [];
-      await this.store.setStatus(partyId, "grading", "won", { passed: true, summary: `All ${graded.total} tests passed.`, at, rewards });
+      await this.store.setStatus(partyId, "grading", "won", { passed: true, summary: `All ${graded.total} tests passed.`, at, rewards, run });
     } else {
       await this.store.clearSubmits(partyId);
       const summary = graded ? `${graded.passedCount} of ${graded.total} tests passed.` : "The runner couldn't grade it. Submit again in a moment.";
-      await this.store.setStatus(partyId, "grading", "fighting", { passed: false, summary, at });
+      await this.store.setStatus(partyId, "grading", "fighting", { passed: false, summary, at, run });
     }
+  }
+
+  /**
+   * The latest result's graded run, for the animation every fighter plays in their own browser (decision B).
+   * Any party member can fetch it, also after reconnecting or joining late. A failed run shows the hidden case it
+   * failed on, to the whole party (same rule as solo).
+   */
+  async run(userId: string): Promise<{ result: string; at: string | null; run: BossRun | null }> {
+    const fight = activeFight(await this.store.context(userId));
+    if (!fight) return { result: "no_fight", at: null, run: null };
+    return { result: "ok", at: fight.result?.at ?? null, run: fight.result?.run ?? null };
   }
 
   /** Edits + awareness + an optional ping in; everything newer than `since` out. Every sync is a heartbeat. */

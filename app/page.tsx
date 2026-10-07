@@ -25,7 +25,7 @@ import type { Attempt, BaseChallenge, Challenge, Pack, ReviewRecord, RewardGrant
 import { SignInControls } from "../components/sign-in-controls";
 import { AvatarButton, TabBar, TopBar, type NavTarget } from "../components/frame/top-bar";
 import { Friends } from "../components/friends/friends-book";
-import { failedReplayLabel, failureLine, submitAnimates, suspenseMs } from "../lib/submit-moment";
+import { BOSS_SUSPENSE_MS, failedReplayLabel, failureLine, submitAnimates, suspenseMs } from "../lib/submit-moment";
 import { PartyNextMoves } from "../components/party/party-next";
 import { AssistRowChip, AssistTray } from "../components/party/assist-tray";
 import { BossGate } from "../components/party/boss-gate";
@@ -735,6 +735,40 @@ export default function Home() {
   // Party boss won: the same three finale cards as a solo clear (your region spoils + who in the party got what).
   const xpRef = useRef(progress.rewards.xp);
   useEffect(() => { xpRef.current = progress.rewards.xp; }, [progress.rewards.xp]);
+  // Party boss Submit (decision B): every fighter's browser fetches the graded run once per result and plays it
+  // like a solo Submit (autoplay, Skip only on this screen); a win shows the finale after the end + the boss hold.
+  // Once per result per browser: a reload after watching goes straight on (the finale keeps its own once-key).
+  const partyResultAt = bossView?.result?.at ?? null;
+  const partyResultSeen = useRef<string | null>(null);
+  useEffect(() => {
+    const view = bossView;
+    if (!inPartyFight || !view?.result || !partyResultAt || partyResultSeen.current === partyResultAt) return;
+    const won = view.status === "won" && view.result.passed;
+    if (view.status === "grading" || (!won && view.result.passed)) return;
+    partyResultSeen.current = partyResultAt;
+    const key = `quest-coder:party-replay:${view.bossId}:${partyResultAt}`;
+    let watched = false;
+    try { watched = Boolean(window.localStorage.getItem(key)); window.localStorage.setItem(key, "1"); } catch { /* private mode: play it */ }
+    const finish = () => { if (won) void onPartyWon(view); };
+    if (watched || !view.result.replay) { finish(); return; }
+    void (async () => {
+      let run: (RunResult & { source?: string }) | null = null;
+      try {
+        const response = await fetch("/api/party/boss", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "run" }) });
+        const body = response.ok ? await response.json() as { at?: string | null; run?: (RunResult & { source?: string }) | null } : null;
+        if (body?.at === partyResultAt) run = body.run ?? null;
+      } catch { run = null; }
+      if (!run || !submitAnimates(run)) { finish(); return; }
+      const { source, ...graded } = run;
+      setResult(graded as RunResult);
+      setRanSource(source ?? "");
+      setCursor(0);
+      if (won) { pendingRevealRef.current = { run: finish, holdMs: BOSS_SUSPENSE_MS }; setRevealPending(true); }
+      else { pendingRevealRef.current = null; setRevealPending(false); }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inPartyFight, partyResultAt, bossView?.status]);
+
   const onPartyWon = useCallback(async (view: import("../lib/party-boss").BossView) => {
     // Once per win on this browser (a reload of the won fight doesn't replay it).
     const key = `quest-coder:party-finale:${view.bossId}:${view.result?.at ?? ""}`;
@@ -1324,7 +1358,7 @@ export default function Home() {
                 />
                 {inPartyFight && party.state?.party ? (
                   <BossTogether partyId={party.state.party.id} myName={userName ?? "You"} onText={setCode} onLeft={() => { void party.refresh(); setSurface("hub"); }}
-                    onView={(view, fight) => { setBossView(view); bossFightRef.current = fight; }} onWon={(view) => { void onPartyWon(view); void party.refresh(); }} />
+                    onView={(view, fight) => { setBossView(view); bossFightRef.current = fight; }} onWon={() => { void party.refresh(); }} />
                 ) : assistRoom && party.state?.party ? (
                   <AssistTogether partyId={party.state.party.id} myName={userName ?? "You"} onText={setCode}
                     onClosed={() => { void party.refresh(); }} />
@@ -1402,7 +1436,7 @@ export default function Home() {
               moveToNextQuest();
               if (next) setSelectedPackSlug(next.slug);
             }} /> : null}
-            {result?.passed && result.execution.mode === "submit" && resultMatchesCode && !finale && !revealPending ? <div inert={questNotebookOpen && notebookDocked ? true : undefined} className="fixed bottom-24 left-1/2 z-40 w-[min(42rem,calc(100vw-2rem))] -translate-x-1/2" data-testid="completion-floating-panel"><CompletionMoment showFireworks={passMoment} reward={recentReward} isBoss={activeChallenge.isBoss} assisted={completionAssistance} nextTitle={nextChallenge?.title ?? null} onNext={moveToNextQuest} party={inPartyRun ? partyMoves("What next?", activeChallenge.id) : undefined} /></div> : null}
+            {result?.passed && result.execution.mode === "submit" && resultMatchesCode && !finale && !revealPending && !inPartyFight ? <div inert={questNotebookOpen && notebookDocked ? true : undefined} className="fixed bottom-24 left-1/2 z-40 w-[min(42rem,calc(100vw-2rem))] -translate-x-1/2" data-testid="completion-floating-panel"><CompletionMoment showFireworks={passMoment} reward={recentReward} isBoss={activeChallenge.isBoss} assisted={completionAssistance} nextTitle={nextChallenge?.title ?? null} onNext={moveToNextQuest} party={inPartyRun ? partyMoves("What next?", activeChallenge.id) : undefined} /></div> : null}
 
             <button ref={notebookToggleRef} tabIndex={questNotebookOpen && notebookDocked ? -1 : 0} className="quest-notebook-toggle mq-btn mq-btn--primary mq-notch fixed bottom-5 right-3 z-[55] sm:right-5" aria-label={questNotebookOpen ? "Close quest notebook" : "Open quest notebook"} aria-expanded={questNotebookOpen} aria-controls="quest-notebook-dialog" aria-keyshortcuts={qShortcut ? "Q" : undefined} title={qShortcut ? "Quest Notebook (Q)" : "Quest Notebook"} onClick={() => setQuestNotebookOpen((value) => !value)}><span className="inline-flex items-center gap-2"><PixelSprite name="scroll" scale={2} />Quest Notebook{qShortcut ? <kbd className="mq-kbd" aria-hidden="true">Q</kbd> : null}</span></button>
 
