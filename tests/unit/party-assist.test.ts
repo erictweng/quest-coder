@@ -188,3 +188,10 @@ test("a helper who claims a quest of their own drops out; the owner releasing en
   assert.equal((await act("a", { action: "unclaim", quest: QUESTS[0] })).result, "ok");
   assert.deepEqual((await assist.summary("b")).assists, [], "the owner releasing the quest ends the room");
 }));
+
+test("the leader can assist too, once their own quest is done", () => world(async ({ assist, party }) => {
+  await party.recordClear("a", QUESTS[0]);
+  const joined = await assist.join("a", QUESTS[1]);
+  assert.equal(joined.result, "ok");
+  assert.deepEqual(joined.response.room?.people.map((p) => [p.name, p.owner]), [["Bo", true], ["Ada", false]]);
+}));

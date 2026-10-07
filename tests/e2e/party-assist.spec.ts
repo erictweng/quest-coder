@@ -208,3 +208,68 @@ test("assist: helper leaves, owner stops sharing", async ({ browser }) => {
   await expect(c.getByTestId("assist-together")).toHaveCount(0, { timeout: 15_000 });
   await expect(c.getByText(`${ben}'s shared editor closed.`)).toBeVisible();
 });
+
+test("what next: after a party clear, assist a teammate, claim the open quest (asks first), replay your own", async ({ browser }) => {
+  test.setTimeout(180_000);
+  const stamp = Date.now() % 100000;
+  const [ann, ben] = [`Ari${stamp}`, `Bel${stamp}`];
+  const a = await player(browser, ann);
+  const b = await player(browser, ben);
+  // Two players, three quests: Ann (leader) has Q1, Ben Q2, Q3 stays open.
+  const code = (await (await b.request.get("/api/friends")).json()).friends.code;
+  await a.request.post("/api/friends", { data: { action: "request", code } });
+  const incoming = (await (await b.request.get("/api/friends")).json()).friends.incoming;
+  await b.request.post("/api/friends", { data: { action: "accept", id: incoming[0].id } });
+  const friend = (await (await a.request.get("/api/friends")).json()).friends.friends[0].id;
+  await a.request.post("/api/party", { data: { action: "invite", friend } });
+  await b.request.post("/api/party", { data: { action: "join", id: (await (await b.request.get("/api/party")).json()).party.incoming[0].id } });
+  await b.request.post("/api/party", { data: { action: "ready", ready: true } });
+  // Picking the region keeps Ben READY (only START needs it).
+  const picked = await (await a.request.post("/api/party", { data: { action: "region", region: forest.slug } })).json();
+  expect(picked.party.party.members.find((m: { name: string }) => m.name === ben).ready).toBe(true);
+  expect((await (await a.request.post("/api/party", { data: { action: "start", mode: "pick" } })).json()).result).toBe("ok");
+  await a.request.post("/api/party", { data: { action: "pick", quest: Q1.id } });
+  await b.request.post("/api/party", { data: { action: "pick", quest: Q2.id } });
+  await expect.poll(async () => ((await (await a.request.get("/api/party")).json()).party.party.run?.claims ?? []).length, { timeout: 20_000 }).toBe(2);
+  await expect.poll(async () => {
+    const draft = (await (await a.request.get("/api/party")).json()).party.party.draft;
+    return !draft || !draft.dealAt || Date.parse(draft.now) >= Date.parse(draft.dealAt) + 4_000;
+  }, { timeout: 20_000, intervals: [500] }).toBe(true);
+
+  // Ann clears Q1 in the UI: the completion card offers every other party quest.
+  await a.goto(`/?quest=${Q1.id}`);
+  await a.getByLabel("Python solution editor").fill(Q1.solution.code);
+  await a.getByTestId("submit-button").click();
+  const next = a.getByTestId("completion-moment").getByTestId("party-next");
+  await expect(next).toBeVisible({ timeout: 30_000 });
+  await expect(next.getByRole("button", { name: `Assist ${ben} on Q2` })).toBeVisible({ timeout: 15_000 });
+  await expect(next.getByRole("button", { name: "Claim Q3" })).toBeVisible();
+  await expect(a.getByRole("button", { name: "Move to next quest" })).toHaveCount(0);
+
+  // The leader assists Ben.
+  await next.getByRole("button", { name: `Assist ${ben} on Q2` }).click();
+  await expect(a.getByTestId("assist-together")).toBeVisible({ timeout: 15_000 });
+  await expect(a.getByTestId("assist-banner")).toContainText(`Assisting ${ben}`);
+
+  // Claiming the open quest while helping asks first.
+  await a.goto("/");
+  const card = await questline(a);
+  await card.getByRole("button", { name: /Claim Q3/ }).click();
+  await expect(card.getByRole("alert")).toContainText(`Claiming Q3 takes you out of ${ben}'s editor.`);
+  await card.getByRole("button", { name: "Keep helping" }).click();
+  expect(((await (await a.request.get("/api/party")).json()).party.party.assists[0].helpers as Array<{ name: string }>).map((h) => h.name)).toEqual([ann]);
+  await card.getByRole("button", { name: /Claim Q3/ }).click();
+  await card.getByRole("button", { name: "Claim Q3", exact: true }).click();
+  await expect(a.getByLabel("Python solution editor")).toBeVisible({ timeout: 15_000 });
+  await expect(a.locator("h2", { hasText: Q3.title })).toBeVisible();
+  await expect.poll(async () => ((await (await a.request.get("/api/party")).json()).party.party.assists ?? []).flatMap((r: { helpers: unknown[] }) => r.helpers).length, { timeout: 15_000 }).toBe(0);
+
+  // Back to Q1 from the card: a replay in her own editor, runnable.
+  await a.goto("/");
+  await (await questline(a)).getByRole("button", { name: "Replay Q1" }).click();
+  await expect(a.getByTestId("party-moves-solve")).toContainText("Replaying Q1", { timeout: 15_000 });
+  await expect(a.getByLabel("Python solution editor")).toBeVisible();
+  await expect(a.getByText("This quest is locked.")).toHaveCount(0);
+  await expect(a.getByRole("button", { name: /Run basic/ })).toBeEnabled();
+  await expect(a.getByTestId("party-moves-solve").getByRole("button", { name: "Open my quest · Q3" })).toBeVisible();
+});

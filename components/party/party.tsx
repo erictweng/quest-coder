@@ -322,6 +322,9 @@ function PartyQuestline({ party, p, quests, regionTitle, onOpenQuest, onBoss, on
   const canAssist = Boolean(onAssist) && !busyMine && claims.some(assistable);
   const [assistProblem, setAssistProblem] = useState<string | null>(null);
   const [joining, setJoining] = useState<string | null>(null);
+  // Claiming while you help someone takes you out of their editor: ask first.
+  const helpingRoom = assists.find((a) => a.you === "helper") ?? null;
+  const [confirmClaim, setConfirmClaim] = useState<string | null>(null);
   const assist = async (quest: string) => {
     if (!onAssist) return;
     setJoining(quest);
@@ -354,9 +357,20 @@ function PartyQuestline({ party, p, quests, regionTitle, onOpenQuest, onBoss, on
               <span className="mq-party-run__title">{quest.title}</span>
               <span className="mq-party-run__state">
                 {!claim ? (
-                  <button type="button" className="mq-party-link" disabled={busy} onClick={() => void act({ action: "claim", quest: quest.id })} aria-label={`Claim ${quest.label}: ${quest.title}`}>Claim</button>
+                  confirmClaim === quest.id && helpingRoom ? (
+                    <span className="mq-party-run__confirm" role="alert">
+                      <span>Claiming {quest.label} takes you out of {helpingRoom.ownerName}&apos;s editor.</span>
+                      <button type="button" className="mq-party-link" disabled={busy} onClick={() => { setConfirmClaim(null); void act({ action: "claim", quest: quest.id }).then((r) => { if (r === "ok") onOpenQuest(quest.id); }); }}>Claim {quest.label}</button>
+                      <button type="button" className="mq-party-link" onClick={() => setConfirmClaim(null)}>Keep helping</button>
+                    </span>
+                  ) : (
+                    <button type="button" className="mq-party-link" disabled={busy} onClick={() => (helpingRoom ? setConfirmClaim(quest.id) : void act({ action: "claim", quest: quest.id }))} aria-label={`Claim ${quest.label}: ${quest.title}`}>Claim</button>
+                  )
                 ) : claim.cleared ? (
-                  <span className="mq-party-chip mq-party-chip--ok">✓ {claim.you ? "You" : claim.name}</span>
+                  <>
+                    <span className="mq-party-chip mq-party-chip--ok">✓ {claim.you ? "You" : claim.name}</span>
+                    {claim.you ? <button type="button" className="mq-party-link" onClick={() => onOpenQuest(quest.id)} aria-label={`Replay ${quest.label}`}>↺ Replay</button> : null}
+                  </>
                 ) : claim.you ? (
                   <>
                     {room?.helpers.length ? <span className="mq-party-chip mq-party-chip--wait">✚ {room.helpers.map((h) => h.name).join(" & ")} helping</span> : null}

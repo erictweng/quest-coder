@@ -23,6 +23,7 @@ import type { Attempt, BaseChallenge, Challenge, Pack, ReviewRecord, RewardGrant
 import { SignInControls } from "../components/sign-in-controls";
 import { AvatarButton, TabBar, TopBar, type NavTarget } from "../components/frame/top-bar";
 import { Friends } from "../components/friends/friends-book";
+import { PartyNextMoves } from "../components/party/party-next";
 import { PartyBossToast, PartyHead, PartyInviteToast, PartyMark, PartyRows, useParty, type BossAction, type PartyQuestInfo } from "../components/party/party";
 import { PartyDraft } from "../components/party/party-draft";
 
@@ -324,6 +325,12 @@ export default function Home() {
   const sharedGuest = inPartyFight || assistHelper;
   const [assistNote, setAssistNote] = useState<string | null>(null);
   const isActiveLocked = !partyClaim && !inPartyFight && !assistHelper && !isUnlocked(activeChallenge, progress);
+  // Party questline: this quest belongs to the running run (bosses excluded), so "what next" moves apply here.
+  const inPartyRun = Boolean(userName && partyRun && partyRun.region === activeChallenge.packSlug && !activeChallenge.isBoss);
+  const solvingOwn = Boolean(partyClaim && !partyClaim.cleared);
+  const partyMoves = (title: string, current: string) => (
+    <PartyNextMoves party={party} quests={partyQuestsOf(activeChallenge.packSlug)} current={current} onOpenQuest={selectChallenge} onAssist={onAssist} title={title} />
+  );
   const playback: ReplayPlayback = {
     cursor,
     total: frameCount,
@@ -345,8 +352,10 @@ export default function Home() {
   const replayCaseLabel = result?.execution.replayCaseId ?? result?.replay?.caseId ?? "run code first";
   const journalPath: JournalPathNode[] = [...activePack.quests, activePack.boss].map((challenge) => {
     const full = CHALLENGE_BY_ID[challenge.id];
-    const locked = full ? !isUnlocked(full, progress) : false;
     const isBoss = challenge.id === activePack.boss.id;
+    // In a running party questline every quest of the region can be opened (claim, assist or replay from there).
+    const partyOpen = Boolean(userName && partyRun && partyRun.region === activePack.slug && !isBoss);
+    const locked = full && !partyOpen ? !isUnlocked(full, progress) : false;
     const state = challenge.id === activeChallenge.id ? "current" : locked ? "locked" : progress.cleared[challenge.id] ? "cleared" : "open";
     return { id: challenge.id, label: isBoss ? "Boss" : `Q${challenge.order ?? "?"}`, state, isBoss, lockedReason: locked ? LOCKED_REASON : undefined };
   });
@@ -1123,6 +1132,14 @@ export default function Home() {
                   {assistHelper && assistRoom ? <p className="mq-notice-line mq-notice-line--gold" data-testid="assist-note-solve"><b>✚ Assisting {assistRoom.ownerName}.</b> Only {assistRoom.ownerName} can submit; they get the rewards. Run basic runs the shared code in your browser.</p> : null}
                   {assistRole === "owner" && assistRoom?.helpers.length ? <p className="mq-notice-line mq-notice-line--gold" data-testid="assist-owner-note"><b>✚ {assistRoom.helpers.map((h) => h.name).join(" & ")} {assistRoom.helpers.length === 1 ? "is" : "are"} helping.</b> Your Submit sends the shared code; the clear and the rewards are yours.</p> : null}
                   {assistNote ? <p className="mq-notice-line mq-notice-line--amethyst" role="status">{assistNote}</p> : null}
+                  {inPartyRun && !solvingOwn && !assistRoom && !(result?.passed && result.execution.mode === "submit" && resultMatchesCode) ? (
+                    <div className="mq-notice-line mq-notice-line--gold mq-party-moves" data-testid="party-moves-solve">
+                      {partyClaim?.cleared ? <p className="m-0"><b>↺ Replaying {partyLabelOf(activeChallenge.id)}.</b> You cleared it for the party; a replay pays no rewards again.</p>
+                        : partyRun?.claims.find((c) => c.quest === activeChallenge.id && !c.cleared) ? <p className="m-0"><b>⚔ {partyRun.claims.find((c) => c.quest === activeChallenge.id)!.name}&apos;s party quest.</b> Assist them to work on it together.</p>
+                        : <p className="m-0"><b>⚔ Party quest.</b> Claim it to solve it for the party.</p>}
+                      {partyMoves("Party quests", partyClaim?.cleared ? activeChallenge.id : "")}
+                    </div>
+                  ) : null}
                   {runError ? <p className="mq-notice-line mq-notice-line--sapphire" role="alert">{runError}</p> : null}
                   {result && !resultMatchesCode ? <p className="mq-notice-line mq-notice-line--amethyst" role="status"><b>Previous run.</b> The editor has changed; run the current code to refresh this result.</p> : null}
                   {result?.passed && result.execution.mode === "run" && resultMatchesCode ? <p className="mq-notice-line mq-notice-line--emerald" role="status"><b>Basic checks passed.</b> Submit all to clear this quest and unlock the next stage.</p> : null}
@@ -1146,7 +1163,7 @@ export default function Home() {
             <RewardToasts grant={toastGrant} skillName={activePack.rewards?.skill?.name} />
             <LevelUpToast levelUp={levelUp?.info ?? null} delayMs={levelUp?.delayMs ?? 0} stackCount={levelUp?.stackCount ?? 0} />
             {finale ? <BossFinale finale={finale} onDone={() => { const next = finale.nextRegion; setFinale(null); moveToNextQuest(); if (next) setSelectedPackSlug(next.slug); }} /> : null}
-            {result?.passed && result.execution.mode === "submit" && resultMatchesCode && !finale ? <div inert={questNotebookOpen && notebookDocked ? true : undefined} className="fixed bottom-24 left-1/2 z-40 w-[min(42rem,calc(100vw-2rem))] -translate-x-1/2" data-testid="completion-floating-panel"><CompletionMoment showFireworks={passMoment} reward={recentReward} isBoss={activeChallenge.isBoss} assisted={completionAssistance} nextTitle={nextChallenge?.title ?? null} onNext={moveToNextQuest} /></div> : null}
+            {result?.passed && result.execution.mode === "submit" && resultMatchesCode && !finale ? <div inert={questNotebookOpen && notebookDocked ? true : undefined} className="fixed bottom-24 left-1/2 z-40 w-[min(42rem,calc(100vw-2rem))] -translate-x-1/2" data-testid="completion-floating-panel"><CompletionMoment showFireworks={passMoment} reward={recentReward} isBoss={activeChallenge.isBoss} assisted={completionAssistance} nextTitle={nextChallenge?.title ?? null} onNext={moveToNextQuest} party={inPartyRun ? partyMoves("What next?", activeChallenge.id) : undefined} /></div> : null}
 
             <button ref={notebookToggleRef} tabIndex={questNotebookOpen && notebookDocked ? -1 : 0} className="quest-notebook-toggle mq-btn mq-btn--primary mq-notch fixed bottom-5 right-3 z-[55] sm:right-5" aria-label={questNotebookOpen ? "Close quest notebook" : "Open quest notebook"} aria-expanded={questNotebookOpen} aria-controls="quest-notebook-dialog" aria-keyshortcuts={qShortcut ? "Q" : undefined} title={qShortcut ? "Quest Notebook (Q)" : "Quest Notebook"} onClick={() => setQuestNotebookOpen((value) => !value)}><span className="inline-flex items-center gap-2"><PixelSprite name="scroll" scale={2} />Quest Notebook{qShortcut ? <kbd className="mq-kbd" aria-hidden="true">Q</kbd> : null}</span></button>
 
