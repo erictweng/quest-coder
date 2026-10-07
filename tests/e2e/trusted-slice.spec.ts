@@ -1,6 +1,14 @@
 import { expect, request as playwrightRequest, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 
+/** Submit opens on its animation and the rewards wait for it: skip straight to them. */
+async function skipToRewards(page: Page) {
+  await expect(page.getByTestId("submit-moment")).toBeVisible({ timeout: 15_000 });
+  const skip = page.getByRole("button", { name: "Skip", exact: true });
+  if (await skip.isVisible()) await skip.click();
+}
+
+
 const pack = JSON.parse(readFileSync("content/server/forest-of-patience-climbing-stairs.json", "utf8"));
 const path = [...pack.quests, pack.boss];
 
@@ -25,6 +33,7 @@ async function setCode(page: Page, code: string) {
 async function submitAndAdvance(page: Page, challenge: any, final = false) {
   await setCode(page, challenge.solution.code);
   await page.getByRole("button", { name: final ? "Submit Boss" : "Submit all" }).click();
+  await skipToRewards(page);
   if (final) {
     // A first boss clear plays the three finale cards instead of the floating panel.
     const finale = page.getByTestId("boss-finale");
@@ -63,12 +72,17 @@ test("trusted Climbing Stairs journey is submit-gated and durable", async ({ pag
 
   await setCode(page, "def count_routes(n):\n    return 999");
   await page.getByRole("button", { name: "Submit all" }).click();
+  // Submit opens on its animation; the case list is one click away.
+  await expect(page.getByTestId("submit-moment")).toBeVisible();
+  await page.getByRole("button", { name: "View test cases" }).click();
   await expect(page.getByTestId("result-summary")).toContainText("Submit did not clear the quest");
   await expect(page.getByTestId("completion-floating-panel")).toHaveCount(0);
 
   // A non-terminating Submit must come back classified, not as a gateway timeout.
   await setCode(page, "def count_routes(n):\n    while True:\n        pass");
   await page.getByRole("button", { name: "Submit all" }).click();
+  await expect(page.getByTestId("submit-moment")).toBeVisible({ timeout: 15_000 });
+  await page.getByRole("button", { name: "View test cases" }).click();
   await expect(page.getByTestId("result-summary")).toContainText("loop_guard", { timeout: 15_000 });
 
   await setCode(page, path[0].solution.code);
@@ -180,6 +194,7 @@ test("drafts survive a reload and logging out keeps the save", async ({ page, co
   await page.getByRole("button", { name: new RegExp(path[1].title) }).click();
   await setCode(page, path[1].solution.code);
   await page.getByRole("button", { name: "Submit all" }).click();
+  await skipToRewards(page);
   await expect(page.getByTestId("completion-floating-panel")).toBeVisible();
 });
 
@@ -212,12 +227,15 @@ test("hints and solutions come from the server", async ({ page, context }) => {
   // The replay plays inside the combat log; the notebook stays closed.
   await expect(page.getByTestId("combat-log").getByTestId("stairs-scene")).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await page.getByRole("button", { name: "Back to cases" }).click();
+  await page.getByRole("button", { name: "View test cases" }).click();
 
   await page.getByRole("button", { name: "Submit all" }).click();
+  await skipToRewards(page);
   // The pack marks hints as free, so the clear still earns the full reward.
   await expect(page.getByTestId("completion-floating-panel")).toContainText("+15 XP");
   expect((await (await context.request.get("/api/progress")).json()).progress.rewards.xp).toBe(15);
+  // Submit opened on its animation; go to the case list.
+  await page.getByRole("button", { name: "View test cases" }).click();
 
   // Editing after the run retires the old replay: it can't be viewed again until the code is re-run.
   await setCode(page, "# edited after the run");
@@ -270,6 +288,7 @@ test("delayed hint cannot roll back a newer submit and delayed submit cannot sur
   await page.getByRole("button", { name: "Close", exact: true }).click();
   await setCode(page, path[0].solution.code);
   await page.getByRole("button", { name: "Submit all" }).click();
+  await skipToRewards(page);
   await expect(page.getByTestId("completion-floating-panel")).toBeVisible();
   hintGate.resolve();
   await expect(page.getByTestId("completion-floating-panel")).toBeVisible();
@@ -301,6 +320,7 @@ test("401 cleanup removes profile, help, result, reward and attempt state", asyn
   await page.getByRole("button", { name: "Continue Last Quest" }).click();
   await setCode(page, path[0].solution.code);
   await page.getByRole("button", { name: "Submit all" }).click();
+  await skipToRewards(page);
   await expect(page.getByTestId("completion-floating-panel")).toBeVisible();
   await setCode(page, "# invalidate old pass");
   await page.route("**/api/progress", (route) => route.request().method() === "POST"
@@ -357,6 +377,7 @@ test("last quest resumes after reload and assisted completion is labeled", async
   await page.getByRole("button", { name: "Close", exact: true }).click();
   await setCode(page, path[1].solution.code);
   await page.getByRole("button", { name: "Submit all" }).click();
+  await skipToRewards(page);
   await expect(page.getByTestId("completion-floating-panel")).toContainText("Solution-assisted clear.");
 });
 
@@ -547,11 +568,14 @@ test("runner boundary fails closed and hides submit fixtures", async ({ request 
   const claimed = await request.post("/api/run", { data: { ...run, mode: "submit", solutionAssisted: false } });
   expect(claimed.status()).toBe(400);
 
-  // Hidden-case errors keep their kind but never echo text produced by the submission.
+  // Hidden-case errors keep their kind but never echo text produced by the submission, except the first failed
+  // case: Submit replays it, so that one case is shown in full.
   const leaky = await request.post("/api/run", { data: { ...run, source: "def count_routes(n):\n    raise ValueError('leak-' + str(n))", mode: "submit" } });
   const leakyPayload = await leaky.json();
   expect(leakyPayload.status).toBe("runtime_error");
-  expect(JSON.stringify(leakyPayload.cases)).not.toContain("leak-");
+  expect(leakyPayload.cases[0].revealed).toBe(true);
+  expect(leakyPayload.cases.length).toBeGreaterThan(1);
+  expect(JSON.stringify(leakyPayload.cases.slice(1))).not.toContain("leak-");
 
   // Help for a quest the player has not reached is refused.
   const lockedHelp = await request.post("/api/progress", { data: { action: "open_solution", challengeId: path[1].id } });
@@ -748,7 +772,7 @@ test("combat log replays in place, lines up with the action bar, and resizes hor
   await expect(page.getByRole("button", { name: "Open quest notebook" })).toHaveAttribute("aria-expanded", "false");
   await log.getByRole("button", { name: "Play" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await page.getByRole("button", { name: "Back to cases" }).click();
+  await page.getByRole("button", { name: "View test cases" }).click();
   await expect(log.getByTestId("cases-panel")).toBeVisible();
 
   // Dragging the handle widens the log and narrows the editor; nothing moves vertically.
@@ -850,6 +874,7 @@ test("a clear announces its rewards in pop-ups that fade on their own", async ({
   await page.getByRole("button", { name: "Continue Last Quest" }).click();
   await setCode(page, path[0].solution.code);
   await page.getByRole("button", { name: "Submit all" }).click();
+  await skipToRewards(page);
 
   const toasts = page.getByTestId("reward-toast");
   await expect(toasts).toHaveCount(3);
@@ -881,6 +906,7 @@ test("reward pop-ups don't slide under reduced motion", async ({ page }) => {
   await page.getByRole("button", { name: "Continue Last Quest" }).click();
   await setCode(page, path[0].solution.code);
   await page.getByRole("button", { name: "Submit all" }).click();
+  await skipToRewards(page);
   const first = page.getByTestId("reward-toast").first();
   await expect(first).toBeVisible();
   const motion = await first.evaluate((element) => ({ transform: getComputedStyle(element).transform, transition: getComputedStyle(element).transitionDuration }));
@@ -901,6 +927,7 @@ test("big moments: level-up pop-up, first-time boss intro, and the three boss fi
   // Quest 3 (+45 = 90 XP) reaches Lv 2: the banner follows the pop-ups, then fades by itself.
   await setCode(page, path[2].solution.code);
   await page.getByRole("button", { name: "Submit all" }).click();
+  await skipToRewards(page);
   await expect(page.getByTestId("reward-toast").first()).toBeVisible();
   await expect(banner).toContainText("Level up! Lv 2 · Apprentice", { timeout: 3_000 });
   await expect(banner).toContainText("Next: Journeyman at 140 XP");
@@ -933,6 +960,7 @@ test("big moments: level-up pop-up, first-time boss intro, and the three boss fi
   // First boss clear: three cards, no small pop-ups and no separate banner.
   await setCode(page, pack.boss.solution.code);
   await page.getByRole("button", { name: "Submit Boss" }).click();
+  await skipToRewards(page);
   const finale = page.getByTestId("boss-finale");
   await expect(finale.getByRole("heading", { name: "Boss cleared!" })).toBeVisible();
   await expect(finale).toContainText("Old Bramblehorn defeated!");

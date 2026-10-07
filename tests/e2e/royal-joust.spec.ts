@@ -1,6 +1,14 @@
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 
+/** Submit opens on its animation and the rewards wait for it: skip straight to them. */
+async function skipToRewards(page: Page) {
+  await expect(page.getByTestId("submit-moment")).toBeVisible({ timeout: 15_000 });
+  const skip = page.getByRole("button", { name: "Skip", exact: true });
+  if (await skip.isVisible()) await skip.click();
+}
+
+
 /**
  * T2: Tutorial Island · Questline 4, the Royal Joust, ships as a preview pack: gradable through the API and
  * /?quest=<id>, hidden from lists unless /?preview=island is on.
@@ -58,6 +66,7 @@ test("a fill-in quest opens with its ✏️ line marked in blue; the boss opens 
   await editor.fill(joust.quests[0].solution.code);
   await expect(page.getByTestId("editor-todo-lines")).toHaveCount(0);
   await page.getByRole("button", { name: "Submit all" }).click();
+  await skipToRewards(page);
   await expect(page.getByTestId("completion-floating-panel")).toBeVisible({ timeout: 30_000 });
 
   await page.goto(`/?quest=${joust.quests[4].id}`);

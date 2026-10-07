@@ -51,7 +51,7 @@ Next.js owns:
 - strict allowlists for pack, challenge, mode, and request fields;
 - request, response, concurrency, and wall-time limits;
 - launching the CPython grading process with a minimal environment;
-- redacting private Submit arguments and expected values;
+- redacting private Submit arguments and expected values (except the first failed case of a failed Submit, which is replayed and returned in full);
 - health and readiness endpoints.
 
 The runner maps IDs only inside the validated file named by server-controlled `QUEST_CODER_PRIVATE_PACK_PATH`; callers cannot provide paths, commands, tests, entrypoints, or images. The service validates that file before opening its socket, and the CLI validates it again per invocation.

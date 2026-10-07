@@ -200,6 +200,7 @@
 .mq-notice-line--emerald { border-left-color: var(--mq-emerald); }
 .mq-notice-line--sapphire { border-left-color: var(--mq-sapphire); }
 .mq-notice-line--amethyst { border-left-color: var(--mq-amethyst); }
+.mq-notice-line--ruby { border-left-color: var(--mq-ruby); }
 /* Reading text on parchment: at least 17px with generous line height. */
 .mq-reading { font-size: 17px; line-height: 1.6; margin-bottom: 0; }
 .mq-ink-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; line-height: 1.5; background: #15141A; color: #E8E4DA; padding: 10px 12px; border: 2px solid var(--mq-ink); margin-bottom: 0; }
