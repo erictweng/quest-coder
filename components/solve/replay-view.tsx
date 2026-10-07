@@ -5,6 +5,8 @@ import type { StairsFrame } from "../../lib/stairs-beats";
 import type { ScrollFrame } from "../../lib/joust-scroll";
 import { CodeTrace, OutcomeBadge, PlaybackControls, SceneRenderer, VarsPanel } from "../replay/scenes";
 import { JoustScroll } from "../replay/joust-scroll";
+import { masqCaseOf, type MasqFrame } from "../../lib/masquerade-line";
+import { MasqueradeLine } from "../replay/masquerade-line";
 
 export type ReplayPlayback = {
   cursor: number;
@@ -21,7 +23,7 @@ export type ReplayPlayback = {
 };
 
 /** Step-through replay of one test case. `stacked` lays it out for a narrow column such as the combat log. */
-export function ReplayView({ replay, stale, caseLabel, playback, activeReadIndex, vars, mode, ranSource, activeLine, activeEvent, stacked = false, showTrace = true, stairs = false, vault = false, events, stairsFrames, scrollFrames }: {
+export function ReplayView({ replay, stale, caseLabel, playback, activeReadIndex, vars, mode, ranSource, activeLine, activeEvent, stacked = false, showTrace = true, stairs = false, vault = false, events, stairsFrames, scrollFrames, masqFrames }: {
   replay: ReplayCase;
   stale: boolean;
   caseLabel: string;
@@ -44,8 +46,12 @@ export function ReplayView({ replay, stale, caseLabel, playback, activeReadIndex
   stairsFrames?: StairsFrame[];
   /** Tutorial Island · the Royal Joust: Herald Pip's scroll, one frame per call. */
   scrollFrames?: ScrollFrame[];
+  /** Tutorial Island · the Masquerade Ball: the line of guests and the tally book, one frame per guest. */
+  masqFrames?: MasqFrame[];
 }) {
-  const frame = stairsFrames?.[Math.min(playback.cursor, stairsFrames.length - 1)] ?? scrollFrames?.[Math.min(playback.cursor, scrollFrames.length - 1)];
+  const frame = stairsFrames?.[Math.min(playback.cursor, stairsFrames.length - 1)] ?? scrollFrames?.[Math.min(playback.cursor, scrollFrames.length - 1)] ?? masqFrames?.[Math.min(playback.cursor, masqFrames.length - 1)];
+  const masqFrame = masqFrames?.[Math.min(playback.cursor, masqFrames.length - 1)];
+  const masq = masqFrames ? masqCaseOf(replay) : null;
   const scrollFrame = scrollFrames?.[Math.min(playback.cursor, scrollFrames.length - 1)];
   const args = (replay.arguments ?? {}) as Record<string, unknown>;
   const scrollCalls = Array.isArray(args.operations) ? args.operations.map(String) : Array.isArray(args.shouts) ? args.shouts.map(String) : null;
@@ -66,13 +72,15 @@ export function ReplayView({ replay, stale, caseLabel, playback, activeReadIndex
         <PlaybackControls {...playback} />
       </div>
       <div tabIndex={0} className="mq-replay-focus" aria-label="Replay scene. Space plays or pauses; left and right arrows step.">
-        {scrollFrames && scrollFrame ? (
+        {masqFrames && masqFrame && masq ? (
+          <MasqueradeLine kase={masq} frame={masqFrame} step={{ index: Math.min(playback.cursor, masqFrames.length - 1), count: masqFrames.length }} />
+        ) : scrollFrames && scrollFrame ? (
           <JoustScroll calls={scrollCalls} frame={scrollFrame} step={{ index: Math.min(playback.cursor, scrollFrames.length - 1), count: scrollFrames.length }} />
         ) : (
           <SceneRenderer replay={replay} activeReadIndex={activeReadIndex} vars={vars} mode={mode} stairs={stairs} vault={vault} events={events} cursor={sceneCursor} frames={stairsFrames} frameIndex={stairsFrames ? playback.cursor : undefined} source={ranSource} />
         )}
       </div>
-      {scrollFrames ? null : showTrace ? (
+      {scrollFrames || masqFrames ? null : showTrace ? (
         <div className={stacked ? "grid gap-4" : "grid gap-4 lg:grid-cols-2"}>
           <CodeTrace code={ranSource} activeLine={activeLine} />
           <VarsPanel vars={vars} event={activeEvent} />

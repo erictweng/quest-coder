@@ -118,6 +118,17 @@ export const SPRITES = {
       "....k..k......."
     ],
     palette: { b: "#2B5DA8", B: "#1A3A6E", k: C.stoneEdge, s: "#F1C9A0", g: C.gold, G: C.goldDark, p: C.parchment }
+  },
+  // The Masquerade Ball: the Prize of Originality crown, over the guest the code returned.
+  prizeCrown: {
+    rows: [
+      "g..g..g",
+      "gg.g.gg",
+      "ggggggg",
+      "grgegrg",
+      "GGGGGGG"
+    ],
+    palette: { g: C.gold, G: C.goldDark, r: C.ruby, e: C.emerald }
   }
 } satisfies Record<string, Sprite>;
 

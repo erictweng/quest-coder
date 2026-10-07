@@ -9,11 +9,11 @@ export default defineConfig({
   workers: 1,
   use: { baseURL: "http://localhost:3170", trace: "retain-on-failure", screenshot: "only-on-failure" },
   projects: [
-    { name: "chromium-full", testMatch: /(trusted-slice|frame|home-map|home-seams|editor-errors|campaigns-quests|profile|spun-vault|vault-row|browser-run|friends|party|party-boss|party-gate|party-assist-chip|party-assist|tutorial-island|royal-joust|joust-scroll|picky-dragon|submit-moment|wobblesworth|masquerade|numerology-goblin|fresh-editor)\.spec\.ts/, use: { ...devices["Desktop Chrome"] } },
+    { name: "chromium-full", testMatch: /(trusted-slice|frame|home-map|home-seams|editor-errors|campaigns-quests|profile|spun-vault|vault-row|browser-run|friends|party|party-boss|party-gate|party-assist-chip|party-assist|tutorial-island|royal-joust|joust-scroll|picky-dragon|submit-moment|wobblesworth|masquerade|masquerade-line|numerology-goblin|fresh-editor)\.spec\.ts/, use: { ...devices["Desktop Chrome"] } },
     { name: "chromium-smoke", testMatch: /cross-browser-smoke\.spec\.ts/, use: { ...devices["Desktop Chrome"] } },
     { name: "firefox-smoke", testMatch: /cross-browser-smoke\.spec\.ts/, use: { ...devices["Desktop Firefox"] } },
     { name: "webkit-smoke", testMatch: /cross-browser-smoke\.spec\.ts/, use: { ...devices["Desktop Safari"] } },
-    { name: "mobile-chromium-smoke", testMatch: /(cross-browser-smoke|frame|home-map|home-seams|editor-errors|campaigns-quests|profile|spun-vault|vault-row|browser-run|friends|party|party-boss|party-gate|party-assist-chip|party-assist|tutorial-island|royal-joust|joust-scroll|picky-dragon|submit-moment|wobblesworth|masquerade|numerology-goblin|fresh-editor)\.spec\.ts/, use: { ...devices["Pixel 7"] } },
+    { name: "mobile-chromium-smoke", testMatch: /(cross-browser-smoke|frame|home-map|home-seams|editor-errors|campaigns-quests|profile|spun-vault|vault-row|browser-run|friends|party|party-boss|party-gate|party-assist-chip|party-assist|tutorial-island|royal-joust|joust-scroll|picky-dragon|submit-moment|wobblesworth|masquerade|masquerade-line|numerology-goblin|fresh-editor)\.spec\.ts/, use: { ...devices["Pixel 7"] } },
     { name: "chromium-accessibility", testMatch: /accessibility\.spec\.ts/, use: { ...devices["Desktop Chrome"] } }
   ],
   webServer: [

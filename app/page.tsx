@@ -51,6 +51,8 @@ import { PUBLIC_PACKS } from "../lib/public-packs";
 import { VaultRow } from "../components/replay/vault-row";
 import { JoustScroll } from "../components/replay/joust-scroll";
 import { buildScrollFrames, scrollPreview } from "../lib/joust-scroll";
+import { MasqueradeLine } from "../components/replay/masquerade-line";
+import { buildMasqFrames, masqPreview } from "../lib/masquerade-line";
 import { discoveredRegions, regionArt } from "../lib/region-art";
 import { appendAttempt, attemptFromFailure, attemptFromResult } from "../lib/attempts";
 import { browserRunInputs, browserRunner, type BrowserRunStatus } from "../lib/browser-runner";
@@ -288,7 +290,16 @@ export default function Home() {
     const example = runs.find((item) => item.id === activeChallenge.tests?.replayCaseId) ?? runs[runs.length - 1];
     return scrollPreview(example?.input);
   }, [scrollScene, activeChallenge]);
-  const sceneFrames: Array<{ event: number; ms: number; line?: number }> | undefined = stairsFrames ?? scrollFrames;
+  // Tutorial Island · the Masquerade Ball: the line of guests and the tally book (pass 1 fast, pass 2 slower).
+  const masqScene = PACK_BY_SLUG[activeChallenge.packSlug]?.scene.smallInputMode === "tally";
+  const masqFrames = useMemo(() => (masqScene && replay ? buildMasqFrames(replay) ?? undefined : undefined), [masqScene, replay]);
+  const masqExample = useMemo(() => {
+    if (!masqScene) return null;
+    const runs = activeChallenge.tests?.run ?? [];
+    const example = runs.find((item) => item.id === activeChallenge.tests?.replayCaseId) ?? runs[runs.length - 1];
+    return masqPreview(example?.input, example?.expected);
+  }, [masqScene, activeChallenge]);
+  const sceneFrames: Array<{ event: number; ms: number; line?: number }> | undefined = stairsFrames ?? scrollFrames ?? masqFrames;
   const frameCount = sceneFrames?.length ?? events.length;
   const activeFrame = sceneFrames?.[Math.min(cursor, sceneFrames.length - 1)];
   const eventCursor = activeFrame ? activeFrame.event : cursor;
@@ -1425,13 +1436,14 @@ export default function Home() {
                           : <><b>▶ Submitted.</b> Watch where it goes wrong.</>}
                       </p>
                     ) : null}
-                    <ReplayView stacked showTrace={false} stairs={stairsScene} vault={vaultScene} stairsFrames={stairsFrames} scrollFrames={scrollFrames} events={events} replay={replay} stale={false} caseLabel={failedReplayLabel(result) ?? replayCaseLabel} playback={playback} activeReadIndex={activeReadIndex} vars={latestVars} mode={sceneMode} ranSource={ranSource} activeLine={activeLine} activeEvent={activeEvent} />
+                    <ReplayView stacked showTrace={false} stairs={stairsScene} vault={vaultScene} stairsFrames={stairsFrames} scrollFrames={scrollFrames} masqFrames={masqFrames} events={events} replay={replay} stale={false} caseLabel={failedReplayLabel(result) ?? replayCaseLabel} playback={playback} activeReadIndex={activeReadIndex} vars={latestVars} mode={sceneMode} ranSource={ranSource} activeLine={activeLine} activeEvent={activeEvent} />
                   </>
                 ) : (
                   <>
                     {result ? <ResultSummary result={result} onHint={() => { setQuestNotebookOpen(true); setSolveTab("Hints"); }} /> : null}
                     {!result && vaultPreview ? <VaultRow values={vaultPreview.values} target={vaultPreview.target} state={null} limit={vaultPreview.limit} caption="example vault" /> : null}
                     {!result && scrollExample ? <JoustScroll calls={scrollExample.calls} frame={null} previewLines={scrollExample.lines} /> : null}
+                    {!result && masqExample ? <MasqueradeLine kase={masqExample} frame={null} /> : null}
                     {result ? <CasesPanel result={result} /> : <p className="m-0 text-sm text-[var(--mq-textMuted)]">Run basic cases or submit the full suite. Open the Quest Notebook for the prompt, examples, hints, or solution gate.</p>}
                     {result?.replay && resultMatchesCode ? <button type="button" className="mq-btn mq-btn--secondary mq-notch mt-3 !min-h-[40px] text-sm" onClick={() => { setCursor(0); setLogView("animation"); }}>View Animation</button> : null}
                   </>
