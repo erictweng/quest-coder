@@ -19,9 +19,9 @@ BUNDLE_SCHEMA = "quest-private-packs.v2"
 # Keep in sync with content/server/*.json (runner/tests/test_pack_registry.py checks it).
 ALLOWED_PACKS: dict[str, frozenset[str]] = {
     "forest-of-patience-climbing-stairs": frozenset({
-        "patience-last-jump",
-        "patience-route-scroll",
-        "patience-two-slot-pouch",
+        "patience-squirrel-chain",
+        "patience-owls-ledger",
+        "patience-rows-of-roots",
         "boss-old-bramblehorn",
     }),
     "spun-vault-binary-search": frozenset({

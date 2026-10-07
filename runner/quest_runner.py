@@ -82,6 +82,13 @@ TRACKED_NAMES = {
     "curr",
     "next",
     "target",
+    # Forest of Patience · The Bet of Old Bramblehorn: the squirrel chain (acorns/rest), the Owl's forks (r, c) and the
+    # root rows (row, j); memo and prev are above.
+    "acorns",
+    "rest",
+    "c",
+    "row",
+    "j",
     # Tutorial Island · the Royal Joust: the player's scroll (a stack) and the call being handled, for the scroll scene.
     "scroll",
     "stack",

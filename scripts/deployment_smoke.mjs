@@ -66,7 +66,7 @@ try {
   const anonymousRun = await request("/api/run", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ source: "pass", packSlug: "forest-of-patience-climbing-stairs", challengeId: "patience-last-jump", mode: "run" })
+    body: JSON.stringify({ source: "pass", packSlug: "forest-of-patience-climbing-stairs", challengeId: "patience-squirrel-chain", mode: "run" })
   });
   record("anonymous run rejected", anonymousRun.status === 401, `HTTP ${anonymousRun.status}`);
 

@@ -74,9 +74,17 @@ class GeneratedPrivatePackTests(unittest.TestCase):
 
     def test_private_cases_respect_quest_constraints(self):
         by_id = {c["id"]: c["tests"]["submit"] for c in self.pack["challenges"]}
-        self.assertTrue(all(1 <= case["input"]["n"] <= 10 for case in by_id["patience-last-jump"]))
-        for challenge_id in ("patience-route-scroll", "boss-old-bramblehorn"):
-            self.assertTrue(all(1 <= case["input"]["n"] <= 45 for case in by_id[challenge_id]))
+        chains = [case["input"]["acorns"] for case in by_id["patience-squirrel-chain"]]
+        self.assertTrue(all(len(acorns) <= 50 and all(0 <= pile <= 100 for pile in acorns) for acorns in chains))
+        self.assertIn([], chains)                                  # the empty chain (base case)
+        self.assertTrue(any(len(acorns) == 50 for acorns in chains))  # the deepest chain
+        forks = [(case["input"]["r"], case["input"]["c"]) for case in by_id["patience-owls-ledger"]]
+        self.assertTrue(all(0 <= c <= r <= 30 for r, c in forks))
+        self.assertIn((30, 15), forks)                             # 155,117,520 paths: no memo, no clear
+        rows = [case["input"]["r"] for case in by_id["patience-rows-of-roots"]]
+        self.assertTrue(all(0 <= r <= 200 for r in rows))
+        self.assertIn(200, rows)
+        self.assertTrue(all(1 <= case["input"]["n"] <= 45 for case in by_id["boss-old-bramblehorn"]))
 
     def test_every_reference_solution_passes_the_generated_pack(self):
         for pack in self.bundle["packs"]:

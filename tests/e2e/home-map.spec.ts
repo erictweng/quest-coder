@@ -63,9 +63,9 @@ test("the player badge opens the public player card", async ({ page }) => {
 test("quest pins open the questline card, which starts the quest", async ({ page }) => {
   await signIn(page, "Pin Ranger");
   await openMap(page);
-  await page.getByRole("button", { name: "Quest 1: The last jump: available" }).click();
+  await page.getByRole("button", { name: "Quest 1: The Squirrel Chain: available" }).click();
   const card = page.getByTestId("map-card");
-  await expect(card).toContainText("Quest 1: The last jump");
+  await expect(card).toContainText("Quest 1: The Squirrel Chain");
   await expect(card).toContainText("Locked"); // later stops say so in words
   await card.getByRole("button", { name: "Start quest" }).click();
   await expect(page.getByLabel("Python solution editor")).toBeVisible();

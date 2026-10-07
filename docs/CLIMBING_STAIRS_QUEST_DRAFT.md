@@ -1,5 +1,10 @@
 # Climbing Stairs Quest Draft — 1-DP
 
+> **Superseded (2026-10-07):** the Forest questline was re-storied as *The Bet of Old Bramblehorn*. The three quests are now
+> `patience-squirrel-chain` (`acorn_toll`, recursion), `patience-owls-ledger` (`root_paths`, memoization) and
+> `patience-rows-of-roots` (`root_row`, bottom-up table); only the boss `boss-old-bramblehorn` kept its id and solution.
+> The content below is the original draft, kept for history. Current content: `content/server/forest-of-patience-climbing-stairs.json`.
+
 ## Source artifact
 
 `Forest_of_Patience_Dojo_Climbing_Stairs.html` describes a Forest of Patience-style dojo for Climbing Stairs. The Quest Coder version keeps the story and quest structure, but implements it as an original quest pack in the current Cyberpunk Bit app shell.

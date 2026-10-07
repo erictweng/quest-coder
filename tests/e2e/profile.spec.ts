@@ -19,7 +19,7 @@ test("a Submit counts as training today: streak, calendar and submissions update
   await expect(page.getByTestId("submissions")).toContainText("No submissions yet.");
 
   await page.getByRole("button", { name: "Continue Last Quest" }).click();
-  await page.getByLabel("Python solution editor").fill("def count_routes(n):\n    return 1\n");
+  await page.getByLabel("Python solution editor").fill("def acorn_toll(acorns):\n    return 1\n");
   const run = page.waitForResponse((r) => r.url().endsWith("/api/run") && r.request().method() === "POST");
   // Only Submit counts (Run basic runs in the browser, where the server can't verify it). A failed Submit still counts.
   await page.getByRole("button", { name: "Submit all" }).click();
@@ -38,14 +38,14 @@ test("a Submit counts as training today: streak, calendar and submissions update
   await expect(page.getByTestId("training-calendar")).toContainText("1 active day");
   await expect(page.getByTestId("training-calendar").getByRole("img")).toHaveAttribute("aria-label", /Current streak 1 days/);
   const subs = page.getByTestId("submissions");
-  await expect(subs.getByRole("row", { name: /Quest 1: The last jump/ })).toBeVisible();
-  await subs.getByRole("button", { name: "Open Quest 1: The last jump" }).click();
+  await expect(subs.getByRole("row", { name: /Quest 1: The Squirrel Chain/ })).toBeVisible();
+  await subs.getByRole("button", { name: "Open Quest 1: The Squirrel Chain" }).click();
   await expect(page.getByLabel("Python solution editor")).toBeVisible();
 });
 
 test("the run API ignores a far-off local date", async ({ page }) => {
   await signIn(page, "Clock Ranger");
-  const response = await page.request.post("/api/run", { data: { source: "def count_routes(n):\n    return 1\n", packSlug: "forest-of-patience-climbing-stairs", challengeId: "patience-last-jump", mode: "submit", localDate: "1999-01-01" } });
+  const response = await page.request.post("/api/run", { data: { source: "def acorn_toll(acorns):\n    return 1\n", packSlug: "forest-of-patience-climbing-stairs", challengeId: "patience-squirrel-chain", mode: "submit", localDate: "1999-01-01" } });
   expect(response.status()).toBe(200);
   const days = (await response.json()).progress.activeDays;
   expect(Object.keys(days)).toHaveLength(1);

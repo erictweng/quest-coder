@@ -7,9 +7,9 @@ import { MEDIEVAL, SWATCHES } from "../../components/medieval/tokens";
 import { contrastRatio, wcagLevel } from "../../lib/contrast";
 
 const QUESTS: { title: string; brief: string; xp: number; state: QuestState }[] = [
-  { title: "Quest 1: The last jump", brief: "Find how many routes reach the final ledge.", xp: 25, state: "cleared" },
-  { title: "Quest 2: The route scroll", brief: "Write every ledge's route count onto one scroll.", xp: 30, state: "available" },
-  { title: "Quest 3: Two-slot pouch", brief: "Carry only the last two counts as you climb.", xp: 30, state: "locked" }
+  { title: "Quest 1: The Squirrel Chain", brief: "Ask the first squirrel; the question hops down the chain.", xp: 25, state: "cleared" },
+  { title: "Quest 2: The Owl's Ledger", brief: "One feather per new riddle; repeats are read from the ledger.", xp: 30, state: "available" },
+  { title: "Quest 3: Rows of Roots", brief: "Draw the root map yourself, row by row.", xp: 30, state: "locked" }
 ];
 
 const JOURNAL_TABS = ["Quest", "Path", "Hints", "Replay", "Solution", "Attempts"] as const;
@@ -69,7 +69,7 @@ export function StyleTile() {
           <Panel tone="stone">
             <p className="m-0 text-4xl" style={{ color: "var(--mq-gold)" }}>Old Bramblehorn</p>
             <p className="m-0 text-2xl">Forest of Patience</p>
-            <p className="m-0 text-lg">Quest 2: The route scroll</p>
+            <p className="m-0 text-lg">Quest 2: The Owl's Ledger</p>
             <p className="m-0 text-[15px]" style={{ color: "var(--mq-textMuted)" }}>Labels, badges and numbers · 15px minimum</p>
           </Panel>
           <Panel tone="stone" title="Long text check">
@@ -227,7 +227,7 @@ export function StyleTile() {
             <PixelSprite name="coin" scale={4} />
             <div>
               <p className="m-0 text-lg" style={{ color: "var(--mq-gold)" }}>Quest complete!</p>
-              <p className="m-0 text-[15px]">+30 XP · The route scroll</p>
+              <p className="m-0 text-[15px]">+30 XP · The Owl's Ledger</p>
             </div>
           </div>
           <div className="mq-levelup mq-notch">Level up! · Level 5</div>

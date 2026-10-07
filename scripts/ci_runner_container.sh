@@ -66,9 +66,9 @@ docker exec -i "$container" python3 - <<'PY'
 import json, urllib.error, urllib.request
 url='http://127.0.0.1:8787/v1/runs'
 payload={
-  'source':'def count_routes(n):\n    return 2 if n == 2 else 8',
+  'source':'def acorn_toll(acorns):\n    return 3 if len(acorns) == 1 else 8 if len(acorns) == 3 else 13',
   'packSlug':'forest-of-patience-climbing-stairs',
-  'challengeId':'patience-last-jump',
+  'challengeId':'patience-squirrel-chain',
   'mode':'run',
 }
 def post(data, token=None):
@@ -88,7 +88,7 @@ status, body=post(vault, 'ci-runner-token-not-a-production-secret')
 assert status == 200 and body.get('passed') is True, (status, body)
 status, body=post(payload, 'ci-runner-token-not-a-production-secret')
 assert status == 200 and body.get('passed') is True, (status, body)
-payload['source']="def count_routes(n):\n    return 'x' * 400000"
+payload['source']="def acorn_toll(acorns):\n    return 'x' * 400000"
 status, body=post(payload, 'ci-runner-token-not-a-production-secret')
 assert status == 502 and body.get('code') == 'response_too_large', (status, body)
 PY

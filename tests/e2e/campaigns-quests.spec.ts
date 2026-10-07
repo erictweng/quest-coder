@@ -41,9 +41,9 @@ test("campaigns show the region, its questline in order, and lock reasons in wor
   await expect(page.getByRole("status").filter({ hasText: "undiscovered" })).toContainText("Beat Old Bramblehorn");
 
   // The main button starts the next quest.
-  await detail.getByRole("button", { name: /Start: The last jump/ }).click();
+  await detail.getByRole("button", { name: /Start: The Squirrel Chain/ }).click();
   await expect(page.getByLabel("Python solution editor")).toBeVisible();
-  await expect(page.getByTestId("solve-hud")).toContainText("Quest 1: The last jump");
+  await expect(page.getByTestId("solve-hud")).toContainText("Quest 1: The Squirrel Chain");
 });
 
 test("View on map flies home and opens the region's card", async ({ page }) => {
@@ -87,6 +87,6 @@ test("the quest table searches and filters, and says when nothing matches", asyn
   await expect(rows).toHaveCount(2);
 
   await page.getByLabel("Difficulty").selectOption("all");
-  await rows.first().getByRole("button", { name: "Start: Quest 1: The last jump" }).click();
+  await rows.first().getByRole("button", { name: "Start: Quest 1: The Squirrel Chain" }).click();
   await expect(page.getByLabel("Python solution editor")).toBeVisible();
 });
