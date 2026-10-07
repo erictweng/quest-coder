@@ -1,4 +1,5 @@
 import { MEDIEVAL as C } from "./tokens";
+import { gridRuns, type Grid } from "../../lib/hashbury-sprites";
 
 /**
  * Original code-drawn pixel sprites. Each row is a string; each character is one pixel looked up
@@ -320,3 +321,20 @@ export function spriteRects(name: SpriteName, x: number, y: number, scale = 1, o
 }
 
 export const spriteSize = (name: SpriteName) => ({ width: Math.max(...(SPRITES[name] as Sprite).rows.map((row) => row.length)), height: (SPRITES[name] as Sprite).rows.length });
+
+/**
+ * Renders a char-grid sprite that isn't in SPRITES (e.g. Hashbury's generated town buildings). `grey` draws it in
+ * warm greys (a locked building: state by colour, never by opacity). Chimney smoke rows go in their own group so
+ * they can drift (`.hb-smoke`, still under prefers-reduced-motion).
+ */
+export function GridSprite({ grid, scale = 4, grey = false, className }: { grid: Grid; scale?: number; grey?: boolean; className?: string }) {
+  const width = Math.max(...grid.rows.map((row) => row.length));
+  const smoke = grid.smoke ?? 0;
+  const rect = (r: { x: number; y: number; w: number; fill: string }, i: number, dy = 0) => <rect key={i} x={r.x} y={r.y + dy} width={r.w} height={1} fill={r.fill} />;
+  return (
+    <svg className={className} width={width * scale} height={grid.rows.length * scale} viewBox={`0 0 ${width} ${grid.rows.length}`} shapeRendering="crispEdges" aria-hidden="true" focusable="false">
+      {smoke ? <g className="hb-smoke">{gridRuns(grid, { grey, to: smoke }).map((r, i) => rect(r, i))}</g> : null}
+      {gridRuns(grid, { grey, from: smoke }).map((r, i) => rect(r, i, smoke))}
+    </svg>
+  );
+}
