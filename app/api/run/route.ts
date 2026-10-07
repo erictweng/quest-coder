@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { findChallenge, loadQuestPack } from "../../../lib/quests";
 import { applyAuthoritativeClear, creditPartyClear, grantPartyReward, readServerProgress, recordRunActivity, serverOwned, type RewardGrant } from "../../../lib/progress-store";
 import { getPartyStore } from "../../../lib/party-store";
+import { partyLockFor } from "../../../lib/party-lock-server";
 import { pingTopics } from "../../../lib/realtime";
 import { activityDay } from "../../../lib/activity";
 import { createRateLimiter, createUsageLimiter } from "../../../lib/rate-limit";
@@ -38,8 +39,13 @@ export async function POST(request: Request) {
     const { cleared } = await readServerProgress(session.progressKey);
     // Party questline (C3): a claimed quest is playable even if it's locked in your own campaign (leader's world).
     const isBoss = challenge.id === pack.boss.id;
-    const claim = isBoss ? null : await (await getPartyStore()).claimFor(session.progressKey, challenge.id).catch(() => null);
+    const store = await getPartyStore();
+    const claim = isBoss ? null : await store.claimFor(session.progressKey, challenge.id).catch(() => null);
     const partyClaim = claim && claim.region === pack.slug ? claim : null;
+    // Party lock: a member of a running party questline may grade only what the party rule lets them open
+    // (lib/party-lock.ts). The party boss itself is graded by /api/party/boss.
+    const lock = await partyLockFor(store, session.progressKey, session.displayName, challenge.id);
+    if (!lock.allowed) return NextResponse.json({ error: lock.reason, code: "party_locked" }, { status: 409 });
     if (!partyClaim && required.some((id) => !cleared[id])) {
       return NextResponse.json({ error: "Clear the previous quest with Submit all first.", code: "prerequisite_locked" }, { status: 409 });
     }

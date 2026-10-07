@@ -15,8 +15,8 @@
  *   player and boss, ever (solo clear or party reward). Hints/solution penalties apply only to whoever opened them.
  */
 export const SYNC_MS = 250;
-/** With Realtime pings: a slow heartbeat (presence + awareness renewal). Without: poll. */
-export const BOSS_HEARTBEAT_MS = 5_000;
+/** With Realtime pings: a heartbeat (presence + awareness renewal, and a safety net for a missed ping). Without: poll. */
+export const BOSS_HEARTBEAT_MS = 2_000;
 export const BOSS_POLL_MS = 1_000;
 /** "Connection lost" after this long without a sync; the vote opens after VOTE_AFTER_MS. */
 export const LOST_AFTER_MS = 12_000;
