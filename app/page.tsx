@@ -26,6 +26,7 @@ import { SignInControls } from "../components/sign-in-controls";
 import { AvatarButton, TabBar, TopBar, type NavTarget } from "../components/frame/top-bar";
 import { Friends } from "../components/friends/friends-book";
 import { PartyNextMoves } from "../components/party/party-next";
+import { AssistRowChip, AssistTray } from "../components/party/assist-tray";
 import { BossGate } from "../components/party/boss-gate";
 import { PartyBossToast, PartyHead, PartyInviteToast, PartyMark, PartyRows, useParty, type BossAction, type PartyQuestInfo } from "../components/party/party";
 import { PartyDraft } from "../components/party/party-draft";
@@ -167,6 +168,7 @@ export default function Home() {
     })), { id: pack.boss.id, label: "Boss", title: short(pack.boss.title), isBoss: true }];
   }, []);
   const partyLabelOf = useCallback((quest: string) => `Q${CHALLENGE_BY_ID[quest]?.order ?? "?"}`, []);
+  const partyTitleOf = useCallback((quest: string) => (CHALLENGE_BY_ID[quest]?.title ?? quest).replace(/^(Quest \d+|Boss):\s*/, ""), []);
   const bossTitle = useCallback((id: string) => (CHALLENGE_BY_ID[id]?.title ?? "the boss").replace(/^Boss:\s*/, ""), []);
   const selectChallengeRefForBoss = useRef<(id: string) => void>(() => undefined);
   const onBoss = useCallback(async (action: BossAction, bossId: string) => {
@@ -1108,6 +1110,7 @@ export default function Home() {
               statusLabel={result?.execution.mode ? (resultMatchesCode ? `${result.execution.mode} · ${result.cases.length} cases` : "previous run") : "compiler ready"}
               statusGood={Boolean(result?.passed && resultMatchesCode)}
               onHome={() => setSurface("hub")}
+              party={userName ? <AssistTray party={party} labelOf={partyLabelOf} titleOf={partyTitleOf} onAssist={onAssist} onOpenQuest={selectChallenge} /> : null}
               account={userName ? <AvatarButton onOpen={() => setSurface("profile")} current={false} /> : <SignInControls compact provider={authProvider} loading={sessionLoading} draft={userNameDraft} onDraft={setUserNameDraft} onSignIn={() => void signIn()} />}
             />
           ) : (
@@ -1139,7 +1142,8 @@ export default function Home() {
             onOpenRegion={openCampaign}
             onOpenProfile={() => setSurface("profile")}
             partyHead={<PartyHead party={party} />}
-            partyRows={<PartyRows party={party} onInvite={() => setFriendsSignal((n) => n + 1)} labelOf={partyLabelOf} />}
+            partyRows={<PartyRows party={party} onInvite={() => setFriendsSignal((n) => n + 1)} labelOf={partyLabelOf}
+              assist={(memberId) => <AssistRowChip party={party} memberId={memberId} labelOf={partyLabelOf} titleOf={partyTitleOf} onAssist={onAssist} onOpenQuest={selectChallenge} />} />}
             partyMark={<PartyMark party={party} regionTitle={regionTitle} questsOf={partyQuestsOf} onOpenQuest={selectChallenge} onBoss={(a, id) => void onBoss(a, id)} onAssist={onAssist} />}
             partyRegion={party.state?.party ? {
               leader: Boolean(party.state.party.members.find((m) => m.you)?.leader),
