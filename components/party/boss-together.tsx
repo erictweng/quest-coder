@@ -16,8 +16,8 @@ export default function BossTogether({ partyId, myName, onText, onLeft, onView, 
   onLeft: () => void;
   /** The latest fight state, for the Submit button in the action bar (C4b). */
   onView?: (view: BossView | null, fight: BossFight) => void;
-  /** The boss fell: refresh your progress (rewards). */
-  onWon?: () => void;
+  /** The boss fell: the page shows the finale cards (rewards, party spoils, fireworks). */
+  onWon?: (view: BossView) => void;
 }) {
   const fight = useBossFight(partyId, { name: myName }, onText);
   const line = useRef(1);
@@ -28,7 +28,9 @@ export default function BossTogether({ partyId, myName, onText, onLeft, onView, 
   const won = view?.status === "won";
   const onWonRef = useRef(onWon);
   onWonRef.current = onWon;
-  useEffect(() => { if (won) onWonRef.current?.(); }, [won]);
+  const viewRef = useRef(view);
+  viewRef.current = view;
+  useEffect(() => { if (won && viewRef.current) onWonRef.current?.(viewRef.current); }, [won]);
   const me = view?.fighters.find((f) => f.you);
   const leader = view?.fighters.find((f) => f.leader);
   const fighters = (view?.fighters ?? []).filter((f) => f.state !== "out");
@@ -62,7 +64,7 @@ export default function BossTogether({ partyId, myName, onText, onLeft, onView, 
         </span>
         {me?.state === "joined" && !won ? <button type="button" className="mq-party-link" onClick={() => void fight.post("leave").then(onLeft)}>Leave fight</button> : null}
       </div>
-      {won && view?.result ? <BossWon view={view} onBack={onLeft} /> : null}
+      {won ? <p className="mq-boss-banner is-good" role="status" data-testid="boss-won"><b>✕ The boss falls.</b> {view?.result?.summary} <button type="button" className="mq-party-link" onClick={onLeft}>Back to the map</button></p> : null}
       <div className="mq-editor-frame mq-panel mq-panel--oak mq-notch !p-2">
         <div className="mq-code-surface p-3" data-testid="code-surface">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--mq-textMuted)]">
@@ -114,19 +116,5 @@ function VoteBanners({ view, fight }: { view: BossView | null; fight: BossFight 
         );
       })}
     </>
-  );
-}
-
-/** The boss fell: who got what (rewards once per player, the clear in the leader's world). */
-function BossWon({ view, onBack }: { view: BossView; onBack: () => void }) {
-  const back = useRef<HTMLButtonElement | null>(null);
-  useEffect(() => { back.current?.focus(); }, []);
-  return (
-    <div className="mq-boss-won" role="dialog" aria-modal="false" aria-labelledby="boss-won-title" data-testid="boss-won">
-      <h3 id="boss-won-title">✕ THE BOSS FALLS</h3>
-      <p>The party's code: {view.result?.summary}</p>
-      <ul>{(view.result?.rewards ?? []).map((r) => <li key={r.name}><b>{r.name}</b>: {r.text}</li>)}</ul>
-      <button ref={back} type="button" className="mq-btn mq-btn--primary mq-notch" onClick={onBack}>Back to the map</button>
-    </div>
   );
 }
