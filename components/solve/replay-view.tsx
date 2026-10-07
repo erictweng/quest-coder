@@ -5,6 +5,8 @@ import type { StairsFrame } from "../../lib/stairs-beats";
 import type { ScrollFrame } from "../../lib/joust-scroll";
 import { CodeTrace, OutcomeBadge, PlaybackControls, SceneRenderer, VarsPanel } from "../replay/scenes";
 import { JoustScroll } from "../replay/joust-scroll";
+import { queueMode, queueOf, type QueueFrame } from "../../lib/dragon-queue";
+import { DragonQueue } from "../replay/dragon-queue";
 
 export type ReplayPlayback = {
   cursor: number;
@@ -21,7 +23,7 @@ export type ReplayPlayback = {
 };
 
 /** Step-through replay of one test case. `stacked` lays it out for a narrow column such as the combat log. */
-export function ReplayView({ replay, stale, caseLabel, playback, activeReadIndex, vars, mode, ranSource, activeLine, activeEvent, stacked = false, showTrace = true, stairs = false, vault = false, events, stairsFrames, scrollFrames }: {
+export function ReplayView({ replay, stale, caseLabel, playback, activeReadIndex, vars, mode, ranSource, activeLine, activeEvent, stacked = false, showTrace = true, stairs = false, vault = false, events, stairsFrames, scrollFrames, queueFrames }: {
   replay: ReplayCase;
   stale: boolean;
   caseLabel: string;
@@ -44,10 +46,14 @@ export function ReplayView({ replay, stale, caseLabel, playback, activeReadIndex
   stairsFrames?: StairsFrame[];
   /** Tutorial Island · the Royal Joust: Herald Pip's scroll, one frame per call. */
   scrollFrames?: ScrollFrame[];
+  /** Tutorial Island · the Picky Dragon: Marigold's Queue, one frame per pouch and one compare per chest. */
+  queueFrames?: QueueFrame[];
 }) {
-  const frame = stairsFrames?.[Math.min(playback.cursor, stairsFrames.length - 1)] ?? scrollFrames?.[Math.min(playback.cursor, scrollFrames.length - 1)];
+  const frame = stairsFrames?.[Math.min(playback.cursor, stairsFrames.length - 1)] ?? scrollFrames?.[Math.min(playback.cursor, scrollFrames.length - 1)] ?? queueFrames?.[Math.min(playback.cursor, queueFrames.length - 1)];
   const scrollFrame = scrollFrames?.[Math.min(playback.cursor, scrollFrames.length - 1)];
   const args = (replay.arguments ?? {}) as Record<string, unknown>;
+  const queueFrame = queueFrames?.[Math.min(playback.cursor, queueFrames.length - 1)];
+  const queue = queueFrames ? queueOf(args) : null;
   const scrollCalls = Array.isArray(args.operations) ? args.operations.map(String) : Array.isArray(args.shouts) ? args.shouts.map(String) : null;
   const sceneCursor = frame ? frame.event : playback.cursor;
   // ← / → step one beat and Space plays or pauses, but only inside the replay and never while typing.
@@ -66,13 +72,15 @@ export function ReplayView({ replay, stale, caseLabel, playback, activeReadIndex
         <PlaybackControls {...playback} />
       </div>
       <div tabIndex={0} className="mq-replay-focus" aria-label="Replay scene. Space plays or pauses; left and right arrows step.">
-        {scrollFrames && scrollFrame ? (
+        {queueFrames && queueFrame && queue ? (
+          <DragonQueue mode={queueMode(replay) ?? queue.mode} rows={queue.rows} given={queue.given} frame={queueFrame} step={{ index: Math.min(playback.cursor, queueFrames.length - 1), count: queueFrames.length }} />
+        ) : scrollFrames && scrollFrame ? (
           <JoustScroll calls={scrollCalls} frame={scrollFrame} step={{ index: Math.min(playback.cursor, scrollFrames.length - 1), count: scrollFrames.length }} />
         ) : (
           <SceneRenderer replay={replay} activeReadIndex={activeReadIndex} vars={vars} mode={mode} stairs={stairs} vault={vault} events={events} cursor={sceneCursor} frames={stairsFrames} frameIndex={stairsFrames ? playback.cursor : undefined} source={ranSource} />
         )}
       </div>
-      {scrollFrames ? null : showTrace ? (
+      {scrollFrames || queueFrames ? null : showTrace ? (
         <div className={stacked ? "grid gap-4" : "grid gap-4 lg:grid-cols-2"}>
           <CodeTrace code={ranSource} activeLine={activeLine} />
           <VarsPanel vars={vars} event={activeEvent} />

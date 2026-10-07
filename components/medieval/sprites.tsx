@@ -118,6 +118,19 @@ export const SPRITES = {
       "....k..k......."
     ],
     palette: { b: "#2B5DA8", B: "#1A3A6E", k: C.stoneEdge, s: "#F1C9A0", g: C.gold, G: C.goldDark, p: C.parchment }
+  },
+  // Marigold, the Picky Dragon (Tutorial Island · Marigold's Queue), her eye on the richest chest, and a villager.
+  marigold: {
+    rows: ["..........RR.....", "R........RrrR....", "RR......RrrkrRRR.", "RrR.....RrrrrrrrR", "RrrR....RrrrRRRw.", ".RrrR..RrrrR.....", "..RrrRRrrrrR.....", "..RrrrrrrggR.....", "...RrrrrgggrR....", "....RrrgggggrR...", "....RrrgggggrR..R", "....RrrrgggrrRRrR", ".....RrrrrrrrrrR.", ".....RRr.RRr.RR..", ".....kk..kk......"],
+    palette: { R: "#7A2430", r: "#C0392B", k: C.stoneEdge, w: C.text, g: C.gold }
+  },
+  marigoldEye: {
+    rows: ["...kkkkk...", ".kkgggggkk.", "kgvggkgggGk", "kvgggkgggGk", "kgggggkgggk", ".kkGgkggkk.", "...kkkkk..."],
+    palette: { k: C.stoneEdge, g: C.gold, G: C.goldDark, v: "#FFE7A3" }
+  },
+  villager: {
+    rows: ["...OOOO...", "..OOOOOO..", "..ksssk...", "..ksksk...", "..kssssk..", "...kssk...", "..oooooo..", ".oooooooo.", ".sooooooGg", "..oooooGgg", "..OOOO..G.", "..O..O....", "..k..k...."],
+    palette: { O: C.oak, o: C.oakLight, k: C.stoneEdge, s: "#F1C9A0", g: C.gold, G: C.goldDark }
   }
 } satisfies Record<string, Sprite>;
 
