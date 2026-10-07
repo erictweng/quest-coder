@@ -1612,11 +1612,8 @@ body { font-variant-ligatures: no-common-ligatures; }
 .mq-home .mq-hm-left, .mq-home .mq-hm-map .mq-hm-ov, .mq-home .mq-party-mark, .mq-home .mq-hm-notice { transition: opacity 0.25s steps(4); }
 .mq-home:not(.is-open) .mq-hm-left, .mq-home:not(.is-open) .mq-hm-map .mq-hm-ov, .mq-home:not(.is-open) .mq-party-mark, .mq-home:not(.is-open) .mq-hm-notice { opacity: 0; visibility: hidden; transition: none; }
 body:has(.mq-home:not(.is-open):not(.is-opening)) .mq-friends-toggle { display: none; }
-.mq-hm-grip { position: absolute; z-index: 6; left: 0; right: 0; bottom: 0; height: 46px; cursor: grab; touch-action: none; }
-.mq-home.is-pulling .mq-hm-grip, .mq-home.is-pulling .mq-hm-pull { cursor: grabbing; }
-.mq-home.is-pulling .mq-hm-viewport { pointer-events: none; }
 /* The brass pull tab hangs from the middle of the paper's bottom edge. */
-.mq-hm-pull { position: absolute; z-index: 7; left: 50%; top: calc(100% - 8px); transform: translateX(-50%); width: 64px; height: 32px; padding: 0; background: none; border: 0; cursor: grab; touch-action: none; }
+.mq-hm-pull { position: absolute; z-index: 7; left: 50%; top: calc(100% - 8px); transform: translateX(-50%); width: 64px; height: 32px; padding: 0; background: none; border: 0; cursor: pointer; }
 .mq-hm-pull__plate { position: absolute; left: 6px; right: 6px; top: 0; height: 22px; display: grid; place-items: center; background: var(--mq-gold, #C9962E); color: #2A1A0E; font-size: 15px; font-weight: 700; line-height: 1; box-shadow: inset 0 -4px 0 var(--mq-goldDark), inset 0 3px 0 #FFE6A0, 0 0 0 3px #2A1A0E, 0 5px 0 3px rgba(0, 0, 0, 0.35); }
 .mq-hm-pull:hover .mq-hm-pull__plate { filter: brightness(1.08); }
 .mq-hm-pull:focus-visible { outline: none; }

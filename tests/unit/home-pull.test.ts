@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { PEEK, boardLayout, closedRolled, easeOut, fallAt, fallSeconds, loaderDone, pullState, settleTo, thudAt } from "../../lib/home-pull.ts";
+import { PEEK, boardLayout, closedRolled, easeOut, fallAt, fallSeconds, loaderDone, pullState, thudAt } from "../../lib/home-pull.ts";
 import { ROLL_MAX, ROLL_MIN } from "../../lib/world-map.ts";
 
 const MAP_H = 740;
@@ -16,15 +16,6 @@ test("closed = only the strip hangs below a thick roll; open = thin roll, no shi
   assert.deepEqual([open.progress, open.rollH, open.camShift], [0, ROLL_MIN, 0]);
   assert.ok(closed.camShift > MAP_H / 2 - PEEK, "closed: the camera's centre (you) lands in the strip");
   assert.equal(pullState(-5, MAP_H).progress, 0, "the landing stretch never goes past open");
-});
-
-test("let go: past a third opens, less rolls back; an open map winds away once pushed a third up", () => {
-  const max = closedRolled(MAP_H);
-  const at = (openedShare: number) => max * (1 - openedShare);
-  assert.equal(settleTo(at(0.2), MAP_H, false), "closed");
-  assert.equal(settleTo(at(0.4), MAP_H, false), "open");
-  assert.equal(settleTo(at(0.8), MAP_H, true), "open");
-  assert.equal(settleTo(at(0.5), MAP_H, true), "closed");
 });
 
 test("the fall accelerates (gravity) and shorter falls take less time; winding up eases in", () => {
