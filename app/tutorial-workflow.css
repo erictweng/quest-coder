@@ -88,3 +88,15 @@
   .mq-tutorial-worked .mq-story__caption { font-size: .9rem; }
   .mq-tutorial-worked .mq-worked__controls { gap: 6px; }
 }
+
+/* Phone Question strip (<640px): compact card above the editor; expands to the same QuestionCard. */
+.mq-phone-question { border: 2px solid var(--mq-oak); background: var(--mq-stone2); color: var(--mq-text); font-size: .95rem; line-height: 1.5; }
+.mq-phone-question__toggle { display: flex; width: 100%; min-height: 44px; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; background: transparent; border: 0; color: var(--mq-gold); font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
+.mq-phone-question__toggle:focus-visible { outline: 3px solid var(--mq-gold); outline-offset: -3px; }
+.mq-phone-question__title { text-transform: uppercase; letter-spacing: .08em; font-size: .8rem; }
+.mq-phone-question__hint { color: var(--mq-textMuted); font-size: .8rem; font-weight: 400; white-space: nowrap; }
+.mq-phone-question__plain { margin: 0; padding: 0 12px 10px; overflow-wrap: anywhere; }
+.mq-phone-question__plain b { color: var(--mq-gold); }
+.mq-phone-question__plain code { font-family: ui-monospace, Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "calt" 0; overflow-wrap: anywhere; }
+.mq-phone-question .mq-question-card--stone { border: 0; border-top: 2px solid var(--mq-oak); }
+@media (min-width: 640px) { .mq-phone-question { display: none; } }

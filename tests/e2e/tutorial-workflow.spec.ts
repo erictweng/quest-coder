@@ -64,6 +64,13 @@ test("all28: integrated semantic frames, Notebook, gate, no progress, overflow a
     await expect(card.getByTestId("question-example")).toHaveText(`${q.problem.examples[0].input} → ${q.problem.examples[0].output}`);
     await expect(card.getByTestId("question-signature")).toHaveText(q.signature.replace(/^def\s+/, ""));
     await expect(page.getByTestId("cases-panel")).toHaveCount(0);
+    // Phones: the compact Question strip sits above the editor with this quest's plain line; desktop has none.
+    const strip = page.getByTestId("phone-question-strip");
+    if (info.project.name === "tutorial-phone") {
+      await expect(strip.getByTestId("phone-question-plain")).toContainText(plainText(detail.plain));
+      const [stripBox, editorBox] = [await strip.boundingBox(), await page.getByLabel("Python solution editor").boundingBox()];
+      expect(stripBox!.y + stripBox!.height).toBeLessThanOrEqual(editorBox!.y);
+    } else await expect(strip).toHaveCount(0);
     await card.screenshot({ path: `${evidence}/${info.project.name}-${lesson.id}-question-card.png` });
     const editor = page.getByLabel("Python solution editor"); const starter = await editor.inputValue();
     await page.getByTestId("open-worked-example").click();
@@ -107,6 +114,80 @@ test("all28: integrated semantic frames, Notebook, gate, no progress, overflow a
   const after = (await (await page.request.get("/api/progress")).json()).progress;
   expect(after.cleared).toEqual(before.cleared); expect(after.rewards).toEqual(before.rewards);
   expect(errors).toEqual([]);
+});
+
+test("phone Question strip: above the editor, same card as the combat log, remembered per session", async ({ page }, info) => {
+  const shots = `${evidence}/phone-question-strip`; mkdirSync(shots, { recursive: true });
+  const id = "dragon-chests-wanted";
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await signIn(page); await open(page, id);
+  const strip = page.getByTestId("phone-question-strip");
+  const logCard = page.getByTestId("question-card");
+  const editor = page.getByLabel("Python solution editor");
+  if (info.project.name !== "tutorial-phone") {
+    // Desktop layout unchanged: no strip, the combat-log card beside the editor.
+    await expect(strip).toHaveCount(0);
+    await expect(logCard).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.screenshot({ path: `${shots}/desktop.png` });
+    return;
+  }
+  const toggle = strip.getByRole("button", { name: "Question", exact: true });
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  const controls = await toggle.getAttribute("aria-controls");
+  expect(controls).toBeTruthy();
+  expect(await page.evaluate(target => Boolean(document.getElementById(target!)), controls)).toBe(true);
+  expect((await toggle.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  // Collapsed: only the card's In plain words line, above the editor.
+  await expect(strip.getByTestId("phone-question-plain")).toHaveText(`In plain words: ${cards[id].plain.replace(/`/g, "")}`);
+  await expect(strip.getByTestId("phone-question-card")).toHaveCount(0);
+  const stripBox = (await strip.boundingBox())!; const editorBox = (await editor.boundingBox())!;
+  expect(stripBox.y + stripBox.height).toBeLessThanOrEqual(editorBox.y);
+  expect(editorBox.y).toBeLessThan(844);
+  // The combat-log card is kept further down the page.
+  await expect(logCard).toHaveCount(1);
+  expect((await logCard.boundingBox())!.y).toBeGreaterThan(editorBox.y);
+  // The fixed Quest Notebook button never covers the strip.
+  const book = (await page.getByRole("button", { name: "Open quest notebook" }).boundingBox())!;
+  const overlap = !(book.x >= stripBox.x + stripBox.width || book.x + book.width <= stripBox.x || book.y >= stripBox.y + stripBox.height || book.y + book.height <= stripBox.y);
+  expect(overlap).toBe(false);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.screenshot({ path: `${shots}/phone-collapsed.png` });
+  // Keyboard: Enter expands to the very same QuestionCard as the combat log.
+  await toggle.focus(); await page.keyboard.press("Enter");
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  const full = strip.getByTestId("phone-question-card");
+  await expect(full).toBeVisible();
+  for (const part of ["question-flavour", "question-plain", "question-signature", "question-steps", "question-inputs", "question-output", "question-example", "question-why"]) {
+    await expect(full.getByTestId(part)).toHaveText((await logCard.getByTestId(part).textContent())!);
+  }
+  await expect(full.getByTestId("question-steps").locator("li")).toHaveCount(cards[id].steps.length);
+  const axe = await new AxeBuilder({ page }).include("[data-testid=phone-question-strip]").withTags(["wcag2a", "wcag2aa"]).analyze();
+  expect(axe.violations).toEqual([]);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.screenshot({ path: `${shots}/phone-expanded.png` });
+  // Open state survives a reload (sessionStorage) and opening the quest again.
+  await page.reload(); await open(page, id);
+  await expect(page.getByTestId("phone-question-strip").getByRole("button", { name: "Question", exact: true })).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByTestId("phone-question-card")).toBeVisible();
+  // Space collapses; collapsed state survives a reload too.
+  await page.getByTestId("phone-question-strip").getByRole("button", { name: "Question", exact: true }).focus(); await page.keyboard.press("Space");
+  await expect(page.getByTestId("phone-question-card")).toHaveCount(0);
+  await page.reload(); await open(page, id);
+  const again = page.getByTestId("phone-question-strip").getByRole("button", { name: "Question", exact: true });
+  await expect(again).toHaveAttribute("aria-expanded", "false");
+  // Typing never moves the editor: the strip doesn't change while the player codes.
+  const pageTop = () => editor.evaluate(el => el.getBoundingClientRect().top + window.scrollY);
+  const top = await pageTop();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await editor.click({ position: { x: 200, y: 84 } }); await editor.type("    # trying an idea");
+  expect(await pageTop()).toBe(top);
+  // (A pre-existing phone quirk scrolls the page shortly after typing, with or without the strip; wait it out for the shot.)
+  await page.waitForTimeout(1000); await page.evaluate(() => window.scrollTo(0, 0));
+  expect(await pageTop()).toBe(top);
+  await expect(page.getByTestId("phone-question-plain")).toBeInViewport();
+  await expect(editor).toBeFocused();
+  await page.screenshot({ path: `${shots}/phone-typing.png` });
 });
 
 test("keyboard, reduced motion, pause, focus return, persistence and idle saves", async ({ page }, info) => {

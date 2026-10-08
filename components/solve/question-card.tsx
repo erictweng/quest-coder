@@ -13,14 +13,14 @@ export function withCode(text: string): ReactNode[] {
  * can never drift. With `detail`: numbered How it works steps, full-sentence Input/Output
  * and a Why line that walks the example. Without it: the pack's terse `problem` text.
  */
-export function QuestionCard({ challenge, plain, flavour, detail, tone }: { challenge: Challenge; plain?: string; flavour?: string; detail?: QuestionDetail; tone: "stone" | "ink" }) {
+export function QuestionCard({ challenge, plain, flavour, detail, tone, testId }: { challenge: Challenge; plain?: string; flavour?: string; detail?: QuestionDetail; tone: "stone" | "ink"; testId?: string }) {
   const problem = challenge.problem;
   if (!problem) return null;
   const example = problem.examples[0];
   const signature = (challenge.signature ?? "").replace(/^def\s+/, "");
   const inputs = detail?.inputs ?? problem.inputs;
   const sayPlain = detail?.plain ?? plain;
-  return <section className={`mq-question-card mq-question-card--${tone}`} data-testid={tone === "stone" ? "question-card" : "notebook-question-card"} aria-label="The question">
+  return <section className={`mq-question-card mq-question-card--${tone}`} data-testid={testId ?? (tone === "stone" ? "question-card" : "notebook-question-card")} aria-label="The question">
     {flavour ? <p className="mq-question-card__flavour" data-testid="question-flavour">{flavour}</p> : null}
     {sayPlain ? <p className="mq-question-card__plain" data-testid="question-plain"><b>In plain words:</b> {withCode(sayPlain)}</p> : null}
     <dl>
