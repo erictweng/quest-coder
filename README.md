@@ -16,6 +16,10 @@ Quest Coder is a focused coding RPG. The current product ships one campaign—**
 - Hints are free unless the pack sets `rewards.xp.hintAssistedMultiplier`; revealing the solution scales the XP by `solutionAssistedMultiplier`. A boss rematch advances the review schedule only when the review is due.
 - Clears, rewards, review schedules, opened hints and revealed solutions are decided and stored by the server. The browser only writes editor drafts and attempt history.
 
+## Quest authoring
+
+See [Quest authoring and execution guide](docs/QUEST_AUTHORING_GUIDE.md) for the required story/question format, learner-paced examples, real execution verification, reusable authoring template, and draft → mockup → implementation → review process.
+
 ## Local development
 
 Requires Node 24+ and Python 3.11+.

@@ -1,5 +1,7 @@
 # Adding a region
 
+Before writing a pack, follow the [Quest authoring and execution guide](QUEST_AUTHORING_GUIDE.md): campaign continuity, shared question cards, verified worked examples and comprehension approval come before registration.
+
 A region is one quest pack: 3 quests and a boss. Since V1 the app and the runner handle any number of regions.
 
 1. **Content:** write `content/server/<slug>.json` (same shape as the Forest), then `npm run build:packs` to write `content/public/<slug>.json`. Challenge ids must be unique across regions (progress is keyed by challenge id).
