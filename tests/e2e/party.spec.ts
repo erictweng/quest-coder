@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { readFileSync } from "node:fs";
-import { expect, openMap, test, type Browser, type BrowserContext, type Page } from "./fixtures";
+import { expect, openCrew, openMap, test, type Browser, type BrowserContext, type Page } from "./fixtures";
 
 // Players get their own browser contexts; close them after each test so their pages stop polling the server.
 const contexts: BrowserContext[] = [];
@@ -57,6 +57,7 @@ test("party up: invite, join, ready, region, leader leaves, remove", async ({ br
   await expect(a.getByTestId("friend-row").filter({ hasText: bo })).toContainText("Online");
   await a.keyboard.press("Escape");
   await inviteFromBook(a, bo);
+  await openCrew(a);
   await expect(a.getByTestId("party-invite")).toContainText(bo);
   await expect(a.getByTestId("party-head")).toContainText("You lead");
 
@@ -65,14 +66,22 @@ test("party up: invite, join, ready, region, leader leaves, remove", async ({ br
   await expect(toast).toContainText(`${ada} wants you in their party`, { timeout: 15_000 });
   await toast.getByRole("button", { name: "Join" }).click();
   await expect(toast).toHaveCount(0);
+  await openCrew(b);
   await expect(b.getByTestId("party-member").filter({ hasText: ada })).toContainText("Leader");
+  await openCrew(a);
   await expect(a.getByTestId("party-member").filter({ hasText: bo })).toContainText("Not ready", { timeout: 15_000 });
+  // The heads in the top bar carry a dot each: Ada leads, Bo isn't ready yet.
+  await expect(a.locator('[data-testid="crew-seat"][data-name="' + bo + '"] .mq-crew__dot')).not.toHaveClass(/is-ready/);
+  await a.keyboard.press("Escape");
+  await b.keyboard.press("Escape");
 
   // The leader waits; Bo presses READY on the map mark.
   await expect(a.getByTestId("party-mark")).toContainText(`Waiting for ${bo}`);
   await b.getByRole("button", { name: "READY?" }).click();
   await expect(b.getByRole("button", { name: "READY ✓" })).toHaveAttribute("aria-pressed", "true");
   await expect(a.getByTestId("party-mark")).toContainText("Everyone's ready", { timeout: 15_000 });
+  await expect(a.locator('[data-testid="crew-seat"][data-name="' + bo + '"] .mq-crew__dot')).toHaveClass(/is-ready/);
+  await expect(a.getByTestId("party-compass")).toHaveAttribute("data-state", "idle");
 
   // The leader picks a region from the map card: READY stays (only START needs everyone READY).
   // Keyboard: the sign may sit under the top bar or the party list until the map is panned.
@@ -80,18 +89,25 @@ test("party up: invite, join, ready, region, leader leaves, remove", async ({ br
   await a.locator(".mq-hm-sign", { hasText: "Forest of Patience" }).press("Enter");
   await a.getByRole("button", { name: "♛ Make this the party's region" }).click();
   await expect(a.getByText("This is your party's region")).toBeVisible();
-  await expect(b.getByTestId("party-mark")).toContainText("Party region: 1-DP: Forest of Patience Dojo", { timeout: 15_000 });
   await expect(b.getByRole("button", { name: "READY ✓" })).toHaveAttribute("aria-pressed", "true");
+  await expect(b.getByTestId("party-compass")).toHaveAttribute("data-state", "ready");
   await expect(a.getByRole("button", { name: "✕ START" })).toBeVisible({ timeout: 15_000 });
+  await expect(a.getByTestId("party-compass")).toHaveAttribute("data-state", "start");
+  await openCrew(b);
+  await expect(b.getByTestId("party-head")).toContainText("1-DP: Forest of Patience Dojo", { timeout: 15_000 });
   await expect(b.getByTestId("party")).toContainText(`${ada} changed the party region.`);
+  await b.keyboard.press("Escape");
 
-  const results = await new AxeBuilder({ page: a }).include('[data-testid="party"]').withTags(["wcag2a", "wcag2aa"]).analyze();
+  await openCrew(a);
+  const results = await new AxeBuilder({ page: a }).include('[data-testid="crew-menu"]').withTags(["wcag2a", "wcag2aa"]).analyze();
   expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`)).toEqual([]);
 
   // Ada invites Cy, then leaves: Bo leads, and Cy can still join.
   await inviteFromBook(a, cy);
+  await openCrew(a);
   await a.getByRole("button", { name: "Leave party" }).click();
   await expect(a.getByTestId("party")).toHaveCount(0);
+  await openCrew(b);
   await expect(b.getByTestId("party-head")).toContainText("You lead", { timeout: 15_000 });
   await expect(b.getByText(`${ada} left the party.`)).toBeVisible();
   const cToast = c.getByTestId("party-invite-toast");
@@ -100,6 +116,7 @@ test("party up: invite, join, ready, region, leader leaves, remove", async ({ br
   await expect(b.getByTestId("party-member").filter({ hasText: cy })).toBeVisible({ timeout: 15_000 });
 
   // Bo removes Cy.
+  await openCrew(b);
   await b.getByTestId("party-member").filter({ hasText: cy }).getByRole("button").first().click();
   await b.getByRole("button", { name: `Remove ${cy} from party` }).click();
   await expect(b.getByText(`${cy} was removed from the party.`)).toBeVisible();
@@ -188,7 +205,9 @@ test("C3 questline: START, claim a locked quest, clear it in the leader's world,
   await expect(card).toContainText("Counts in your world");
   await expect(card.getByTestId("party-boss")).toContainText("Clear all 3");
   await expect(a.getByTestId("party-quest").filter({ hasText: q2Title })).toContainText(`✎ ${bo}`);
+  await openCrew(a);
   await expect(a.getByTestId("party-member").filter({ hasText: bo })).toContainText("Solving Q2");
+  await a.keyboard.press("Escape");
 
   // Another quest someone claimed can't be taken.
   const taken = await a.request.post("/api/party", { data: { action: "claim", quest: q2.id } });

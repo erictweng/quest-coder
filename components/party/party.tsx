@@ -8,6 +8,7 @@ import {
   type Party, type PartyAction, type PartyMember, type PartyState
 } from "../../lib/party";
 import { PixelSprite } from "../medieval/sprites";
+import { Compass } from "./compass";
 
 /** A region's questline as the party card shows it (from the page's quest packs). */
 export type PartyQuestInfo = { id: string; label: string; title: string; isBoss: boolean; brief?: string; xp?: number; gold?: number };
@@ -129,22 +130,20 @@ function Knight() {
   return <PixelSprite name="knight" scale={3} />;
 }
 
-/** One party member, in the same card as the map's player card. The leader can remove others. */
+/** One party member as a row of the crew menu (components/frame/crew-box.tsx). The leader can remove others. */
 function MemberRow({ member, canKick, busy, act, extra }: { member: PartyMember; canKick: boolean; busy: boolean; act: PartyApi["act"]; extra?: ReactNode }) {
   const [open, setOpen] = useState(false);
   const level = levelFromXp(member.xp);
-  const pct = Math.round((level.xpIntoLevel / Math.max(1, level.xpForNext)) * 100);
   const chip = member.leader ? <span className="mq-party-chip mq-party-chip--lead">♛ Leader</span>
     : extra ? null
     : member.ready ? <span className="mq-party-chip mq-party-chip--ok">✓ Ready</span>
     : <span className="mq-party-chip mq-party-chip--wait">… Not ready</span>;
   return (
-    <li className="mq-hm-ov mq-hm-badge mq-party-row" data-testid="party-member" data-name={member.name}>
-      <button type="button" className="mq-hm-badge__toggle" aria-expanded={canKick ? open : undefined} onClick={() => canKick && setOpen((v) => !v)} disabled={!canKick} aria-label={`${member.name}, level ${level.level}, ${member.leader ? "party leader" : member.ready ? "ready" : "not ready"}${member.online ? "" : ", offline"}`}>
-        <span className="mq-hm-badge__av" data-offline={member.online ? undefined : true}><Knight /></span>
-        <span className="mq-hm-badge__name">{member.name} <small>Lv {level.level}</small></span>
-        {canKick ? <span className="mq-hm-badge__chev" aria-hidden="true">▼</span> : <span aria-hidden="true" />}
-        <span className="mq-hm-badge__xp"><span className="mq-hm-bar" aria-hidden="true"><i style={{ width: `${pct}%` }} /></span></span>
+    <li className="mq-crew-row" data-testid="party-member" data-name={member.name}>
+      <button type="button" className="mq-crew-row__toggle" aria-expanded={canKick ? open : undefined} onClick={() => canKick && setOpen((v) => !v)} disabled={!canKick} aria-label={`${member.name}, level ${level.level}, ${member.leader ? "party leader" : member.ready ? "ready" : "not ready"}${member.online ? "" : ", offline"}`}>
+        <span className="mq-avatar mq-crew-row__av" data-offline={member.online ? undefined : true}><Knight /></span>
+        <span className="mq-crew-row__name">{member.name} <small>Lv {level.level}</small></span>
+        {canKick ? <span className="mq-crew-row__chev" aria-hidden="true">▼</span> : null}
       </button>
       <span className="mq-party-state">{chip}{extra}{member.online ? null : <span className="mq-party-chip mq-party-chip--off">Offline</span>}</span>
       {canKick && open ? (
@@ -156,29 +155,27 @@ function MemberRow({ member, canKick, busy, act, extra }: { member: PartyMember;
   );
 }
 
-/**
- * The top of the map's left column when you're in a party: PARTY n of 3, who leads, Leave party. Your own player
- * card follows it (home-view), then PartyRows, so everyone is in one list.
- */
-export function PartyHead({ party }: { party: PartyApi }) {
+/** The crew menu's party section header: PARTY n of 3, who leads, the region, Leave party. */
+export function PartyHead({ party, regionTitle }: { party: PartyApi; regionTitle?: (slug: string | null) => string | null }) {
   const { state, busy, act } = party;
   const p = state?.party;
   if (!p) return null;
   const me = p.members.find((m) => m.you);
   const leader = p.members.find((m) => m.leader);
+  const region = regionTitle?.(p.run?.region ?? p.region) ?? null;
   return (
     <div className="mq-party-head" data-testid="party-head">
       <b>PARTY</b>
       <span>{p.members.length} of {PARTY_SIZE}</span>
       {me?.leader ? <span className="mq-party-chip mq-party-chip--lead">♛ You lead</span> : leader ? <span className="mq-party-chip mq-party-chip--lead">♛ {leader.name} leads</span> : null}
+      {region ? <span className="mq-party-head__region">{region}</span> : null}
       <button type="button" className="mq-party-link" disabled={busy} onClick={() => void act({ action: "leave" })}>Leave party</button>
     </div>
   );
 }
 
 /**
- * The rest of the party under your player card: your state chips, the others as player cards, invites on the way,
- * and empty seats.
+ * The crew menu's party list: your own state chips, the others as rows, invites on the way, and empty seats.
  */
 export function PartyRows({ party, onInvite, labelOf = (q) => q, assist }: {
   party: PartyApi; onInvite: () => void; labelOf?: (quest: string) => string;
@@ -194,7 +191,7 @@ export function PartyRows({ party, onInvite, labelOf = (q) => q, assist }: {
   const mine = p.run && me ? claimChip(p, me, labelOf) : !me?.leader ? (me?.ready ? <span className="mq-party-chip mq-party-chip--ok">✓ Ready</span> : <span className="mq-party-chip mq-party-chip--wait">… Not ready</span>) : null;
   return (
     <div className="mq-party" data-testid="party">
-      {mine ? <div className="mq-party-me">{mine}</div> : null}
+      {mine ? <div className="mq-party-me">You: {mine}</div> : null}
       <ul className="mq-party-list" aria-label={`Party, ${p.members.length} of ${PARTY_SIZE}`}>
         {others.map((member) => <MemberRow key={member.id} member={member} canKick={Boolean(me?.leader)} busy={busy} act={act} extra={p.run ? <>{claimChip(p, member, labelOf)}{assist?.(member.id)}</> : undefined} />)}
         {p.invites.map((invite) => (
@@ -216,9 +213,17 @@ export function PartyRows({ party, onInvite, labelOf = (q) => q, assist }: {
   );
 }
 
+/** What the crew box's heads show: one dot per member (crew-box.tsx). */
+export type CrewSeat = { id: string; name: string; you: boolean; leader: boolean; ready: boolean; online: boolean };
+export function crewSeats(state: PartyState | null): CrewSeat[] | null {
+  const p = state?.party;
+  if (!p) return null;
+  return p.members.map((m) => ({ id: m.id, name: m.name, you: m.you, leader: m.leader, ready: m.ready, online: m.online }));
+}
+
 /**
- * The red pirate-map mark at the bottom-right of the map. Members press READY; the leader sees who they're
- * waiting for, then "Everyone's ready". START comes with the party questline (C3).
+ * The party compass at the top-right of the map (components/party/compass.tsx). Members press it for READY;
+ * the leader sees who they're waiting for, then START. START comes with the party questline (C3).
  */
 export type BossAction = "start" | "join" | "open";
 
@@ -246,24 +251,29 @@ export function PartyMark({ party, regionTitle, questsOf, onOpenQuest, onBoss, o
   if (p.members.length < 2) return null;
   const me = p.members.find((m) => m.you);
   const region = regionTitle(p.region);
-  const where = region ? `Party region: ${region}` : me?.leader ? "Pick the party's region on the map" : "The leader is picking a region";
+  const where = region ? null : me?.leader ? "Pick the party's region on the map" : "The leader is picking a region";
   if (me?.leader) {
     const waiting = p.members.filter((m) => !m.leader && !m.ready).map((m) => m.name);
+    const canStart = everyoneReady(p) && Boolean(p.region);
     return (
       <div className="mq-party-mark" data-testid="party-mark">
-        <svg className="mq-party-mark__trail" viewBox="0 0 230 64" aria-hidden="true"><path d="M4 56 C 50 10, 110 70, 170 26 S 210 18, 224 14" /></svg>
-        {everyoneReady(p) && p.region
+        {canStart
           ? <>
-              <button type="button" className="mq-party-mark__word" disabled={busy} onClick={() => void act({ action: "start", mode })}>✕ START</button>
+              <button type="button" className="mq-party-mark__word" disabled={busy} onClick={() => void act({ action: "start", mode })}>
+                <Compass state="start" />✕ START
+              </button>
               <span className="mq-party-mode" role="group" aria-label="How quests are handed out">
                 <button type="button" aria-pressed={mode === "pick"} onClick={() => setMode("pick")}>☝ Pick</button>
                 <button type="button" aria-pressed={mode === "shuffle"} onClick={() => setMode("shuffle")}>⇄ Shuffle</button>
               </span>
             </>
-          : everyoneReady(p)
-            ? <p className="mq-party-mark__note" role="status">Everyone's ready</p>
-            : <p className="mq-party-mark__note" role="status">Waiting for {waiting.join(" & ")} to be ready…</p>}
-        <p className="mq-party-mark__note">{where}</p>
+          : <>
+              <Compass state="idle" />
+              {everyoneReady(p)
+                ? <p className="mq-party-mark__note" role="status">Everyone's ready</p>
+                : <p className="mq-party-mark__note" role="status">Waiting for {waiting.join(" & ")} to be ready…</p>}
+            </>}
+        {where ? <p className="mq-party-mark__note">{where}</p> : null}
         {problem}
         {cancelled}
       </div>
@@ -271,11 +281,10 @@ export function PartyMark({ party, regionTitle, questsOf, onOpenQuest, onBoss, o
   }
   return (
     <div className="mq-party-mark" data-testid="party-mark">
-      <svg className="mq-party-mark__trail" viewBox="0 0 230 64" aria-hidden="true"><path d="M4 56 C 50 10, 110 70, 170 26 S 210 18, 224 14" /></svg>
       <button type="button" className="mq-party-mark__word" aria-pressed={Boolean(me?.ready)} disabled={busy} onClick={() => void act({ action: "ready", ready: !me?.ready })}>
-        {me?.ready ? "READY ✓" : "READY?"}
+        <Compass state={me?.ready ? "ready" : "idle"} />{me?.ready ? "READY ✓" : "READY?"}
       </button>
-      <p className="mq-party-mark__note">{where}</p>
+      {where ? <p className="mq-party-mark__note">{where}</p> : null}
       {me?.ready ? <p className="mq-party-mark__note">Waiting for the leader · press again to cancel</p> : null}
       {problem}
       {cancelled}

@@ -42,5 +42,16 @@ export async function openMap(page: import("@playwright/test").Page) {
   await base.expect(page.locator(".mq-home.is-open")).toHaveCount(1);
 }
 
+/**
+ * The crew box (top bar): your party's heads live there and the party list, Leave party, Remove and the player
+ * card sit in its drop-down menu. Opens it when closed (menus close on Esc, outside clicks and navigation).
+ */
+export async function openCrew(page: import("@playwright/test").Page) {
+  const toggle = page.getByRole("button", { name: /^Account( and party)? menu$/ });
+  await base.expect(toggle).toBeVisible();
+  if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
+  await base.expect(page.getByTestId("crew-menu")).toBeVisible();
+}
+
 export { expect, request } from "@playwright/test";
 export type { Browser, BrowserContext, Locator, Page } from "@playwright/test";

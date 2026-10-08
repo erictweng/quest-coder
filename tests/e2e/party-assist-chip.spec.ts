@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { readFileSync } from "node:fs";
-import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
+import { expect, openCrew, test, type Browser, type BrowserContext, type Page } from "./fixtures";
 
 // Players get their own browser contexts; close them after each test so their pages stop polling the server.
 const contexts: BrowserContext[] = [];
@@ -79,8 +79,9 @@ test("finish your quest → a ✚ chip for the teammate still solving → Hop in
   await expect(pop).toHaveCount(0);
   await expect(a.getByTestId("shared-editor")).toHaveCount(0);
 
-  // The map card has the same chip.
+  // The crew menu's row has the same chip.
   await a.goto("/");
+  await openCrew(a);
   const row = a.locator(`[data-testid="party-member"][data-name="${ben}"]`);
   await expect(row.getByTestId("assist-chip")).toBeVisible({ timeout: 15_000 });
 

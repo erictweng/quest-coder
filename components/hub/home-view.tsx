@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { levelFromXp } from "../../lib/levels";
 import {
   FOG_SIGNS, FRAME_GAP, GRID_H, GRID_W, ISLAND_SLOT, REGION_SLOTS, WORLD_H, WORLD_W, clampCamera, drawTerrain, questlinePoints,
   toScreen, tornEdge, treesAround, type Camera, type Point
@@ -12,7 +11,7 @@ import {
 import { HomeLoader } from "./home-loader";
 import { PixelSprite } from "../medieval/sprites";
 import type { HubQuest } from "./types";
-import { PublicCardBody, type PublicPlayer } from "../profile/public-card";
+import type { PublicPlayer } from "../profile/public-card";
 import type { RegionArt } from "../../lib/region-art";
 
 export type MapRegion = { slug: string; title: string; topic: string; cleared: number; total: number; quests: HubQuest[]; art?: RegionArt };
@@ -45,12 +44,13 @@ type Card = { region: number; quest: string | null } | null;
  * the top bar with a strip of its torn edge hanging out. Only the brass tab opens it: the map drops open with gravity
  * over the bulletin (no dragging, so you read the bulletin first). The tab, Esc or scrolling the page winds it away. Dragging inside the open map moves the map, as before. Pure maths: lib/home-pull.ts.
  */
-export function HomeView({ regions, island, currentQuestId, player, ready, focusRegion = null, onFocused, onOpenQuest, onOpenRegion, onOpenProfile, children, partyHead, partyRows, partyMark, partyRegion, autoOpen = false }: {
+export function HomeView({ regions, island, currentQuestId, player, ready, focusRegion = null, onFocused, onOpenQuest, onOpenRegion, children, partyMark, partyRegion, autoOpen = false }: {
   regions: MapRegion[];
   /** Tutorial Island (its own category, off the region chain). Absent until an island questline is released. */
   island?: MapIsland | null;
   currentQuestId: string;
-  player: MapPlayer;
+  /** Only the name is used now (the marker on the map); the card lives in the crew box. */
+  player: Pick<MapPlayer, "name">;
   /** False while the save is loading: the top bar may still change height, so the layers wait (no layout shift). */
   ready: boolean;
   /** Fly to this region and open its card once the map is shown ("View on map" from Campaigns). */
@@ -58,13 +58,10 @@ export function HomeView({ regions, island, currentQuestId, player, ready, focus
   onFocused?: () => void;
   onOpenQuest: (id: string) => void;
   onOpenRegion: (slug: string) => void;
-  onOpenProfile: () => void;
   /** The quest bulletin (under the map). */
   children: ReactNode;
-  /** Party members under the player card, and the READY mark at the bottom-right of the map (C2). */
-  partyRows?: ReactNode;
+  /** The party compass / questline card at the top-right of the map (C2, C3). */
   /** In a party: PARTY n of 3 / leader / Leave party, above your own card (everyone is one list). */
-  partyHead?: ReactNode;
   partyMark?: ReactNode;
   /** In a party: the leader can make a region the party's region from its map card. */
   partyRegion?: { leader: boolean; current: string | null; onPick: (slug: string) => void };
@@ -101,7 +98,6 @@ export function HomeView({ regions, island, currentQuestId, player, ready, focus
   const [layout, setLayout] = useState({ navH: 110, mapH: 600, mapW: 1200, boardTop: 58, scrollHeight: 2000 });
   const [shown, setShown] = useState(false);
   const measureRef = useRef<() => void>(() => {});
-  const [expanded, setExpanded] = useState(false);
   const [card, setCard] = useState<Card>(null);
   // The island's card: one questline (slug) or the whole island ("all").
   const [islandCard, setIslandCard] = useState<string | null>(null);
@@ -256,7 +252,7 @@ export function HomeView({ regions, island, currentQuestId, player, ready, focus
     const from = rolledRef.current ?? max;
     setOpen(false);
     rootRef.current?.classList.remove("is-opening");
-    setCard(null); setIslandCard(null); setExpanded(false);
+    setCard(null); setIslandCard(null);
     shakeRef.current = 0;
     animate(WIND_S * Math.max(0.3, 1 - from / Math.max(1, max)), (u) => { rolledRef.current = from + (max - from) * easeOut(u); });
   }, [animate, setOpen]);
@@ -351,22 +347,22 @@ export function HomeView({ regions, island, currentQuestId, player, ready, focus
   };
   // Esc closes an open card first, then winds the map away.
   const popupOpen = useRef(false);
-  popupOpen.current = Boolean(card || islandCard || expanded);
+  popupOpen.current = Boolean(card || islandCard);
   useEffect(() => {
     const onEsc = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.defaultPrevented) return;
       // Esc in a book or dialog over the map (Friends, a party card) closes that, not the map.
       if (document.querySelector('[role="dialog"]:not(.mq-hm-pop), [data-testid="friends-book"]')) return;
-      if (popupOpen.current) { setCard(null); setIslandCard(null); setExpanded(false); }
+      if (popupOpen.current) { setCard(null); setIslandCard(null); }
       else if (openRef.current) windUp();
     };
     window.addEventListener("keydown", onEsc);
     return () => window.removeEventListener("keydown", onEsc);
   }, [windUp]);
 
-  const openStop = (p: Placed, quest: HubQuest, at: Point) => { setNotice(""); setExpanded(false); setIslandCard(null); setCard({ region: p.index, quest: quest.id }); flyTo({ x: at.x + 120, y: at.y }); };
-  const openRegion = (p: Placed) => { setNotice(""); setExpanded(false); setIslandCard(null); setCard({ region: p.index, quest: null }); flyTo(p.slot.centre, Math.max(cam.current.zoom, 1)); };
-  const openIsland = (slug: string, at: Point) => { setNotice(""); setExpanded(false); setCard(null); setIslandCard(slug); flyTo({ x: at.x + 120, y: at.y }, Math.max(cam.current.zoom, 0.9)); };
+  const openStop = (p: Placed, quest: HubQuest, at: Point) => { setNotice(""); setIslandCard(null); setCard({ region: p.index, quest: quest.id }); flyTo({ x: at.x + 120, y: at.y }); };
+  const openRegion = (p: Placed) => { setNotice(""); setIslandCard(null); setCard({ region: p.index, quest: null }); flyTo(p.slot.centre, Math.max(cam.current.zoom, 1)); };
+  const openIsland = (slug: string, at: Point) => { setNotice(""); setCard(null); setIslandCard(slug); flyTo({ x: at.x + 120, y: at.y }, Math.max(cam.current.zoom, 0.9)); };
 
   useEffect(() => {
     if (!shown || !focusRegion) return;
@@ -379,8 +375,6 @@ export function HomeView({ regions, island, currentQuestId, player, ready, focus
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run once per focus request
   }, [shown, focusRegion]);
 
-  const level = levelFromXp(player.xp);
-  const levelPct = level.xpForNext ? Math.round((level.xpIntoLevel / level.xpForNext) * 100) : 100;
   const open = card ? placed[card.region] : null;
   const openQuest = open && card?.quest ? open.region.quests.find((q) => q.id === card.quest) ?? null : null;
   const nextQuest = open ? open.region.quests.find((q) => q.state === "available" || q.state === "review") ?? null : null;
@@ -494,27 +488,7 @@ export function HomeView({ regions, island, currentQuestId, player, ready, focus
             </div>
           </div>
 
-          {/* Overlays: public player card, controls, questline card, hint, legend. */}
-          <div className="mq-hm-left">
-          {partyHead}
-          <div className="mq-hm-ov mq-hm-badge" data-testid="character-sheet">
-            <button type="button" className="mq-hm-badge__toggle" aria-expanded={expanded} aria-controls="player-card" onClick={() => { setCard(null); setIslandCard(null); setExpanded((v) => !v); }}>
-              <span className="mq-hm-badge__av"><PixelSprite name="knight" scale={3} /></span>
-              <span className="mq-hm-badge__name">{player.name ?? "Wandering guest"} <small>Lv {level.level}</small></span>
-              <span className="mq-hm-badge__chev" aria-hidden="true">▼</span>
-              <span className="mq-hm-badge__xp">
-                <span className="mq-hm-bar" role="img" aria-label={`${level.xpIntoLevel} of ${level.xpForNext} XP`}><i style={{ width: `${levelPct}%` }} /></span>
-                <span>{level.xpIntoLevel} / {level.xpForNext} XP to Lv {level.level + 1}</span>
-              </span>
-              <span className="sr-only">Player card</span>
-            </button>
-            <div id="player-card" className="mq-hm-card" hidden={!expanded}>
-              <PublicCardBody player={player} />
-              <button type="button" className="mq-btn mq-btn--secondary mq-hm-card__open" onClick={onOpenProfile}>Open my profile →</button>
-            </div>
-          </div>
-          {partyRows}
-          </div>
+          {/* Overlays: the party compass (top-right), controls, questline card, legend. */}
           {partyMark}
 
           <div className="mq-hm-ov mq-hm-ctrls" role="group" aria-label="Map controls">

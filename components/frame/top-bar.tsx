@@ -1,7 +1,6 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { levelFromXp } from "../../lib/levels";
 import { PixelSprite, type SpriteName } from "../medieval/sprites";
 
 /** Where the main nav can take you. */
@@ -41,21 +40,19 @@ export function AvatarButton({ onOpen, current }: { onOpen: () => void; current:
 
 /**
  * Top module on every screen except solve: brand (home), Campaigns / Quests / Co-op, gold Continue, and the
- * profile box. On phones the nav buttons move to the bottom tab bar and the name/level text hides.
+ * crew box (profile + party). On phones the nav buttons move to the bottom tab bar and the name/level text hides.
  */
-export function TopBar({ surface, onNavigate, onContinue, playerName, xp, gold, sessionLoading, signIn }: {
+export function TopBar({ surface, onNavigate, onContinue, playerName, sessionLoading, signIn, crew }: {
   surface: string;
   onNavigate: (target: NavTarget) => void;
   onContinue: () => void;
   playerName: string | null;
-  xp: number;
-  gold: number;
   sessionLoading: boolean;
   /** Sign-in controls, shown in the profile box while signed out. */
   signIn: ReactNode;
+  /** The signed-in box: name, level, gold, your party's heads and the account menu (components/frame/crew-box.tsx). */
+  crew: ReactNode;
 }) {
-  const level = levelFromXp(xp);
-  const pct = level.xpForNext ? Math.round((level.xpIntoLevel / level.xpForNext) * 100) : 100;
   return (
     <div className="mq-topbar" data-testid="top-bar">
       <BrandButton onHome={() => onNavigate("hub")} />
@@ -80,25 +77,15 @@ export function TopBar({ surface, onNavigate, onContinue, playerName, xp, gold, 
         </button>
         {/* Fixed size, so the page doesn't jump when the save finishes loading (CLS). */}
         {/* Phones give sign-in its own row; it is reserved while loading too, so the header never jumps. */}
-        <div key={playerName ? "player" : "guest"} className={playerName ? "mq-profilebox" : "mq-profilebox mq-profilebox--signin"}>
-          {sessionLoading && !playerName ? (
-            <p className="m-0 text-sm text-gold-200" role="status" data-testid="session-loading">Loading save…</p>
-          ) : playerName ? (
-            <>
-              <div className="mq-profilebox__who">
-                <p className="m-0">Signed in as <b>{playerName}</b></p>
-                <p className="mq-profilebox__stats m-0">
-                  <span>Lv {level.level}</span>
-                  <span className="mq-lvbar" role="img" aria-label={`${level.xpIntoLevel} of ${level.xpForNext} XP to level ${level.level + 1}`}><i style={{ width: `${pct}%` }} /></span>
-                  <span className="mq-profilebox__gold"><PixelSprite name="coin" scale={2} /><span className="sr-only">Gold </span>{gold}</span>
-                </p>
-              </div>
-              <AvatarButton onOpen={() => onNavigate("profile")} current={surface === "profile"} />
-            </>
-          ) : (
-            <div className="flex flex-wrap items-center gap-2">{signIn}</div>
-          )}
-        </div>
+        {playerName ? crew : (
+          <div key="guest" className="mq-profilebox mq-profilebox--signin">
+            {sessionLoading ? (
+              <p className="m-0 text-sm text-gold-200" role="status" data-testid="session-loading">Loading save…</p>
+            ) : (
+              <div className="flex flex-wrap items-center gap-2">{signIn}</div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

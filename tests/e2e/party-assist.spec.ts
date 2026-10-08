@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { readFileSync } from "node:fs";
-import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
+import { expect, openCrew, test, type Browser, type BrowserContext, type Page } from "./fixtures";
 
 // Players get their own browser contexts; close them after each test so their pages stop polling the server.
 const contexts: BrowserContext[] = [];
@@ -133,7 +133,9 @@ test("assist a teammate: join their editor, live edits both ways, only the owner
 
   // Ben's map: Ann's card says who is helping.
   await b.reload();
+  await openCrew(b);
   await expect(b.locator(`[data-testid="party-member"][data-name="${ann}"]`)).toContainText(`Solving Q1 · ${cy} helping`, { timeout: 15_000 });
+  await b.keyboard.press("Escape");
 
   // Live edits both ways, and cursors with names.
   await typeAtStart(a, "# ann here\n");
