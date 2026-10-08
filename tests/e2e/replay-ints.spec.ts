@@ -38,6 +38,8 @@ async function runAndWatch(page: Page, code: string) {
 test("a prev2/prev1 loop with a temp variable climbs the staircase in the player's own names (browser Run)", async ({ page }) => {
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 1920, height: 1080 });
+  // Evidence shots use still frames (each beat's end state) so they don't catch a coin mid-flight.
+  if (shots) await page.emulateMedia({ reducedMotion: "reduce" });
   await openBoss(page, "Prev Ranger");
   await runAndWatch(page, PREV2_PREV1);
   const log = page.getByTestId("combat-log");
