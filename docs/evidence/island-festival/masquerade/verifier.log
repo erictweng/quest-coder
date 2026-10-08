@@ -1,0 +1,13 @@
+Command: python3 scripts/verify_island_festival_masquerade.py
+GROUP 1: masq-mirror-spell, masq-how-many-dukes, masq-tally-book
+PASS masq-mirror-spell: 3 real runner public cases; opening ''
+PASS masq-how-many-dukes: 3 real runner public cases; opening 0
+PASS masq-tally-book: 3 real runner public cases; opening {'a': 1}
+GROUP 2: masq-every-letter, masq-one-of-a-kind, boss-prize-originality
+PASS masq-every-letter: 3 real runner public cases; opening False
+PASS masq-one-of-a-kind: 3 real runner public cases; opening []
+PASS boss-prize-originality: 4 real runner public cases; opening 0
+PASS 12 pinned files byte-identical; approved projection; strict public allowlist/privacy
+PASS negative-result / zero-index / ordinary-entrance / afternoon-readiness narrative guards
+TOTAL {"openingScenes": 30, "publicCases": 19, "stateCheckpoints": 21, "workedExamples": 18, "workedFrames": 140}
+Exit code: 0

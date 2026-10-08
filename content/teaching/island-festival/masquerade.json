@@ -1,0 +1,514 @@
+[
+  {
+    "id": "masq-mirror-spell",
+    "title": "Quest 1: The Mirror Spell",
+    "goal": "Return the first word in the supplied list that reads the same backwards, or an empty string if none does.",
+    "openingScenes": [
+      {
+        "action": "In afternoon light, the helper presents Wobblesworth’s invitation to Lady Featherwhistle outside the ballroom. She stands beside an enchanted door with a mirror where its handle should be.",
+        "caption": "A splendid door. Terrible manners.",
+        "ms": 3500,
+        "stage": "masquerade",
+        "animation": "enter",
+        "props": [
+          "invitation",
+          "mirror door",
+          "festival programme"
+        ]
+      },
+      {
+        "action": "Featherwhistle lays fresh cards def and ghi left to right on a velvet tray. A small arrow marks the reading direction; the enchanted door stays closed.",
+        "caption": "Choose the first word that reads the same backwards.",
+        "ms": 5000,
+        "stage": "masquerade",
+        "animation": "point",
+        "props": [
+          "def",
+          "ghi",
+          "reading arrow",
+          "velvet tray"
+        ]
+      },
+      {
+        "action": "Lift def into the mirror frame beside a backward-reading strip fed. Mark the differing end letters with underlines and a mismatch cross, leaving ghi on the tray.",
+        "caption": "def backwards is fed. Not a match.",
+        "ms": 4500,
+        "stage": "masquerade",
+        "animation": "compare",
+        "props": [
+          "def",
+          "fed",
+          "mismatch cross",
+          "ghi"
+        ]
+      },
+      {
+        "action": "Place ghi beside the backward-reading strip ihg with another mismatch cross. A tray-end tab becomes visible. An answer slip shows adjacent quotation marks and the label empty string; the magic door remains shut.",
+        "caption": "ghi fails too. No match: return an empty string.",
+        "ms": 5500,
+        "stage": "masquerade",
+        "animation": "compare",
+        "props": [
+          "ghi",
+          "ihg",
+          "tray end",
+          "empty string",
+          "closed magic door"
+        ]
+      },
+      {
+        "action": "Featherwhistle rests a finger on the ordered tray beside the unchanged empty answer slip. The ordinary side entrance remains closed too; nobody enters during this example.",
+        "caption": "Stop at the first match—or when the list ends.",
+        "ms": 4500,
+        "stage": "masquerade",
+        "animation": "point",
+        "props": [
+          "ordered tray",
+          "empty answer slip",
+          "closed side entrance"
+        ]
+      }
+    ],
+    "example": {
+      "input": {
+        "words": [
+          "def",
+          "ghi"
+        ]
+      },
+      "expected": ""
+    },
+    "success": "A matching nonempty result opens the enchanted door. An empty result leaves it shut: ‘None of these guesses works. Thank you for checking.’ Both can be correct answers.",
+    "handoff": "If no password matched, Featherwhistle separately opens the ordinary side entrance. ‘Fortunately, I bought a sensible door.’ Inside, a fresh guest line needs counting.",
+    "reviewNotes": [
+      "Do not retain an older worked-example fallback that supplies a new magic password. Keep the verified comparisons and result, but separate the ordinary-door story beat from the empty return.",
+      "First Run mirror-none stays distinct from the existing positive worked example. A mirror must display the backward letter order, not merely flip letter shapes.",
+      "The opening never opens either entrance or grants progress. The side entrance is only a separate post-success narrative fallback; success previews remain demonstration only."
+    ]
+  },
+  {
+    "id": "masq-how-many-dukes",
+    "title": "Quest 2: How Many Dukes?",
+    "goal": "Return how many letters in the guest string match the requested mask letter.",
+    "openingScenes": [
+      {
+        "action": "Inside the afternoon ballroom, Featherwhistle guides the helper toward a fixed row of guests labelled d, a, d, b, d. The entrance is offscreen so neither password outcome is assumed.",
+        "caption": "Now, about all these Dukes…",
+        "ms": 3500,
+        "stage": "masquerade",
+        "animation": "enter",
+        "props": [
+          "dadbd",
+          "guest row",
+          "festival programme"
+        ]
+      },
+      {
+        "action": "The Duke poses under the first lowercase d label; the other d wearers echo his pose. The a and b wearers hold still. Featherwhistle lowers her fan without moving anyone in the line.",
+        "caption": "Count the masks, dear. Not the egos.",
+        "ms": 4000,
+        "stage": "masquerade",
+        "animation": "idle",
+        "props": [
+          "d masks",
+          "a mask",
+          "b mask",
+          "fan"
+        ]
+      },
+      {
+        "action": "Featherwhistle raises a request card labelled z beside the unchanged dadbd row. A counter below the request starts at 0, distinct from the guest labels.",
+        "caption": "This card asks for z—not always d.",
+        "ms": 4500,
+        "stage": "masquerade",
+        "animation": "point",
+        "props": [
+          "requested mask: z",
+          "dadbd",
+          "count: 0"
+        ]
+      },
+      {
+        "action": "A reading cursor visits d, a, d, b, d in order, showing a mismatch cross against z at each stop. The counter stays 0; an end tab appears after the last guest. The held still shows all checked letters and the unchanged total.",
+        "caption": "Check everyone. Nobody wears z: the count is 0.",
+        "ms": 5500,
+        "stage": "masquerade",
+        "animation": "count",
+        "props": [
+          "dadbd",
+          "requested mask: z",
+          "mismatch crosses",
+          "count: 0",
+          "row end"
+        ]
+      },
+      {
+        "action": "Featherwhistle places the single-number answer slip 0 beside a closed tally book. Every guest remains in position and no prize is awarded.",
+        "caption": "Return one total. Zero is a proper count too.",
+        "ms": 4500,
+        "stage": "masquerade",
+        "animation": "write",
+        "props": [
+          "answer: 0",
+          "closed tally book",
+          "unchanged guest row"
+        ]
+      }
+    ],
+    "example": {
+      "input": {
+        "guests": "dadbd",
+        "mask": "z"
+      },
+      "expected": 0
+    },
+    "success": "Featherwhistle accepts the exact total. At zero: ‘Nobody wears that mask. Zero is a proper count too.’ Nobody is removed from the line and no winner is selected.",
+    "handoff": "Featherwhistle opens her tally book. ‘Now I need every mask’s total.’ She brings a fresh guest list; the prize can wait.",
+    "reviewNotes": [
+      "Keep lowercase data labels readable even if the Duke costume has a decorative golden D. Each guest counts, including the original wearer.",
+      "The first Run requests z and returns 0; do not silently replace it with the positive d example or treat zero as failure.",
+      "The tally-book encounter receives fresh input, not this returned count. Preview success grants no rewards; preserve all original callable contracts and worked examples."
+    ]
+  },
+  {
+    "id": "masq-tally-book",
+    "title": "Quest 3: The Tally Book",
+    "goal": "Return a dictionary giving the number of appearances of every letter in the supplied string.",
+    "openingScenes": [
+      {
+        "action": "At the afternoon desk, slips slide from Lady Featherwhistle's fan onto the player's festival programme. She gathers them beside an open book; no previous answer is displayed.",
+        "caption": "The Duke is not our entire guest list.",
+        "ms": 4000,
+        "stage": "masquerade",
+        "animation": "move",
+        "props": [
+          "Featherwhistle's fan",
+          "loose slips",
+          "festival programme",
+          "open tally book"
+        ]
+      },
+      {
+        "action": "Featherwhistle sets the slips aside and places a fresh strip labelled a above the empty book. One a-mask stands beside it.",
+        "caption": "A fresh line. Count every letter in it.",
+        "ms": 4000,
+        "stage": "masquerade",
+        "animation": "enter",
+        "props": [
+          "fresh strip: a",
+          "a-mask",
+          "empty tally book"
+        ]
+      },
+      {
+        "action": "The a-mask stays in place while Featherwhistle points to a single book row labelled a. Its count is written as 1.",
+        "caption": "One a-mask: a has count 1.",
+        "ms": 4000,
+        "stage": "masquerade",
+        "animation": "write",
+        "props": [
+          "strip: a",
+          "book row: a",
+          "count: 1"
+        ]
+      },
+      {
+        "action": "An end ribbon appears immediately after a. Featherwhistle lifts the whole book beside a result card showing {\"a\": 1}; the mask remains on the strip.",
+        "caption": "Return the whole book, not just the number.",
+        "ms": 4500,
+        "stage": "masquerade",
+        "animation": "point",
+        "props": [
+          "strip: a",
+          "end ribbon",
+          "result: {\"a\": 1}"
+        ]
+      },
+      {
+        "action": "She sets the example book aside and unfolds a separate alphabet attendance board. No results transfer onto that board.",
+        "caption": "Counts first. Attendance is a different question.",
+        "ms": 3500,
+        "stage": "masquerade",
+        "animation": "move",
+        "props": [
+          "closed example book",
+          "alphabet attendance board",
+          "festival programme"
+        ]
+      }
+    ],
+    "example": {
+      "input": {
+        "guests": "a"
+      },
+      "expected": {
+        "a": 1
+      }
+    },
+    "success": "After a passing Submit, Featherwhistle accepts the accurate book: 'Every mask accounted for.' An empty dictionary stays empty; only letters actually present receive entries.",
+    "handoff": "Featherwhistle unfolds her alphabet board. 'A fresh line next. Is every letter here for tonight's spell?'",
+    "reviewNotes": [
+      "First public Run tally-one matches inventory and the passed draft verification record exactly.",
+      "The opening is a storyboard of the public a example, not a captured execution trace. Its only displayed count is a: 1.",
+      "Dictionary order does not matter. No one-pass grading restriction, saved inventory item, or cross-question input dependency is added.",
+      "Success preview is demonstration only; the shared player must not simulate a genuine Submit or grant rewards."
+    ]
+  },
+  {
+    "id": "masq-every-letter",
+    "title": "Quest 4: The Spell of Every Letter",
+    "goal": "Return True if the supplied string contains every lowercase letter from a to z at least once, and False otherwise.",
+    "openingScenes": [
+      {
+        "action": "Afternoon light falls across the desk. Lady Featherwhistle sets a scroll labelled Midnight spell beside the programme; her wand rests on a cushion.",
+        "caption": "Tonight's spell needs every letter. Let's check ahead.",
+        "ms": 4500,
+        "stage": "masquerade",
+        "animation": "point",
+        "props": [
+          "afternoon window",
+          "Midnight spell scroll",
+          "resting wand",
+          "festival programme"
+        ]
+      },
+      {
+        "action": "She unfolds a board with one labelled square for each lowercase letter a through z. A fresh strip labelled leetcode lies below it; no squares are marked yet.",
+        "caption": "Every letter needs to appear at least once.",
+        "ms": 4000,
+        "stage": "masquerade",
+        "animation": "enter",
+        "props": [
+          "alphabet board: a–z",
+          "fresh strip: leetcode",
+          "resting wand"
+        ]
+      },
+      {
+        "action": "Three e-mask tokens from the fixed leetcode strip point toward the same e square. The a square remains unmarked; no token changes its letter.",
+        "caption": "Another e cannot fill the a square.",
+        "ms": 4500,
+        "stage": "masquerade",
+        "animation": "compare",
+        "props": [
+          "strip: leetcode",
+          "three e-masks",
+          "e square",
+          "unmarked a square"
+        ]
+      },
+      {
+        "action": "Show the completed presence board for leetcode with only c, d, e, l, o and t marked. All other squares stay unmarked. A report card reads False beside the resting wand.",
+        "caption": "Some letters are missing. Return False.",
+        "ms": 5000,
+        "stage": "masquerade",
+        "animation": "point",
+        "props": [
+          "strip: leetcode",
+          "marked: c d e l o t",
+          "report: False",
+          "resting wand"
+        ]
+      },
+      {
+        "action": "Featherwhistle files the example report without changing the board or raising the wand. She places a blank originality shortlist on the desk in the same afternoon light.",
+        "caption": "An honest report. Next, a different duty.",
+        "ms": 3500,
+        "stage": "masquerade",
+        "animation": "move",
+        "props": [
+          "filed example report",
+          "blank shortlist",
+          "resting wand",
+          "afternoon window"
+        ]
+      }
+    ],
+    "example": {
+      "input": {
+        "sentence": "leetcode"
+      },
+      "expected": false
+    },
+    "success": "After a passing Submit, Featherwhistle says, 'Now I know where we stand.' False leaves letters missing. True records readiness. In either case the wand stays down: casting is for midnight, not this afternoon check.",
+    "handoff": "'Attendance noted. Who has a mask nobody copied?' Featherwhistle lays out a fresh guest strip for the shortlist.",
+    "reviewNotes": [
+      "First public Run letters-leetcode matches inventory and the passed draft verification record exactly.",
+      "The completed storyboard board marks exactly c, d, e, l, o and t; it is not a per-step execution trace.",
+      "The input contract excludes empty strings, spaces and capitals. Repeats do not replace missing letters.",
+      "Midnight remains future context; neither result casts the spell, recruits guests, or advances the clock past sunset.",
+      "A correct False is successful reporting, not failure. Shared preview controls grant no rewards."
+    ]
+  },
+  {
+    "id": "masq-one-of-a-kind",
+    "title": "Quest 5: One of a Kind?",
+    "goal": "Return the positions, starting at 0, of all letters that appear exactly once in the supplied string, in increasing order.",
+    "openingScenes": [
+      {
+        "action": "Lady Featherwhistle stretches a velvet rope before the slightly better chair and raises a blank shortlist. The chair remains empty.",
+        "caption": "The chair can wait. First, a proper shortlist.",
+        "ms": 4000,
+        "stage": "masquerade",
+        "animation": "move",
+        "props": [
+          "slightly better chair",
+          "velvet rope",
+          "blank shortlist"
+        ]
+      },
+      {
+        "action": "She lays down a fresh aabb strip. Four mask tokens stand above fixed position tags 0, 1, 2 and 3, left to right.",
+        "caption": "Return positions, starting at zero. Keep their order.",
+        "ms": 4500,
+        "stage": "masquerade",
+        "animation": "enter",
+        "props": [
+          "fresh strip: aabb",
+          "positions: 0 1 2 3",
+          "blank shortlist"
+        ]
+      },
+      {
+        "action": "A completed count book reads a: 2 and b: 2. A dotted line joins the a masks at positions 0 and 1; another joins the b masks at positions 2 and 3. No mask moves.",
+        "caption": "A copy anywhere counts, even behind you.",
+        "ms": 5000,
+        "stage": "masquerade",
+        "animation": "compare",
+        "props": [
+          "strip: aabb",
+          "positions: 0 1 2 3",
+          "counts: a: 2, b: 2",
+          "pair markers"
+        ]
+      },
+      {
+        "action": "Featherwhistle points from both paired groups to the blank shortlist. A result card reads []; every mask stays at its original position.",
+        "caption": "Nobody appears just once. Return an empty list.",
+        "ms": 4500,
+        "stage": "masquerade",
+        "animation": "point",
+        "props": [
+          "strip: aabb",
+          "paired masks",
+          "blank shortlist",
+          "result: []"
+        ]
+      },
+      {
+        "action": "She sets the empty example shortlist aside and turns toward the chair-side judging desk. The rope stays in place; a fresh, face-down guest strip waits there.",
+        "caption": "All eligible positions here. Only the first next time.",
+        "ms": 4500,
+        "stage": "masquerade",
+        "animation": "move",
+        "props": [
+          "empty example shortlist",
+          "judging desk",
+          "roped-off chair",
+          "fresh face-down strip"
+        ]
+      }
+    ],
+    "example": {
+      "input": {
+        "guests": "aabb"
+      },
+      "expected": []
+    },
+    "success": "After a passing Submit, Featherwhistle accepts the accurate shortlist, including []. 'No nominees is still an answer.' The chair remains unawarded whether the list is empty or not; this duty selects no winner.",
+    "handoff": "At the judging desk, Featherwhistle offers a fresh line. 'Now just the first eligible position—or -1 if there isn't one.'",
+    "reviewNotes": [
+      "First public Run kind-pairs matches inventory and the passed draft verification record exactly.",
+      "The opening count book is for aabb only: a: 2, b: 2. This is a storyboard, not a captured execution trace.",
+      "This question returns all qualifying positions in increasing order; empty input or no unique letters returns [], never -1.",
+      "The -1 handoff belongs only to the next boss's fresh input. Neither this shortlist nor the prior attendance result supplies that call.",
+      "Do not award the chair or imply a later winner. Shared success previews are demonstrations, not genuine grading."
+    ]
+  },
+  {
+    "id": "boss-prize-originality",
+    "title": "Boss: The Prize of Originality",
+    "goal": "Return the position of the first letter that appears exactly once in the whole string, or -1 if there is none.",
+    "openingScenes": [
+      {
+        "action": "At the afternoon masquerade, Lady Featherwhistle holds her fan across one ribboned chair. The player carries the festival programme; the chair stays empty.",
+        "caption": "One chair. No diplomatic squeezing.",
+        "ms": 3500,
+        "stage": "masquerade",
+        "animation": "point",
+        "props": [
+          "Lady Featherwhistle",
+          "ribboned chair",
+          "fan",
+          "festival programme"
+        ]
+      },
+      {
+        "action": "Featherwhistle sets aside the old shortlist and presents a fresh card labeled s: leetcode. Eight masked guests stand in a fixed row, with position tags 0 through 7 below them.",
+        "caption": "Fresh line. Find the first mask nobody copied.",
+        "ms": 4500,
+        "stage": "masquerade",
+        "animation": "enter",
+        "props": [
+          "fresh line: leetcode",
+          "positions: 0 1 2 3 4 5 6 7",
+          "old shortlist aside"
+        ]
+      },
+      {
+        "action": "Keep the entire leetcode row visible. Connect all three e masks with a shared outline while leaving every guest in their original position. A bracket under the whole row marks the scope of the check.",
+        "caption": "A copy anywhere rules that mask out.",
+        "ms": 4500,
+        "stage": "masquerade",
+        "animation": "compare",
+        "props": [
+          "leetcode",
+          "whole-line bracket",
+          "matching e masks",
+          "fixed position tags"
+        ]
+      },
+      {
+        "action": "Label the unchanged row Public example. Outline the lone l at position 0. A connector runs from its position tag, not its mask, to a separate answer card labeled integer: 0.",
+        "caption": "The first guest qualifies. Return position 0.",
+        "ms": 4500,
+        "stage": "masquerade",
+        "animation": "point",
+        "props": [
+          "Public example: leetcode",
+          "mask: l",
+          "position: 0",
+          "answer integer: 0"
+        ]
+      },
+      {
+        "action": "Replace the example card with a separately labeled Public example: aabb. Outline the two matching pairs. Show answer integer: -1 beside the still-empty chair; no guest is selected.",
+        "caption": "No unique mask? Return -1. No winner.",
+        "ms": 4500,
+        "stage": "masquerade",
+        "animation": "compare",
+        "props": [
+          "Public example: aabb",
+          "matching pairs",
+          "answer integer: -1",
+          "unclaimed chair"
+        ]
+      }
+    ],
+    "example": {
+      "input": {
+        "s": "leetcode"
+      },
+      "expected": 0
+    },
+    "success": "For a passing Submit with an eligible position, that guest receives the chair, including position 0. For -1, nobody wins: the chair remains empty. Featherwhistle says, 'An honest result. The chair can enjoy its own company.'",
+    "handoff": "Featherwhistle points to the sunset joust on your programme. 'Prize or no prize, Herald Pip needs a careful pair of eyes.' A fresh score awaits at his desk.",
+    "reviewNotes": [
+      "First public Run is prize-leetcode; the separate aabb opening is public Run prize-pairs. Both match the saved independent verification.",
+      "The old shortlist is not this input. The programme is a story prop, not an inventory requirement.",
+      "Afternoon masquerade follows the midnight-spell readiness check; do not advance the clock past sunset.",
+      "Never treat -1 as the final guest or award a chair for it. The handoff happens separately from the computed outcome.",
+      "Offline success preview is demonstration only; no rewards or unlocks. Shared integration retains existing grading and worked-example data."
+    ]
+  }
+]

@@ -1,0 +1,23 @@
+Command: node --test tests/unit/island-festival-masquerade.test.ts
+✔ Masquerade owns exactly six approved IDs in two groups of three (0.652583ms)
+✔ approved mock projection remains exact, with no authoring-only fields (6.687042ms)
+✔ all island server/public packs, existing worked examples and question cards stay byte-identical (0.805833ms)
+✔ masq-mirror-spell: readable five-scene tableau and unchanged first Run example (0.130583ms)
+✔ masq-how-many-dukes: readable five-scene tableau and unchanged first Run example (0.057ms)
+✔ masq-tally-book: readable five-scene tableau and unchanged first Run example (0.05375ms)
+✔ masq-every-letter: readable five-scene tableau and unchanged first Run example (0.050458ms)
+✔ masq-one-of-a-kind: readable five-scene tableau and unchanged first Run example (0.084625ms)
+✔ boss-prize-originality: readable five-scene tableau and unchanged first Run example (0.067209ms)
+✔ public payload excludes solutions, source keys and normalized reference programs (1.519167ms)
+✔ empty palindrome result leaves magic shut; ordinary entrance is a distinct later action (0.109625ms)
+✔ afternoon readiness never casts the midnight spell, for False or True (0.064459ms)
+✔ zero, empty shortlist and minus-one are exact outcomes, not missing results (0.073875ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 82.16975
+Exit code: 0
