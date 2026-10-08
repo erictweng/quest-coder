@@ -1,5 +1,5 @@
 import type { Challenge } from "../../lib/game-types";
-import { tutorialWorkflow } from "../../lib/tutorial-workflow-content";
+import { tutorialWorkflow, tutorialCard } from "../../lib/tutorial-workflow-content";
 import { QuestionCard } from "./question-card";
 
 /* Journal pages are parchment: every text colour here is an ink token (see MEDIEVAL_TEXT_PAIRS). */
@@ -18,7 +18,7 @@ export function ProblemDetails({ challenge, attempts, helpUsed }: { challenge: C
     <div>
       <p className={`m-0 text-xs uppercase tracking-[0.2em] ${INK_MUTED}`}>Problem statement</p>
       <h3 className={`mt-1 text-xl font-bold ${INK}`}>{challenge.title}</h3>
-      {teaching ? <><QuestionCard challenge={challenge} plain={teaching.goal} flavour={teaching.hook} tone="ink" /><p className={`m-0 mt-4 text-xs uppercase tracking-[0.2em] ${INK_MUTED}`}>Story & explanation</p><div className={`mq-reading ${INK}`} data-testid="problem-statement">{teaching.notebook.map((paragraph, i) => <p key={i} style={{ whiteSpace: "pre-line", overflowWrap: "anywhere" }}>{paragraph.replace(/\*\*/g, "").replace(/```(?:text|python)?\n?/g, "").replace(/`/g, "")}</p>)}</div></> : <><p className={`mq-reading mt-2 ${INK}`} style={{ whiteSpace: "pre-line" }} data-testid="problem-statement">{problem.statement}</p><p className="mq-reading mt-3 border-l-4 border-[var(--mq-inkRuby)] pl-3 text-[var(--mq-inkRuby)]" style={{ whiteSpace: "pre-line" }} data-testid="problem-story">{problem.gamifiedStatement}</p></>}
+      {teaching ? <><QuestionCard challenge={challenge} plain={teaching.goal} flavour={teaching.hook} detail={tutorialCard(challenge.id)} tone="ink" /><p className={`m-0 mt-4 text-xs uppercase tracking-[0.2em] ${INK_MUTED}`}>Story & explanation</p><div className={`mq-reading ${INK}`} data-testid="problem-statement">{teaching.notebook.map((paragraph, i) => <p key={i} style={{ whiteSpace: "pre-line", overflowWrap: "anywhere" }}>{paragraph.replace(/\*\*/g, "").replace(/```(?:text|python)?\n?/g, "").replace(/`/g, "")}</p>)}</div></> : <><p className={`mq-reading mt-2 ${INK}`} style={{ whiteSpace: "pre-line" }} data-testid="problem-statement">{problem.statement}</p><p className="mq-reading mt-3 border-l-4 border-[var(--mq-inkRuby)] pl-3 text-[var(--mq-inkRuby)]" style={{ whiteSpace: "pre-line" }} data-testid="problem-story">{problem.gamifiedStatement}</p></>}
     </div>
     <dl className="m-0 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
       <InkStat label="Runtime" value="Python 3" />

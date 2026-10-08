@@ -58,7 +58,16 @@
 .mq-question-card dt { font-weight: 700; text-transform: uppercase; letter-spacing: .08em; font-size: .75rem; }
 .mq-question-card dd { margin: 0; min-width: 0; }
 .mq-question-card ul { margin: 0; padding-left: 1.1rem; }
-.mq-question-card code { white-space: normal; overflow-wrap: anywhere; font-variant-ligatures: none; font-feature-settings: "calt" 0; }
+/* Numbered steps: the app's CSS reset strips list markers, so restore them explicitly. */
+.mq-question-card__steps { margin: 0; padding-left: 1.4rem; display: grid; gap: 4px; list-style: decimal outside; }
+.mq-question-card__steps li { display: list-item; padding-left: 2px; }
+.mq-question-card__steps li::marker { color: var(--mq-gold); font-family: var(--mq-digits), var(--mq-font), monospace; }
+.mq-question-card--ink .mq-question-card__steps li::marker { color: var(--mq-inkRuby); }
+.mq-question-card ul { list-style: disc outside; }
+.mq-question-card ul li { display: list-item; }
+.mq-question-card .mq-question-card__why { margin: 6px 0 0; }
+.mq-question-card dt { line-height: 1.9; }
+.mq-question-card code { white-space: normal; overflow-wrap: anywhere; font-family: ui-monospace, Menlo, monospace; font-variant-ligatures: none; font-feature-settings: "calt" 0; }
 .mq-question-card--stone { color: var(--mq-text); border: 2px solid var(--mq-oak); background: var(--mq-stone2); padding: 10px 12px; }
 .mq-question-card--stone dt, .mq-question-card--stone .mq-question-card__plain b { color: var(--mq-gold); }
 .mq-question-card--stone .mq-question-card__flavour { color: var(--mq-textMuted); font-style: italic; }

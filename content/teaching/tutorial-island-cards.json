@@ -1,0 +1,397 @@
+{
+  "dragon-chests-wanted": {
+    "plain": "Hand back how many chests Marigold wants, which is always exactly one.",
+    "steps": [
+      "You start with nothing: the function gets no list and no numbers to count.",
+      "Marigold's rule never changes. She takes exactly one chest, never two, because she is picky, not greedy.",
+      "You are not picking a chest or counting its coins yet. The answer is a number of chests.",
+      "Use `return` to hand the integer `1` back to whoever called `chests_wanted`. Printing it is not the same as returning it."
+    ],
+    "inputs": [
+      "`chests_wanted` takes no arguments, so there is nothing to read."
+    ],
+    "output": "One int, `1`: the number of chests Marigold wants. It is the number `1`, not the text `\"1\"`, and not a coin count.",
+    "why": "The call `chests_wanted()` passes nothing in. Marigold's rule is always one chest, so the function hands back the integer 1."
+  },
+  "dragon-count-one-chest": {
+    "plain": "Add up the coins in every pouch of one chest and return that total.",
+    "steps": [
+      "Start the coin count at `0`, because no pouches have been read yet.",
+      "Go through the pouches from left to right and add each pouch's coins to the count. Every pouch counts exactly once.",
+      "An empty pouch shows `0`. It adds nothing, but keep going to the next pouch. Marigold only has eight claws, so you do the counting.",
+      "After the last pouch, stop and return the count as one int. That is the number of coins, not the number of pouches."
+    ],
+    "inputs": [
+      "`chest` is a `list[int]` of 1 to 50 pouches, and each number is how many coins that pouch holds, from 0 to 100."
+    ],
+    "output": "One int: the total number of coins in the chest. It is a coin count, not how many pouches there are, and it is `0` if every pouch is empty.",
+    "why": "Start the count at 0. The first pouch adds 2, so the count is 2. The second pouch adds 3, so it is 5. The third pouch adds 4, so it is 9. No pouches are left, so return 9."
+  },
+  "dragon-ooh-shiny": {
+    "plain": "Look at every chest total and return the biggest number.",
+    "steps": [
+      "Start with a remembered best of `0`. No total is below `0`, so this start never beats a real total.",
+      "Read the totals from left to right. When a total is MORE than the remembered best, it becomes the new best. Ooh, shiny!",
+      "A smaller total does not change the best. A tie does not either, because equal is not more.",
+      "After the last total, return the remembered best as one int. Return the amount itself, not its position, not the sum of all totals, and not simply the last total you read."
+    ],
+    "inputs": [
+      "`totals` is a `list[int]` of 1 to 50 chest totals, and each one is a full coin count from 0 to 5,000."
+    ],
+    "output": "One int: the biggest total in the list. It is a coin amount, not a position, and it is `0` when every total is `0`, which is a real answer.",
+    "why": "The best starts at 0. Next, 6 is more than 0, so the best becomes 6. Then 10 is more than 6, so the best becomes 10. Then 8 is less than 10, so the best stays 10. The list is finished, so return 10."
+  },
+  "dragon-whole-queue": {
+    "plain": "Count the coins in every villager's chest and hand back a list of those totals, one per chest, in queue order.",
+    "steps": [
+      "The village stands in a queue. Each villager holds one chest, and each chest holds one or more pouches. A pouch's number is how many coins are inside; `0` means an empty pouch.",
+      "Take the first chest. Start its count at 0, then add every pouch in that chest. That sum is this villager's total.",
+      "Write that total down, then start the next chest from 0 again. Each villager gets their own count, so a neighbour's coins never carry over. Marigold has only eight claws, so one chest at a time.",
+      "Stop after the last chest. Return a list of ints with one total per chest, in the same order as the queue. Do not sort the totals or add them all into one big number."
+    ],
+    "inputs": [
+      "`accounts`: a list of 1 to 50 chests, where each chest is a list of 1 to 50 pouches and each pouch holds 0 to 100 coins."
+    ],
+    "output": "A list of ints, one per chest, giving each chest's coin total in queue order; a chest of empty pouches still gets its own `0`, and the answer is never one combined number for the whole village.",
+    "why": "The first chest holds pouches of 1 and 5. Start at 0: 0 + 1 = 1, then 1 + 5 = 6, so write down 6. The second chest starts fresh at 0, not at 6: 0 + 7 = 7, then 7 + 3 = 10, so write down 10. No chests are left, so the list in queue order is 6, then 10."
+  },
+  "boss-big-pick": {
+    "plain": "Add up the coins in each villager's chest and return the biggest of those chest totals.",
+    "steps": [
+      "Every villager queues with one chest of pouches, and every pouch holds 1 to 100 coins. A chest's total is all of its pouches added together.",
+      "Count each chest on its own, starting from 0, so no villager's coins get mixed with a neighbour's.",
+      "Keep a best-so-far total. When a finished chest total is MORE than the best so far, it becomes the new best. A tie changes nothing, because the best total stays the same number. Marigold is picky, not greedy.",
+      "Stop after the last chest. Return the richest chest's coin total as one int."
+    ],
+    "inputs": [
+      "`accounts`: a list of 1 to 50 chests, where each chest is a list of 1 to 50 pouches and each pouch holds 1 to 100 coins."
+    ],
+    "output": "One int: the coin total of the richest chest, not that chest's position in the queue, not a list of every total, and not all the village's coins added together.",
+    "why": "The best so far starts at 0. The first chest is 1 + 2 + 3 = 6. 6 is more than 0, so the best becomes 6. The second chest starts again from 0: 3 + 2 + 1 = 6. 6 is not more than 6, it is a tie, so the best stays 6. No chests are left, so return 6."
+  },
+  "goblin-peek-last-coin": {
+    "plain": "Return the last digit, the one furthest right, of a whole number.",
+    "steps": [
+      "You get one whole number, 0 or bigger.",
+      "Take out as many full groups of ten as fit. What is left over is always the last digit, because everything before it is a whole number of tens.",
+      "Only peek: do not remove digits, count them, or add them up. Grizzle only ever reads the very last coin.",
+      "Return that digit as an int from 0 to 9. A one-digit number is its own last digit, and a number ending in zero returns `0`."
+    ],
+    "inputs": [
+      "`n`: an int from 0 to 2,147,483,647, the number Grizzle wants read; it is never negative."
+    ],
+    "output": "One int from 0 to 9: the last digit of `n`, not how many digits it has and not their sum; `0` is a correct answer when `n` ends in zero.",
+    "why": "1234 holds 123 full groups of ten, which is 1230. Then 1234 minus 1230 leaves 4. That leftover is the last digit, so return 4."
+  },
+  "goblin-snip": {
+    "plain": "Clip the last digit off Grizzle's number and give back the whole number that is left.",
+    "steps": [
+      "You get one whole number `n`, zero or more, written out in digits like a gold count.",
+      "Grizzle's claw snips off only the digit at the far right, exactly once. Every other digit stays, in the same order.",
+      "Keep what is left, not the clipped digit. If `n` has only one digit, nothing is left, so the answer is `0`. That `0` is a correct answer, not a mistake.",
+      "Return the leftover number as an int, not a decimal and not text."
+    ],
+    "inputs": [
+      "`n`: an int from 0 to 2,147,483,647, the number Grizzle wants snipped."
+    ],
+    "output": "One int: `n` with its last digit removed. It is the leftover number, not the digit you clipped, and it is `0` when `n` has only one digit.",
+    "why": "Start with 1234. The digit on the far right is 4, so the claw clips it off. The digits left behind are 1, 2 and 3, still in their order, which reads 123. The clipped 4 is thrown away, so return 123."
+  },
+  "goblin-digit-stew": {
+    "plain": "Add up every digit of the number and return that total.",
+    "steps": [
+      "You get one whole number `n`, zero or more. The stew starts empty, at a total of `0`.",
+      "Peek at the digit on the far right, drop its value into the stew, then snip it off so the next digit becomes the last one. Each digit goes in once, including repeats and zeros. A zero adds nothing but does not end the cooking.",
+      "Keep going until no digits remain, meaning the working number is `0`. If `n` starts at `0`, there is nothing to add and the stew stays `0`.",
+      "Return the total as an int, even if it has several digits. Do not add up the answer's digits a second time."
+    ],
+    "inputs": [
+      "`n`: an int from 0 to 2,147,483,647, the number whose digits go into the stew."
+    ],
+    "output": "One int: the sum of all of `n`'s digits. It is a sum, not how many digits there are, and it is `0` when `n` is `0`.",
+    "why": "Start with 1234 and a stew of 0. Add the last digit 4: the stew is 4, and the number left is 123. Add 3: the stew is 7, leaving 12. Add 2: the stew is 9, leaving 1. Add 1: the stew is 10, leaving 0, so no digits remain. Return 10."
+  },
+  "goblin-tax-form": {
+    "plain": "Multiply all the digits together, add all the digits together, and return the first result minus the second.",
+    "steps": [
+      "You get one positive whole number `n`. The form has two boxes: the multiply box starts at `1`, and the add box starts at `0`. Multiply starts at `1` because multiplying by `1` changes nothing, while `0` would wipe out everything.",
+      "Take the digits one at a time from the right. Multiply each digit into the first box and add the same digit into the second box. Use every digit, including repeats and zeros. A zero digit makes the multiply box `0`, and that is fine.",
+      "When every digit has been used, subtract the add box from the multiply box, once.",
+      "Return that difference as an int. It can be `0` or even negative, for example when a digit is `0`, and those are correct answers."
+    ],
+    "inputs": [
+      "`n`: an int from 1 to 100,000, the number on Grizzle's tax form; `0` alone is never given."
+    ],
+    "output": "One int: the product of the digits minus the sum of the digits. It is the difference, not either box on its own, and it may be negative.",
+    "why": "Start with 234, a multiply box of 1 and an add box of 0. The last digit is 4: the boxes become 4 and 4, and 23 is left. Next digit 3: the boxes become 12 and 7, and 2 is left. Last digit 2: the boxes become 24 and 9, and 0 is left, so every digit is used. Return 24 minus 9, which is 15."
+  },
+  "goblin-digits-divide": {
+    "plain": "Count how many of the digits in `num` divide the whole of `num` with nothing left over.",
+    "steps": [
+      "Start with the whole number `num` and a tally of 0. Keep the original safe: every digit is checked against the whole `num`, never against a shortened copy.",
+      "Look at the digits one at a time. A digit counts when the whole `num` splits into equal groups of that digit with nothing left over, that is, a remainder of 0.",
+      "Count every position, so a digit that appears twice can score twice. A digit that leaves a remainder scores nothing. `num` never has a 0 digit, so you never divide by zero.",
+      "Stop when every digit has been checked. Return the tally as an int, not the digits or their sum. A tally of 0 is a correct answer too."
+    ],
+    "inputs": [
+      "`num`: an int from 1 to 1,000,000,000 that never contains a 0 digit, which is Grizzle's whole gold count."
+    ],
+    "output": "One int: how many digit positions divide `num` evenly. It is a count, not a digit and not a sum, and it can be 0.",
+    "why": "121 has the digits 1, 2 and 1. Test each one against the whole 121. The right-hand 1 leaves 0 over, so the tally becomes 1. The 2 leaves 1 over, because 121 is odd, so no mark. The left-hand 1 leaves 0 over, so the tally becomes 2. Every digit is checked, so the answer is 2."
+  },
+  "boss-shrinking-spell": {
+    "plain": "Keep adding up the digits of `num` until only one digit is left, and return that digit.",
+    "steps": [
+      "Start with `num`. If it is already a single digit, 0 to 9, it is its own lucky number, so hand it straight back unchanged.",
+      "Otherwise add up all of its digits to make a new number. Each round starts a fresh total at 0, so old sums never leak in.",
+      "If the new number still has two or more digits, do another full round on it. Zero digits are allowed here and add nothing, so 10 becomes 1.",
+      "Stop as soon as one digit is left. Return that digit as an int, not the number of rounds it took."
+    ],
+    "inputs": [
+      "`num`: an int from 0 to 2,147,483,647, which is Grizzle's far-too-long gold count."
+    ],
+    "output": "One int from 0 to 9: the single lucky digit left at the end. It is the digit itself, not how many rounds it took.",
+    "why": "38 has two digits, so stir one round: 3 + 8 = 11. 11 still has two digits, so stir a fresh round: 1 + 1 = 2. 2 is a single digit, so stop and return 2."
+  },
+  "wobble-read-dance-card": {
+    "plain": "Count how many letters are on Sir Wobblesworth's Dance Card and return that number of steps.",
+    "steps": [
+      "Start at 0 steps. The card is a string of letters, and every letter is exactly one step.",
+      "Visit the letters one at a time from left to right, adding 1 for each. Repeats count every time, and opposite moves like `U` then `D` still count as 2 steps. They do not cancel out.",
+      "Do not follow the route or work out where he ends up. This quest only counts letters.",
+      "Stop at the end of the card and return the count as an int. A blank card `\"\"` gives 0, which is a correct answer: straight to bed."
+    ],
+    "inputs": [
+      "`card`: a str of 0 to 1,000 letters, each `U`, `D`, `L` or `R`, one letter per dance step."
+    ],
+    "output": "One int: the number of letters on the card, which is the number of steps. It is a count, not a position on the dance floor.",
+    "why": "The card `URDL` has four letters. Start at 0. `U` makes 1, `R` makes 2, `D` makes 3 and `L` makes 4. The card is finished, so return 4."
+  },
+  "wobble-so-many-lefts": {
+    "plain": "Count how many letters on Sir Wobblesworth's Dance Card are the letter you are asked to find, and return that number.",
+    "steps": [
+      "Start with a tally of 0. You get the card, a row of movement letters, and one letter to look for.",
+      "Read every letter on the card, from first to last. When a card letter is exactly the same as the one you are looking for, add 1 to the tally. He swears he only went left once, so the card gets to settle it.",
+      "Any other letter adds nothing, and it does not take a match away. The letter to find may be U, D, L or R, not always L.",
+      "Stop when the card ends. Return the tally as an int. A blank card gives `0`, and `0` is a correct answer, not a failure."
+    ],
+    "inputs": [
+      "`card` is a string of 0 to 1,000 capital letters, each `U`, `D`, `L` or `R`: the steps written on the Dance Card.",
+      "`letter` is a string holding exactly one capital letter, `U`, `D`, `L` or `R`: the step you are counting."
+    ],
+    "output": "One int: how many letters on the card match `letter`. It is a count, not a position on the map, and counting does not move the knight.",
+    "why": "We look for `L`. The tally starts at 0. `L` matches, so the tally is 1. `U` does not match, so it stays 1. `L` matches, so it is 2. The next `L` matches, so it is 3. `R` does not match, so it stays 3. The card is over, so the answer is 3, not the single left he claimed."
+  },
+  "wobble-one-step": {
+    "plain": "Move Sir Wobblesworth one tile in the direction of one letter and return the tile he lands on as an `(x, y)` pair.",
+    "steps": [
+      "Start at the tile you are given: `x` is how far right he stands, and `y` is how far up he stands.",
+      "Read the one letter. `U` moves him one tile up, so `y` goes up by 1. `D` moves him one tile down, so `y` goes down by 1. The map is drawn like a maths graph, so up means a bigger `y`.",
+      "`R` moves him one tile right, so `x` goes up by 1. `L` moves him one tile left, so `x` goes down by 1. L is a step, not a turn, and only one of the two numbers changes.",
+      "Take that one step, then stop. There are no walls. Return the new tile as the tuple `(x, y)`, horizontal number first."
+    ],
+    "inputs": [
+      "`x` and `y` are ints from -1,000 to 1,000: the tile he stands on now, `x` across and `y` up.",
+      "`step` is one capital letter, `U`, `D`, `L` or `R`: the single move to make."
+    ],
+    "output": "A tuple pair of two ints, `(x, y)`: the tile after the one step, horizontal number first. It is not a list and not `True` or `False`.",
+    "why": "He starts on `x = 2`, `y = 1`. The letter is `L`, one tile left, so `x` goes from 2 down to 1. Left and right never touch `y`, so `y` stays 1. He lands on `(1, 1)`."
+  },
+  "wobble-whole-dance": {
+    "plain": "Start Sir Wobblesworth on his doormat at `(0, 0)`, follow every letter on the Dance Card, and return the tile where he finishes as an `(x, y)` pair.",
+    "steps": [
+      "Start once on the doormat: `x` is 0 and `y` is 0.",
+      "Read the card from left to right. Each letter is one tile, using the same moves as the last quest: `U` adds 1 to `y`, `D` takes 1 from `y`, `R` adds 1 to `x`, `L` takes 1 from `x`.",
+      "Keep where the last step left him before taking the next one. Passing the doormat or visiting a tile again does not end the dance, and there are no walls.",
+      "Stop only when the card runs out. Return the final tile as the tuple `(x, y)`. A blank card leaves him on the doormat, so the answer is `(0, 0)`."
+    ],
+    "inputs": [
+      "`path` is a string of 0 to 1,000 capital letters, each `U`, `D`, `L` or `R`: the whole Dance Card, read in order."
+    ],
+    "output": "A tuple pair of two ints, `(x, y)`: his final tile, horizontal number first. Any tile is a valid answer, even one far from home or with negative numbers.",
+    "why": "He starts at `(0, 0)`. `U` takes him to `(0, 1)`. `U` again takes him to `(0, 2)`. `R` takes him to `(1, 2)`. `D` takes him to `(1, 1)`. `L` takes him to `(0, 1)`. The card is over, so he finishes one tile north of his doormat at `(0, 1)`."
+  },
+  "boss-home-yet": {
+    "plain": "Follow every step on Sir Wobblesworth's Dance Card, then say `True` if he ends on his doormat or `False` if he ends anywhere else.",
+    "steps": [
+      "Start on the doormat at `(0, 0)`: `x` is how far right he is, `y` is how far up he is. Both begin at 0.",
+      "Read the card letter by letter, in order. `\"U\"` adds 1 to `y`, `\"D\"` takes 1 from `y`, `\"R\"` adds 1 to `x`, `\"L\"` takes 1 from `x`. Each letter is exactly one tile, and there are no walls.",
+      "Do not stop early. Passing the doormat halfway through does not count, because only where he stands after the LAST letter matters. Don't skip, add or change any step.",
+      "When the card is finished, he is home only if both `x` and `y` are back to 0. Return `True` if so, otherwise `False`. A `False` answer is a correct answer too: hand back a bool, not his coordinates and not the text \"False\"."
+    ],
+    "inputs": [
+      "`moves` is a str of 1 to 20,000 capital letters, each `\"U\"`, `\"D\"`, `\"L\"` or `\"R\"`, and it is the Dance Card he follows in order."
+    ],
+    "output": "One bool: `True` if he finishes on his doormat at `(0, 0)`, otherwise `False`. It is a yes-or-no answer, not his position and not a word of text.",
+    "why": "He starts at `x` 0, `y` 0. `\"U\"` moves him up one tile, so `y` becomes 1. `\"D\"` moves him back down, so `y` is 0 again. The card is finished, `x` never changed from 0, and `y` is 0, so he is on his doormat: return `True`."
+  },
+  "masq-mirror-spell": {
+    "plain": "Find the first guess in the list that reads the same forwards and backwards and return that word, or return `\"\"` if no guess does.",
+    "steps": [
+      "Check the guesses in the order the guests shout them. Don't sort them and don't change any letters.",
+      "For each guess, read the whole word backwards. If the backwards copy is exactly the same word, it is a match, called a palindrome. A one-letter word always matches itself.",
+      "Stop at the very first match, even if a later word would also work. `return` ends the function on the spot, even in the middle of a loop.",
+      "Return the matching word itself, not its position. If every guess fails, return `\"\"`, an empty string with no letters, not a space. That empty answer is correct too: whether the door later opens is just the story, never part of your result."
+    ],
+    "inputs": [
+      "`words` is a list of 1 to 100 str guesses, each made of 1 to 100 lowercase letters, in the order the guests call them out."
+    ],
+    "output": "One str: the first word in `words` that reads the same backwards, or the empty string `\"\"` when nobody matches. It is the word, not its position.",
+    "why": "`\"abc\"` backwards is `\"cba\"`, different, so try the next guess. `\"car\"` backwards is `\"rac\"`, different again. `\"ada\"` backwards is `\"ada\"`, the same word, so this is the first match: stop and return `\"ada\"`. `\"racecar\"` would also work, but it comes later, so it is never checked, and `\"cool\"` isn't looked at either."
+  },
+  "masq-how-many-dukes": {
+    "plain": "Count how many guests in the line wear the mask letter you are asked about and return that number.",
+    "steps": [
+      "Start your count at 0. `guests` is a line of letters, one letter per guest, and `mask` is the one letter Lady Featherwhistle names.",
+      "Look at every guest, one by one. If their letter is exactly the same as `mask`, add 1 to the count. A different letter adds nothing.",
+      "Don't stop at the first match, because another wearer may be farther down the line. Count everyone who matches, including the original Duke, not just his copiers. The asked-for mask does not have to be `\"d\"`.",
+      "After the last guest, return the count as an int. If nobody matches, or the line is empty `\"\"`, the answer is 0, and 0 is a correct answer."
+    ],
+    "inputs": [
+      "`guests` is a str of 0 to 1,000 lowercase letters, where each letter is one guest's mask.",
+      "`mask` is a str holding exactly one lowercase letter, the mask you are counting."
+    ],
+    "output": "One int: how many guests wear that mask. It is a number of guests, not a position in the line.",
+    "why": "The line `\"dadbd\"` has 5 guests and the mask is `\"d\"`. Start at 0. Guest `\"d\"` matches, count 1. Guest `\"a\"` does not, still 1. Guest `\"d\"` matches, count 2. Guest `\"b\"` does not, still 2. Guest `\"d\"` matches, count 3. All 5 guests checked, so return 3: the Duke and two copiers."
+  },
+  "masq-tally-book": {
+    "plain": "Count how many guests wear each mask and hand back a book that pairs every mask with its number.",
+    "steps": [
+      "Start with an empty tally book. Each letter in `guests` is one guest, and the letter is the mask that guest wears.",
+      "Walk down the line once, guest by guest. The first time a mask shows up, write it in the book with the number 1. Every later guest wearing that same mask adds 1 more, because copies still count.",
+      "Only masks that actually appear get an entry. Do not add letters nobody wore, and do not remove or reorder any guest.",
+      "When the line ends, return the whole book as a dictionary, like `{\"d\": 3}` meaning three guests wear d. The order of entries does not matter, and an empty line `\"\"` gives an empty book `{}`."
+    ],
+    "inputs": [
+      "`guests` is a str of 0 to 1,000 lowercase letters, one letter per guest, where each letter is the mask that guest wears."
+    ],
+    "output": "One dictionary whose keys are the masks that appear and whose values are how many guests wear each one, which is a count per mask, not the total crowd size, and `{}` when nobody came.",
+    "why": "The line `dadbd` has 5 guests at positions 0 to 4. Guest 0 wears d, so d starts at 1. Guest 1 wears a, so a starts at 1. Guest 2 is another d, so d becomes 2. Guest 3 wears b, so b starts at 1. Guest 4 is a third d, so d becomes 3. The line ends, so the book reads d: 3, a: 1, b: 1, which is `{\"d\": 3, \"a\": 1, \"b\": 1}`."
+  },
+  "masq-every-letter": {
+    "plain": "Say `True` if every letter from a to z shows up at least once in the sentence, otherwise say `False`.",
+    "steps": [
+      "Each letter in `sentence` is one guest wearing that letter-mask. The spell needs all 26 letters of the alphabet, a through z, to be at the ball.",
+      "One guest per letter is enough. Extra copies do not help: two Dukes cannot stand in for a missing z. As the statement says, `set()` keeps each letter once, so it shows which different letters came.",
+      "Read the whole sentence first, then count how many different letters turned up and compare that number with 26.",
+      "Return `True` if all 26 letters are there, otherwise `False`. Return a bool, not a count of guests or letters, and a correct `False` is a right answer, not a failure."
+    ],
+    "inputs": [
+      "`sentence` is a str of 1 to 1,000 lowercase letters a to z, with no spaces and no capitals, one letter per guest."
+    ],
+    "output": "One bool: `True` when every letter a to z appears at least once, `False` when any letter is missing, and never the text \"True\" or a number.",
+    "why": "The sentence `thequickbrownfoxjumpsoverthelazydog` has 35 guests. Many masks repeat, like t, h, e and o, but a repeat adds no new letter. Writing each different letter down once gives 26 different letters, a through z, with none missing. 26 out of 26 means everyone came, so the answer is `True`."
+  },
+  "masq-one-of-a-kind": {
+    "plain": "List the positions of every guest whose mask appears exactly once in the whole line, smallest position first.",
+    "steps": [
+      "Positions start at 0, so the first guest is guest 0. First count the whole line with the tally book from Quest 3, which is already in the file, so you know how many guests wear each mask.",
+      "Then go through the positions from front to back. A guest is one of a kind only when the book says their mask appears exactly once. A copy anywhere, earlier or later in the line, rules out every wearer of that mask.",
+      "Collect the positions, not the letters, and keep every match instead of stopping at the first one.",
+      "Return a list of positions in increasing order. If every mask was copied, or the line is empty, return an empty list `[]`, never `-1`."
+    ],
+    "inputs": [
+      "`guests` is a str of 0 to 1,000 lowercase letters, one letter per guest, where each letter is the mask that guest wears."
+    ],
+    "output": "One list of int positions, smallest first, for the guests whose mask nobody copied, which are positions and not mask letters or a count, and an empty list `[]` when there are none.",
+    "why": "First count the whole line `dadbd`: d appears 3 times, a appears 1 time, and b appears 1 time. Then check positions 0 to 4 in order. Position 0 is d with count 3, so skip it. Position 1 is a with count 1, so keep 1. Position 2 is d, skip. Position 3 is b with count 1, so keep 3. Position 4 is d, skip. The kept positions are 1 and 3, so return `[1, 3]`."
+  },
+  "boss-prize-originality": {
+    "plain": "Find the first guest in line whose letter-mask nobody else is wearing, and return that guest's position, or `-1` if every mask has a copy.",
+    "steps": [
+      "Each guest wears one letter-mask, and the guests stand in a fixed line. Positions start at 0, so the first guest is position 0.",
+      "First count how many guests wear each mask across the WHOLE line. You must see everyone before choosing, because a copy can stand behind a guest or far ahead of them.",
+      "Then look from the front of the line. A guest wins only if their mask's count is exactly 1. The first such guest wins, so stop there; a later one-of-a-kind guest cannot beat an earlier one.",
+      "Return the winner's position as an int, not the letter and not a count. If nobody is one of a kind, the answer is `-1`. That means the chair stays empty, and it is a correct answer. Position `0` is a real winner, not a failure."
+    ],
+    "inputs": [
+      "`s`: a string of 1 to 20,000 lowercase letters from `a` to `z`, one letter-mask per guest, in line order."
+    ],
+    "output": "One int: the position of the first guest whose mask appears exactly once in `s`, or `-1` when no mask appears exactly once. It is a position, not the letter itself and not how many guests qualify.",
+    "why": "The line `leetcode` has 8 guests. Counting the whole line: `l` 1, `e` 3, `t` 1, `c` 1, `o` 1, `d` 1. Now look from the front. Position 0 wears `l`, and its count is 1, so nobody copied it. That guest wins straight away, so the answer is 0."
+  },
+  "joust-read-the-shout": {
+    "plain": "Turn one shouted score, which arrives as text like `\"5\"` or `\"-2\"`, into a real whole number and return it.",
+    "steps": [
+      "You get one score written as text. Text that looks like a number is still text: `\"5\"` + `\"1\"` glues into `\"51\"` instead of adding up.",
+      "Read the whole text, every digit, plus the minus sign at the front if there is one. A minus sign means a negative score, so keep it.",
+      "There is only this one shout. Nothing to combine, nothing to add, no other commands.",
+      "Return the same value as an int. `\"-2\"` becomes `-2`, not `2` and not the text `\"-2\"`."
+    ],
+    "inputs": [
+      "`shout`: a str holding a whole number from -30,000 to 30,000, written in digits with a leading `-` when the score is negative."
+    ],
+    "output": "One int with the same value as the text. It is a number, not the text: `5`, not `\"5\"`.",
+    "why": "The herald shouts `\"5\"`, which is text. Reading its digit gives the number 5. Now the King can do sums with it: 5 + 1 = 6, instead of the text glue that would make 51. The answer is 5."
+  },
+  "joust-write-it-down": {
+    "plain": "Write every shouted score on the Royal Scroll as a real number, in the order the shouts arrived, and return the whole list.",
+    "steps": [
+      "Start with a blank scroll, an empty list. Read the shouts from first to last.",
+      "Turn each shout from text into a number, then write it as a new last entry. Earlier scores stay where they are.",
+      "Keep every score: zeros, negatives and repeats all count. Stop after the last shout. No shouts means a blank scroll, so return `[]`. That is a correct answer.",
+      "Return the whole list of ints, oldest first. The scroll picture draws the newest line on top, but in the list the newest score is last."
+    ],
+    "inputs": [
+      "`shouts`: a list of 0 to 1,000 scores written as text, in arrival order, each a whole number from `\"-30000\"` to `\"30000\"`."
+    ],
+    "output": "A list of ints holding the same scores in the same order, oldest first. It is the list itself, not a total, and the scores are numbers, not text.",
+    "why": "Start with a blank scroll. The first shout `\"5\"` becomes the number 5 and goes on the first line. The next shout `\"2\"` becomes 2 and goes after it. No shouts are left, so return `[5, 2]`. The 2 is the newest score: last in the list, top of the scroll picture."
+  },
+  "joust-doesnt-count": {
+    "plain": "Tear the newest score off the Royal Scroll and hand back the scores that are left.",
+    "steps": [
+      "Start with `scroll`, a list of scores written oldest first. The last item, `scroll[-1]`, is the newest score: the top line of the scroll.",
+      "King Bertram objects to that newest score, so it does not count. Remove exactly that one line and nothing else.",
+      "Every older score stays, in the same order, even if some values repeat. Stop after one line is gone.",
+      "Return the shortened list itself, not the number you removed. If the scroll had only one score, the empty list `[]` is the correct answer."
+    ],
+    "inputs": [
+      "`scroll` is a list of 1 to 1,000 integer scores, oldest first, so the newest score is the last item."
+    ],
+    "output": "The same list with its newest score removed, as a list of ints; it is the surviving scores, not the torn-off score, and it may be the empty list `[]`.",
+    "why": "The scroll reads 5, then 2, then 4. The 4 was written last, so it is the top line, and the King tears it off. The older scores 5 and 2 stay in order, so the answer is the list 5, 2."
+  },
+  "joust-crowd-goes-wild": {
+    "plain": "Read the newest score, double it, and write that doubled score as one new line on top of the scroll.",
+    "steps": [
+      "Start with `scroll`, a list of scores written oldest first. The newest score is the last item, `scroll[-1]`, the top line.",
+      "The crowd goes wild, so the newest score counts double. Work out the newest score times two. Negative scores and zero double normally too.",
+      "Write the doubled score as one NEW line at the end of the list. The original newest score stays where it is; you are adding, not replacing.",
+      "Stop after that one new line and return the whole list, not just the doubled number."
+    ],
+    "inputs": [
+      "`scroll` is a list of 1 to 1,000 integer scores, oldest first, so there is always a newest score at the end to read."
+    ],
+    "output": "The same list with one extra int at the end, equal to the old newest score times two; every original score is still there, so the list is one item longer.",
+    "why": "The scroll reads 5, then -2. The newest score is -2. Doubling -2 gives -4, because the crowd cannot make a bad score good. Write -4 as a new line on top and keep 5 and -2, so the answer is the list 5, -2, -4."
+  },
+  "joust-combo": {
+    "plain": "Add the two newest scores together and write their sum as one new line on top of the scroll.",
+    "steps": [
+      "Start with `scroll`, a list of at least two scores written oldest first. The two newest scores are the last two items, `scroll[-1]` and `scroll[-2]`: the top two lines.",
+      "Dame Pokesalot hit twice, so her combo is worth those two newest scores added together. Use only those two; older scores and the front of the list, like `scroll[0]`, do not join in.",
+      "Write the sum as one NEW line at the end of the list. Both scores you read stay on the scroll, and so does every older line. Negative numbers and zero add normally.",
+      "Stop after that one new line and return the whole list, not just the sum."
+    ],
+    "inputs": [
+      "`scroll` is a list of 2 to 1,000 integer scores, oldest first, so the two newest scores always exist."
+    ],
+    "output": "The same list with one extra int at the end, equal to the newest score plus the score just before it; it is the whole list, not the total of all scores.",
+    "why": "The scroll reads 1, then 2, then 3. The top two lines are 3, the newest, and 2, the one just before it. The oldest score 1 is not part of the combo. 3 + 2 = 5, so write 5 on top and return the list 1, 2, 3, 5."
+  },
+  "boss-grand-tournament": {
+    "plain": "Follow every call shouted at the tournament in order, then return the total of the scores still on the Royal Scroll.",
+    "steps": [
+      "Start with an empty scroll. Read the calls one at a time, from first to last.",
+      "A number such as `\"5\"` or `\"-2\"` writes that score on a new line. `\"C\"` cancels the newest score still on the scroll, as if it never happened.",
+      "`\"D\"` writes a new score worth double the newest score. `\"+\"` writes a new score equal to the two newest scores added. The scores they use stay on the scroll.",
+      "After the last call, add up every score still on the scroll and return that total as an int. Cancelled scores do not count."
+    ],
+    "inputs": [
+      "`operations`: a list of 1 to 1,000 calls, in the order they were shouted. Each call is a whole number written as text, from `\"-30000\"` to `\"30000\"`, or `\"C\"`, `\"D\"` or `\"+\"`."
+    ],
+    "output": "One int: the total of the scores left on the scroll after every call. It can be 0 or negative, and that is still a correct answer.",
+    "why": "`\"5\"` writes 5. `\"2\"` writes 2. `\"C\"` cancels the 2, leaving just 5. `\"D\"` doubles 5 and writes 10. `\"+\"` adds 5 + 10 and writes 15. The scroll ends as 5, 10, 15, so the total is 30."
+  }
+}
