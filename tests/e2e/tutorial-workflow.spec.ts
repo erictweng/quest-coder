@@ -4,6 +4,7 @@ import { test, expect, type Page } from "./fixtures";
 import type { TutorialWorkflow } from "../../lib/tutorial-workflow";
 test.setTimeout(600_000);
 const lessons: TutorialWorkflow[] = JSON.parse(readFileSync("content/teaching/tutorial-island.json", "utf8"));
+const cards: Record<string, { plain: string; steps: string[]; inputs: string[]; output: string; why: string }> = JSON.parse(readFileSync("content/teaching/tutorial-island-cards.json", "utf8"));
 const packs = readdirSync("content/server").filter(name => name.startsWith("tutorial-island-")).map(name => JSON.parse(readFileSync(`content/server/${name}`, "utf8"))).sort((a, b) => (a.island.order ?? a.island.after + .5) - (b.island.order ?? b.island.after + .5));
 const all = packs.flatMap(pack => [...pack.quests, pack.boss].map(q => ({ ...q, packSlug: pack.slug })));
 const evidence = ".data/tutorial-workflow-evidence";
@@ -44,19 +45,26 @@ test("all28: integrated semantic frames, Notebook, gate, no progress, overflow a
   const visited: string[] = [];
   for (const lesson of lessons) {
     await open(page, lesson.id); visited.push(lesson.id);
-    await expect(page.getByTestId("tutorial-request")).toContainText(lesson.goal);
+    await expect(page.getByTestId("tutorial-request")).toContainText(cards[lesson.id].plain.replace(/`/g, ""));
     // The question is in the combat log while coding: simple goal + the Notebook's exact Task/Input/Output/Example.
     const q = all.find(item => item.id === lesson.id)!;
     const card = page.getByTestId("question-card");
     await expect(card).toBeVisible();
-    await expect(card.getByTestId("question-plain")).toContainText(lesson.goal);
-    await expect(card.getByTestId("question-task")).toHaveText(q.problem.statement);
-    for (const input of q.problem.inputs) await expect(card.getByTestId("question-inputs")).toContainText(input);
-    await expect(card.getByTestId("question-output")).toHaveText(q.problem.output);
+    // Detailed card (Eric's approved shape): numbered steps, full-sentence Input/Output, Why walking the example.
+    const detail = cards[lesson.id];
+    const plainText = (text: string) => text.replace(/`/g, "");
+    await expect(card.getByTestId("question-plain")).toContainText(plainText(detail.plain));
+    const steps = card.getByTestId("question-steps").locator("li");
+    await expect(steps).toHaveCount(detail.steps.length);
+    for (let s = 0; s < detail.steps.length; s++) await expect(steps.nth(s)).toHaveText(plainText(detail.steps[s]));
+    for (const input of detail.inputs) await expect(card.getByTestId("question-inputs")).toContainText(plainText(input));
+    await expect(card.getByTestId("question-output")).toHaveText(plainText(detail.output));
+    await expect(card.getByTestId("question-why")).toHaveText(`Why: ${plainText(detail.why)}`);
+    expect(await steps.first().evaluate(el => getComputedStyle(el).display)).toBe("list-item");
     await expect(card.getByTestId("question-example")).toHaveText(`${q.problem.examples[0].input} → ${q.problem.examples[0].output}`);
     await expect(card.getByTestId("question-signature")).toHaveText(q.signature.replace(/^def\s+/, ""));
     await expect(page.getByTestId("cases-panel")).toHaveCount(0);
-    if (lesson.id === lessons[0].id || lesson.id.startsWith("boss-")) await card.screenshot({ path: `${evidence}/${info.project.name}-${lesson.id}-question-card.png` });
+    await card.screenshot({ path: `${evidence}/${info.project.name}-${lesson.id}-question-card.png` });
     const editor = page.getByLabel("Python solution editor"); const starter = await editor.inputValue();
     await page.getByTestId("open-worked-example").click();
     const player = page.getByTestId("tutorial-worked-example");
@@ -85,8 +93,9 @@ test("all28: integrated semantic frames, Notebook, gate, no progress, overflow a
     await page.getByRole("button", { name: "Open quest notebook" }).click();
     // ONE source: the Notebook shows the very same question card text.
     const bookCard = page.getByTestId("notebook-question-card");
-    await expect(bookCard.getByTestId("question-task")).toHaveText(q.problem.statement);
-    await expect(bookCard.getByTestId("question-output")).toHaveText(q.problem.output);
+    await expect(bookCard.getByTestId("question-steps").locator("li")).toHaveCount(cards[lesson.id].steps.length);
+    await expect(bookCard.getByTestId("question-output")).toHaveText(cards[lesson.id].output.replace(/`/g, ""));
+    await expect(bookCard.getByTestId("question-why")).toHaveText(`Why: ${cards[lesson.id].why.replace(/`/g, "")}`);
     await expect(bookCard.getByTestId("question-example")).toHaveText(`${q.problem.examples[0].input} → ${q.problem.examples[0].output}`);
     await expect(page.getByTestId("problem-statement")).toContainText(lesson.notebook[0].replace(/\*\*/g, "").replace(/```(?:text|python)?\n?/g, "").replace(/`/g, ""));
     await page.getByRole("tab", { name: "Solution", exact: true }).click();
