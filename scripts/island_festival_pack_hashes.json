@@ -1,0 +1,15 @@
+{
+  "pinnedMain": "2b68effcf5c3de4af30223ebdf50ae3850bee4c2",
+  "sha256": {
+    "content/server/tutorial-island-royal-joust.json": "fb2d9a822dab1562385e0b8a614e60ab1d57170286220dc63de8751f0d7875c8",
+    "content/server/tutorial-island-masquerade.json": "2862998d9f548947d5471b3a70811f17d84b27c9cc3a42c3be4969d72321be05",
+    "content/server/tutorial-island-numerology-goblin.json": "422da30e0dadfc5e9d045ba370985d3cd06879639bc40cd3d77c36ef7a4a980c",
+    "content/server/tutorial-island-picky-dragon.json": "a647e580c52da54db4034fbca4929adab11a98dbf6866fe8ab95851deeb5c101",
+    "content/server/tutorial-island-wobblesworth.json": "1d9402dc746ff42919099d907db2dc02173fe586bfab7847b5cbe14fc6c31256",
+    "content/public/tutorial-island-royal-joust.json": "2f4824c4f2cc9b80820b456d553897ffef54364241b49f3c87b39842705068f4",
+    "content/public/tutorial-island-masquerade.json": "830ea9b77701085b01244f795d95c66dd4842552f465d24bd0aa0eeee302fabf",
+    "content/public/tutorial-island-numerology-goblin.json": "8e0f4b99bdaac24498b6d1035f203a833c8e8c37455dcaca7e558df64524a26d",
+    "content/public/tutorial-island-picky-dragon.json": "30fb7a76de8b3343557d5b16982eb117ae801b564a0659a59fcecfcf617932f0",
+    "content/public/tutorial-island-wobblesworth.json": "0b274e8bded8a2fc71743d14bac7e090ee769b6d253ac264dd47b022a8fbdc81"
+  }
+}

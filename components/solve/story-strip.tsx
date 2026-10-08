@@ -122,9 +122,17 @@ export function useStoryOverlay() {
 }
 
 // ---------- intro player ----------
-export function StoryStrip({ title, beats, onDone, testId = "story-strip", renderPicture, sceneControls = false }: { title: string; beats: StoryBeat[]; onDone: () => void; testId?: string; renderPicture?: (index: number, u: number) => ReactNode; sceneControls?: boolean }) {
+export function StoryStrip({ title, beats, onDone, testId = "story-strip", renderPicture, sceneControls = false, forceOverlay = false }: { title: string; beats: StoryBeat[]; onDone: () => void; testId?: string; renderPicture?: (index: number, u: number) => ReactNode; sceneControls?: boolean; forceOverlay?: boolean }) {
   const reduced = useMedia("(prefers-reduced-motion: reduce)");
-  const overlay = useStoryOverlay();
+  const phoneOverlay = useStoryOverlay();
+  const overlay = forceOverlay || phoneOverlay;
+  const sectionRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!overlay || !sceneControls) return;
+    const previous = document.activeElement as HTMLElement | null;
+    const timer = window.setTimeout(() => sectionRef.current?.querySelector<HTMLButtonElement>("button")?.focus(), 0);
+    return () => { window.clearTimeout(timer); if (previous?.isConnected) previous.focus(); };
+  }, [overlay, sceneControls]);
   const total = useMemo(() => totalMs(beats), [beats]);
   const [t, setT] = useState(0);
   const [playing, setPlaying] = useState(true);
@@ -171,7 +179,17 @@ export function StoryStrip({ title, beats, onDone, testId = "story-strip", rende
   const skip = useCallback(() => doneRef.current(), []);
 
   const body = (
-    <section className={`mq-story ${overlay ? "mq-story--card" : ""}`} data-testid={testId} aria-label={`Story: ${title}`} role={overlay ? "dialog" : undefined} aria-modal={overlay ? true : undefined} data-beat={at.index} data-placement={overlay ? "overlay" : "log"}>
+    <section ref={sectionRef} onKeyDown={event => {
+      if (!sceneControls) return;
+      if (event.key === "Escape") { event.preventDefault(); skip(); }
+      if (event.key === "ArrowRight") { event.preventDefault(); jumpTo(Math.min(beats.length - 1, at.index + 1)); }
+      if (event.key === "ArrowLeft") { event.preventDefault(); jumpTo(Math.max(0, at.index - 1)); }
+      if (event.key === "Tab" && overlay) {
+        const buttons = [...event.currentTarget.querySelectorAll<HTMLButtonElement>("button:not(:disabled)")];
+        if (event.shiftKey && document.activeElement === buttons[0]) { event.preventDefault(); buttons.at(-1)?.focus(); }
+        else if (!event.shiftKey && document.activeElement === buttons.at(-1)) { event.preventDefault(); buttons[0]?.focus(); }
+      }
+    }} className={`mq-story ${overlay ? "mq-story--card" : ""}`} data-testid={testId} aria-label={`Story: ${title}`} role={overlay ? "dialog" : undefined} aria-modal={overlay ? true : undefined} data-beat={at.index} data-placement={overlay ? "overlay" : "log"}>
       <div className="mq-story__head">
         <b>▶ Story · {title}</b>
         <button type="button" className="mq-btn mq-btn--secondary mq-notch mq-story__btn" onClick={skip} autoFocus={overlay}>Skip</button>

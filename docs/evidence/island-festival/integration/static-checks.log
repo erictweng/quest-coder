@@ -1,0 +1,13 @@
+
+> quest-coder@0.0.0 lint
+> tsc --noEmit --noUnusedLocals --noUnusedParameters
+
+
+> quest-coder@0.0.0 test:packs
+> python3 scripts/build_pack_projections.py --check
+
+
+> quest-coder@0.0.0 test:privacy
+> python3 scripts/privacy_check.py
+
+privacy check passed: 624 tracked files, 7 public pack(s)

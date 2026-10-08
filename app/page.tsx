@@ -56,6 +56,10 @@ import { PhoneQuestionStrip } from "../components/solve/phone-question-strip";
 import { questionCardFor } from "../components/solve/question-source";
 import { tutorialWorkflow, tutorialIntro, tutorialClearCaption, tutorialOnwardStory } from "../lib/tutorial-workflow-content";
 import { BRAMBLEHORN_ID, FOREST_CLEAR_CAPTIONS, workedExampleSeenKey } from "../lib/bramblehorn-example";
+import { FestivalPicture } from "../components/solve/island-festival-picture";
+import { FestivalCinematic } from "../components/solve/island-festival-cinematic";
+import { festivalStory, festivalIntro } from "../lib/island-festival-content";
+import { FESTIVAL_FIRST_ID, festivalDepartureEligible } from "../lib/island-festival";
 import { IllustratedStatement, StoryStrip, useStoryOverlay } from "../components/solve/story-strip";
 import { hasStoryIntro, hasStoryPanels, storySeenKey } from "../lib/story-beats";
 import { LOG_WIDTH_DEFAULT, LOG_WIDTH_MIN, ResizeHandle } from "../components/solve/resize-handle";
@@ -288,6 +292,8 @@ export default function Home() {
   const [bossIntro, setBossIntro] = useState(false);
   // Story intro (pack `story.intro`): plays in the combat log once per quest per browser; ▶ Story replays it.
   const [storyOpen, setStoryOpen] = useState(false);
+  const [festivalCinema, setFestivalCinema] = useState<"arrival" | "departure" | null>(null);
+  const departureNextRef = useRef<(() => void) | null>(null);
   const [workedOpen, setWorkedOpen] = useState(false);
   const [workedSeen, setWorkedSeen] = useState(false);
   const workedButton = useRef<HTMLButtonElement>(null);
@@ -763,7 +769,8 @@ export default function Home() {
   // A quest with a story intro plays it in the combat log instead (once per quest per browser, see storyOpen).
   const activeTeaching = tutorialWorkflow(activeChallenge.id);
   const activeQuestionCard = useMemo(() => questionCardFor(activeChallenge), [activeChallenge]);
-  const storyIntro = hasStoryIntro(activeChallenge.story) ? activeChallenge.story.intro.beats : tutorialIntro(activeChallenge.id);
+  const activeFestival = festivalStory(activeChallenge.id);
+  const storyIntro = festivalIntro(activeChallenge.id) ?? (hasStoryIntro(activeChallenge.story) ? activeChallenge.story.intro.beats : tutorialIntro(activeChallenge.id));
   const teachingClear = tutorialClearCaption(result);
   const onwardStory = tutorialOnwardStory(result);
   useEffect(() => {
@@ -777,6 +784,8 @@ export default function Home() {
   // (Declared before the first-open effect so that, on the render that opens a new quest, the open wins.)
   useEffect(() => {
     setStoryOpen(false); setWorkedOpen(false);
+    setFestivalCinema(null);
+    departureNextRef.current = null;
     setWorkedSeen(Boolean(safeLocalStorageGet(workedExampleSeenKey(activeChallenge.id))));
   }, [activeChallenge.id]);
   useEffect(() => { if (result) { setStoryOpen(false); setWorkedOpen(false); } }, [result]);
@@ -786,6 +795,10 @@ export default function Home() {
     if (safeLocalStorageGet(key)) return;
     safeLocalStorageSet(key, "seen");
     setStoryOpen(true);
+    if (activeChallenge.id === FESTIVAL_FIRST_ID && !safeLocalStorageGet("quest-coder:festival-arrival")) {
+      safeLocalStorageSet("quest-coder:festival-arrival", "seen");
+      setFestivalCinema("arrival");
+    }
   }, [surface, activeChallenge.id, storyIntro, isActiveLocked, sessionLoading]);
 
   // A new result (or a new quest) always opens on the case list.
@@ -1678,7 +1691,7 @@ export default function Home() {
                   {result?.passed && result.execution.mode === "run" && resultMatchesCode ? <p className="mq-notice-line mq-notice-line--emerald" role="status"><b>Basic checks passed.</b> Submit all to clear this quest and unlock the next stage.</p> : null}
                 </>}
               >
-                {storyOpen && storyIntro ? <StoryStrip sceneControls={activeChallenge.packSlug === "forest-of-patience-climbing-stairs"} title={activeChallenge.title.replace(/^Boss:\s*/, "")} beats={storyIntro} onDone={() => setStoryOpen(false)} renderPicture={activeTeaching ? (index, u) => <TutorialTeachingScene visual={activeTeaching.story[index].visual} caption={activeTeaching.story[index].caption} u={u} /> : undefined} /> : null}
+                {storyOpen && storyIntro && !festivalCinema ? <StoryStrip key={activeChallenge.id} sceneControls={Boolean(activeFestival) || activeChallenge.packSlug === "forest-of-patience-climbing-stairs"} title={activeChallenge.title.replace(/^Boss:\s*/, "")} beats={storyIntro} onDone={() => setStoryOpen(false)} renderPicture={activeFestival ? (index, u) => <FestivalPicture id={activeFestival.id} index={index} scene={activeFestival.openingScenes[index]} u={u} /> : activeTeaching ? (index, u) => <TutorialTeachingScene visual={activeTeaching.story[index].visual} caption={activeTeaching.story[index].caption} u={u} /> : undefined} /> : null}
                 {workedOpen ? activeTeaching ? <TutorialWorkedExample key={activeTeaching.id} lesson={activeTeaching} onDone={closeWorkedExample} /> : <BramblehornWorkedExample onDone={closeWorkedExample} /> : null}
                 {workedOpen ? null : storyOpen && storyIntro && !storyOverlay ? null : logView === "animation" && replay && !resultMatchesCode ? (
                   <p className="mq-notice-line mq-notice-line--amethyst" role="status" data-testid="replay-paused"><b>Replay paused: code changed.</b> Run again to replay this quest line by line.</p>
@@ -1711,18 +1724,28 @@ export default function Home() {
               </CombatLog>
             </section>
 
+            {activeFestival && !storyOpen && !workedOpen ? <div className="flex flex-wrap gap-2">
+              {activeChallenge.id === FESTIVAL_FIRST_ID ? <button className="mq-btn mq-btn--secondary" onClick={() => setFestivalCinema("arrival")}>Replay island arrival</button> : null}
+              {festivalDepartureEligible(result) && !revealPending && !finale ? <button className="mq-btn mq-btn--secondary" onClick={() => { departureNextRef.current = null; setFestivalCinema("departure"); }}>Replay departure</button> : null}
+            </div> : null}
+            {festivalCinema ? <FestivalCinematic key={festivalCinema} mode={festivalCinema} onDone={() => { const next = departureNextRef.current; departureNextRef.current = null; setFestivalCinema(null); next?.(); }} /> : null}
             {onwardStory && resultMatchesCode && !revealPending && !finale ? <aside className="mq-notice-line" data-testid="tutorial-onward-story"><b>Story · after the result</b><p>{onwardStory}</p><p>Computed result remains {'""'}.</p></aside> : null}
             <RewardToasts grant={toastGrant} skillName={activePack.rewards?.skill?.name} />
             <LevelUpToast levelUp={levelUp?.info ?? null} delayMs={levelUp?.delayMs ?? 0} stackCount={levelUp?.stackCount ?? 0} />
             {finale ? <BossFinale finale={finale} onDone={() => {
               const next = finale.nextRegion;
               setFinale(null);
+              if (festivalDepartureEligible(result)) {
+                departureNextRef.current = () => { moveToNextQuest(); if (next) setSelectedPackSlug(next.slug); };
+                setFestivalCinema("departure");
+                return;
+              }
               // Party fight: back to the map (the questline card shows the boss as defeated).
               if (finale.party) { void party.refresh(); setSurface("hub"); if (next) setSelectedPackSlug(next.slug); return; }
               moveToNextQuest();
               if (next) setSelectedPackSlug(next.slug);
             }} /> : null}
-            {result?.passed && result.execution.mode === "submit" && resultMatchesCode && !finale && !revealPending && !inPartyFight ? <div inert={questNotebookOpen && notebookDocked ? true : undefined} className={`fixed bottom-24 left-1/2 z-40 w-[min(42rem,calc(100vw-2rem))] ${FOREST_CLEAR_CAPTIONS[activeChallenge.id] || activeTeaching ? "mq-forest-completion" : "-translate-x-1/2"}`} data-testid="completion-floating-panel"><CompletionMoment storyCaption={teachingClear ?? FOREST_CLEAR_CAPTIONS[activeChallenge.id]} showFireworks={passMoment} reward={recentReward} isBoss={activeChallenge.isBoss} assisted={completionAssistance} nextTitle={nextChallenge?.title ?? null} onNext={moveToNextQuest} party={inPartyRun ? partyMoves("What next?", activeChallenge.id) : undefined} /></div> : null}
+            {result?.passed && result.execution.mode === "submit" && resultMatchesCode && !finale && !festivalCinema && !revealPending && !inPartyFight ? <div inert={questNotebookOpen && notebookDocked ? true : undefined} className={`fixed bottom-24 left-1/2 z-40 w-[min(42rem,calc(100vw-2rem))] ${FOREST_CLEAR_CAPTIONS[activeChallenge.id] || activeTeaching ? "mq-forest-completion" : "-translate-x-1/2"}`} data-testid="completion-floating-panel"><CompletionMoment storyCaption={teachingClear ?? FOREST_CLEAR_CAPTIONS[activeChallenge.id]} showFireworks={passMoment} reward={recentReward} isBoss={activeChallenge.isBoss} assisted={completionAssistance} nextTitle={nextChallenge?.title ?? null} onNext={moveToNextQuest} party={inPartyRun ? partyMoves("What next?", activeChallenge.id) : undefined} /></div> : null}
 
             <button ref={notebookToggleRef} tabIndex={questNotebookOpen && notebookDocked ? -1 : 0} className="quest-notebook-toggle mq-btn mq-btn--primary mq-notch fixed bottom-5 right-3 z-[55] sm:right-5" aria-label={questNotebookOpen ? "Close quest notebook" : "Open quest notebook"} aria-expanded={questNotebookOpen} aria-controls="quest-notebook-dialog" aria-keyshortcuts={qShortcut ? "Q" : undefined} title={qShortcut ? "Quest Notebook (Q)" : "Quest Notebook"} onClick={() => setQuestNotebookOpen((value) => !value)}><span className="inline-flex items-center gap-2"><PixelSprite name="scroll" scale={2} />Quest Notebook{qShortcut ? <kbd className="mq-kbd" aria-hidden="true">Q</kbd> : null}</span></button>
 

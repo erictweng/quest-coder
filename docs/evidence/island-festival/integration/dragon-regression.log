@@ -1,0 +1,9 @@
+
+Running 4 tests using 1 worker
+
+  ✓  1 [festival-regression] › tests/e2e/picky-dragon.spec.ts:25:1 › the Dragon questline is graded in order, pays 60 XP / 20 Gold and no Shard, then opens Questline 2 (5.9s)
+  ✓  2 [festival-regression] › tests/e2e/picky-dragon.spec.ts:44:1 › a count that never restarts per chest fails The Big Pick (4.8s)
+  ✓  3 [festival-regression] › tests/e2e/picky-dragon.spec.ts:54:1 › fill-in quests mark their ✏️ lines in blue; the boss opens with only the def line; the replay is the queue (7.2s)
+  ✓  4 [festival-regression] › tests/e2e/picky-dragon.spec.ts:88:1 › preview mode: the island shows Questline 1 first and the Joust as Questline 4 (1.2s)
+
+  4 passed (20.1s)

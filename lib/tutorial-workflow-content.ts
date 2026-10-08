@@ -1,3 +1,4 @@
+import { festivalStory } from "./island-festival-content";
 import data from "../content/teaching/tutorial-island.json";
 import cardData from "../content/teaching/tutorial-island-cards.json";
 import forestData from "../content/teaching/forest-of-patience.json";
@@ -25,7 +26,9 @@ export const tutorialIntro = (id: string) => intros.get(id) ?? null;
 
 /** Call only with the actual runner response: successful examples/Run never produce a payoff. */
 export function tutorialClearCaption(result: RunResult | null | undefined): string | undefined {
-  return teachingSuccess(result ? byId.get(result.questId) : undefined, result);
+  const previous = teachingSuccess(result ? byId.get(result.questId) : undefined, result);
+  const festival = result ? festivalStory(result.questId) : undefined;
+  return previous && festival ? `${festival.success} ${festival.handoff}` : previous;
 }
 export function tutorialOnwardStory(result: RunResult | null | undefined): string | undefined {
   if (!result?.passed || result.execution.mode !== "submit" || result.replay?.actual !== "") return undefined;

@@ -7,6 +7,7 @@ const lessons: TutorialWorkflow[] = JSON.parse(readFileSync("content/teaching/tu
 const cards: Record<string, { plain: string; steps: string[]; inputs: string[]; output: string; why: string }> = JSON.parse(readFileSync("content/teaching/tutorial-island-cards.json", "utf8"));
 const packs = readdirSync("content/server").filter(name => name.startsWith("tutorial-island-")).map(name => JSON.parse(readFileSync(`content/server/${name}`, "utf8"))).sort((a, b) => (a.island.order ?? a.island.after + .5) - (b.island.order ?? b.island.after + .5));
 const all = packs.flatMap(pack => [...pack.quests, pack.boss].map(q => ({ ...q, packSlug: pack.slug })));
+const festival = ["dragon", "wobblesworth", "masquerade", "joust-goblin"].flatMap(name => JSON.parse(readFileSync(`content/teaching/island-festival/${name}.json`, "utf8"))) as {id:string;success:string}[];
 const evidence = ".data/tutorial-workflow-evidence";
 mkdirSync(evidence, { recursive: true });
 
@@ -25,9 +26,16 @@ async function submit(page: Page, q: typeof all[number]) {
   throw new Error(`Runner rate limit remained for ${q.id}`);
 }
 async function open(page: Page, id: string) {
+  const firstStory = await page.evaluate(id => !localStorage.getItem(`quest-coder:story-seen:${id}`), id);
+  const firstArrival = id === "dragon-chests-wanted" && await page.evaluate(() => !localStorage.getItem("quest-coder:festival-arrival"));
   await page.goto(`/?quest=${id}`);
   await expect(page.getByLabel("Python solution editor")).toBeVisible();
   const story = page.getByTestId("story-strip");
+  if (firstStory && firstArrival) {
+    await expect(page.getByTestId("festival-arrival")).toHaveCount(1);
+    await story.getByRole("button", { name: "Skip", exact: true }).click();
+  }
+  if (firstStory) await expect(story).toBeVisible();
   if (await story.count()) {
     await page.screenshot({ path: `${evidence}/story-${id}-${page.viewportSize()!.width}.png` });
     await story.getByRole("button", { name: "Skip", exact: true }).click();
@@ -259,7 +267,7 @@ test("all28: only real passing Submit clears and shows each approved payoff", as
       await page.waitForTimeout(5000);
     }
     expect(body.passed, JSON.stringify(body)).toBe(true);
-    const lesson = lessons.find(item => item.id === q.id)!;
+    const lesson = festival.find(item => item.id === q.id)!;
     const payoff = q.id.startsWith("boss-") ? page.getByTestId("tutorial-boss-payoff") : page.getByTestId("completion-floating-panel");
     await expect(payoff).toContainText(lesson.success, { timeout: 60000 });
     expect(body.progress.cleared[q.id]).toBeTruthy(); paid.push(q.id);

@@ -1,0 +1,10 @@
+test_off_end_read_underlines_the_read (runner.tests.test_error_position.ErrorPositionTest.test_off_end_read_underlines_the_read) ... ok
+test_old_pythons_still_report_the_line (runner.tests.test_error_position.ErrorPositionTest.test_old_pythons_still_report_the_line) ... ok
+test_runtime_error_underlines_the_failing_expression (runner.tests.test_error_position.ErrorPositionTest.test_runtime_error_underlines_the_failing_expression) ... ok
+test_syntax_error_points_at_the_missing_colon (runner.tests.test_error_position.ErrorPositionTest.test_syntax_error_points_at_the_missing_colon) ... ok
+test_worker_columns_are_cleaned (runner.tests.test_error_position.ErrorPositionTest.test_worker_columns_are_cleaned) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.001s
+
+OK

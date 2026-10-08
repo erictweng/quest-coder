@@ -1,0 +1,419 @@
+[
+  {
+    "id": "dragon-chests-wanted",
+    "title": "Quest 1: How Many Chests?",
+    "goal": "Return the number of chests Marigold wants: exactly one.",
+    "openingScenes": [
+      {
+        "action": "At the cave beside the festival bunting, Marigold slides an extra offered chest back toward its owner. The helper carries the festival programme.",
+        "caption": "I’m not greedy. I’m PICKY.",
+        "ms": 3500,
+        "stage": "dragon",
+        "animation": "move",
+        "props": [
+          "Festival bunting",
+          "Festival programme",
+          "Unclaimed chests"
+        ]
+      },
+      {
+        "action": "Marigold raises a single claw beside a chest silhouette. Its label reads Chests wanted; the waiting owners keep their chests.",
+        "caption": "One chest. That’s all I want.",
+        "ms": 3500,
+        "stage": "dragon",
+        "animation": "point",
+        "props": [
+          "One raised claw",
+          "Chests wanted",
+          "One chest"
+        ]
+      },
+      {
+        "action": "A clear task tray sits beside Marigold with the label Nothing supplied. No pouches, totals or queue markers enter it.",
+        "caption": "Nothing to count or compare. Her rule stays the same.",
+        "ms": 4000,
+        "stage": "dragon",
+        "animation": "idle",
+        "props": [
+          "Nothing supplied",
+          "Chests wanted"
+        ]
+      },
+      {
+        "action": "An example answer tile marked 1 appears beneath Chests wanted. Marigold’s raised claw remains visible; no chest changes hands.",
+        "caption": "The answer is 1: one chest wanted, not one coin.",
+        "ms": 4500,
+        "stage": "dragon",
+        "animation": "write",
+        "props": [
+          "Example",
+          "Chests wanted",
+          "1"
+        ]
+      }
+    ],
+    "example": {
+      "input": {},
+      "expected": 1
+    },
+    "success": "After a correct Submit, Marigold says, ‘One. Good listener.’ Her rule is settled; the villagers still own their chests. No final pick has happened.",
+    "handoff": "Marigold opens a separate practice chest. ‘Now help with these pouches—I’ve only eight claws.’",
+    "reviewNotes": [
+      "The shared arrival belongs to the integration worker. These four local scenes begin at Marigold’s cave so replay does not repeat the dock sequence.",
+      "The programme is a story prop, not an inventory item or prerequisite. The extra offered chest is staging, not an additional input.",
+      "First public Run is one-chest; its empty input and integer 1 match the pinned pack and existing verification record.",
+      "Offline success is demonstration-only. It must not clear the quest or grant rewards."
+    ]
+  },
+  {
+    "id": "dragon-count-one-chest",
+    "title": "Quest 2: Count One Chest",
+    "goal": "Add the coin amounts in every pouch of one chest and return the total.",
+    "openingScenes": [
+      {
+        "action": "Marigold rotates an upside-down tally slate beside a newly opened practice chest. The festival programme remains tucked in the helper’s pocket.",
+        "caption": "One chest, yes. Its coins are another matter.",
+        "ms": 4000,
+        "stage": "dragon",
+        "animation": "move",
+        "props": [
+          "Practice chest",
+          "Tally slate",
+          "Festival programme"
+        ]
+      },
+      {
+        "action": "Marigold spreads her claws beside the practice chest, then points to its coin-count slate rather than the chest-count sign.",
+        "caption": "Help me count the coins, not the pouches.",
+        "ms": 4000,
+        "stage": "dragon",
+        "animation": "point",
+        "props": [
+          "Practice chest",
+          "Coins in this chest",
+          "Counting claws"
+        ]
+      },
+      {
+        "action": "Inside the open chest, a single pouch has a large label reading 7 coins. The coin-count slate is blank.",
+        "caption": "This example has one pouch holding seven coins.",
+        "ms": 4000,
+        "stage": "dragon",
+        "animation": "enter",
+        "props": [
+          "Example",
+          "Pouch: 7 coins",
+          "Coins in this chest"
+        ]
+      },
+      {
+        "action": "A bright outline follows the chest rim, enclosing only its supplied pouch. The waiting villagers and other chests stay in the background.",
+        "caption": "Include every pouch once. Stop at this chest’s last pouch.",
+        "ms": 4500,
+        "stage": "dragon",
+        "animation": "point",
+        "props": [
+          "Pouch: 7 coins",
+          "This chest only",
+          "End of pouches"
+        ]
+      },
+      {
+        "action": "The example slate reveals Total coins: 7 beside the unchanged pouch labelled 7 coins. The chest stays open and unclaimed.",
+        "caption": "Seven coins altogether. Return that coin total.",
+        "ms": 4000,
+        "stage": "dragon",
+        "animation": "write",
+        "props": [
+          "Example",
+          "Pouch: 7 coins",
+          "Total coins: 7"
+        ]
+      }
+    ],
+    "example": {
+      "input": {
+        "chest": [
+          7
+        ]
+      },
+      "expected": 7
+    },
+    "success": "After a correct Submit, Marigold says, ‘A proper count.’ The returned number is the coin total, even when it is zero. No coins are conjured and no chest is taken.",
+    "handoff": "Marigold brings out a fresh tray of ready-written chest totals. ‘No counting pouches this time. Which number is biggest?’",
+    "reviewNotes": [
+      "First public Run is chest-single: [7] gives integer 7. The opening uses only that input and result.",
+      "The existing worked example uses [1, 2], not [7]; retain it under its own explicit input label. This is not the learner’s run.",
+      "Claws are character humour, never a limit on legal coin counts. Zero-valued pouches still get visited; a zero total can pass.",
+      "The next tray is fresh supplied data, not this function’s output. Offline success previews grant nothing."
+    ]
+  },
+  {
+    "id": "dragon-ooh-shiny",
+    "title": "Quest 3: Ooh, Shiny",
+    "goal": "Return the largest number in the supplied list of chest totals.",
+    "openingScenes": [
+      {
+        "action": "Marigold tries a tiny crown between her horns, then lowers it above a blank slate labelled Biggest amount. A fresh tray of total cards replaces the practice chest.",
+        "caption": "Fine. The number gets the crown.",
+        "ms": 4000,
+        "stage": "dragon",
+        "animation": "move",
+        "props": [
+          "Tiny crown",
+          "Biggest amount",
+          "Fresh total cards"
+        ]
+      },
+      {
+        "action": "The tray reveals the example’s single card, labelled 5 coins. A closed chest silhouette behind the card shows that its pouches have already been counted.",
+        "caption": "These are ready-written totals. Find the biggest amount.",
+        "ms": 4500,
+        "stage": "dragon",
+        "animation": "enter",
+        "props": [
+          "Example",
+          "Total: 5 coins",
+          "Already counted"
+        ]
+      },
+      {
+        "action": "A reading marker points to the supplied card and then the end of its tray. No extra cards or amounts appear.",
+        "caption": "Check every supplied total, then stop at the end.",
+        "ms": 4000,
+        "stage": "dragon",
+        "animation": "point",
+        "props": [
+          "Total: 5 coins",
+          "End of totals",
+          "Biggest amount"
+        ]
+      },
+      {
+        "action": "Marigold points from the card’s coin amount to the Biggest amount slate. The crown stays above the slate, away from the closed chest.",
+        "caption": "Return an amount—not a chest, its position, or a sum.",
+        "ms": 4500,
+        "stage": "dragon",
+        "animation": "point",
+        "props": [
+          "Total: 5 coins",
+          "Biggest amount",
+          "Tiny crown"
+        ]
+      },
+      {
+        "action": "The example slate reads Biggest amount: 5. The sole total card remains visible, and the crown rests above the answer rather than on any chest.",
+        "caption": "Only five is supplied, so five is the biggest.",
+        "ms": 4000,
+        "stage": "dragon",
+        "animation": "write",
+        "props": [
+          "Example",
+          "Total: 5 coins",
+          "Biggest amount: 5",
+          "Tiny crown"
+        ]
+      }
+    ],
+    "example": {
+      "input": {
+        "totals": [
+          5
+        ]
+      },
+      "expected": 5
+    },
+    "success": "After a correct Submit, Marigold says, ‘A discerning eye.’ The answer is the largest supplied amount. Equal totals do not select an owner, and a correct zero is still a successful answer. No chest is taken.",
+    "handoff": "Marigold sets the cards aside and waves over a fresh queue of unopened chests. ‘Now let’s write a total for every chest, in queue order.’",
+    "reviewNotes": [
+      "First public Run is shiny-one: [5] gives integer 5. No extra comparison values are inserted into this opening.",
+      "Keep the existing [1, 2, 1, 2] worked example under its own label; it teaches ties without inventing an additional story input.",
+      "The crown belongs to an amount, never a chest or owner. This is not the Big Pick payoff.",
+      "The following question receives fresh accounts and returns a list in queue order; do not pass this scalar answer onward. Offline success previews grant nothing."
+    ]
+  },
+  {
+    "id": "dragon-whole-queue",
+    "title": "Quest 4: The Whole Queue",
+    "goal": "Return a list containing each chest's coin total, in the same order as the supplied chests.",
+    "openingScenes": [
+      {
+        "action": "Beside the festival bunting, Marigold puts the earlier practice slate away. A fresh chest slides up to the queue rope, with pouch labels 3, 0 and 4 visible inside.",
+        "caption": "Fresh chests. This time, write every total.",
+        "ms": 4000,
+        "stage": "dragon",
+        "animation": "enter",
+        "props": [
+          "Festival bunting",
+          "Fresh chest: 3, 0, 4",
+          "Queue rope"
+        ]
+      },
+      {
+        "action": "The chest tilts toward the festival programme. Marigold lifts the paper clear with a claw and points to a separate tally slate with one empty answer slot.",
+        "caption": "A programme, not a shelf. Use the slate.",
+        "ms": 4000,
+        "stage": "dragon",
+        "animation": "point",
+        "props": [
+          "Festival programme",
+          "Tally slate",
+          "Empty answer slot"
+        ]
+      },
+      {
+        "action": "The open chest sits beside its slate. A soft outline encloses all three pouch labels together; the pouch marked 0 remains visible, not crossed out or removed.",
+        "caption": "Count every pouch in this chest. Keep the zero too.",
+        "ms": 4500,
+        "stage": "dragon",
+        "animation": "point",
+        "props": [
+          "Pouches: 3, 0, 4",
+          "One chest",
+          "Tally slate"
+        ]
+      },
+      {
+        "action": "A still public-example card pairs the chest labelled 3, 0, 4 with an answer strip labelled [7]. No running tally or intermediate execution is shown.",
+        "caption": "These pouches hold 7 coins. Return the list [7].",
+        "ms": 4500,
+        "stage": "dragon",
+        "animation": "idle",
+        "props": [
+          "Public example",
+          "Pouches: 3, 0, 4",
+          "Answer list: [7]"
+        ]
+      },
+      {
+        "action": "The first example clears completely. A card headed Separate public example shows a front chest containing 5 and a rear chest containing 1, 1, 1. Their answer slots read [5, 3] in the same order; the queue rope ends behind them.",
+        "caption": "Another queue: [5, 3]. Keep order; stop at the end.",
+        "ms": 5500,
+        "stage": "dragon",
+        "animation": "compare",
+        "props": [
+          "Separate public example",
+          "Front chest: 5",
+          "Rear chest: 1, 1, 1",
+          "Answer list: [5, 3]",
+          "Queue end"
+        ]
+      }
+    ],
+    "example": {
+      "input": {
+        "accounts": [
+          [
+            3,
+            0,
+            4
+          ]
+        ]
+      },
+      "expected": [
+        7
+      ]
+    },
+    "success": "After a passing Submit: ‘No borrowed coins. Good.’ Each chest keeps its own total in queue order, including any zero total. No chest is taken here.",
+    "handoff": "Marigold clears a chest-sized space beside her hoard. ‘Now for my actual pick.’ A fresh queue arrives for the next task.",
+    "reviewNotes": [
+      "First Run exactly preserves queue-one. Separate opening card uses existing public queue-uneven: [[5], [1, 1, 1]] returns [5, 3]. Both match the recorded independent verification.",
+      "The programme and tally slate are story props, not inventory, rewards or callable inputs. The next task does not receive this returned list.",
+      "Preserve the existing worked-example input and frames even where they differ from the opening examples; do not generate execution from this storyboard.",
+      "Offline success preview is demonstration only; no real Submit, clear, reward or unlock occurs."
+    ]
+  },
+  {
+    "id": "boss-big-pick",
+    "title": "Boss: The Big Pick",
+    "goal": "Return the largest coin total of any one chest in the supplied queue.",
+    "openingScenes": [
+      {
+        "action": "Marigold recognises the player and the rescued programme. She slides the practice slate aside as a fresh pair of chests arrives, showing pouch rows 1, 2, 3 and 3, 2, 1.",
+        "caption": "My counter is ready. Now for the real pick.",
+        "ms": 4000,
+        "stage": "dragon",
+        "animation": "enter",
+        "props": [
+          "Festival programme",
+          "Fresh chest: 1, 2, 3",
+          "Fresh chest: 3, 2, 1"
+        ]
+      },
+      {
+        "action": "Marigold curls her tail around one empty chest-sized patch beside the hoard and raises a single claw. Both supplied chests stay outside the patch.",
+        "caption": "One chest. Not the whole village's coins.",
+        "ms": 4000,
+        "stage": "dragon",
+        "animation": "point",
+        "props": [
+          "One chest-sized space",
+          "Raised claw",
+          "Waiting chests"
+        ]
+      },
+      {
+        "action": "Two blank slates stand apart, labelled This chest and Biggest so far. Marigold points to all the pouches within one chest's outline, then toward the second slate. No intermediate numbers appear.",
+        "caption": "Finish a chest's count before comparing it.",
+        "ms": 4500,
+        "stage": "dragon",
+        "animation": "point",
+        "props": [
+          "This chest",
+          "Biggest so far",
+          "Pouches: 1, 2, 3"
+        ]
+      },
+      {
+        "action": "A still public-example card shows both intact pouch rows, 1, 2, 3 and 3, 2, 1, each beside a 6-coin label. A separate result plaque reads 6 coins. Neither chest has a winner arrow or selection marker.",
+        "caption": "Both hold 6. Return 6 coins, not a chest.",
+        "ms": 5000,
+        "stage": "dragon",
+        "animation": "compare",
+        "props": [
+          "Public example",
+          "Chest: 1, 2, 3 = 6",
+          "Chest: 3, 2, 1 = 6",
+          "Result: 6 coins"
+        ]
+      },
+      {
+        "action": "Marigold points along the intact queue to the rope's far end. The empty chest-sized patch stays empty while festival dancers wait beyond the bunting.",
+        "caption": "Check every chest. Return the biggest coin total.",
+        "ms": 4500,
+        "stage": "dragon",
+        "animation": "point",
+        "props": [
+          "Queue end",
+          "Empty chest-sized space",
+          "Festival dancers"
+        ]
+      }
+    ],
+    "example": {
+      "input": {
+        "accounts": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            3,
+            2,
+            1
+          ]
+        ]
+      },
+      "expected": 6
+    },
+    "success": "After a passing Submit, show the correct coin amount. In a separate story beat, Marigold accepts one richest chest; if chests tie, the choice is hers, not the function's output. ‘Ooh. Now we're talking.’ Festival preparations resume.",
+    "handoff": "Marigold points toward Wobblesworth on the dance green. ‘Try the knight with the knotted card.’ Grizzle's side stall is optional; visit whenever you like, then rejoin your journey where you left it.",
+    "reviewNotes": [
+      "First Run exactly preserves pick-warmup and its verified integer result 6. The function returns a coin amount, never chest identity or an index.",
+      "Fresh callable input is independent of the previous tally list. Positive pouch values here must not inherit the preceding quest's zero-pouch allowance.",
+      "Grizzle grants no required item and does not force a detour, reset the main journey on a late visit, or trigger departure. This local boss does not sail the player away.",
+      "Offline success preview is demonstration only. Chest acceptance is a separate narrative payoff, not algorithm playback or a reward change."
+    ]
+  }
+]
