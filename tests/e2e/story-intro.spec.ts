@@ -113,12 +113,12 @@ test("first open plays the story once; Skip leaves the illustrated statement; �
   await expect(log(page).getByTestId("replay-view")).toBeVisible();
 });
 
-test("reduced motion: a still per beat, Next ▶ steps through, the last Next ends the intro", async ({ page }) => {
+test("reduced motion: a still per scene, Next steps through, Done ends the intro", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openBoss(page, `Still${Date.now() % 100000}`);
   await expect(strip(page)).toBeVisible();
   await expect(page.getByRole("button", { name: "⏸ Pause" })).toHaveCount(0);
-  await expect(strip(page)).toContainText("Beat 1 of 6");
+  await expect(strip(page)).toContainText("Scene 1 of 6");
   await page.waitForTimeout(3_000);
   await expect(strip(page)).toHaveAttribute("data-beat", "0");
   const next = strip(page).getByRole("button", { name: "Next ▶" });
@@ -132,7 +132,7 @@ test("reduced motion: a still per beat, Next ▶ steps through, the last Next en
   await expect(page.getByTestId("story-caption")).toContainText("One step or two");
   await next.click();
   await expect(strip(page)).toHaveAttribute("data-beat", "5");
-  await next.click();
+  await strip(page).getByRole("button", { name: "Done", exact: true }).click();
   await expect(strip(page)).toHaveCount(0);
   await expect(statement(page)).toBeVisible();
 });
