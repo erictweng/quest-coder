@@ -23,7 +23,8 @@ import { QuestBoard } from "../components/hub/quest-board";
 import type { HubQuest, HubRegion } from "../components/hub/types";
 import type { Attempt, BaseChallenge, Challenge, Pack, ReviewRecord, RewardGrant, RewardWallet, RunResult, TimelineEvent } from "../lib/game-types";
 import { SignInControls } from "../components/sign-in-controls";
-import { AvatarButton, TabBar, TopBar, type NavTarget } from "../components/frame/top-bar";
+import { TabBar, TopBar, type NavTarget } from "../components/frame/top-bar";
+import { CrewBox } from "../components/frame/crew-box";
 import { openingCode } from "../lib/editor-open";
 import { ownPartyQuest, partyLock, type PartyLock } from "../lib/party-lock";
 import { Friends } from "../components/friends/friends-book";
@@ -31,7 +32,7 @@ import { BOSS_SUSPENSE_MS, failedReplayLabel, failureLine, submitAnimates, suspe
 import { PartyNextMoves } from "../components/party/party-next";
 import { AssistRowChip, AssistTray } from "../components/party/assist-tray";
 import { BossGate } from "../components/party/boss-gate";
-import { PartyBossToast, PartyHead, PartyInviteToast, PartyMark, PartyRows, useParty, type BossAction, type PartyQuestInfo } from "../components/party/party";
+import { PartyBossToast, PartyHead, PartyInviteToast, PartyMark, PartyRows, crewSeats, useParty, type BossAction, type PartyQuestInfo } from "../components/party/party";
 import { PartyDraft } from "../components/party/party-draft";
 
 // The party boss fight's shared editor (CodeMirror 6 + Yjs) only loads when a party fight opens.
@@ -454,6 +455,30 @@ export default function Home() {
     })
   } : null;
   const publicPlayer = { name: userName, xp: progress.rewards.xp, shards: progress.rewards.shards, questsCleared: CHALLENGES.filter((challenge) => progress.cleared[challenge.id]).length, bossesLabel: statBar.label, bestSkill: bestSkillName(progress.rewards.skills) };
+  /** The signed-in box (top bar, and compact in the solve HUD): profile, party heads and the account/party menu. */
+  const crewBox = (compact: boolean) => userName ? (
+    <CrewBox
+      compact={compact}
+      playerName={userName}
+      xp={progress.rewards.xp}
+      gold={progress.rewards.gold}
+      player={publicPlayer}
+      current={surface === "profile"}
+      seats={crewSeats(party.state)}
+      pending={party.state?.party?.invites.length ?? 0}
+      onProfile={() => setSurface("profile")}
+      onSettings={openSettings}
+      onLogOut={() => void signOut()}
+      onInvite={() => navigate("coop")}
+      party={party.state?.party ? (
+        <>
+          <PartyHead party={party} regionTitle={regionTitle} />
+          <PartyRows party={party} onInvite={() => navigate("coop")} labelOf={partyLabelOf}
+            assist={(memberId) => <AssistRowChip party={party} memberId={memberId} labelOf={partyLabelOf} titleOf={partyTitleOf} onAssist={onAssist} onOpenQuest={selectChallenge} />} />
+        </>
+      ) : null}
+    />
+  ) : null;
   const allAttempts = Object.values(progress.attempts).flat();
   const submissions: ProfileSubmission[] = allAttempts
     .filter((attempt) => attempt && typeof attempt.at === "string" && CHALLENGE_BY_ID[attempt.challengeId])
@@ -1103,6 +1128,12 @@ export default function Home() {
     }
   }
 
+  /** Profile › Settings, from the crew menu. */
+  function openSettings() {
+    setSurface("profile");
+    window.setTimeout(() => document.querySelector<HTMLElement>('[data-testid="profile-settings"]')?.scrollIntoView({ block: "start" }), 60);
+  }
+
   /** Hides the profile on this browser. The save stays on the server and resumes at the next sign-in. */
   async function signOut() {
     clearSignedInState();
@@ -1360,7 +1391,7 @@ export default function Home() {
               statusGood={Boolean(result?.passed && resultMatchesCode)}
               onHome={() => setSurface("hub")}
               party={userName ? <AssistTray party={party} labelOf={partyLabelOf} titleOf={partyTitleOf} onAssist={onAssist} onOpenQuest={selectChallenge} /> : null}
-              account={userName ? <AvatarButton onOpen={() => setSurface("profile")} current={false} /> : <SignInControls compact provider={authProvider} loading={sessionLoading} draft={userNameDraft} onDraft={setUserNameDraft} onSignIn={() => void signIn()} />}
+              account={userName ? crewBox(true) : <SignInControls compact provider={authProvider} loading={sessionLoading} draft={userNameDraft} onDraft={setUserNameDraft} onSignIn={() => void signIn()} />}
             />
           ) : (
             <TopBar
@@ -1368,10 +1399,9 @@ export default function Home() {
               onNavigate={navigate}
               onContinue={() => selectChallenge(continueChallenge.id, true)}
               playerName={userName}
-              xp={progress.rewards.xp}
-              gold={progress.rewards.gold}
               sessionLoading={sessionLoading}
               signIn={<SignInControls provider={authProvider} loading={sessionLoading} draft={userNameDraft} onDraft={setUserNameDraft} onSignIn={() => void signIn()} />}
+              crew={crewBox(false)}
             />
           )}
           {sessionLoading && surface === "solve" ? <p className="mt-2 text-xs text-gold-200" role="status" data-testid="session-loading">Loading save…</p> : null}
@@ -1390,10 +1420,6 @@ export default function Home() {
             player={publicPlayer}
             onOpenQuest={selectChallenge}
             onOpenRegion={openCampaign}
-            onOpenProfile={() => setSurface("profile")}
-            partyHead={<PartyHead party={party} />}
-            partyRows={<PartyRows party={party} onInvite={() => setFriendsSignal((n) => n + 1)} labelOf={partyLabelOf}
-              assist={(memberId) => <AssistRowChip party={party} memberId={memberId} labelOf={partyLabelOf} titleOf={partyTitleOf} onAssist={onAssist} onOpenQuest={selectChallenge} />} />}
             partyMark={<PartyMark party={party} regionTitle={regionTitle} questsOf={partyQuestsOf} onOpenQuest={selectChallenge} onBoss={(a, id) => void onBoss(a, id)} onAssist={onAssist} />}
             partyRegion={party.state?.party ? {
               leader: Boolean(party.state.party.members.find((m) => m.you)?.leader),

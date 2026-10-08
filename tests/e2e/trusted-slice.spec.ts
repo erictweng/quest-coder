@@ -1,4 +1,4 @@
-import { expect, openMap, request as playwrightRequest, test, type Page } from "./fixtures";
+import { expect, openCrew, openMap, request as playwrightRequest, test, type Page } from "./fixtures";
 import { readFileSync } from "node:fs";
 
 /** Submit opens on its animation and the rewards wait for it: skip straight to them. */
@@ -110,8 +110,8 @@ test("trusted Climbing Stairs journey is submit-gated and durable", async ({ pag
 
   await page.reload();
   await expect(page.getByText("Signed in as")).toContainText("E2E Ranger");
-  await openMap(page);
-  await page.getByRole("button", { name: /Player card/ }).click();
+  await openCrew(page);
+  await page.getByRole("button", { name: "Player card" }).click();
   // Beating Old Bramblehorn reveals the Spun Vault, so there are now two bosses to count.
   await expect(page.getByText("1/2 bosses defeated").first()).toBeVisible();
   const reloaded = (await (await context.request.get("/api/progress")).json()).progress;
@@ -339,7 +339,9 @@ test("401 cleanup removes profile, help, result, reward and attempt state", asyn
   // Earned XP is gone. (Quest notices legitimately show fixed reward labels such as "15 XP" and "210 XP".)
   await expect(page.getByText(/\+15 XP/)).toHaveCount(0);
   await expect(page.getByText("15 XP total")).toHaveCount(0);
-  await expect(page.getByTestId("character-sheet")).toContainText("0 XP total");
+  // Signed out: the crew box (profile + party) is gone and the sign-in form is back.
+  await expect(page.getByTestId("crew-box")).toHaveCount(0);
+  await expect(page.getByLabel("User name")).toBeVisible();
 });
 
 test("non-JSON gateway failures show retry guidance instead of parser errors", async ({ page }) => {
@@ -663,10 +665,13 @@ test("the design style tile is not served by the production build", async ({ pag
 
 test("town hub: notices open quests, locks are explained, and the character sheet levels up", async ({ page }) => {
   await signIn(page, "Hub Ranger");
-  await openMap(page);
+  await openCrew(page);
+  await page.getByRole("button", { name: "Player card" }).click();
   const sheet = page.getByTestId("character-sheet");
   await expect(sheet).toContainText("Level 1 · Squire");
   await expect(sheet).toContainText("0/1 bosses defeated");
+  await page.keyboard.press("Escape");
+  await openMap(page);
 
   // The map's locked boss gate explains how to open it.
   const map = page.getByRole("region", { name: "World map" });
@@ -691,7 +696,10 @@ test("town hub: notices open quests, locks are explained, and the character shee
   await page.getByRole("link", { name: "Skip to Quest Bulletin" }).press("Enter");
   await expect(board.getByRole("button", { name: new RegExp(path[0].title) })).toContainText("Cleared");
   await expect(board.getByRole("button", { name: new RegExp(path[1].title) })).toBeEnabled();
+  await openCrew(page);
+  await page.getByRole("button", { name: "Player card" }).click();
   await expect(sheet).toContainText(`${path[0].rewards.xp} XP total`);
+  await page.keyboard.press("Escape");
 
   // The map's region sign opens the region's card, which links to the region page.
   await openMap(page); // Home is bulletin-first: pull the map down again

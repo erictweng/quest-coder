@@ -45,18 +45,27 @@ test("the map hangs right under the top bar and can be dragged, zoomed and moved
   await expect(page.getByRole("region", { name: "World map" })).toBeVisible();
 });
 
-test("the player badge opens the public player card", async ({ page }) => {
+test("the crew box menu holds the account rows and the public player card", async ({ page }) => {
   await signIn(page, "Card Ranger");
-  await openMap(page);
-  const toggle = page.getByRole("button", { name: /Player card/ });
+  const toggle = page.getByRole("button", { name: "Account menu" });
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
-  const card = page.locator("#player-card");
-  await expect(card).toBeVisible();
+  const menu = page.getByTestId("crew-menu");
+  await expect(menu.getByRole("button", { name: "Log out" })).toBeVisible();
+  const cardToggle = menu.getByRole("button", { name: "Player card" });
+  await expect(cardToggle).toHaveAttribute("aria-expanded", "false");
+  await cardToggle.click();
+  const card = page.getByTestId("character-sheet");
   await expect(card).toContainText("Public player card");
   await expect(card).toContainText("0 XP total");
-  await card.getByRole("button", { name: "Open my profile →" }).click();
+  // Esc closes the menu and hands focus back to the toggle; the box keeps its height.
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveCount(0);
+  await expect(toggle).toBeFocused();
+  await menu.waitFor({ state: "detached" });
+  await toggle.click();
+  await menu.getByRole("button", { name: "Settings" }).click();
   await expect(page.getByTestId("profile-settings")).toBeVisible();
 });
 
