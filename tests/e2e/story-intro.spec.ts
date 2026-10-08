@@ -140,7 +140,7 @@ test("reduced motion: a still per beat, Next ▶ steps through, the last Next en
 
 test("a quest without a story keeps the old empty state and no ▶ Story chip", async ({ page }) => {
   await signIn(page, `Plain${Date.now() % 100000}`);
-  await page.goto(`/?quest=${forest.quests[0].id}`);
+  await page.goto("/?quest=dragon-chests-wanted");
   await expect(page.getByLabel("Python solution editor")).toBeVisible();
   await expect(strip(page)).toHaveCount(0);
   await expect(statement(page)).toHaveCount(0);
