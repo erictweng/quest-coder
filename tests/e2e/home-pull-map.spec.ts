@@ -4,7 +4,7 @@ import { expect, openMap, test, type Page } from "./fixtures";
 /**
  * Home, bulletin first (Eric's decisions): the Quest Bulletin is the page; the world map is wound up under the top
  * bar with a 40 px torn strip hanging out. Only the brass tab opens it (click, Enter/Space; no dragging): it drops
- * open with gravity. Esc, the tab or scrolling the page winds it away. Map controls
+ * open with gravity. Esc or the tab winds it away; page scrolling never changes its state. Map controls
  * only show while it's open. The courier loading screen plays on full page loads only.
  */
 
@@ -74,7 +74,7 @@ test("dragging the strip doesn't move the map: only the tab opens it; Esc winds 
   await expect.poll(() => sheetBottom(page)).toBe(closed);
 });
 
-test("the tab is a button: click, Enter and Space toggle it; scrolling the page rolls an open map away", async ({ page }) => {
+test("the tab is a button: click, Enter and Space toggle it; scrolling the page leaves the map open", async ({ page }) => {
   await signIn(page, "Tab Ranger");
   await pull(page).click();
   await expect(pull(page)).toHaveAttribute("aria-expanded", "true");
@@ -88,6 +88,8 @@ test("the tab is a button: click, Enter and Space toggle it; scrolling the page 
 
   await openMap(page);
   await page.evaluate(() => window.scrollBy(0, 120));
+  await expect(pull(page)).toHaveAttribute("aria-expanded", "true");
+  await pull(page).click();
   await expect(pull(page)).toHaveAttribute("aria-expanded", "false");
 });
 

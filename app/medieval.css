@@ -1654,8 +1654,8 @@ body:has(.mq-home:not(.is-open):not(.is-opening)) .mq-friends-toggle { display: 
 .mq-forest-completion { transform: translateX(-50%); }
 .mq-forest-completion .completion-moment { background: #18251E; }
 @media (min-width: 1280px) {
-  /* Forest dialogue must not cover the combat log's replay/case controls. */
-  .mq-forest-completion { left: 12px; bottom: 220px; translate: none; transform: none; width: min(42rem, 40vw); max-height: calc(100dvh - 300px); overflow: auto; }
+  /* Keep the post-clear Continue card centered; long teaching captions may scroll within it. */
+  .mq-forest-completion { max-height: calc(100dvh - 200px); overflow: auto; }
 }
 .mq-forest-finale { max-width: 390px; }
 .mq-forest-finale svg { width: 100%; max-height: 200px; }

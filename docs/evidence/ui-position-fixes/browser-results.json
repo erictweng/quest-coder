@@ -1,0 +1,1003 @@
+{
+  "config": {
+    "argv": [
+      "/Users/aibert/.hermes/node/bin/node",
+      "/Users/aibert/projects/quest-coder-ui-fixes/node_modules/.bin/playwright",
+      "test",
+      "--config",
+      "playwright.ui-fixes.config.ts"
+    ],
+    "configFile": "/Users/aibert/projects/quest-coder-ui-fixes/playwright.ui-fixes.config.ts",
+    "rootDir": "/Users/aibert/projects/quest-coder-ui-fixes/tests/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 2
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/aibert/projects/quest-coder-ui-fixes/.data/ui-fixes-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 2
+        },
+        "id": "ui-desktop",
+        "name": "ui-desktop",
+        "testDir": "/Users/aibert/projects/quest-coder-ui-fixes/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "/(ui-position-regressions|home-pull-map|home-seams)\\.spec\\.ts/"
+        ],
+        "timeout": 90000
+      },
+      {
+        "outputDir": "/Users/aibert/projects/quest-coder-ui-fixes/.data/ui-fixes-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 2
+        },
+        "id": "ui-phone",
+        "name": "ui-phone",
+        "testDir": "/Users/aibert/projects/quest-coder-ui-fixes/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "/(ui-position-regressions|home-pull-map|home-seams)\\.spec\\.ts/"
+        ],
+        "timeout": 90000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": ".data/ui-fixes-report.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.63.0",
+    "workers": 2,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "home-pull-map.spec.ts",
+      "file": "home-pull-map.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "Home opens on the bulletin with a strip of map hanging under the bar; map controls stay hidden",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "ui-desktop",
+              "projectName": "ui-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2247,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:45:22.438Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "798c1a3a2d4a3c6797b2-8a2b8cc6c17b4531f029",
+          "file": "home-pull-map.spec.ts",
+          "line": 32,
+          "column": 1
+        },
+        {
+          "title": "dragging the strip doesn't move the map: only the tab opens it; Esc winds it away",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "ui-desktop",
+              "projectName": "ui-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4878,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:45:24.768Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "798c1a3a2d4a3c6797b2-87df18dd6f64aa586e7d",
+          "file": "home-pull-map.spec.ts",
+          "line": 49,
+          "column": 1
+        },
+        {
+          "title": "the tab is a button: click, Enter and Space toggle it; scrolling the page leaves the map open",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "ui-desktop",
+              "projectName": "ui-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5543,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:45:29.649Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "798c1a3a2d4a3c6797b2-965b53bdd59e18729cc3",
+          "file": "home-pull-map.spec.ts",
+          "line": 77,
+          "column": 1
+        },
+        {
+          "title": "reduced motion: the map opens and closes at once",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "ui-desktop",
+              "projectName": "ui-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1143,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:45:35.198Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "798c1a3a2d4a3c6797b2-99e1817cb88568163b63",
+          "file": "home-pull-map.spec.ts",
+          "line": 96,
+          "column": 1
+        },
+        {
+          "title": "the courier runs on a full page load only, not when coming back to Home inside the app",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "ui-desktop",
+              "projectName": "ui-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3227,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:45:36.347Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "798c1a3a2d4a3c6797b2-a9fc528890837bd06f3b",
+          "file": "home-pull-map.spec.ts",
+          "line": 106,
+          "column": 1
+        },
+        {
+          "title": "reduced motion: the courier stands still with 'Loading\u2026'",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "ui-desktop",
+              "projectName": "ui-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2070,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:45:39.578Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "798c1a3a2d4a3c6797b2-4a61eb2d471a2109f01c",
+          "file": "home-pull-map.spec.ts",
+          "line": 120,
+          "column": 1
+        },
+        {
+          "title": "Home opens on the bulletin with a strip of map hanging under the bar; map controls stay hidden",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "ui-phone",
+              "projectName": "ui-phone",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2214,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:45:37.035Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "798c1a3a2d4a3c6797b2-285d68f9294a13d01e98",
+          "file": "home-pull-map.spec.ts",
+          "line": 32,
+          "column": 1
+        },
+        {
+          "title": "dragging the strip doesn't move the map: only the tab opens it; Esc winds it away",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "ui-phone",
+              "projectName": "ui-phone",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 6220,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:45:39.320Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "798c1a3a2d4a3c6797b2-7833148669c74940214d",
+          "file": "home-pull-map.spec.ts",
+          "line": 49,
+          "column": 1
+        },
+        {
+          "title": "the tab is a button: click, Enter and Space toggle it; scrolling the page leaves the map open",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "ui-phone",
+              "projectName": "ui-phone",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 5633,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:45:45.544Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "798c1a3a2d4a3c6797b2-302b2b757fc4ca5cb1bc",
+          "file": "home-pull-map.spec.ts",
+          "line": 77,
+          "column": 1
+        },
+        {
+          "title": "reduced motion: the map opens and closes at once",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "ui-phone",
+              "projectName": "ui-phone",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1064,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:45:51.181Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "798c1a3a2d4a3c6797b2-46c86bbd2caccad018e4",
+          "file": "home-pull-map.spec.ts",
+          "line": 96,
+          "column": 1
+        },
+        {
+          "title": "the courier runs on a full page load only, not when coming back to Home inside the app",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "ui-phone",
+              "projectName": "ui-phone",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3224,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:45:52.250Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "798c1a3a2d4a3c6797b2-99aef13fd4b6d289ef69",
+          "file": "home-pull-map.spec.ts",
+          "line": 106,
+          "column": 1
+        },
+        {
+          "title": "reduced motion: the courier stands still with 'Loading\u2026'",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "ui-phone",
+              "projectName": "ui-phone",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1666,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:45:55.478Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "798c1a3a2d4a3c6797b2-a8ac4d93707ce05a3fce",
+          "file": "home-pull-map.spec.ts",
+          "line": 120,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "home-seams.spec.ts",
+      "file": "home-seams.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "the bulletin starts right under the hanging map strip and scrolls 1:1 under it, with no gap",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "ui-desktop",
+              "projectName": "ui-desktop",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3944,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:45:22.417Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9ec82d2d538b614d74e2-26ce5e2b60cc059c6bdb",
+          "file": "home-seams.spec.ts",
+          "line": 35,
+          "column": 1
+        },
+        {
+          "title": "the top bar, roll, map and bulletin share one frame edge",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "ui-desktop",
+              "projectName": "ui-desktop",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 987,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:45:26.441Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9ec82d2d538b614d74e2-5f13a1ad19b2c0e86f32",
+          "file": "home-seams.spec.ts",
+          "line": 53,
+          "column": 1
+        },
+        {
+          "title": "at the end of the page the frame closes with a gap below it",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "ui-desktop",
+              "projectName": "ui-desktop",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 769,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:45:27.433Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9ec82d2d538b614d74e2-65abaef87155ec3f2846",
+          "file": "home-seams.spec.ts",
+          "line": 87,
+          "column": 1
+        },
+        {
+          "title": "the oak-framed top bar keeps the same size on every page",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "ui-desktop",
+              "projectName": "ui-desktop",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1249,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:45:28.206Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9ec82d2d538b614d74e2-a63060c5fc563be1577e",
+          "file": "home-seams.spec.ts",
+          "line": 104,
+          "column": 1
+        },
+        {
+          "title": "on Home every layer is pinned to the window, so overscroll bounce can't pull the top bar away from the roll",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "ui-desktop",
+              "projectName": "ui-desktop",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1265,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:45:29.459Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9ec82d2d538b614d74e2-31271368553aea8b8cd2",
+          "file": "home-seams.spec.ts",
+          "line": 121,
+          "column": 1
+        },
+        {
+          "title": "the bulletin starts right under the hanging map strip and scrolls 1:1 under it, with no gap",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "ui-phone",
+              "projectName": "ui-phone",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6297,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:45:42.013Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9ec82d2d538b614d74e2-f45f5f3e00ba4c4b1aea",
+          "file": "home-seams.spec.ts",
+          "line": 35,
+          "column": 1
+        },
+        {
+          "title": "the top bar, roll, map and bulletin share one frame edge",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "ui-phone",
+              "projectName": "ui-phone",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1061,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:45:48.394Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9ec82d2d538b614d74e2-5ffe37a0c57cf981204f",
+          "file": "home-seams.spec.ts",
+          "line": 53,
+          "column": 1
+        },
+        {
+          "title": "at the end of the page the frame closes with a gap below it",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "ui-phone",
+              "projectName": "ui-phone",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 797,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:45:49.458Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9ec82d2d538b614d74e2-75a9ed19055c4490530d",
+          "file": "home-seams.spec.ts",
+          "line": 87,
+          "column": 1
+        },
+        {
+          "title": "the oak-framed top bar keeps the same size on every page",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "ui-phone",
+              "projectName": "ui-phone",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1653,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:45:50.259Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9ec82d2d538b614d74e2-6e6a1c57ebfc06138d98",
+          "file": "home-seams.spec.ts",
+          "line": 104,
+          "column": 1
+        },
+        {
+          "title": "on Home every layer is pinned to the window, so overscroll bounce can't pull the top bar away from the roll",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "ui-phone",
+              "projectName": "ui-phone",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1051,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:45:51.916Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9ec82d2d538b614d74e2-b63817cd038f98969ce9",
+          "file": "home-seams.spec.ts",
+          "line": 121,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "ui-position-regressions.spec.ts",
+      "file": "ui-position-regressions.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "page scroll and wheel do not change map open state or sheet position; button still toggles",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "ui-desktop",
+              "projectName": "ui-desktop",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1798,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:45:30.733Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b57452bcb1d2c77a3586-9ab8aa6381f7e0fef5f0",
+          "file": "ui-position-regressions.spec.ts",
+          "line": 12,
+          "column": 1
+        },
+        {
+          "title": "real Submit Continue panel is viewport-centered and next quest remains usable",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "ui-desktop",
+              "projectName": "ui-desktop",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 4129,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:45:32.536Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b57452bcb1d2c77a3586-ed522bfa4cc153e40466",
+          "file": "ui-position-regressions.spec.ts",
+          "line": 28,
+          "column": 1
+        },
+        {
+          "title": "page scroll and wheel do not change map open state or sheet position; button still toggles",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "ui-phone",
+              "projectName": "ui-phone",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1989,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:45:52.975Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b57452bcb1d2c77a3586-6175b38c4d7dc26fcb5b",
+          "file": "ui-position-regressions.spec.ts",
+          "line": 12,
+          "column": 1
+        },
+        {
+          "title": "real Submit Continue panel is viewport-centered and next quest remains usable",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "ui-phone",
+              "projectName": "ui-phone",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3928,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:45:54.968Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b57452bcb1d2c77a3586-1d5c2d9e6a9051e0630b",
+          "file": "ui-position-regressions.spec.ts",
+          "line": 28,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-10-08T23:45:21.633Z",
+    "duration": 37302.196,
+    "expected": 26,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

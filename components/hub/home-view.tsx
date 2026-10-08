@@ -112,7 +112,6 @@ export function HomeView({ regions, island, currentQuestId, player, ready, focus
   const [mapOpen, setMapOpen] = useState(false);
   const openRef = useRef(false);
   const animRef = useRef(0);
-  const scrollAtOpen = useRef(0);
 
   // ── camera ────────────────────────────────────────────────────────────
   const apply = useCallback((animate: boolean) => {
@@ -231,7 +230,6 @@ export function HomeView({ regions, island, currentQuestId, player, ready, focus
     openRef.current = value;
     setMapOpen(value);
     rootRef.current?.classList.toggle("is-open", value);
-    if (value) scrollAtOpen.current = window.scrollY;
   }, []);
   /** Drop it open from wherever it is: distance grows with time² (slow, then fast), then a small thud. */
   const dropOpen = useCallback(() => {
@@ -265,20 +263,12 @@ export function HomeView({ regions, island, currentQuestId, player, ready, focus
     paint();
   }, [layout, paint]);
 
-  // The page scrolls the bulletin; scrolling (or a wheel turn down) while the map is open winds it away.
+  // Page scrolling moves the bulletin only. The map shade is controlled by its button, never the wheel.
   useEffect(() => {
-    const onScroll = () => {
-      paint();
-      if (openRef.current && !animRef.current && Math.abs(window.scrollY - scrollAtOpen.current) > 8) windUp();
-    };
-    const onWheel = (event: WheelEvent) => {
-      if (event.ctrlKey || event.metaKey) return;
-      if (openRef.current && !animRef.current && event.deltaY > 0) windUp();
-    };
+    const onScroll = () => paint();
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("wheel", onWheel, { passive: true });
-    return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("wheel", onWheel); cancelAnimationFrame(animRef.current); };
-  }, [paint, windUp]);
+    return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(animRef.current); };
+  }, [paint]);
 
   // Something that lives on the map opened (the Friends book): pull the map down.
   useEffect(() => {
