@@ -161,6 +161,7 @@ def call(path, body=None, auth=True):
     except urllib.error.HTTPError as error: return error.code, {}
 correct = "class Solution:\n    def climbStairs(self, n: int) -> int:\n        a, b = 1, 1\n        for _ in range(2, n + 1):\n            a, b = b, a + b\n        return b\n"
 hardcoded = "class Solution:\n    def climbStairs(self, n: int) -> int:\n        return {2: 2, 5: 8}.get(n, 0)\n"
+naive = "class Solution:\n    def climbStairs(self, n: int) -> int:\n        if n <= 2:\n            return n\n        return self.climbStairs(n - 1) + self.climbStairs(n - 2)\n"
 run = lambda source, mode, auth=True: call("/v1/runs", {"source": source, "packSlug": "forest-of-patience-climbing-stairs", "challengeId": "boss-old-bramblehorn", "mode": mode}, auth)
 checks = [
     ("health", call("/health", auth=False)[0] == 200),
@@ -169,6 +170,8 @@ checks = [
     ("correct solution passes Submit", run(correct, "submit")[1].get("passed") is True),
     ("hard-coded examples pass Run", run(hardcoded, "run")[1].get("passed") is True),
     ("hard-coded examples fail Submit", run(hardcoded, "submit")[1].get("passed") is False),
+    ("forest boss: naive recursion passes Run", run(naive, "run")[1].get("passed") is True),
+    ("forest boss: naive recursion stops early on Submit with repeated_work", run(naive, "submit")[1].get("status") == "repeated_work"),
 ]
 vault = json.load(open("content/server/spun-vault-binary-search.json"))
 scan = "class Solution:\n    def search(self, nums, target):\n        for i, v in enumerate(nums):\n            if v == target:\n                return i\n        return -1\n"

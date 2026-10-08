@@ -1,6 +1,6 @@
 """Worker process that executes one case of submitted code.
 
-Reads ``{source, inputs, entrypoint, trace, timeoutMs, maxEvents}`` as JSON on
+Reads ``{source, inputs, entrypoint, trace, timeoutMs, maxEvents, callLimit?}`` as JSON on
 stdin and writes the ``execute_case`` result as JSON on stdout. It is never
 given expected values, so it cannot grade and has nothing to leak.
 """
@@ -19,6 +19,7 @@ from runner.quest_runner import apply_resource_limits, execute_case
 def main() -> int:
     request = json.load(sys.stdin)
     timeout_ms = int(request["timeoutMs"])
+    call_limit = request.get("callLimit")
     apply_resource_limits(timeout_ms)
     result = execute_case(
         request["source"],
@@ -27,6 +28,7 @@ def main() -> int:
         trace=bool(request["trace"]),
         timeout_ms=timeout_ms,
         max_events=int(request["maxEvents"]),
+        call_limit=int(call_limit) if call_limit is not None else None,
     )
     json.dump(result, sys.stdout)
     return 0

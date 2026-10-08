@@ -105,6 +105,7 @@ The UI and runner distinguish:
 - `over_budget`
 - `loop_guard`
 - `off_end_read`
+- `repeated_work` (a `call` budget ran out: the player's functions were called too often, e.g. recursion without a memo)
 - `internal_error`
 - boundary failures such as `runner_unavailable`, `runner_timeout`, and `queue_full`
 

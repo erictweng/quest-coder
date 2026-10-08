@@ -10,6 +10,7 @@ export type Status =
   | "over_budget"
   | "loop_guard"
   | "off_end_read"
+  | "repeated_work"
   | "internal_error";
 
 export type TimelineEvent = {
@@ -37,8 +38,9 @@ export type ReplayCase = {
   passed: boolean;
   expected?: unknown;
   actual?: unknown;
-  /** `col`/`endCol`: 1-based columns of the bad spot on `line` (endCol exclusive), when Python knows them. */
-  error?: { kind: Status; message: string; line?: number; col?: number; endCol?: number } | null;
+  /** `col`/`endCol`: 1-based columns of the bad spot on `line` (endCol exclusive), when Python knows them.
+   *  `repeated_work` (call budget ran out) adds `calls`, `limit` and the most repeated call with its count. */
+  error?: { kind: Status; message: string; line?: number; col?: number; endCol?: number; calls?: number; limit?: number; repeatedCall?: string; repeatedCount?: number } | null;
   budget: { enabled: boolean; limit?: number; used: number; unit: string; exceeded: boolean };
   summary: { durationMs: number; eventCount: number; truncated: boolean; memoryKb?: number };
   input: { structure: "array" | "linked_list"; values: number[]; target?: number; expectedIndex: unknown };

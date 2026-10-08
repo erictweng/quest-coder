@@ -11,6 +11,7 @@ const STATUS_WORD: Record<string, string> = {
   over_budget: "over budget",
   loop_guard: "loop guard",
   off_end_read: "off-end read",
+  repeated_work: "too much repeated work",
   internal_error: "runner error"
 };
 
