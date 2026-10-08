@@ -50,6 +50,23 @@
 .mq-teaching-details dl > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 12px; }
 .mq-teaching-details dd { margin: 0; font-family: monospace; }
 .mq-teaching-request { font-size: .95rem; line-height: 1.55; }
+/* Question card: same question in the combat log (stone) and Notebook (parchment). */
+.mq-question-card { font-size: .95rem; line-height: 1.5; overflow-wrap: anywhere; }
+.mq-question-card p { margin: 0 0 8px; }
+.mq-question-card dl { margin: 0; display: grid; gap: 6px; }
+.mq-question-card dl > div { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 10px; align-items: baseline; }
+.mq-question-card dt { font-weight: 700; text-transform: uppercase; letter-spacing: .08em; font-size: .75rem; }
+.mq-question-card dd { margin: 0; min-width: 0; }
+.mq-question-card ul { margin: 0; padding-left: 1.1rem; }
+.mq-question-card code { white-space: normal; overflow-wrap: anywhere; font-variant-ligatures: none; font-feature-settings: "calt" 0; }
+.mq-question-card--stone { color: var(--mq-text); border: 2px solid var(--mq-oak); background: var(--mq-stone2); padding: 10px 12px; }
+.mq-question-card--stone dt, .mq-question-card--stone .mq-question-card__plain b { color: var(--mq-gold); }
+.mq-question-card--stone .mq-question-card__flavour { color: var(--mq-textMuted); font-style: italic; }
+.mq-question-card--ink { color: var(--mq-ink); border: 2px solid var(--mq-parchmentEdge); background: var(--mq-parchment2); padding: 10px 12px; }
+.mq-question-card--ink dt { color: var(--mq-inkRuby); }
+.mq-question-card--ink .mq-question-card__flavour { color: var(--mq-inkMuted); font-style: italic; }
+.mq-question-card--ink code { color: var(--mq-ink); }
+@media (max-width: 639px) { .mq-question-card dl > div { grid-template-columns: minmax(0, 1fr); gap: 0; } }
 .mq-teaching-request ul { padding-left: 1.3rem; }
 .mq-teaching-request h3 { font-size: 1rem; margin: 12px 0 4px; }
 .mq-tutorial-worked .mq-worked__controls { position: sticky; bottom: 0; background: var(--mq-stone); z-index: 1; border-top: 2px solid var(--mq-oak); }

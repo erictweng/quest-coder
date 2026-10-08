@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { teachingValue, type TutorialWorkflow } from "../../lib/tutorial-workflow";
+import type { Challenge } from "../../lib/game-types";
+import { QuestionCard } from "./question-card";
 import { useStoryOverlay } from "./story-strip";
 import { TutorialTeachingScene } from "./tutorial-teaching-scene";
 
@@ -76,7 +78,11 @@ export function TutorialWorkedExample({ lesson, onDone }: { lesson: TutorialWork
   return overlay && mounted ? createPortal(<div className="mq-story-overlay" data-testid="teaching-overlay">{body}</div>, document.body) : body;
 }
 
-/** Everyday request first; exact input/output guarantees remain in the normal Notebook. */
-export function TutorialRequest({ lesson }: { lesson: TutorialWorkflow }) {
-  return <div className="mq-teaching-request" data-testid="tutorial-request"><p>{lesson.hook}</p><h3>Your goal</h3><p>{lesson.goal}</p><TutorialTeachingScene visual={lesson.examples[0].frames[0].visual} caption={lesson.goal} /><ul>{lesson.rules.map(rule => <li key={rule}>{rule}</li>)}</ul><p><code>{lesson.examples[0].call} → {lesson.examples[0].resultText}</code></p><p>Worked example shows the steps. Run basic checks your code; passing Submit clears the quest.</p></div>;
+/** The question first, straight to the point; the picture and story rules stay one click away. */
+export function TutorialRequest({ lesson, challenge }: { lesson: TutorialWorkflow; challenge: Challenge }) {
+  return <div className="mq-teaching-request" data-testid="tutorial-request">
+    <QuestionCard challenge={challenge} plain={lesson.goal} flavour={lesson.hook} tone="stone" />
+    <details className="mq-teaching-details" data-testid="question-picture"><summary>Picture it · rules</summary><TutorialTeachingScene visual={lesson.examples[0].frames[0].visual} caption={lesson.goal} /><ul>{lesson.rules.map(rule => <li key={rule}>{rule}</li>)}</ul></details>
+    <p>Worked example shows the steps. Run basic checks your code; passing Submit clears the quest.</p>
+  </div>;
 }
