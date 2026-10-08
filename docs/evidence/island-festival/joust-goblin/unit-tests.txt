@@ -1,0 +1,48 @@
+$ node --test tests/unit/island-festival-joust-goblin.test.ts tests/unit/joust-scroll.test.ts tests/unit/goblin-cauldron.test.ts
+✔ the boss replay: one frame per digit, a pour per round, history 9875 → 29 → 11 → 2, the lucky digit in gold (1.199916ms)
+✔ if instead of while: 29 stays in an ember outline and the caption says the spell stopped after one round (0.1155ms)
+✔ Grizzle's secret one-liner: no loop recorded, only a start and an end frame (0.0655ms)
+✔ a working copy, snip before add: the cauldron shows n while it is snipped, the editor the line that ran last (0.097792ms)
+✔ a wrong peek is drawn as the code added it, and the caption says so (0.134667ms)
+✔ a 10-digit hidden case keeps one frame per digit and stays under 30 frames; a 0 digit still gets its chip (0.09275ms)
+✔ a crash ends on the error; one digit is its own lucky number (0.076042ms)
+✔ a stew that never stops folds into the end frame (0.208833ms)
+✔ mini quests: peek, snip and the digit stew reuse the cauldron; the tax form keeps the generic replay (0.118417ms)
+✔ Quest 5: digit tiles get a ✓/✗ for what the code counted; a wrong skip is flagged (0.165167ms)
+✔ preview shows the example's number, never the answer; aria-label starts with the caption (0.233667ms)
+✔ D owns exactly six Joust and six optional Goblin IDs in four groups of three (0.65875ms)
+✔ approved projection and all protected server/public packs, worked examples and cards are byte-identical (4.995916ms)
+✔ joust-read-the-shout: strict public schema, first Run pairing and useful distinct scenes (0.342ms)
+✔ joust-write-it-down: strict public schema, first Run pairing and useful distinct scenes (0.090416ms)
+✔ joust-doesnt-count: strict public schema, first Run pairing and useful distinct scenes (0.091ms)
+✔ joust-crowd-goes-wild: strict public schema, first Run pairing and useful distinct scenes (0.0795ms)
+✔ joust-combo: strict public schema, first Run pairing and useful distinct scenes (0.075208ms)
+✔ boss-grand-tournament: strict public schema, first Run pairing and useful distinct scenes (0.074167ms)
+✔ goblin-peek-last-coin: strict public schema, first Run pairing and useful distinct scenes (0.063ms)
+✔ goblin-snip: strict public schema, first Run pairing and useful distinct scenes (0.087333ms)
+✔ goblin-digit-stew: strict public schema, first Run pairing and useful distinct scenes (0.054875ms)
+✔ goblin-tax-form: strict public schema, first Run pairing and useful distinct scenes (0.051292ms)
+✔ goblin-digits-divide: strict public schema, first Run pairing and useful distinct scenes (0.043375ms)
+✔ boss-shrinking-spell: strict public schema, first Run pairing and useful distinct scenes (0.053875ms)
+✔ public story payload contains no reference programs or private grading fields (1.323333ms)
+✔ fresh inputs never become chained results, and horizontal lists retain their order (0.224875ms)
+✔ empty lists, signed scores and integer zero remain honest successful results (0.071208ms)
+✔ only authoritative final Joust success hands off the exact farewell and sailing (0.062459ms)
+✔ Grizzle resolves only the optional demonstration and returns to the prior journey (0.078709ms)
+✔ one frame per call from the real timeline, then sunset with the total (1.142167ms)
+✔ a wrong-order combo draws what the code really wrote and says so (0.171916ms)
+✔ a crash stops the frames at the call that broke (0.700167ms)
+✔ a list under another name is still found; none found says so in words (0.42475ms)
+✔ scroll quests: one change to the scroll they're given, the kind read from what changed (0.331833ms)
+✔ preview before the first Run shows the example's calls and a blank scroll; captions say it in words (0.194833ms)
+✔ a real runner timeline (reference solution, tournament day) plays as the mockup does (0.256959ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 90.845167
+
+EXIT 0

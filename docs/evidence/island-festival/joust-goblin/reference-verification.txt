@@ -1,0 +1,699 @@
+$ python3 scripts/verify_island_festival_joust_goblin.py --json
+PASS joust-read-the-shout: 3 public Run + 3 existing Worked examples
+PASS joust-write-it-down: 3 public Run + 3 existing Worked examples
+PASS joust-doesnt-count: 3 public Run + 3 existing Worked examples
+PASS group 1: 3 exact inventory IDs
+PASS joust-crowd-goes-wild: 3 public Run + 3 existing Worked examples
+PASS joust-combo: 3 public Run + 4 existing Worked examples
+PASS boss-grand-tournament: 4 public Run + 4 existing Worked examples
+PASS group 2: 3 exact inventory IDs
+PASS goblin-peek-last-coin: 3 public Run + 1 existing Worked examples
+PASS goblin-snip: 3 public Run + 3 existing Worked examples
+PASS goblin-digit-stew: 3 public Run + 3 existing Worked examples
+PASS group 3: 3 exact inventory IDs
+PASS goblin-tax-form: 3 public Run + 3 existing Worked examples
+PASS goblin-digits-divide: 3 public Run + 3 existing Worked examples
+PASS boss-shrinking-spell: 4 public Run + 3 existing Worked examples
+PASS group 4: 3 exact inventory IDs
+{
+  "ids": 12,
+  "groups": 4,
+  "publicRunCases": 38,
+  "workedExamples": 36,
+  "visualFrames": 213,
+  "monotonicStates": 162,
+  "boundaryGuards": 5,
+  "protectedFiles": 12,
+  "results": [
+    {
+      "id": "joust-read-the-shout",
+      "case": "shout-neg",
+      "kind": "public Run",
+      "actual": -2,
+      "type": "int",
+      "events": 4
+    },
+    {
+      "id": "joust-read-the-shout",
+      "case": "shout-30",
+      "kind": "public Run",
+      "actual": 30,
+      "type": "int",
+      "events": 4
+    },
+    {
+      "id": "joust-read-the-shout",
+      "case": "shout-5",
+      "kind": "public Run",
+      "actual": 5,
+      "type": "int",
+      "events": 4
+    },
+    {
+      "id": "joust-read-the-shout",
+      "case": "worked-0",
+      "kind": "existing Worked example",
+      "actual": -2,
+      "type": "int",
+      "events": 4
+    },
+    {
+      "id": "joust-read-the-shout",
+      "case": "worked-1",
+      "kind": "existing Worked example",
+      "actual": 0,
+      "type": "int",
+      "events": 4
+    },
+    {
+      "id": "joust-read-the-shout",
+      "case": "worked-2",
+      "kind": "existing Worked example",
+      "actual": 12,
+      "type": "int",
+      "events": 4
+    },
+    {
+      "id": "joust-write-it-down",
+      "case": "write-three",
+      "kind": "public Run",
+      "actual": [
+        3,
+        -1,
+        10
+      ],
+      "type": "list",
+      "events": 18
+    },
+    {
+      "id": "joust-write-it-down",
+      "case": "write-quiet",
+      "kind": "public Run",
+      "actual": [],
+      "type": "list",
+      "events": 6
+    },
+    {
+      "id": "joust-write-it-down",
+      "case": "write-two",
+      "kind": "public Run",
+      "actual": [
+        5,
+        2
+      ],
+      "type": "list",
+      "events": 14
+    },
+    {
+      "id": "joust-write-it-down",
+      "case": "worked-0",
+      "kind": "existing Worked example",
+      "actual": [
+        2,
+        -1
+      ],
+      "type": "list",
+      "events": 14
+    },
+    {
+      "id": "joust-write-it-down",
+      "case": "worked-1",
+      "kind": "existing Worked example",
+      "actual": [],
+      "type": "list",
+      "events": 6
+    },
+    {
+      "id": "joust-write-it-down",
+      "case": "worked-2",
+      "kind": "existing Worked example",
+      "actual": [
+        0,
+        0
+      ],
+      "type": "list",
+      "events": 14
+    },
+    {
+      "id": "joust-doesnt-count",
+      "case": "objection-last",
+      "kind": "public Run",
+      "actual": [],
+      "type": "list",
+      "events": 5
+    },
+    {
+      "id": "joust-doesnt-count",
+      "case": "objection-neg",
+      "kind": "public Run",
+      "actual": [
+        -3
+      ],
+      "type": "list",
+      "events": 5
+    },
+    {
+      "id": "joust-doesnt-count",
+      "case": "objection-three",
+      "kind": "public Run",
+      "actual": [
+        5,
+        2
+      ],
+      "type": "list",
+      "events": 5
+    },
+    {
+      "id": "joust-doesnt-count",
+      "case": "worked-0",
+      "kind": "existing Worked example",
+      "actual": [
+        -3
+      ],
+      "type": "list",
+      "events": 5
+    },
+    {
+      "id": "joust-doesnt-count",
+      "case": "worked-1",
+      "kind": "existing Worked example",
+      "actual": [],
+      "type": "list",
+      "events": 5
+    },
+    {
+      "id": "joust-doesnt-count",
+      "case": "worked-2",
+      "kind": "existing Worked example",
+      "actual": [
+        2
+      ],
+      "type": "list",
+      "events": 5
+    },
+    {
+      "id": "joust-crowd-goes-wild",
+      "case": "wild-one",
+      "kind": "public Run",
+      "actual": [
+        3,
+        6
+      ],
+      "type": "list",
+      "events": 7
+    },
+    {
+      "id": "joust-crowd-goes-wild",
+      "case": "wild-three",
+      "kind": "public Run",
+      "actual": [
+        1,
+        2,
+        10,
+        20
+      ],
+      "type": "list",
+      "events": 7
+    },
+    {
+      "id": "joust-crowd-goes-wild",
+      "case": "wild-neg",
+      "kind": "public Run",
+      "actual": [
+        5,
+        -2,
+        -4
+      ],
+      "type": "list",
+      "events": 7
+    },
+    {
+      "id": "joust-crowd-goes-wild",
+      "case": "worked-0",
+      "kind": "existing Worked example",
+      "actual": [
+        3,
+        6
+      ],
+      "type": "list",
+      "events": 7
+    },
+    {
+      "id": "joust-crowd-goes-wild",
+      "case": "worked-1",
+      "kind": "existing Worked example",
+      "actual": [
+        5,
+        -2,
+        -4
+      ],
+      "type": "list",
+      "events": 7
+    },
+    {
+      "id": "joust-crowd-goes-wild",
+      "case": "worked-2",
+      "kind": "existing Worked example",
+      "actual": [
+        0,
+        0
+      ],
+      "type": "list",
+      "events": 7
+    },
+    {
+      "id": "joust-combo",
+      "case": "combo-two",
+      "kind": "public Run",
+      "actual": [
+        5,
+        2,
+        7
+      ],
+      "type": "list",
+      "events": 9
+    },
+    {
+      "id": "joust-combo",
+      "case": "combo-three",
+      "kind": "public Run",
+      "actual": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "type": "list",
+      "events": 9
+    },
+    {
+      "id": "joust-combo",
+      "case": "combo-neg",
+      "kind": "public Run",
+      "actual": [
+        5,
+        -2,
+        -4,
+        -6
+      ],
+      "type": "list",
+      "events": 9
+    },
+    {
+      "id": "joust-combo",
+      "case": "worked-0",
+      "kind": "existing Worked example",
+      "actual": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "type": "list",
+      "events": 9
+    },
+    {
+      "id": "joust-combo",
+      "case": "worked-1",
+      "kind": "existing Worked example",
+      "actual": [
+        5,
+        2,
+        7
+      ],
+      "type": "list",
+      "events": 9
+    },
+    {
+      "id": "joust-combo",
+      "case": "worked-2",
+      "kind": "existing Worked example",
+      "actual": [
+        -1,
+        1,
+        0
+      ],
+      "type": "list",
+      "events": 9
+    },
+    {
+      "id": "joust-combo",
+      "case": "worked-3",
+      "kind": "existing Worked example",
+      "actual": [
+        0,
+        0,
+        0
+      ],
+      "type": "list",
+      "events": 9
+    },
+    {
+      "id": "boss-grand-tournament",
+      "case": "tournament-short",
+      "kind": "public Run",
+      "actual": 30,
+      "type": "int",
+      "events": 33
+    },
+    {
+      "id": "boss-grand-tournament",
+      "case": "tournament-objection",
+      "kind": "public Run",
+      "actual": 0,
+      "type": "int",
+      "events": 16
+    },
+    {
+      "id": "boss-grand-tournament",
+      "case": "tournament-combo-chain",
+      "kind": "public Run",
+      "actual": 49,
+      "type": "int",
+      "events": 45
+    },
+    {
+      "id": "boss-grand-tournament",
+      "case": "tournament-day",
+      "kind": "public Run",
+      "actual": 27,
+      "type": "int",
+      "events": 51
+    },
+    {
+      "id": "boss-grand-tournament",
+      "case": "worked-0",
+      "kind": "existing Worked example",
+      "actual": 30,
+      "type": "int",
+      "events": 33
+    },
+    {
+      "id": "boss-grand-tournament",
+      "case": "worked-1",
+      "kind": "existing Worked example",
+      "actual": 0,
+      "type": "int",
+      "events": 16
+    },
+    {
+      "id": "boss-grand-tournament",
+      "case": "worked-2",
+      "kind": "existing Worked example",
+      "actual": 0,
+      "type": "int",
+      "events": 12
+    },
+    {
+      "id": "boss-grand-tournament",
+      "case": "worked-3",
+      "kind": "existing Worked example",
+      "actual": -9,
+      "type": "int",
+      "events": 17
+    },
+    {
+      "id": "goblin-peek-last-coin",
+      "case": "peek-seven",
+      "kind": "public Run",
+      "actual": 7,
+      "type": "int",
+      "events": 4
+    },
+    {
+      "id": "goblin-peek-last-coin",
+      "case": "peek-ten",
+      "kind": "public Run",
+      "actual": 0,
+      "type": "int",
+      "events": 4
+    },
+    {
+      "id": "goblin-peek-last-coin",
+      "case": "peek-1234",
+      "kind": "public Run",
+      "actual": 4,
+      "type": "int",
+      "events": 4
+    },
+    {
+      "id": "goblin-peek-last-coin",
+      "case": "worked-0",
+      "kind": "existing Worked example",
+      "actual": 2,
+      "type": "int",
+      "events": 4
+    },
+    {
+      "id": "goblin-snip",
+      "case": "snip-seven",
+      "kind": "public Run",
+      "actual": 0,
+      "type": "int",
+      "events": 4
+    },
+    {
+      "id": "goblin-snip",
+      "case": "snip-ninety",
+      "kind": "public Run",
+      "actual": 9,
+      "type": "int",
+      "events": 4
+    },
+    {
+      "id": "goblin-snip",
+      "case": "snip-1234",
+      "kind": "public Run",
+      "actual": 123,
+      "type": "int",
+      "events": 4
+    },
+    {
+      "id": "goblin-snip",
+      "case": "worked-0",
+      "kind": "existing Worked example",
+      "actual": 1,
+      "type": "int",
+      "events": 4
+    },
+    {
+      "id": "goblin-snip",
+      "case": "worked-1",
+      "kind": "existing Worked example",
+      "actual": 0,
+      "type": "int",
+      "events": 4
+    },
+    {
+      "id": "goblin-snip",
+      "case": "worked-2",
+      "kind": "existing Worked example",
+      "actual": 0,
+      "type": "int",
+      "events": 4
+    },
+    {
+      "id": "goblin-digit-stew",
+      "case": "stew-zero",
+      "kind": "public Run",
+      "actual": 0,
+      "type": "int",
+      "events": 6
+    },
+    {
+      "id": "goblin-digit-stew",
+      "case": "stew-38",
+      "kind": "public Run",
+      "actual": 11,
+      "type": "int",
+      "events": 12
+    },
+    {
+      "id": "goblin-digit-stew",
+      "case": "stew-1234",
+      "kind": "public Run",
+      "actual": 10,
+      "type": "int",
+      "events": 18
+    },
+    {
+      "id": "goblin-digit-stew",
+      "case": "worked-0",
+      "kind": "existing Worked example",
+      "actual": 11,
+      "type": "int",
+      "events": 12
+    },
+    {
+      "id": "goblin-digit-stew",
+      "case": "worked-1",
+      "kind": "existing Worked example",
+      "actual": 0,
+      "type": "int",
+      "events": 6
+    },
+    {
+      "id": "goblin-digit-stew",
+      "case": "worked-2",
+      "kind": "existing Worked example",
+      "actual": 1,
+      "type": "int",
+      "events": 12
+    },
+    {
+      "id": "goblin-tax-form",
+      "case": "tax-seven",
+      "kind": "public Run",
+      "actual": 0,
+      "type": "int",
+      "events": 12
+    },
+    {
+      "id": "goblin-tax-form",
+      "case": "tax-4421",
+      "kind": "public Run",
+      "actual": 21,
+      "type": "int",
+      "events": 27
+    },
+    {
+      "id": "goblin-tax-form",
+      "case": "tax-234",
+      "kind": "public Run",
+      "actual": 15,
+      "type": "int",
+      "events": 22
+    },
+    {
+      "id": "goblin-tax-form",
+      "case": "worked-0",
+      "kind": "existing Worked example",
+      "actual": 1,
+      "type": "int",
+      "events": 17
+    },
+    {
+      "id": "goblin-tax-form",
+      "case": "worked-1",
+      "kind": "existing Worked example",
+      "actual": -1,
+      "type": "int",
+      "events": 17
+    },
+    {
+      "id": "goblin-tax-form",
+      "case": "worked-2",
+      "kind": "existing Worked example",
+      "actual": 0,
+      "type": "int",
+      "events": 12
+    },
+    {
+      "id": "goblin-digits-divide",
+      "case": "divide-seven",
+      "kind": "public Run",
+      "actual": 1,
+      "type": "int",
+      "events": 12
+    },
+    {
+      "id": "goblin-digits-divide",
+      "case": "divide-121",
+      "kind": "public Run",
+      "actual": 2,
+      "type": "int",
+      "events": 21
+    },
+    {
+      "id": "goblin-digits-divide",
+      "case": "divide-1248",
+      "kind": "public Run",
+      "actual": 4,
+      "type": "int",
+      "events": 27
+    },
+    {
+      "id": "goblin-digits-divide",
+      "case": "worked-0",
+      "kind": "existing Worked example",
+      "actual": 2,
+      "type": "int",
+      "events": 21
+    },
+    {
+      "id": "goblin-digits-divide",
+      "case": "worked-1",
+      "kind": "existing Worked example",
+      "actual": 0,
+      "type": "int",
+      "events": 15
+    },
+    {
+      "id": "goblin-digits-divide",
+      "case": "worked-2",
+      "kind": "existing Worked example",
+      "actual": 1,
+      "type": "int",
+      "events": 12
+    },
+    {
+      "id": "boss-shrinking-spell",
+      "case": "spell-zero",
+      "kind": "public Run",
+      "actual": 0,
+      "type": "int",
+      "events": 5
+    },
+    {
+      "id": "boss-shrinking-spell",
+      "case": "spell-seven",
+      "kind": "public Run",
+      "actual": 7,
+      "type": "int",
+      "events": 5
+    },
+    {
+      "id": "boss-shrinking-spell",
+      "case": "spell-38",
+      "kind": "public Run",
+      "actual": 2,
+      "type": "int",
+      "events": 25
+    },
+    {
+      "id": "boss-shrinking-spell",
+      "case": "spell-9875",
+      "kind": "public Run",
+      "actual": 2,
+      "type": "int",
+      "events": 41
+    },
+    {
+      "id": "boss-shrinking-spell",
+      "case": "worked-0",
+      "kind": "existing Worked example",
+      "actual": 2,
+      "type": "int",
+      "events": 25
+    },
+    {
+      "id": "boss-shrinking-spell",
+      "case": "worked-1",
+      "kind": "existing Worked example",
+      "actual": 0,
+      "type": "int",
+      "events": 5
+    },
+    {
+      "id": "boss-shrinking-spell",
+      "case": "worked-2",
+      "kind": "existing Worked example",
+      "actual": 1,
+      "type": "int",
+      "events": 15
+    }
+  ]
+}
+PASS 12 IDs; 38 public Run; 36 Worked examples; 213 frames; 162 monotonic states; 5 signed/zero guards; 12 byte-identical protected files; privacy allowlist.
+
+EXIT 0
