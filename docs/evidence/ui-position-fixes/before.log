@@ -1,0 +1,110 @@
+
+Running 4 tests using 2 workers
+
+  ✘  1 [ui-desktop] › tests/e2e/ui-position-regressions.spec.ts:12:1 › page scroll and wheel do not change map open state or sheet position; button still toggles (6.5s)
+  ✘  2 [ui-phone] › tests/e2e/ui-position-regressions.spec.ts:12:1 › page scroll and wheel do not change map open state or sheet position; button still toggles (6.7s)
+  ✓  4 [ui-phone] › tests/e2e/ui-position-regressions.spec.ts:28:1 › real Submit Continue panel is viewport-centered and next quest remains usable (4.2s)
+  ✘  3 [ui-desktop] › tests/e2e/ui-position-regressions.spec.ts:28:1 › real Submit Continue panel is viewport-centered and next quest remains usable (4.2s)
+
+
+  1) [ui-desktop] › tests/e2e/ui-position-regressions.spec.ts:12:1 › page scroll and wheel do not change map open state or sheet position; button still toggles
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  getByTestId('map-pull')
+    Expected: "true"
+    Received: "false"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveAttribute" getByTestId('map-pull') with timeout 5000ms
+      - waiting for getByTestId('map-pull')
+        14 × locator resolved to <button type="button" class="mq-hm-pull" aria-expanded="false" data-testid="map-pull" aria-controls="world-map" aria-label="Pull down the world map">…</button>
+           - unexpected value "false"
+
+
+      18 |  await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+      19 |  await page.waitForTimeout(200);
+    > 20 |  await expect(tab).toHaveAttribute("aria-expanded","true");
+         |                    ^
+      21 |  expect(Math.abs((await sheet.evaluate(el=>el.getBoundingClientRect().top))-y)).toBeLessThanOrEqual(1);
+      22 |  await page.screenshot({path:`${evidence}/${info.project.name}-map-open-scrolled.png`});
+      23 |  await tab.click();await expect(tab).toHaveAttribute("aria-expanded","false");
+        at /Users/aibert/projects/quest-coder-ui-fixes/tests/e2e/ui-position-regressions.spec.ts:20:20
+
+    Error Context: .data/ui-fixes-results/ui-position-regressions-pa-48d69-sition-button-still-toggles-ui-desktop/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    .data/ui-fixes-results/ui-position-regressions-pa-48d69-sition-button-still-toggles-ui-desktop/trace.zip
+    Usage:
+
+        npx playwright show-trace .data/ui-fixes-results/ui-position-regressions-pa-48d69-sition-button-still-toggles-ui-desktop/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [ui-desktop] › tests/e2e/ui-position-regressions.spec.ts:28:1 › real Submit Continue panel is viewport-centered and next quest remains usable
+
+    Error: expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 2
+    Received:    612
+
+      37 |  const box=await panel.boundingBox();const width=page.viewportSize()!.width;
+      38 |  await panel.screenshot({path:`${evidence}/${info.project.name}-completion.png`});
+    > 39 |  expect(Math.abs(box!.x+box!.width/2-width/2)).toBeLessThanOrEqual(2);
+         |                                                ^
+      40 |  expect(box!.x).toBeGreaterThanOrEqual(0);expect(box!.x+box!.width).toBeLessThanOrEqual(width);
+      41 |  await panel.getByRole("button",{name:"Move to next quest",exact:true}).click();
+      42 |  await expect(page).toHaveURL(new RegExp(pack.quests[1].id));
+        at /Users/aibert/projects/quest-coder-ui-fixes/tests/e2e/ui-position-regressions.spec.ts:39:48
+
+    Error Context: .data/ui-fixes-results/ui-position-regressions-re-7c24d-d-next-quest-remains-usable-ui-desktop/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    .data/ui-fixes-results/ui-position-regressions-re-7c24d-d-next-quest-remains-usable-ui-desktop/trace.zip
+    Usage:
+
+        npx playwright show-trace .data/ui-fixes-results/ui-position-regressions-re-7c24d-d-next-quest-remains-usable-ui-desktop/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [ui-phone] › tests/e2e/ui-position-regressions.spec.ts:12:1 › page scroll and wheel do not change map open state or sheet position; button still toggles
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  getByTestId('map-pull')
+    Expected: "true"
+    Received: "false"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveAttribute" getByTestId('map-pull') with timeout 5000ms
+      - waiting for getByTestId('map-pull')
+        14 × locator resolved to <button type="button" class="mq-hm-pull" aria-expanded="false" data-testid="map-pull" aria-controls="world-map" aria-label="Pull down the world map">…</button>
+           - unexpected value "false"
+
+
+      18 |  await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+      19 |  await page.waitForTimeout(200);
+    > 20 |  await expect(tab).toHaveAttribute("aria-expanded","true");
+         |                    ^
+      21 |  expect(Math.abs((await sheet.evaluate(el=>el.getBoundingClientRect().top))-y)).toBeLessThanOrEqual(1);
+      22 |  await page.screenshot({path:`${evidence}/${info.project.name}-map-open-scrolled.png`});
+      23 |  await tab.click();await expect(tab).toHaveAttribute("aria-expanded","false");
+        at /Users/aibert/projects/quest-coder-ui-fixes/tests/e2e/ui-position-regressions.spec.ts:20:20
+
+    Error Context: .data/ui-fixes-results/ui-position-regressions-pa-48d69-sition-button-still-toggles-ui-phone/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    .data/ui-fixes-results/ui-position-regressions-pa-48d69-sition-button-still-toggles-ui-phone/trace.zip
+    Usage:
+
+        npx playwright show-trace .data/ui-fixes-results/ui-position-regressions-pa-48d69-sition-button-still-toggles-ui-phone/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    [ui-desktop] › tests/e2e/ui-position-regressions.spec.ts:12:1 › page scroll and wheel do not change map open state or sheet position; button still toggles
+    [ui-desktop] › tests/e2e/ui-position-regressions.spec.ts:28:1 › real Submit Continue panel is viewport-centered and next quest remains usable
+    [ui-phone] › tests/e2e/ui-position-regressions.spec.ts:12:1 › page scroll and wheel do not change map open state or sheet position; button still toggles
+  1 passed (12.3s)
