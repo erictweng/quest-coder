@@ -8,6 +8,8 @@ export type { LevelUp } from "../lib/levels";
 import type { LevelUp } from "../lib/levels";
 import type { FireworkTheme } from "../lib/fireworks";
 import { Fireworks } from "./fireworks";
+import { BRAMBLEHORN_ID, BRAMBLEHORN_EXAMPLE, FOREST_CLEAR_CAPTIONS } from "../lib/bramblehorn-example";
+import { BramblehornExampleScene } from "./solve/bramblehorn-example";
 
 const LEVEL_HOLD_MS = 4000;
 const LEVEL_FADE_MS = 600;
@@ -68,6 +70,7 @@ export function BossIntro({ title, brief, onDone }: { title: string; brief: stri
 }
 
 export type Finale = {
+  challengeId?: string;
   bossTitle: string;
   regionTitle: string;
   questsCleared: number;
@@ -116,7 +119,7 @@ export function BossFinale({ finale, onDone }: { finale: Finale; onDone: () => v
         <h2 id="finale-title" className="mq-finale__title">{headings[step]}</h2>
         {step === 0 ? (
           <div className="mq-finale__body">
-            <PixelSprite name="castle" scale={6} />
+            {finale.challengeId === BRAMBLEHORN_ID ? <div className="mq-forest-finale" data-testid="forest-seed-planted"><BramblehornExampleScene beat={BRAMBLEHORN_EXAMPLE[0]} u={1} planted/><p>{FOREST_CLEAR_CAPTIONS[BRAMBLEHORN_ID]}</p></div> : <PixelSprite name="castle" scale={6} />}
             <p><b>{finale.bossTitle}</b> defeated!</p>
             <p>{finale.regionTitle} cleared · {finale.questsCleared}/{finale.questsTotal} quests</p>
           </div>

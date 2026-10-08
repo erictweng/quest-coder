@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 type RewardGrant = { xp: number; shards: number; gold?: number };
 
-export function CompletionMoment({ showFireworks, reward, isBoss, assisted, nextTitle, onNext, party }: { showFireworks: boolean; reward: RewardGrant | null; isBoss: boolean; assisted: "solution" | "hint" | null; nextTitle: string | null; onNext: () => void; /** A party questline: "What next?" replaces the solo next-quest button. */ party?: ReactNode }) {
+export function CompletionMoment({ showFireworks, reward, isBoss, assisted, nextTitle, onNext, party, storyCaption }: { showFireworks: boolean; reward: RewardGrant | null; isBoss: boolean; assisted: "solution" | "hint" | null; nextTitle: string | null; onNext: () => void; /** A party questline: "What next?" replaces the solo next-quest button. */ party?: ReactNode; storyCaption?: string }) {
   const clearLabel = assisted === "solution" ? "Solution-assisted clear." : assisted === "hint" ? "Hint-assisted clear." : isBoss ? "The gate is open!" : "Clean clear.";
   return <div className="completion-moment relative mb-3 overflow-hidden rounded-2xl border border-emerald-300/40 bg-emerald-300/10 p-4 text-sm text-emerald-50" role="status" aria-live="polite" data-testid="completion-moment">
     {showFireworks ? <div className="pointer-events-none absolute inset-0" aria-hidden="true">
@@ -21,6 +21,7 @@ export function CompletionMoment({ showFireworks, reward, isBoss, assisted, next
       </div>
       {party ? null : <button className="rounded-xl bg-emerald-300 px-4 py-2 text-sm font-bold text-stone-950 hover:bg-emerald-200" onClick={onNext}>{nextTitle ? "Move to next quest" : "Return to campaign"}</button>}
     </div>
+    {storyCaption ? <p className="relative mt-3" data-testid="forest-clear-transition">{storyCaption}</p> : null}
     {party ? <div className="relative mt-3">{party}</div> : null}
   </div>;
 }

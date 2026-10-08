@@ -56,7 +56,8 @@ class BramblehornTests(unittest.TestCase):
         self.assertEqual(SERVER["boss"]["unlock"]["requiresQuestIds"], [CHAIN, LEDGER, ROWS])
         self.assertEqual(SERVER["boss"]["entrypoint"], "Solution().climbStairs")
         self.assertEqual([q["rewards"] for q in SERVER["quests"]], [{"xp": 15, "gold": 5}, {"xp": 30, "gold": 10}, {"xp": 45, "gold": 15}])
-        self.assertEqual(SERVER["story"]["victoryText"], "The Seed takes root. Old Bramblehorn lost his bet, and the forest breathes.")
+        self.assertIn("You plant the Seed.", SERVER["story"]["victoryText"])
+        self.assertIn("I was going to do that.", SERVER["story"]["victoryText"])
         for word in ("neon", "Flash Jump", '"MP"'):
             self.assertNotIn(word, json.dumps(SERVER))
         for name in ("acorns", "rest", "r", "c", "row", "j", "memo", "prev"):

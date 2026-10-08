@@ -27,7 +27,7 @@
     "targetMetaphor": "Heartwood shrine",
     "readMetaphor": "line step",
     "guide": "Ranger Wren",
-    "victoryText": "The Seed takes root. Old Bramblehorn lost his bet, and the forest breathes.",
+    "victoryText": "You plant the Seed. Green shoots work between the old roots. Bramblehorn moves his foot aside. “I was going to do that.”",
     "failureText": "Bramblehorn creaks: 'Lost count? Then you lost the bet.'"
   },
   "concepts": [
@@ -161,7 +161,7 @@
       },
       "problem": {
         "statement": "Given a list of acorn piles, return the total number of acorns. An empty list totals 0; otherwise add the first pile to the total of the rest. Try recursion to practise the idea; any correct method is accepted.",
-        "gamifiedStatement": "The only road toward the Heartwood hoard passes Grandmother Pip and her youngsters. Everyone talks at once until the youngest covers their ears. Pip steps between you: “One voice! ONE voice. Talk to me. I’ll ask the one behind me.” They are packing for winter and need the total of their acorn piles. Each squirrel counts its own pile and asks the squirrel behind it; an empty chain answers 0.",
+        "gamifiedStatement": "Wren presses the last Heartwood Seed into your palm. “It belongs in the Heartwood shrine. Bramblehorn has wrapped his roots around the place.” She points down the forest road. “If the squirrels all speak at once, let their grandmother handle it.”\n\nThe only road toward the Heartwood shrine passes Grandmother Pip and her youngsters. Everyone talks at once until the youngest covers their ears. Pip steps between you: “One voice! ONE voice. Talk to me. I’ll ask the one behind me.” They are packing for winter and need the total of their acorn piles. Each squirrel counts its own pile and asks the squirrel behind it; an empty chain answers 0.",
         "inputs": [
           "acorns: a list of 0 to 50 pile sizes, each a whole number from 0 to 100"
         ],
@@ -180,7 +180,7 @@
           {
             "input": "acorns = [2, 5, 1]",
             "output": "8",
-            "explanation": "The first squirrel answers 2 + toll([5, 1]); the second answers 5 + toll([1]); the last answers 1 + toll([]) = 1."
+            "explanation": "The empty tail answers 0. Answers return up the chain: 1 + 0 = 1, then 5 + 1 = 6, then 2 + 6 = 8."
           },
           {
             "input": "acorns = [4, 0, 6, 2, 1]",
@@ -194,14 +194,14 @@
         "intro": {
           "beats": [
             {
-              "picture": "pip/approach",
-              "caption": "The only road to the Heartwood hoard crosses this forest. Three squirrels clutch acorns and raise their tails.",
+              "picture": "pip/wren",
+              "caption": "Wren gives you the last Heartwood Seed. “Plant it at the shrine beyond Bramblehorn’s roots. Start down this road.”",
               "ms": 4000
             },
             {
-              "picture": "pip/hello",
-              "caption": "You: “Hello, everyone—”",
-              "ms": 1800
+              "picture": "pip/approach",
+              "caption": "Carrying Wren’s last Heartwood Seed toward the shrine, you meet three squirrels clutching acorns.",
+              "ms": 3000
             },
             {
               "picture": "pip/chatter",
@@ -211,12 +211,12 @@
             {
               "picture": "pip/protect",
               "caption": "Grandmother Pip steps between you: “One voice! ONE voice. Talk to me. I’ll ask the one behind me.”",
-              "ms": 4600
+              "ms": 3400
             },
             {
               "picture": "pip/request",
               "caption": "Pip relaxes. “We’re packing for winter, and nobody knows how much we have altogether. Help us count?”",
-              "ms": 4400
+              "ms": 3600
             },
             {
               "picture": "pip/piles",
@@ -241,7 +241,7 @@
             {
               "picture": "pip/output",
               "caption": "Return the total: acorn_toll([2, 5, 1]) → 8. Try recursion; any correct method is welcome.",
-              "ms": 3700
+              "ms": 3000
             }
           ]
         },
@@ -341,7 +341,7 @@
       },
       "problem": {
         "statement": "Count how many different routes lead from the entrance to the marked cave. Return a number, not directions.\n\nThe paths form a triangle. Start at the single entrance in row 0. At each junction, go down-left or down-right to the next row. Some paths meet again farther down. Different sequences of choices count as different routes, even when they reach the same cave.\n\nThe cave is at row r, position c, counting positions from 0 on the left. Down-left goes from (row, position) to (row + 1, position); down-right goes to (row + 1, position + 1).\n\nNo going back up, no sideways moves, and no circles. Every move takes you one row farther down. Once you reach the cave’s row, the journey ends. If you finish somewhere else, that route does not count.",
-        "gamifiedStatement": "Ulla swoops down beside you.\n“Mallow’s cave? Of course! I know every turn. Follow me!”\nShe turns to speak while flying—bonk. A low branch interrupts.\n\nUlla settles on a stump and straightens her spectacles with great dignity.\n“Right. Where were we going?”\nYou point to the sign.\n“Mallow’s! Yes. I was just about to say that.”\nShe unfolds a map.\n\n“One cave. Several ways to get there.”\n“Here’s the entrance,” Ulla says, tapping the top. “And here’s Mallow’s cave.”\nThe paths spread downward. At each junction, you can go down-left or down-right. Some paths meet again farther down.\n“You could take different turns and still arrive at the same cave,” she explains. “I wonder how many different journeys would get us there?”\nYou look back toward the entrance.\n“No going back up,” Ulla adds. “No sideways shortcuts, either. Every move takes you one row farther down.”\n\nA little example\nUlla points to a cave two moves down, in the middle.\n“Left, then right. That gets us there.”\nShe traces another path.\n“Right, then left. That gets us there too!”\nBut left-left ends on one side of the cave, and right-right ends on the other.\nTwo different journeys reach the cave. The answer is 2.\n\nWhat decides how many ways there are?\nWhere the cave sits on the map.\nIf the cave is six moves down, in the middle, reaching it takes exactly three left moves and three right moves.\nThose moves can happen in different orders. There are 20 different orders that reach that cave, so the answer is 20.\nYou cannot keep wandering to create more routes: once you reach the cave’s row, the journey ends. If you finish somewhere else, that route does not count.\n\nUlla’s request\n“Tell me how far down the cave is, and where it sits in that row,” Ulla says. “Then work out how many different journeys reach it from the entrance.”\nShe hands you a notebook.\n“Write down any counts you work out. Some of these paths meet at the same junction, and we may need its answer again.”\nA moment later, she points at a junction.\n“How many ways reach this one?”\nYou show her the entry.\n“Oh! Excellent. Exactly what I remembered.”",
+        "gamifiedStatement": "Ulla swoops down beside you.\n“Pip sent you? Mallow’s cave, then. Of course! I know every turn. Follow me!”\nShe turns to speak while flying—bonk. A low branch interrupts.\n\nUlla settles on a stump and straightens her spectacles with great dignity.\n“Right. Where were we going?”\nYou point to the sign.\n“Mallow’s! Yes. I was just about to say that.”\nShe unfolds a map.\n\n“One cave. Several ways to get there.”\n“Here’s the entrance,” Ulla says, tapping the top. “And here’s Mallow’s cave.”\nThe paths spread downward. At each junction, you can go down-left or down-right. Some paths meet again farther down.\n“You could take different turns and still arrive at the same cave,” she explains. “I wonder how many different journeys would get us there?”\nYou look back toward the entrance.\n“No going back up,” Ulla adds. “No sideways shortcuts, either. Every move takes you one row farther down.”\n\nA little example\nUlla points to a cave two moves down, in the middle.\n“Left, then right. That gets us there.”\nShe traces another path.\n“Right, then left. That gets us there too!”\nBut left-left ends on one side of the cave, and right-right ends on the other.\nTwo different journeys reach the cave. The answer is 2.\n\nWhat decides how many ways there are?\nWhere the cave sits on the map.\nIf the cave is six moves down, in the middle, reaching it takes exactly three left moves and three right moves.\nThose moves can happen in different orders. There are 20 different orders that reach that cave, so the answer is 20.\nYou cannot keep wandering to create more routes: once you reach the cave’s row, the journey ends. If you finish somewhere else, that route does not count.\n\nUlla’s request\n“Tell me how far down the cave is, and where it sits in that row,” Ulla says. “Then work out how many different journeys reach it from the entrance.”\nShe hands you a notebook.\n“Write down any counts you work out. Some of these paths meet at the same junction, and we may need its answer again.”\nA moment later, she points at a junction.\n“How many ways reach this one?”\nYou show her the entry.\n“Oh! Excellent. Exactly what I remembered.”",
         "inputs": [
           "r: how many moves down the cave is (0 to 30); the entrance is row 0",
           "c: the cave’s position in row r, counted from 0 on the left (0 to r)",
@@ -379,7 +379,7 @@
           "beats": [
             {
               "picture": "ulla/swoop",
-              "caption": "Ulla swoops in. “Mallow’s cave? Of course! I know every turn. Follow me!”",
+              "caption": "“Pip sent you? Mallow’s cave, then. Follow me!” Ulla swoops ahead, wings wide.",
               "ms": 3000
             },
             {
@@ -544,8 +544,8 @@
         "gold": 15
       },
       "problem": {
-        "statement": "Return row r of the root map as a list. Row 0 is [1]; every row starts and ends with 1, and every inner number is the sum of the two numbers directly above it in the previous row. Build it from row 0 upward: hidden rows go as deep as r = 200.",
-        "gamifiedStatement": "Old Mallow, the proud blind mole who taught Ulla, unveils forty years of chalk tunnels. A stone falls; Mallow catches it without looking: “Perfectly normal.” Then loose earth erases the lower rows. “…Less normal.” Brushing the surviving [1], Mallow hands you chalk: “Don’t look at me like that. I haven’t lost the forest. We just need to draw it again.” Mallow remembers how rows are built: start with [1], put 1 at both edges, and sum adjacent values from the previous row inside. Return the whole requested row.",
+        "statement": "Rebuild the requested row of Mallow’s map. Return all its numbers in a list, from left to right. Each number counts the different downward journeys from the entrance to that place—the same kind of count Ulla asked for.\n\nStart with row 0: [1]. To build the next row, put 1 at each end. For every position between them, add the two neighboring numbers above it in the previous row.\n\nStop when you have built row r. Return that row only, not the entire map and not one total. For row 2: [1] → [1, 1] → [1, 2, 1]. The middle 2 comes from 1 + 1.\n\nroot_row(0) returns [1]. The limit is 0 <= r <= 200.",
+        "gamifiedStatement": "“Mallow? Ulla sent us.”\n\n“Did she now? I taught that bird every path she knows. Most of them twice.” Mallow runs a paw across the chalk wall. “Each number counts journeys to that place. Your owl counted one place. I need the whole row.”\n\nOld Mallow, the proud blind mole who taught Ulla, unveils forty years of chalk tunnels. A stone falls; Mallow catches it without looking: “Perfectly normal.” Then loose earth erases the lower rows. “…Less normal.” Brushing the surviving [1], Mallow hands you chalk: “Don’t look at me like that. I haven’t lost the forest. We just need to draw it again.” Mallow remembers how rows are built: start with [1], put 1 at both edges, and sum adjacent values from the previous row inside. Return the whole requested row.",
         "inputs": [
           "r: the row to draw, a whole number from 0 to 200"
         ],
@@ -580,7 +580,7 @@
           "beats": [
             {
               "picture": "mallow/unveil",
-              "caption": "Old Mallow, the blind mole who taught Ulla, unveils a chalk map. “Every tunnel. Every junction. Forty years of work.”",
+              "caption": "“Ulla sent us.” Mallow unveils forty years of chalk paths. “I taught that bird. Most paths twice.”",
               "ms": 4800
             },
             {
@@ -605,8 +605,8 @@
             },
             {
               "picture": "mallow/chalk",
-              "caption": "Mallow hands you the chalk. “We just need to draw it again.” The rules are still remembered.",
-              "ms": 3900
+              "caption": "“Each number counts journeys to that place. Ulla counted one place; rebuild my whole row.” Mallow hands you chalk.",
+              "ms": 4000
             },
             {
               "picture": "mallow/base",
@@ -620,20 +620,20 @@
             },
             {
               "picture": "mallow/build",
-              "caption": "Build downward from row 0 to row r, using the previous row each time. The map goes to r = 200.",
+              "caption": "For row 2, build [1], then [1, 1], then [1, 2, 1]. Stop at the requested row.",
               "ms": 4000
             },
             {
               "picture": "mallow/output",
-              "caption": "Return the whole row: root_row(5) → [1, 5, 10, 10, 5, 1].",
-              "ms": 3300
+              "caption": "root_row(2) → [1, 2, 1]. Return that row left to right, not the map or one total.",
+              "ms": 3500
             }
           ]
         },
         "panels": [
           {
             "picture": "mallow/base",
-            "caption": "Base row 0 is [1]; every row has 1 at both edges."
+            "caption": "Each number counts downward journeys from the entrance to that place. Row 0 is [1]."
           },
           {
             "picture": "mallow/sum",
@@ -641,18 +641,18 @@
           },
           {
             "picture": "mallow/build",
-            "caption": "Build downward, row by row, until r (0 ≤ r ≤ 200)."
+            "caption": "For row 2: [1] → [1, 1] → [1, 2, 1]. Stop at row r (0 ≤ r ≤ 200)."
           },
           {
             "picture": "mallow/output",
-            "caption": "Return the whole row, not a single fork’s count."
+            "caption": "Return row 2 as [1, 2, 1], left to right—not the whole map or one total."
           }
         ],
         "example": [
           {
-            "call": "root_row(5)",
-            "result": "[1, 5, 10, 10, 5, 1]",
-            "note": "r = 0 returns [1]; rows go to 200."
+            "call": "root_row(2)",
+            "result": "[1, 2, 1]",
+            "note": "One count per place; r = 0 returns [1]."
           }
         ]
       }
@@ -726,8 +726,8 @@
       "shards": 1
     },
     "problem": {
-      "statement": "Given n stairs, count how many distinct ways you can reach the top when each move climbs either 1 stair or 2 stairs.",
-      "gamifiedStatement": "Old Bramblehorn uproots. A staircase of living wood rises from the loam, the lowest steps already splintering. He leans down: \"I bet you can't reach me.\" You: \"...What are all the possibilities to reach him?\" The heavy Seed allows only two moves: one step, or a vault of two. The stairs behind you crumble; there is no going back to recount.",
+      "statement": "Count how many different ways you can climb to the top. Return a number, not the moves.\n\nThe staircase has n steps. Start on the ground, below the first step. Every move goes upward by one step or two steps. No moving downward, no sideways moves and no staying still.\n\nLand exactly on the top step. Going past it does not count. Once you reach the top, that journey ends. Different orders of moves count as different ways.\n\nWith three steps: 1 then 1 then 1; 1 then 2; or 2 then 1. So climbStairs(3) returns 3.\n\nThe input is 1 <= n <= 45. The ground’s empty way is only a starting count inside the algorithm, not another supported input.",
+      "gamifiedStatement": "You emerge beside the Heartwood shrine. The Seed is still warm in your hand. Old Bramblehorn uproots, and his eyes settle on the Seed.\n\n“So. You’ve finally made it here.” Roots twist into a staircase beneath the shrine. “Let’s see whether you’ve learned any patience.”\n\nYou put one foot on the lowest step. “One step or two,” he creaks. “Tell me how many different ways you could climb my stairs.”",
       "inputs": [
         "n: an integer number of stairs where 1 <= n <= 45"
       ],
@@ -738,6 +738,11 @@
         "The answer fits in a signed 32-bit integer for the given range."
       ],
       "examples": [
+        {
+          "input": "n = 3",
+          "output": "3",
+          "explanation": "1+1+1, 1+2, and 2+1 reach exactly the top. Different orders count separately."
+        },
         {
           "input": "n = 2",
           "output": "2",
@@ -755,55 +760,49 @@
         "beats": [
           {
             "picture": "bramblehorn/shrine",
-            "caption": "The map ends at the Heartwood shrine. The Seed is warm in your hand.",
-            "ms": 2500
+            "caption": "You emerge beside the Heartwood shrine. The Seed is still warm in your hand.",
+            "ms": 3000
           },
           {
             "picture": "bramblehorn/uproot",
-            "caption": "Old Bramblehorn uproots.",
-            "ms": 3000
+            "caption": "Bramblehorn uproots. His eyes settle on the Seed. “So. You’ve finally made it here.”",
+            "ms": 3500
           },
           {
             "picture": "bramblehorn/stairs",
-            "caption": "A staircase of living wood rises from the loam. The lowest steps are already splintering.",
-            "ms": 3500
+            "caption": "Roots twist into a staircase beneath the shrine.",
+            "ms": 2500
           },
           {
             "picture": "bramblehorn/taunt",
-            "caption": "I bet you can't reach me.",
-            "kind": "taunt",
-            "ms": 3000
-          },
-          {
-            "picture": "bramblehorn/thought",
-            "caption": "…What are all the possibilities to reach him?",
-            "kind": "thought",
-            "ms": 4000
+            "caption": "Let’s see whether you’ve learned any patience.",
+            "ms": 3000,
+            "kind": "taunt"
           },
           {
             "picture": "bramblehorn/moves",
-            "caption": "The Seed is heavy. One step… or a vault of two. Nothing else.",
+            "caption": "“One step or two. Tell me how many different ways you could climb my stairs.”",
             "ms": 3500
           },
           {
-            "picture": "bramblehorn/crumble",
-            "caption": "The stairs behind you crumble. There is no going back to recount.",
-            "ms": 3000
+            "picture": "bramblehorn/panel-stairs",
+            "caption": "Start on the ground. Move upward only; land exactly on top. Return the count, not directions.",
+            "ms": 4000
           }
         ]
       },
       "panels": [
         {
           "picture": "bramblehorn/panel-stairs",
-          "caption": "n stairs of living wood lead up to Old Bramblehorn."
+          "caption": "Start on the ground below n steps. Count all the ways to reach the top."
         },
         {
           "picture": "bramblehorn/panel-moves",
-          "caption": "Each move climbs 1 step or vaults 2."
+          "caption": "Each move goes upward by 1 or 2 steps. Different orders count separately."
         },
         {
-          "picture": "bramblehorn/panel-crumble",
-          "caption": "Stairs crumble behind you. Count every distinct way to the top."
+          "picture": "bramblehorn/panel-stairs",
+          "caption": "Land exactly on top and stop. Going past it does not count. Return a number, not moves."
         }
       ],
       "example": [

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "./fixtures";
 
 /**
- * Story intro + illustrated statement (pack `story`): the first open of Old Bramblehorn plays the 7-beat strip in the
+ * Story intro + illustrated statement (pack `story`): the first open of Old Bramblehorn plays the 6-beat strip in the
  * combat log (desktop) or as a card over the editor (phones); Skip leaves the illustrated statement as the log's empty
  * state; the intro plays once per browser; ▶ Story replays it; Run basic swaps the log to the replay as before.
  */
@@ -61,15 +61,15 @@ test("first open plays the story once; Skip leaves the illustrated statement; �
     await expect(editor).toHaveValue(/# ready/);
   }
   await expect(strip(page)).toContainText("Story · Old Bramblehorn");
-  await expect(page.getByTestId("story-caption")).toContainText("The map ends at the Heartwood shrine");
+  await expect(page.getByTestId("story-caption")).toContainText("You emerge beside the Heartwood shrine");
   await expect(page.getByTestId("story-caption")).toHaveAttribute("aria-live", "polite");
-  await expect(strip(page).locator(".mq-story__beats i")).toHaveCount(7);
+  await expect(strip(page).locator(".mq-story__beats i")).toHaveCount(6);
   await expect(page.getByRole("button", { name: "⏸ Pause" })).toBeVisible();
   await expectAccessible(page, "story strip");
 
   // It advances by itself: beat 2 (Bramblehorn uproots) after 2.5 s.
   await expect(strip(page)).toHaveAttribute("data-beat", "1", { timeout: 6_000 });
-  await expect(page.getByTestId("story-caption")).toContainText("Old Bramblehorn uproots");
+  await expect(page.getByTestId("story-caption")).toContainText("Bramblehorn uproots");
   // Pause holds the beat.
   await page.getByRole("button", { name: "⏸ Pause" }).click();
   const beat = await strip(page).getAttribute("data-beat");
@@ -82,9 +82,9 @@ test("first open plays the story once; Skip leaves the illustrated statement; �
   await expect(strip(page)).toHaveCount(0);
   await expect(statement(page)).toBeVisible();
   await expect(statement(page).getByTestId("story-panel")).toHaveCount(3);
-  await expect(statement(page)).toContainText("n stairs of living wood lead up to Old Bramblehorn.");
-  await expect(statement(page)).toContainText("Each move climbs 1 step or vaults 2.");
-  await expect(statement(page)).toContainText("Count every distinct way to the top.");
+  await expect(statement(page)).toContainText("Count all the ways to reach the top.");
+  await expect(statement(page)).toContainText("Each move goes upward by 1 or 2 steps.");
+  await expect(statement(page)).toContainText("Land exactly on top and stop.");
   await expect(statement(page).getByTestId("story-example")).toContainText("climbStairs(3) → 3");
   await expect(statement(page).getByTestId("story-example")).toContainText("climbStairs(5) → 8");
   await expect(statement(page)).toContainText("Full text: Quest Notebook › Question");
@@ -118,7 +118,7 @@ test("reduced motion: a still per beat, Next ▶ steps through, the last Next en
   await openBoss(page, `Still${Date.now() % 100000}`);
   await expect(strip(page)).toBeVisible();
   await expect(page.getByRole("button", { name: "⏸ Pause" })).toHaveCount(0);
-  await expect(strip(page)).toContainText("Beat 1 of 7");
+  await expect(strip(page)).toContainText("Beat 1 of 6");
   await page.waitForTimeout(3_000);
   await expect(strip(page)).toHaveAttribute("data-beat", "0");
   const next = strip(page).getByRole("button", { name: "Next ▶" });
@@ -127,12 +127,11 @@ test("reduced motion: a still per beat, Next ▶ steps through, the last Next en
   await next.click();
   await next.click();
   await expect(page.getByTestId("story-caption")).toHaveClass(/is-taunt/);
-  await expect(page.getByTestId("story-caption")).toContainText("I bet you can't reach me.");
+  await expect(page.getByTestId("story-caption")).toContainText("Let’s see whether you’ve learned any patience.");
   await next.click();
-  await expect(page.getByTestId("story-caption")).toHaveClass(/is-thought/);
+  await expect(page.getByTestId("story-caption")).toContainText("One step or two");
   await next.click();
-  await next.click();
-  await expect(strip(page)).toHaveAttribute("data-beat", "6");
+  await expect(strip(page)).toHaveAttribute("data-beat", "5");
   await next.click();
   await expect(strip(page)).toHaveCount(0);
   await expect(statement(page)).toBeVisible();
