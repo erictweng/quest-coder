@@ -39,7 +39,8 @@ export function buildStairsFrames(replay: ReplayCase, events: TimelineEvent[]): 
   const args = (replay.arguments ?? {}) as Record<string, unknown>;
   const mode = detectMode(events, args);
   const top = typeof args.n === "number" ? args.n : 0;
-  const jumps = mode === "loop" && top <= STAIRS_MAX_VISIBLE ? loopJumpEvents(events, detectPairNames(events, args)) : [];
+  const names = mode === "loop" && top <= STAIRS_MAX_VISIBLE ? detectPairNames(events, args) : null;
+  const jumps = names ? loopJumpEvents(events, names) : [];
   if (!jumps.length) {
     const ms = clamp(Math.round(STAIRS_TARGET_MS / Math.max(events.length, 1)), 25, 1_800);
     return events.map((_, event) => ({ event, beat: null, jumpIndex: null, ms }));
@@ -111,7 +112,11 @@ export type CallTree = {
 type RawCall = { id: number; label: string; parent: number | null; children: number[]; call: number; ret?: number; value: number | null; raised: boolean; depth: number; x: number; side: number | null };
 
 const callLabel = (event: TimelineEvent) => {
-  const args = Object.entries(event.vars ?? {}).filter(([name]) => name !== "self").map(([, value]) => value).map((value) => (typeof value === "number" ? formatCount(value) : JSON.stringify(value)));
+  const values = Object.entries(event.vars ?? {}).filter(([name]) => name !== "self").map(([, value]) => value);
+  // A call is about its numbers (`go(3)`): shared tables a call can see (a memo dict, a closure list) are left out of
+  // the name whenever a number is there, so `go(3)` reads the same however full the memo is.
+  const shown = values.some((value) => typeof value === "number") ? values.filter((value) => value === null || typeof value !== "object") : values;
+  const args = shown.map((value) => (typeof value === "number" ? formatCount(value) : JSON.stringify(value)));
   return `${event.fn ?? "call"}(${args.join(", ")})`;
 };
 

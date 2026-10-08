@@ -64,6 +64,12 @@ function sourcesFor(slug: string, challenge: Challenge, reference: string): Reco
     // n = 10 and must stop the same way (status, counts, message, replay) in both places.
     sources.naive = withBody(challenge.entrypoint, `        def go(k):\n            if k <= 1:\n                return 1\n            return go(k - 1) + go(k - 2)\n        return go(args[0])`);
     sources.repeatedWork = withBody(challenge.entrypoint, `        def go(k):\n            if k <= 1:\n                return 1\n            return go(k - 1) + go(k - 2)\n        answer = 0\n        for _ in range(100):\n            answer = go(args[0])\n        return answer`);
+    // Every whole-number local is recorded on the replay, under any name: both engines must record the same names in
+    // the same order, skip bools and apply the 16-int cap identically. (No comprehension here: CPython <= 3.11 runs
+    // one as its own frame with call/return events and Pyodide's 3.14 inlines it, whatever variables are recorded.)
+    sources.prevNames = withBody(challenge.entrypoint, `        n = args[0]\n        prev2, prev1 = 1, 1\n        for _ in range(2, n + 1):\n            current = prev1 + prev2\n            prev2 = prev1\n            prev1 = current\n        return prev1`);
+    const many = Array.from({ length: 20 }, (_, k) => `        v${String(k).padStart(2, "0")} = ${k}`).join("\n");
+    sources.manyInts = withBody(challenge.entrypoint, `        n = args[0]\n        done = False\n${many}\n        one, two = 1, 1\n        for _ in range(n - 1):\n            one, two = two, one + two\n        done = True\n        return two`);
   }
   return sources;
 }
@@ -101,6 +107,16 @@ test("Run in the browser matches Run on the runner for every public quest", { ti
         if (kind === "reference") assert.equal(browser.passed, true, `${challenge.id} reference must pass`);
         if (kind === "infiniteLoop") assert.equal(browser.status, "loop_guard", `${challenge.id} loop`);
         if (kind === "naive") assert.equal(browser.passed, true, `${challenge.id} naive recursion passes Run`);
+        if (kind === "prevNames" || kind === "manyInts") {
+          assert.equal(browser.passed, true, `${challenge.id} ${kind} passes Run`);
+          const events = (browser.replay as { events: { vars?: Record<string, unknown> }[] }).events;
+          const seen = new Set(events.flatMap((event) => Object.keys(event.vars ?? {})));
+          if (kind === "prevNames") for (const name of ["prev2", "prev1", "current"]) assert.ok(seen.has(name), `${name} recorded`);
+          if (kind === "manyInts") {
+            assert.ok(!seen.has("done"), "bool not recorded");
+            assert.ok(events.every((event) => Object.keys(event.vars ?? {}).filter((name) => name !== "n").length <= 16), "16-int cap");
+          }
+        }
         if (kind === "repeatedWork") {
           assert.equal(browser.status, "repeated_work", `${challenge.id} repeated work`);
           const stopped = (browser.cases as { status: string; error: { calls?: number; repeatedCall?: string; repeatedCount?: number } }[]).find((item) => item.status === "repeated_work")!;

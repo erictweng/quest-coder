@@ -9,7 +9,7 @@ export default defineConfig({
   workers: 1,
   use: { baseURL: "http://localhost:3170", trace: "retain-on-failure", screenshot: "only-on-failure" },
   projects: [
-    { name: "chromium-full", testMatch: /(trusted-slice|frame|home-map|home-seams|home-pull-map|crew-box|editor-errors|campaigns-quests|profile|spun-vault|vault-row|browser-run|friends|party|party-boss|party-gate|party-assist-chip|party-assist|shared-doc-sync|tutorial-island|royal-joust|joust-scroll|dragon-queue|picky-dragon|submit-moment|wobblesworth|masquerade|masquerade-line|numerology-goblin|goblin-cauldron|fresh-editor|wobble-dance|party-lock|story-intro|forest-story|forest-continuity|tutorial-workflow|repeated-work)\.spec\.ts/, use: { ...devices["Desktop Chrome"] } },
+    { name: "chromium-full", testMatch: /(trusted-slice|frame|home-map|home-seams|home-pull-map|crew-box|editor-errors|campaigns-quests|profile|spun-vault|vault-row|browser-run|friends|party|party-boss|party-gate|party-assist-chip|party-assist|shared-doc-sync|tutorial-island|royal-joust|joust-scroll|dragon-queue|picky-dragon|submit-moment|wobblesworth|masquerade|masquerade-line|numerology-goblin|goblin-cauldron|fresh-editor|wobble-dance|party-lock|story-intro|forest-story|forest-continuity|tutorial-workflow|repeated-work|replay-ints)\.spec\.ts/, use: { ...devices["Desktop Chrome"] } },
     { name: "chromium-smoke", testMatch: /cross-browser-smoke\.spec\.ts/, use: { ...devices["Desktop Chrome"] } },
     { name: "firefox-smoke", testMatch: /cross-browser-smoke\.spec\.ts/, use: { ...devices["Desktop Firefox"] } },
     { name: "webkit-smoke", testMatch: /cross-browser-smoke\.spec\.ts/, use: { ...devices["Desktop Safari"] } },
