@@ -1,0 +1,42 @@
+PASS dragon-chests-wanted: 1 runner cases; example exact type/value; public source allowlist
+PASS dragon-count-one-chest: 3 runner cases; example exact type/value; public source allowlist
+PASS dragon-ooh-shiny: 3 runner cases; example exact type/value; public source allowlist
+PASS dragon-whole-queue: 3 runner cases; example exact type/value; public source allowlist
+PASS boss-big-pick: 4 runner cases; example exact type/value; public source allowlist
+PASS Dragon5: 24 scenes; 14 real runner cases; all island server/public packs byte-identical to 2b68effcf5c3de4af30223ebdf50ae3850bee4c2
+PASS wobble-read-dance-card: 5 scenes; 3 real runner public cases
+PASS wobble-so-many-lefts: 5 scenes; 3 real runner public cases
+PASS wobble-one-step: 5 scenes; 3 real runner public cases
+PASS wobble-whole-dance: 6 scenes; 3 real runner public cases
+PASS boss-home-yet: 5 scenes; 4 real runner public cases
+PASS totals: 5 IDs; 26 approved scenes; 16 real runner public cases; 9 unchanged worked examples; 48 monotonic frames
+PASS 4 pinned pack/teaching hashes match main 2b68effcf5c3de4af30223ebdf50ae3850bee4c2; approved content hash; source allowlist; False/invitation boundary; RRUL coordinates
+GROUP 1: masq-mirror-spell, masq-how-many-dukes, masq-tally-book
+PASS masq-mirror-spell: 3 real runner public cases; opening ''
+PASS masq-how-many-dukes: 3 real runner public cases; opening 0
+PASS masq-tally-book: 3 real runner public cases; opening {'a': 1}
+GROUP 2: masq-every-letter, masq-one-of-a-kind, boss-prize-originality
+PASS masq-every-letter: 3 real runner public cases; opening False
+PASS masq-one-of-a-kind: 3 real runner public cases; opening []
+PASS boss-prize-originality: 4 real runner public cases; opening 0
+PASS 12 pinned files byte-identical; approved projection; strict public allowlist/privacy
+PASS negative-result / zero-index / ordinary-entrance / afternoon-readiness narrative guards
+TOTAL {"openingScenes": 30, "publicCases": 19, "stateCheckpoints": 21, "workedExamples": 18, "workedFrames": 140}
+PASS joust-read-the-shout: 3 public Run + 3 existing Worked examples
+PASS joust-write-it-down: 3 public Run + 3 existing Worked examples
+PASS joust-doesnt-count: 3 public Run + 3 existing Worked examples
+PASS group 1: 3 exact inventory IDs
+PASS joust-crowd-goes-wild: 3 public Run + 3 existing Worked examples
+PASS joust-combo: 3 public Run + 4 existing Worked examples
+PASS boss-grand-tournament: 4 public Run + 4 existing Worked examples
+PASS group 2: 3 exact inventory IDs
+PASS goblin-peek-last-coin: 3 public Run + 1 existing Worked examples
+PASS goblin-snip: 3 public Run + 3 existing Worked examples
+PASS goblin-digit-stew: 3 public Run + 3 existing Worked examples
+PASS group 3: 3 exact inventory IDs
+PASS goblin-tax-form: 3 public Run + 3 existing Worked examples
+PASS goblin-digits-divide: 3 public Run + 3 existing Worked examples
+PASS boss-shrinking-spell: 4 public Run + 3 existing Worked examples
+PASS group 4: 3 exact inventory IDs
+PASS 12 IDs; 38 public Run; 36 Worked examples; 213 frames; 162 monotonic states; 5 signed/zero guards; 12 byte-identical protected files; privacy allowlist.
+PASS integration: exact28 IDs registered; all scene indices match public React art; all four worker verifiers passed

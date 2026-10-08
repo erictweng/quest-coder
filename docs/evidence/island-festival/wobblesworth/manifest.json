@@ -1,0 +1,34 @@
+{
+  "pinnedMain": "2b68effcf5c3de4af30223ebdf50ae3850bee4c2",
+  "ids": [
+    "wobble-read-dance-card",
+    "wobble-so-many-lefts",
+    "wobble-one-step",
+    "wobble-whole-dance",
+    "boss-home-yet"
+  ],
+  "groups": [
+    [
+      "wobble-read-dance-card",
+      "wobble-so-many-lefts",
+      "wobble-one-step"
+    ],
+    [
+      "wobble-whole-dance",
+      "boss-home-yet"
+    ]
+  ],
+  "approvedSources": [
+    "mock-batches/batch-02.json",
+    "mock-batches/batch-03.json",
+    "mock-batches/batch-04.json"
+  ],
+  "approvedProjectionSha256": "8a4dbc1189e5f4164b98e1939773feeeb8c6c2882e6cb67595cfc581e14cf9a4",
+  "unchangedSha256": {
+    "content/server/tutorial-island-wobblesworth.json": "1d9402dc746ff42919099d907db2dc02173fe586bfab7847b5cbe14fc6c31256",
+    "content/public/tutorial-island-wobblesworth.json": "0b274e8bded8a2fc71743d14bac7e090ee769b6d253ac264dd47b022a8fbdc81",
+    "content/teaching/tutorial-island.json": "284e49e06ec181ab07c547b75c7de015b8edad673babb580d2d7b7d0d61e3573",
+    "content/teaching/tutorial-island-cards.json": "695d90e6f00bd93fe371198dcc754eb3c78443bd2f03647c55c45b474d468c00"
+  },
+  "scope": "Content and execution verification only; live UI rendering is owned by A/parent."
+}

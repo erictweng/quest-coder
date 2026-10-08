@@ -1,0 +1,18 @@
+$ python3 -m unittest runner.tests.test_wobblesworth -v
+test_common_boss_mistakes_fail (runner.tests.test_wobblesworth.WobblesworthTests.test_common_boss_mistakes_fail) ... ok
+test_every_challenge_has_hidden_cases_and_the_boss_a_20000_step_card (runner.tests.test_wobblesworth.WobblesworthTests.test_every_challenge_has_hidden_cases_and_the_boss_a_20000_step_card) ... ok
+test_fill_in_quests_mark_their_lines_and_the_boss_opens_blank (runner.tests.test_wobblesworth.WobblesworthTests.test_fill_in_quests_mark_their_lines_and_the_boss_opens_blank) ... ok
+test_hard_coded_examples_pass_run_but_fail_submit (runner.tests.test_wobblesworth.WobblesworthTests.test_hard_coded_examples_pass_run_but_fail_submit) ... ok
+test_island_slot_and_economy (runner.tests.test_wobblesworth.WobblesworthTests.test_island_slot_and_economy) ... ok
+test_other_correct_ways_to_write_it_pass (runner.tests.test_wobblesworth.WobblesworthTests.test_other_correct_ways_to_write_it_pass) ... ok
+test_references_pass_submit (runner.tests.test_wobblesworth.WobblesworthTests.test_references_pass_submit) ... ok
+test_the_region_file_is_small (runner.tests.test_wobblesworth.WobblesworthTests.test_the_region_file_is_small) ... ok
+test_the_replay_is_the_detour_card (runner.tests.test_wobblesworth.WobblesworthTests.test_the_replay_is_the_detour_card) ... ok
+test_untouched_starter_code_fails (runner.tests.test_wobblesworth.WobblesworthTests.test_untouched_starter_code_fails) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.037s
+
+OK
+
+Exit code: 0

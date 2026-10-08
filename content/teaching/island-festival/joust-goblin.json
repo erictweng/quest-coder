@@ -1,0 +1,1058 @@
+[
+  {
+    "id": "joust-read-the-shout",
+    "title": "Quest 1: Read the Shout",
+    "goal": "Return the whole number written in one text score as an integer, keeping its minus sign.",
+    "openingScenes": [
+      {
+        "action": "At the sunset joust desk, Herald Pip notices the player's festival programme and slides out the empty scorekeeper's stool. His herald sash and quill remain visible.",
+        "caption": "Sunset report? We could use your help.",
+        "ms": 3500,
+        "stage": "joust",
+        "animation": "enter",
+        "props": [
+          "Herald Pip",
+          "herald sash",
+          "scorekeeper stool",
+          "festival programme"
+        ]
+      },
+      {
+        "action": "Pip folds a notice headed Great Arithmetic Incident under his inkpot. His free hand presents one empty speech-shaped score holder labeled text.",
+        "caption": "We do not discuss last spring's arithmetic.",
+        "ms": 3500,
+        "stage": "joust",
+        "animation": "move",
+        "props": [
+          "Great Arithmetic Incident notice",
+          "inkpot",
+          "single text holder"
+        ]
+      },
+      {
+        "action": "Place one public-example card labeled text: \"-2\" in the holder. Pip points to its minus sign. No other score or tournament command appears.",
+        "caption": "One score. Keep the minus sign.",
+        "ms": 4000,
+        "stage": "joust",
+        "animation": "point",
+        "props": [
+          "Public example",
+          "input text: \"-2\"",
+          "minus sign"
+        ]
+      },
+      {
+        "action": "Keep input text: \"-2\" on the left. Reveal a separate card labeled answer integer: -2 on the right with a connecting arrow. Both labels remain readable in the still frame.",
+        "caption": "Same score. Now a number.",
+        "ms": 4000,
+        "stage": "joust",
+        "animation": "compare",
+        "props": [
+          "input text: \"-2\"",
+          "conversion arrow",
+          "answer integer: -2"
+        ]
+      },
+      {
+        "action": "Replace both cards with a separately labeled public example: text \"30\" points to integer 30. Enclose both input digits in one outline and both output digits in another.",
+        "caption": "Read the whole number, not separate digits.",
+        "ms": 4000,
+        "stage": "joust",
+        "animation": "compare",
+        "props": [
+          "Public example",
+          "input text: \"30\"",
+          "answer integer: 30",
+          "whole-number outlines"
+        ]
+      }
+    ],
+    "example": {
+      "input": {
+        "shout": "-2"
+      },
+      "expected": -2
+    },
+    "success": "On a passing Submit, Pip accepts the actual integer, including a negative number or zero. 'A number I can work with.' This does not add tournament points or finish the festival.",
+    "handoff": "Pip unrolls the Royal Scroll. 'Now keep each score where I can find it.' A fresh list of shouts arrives; the previous answer stays behind.",
+    "reviewNotes": [
+      "First public Run is shout-neg; the separate 30 opening is public Run shout-30. Both match the saved independent verification.",
+      "This is Herald Pip, not Forest Grandmother Pip. Arrival does not require a masquerade prize winner.",
+      "Always show text/integer labels; quotation marks alone are insufficient. Do not reveal the one-operation solution tool.",
+      "Offline success preview is demonstration only; actual progression remains tied to authoritative passing Submit."
+    ]
+  },
+  {
+    "id": "joust-write-it-down",
+    "title": "Quest 2: Write It Down",
+    "goal": "Return all the text scores as integers in the same order, or an empty list if there are no scores.",
+    "openingScenes": [
+      {
+        "action": "Herald Pip balances an inkpot and quill while trying to count on his occupied fingers. He sets both down and unrolls a blank Royal Scroll beside the festival programme.",
+        "caption": "Paper. A much better memory.",
+        "ms": 3500,
+        "stage": "joust",
+        "animation": "move",
+        "props": [
+          "Herald Pip",
+          "inkpot",
+          "quill",
+          "blank Royal Scroll",
+          "festival programme"
+        ]
+      },
+      {
+        "action": "Present a fresh input card labeled list of text with ordered tiles \"3\", \"-1\", \"10\". Mark its left end oldest and its right end newest. A blank answer rail sits below.",
+        "caption": "Keep every shout in the order it arrived.",
+        "ms": 4500,
+        "stage": "joust",
+        "animation": "enter",
+        "props": [
+          "input text list: [\"3\", \"-1\", \"10\"]",
+          "oldest left",
+          "newest right",
+          "blank answer rail"
+        ]
+      },
+      {
+        "action": "Label the card Public example. Keep the input row visible and reveal the complete answer row labeled integer list: [3, -1, 10]. Draw a vertical connector between each matching input and output slot, with no running total.",
+        "caption": "Same scores. Numbers instead of text.",
+        "ms": 4500,
+        "stage": "joust",
+        "animation": "compare",
+        "props": [
+          "Public example",
+          "text list: [\"3\", \"-1\", \"10\"]",
+          "integer list: [3, -1, 10]",
+          "matching-slot connectors"
+        ]
+      },
+      {
+        "action": "Keep the horizontal integer list [3, -1, 10] visible. Beside it, show the Royal Scroll with 10 at the top, -1 in the middle and 3 at the bottom. Connect the list's last entry to the scroll's top line; label both newest, and label both occurrences of 3 oldest.",
+        "caption": "Newest last in the list; newest on top here.",
+        "ms": 5000,
+        "stage": "joust",
+        "animation": "point",
+        "props": [
+          "returned list: [3, -1, 10]",
+          "scroll top to bottom: 10, -1, 3",
+          "newest: 10",
+          "oldest: 3"
+        ]
+      },
+      {
+        "action": "Replace the example with a separately labeled quiet public case. Show input text list: [] and answer integer list: [] beside a blank scroll. Pip caps the inkpot; no placeholder score is written.",
+        "caption": "No shouts? Return an empty list.",
+        "ms": 4000,
+        "stage": "joust",
+        "animation": "idle",
+        "props": [
+          "Public example: quiet",
+          "input text list: []",
+          "answer integer list: []",
+          "blank Royal Scroll"
+        ]
+      }
+    ],
+    "example": {
+      "input": {
+        "shouts": [
+          "3",
+          "-1",
+          "10"
+        ]
+      },
+      "expected": [
+        3,
+        -1,
+        10
+      ]
+    },
+    "success": "For a passing Submit with entries, Pip checks the returned record: 'All recorded.' For an empty result, he checks the blank parchment: 'Nothing shouted. Nothing invented.' No score is added or removed, and the tournament continues.",
+    "handoff": "King Bertram lifts his inspection glass toward Sir Moo-ington's cow. Pip slides over a fresh, nonempty record. 'Keep an eye on the newest line. His Majesty is inspecting.'",
+    "reviewNotes": [
+      "First public Run is write-three; the separate empty opening is public Run write-quiet. Both match the saved independent verification.",
+      "Horizontal returned order stays [3, -1, 10]; vertical scroll order is presentation only. Keep oldest/newest labels in reduced-motion stills.",
+      "The next encounter is joust-doesnt-count with its own supplied nonempty record, even when this answer is empty. Do not tear off a score here.",
+      "These openings show complete public mappings, not new algorithm execution states. Existing worked-example frames remain the integration owner's source.",
+      "Offline success preview grants no rewards. No finale or departure occurs at this encounter."
+    ]
+  },
+  {
+    "id": "joust-doesnt-count",
+    "title": "Quest 3: \"That Doesn't Count!\"",
+    "goal": "Remove the newest score from the given list and return every score left, in the same order.",
+    "openingScenes": [
+      {
+        "action": "At the sunset scorekeeping desk, Herald Pip holds his quill beside the player's festival programme. Sir Moo-ington rides a cow with a horse plume past King Bertram, who points at its nose. No scores appear yet.",
+        "caption": "Bertram: ‘That horse says moo.’",
+        "ms": 3500,
+        "stage": "joust",
+        "animation": "enter",
+        "props": [
+          "Festival programme",
+          "Quill",
+          "Cow with horse plume"
+        ]
+      },
+      {
+        "action": "Pip lays down a fresh public-example scroll, separate from the previous exercise. Its score row reads [7] left to right; a newest tab points to the rightmost entry. Keep this list-order orientation throughout.",
+        "caption": "Pip: ‘Fresh scroll. Cancel the newest score.’",
+        "ms": 4000,
+        "stage": "joust",
+        "animation": "point",
+        "props": [
+          "Fresh example",
+          "[7]",
+          "Newest at right"
+        ]
+      },
+      {
+        "action": "Pip marks only the final entry, 7, for removal. A stop-hand marker sits beside the row; the paper remains in place and no other entries are created.",
+        "caption": "‘Remove just that last score. Then stop.’",
+        "ms": 4000,
+        "stage": "joust",
+        "animation": "point",
+        "props": [
+          "[7]",
+          "Remove newest",
+          "Stop"
+        ]
+      },
+      {
+        "action": "Erase 7 from the score row and place its discarded tile in a separate tray. The returned-list frame contains [] and the words empty list; the discarded tile is outside that frame.",
+        "caption": "‘No scores left: return an empty list.’",
+        "ms": 4500,
+        "stage": "joust",
+        "animation": "erase",
+        "props": [
+          "Returned list: []",
+          "Discarded: 7",
+          "Empty list"
+        ]
+      },
+      {
+        "action": "Hold the empty returned-list frame while Pip points toward the question card. Behind the desk the cow chews its plume; the empty list is not refilled.",
+        "caption": "‘Give me what remains, not what you removed.’",
+        "ms": 4000,
+        "stage": "joust",
+        "animation": "point",
+        "props": [
+          "Returned list: []",
+          "Question card",
+          "Cow with horse plume"
+        ]
+      }
+    ],
+    "example": {
+      "input": {
+        "scroll": [
+          7
+        ]
+      },
+      "expected": []
+    },
+    "success": "After a passing Submit, Pip says, ‘Objection recorded correctly.’ Show the actual remaining list; an empty result stays empty. Any offline preview is a demonstration only, not a clear or reward.",
+    "handoff": "Pip sets this slip aside. ‘The crowd has another call—and a fresh scroll.’",
+    "reviewNotes": [
+      "Herald Pip is not Forest's Grandmother Pip. The programme and cow are story props, not inputs or rewards.",
+      "Corrected the draft's top-line imagery: score rows always retain list order, newest at right.",
+      "Story illustrates a public example, not the learner's execution. Preserve the separate existing worked-example frames.",
+      "Preserve the callable, grading, rewards and unlocks; no one-operation solution token is exposed."
+    ]
+  },
+  {
+    "id": "joust-crowd-goes-wild",
+    "title": "Quest 4: The Crowd Goes Wild",
+    "goal": "Add one new score equal to twice the newest score, then return the whole list with every original score unchanged.",
+    "openingScenes": [
+      {
+        "action": "At the same sunset desk, Pip puts the cancellation slip face down in a finished tray and opens a fresh example scroll [3]. A cheer tips his feathered hat over one eye. The programme stays beside the desk.",
+        "caption": "Pip: ‘New call. Fresh scroll. Hat optional.’",
+        "ms": 4000,
+        "stage": "joust",
+        "animation": "enter",
+        "props": [
+          "Fresh example: [3]",
+          "Feathered hat",
+          "Festival programme"
+        ]
+      },
+      {
+        "action": "Pip lifts his hat and points at the rightmost entry, 3. A newest tab touches that entry; all score rows read oldest-to-newest from left to right.",
+        "caption": "‘Use the newest score—the last one.’",
+        "ms": 3500,
+        "stage": "joust",
+        "animation": "point",
+        "props": [
+          "[3]",
+          "Newest at right",
+          "Feathered hat"
+        ]
+      },
+      {
+        "action": "Copy the value 3 onto a separate reading tile labelled value read. Keep the original 3 inked in place on the score row, with a small keep marker below it.",
+        "caption": "‘Read it. Keep the original.’",
+        "ms": 3500,
+        "stage": "joust",
+        "animation": "move",
+        "props": [
+          "[3]",
+          "Value read: 3",
+          "Keep original"
+        ]
+      },
+      {
+        "action": "Show the arithmetic card 3 × 2 = 6. Pip writes 6 immediately to the right of the unchanged 3, making [3, 6]; the new-entry underline touches only 6. The saved reading tile still says 3.",
+        "caption": "‘Twice three is six. Add it; don’t replace.’",
+        "ms": 4500,
+        "stage": "joust",
+        "animation": "write",
+        "props": [
+          "3 × 2 = 6",
+          "[3, 6]",
+          "Value read: 3",
+          "New entry: 6"
+        ]
+      },
+      {
+        "action": "Frame the entire row [3, 6] as the returned list. Pip lays the quill down while the crowd waves in the background; no second addition occurs.",
+        "caption": "‘One new score. Return the whole list.’",
+        "ms": 4000,
+        "stage": "joust",
+        "animation": "idle",
+        "props": [
+          "Returned list: [3, 6]",
+          "Quill down",
+          "Cheering crowd"
+        ]
+      }
+    ],
+    "example": {
+      "input": {
+        "scroll": [
+          3
+        ]
+      },
+      "expected": [
+        3,
+        6
+      ]
+    },
+    "success": "After a passing Submit, Pip says, ‘Old lines kept. New line checked.’ Show the actual returned list, preserving negative and zero values. The cheer celebrates accurate bookkeeping, not a larger score. Offline previews grant nothing.",
+    "handoff": "Dame Pokesalot approaches. Pip opens another fresh scroll. ‘Next call needs the two newest scores.’",
+    "reviewNotes": [
+      "This input is independent of the cancellation result; the finished slip is face down, not recycled as data.",
+      "Keep the original and add one double. Do not depict replacement, repeated additions, or a scalar total.",
+      "All score rows remain in list order, newest at right. Saved values are reads, not pointers that update themselves.",
+      "Existing callable, grading, rewards, unlocks and public worked-example frames remain unchanged."
+    ]
+  },
+  {
+    "id": "joust-combo",
+    "title": "Quest 5: COMBO!",
+    "goal": "Add the two newest scores together, write their sum as one extra score, and return the whole list.",
+    "openingScenes": [
+      {
+        "action": "Dame Pokesalot taps two unnumbered practice targets beside the sunset lane. Pip raises two fingers, then reaches for the quill tucked behind his ear. The targets supply no numeric score.",
+        "caption": "Pip: ‘COMBO! Where did I put my quill?’",
+        "ms": 3500,
+        "stage": "joust",
+        "animation": "enter",
+        "props": [
+          "Dame Pokesalot",
+          "Practice targets",
+          "Quill behind ear"
+        ]
+      },
+      {
+        "action": "Pip puts the previous slip away and opens a fresh example scroll [5, 2]. The row reads left to right: 5 first, 2 last. A newest tab marks 2, and a previous tab marks 5.",
+        "caption": "‘Fresh scroll. Read the two newest scores.’",
+        "ms": 4000,
+        "stage": "joust",
+        "animation": "point",
+        "props": [
+          "Fresh example: [5, 2]",
+          "Newest: 2",
+          "Previous: 5"
+        ]
+      },
+      {
+        "action": "Reading markers touch 2 and then 5, creating separate saved-value tiles. The original row stays [5, 2], in that order, with neither entry erased or moved.",
+        "caption": "‘Read both values. Keep both scores.’",
+        "ms": 4000,
+        "stage": "joust",
+        "animation": "move",
+        "props": [
+          "[5, 2]",
+          "Newest value read: 2",
+          "Previous value read: 5"
+        ]
+      },
+      {
+        "action": "Show the arithmetic card 2 + 5 = 7. Pip adds 7 at the right end of the unchanged row, producing [5, 2, 7]. Underline only the new 7; saved-value tiles remain 2 and 5.",
+        "caption": "‘Their sum gets one new score.’",
+        "ms": 4500,
+        "stage": "joust",
+        "animation": "write",
+        "props": [
+          "2 + 5 = 7",
+          "[5, 2, 7]",
+          "New entry: 7"
+        ]
+      },
+      {
+        "action": "Frame the whole row [5, 2, 7] as the returned list. Pip rests the quill. Behind him, King Bertram waits beside an unopened tournament-call roll and the programme's sunset entry.",
+        "caption": "‘Return the list. The full report comes next.’",
+        "ms": 4000,
+        "stage": "joust",
+        "animation": "idle",
+        "props": [
+          "Returned list: [5, 2, 7]",
+          "Unopened call roll",
+          "Festival programme"
+        ]
+      }
+    ],
+    "example": {
+      "input": {
+        "scroll": [
+          5,
+          2
+        ]
+      },
+      "expected": [
+        5,
+        2,
+        7
+      ]
+    },
+    "success": "After a passing Submit, Pip says, ‘Two scores read. One score added.’ Show the actual list with negative or zero sums intact. This finishes the combo task, not the tournament report or Festival Day. Offline previews grant nothing.",
+    "handoff": "Pip puts the practice slips away. ‘The King needs his sunset report. Fresh calls, a blank scroll—let’s keep the full record.’",
+    "reviewNotes": [
+      "Practice targets are story flavour, not inputs. Every quest receives fresh callable inputs.",
+      "Draw [5, 2, 7] in list order, not reversed scroll-top order; return the whole list, not its total.",
+      "Retain the existing three-entry contrast in Worked example: the first Run alone cannot distinguish the two newest from the two oldest.",
+      "No festival resolution or departure here. The shared finale belongs after the final tournament Submit; no city name is invented.",
+      "Preserve existing callable, grading, rewards, unlocks and public worked-example frames."
+    ]
+  },
+  {
+    "id": "boss-grand-tournament",
+    "title": "Boss: The Grand Tournament",
+    "goal": "Follow the calls in order, then return the total of all scores still recorded.",
+    "openingScenes": [
+      {
+        "action": "At the sunset jousting rail, Herald Pip catches the Royal Scroll beside the player's battered festival programme. Bertram holds the closing bell aloft.",
+        "caption": "From the dock to the final bell. One report left!",
+        "ms": 4000,
+        "stage": "joust",
+        "animation": "enter",
+        "props": [
+          "Festival programme",
+          "Royal Scroll",
+          "Closing bell"
+        ]
+      },
+      {
+        "action": "Pip rolls away the practice scroll and opens a blank one. Fresh call cards sit left to right: 5, 2, C, D, +.",
+        "caption": "Fresh calls. Blank scroll. Follow the cards in order.",
+        "ms": 4500,
+        "stage": "joust",
+        "animation": "move",
+        "props": [
+          "Blank scroll",
+          "5",
+          "2",
+          "C",
+          "D",
+          "+"
+        ]
+      },
+      {
+        "action": "Pip points between a number card beside a quill and a C card beside a tear-off newest-line tab. No score is changed in this rule diagram.",
+        "caption": "A number adds a score. C removes only the newest score.",
+        "ms": 4500,
+        "stage": "joust",
+        "animation": "point",
+        "props": [
+          "Number: add",
+          "C: cancel newest",
+          "Newest at top"
+        ]
+      },
+      {
+        "action": "Two rule signs show D reading the newest line and + reading the newest pair. Arrows lead to a fresh line; source lines stay outlined. A matching list-end arrow fixes the orientation.",
+        "caption": "D adds double the newest. + adds the newest pair's sum. Keep their source scores.",
+        "ms": 5500,
+        "stage": "joust",
+        "animation": "point",
+        "props": [
+          "D: double newest",
+          "+: add newest pair",
+          "New line",
+          "Top = list end"
+        ]
+      },
+      {
+        "action": "A static public-example card pairs the complete call row 5, 2, C, D, + with a report labeled Total: 30. A stop marker follows the last call. This is an example summary, not playback.",
+        "caption": "These calls give 30. Finish every call; total all surviving scores.",
+        "ms": 5000,
+        "stage": "joust",
+        "animation": "compare",
+        "props": [
+          "Public example",
+          "5, 2, C, D, +",
+          "Total: 30",
+          "Stop after last call"
+        ]
+      },
+      {
+        "action": "Bertram rests his bell arm on a cushion. Pip places the quill beside the open question card; the bell remains silent.",
+        "caption": "Your turn to keep the record. My bell arm can wait. Mostly.",
+        "ms": 4000,
+        "stage": "joust",
+        "animation": "idle",
+        "props": [
+          "Question card",
+          "Quill",
+          "Bell cushion"
+        ]
+      }
+    ],
+    "example": {
+      "input": {
+        "operations": [
+          "5",
+          "2",
+          "C",
+          "D",
+          "+"
+        ]
+      },
+      "expected": 30
+    },
+    "success": "After an authoritative passing final Submit, Pip delivers the actual total, including zero or a negative total. Bertram rings the closing bell: ‘Splendid. Everyone may stop shouting numbers.’ The festival closes; Sir Moo-ington keeps his cow. Companions gather at the dock. ‘You are ready now. It’s time to set you off.’ The player boards and sails to the first campaign city's harbour.",
+    "handoff": "Only after the authoritative passing final Submit and its successful report: companions gather at the dock. “You are ready now. It’s time to set you off.” The player boards and sails from Puddlewick; the first campaign city’s harbour comes into view. First campaign city is a provisional destination label.",
+    "reviewNotes": [
+      "Shared integration owner stages the separate departure cinematic: report, festival resolution, dock gathering, graduation line, boarding, sailing, harbour reveal. Do not place the departure in openingScenes or Worked example.",
+      "Use destination label ‘First campaign city’ explicitly marked provisional until repository confirmation; do not invent a city name or substitute the Forest.",
+      "Offline success/finale preview is demonstration only: no grading, rewards or unlocks. Real departure follows authoritative passing final Submit; Tutorial Island adds no campaign prerequisite.",
+      "No champion can be inferred from a total. Preserve valid zero and negative results, signatures, rewards and unlocks. Herald Pip is not Grandmother Pip.",
+      "Grizzle is never required for the main finale; optional branch completion never triggers sailing. Programme is a story prop only."
+    ]
+  },
+  {
+    "id": "goblin-peek-last-coin",
+    "title": "Quest 1: Peek at the Last Coin",
+    "goal": "Return the rightmost digit of the given nonnegative whole number.",
+    "openingScenes": [
+      {
+        "action": "Grizzle leans out of his cave-side festival stall and straightens a crooked license. The open main lane remains visible behind the curtain.",
+        "caption": "Lucky-number readings! Entirely optional. Suspiciously educational.",
+        "ms": 4000,
+        "stage": "goblin",
+        "animation": "enter",
+        "props": [
+          "Optional stall",
+          "Crooked license",
+          "Open festival lane"
+        ]
+      },
+      {
+        "action": "Grizzle clips a fresh practice label beneath a magnifier. The player's programme and purse stay outside the work area.",
+        "caption": "Read my supplied number. Keep your festival money.",
+        "ms": 4000,
+        "stage": "goblin",
+        "animation": "move",
+        "props": [
+          "Practice label",
+          "Magnifier",
+          "Festival programme"
+        ]
+      },
+      {
+        "action": "The practice label reads 7. A claw points to its right edge; Grizzle's other claw stays covered by a tiny mitten.",
+        "caption": "Return the rightmost digit. One peek; no snipping.",
+        "ms": 4000,
+        "stage": "goblin",
+        "animation": "point",
+        "props": [
+          "Input: 7",
+          "Rightmost digit",
+          "Tiny mitten"
+        ]
+      },
+      {
+        "action": "The single 7 is outlined under the magnifier. A separate answer plaque reads 7; the original label remains whole.",
+        "caption": "A lone 7 is its own last digit. Return 7.",
+        "ms": 4000,
+        "stage": "goblin",
+        "animation": "compare",
+        "props": [
+          "Input: 7",
+          "Answer: 7",
+          "Label unchanged"
+        ]
+      },
+      {
+        "action": "Grizzle sets the magnifier beside the question card and folds both claws. The main-lane curtain stays open.",
+        "caption": "Your turn. A digit is the answer, not a payment.",
+        "ms": 3500,
+        "stage": "goblin",
+        "animation": "idle",
+        "props": [
+          "Question card",
+          "Magnifier",
+          "Return to journey"
+        ]
+      }
+    ],
+    "example": {
+      "input": {
+        "n": 7
+      },
+      "expected": 7
+    },
+    "success": "After a passing Submit, Grizzle admires the actual returned digit, including 0: ‘A proper peek. Not one coin missing. Disappointing.’ The input label stays whole; no festival money is spent.",
+    "handoff": "Try the other claw on a fresh number—or return to your journey where you left it.",
+    "reviewNotes": [
+      "Available optionally after Dragon under unchanged prerequisites; late visits return to the player's actual journey position, not automatically to Wobblesworth.",
+      "Use the supplied n, never the Dragon's returned total or a player coin balance. Zero is a valid digit, not failure.",
+      "First-Run card remains 7 → 7; retain separately labeled existing Worked examples rather than silently replacing them. No new numeric animation states are proposed.",
+      "Offline success preview is demonstration only. This branch neither gates the main journey nor triggers departure."
+    ]
+  },
+  {
+    "id": "goblin-snip",
+    "title": "Quest 2: Snip!",
+    "goal": "Remove the rightmost digit once and return the whole number left, or 0 if no digits remain.",
+    "openingScenes": [
+      {
+        "action": "Grizzle puts away the peek label and removes the tiny mitten from his other claw. He opens a box of fresh practice labels beside the open festival lane.",
+        "caption": "Fresh number. Other claw. Still optional.",
+        "ms": 3500,
+        "stage": "goblin",
+        "animation": "enter",
+        "props": [
+          "Fresh labels",
+          "Tiny mitten",
+          "Open festival lane"
+        ]
+      },
+      {
+        "action": "He pins an original label reading 7 above a separate working copy reading 7. A cut marker sits before the copy's rightmost digit.",
+        "caption": "Keep the input in view. Clip the copy's last digit once.",
+        "ms": 4500,
+        "stage": "goblin",
+        "animation": "point",
+        "props": [
+          "Input: 7",
+          "Copy: 7",
+          "Single cut marker"
+        ]
+      },
+      {
+        "action": "One claw closes. The copy's sole 7 drops into the offcut tray, leaving the answer space blank; the original 7 remains pinned above.",
+        "caption": "The only digit is gone. Nothing remains on the copy.",
+        "ms": 4000,
+        "stage": "goblin",
+        "animation": "erase",
+        "props": [
+          "Input: 7",
+          "Blank copy",
+          "Offcut: 7"
+        ]
+      },
+      {
+        "action": "Grizzle places an integer answer plaque marked 0 in the empty result space and points away from the discarded 7.",
+        "caption": "Return the number 0—not blank text or the snipped digit.",
+        "ms": 4500,
+        "stage": "goblin",
+        "animation": "write",
+        "props": [
+          "Input: 7",
+          "Answer: 0",
+          "Offcut tray"
+        ]
+      },
+      {
+        "action": "Grizzle raises his claw for another cut, notices an ONCE sign, and rests it beside the question card. A stew pot stays covered behind him.",
+        "caption": "Stop after one snip. Stew can wait.",
+        "ms": 3500,
+        "stage": "goblin",
+        "animation": "idle",
+        "props": [
+          "ONCE",
+          "Question card",
+          "Covered stew pot"
+        ]
+      }
+    ],
+    "example": {
+      "input": {
+        "n": 7
+      },
+      "expected": 0
+    },
+    "success": "After a passing Submit, Grizzle admires the actual remaining number, even 0: ‘Clean cut. My license has suffered worse.’ No digit is restored and no second snip occurs. The programme and festival money remain untouched.",
+    "handoff": "Grizzle uncovers the stew pot. Try a fresh number for the stew—or resume your journey where you left it.",
+    "reviewNotes": [
+      "Fresh callable input is not the digit returned by Peek. The original label stays visible while the copy changes.",
+      "The empty paper copy corresponds to integer 0, not empty text. This is exactly one snip; repeated processing belongs to Digit Stew.",
+      "Preserve existing public Worked example frames, signatures, rewards and unlocks. Opening first-Run illustration uses only supplied 7 and verified output 0.",
+      "Grizzle remains optional, including late visits. No new required item, toll, main-journey prerequisite or sailing trigger. Offline preview grants nothing."
+    ]
+  },
+  {
+    "id": "goblin-digit-stew",
+    "title": "Quest 3: The Digit Stew",
+    "goal": "Add every digit of the given number once and return the total.",
+    "openingScenes": [
+      {
+        "action": "At the cave-mouth festival stall, Grizzle hooks a ladle over his cauldron. The player keeps the festival programme tucked under one arm; the return path stays open behind them.",
+        "caption": "A little festival demonstration. Strictly optional. Unlike stirring.",
+        "ms": 4200,
+        "stage": "goblin",
+        "animation": "enter",
+        "props": [
+          "Festival programme",
+          "Open return path",
+          "Cauldron",
+          "Ladle"
+        ]
+      },
+      {
+        "action": "Grizzle hangs a fresh number-slip above a bowl labelled Total, with a ONE PASS card clipped to its rim. The old Snip slip stays folded aside.",
+        "caption": "Add every digit once. Return the total.",
+        "ms": 3800,
+        "stage": "goblin",
+        "animation": "point",
+        "props": [
+          "Fresh number-slip",
+          "Total",
+          "ONE PASS",
+          "Folded old slip"
+        ]
+      },
+      {
+        "action": "A card labelled First public example shows Input 0 beside Total 0. Grizzle rests the ladle across the bowl; no digit-processing motion plays.",
+        "caption": "Input zero gives total zero. No stirring needed.",
+        "ms": 4000,
+        "stage": "goblin",
+        "animation": "idle",
+        "props": [
+          "First public example",
+          "Input 0",
+          "Total 0",
+          "Resting ladle"
+        ]
+      },
+      {
+        "action": "A separate card labelled Another public example shows Input 38. Its digit tiles 3 and 8 sit beside a bowl labelled Total 11, joined by an addition sign. This is an explanation card, not a run replay.",
+        "caption": "Three plus eight makes eleven.",
+        "ms": 3800,
+        "stage": "goblin",
+        "animation": "point",
+        "props": [
+          "Another public example",
+          "Input 38",
+          "3 + 8",
+          "Total 11"
+        ]
+      },
+      {
+        "action": "Grizzle tips the Total 11 bowl toward the cauldron; the player holds the ONE PASS card across its rim. The total stays 11 and the bowl returns to the table.",
+        "caption": "Eleven stays eleven. Do not add the total's digits again.",
+        "ms": 4500,
+        "stage": "goblin",
+        "animation": "move",
+        "props": [
+          "Input 38",
+          "Total 11",
+          "ONE PASS",
+          "Cauldron"
+        ]
+      }
+    ],
+    "example": {
+      "input": {
+        "n": 0
+      },
+      "expected": 0
+    },
+    "success": "After a passing Submit, keep the actual total visible, including 0: ‘Lovely. Exactly one batch.’ A multi-digit total stays multi-digit. In the offline mockup this is a demonstration only, with no clear or reward granted.",
+    "handoff": "Grizzle unrolls a fresh form. ‘Now the paperwork. My favourite flavour.’ It gets a new number, not your stew total. Or take the path back to where you left the festival.",
+    "reviewNotes": [
+      "Digit tiles are notation, not Gold. The story performs no transaction and creates no required item.",
+      "Keep the single-pass rule distinct from the later Shrinking Spell; preserve repeats and internal zero digits.",
+      "The optional branch is available after Dragon under existing unlocks; returning never resets the main journey or advances its clock.",
+      "All grading, signatures, rewards and unlocks remain unchanged; integration retains existing verified worked frames."
+    ]
+  },
+  {
+    "id": "goblin-tax-form",
+    "title": "Quest 4: Grizzle's Tax Form",
+    "goal": "Multiply all the number’s digits together, subtract their sum, and return the difference.",
+    "openingScenes": [
+      {
+        "action": "Grizzle unrolls a form past the stew bowl and catches its end with his foot. A fresh input slip sits at its top; the festival programme remains beside the player.",
+        "caption": "A modest amount of paperwork. A fresh number, please.",
+        "ms": 3800,
+        "stage": "goblin",
+        "animation": "enter",
+        "props": [
+          "Long form",
+          "Fresh input slip",
+          "Stew bowl",
+          "Festival programme"
+        ]
+      },
+      {
+        "action": "Grizzle points between boxes labelled Multiply digits and Add digits. Arrows from both boxes meet a third labelled Product minus sum.",
+        "caption": "Use every digit in both boxes. Then subtract the sum from the product.",
+        "ms": 5000,
+        "stage": "goblin",
+        "animation": "point",
+        "props": [
+          "Multiply digits",
+          "Add digits",
+          "Product minus sum"
+        ]
+      },
+      {
+        "action": "A card labelled First public example places Input 7 above the form. The multiplication and addition boxes each show 7; the difference box shows 7 − 7 = 0.",
+        "caption": "Seven minus seven. The answer is zero.",
+        "ms": 4200,
+        "stage": "goblin",
+        "animation": "compare",
+        "props": [
+          "First public example",
+          "Input 7",
+          "Product 7",
+          "Sum 7",
+          "Difference 0"
+        ]
+      },
+      {
+        "action": "Grizzle taps an All digits checklist beside the boxes, then traces the printed direction Product minus sum. Text reminders read Include repeats and zeros and Keep the sign.",
+        "caption": "Include repeats and zeros. Keep a negative answer negative.",
+        "ms": 4500,
+        "stage": "goblin",
+        "animation": "point",
+        "props": [
+          "All digits",
+          "Include repeats and zeros",
+          "Product minus sum",
+          "Keep the sign"
+        ]
+      },
+      {
+        "action": "The First public example card stays visible with Difference 0. Grizzle outlines only the difference box and rolls the rest of the form away. The player's purse stays closed.",
+        "caption": "Return just the difference after all digits. No money changes hands.",
+        "ms": 4500,
+        "stage": "goblin",
+        "animation": "write",
+        "props": [
+          "First public example",
+          "Difference 0",
+          "Closed purse",
+          "Return the difference"
+        ]
+      }
+    ],
+    "example": {
+      "input": {
+        "n": 7
+      },
+      "expected": 0
+    },
+    "success": "After a passing Submit, mark the actual signed difference Checked: ‘Arithmetic accepted. Grumbling reserved.’ Correct zero and negative results stay unchanged. This form takes no Gold; the offline success preview grants no rewards or progression.",
+    "handoff": "Grizzle files the form and shields a fresh ledger. ‘Now, which digits divide this whole number exactly?’ Use the new number, not the tax answer. The festival path remains open.",
+    "reviewNotes": [
+      "Tax is fictional paperwork, not a debit or credit. Existing configured quest rewards remain untouched.",
+      "Input remains positive; zero digits inside it are allowed. Do not present zero alone as a valid input here.",
+      "Preserve signed differences, repetitions and subtraction order. Story pictures must not convert a negative result into profit.",
+      "Retain existing verified worked-example cards rather than switching their lead example to the draft's 234 case."
+    ]
+  },
+  {
+    "id": "goblin-digits-divide",
+    "title": "Quest 5: Digits That Divide",
+    "goal": "Count how many digit positions divide the original number evenly, counting repeated digits each time.",
+    "openingScenes": [
+      {
+        "action": "Grizzle lays a wooden guard over a fresh ledger labelled Original and offers a duplicate labelled Working copy. The old tax form is filed away; neither sheet uses its answer.",
+        "caption": "Snip the copy. Keep the original safe for every test.",
+        "ms": 4200,
+        "stage": "goblin",
+        "animation": "move",
+        "props": [
+          "Original",
+          "Working copy",
+          "Wooden guard",
+          "Filed tax form"
+        ]
+      },
+      {
+        "action": "A First public example card shows Original 7 and Working copy 7. Seven dots occupy a single outlined group of seven, with an empty leftover tray and Count 1 beside it.",
+        "caption": "Seven fits seven exactly. Return one matching digit, not seven.",
+        "ms": 4600,
+        "stage": "goblin",
+        "animation": "count",
+        "props": [
+          "First public example",
+          "Original 7",
+          "Working copy 7",
+          "No remainder",
+          "Count 1"
+        ]
+      },
+      {
+        "action": "A separate Another public example card shows Original 121 behind its guard and a copy of the same digits below. Distinct rings mark the left and right 1 tiles; the middle 2 is unmarked.",
+        "caption": "Both ones divide the original. Each position counts separately.",
+        "ms": 4300,
+        "stage": "goblin",
+        "animation": "compare",
+        "props": [
+          "Another public example",
+          "Original 121",
+          "Working copy 121",
+          "Left 1",
+          "Right 1"
+        ]
+      },
+      {
+        "action": "The Another public example card keeps Original 121 fully visible. A pointer leads from its middle 2 to that original, never to a shortened copy. A small tray labelled Remainder 1 explains why the 2 is not ringed.",
+        "caption": "Two leaves a remainder. Always test against the original number.",
+        "ms": 4600,
+        "stage": "goblin",
+        "animation": "point",
+        "props": [
+          "Another public example",
+          "Original 121",
+          "Middle digit 2",
+          "Remainder 1"
+        ]
+      },
+      {
+        "action": "The Another public example card shows both 1 positions ringed, the middle 2 crossed off, and Count 2 beside the unchanged Original 121. Grizzle covers the finished copy; a covered cauldron waits behind him.",
+        "caption": "Every position checked. Return the count: two. No loyalty bonus.",
+        "ms": 4500,
+        "stage": "goblin",
+        "animation": "count",
+        "props": [
+          "Another public example",
+          "Original 121",
+          "Count 2",
+          "All positions checked",
+          "Covered cauldron"
+        ]
+      }
+    ],
+    "example": {
+      "input": {
+        "num": 7
+      },
+      "expected": 1
+    },
+    "success": "After a passing Submit, keep the actual count visible: ‘Loyalty checked. No loyalty bonus.’ If the correct count is 0, leave the tally empty: ‘No matches. Still an honest count.’ The offline preview grants no clear, bonus or charm.",
+    "handoff": "Grizzle closes the ledger and uncovers his cauldron. ‘Ready for the shrinking encore? Fresh number, fresh start.’ Or return to the festival exactly where you left it.",
+    "reviewNotes": [
+      "Preserve the positive-input and no-zero-digit guarantees. Do not add a division-by-zero case to this story.",
+      "Always test the original whole number and count positions, not distinct values or their sum. Preserve a valid zero-count outcome.",
+      "The Shrinking Spell uses fresh input and existing prerequisites; this count is not its input or a new unlock condition.",
+      "Optional Grizzle never triggers the dock departure, requires a charm, or rewinds a late visitor's main journey."
+    ]
+  },
+  {
+    "id": "boss-shrinking-spell",
+    "title": "Boss: The Shrinking Spell",
+    "goal": "Keep replacing the given number with the sum of its digits until only one digit remains, then return that digit.",
+    "openingScenes": [
+      {
+        "action": "The closed loyalty ledger slides aside. Grizzle lifts the cauldron lid beneath a tiny one-digit display; a too-wide placard flips his license when he pushes it into the frame. The player's festival programme rests safely beside the stall.",
+        "caption": "One digit. My sign has standards.",
+        "ms": 4500,
+        "stage": "goblin",
+        "animation": "enter",
+        "props": [
+          "loyalty ledger",
+          "one-digit display",
+          "wide placard",
+          "festival programme"
+        ]
+      },
+      {
+        "action": "Grizzle sets a fresh number card beside the cauldron and gestures from all its digits to one empty bowl, then from the bowl back to the number stand. Keep these as a simple rule diagram rather than a code display.",
+        "caption": "Add every digit. The total becomes the new number.",
+        "ms": 4500,
+        "stage": "goblin",
+        "animation": "point",
+        "props": [
+          "fresh number",
+          "digits",
+          "empty bowl"
+        ]
+      },
+      {
+        "action": "A one-digit card fits the display. A two-digit card is politely pushed back toward a freshly emptied bowl by Grizzle's ladle. He checks the number only after the whole round is complete.",
+        "caption": "Still two or more digits? Start a fresh bowl and repeat.",
+        "ms": 4500,
+        "stage": "goblin",
+        "animation": "move",
+        "props": [
+          "one-digit display",
+          "fresh bowl"
+        ]
+      },
+      {
+        "action": "Show the first public Run card num = 0. Grizzle raises the ladle, notices the card already fits, and hangs the ladle up. An output label reads 0; no stirring occurs.",
+        "caption": "0 already fits. Return 0; no rounds needed.",
+        "ms": 4500,
+        "stage": "goblin",
+        "animation": "count",
+        "props": [
+          "0",
+          "no rounds",
+          "0"
+        ]
+      },
+      {
+        "action": "Label a separate existing Run example num = 38. Lay out the public summary 38 → 11 → 2, with 8 + 3 beneath the first arrow and 1 + 1 beneath the second. Frame only the final 2 as the output.",
+        "caption": "38 makes 11; 11 makes 2. Return the digit, not the rounds.",
+        "ms": 4500,
+        "stage": "goblin",
+        "animation": "compare",
+        "props": [
+          "38",
+          "11",
+          "2"
+        ]
+      },
+      {
+        "action": "Grizzle slides the fresh-input stand toward the learner. The contract card remains beside the editor; the separate Worked example control offers a closer look at the two rounds.",
+        "caption": "Your turn: return the final digit for the number you are given.",
+        "ms": 4500,
+        "stage": "goblin",
+        "animation": "point",
+        "props": [
+          "fresh input",
+          "final digit"
+        ]
+      }
+    ],
+    "example": {
+      "input": {
+        "num": 0
+      },
+      "expected": 0
+    },
+    "success": "Only authoritative passing Submit all clears. Grizzle displays the actual final digit, including 0, and says 'Lucky number! Pleasure doing business. Mostly mine.' A correct 0 fits the frame and receives the same clear; it does not become 1 or trigger fake stirring. Any decorative celebration is separate from the numeric output. Existing configured rewards only.",
+    "handoff": "After goblin-digits-divide, close its tally before introducing this fresh number; its count never becomes this input. After the boss, Grizzle returns the story-only programme and points back to the village path: 'Off you go. The festival is using far too many digits without me.' On a first visit after Marigold, resume toward Wobblesworth's muddled dance card; on a later visit, resume the player's existing main journey. This resolves only Grizzle's optional demonstration, never the sunset tournament. Skipping the cave already reaches that same journey; no lucky-digit item, toll, required boss clear or Forest gate is introduced.",
+    "reviewNotes": [
+      "Optional detour: return to saved main-route position, never sail away.",
+      "Opening 0 is first Run; worked examples retain their separately labelled public inputs."
+    ]
+  }
+]

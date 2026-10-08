@@ -1,0 +1,464 @@
+{
+  "config": {
+    "argv": [
+      "/Users/aibert/.hermes/node/bin/node",
+      "/Users/aibert/projects/quest-coder-island-festival/node_modules/.bin/playwright",
+      "test",
+      "--config",
+      "playwright.festival.config.ts",
+      "--project",
+      "festival-desktop",
+      "--project",
+      "festival-phone",
+      "--workers=2"
+    ],
+    "configFile": "/Users/aibert/projects/quest-coder-island-festival/playwright.festival.config.ts",
+    "rootDir": "/Users/aibert/projects/quest-coder-island-festival/tests/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 2
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/aibert/projects/quest-coder-island-festival/.data/island-festival-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 2
+        },
+        "id": "festival-desktop",
+        "name": "festival-desktop",
+        "testDir": "/Users/aibert/projects/quest-coder-island-festival/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "/island-festival\\.spec\\.ts/"
+        ],
+        "timeout": 600000
+      },
+      {
+        "outputDir": "/Users/aibert/projects/quest-coder-island-festival/.data/island-festival-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 2
+        },
+        "id": "festival-phone",
+        "name": "festival-phone",
+        "testDir": "/Users/aibert/projects/quest-coder-island-festival/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "/island-festival\\.spec\\.ts/"
+        ],
+        "timeout": 600000
+      },
+      {
+        "outputDir": "/Users/aibert/projects/quest-coder-island-festival/.data/island-festival-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 2
+        },
+        "id": "festival-regression",
+        "name": "festival-regression",
+        "testDir": "/Users/aibert/projects/quest-coder-island-festival/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "/(forest-continuity|tutorial-island|picky-dragon|wobblesworth|masquerade|royal-joust|numerology-goblin|fresh-editor|browser-run)\\.spec\\.ts/"
+        ],
+        "timeout": 600000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": ".data/island-festival-evidence/browser-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.63.0",
+    "workers": 2,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "island-festival.spec.ts",
+      "file": "island-festival.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "festival arrival and story share a pausable clock, keyboard navigation, stills and no progress",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-desktop",
+              "projectName": "festival-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4380,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T21:50:21.569Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "125f358e95778b6ed4cf-ba583b2b1d4419c4248b",
+          "file": "island-festival.spec.ts",
+          "line": 57,
+          "column": 1
+        },
+        {
+          "title": "all28: integrated semantic frames, Notebook, gate, no progress, overflow and errors",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-desktop",
+              "projectName": "festival-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 197854,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T21:50:26.034Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "125f358e95778b6ed4cf-28bc4fdce83f340dc8fb",
+          "file": "island-festival.spec.ts",
+          "line": 97,
+          "column": 1
+        },
+        {
+          "title": "phone Question strip: above the editor, same card as the combat log, remembered per session",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-desktop",
+              "projectName": "festival-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2500,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T21:53:43.857Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "125f358e95778b6ed4cf-85102689c4204974667d",
+          "file": "island-festival.spec.ts",
+          "line": 178,
+          "column": 1
+        },
+        {
+          "title": "keyboard, reduced motion, pause, focus return, persistence and idle saves",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-desktop",
+              "projectName": "festival-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 17475,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T21:53:46.361Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "125f358e95778b6ed4cf-678556ffdd581db3a07c",
+          "file": "island-festival.spec.ts",
+          "line": 252,
+          "column": 1
+        },
+        {
+          "title": "all28: only real passing Submit clears and shows each approved payoff",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-desktop",
+              "projectName": "festival-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 131939,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T21:54:03.839Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "125f358e95778b6ed4cf-298b21b2b03c61f3f352",
+          "file": "island-festival.spec.ts",
+          "line": 287,
+          "column": 1
+        },
+        {
+          "title": "festival arrival and story share a pausable clock, keyboard navigation, stills and no progress",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-phone",
+              "projectName": "festival-phone",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 4896,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T21:50:21.567Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "125f358e95778b6ed4cf-5bcf530ae44a1af2ff05",
+          "file": "island-festival.spec.ts",
+          "line": 57,
+          "column": 1
+        },
+        {
+          "title": "all28: integrated semantic frames, Notebook, gate, no progress, overflow and errors",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-phone",
+              "projectName": "festival-phone",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 210344,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T21:50:26.549Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "125f358e95778b6ed4cf-cfb4a2c13a5590566c39",
+          "file": "island-festival.spec.ts",
+          "line": 97,
+          "column": 1
+        },
+        {
+          "title": "phone Question strip: above the editor, same card as the combat log, remembered per session",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-phone",
+              "projectName": "festival-phone",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 4918,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T21:53:56.862Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "125f358e95778b6ed4cf-df9de31b2b23d19bca15",
+          "file": "island-festival.spec.ts",
+          "line": 178,
+          "column": 1
+        },
+        {
+          "title": "keyboard, reduced motion, pause, focus return, persistence and idle saves",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-phone",
+              "projectName": "festival-phone",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 17030,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T21:54:01.783Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "125f358e95778b6ed4cf-b9a4e2e7418acb9163eb",
+          "file": "island-festival.spec.ts",
+          "line": 252,
+          "column": 1
+        },
+        {
+          "title": "all28: only real passing Submit clears and shows each approved payoff",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-phone",
+              "projectName": "festival-phone",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 137862,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T21:54:18.818Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "125f358e95778b6ed4cf-8d25999201862060b51e",
+          "file": "island-festival.spec.ts",
+          "line": 287,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-10-08T21:50:20.768Z",
+    "duration": 376059.336,
+    "expected": 10,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

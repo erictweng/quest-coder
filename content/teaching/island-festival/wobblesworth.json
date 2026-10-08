@@ -1,0 +1,440 @@
+[
+  {
+    "id": "wobble-read-dance-card",
+    "title": "Quest 1: Read the Dance Card",
+    "goal": "Return how many letters are on the supplied dance card, counting every letter once.",
+    "openingScenes": [
+      {
+        "action": "On the festival dance green, Wobblesworth salutes. A rolled dance card loops around his elbow and tightens as he lifts it. The player keeps the programme tucked away; no card letters are exposed yet.",
+        "caption": "The dance has excellent knots.",
+        "ms": 3500,
+        "stage": "walk",
+        "animation": "enter",
+        "props": [
+          "Sir Wobblesworth",
+          "Knotted dance card",
+          "Festival programme"
+        ]
+      },
+      {
+        "action": "Wobblesworth frees the strip and lays a visibly blank card beside a plaque marked Public example. His boots remain still beside it; a question plaque asks how many letters it holds.",
+        "caption": "How many steps are written on this card?",
+        "ms": 4000,
+        "stage": "walk",
+        "animation": "point",
+        "props": [
+          "Public example",
+          "Blank card",
+          "How many letters?",
+          "Still boots"
+        ]
+      },
+      {
+        "action": "The same blank card sits beside a result plaque reading 0 steps. Its two edges remain visible so the absence of letters is explicit. There is no home marker or walking motion.",
+        "caption": "No letters? Zero steps. A perfectly proper answer.",
+        "ms": 4500,
+        "stage": "walk",
+        "animation": "idle",
+        "props": [
+          "Blank card",
+          "Result: 0 steps",
+          "Still boots"
+        ]
+      },
+      {
+        "action": "The blank example clears. A card headed Separate public example shows the complete strip URDL as four distinct letter tiles. Paired direction letters stay on the strip rather than cancelling; the knight's boots remain still.",
+        "caption": "Another card: URDL. Every letter counts, even opposites.",
+        "ms": 5000,
+        "stage": "walk",
+        "animation": "point",
+        "props": [
+          "Separate public example",
+          "Card: URDL",
+          "Still boots"
+        ]
+      },
+      {
+        "action": "The intact URDL strip sits beside a 4-step result plaque. Wobblesworth points at its far edge, not toward a destination. This is a static example result, not a traversal animation.",
+        "caption": "Four letters, four steps. Stop at the card's end.",
+        "ms": 4500,
+        "stage": "walk",
+        "animation": "point",
+        "props": [
+          "Card: URDL",
+          "Result: 4 steps",
+          "Card end"
+        ]
+      }
+    ],
+    "example": {
+      "input": {
+        "card": ""
+      },
+      "expected": 0
+    },
+    "success": "After a passing Submit: ‘A proper count!’ Show the correct integer, including zero, with the same success treatment. Wobblesworth's location does not follow from that count.",
+    "handoff": "Wobblesworth unfolds a fresh card. ‘I only stepped left once.’ Next, count how often one requested letter appears.",
+    "reviewNotes": [
+      "First Run exactly preserves card-blank: an empty string returns integer 0. Separate opening card-square preserves the public URDL input and verified result 4.",
+      "No letters are silently added to the blank example. Each switch is labelled as a separate input; repeated or opposite letters each count once.",
+      "Arrival works directly from Marigold or after an optional Grizzle visit. No invitation, home verdict or later encounter reward is granted here.",
+      "Use Festival Day as the shared mockup setting without editing the frozen pack's seasonal text. The programme is a story prop only.",
+      "Offline success preview is demonstration only; zero is not failure, a movement result or evidence of being home."
+    ]
+  },
+  {
+    "id": "wobble-so-many-lefts",
+    "title": "Quest 2: So Many Lefts",
+    "goal": "Return how many letters on the supplied card match the requested letter.",
+    "openingScenes": [
+      {
+        "action": "At Puddlewick's festival dance rail, Wobblesworth points at his left boot. The helper holds the festival programme; no map movement occurs.",
+        "caption": "My boot says I stepped left once.",
+        "ms": 3500,
+        "stage": "walk",
+        "animation": "point",
+        "props": [
+          "Festival programme",
+          "Dance rail",
+          "Left boot"
+        ]
+      },
+      {
+        "action": "Lay a fresh UUDR card beside a separate target tile L. Keep the knight planted beside the rail.",
+        "caption": "Count L on this card, not my boots.",
+        "ms": 4000,
+        "stage": "walk",
+        "animation": "enter",
+        "props": [
+          "Card: UUDR",
+          "Target: L",
+          "Empty tally"
+        ]
+      },
+      {
+        "action": "Underline U, U, D and R in reading order. Label each not L; the tally remains empty throughout.",
+        "caption": "Only matching letters count.",
+        "ms": 5000,
+        "stage": "walk",
+        "animation": "compare",
+        "props": [
+          "Card: UUDR",
+          "Target: L",
+          "Not L",
+          "Count: 0"
+        ]
+      },
+      {
+        "action": "Rest the pointer beyond the last letter and frame 0 beside the empty tally. Wobblesworth lowers his pointing hand, not his position.",
+        "caption": "Card checked. No L: return 0.",
+        "ms": 4000,
+        "stage": "walk",
+        "animation": "write",
+        "props": [
+          "Card: UUDR",
+          "End of card",
+          "Result: 0"
+        ]
+      },
+      {
+        "action": "Keep the completed card visible as Wobblesworth folds his arms and looks down at his boot. The programme remains beside the rail.",
+        "caption": "The card has spoken. My boot withdraws.",
+        "ms": 3500,
+        "stage": "walk",
+        "animation": "idle",
+        "props": [
+          "Card: UUDR",
+          "Target: L",
+          "Result: 0",
+          "Festival programme"
+        ]
+      }
+    ],
+    "example": {
+      "input": {
+        "card": "UUDR",
+        "letter": "L"
+      },
+      "expected": 0
+    },
+    "success": "After a passing Submit: ‘The card has spoken.’ Show the actual count, including 0; counting does not move the knight. In this offline mockup, preview only—no clear or reward.",
+    "handoff": "Now what does a letter do to my boots? Bring a fresh starting position and one direction to the map.",
+    "reviewNotes": [
+      "Keep any requested U, D, L or R valid despite the title; return a count, not a position.",
+      "Zero matches is correct, not a failure. Card inspection never animates walking.",
+      "Retain existing public worked frames; the first Run remains UUDR with target L. Programme is a story prop only."
+    ]
+  },
+  {
+    "id": "wobble-one-step",
+    "title": "Quest 3: One Wobbly Step",
+    "goal": "Return the new position after moving one square in the given direction from the supplied starting position.",
+    "openingScenes": [
+      {
+        "action": "Wobblesworth spreads a square-grid village map on the dance rail beside the programme, lifting one boot while the helper steadies the map.",
+        "caption": "One step. An ambitious programme.",
+        "ms": 3500,
+        "stage": "walk",
+        "animation": "enter",
+        "props": [
+          "Village map",
+          "Boot marker",
+          "Festival programme"
+        ]
+      },
+      {
+        "action": "Place the example marker at (0, 0) and show the single R tile. Label the horizontal axis x and the vertical axis y; draw increasing y upward.",
+        "caption": "Use the supplied start. Here, (0, 0).",
+        "ms": 4500,
+        "stage": "walk",
+        "animation": "point",
+        "props": [
+          "Start: (0, 0)",
+          "Step: R",
+          "x: horizontal",
+          "y: vertical"
+        ]
+      },
+      {
+        "action": "Wobblesworth swivels his helmet while the map and its direction arrows stay fixed. The boot marker remains at the starting tile.",
+        "caption": "Map directions stay fixed, even if I spin.",
+        "ms": 4000,
+        "stage": "walk",
+        "animation": "compare",
+        "props": [
+          "Fixed map arrows",
+          "U: up",
+          "D: down",
+          "L: left",
+          "R: right"
+        ]
+      },
+      {
+        "action": "Highlight R and slide the marker exactly one square right, from (0, 0) to (1, 0). Keep the horizontal row unchanged and stop the marker.",
+        "caption": "One square right. No bonus wobble.",
+        "ms": 4500,
+        "stage": "walk",
+        "animation": "move",
+        "props": [
+          "Step: R",
+          "Start: (0, 0)",
+          "Landing: (1, 0)"
+        ]
+      },
+      {
+        "action": "Frame the final pair (1, 0), with x beneath the first number and y beneath the second. Keep the marker on the landing tile.",
+        "caption": "Return (1, 0): horizontal number first.",
+        "ms": 4500,
+        "stage": "walk",
+        "animation": "write",
+        "props": [
+          "Result: (1, 0)",
+          "Python tuple",
+          "x first",
+          "y second"
+        ]
+      }
+    ],
+    "example": {
+      "input": {
+        "x": 0,
+        "y": 0,
+        "step": "R"
+      },
+      "expected": [
+        1,
+        0
+      ]
+    },
+    "success": "After a passing Submit: ‘One step accounted for. Both boots still present.’ Keep the actual landing position, including negative coordinates. Offline preview grants no clear or reward.",
+    "handoff": "Ah. The rest of the dance! Take a fresh card; the next task starts its own journey at (0, 0).",
+    "reviewNotes": [
+      "Up increases mathematical y; a screen-coordinate transform must not invert the answer. Directions are not relative to the knight's facing.",
+      "Use the supplied starting coordinates; origin is only this example. Input bounds are not walls.",
+      "JSON represents expected pairs as arrays; the callable still returns a Python tuple, horizontal first.",
+      "Preserve the existing L worked example independently of the R opening and first Run; do not carry the landing tile into the next task."
+    ]
+  },
+  {
+    "id": "wobble-whole-dance",
+    "title": "Quest 4: The Whole Dance",
+    "goal": "Starting at (0, 0), follow every supplied move in order and return the final position.",
+    "openingScenes": [
+      {
+        "action": "Beside the festival programme, Wobblesworth opens a card wallet. A blank practice card slips onto the map; show its empty face clearly.",
+        "caption": "My favourite dance. No steps.",
+        "ms": 3500,
+        "stage": "walk",
+        "animation": "enter",
+        "props": [
+          "Blank card",
+          "Village map",
+          "Festival programme"
+        ]
+      },
+      {
+        "action": "Place the marker on the doormat at (0, 0). Leave the blank card unhighlighted and the marker still; frame the same coordinate pair as the result.",
+        "caption": "Blank card: return (0, 0).",
+        "ms": 4500,
+        "stage": "walk",
+        "animation": "write",
+        "props": [
+          "Blank path",
+          "Doormat: (0, 0)",
+          "Result: (0, 0)"
+        ]
+      },
+      {
+        "action": "Set the blank card aside. Reveal RRUL beneath the visible label Another public example, resetting the marker to the doormat before displaying this new card.",
+        "caption": "Another example. Start fresh at (0, 0).",
+        "ms": 4500,
+        "stage": "walk",
+        "animation": "enter",
+        "props": [
+          "Another public example",
+          "Card: RRUL",
+          "Start: (0, 0)"
+        ]
+      },
+      {
+        "action": "Trace RRUL in order from (0, 0) through (1, 0), (2, 0), (2, 1), then (1, 1). Synchronize the reading pointer with each footprint. Increasing y goes up; keep the doormat fixed.",
+        "caption": "One letter, one step. Keep your place.",
+        "ms": 5500,
+        "stage": "walk",
+        "animation": "move",
+        "props": [
+          "Card: RRUL",
+          "Ordered footprints",
+          "Doormat: (0, 0)",
+          "Landing: (1, 1)"
+        ]
+      },
+      {
+        "action": "Stop the pointer at the card's edge and the marker at (1, 1). Frame the tuple without a home tick or an extra movement back to the doormat.",
+        "caption": "Stop at the card's end—not at home.",
+        "ms": 4500,
+        "stage": "walk",
+        "animation": "write",
+        "props": [
+          "End of RRUL",
+          "Result: (1, 1)",
+          "Python tuple",
+          "Doormat: (0, 0)"
+        ]
+      },
+      {
+        "action": "Leave the completed RRUL marker away from the doormat. Wobblesworth holds a separate unopened card and points between the final tile and home.",
+        "caption": "Next question: is the final tile home?",
+        "ms": 4000,
+        "stage": "walk",
+        "animation": "point",
+        "props": [
+          "Final tile: (1, 1)",
+          "Doormat: (0, 0)",
+          "Fresh unopened card"
+        ]
+      }
+    ],
+    "example": {
+      "input": {
+        "path": ""
+      },
+      "expected": [
+        0,
+        0
+      ]
+    },
+    "success": "After a passing Submit: ‘Every step accounted for.’ Report the actual final tuple, whether home, off-home or negative. Never add a return-home move. Offline preview grants no clear or reward.",
+    "handoff": "You can report my last tile. Now check whether it is my doormat, using a fresh card of moves.",
+    "reviewNotes": [
+      "The first Run stays blank; RRUL is a separately labelled existing public Run, not a continuation of that input.",
+      "Every call starts at (0, 0). Carry state within a path, never between independent calls. Stop only at the end, even after revisiting home.",
+      "RRUL route states require independent verification; keep mathematical up positive and show the final tuple (1, 1), not a Boolean.",
+      "Retain RLU public worked frames to demonstrate the mid-route home visit; do not silently replace them with the draft's proposed RRUL worked example.",
+      "The next boss gets fresh moves. Featherwhistle's invitation comes after that boss as a separate story action, regardless of a correct True or False report."
+    ]
+  },
+  {
+    "id": "boss-home-yet",
+    "title": "Boss: Is He Home Yet?",
+    "goal": "Follow every move from the starting tile and return True if the final tile is the start, otherwise False.",
+    "openingScenes": [
+      {
+        "action": "At the festival dance floor, Wobblesworth salutes a doormat, then a turnip wearing his spare hat. The helper holds the festival programme at the edge of the floor.",
+        "caption": "One of you is definitely my house.",
+        "ms": 3500,
+        "stage": "walk",
+        "animation": "point",
+        "props": [
+          "doormat",
+          "hat-topped turnip",
+          "festival programme"
+        ]
+      },
+      {
+        "action": "Wobblesworth puts a fresh UD card beside a small tiled map. A home pin and boot marker share the starting tile; neither inherits a position from the previous dance.",
+        "caption": "A fresh card. Do I finish where I start?",
+        "ms": 4500,
+        "stage": "walk",
+        "animation": "enter",
+        "props": [
+          "UD",
+          "home pin",
+          "boot marker",
+          "tiled map"
+        ]
+      },
+      {
+        "action": "The U on the card is highlighted. The boot moves one tile above the stationary home pin. Open-ended grid lines show that the picture is not a wall.",
+        "caption": "U takes me one tile up.",
+        "ms": 3500,
+        "stage": "walk",
+        "animation": "move",
+        "props": [
+          "U",
+          "home pin",
+          "boot above home"
+        ]
+      },
+      {
+        "action": "The D is highlighted and the boot returns one tile down to the home pin. A ribbon marks the end of the card before a True answer slip appears.",
+        "caption": "D brings me back. Card finished: True.",
+        "ms": 4500,
+        "stage": "walk",
+        "animation": "compare",
+        "props": [
+          "D",
+          "card end",
+          "boot at home",
+          "True"
+        ]
+      },
+      {
+        "action": "Wobblesworth points from the final boot position to the home pin. The finished UD card stays visible; his ballroom invitation remains tucked in his belt.",
+        "caption": "Read every move. Then answer True or False.",
+        "ms": 4500,
+        "stage": "walk",
+        "animation": "point",
+        "props": [
+          "UD",
+          "final tile",
+          "home pin",
+          "ballroom invitation"
+        ]
+      }
+    ],
+    "example": {
+      "input": {
+        "moves": "UD"
+      },
+      "expected": true
+    },
+    "success": "True: Wobblesworth settles on his doormat. False: he stays at the computed tile. Either way: ‘The whole card checked. No guessing, no extra steps.’",
+    "handoff": "From where he stands, Wobblesworth offers Featherwhistle’s invitation. ‘They need a steady head. Take yours.’ A fresh password list awaits at the ballroom.",
+    "reviewNotes": [
+      "False must not trigger the older unconditional homecoming. The invitation is a separate story beat, not a returned route or required inventory item.",
+      "Opening uses only public home-ud. Preserve all existing public worked examples, callable contracts, rewards and unlocks.",
+      "Success preview is demonstration only; it grants no clear or rewards. Story scenes must remain readable as reduced-motion stills."
+    ]
+  }
+]

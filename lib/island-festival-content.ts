@@ -1,0 +1,12 @@
+import dragon from "../content/teaching/island-festival/dragon.json";
+import wobblesworth from "../content/teaching/island-festival/wobblesworth.json";
+import masquerade from "../content/teaching/island-festival/masquerade.json";
+import joustGoblin from "../content/teaching/island-festival/joust-goblin.json";
+import { validateFestivalStories, type FestivalStory } from "./island-festival";
+import type { StoryBeat } from "./story-beats";
+export const festivalStories = [...dragon, ...wobblesworth, ...masquerade, ...joustGoblin] as FestivalStory[];
+validateFestivalStories(festivalStories);
+const stories = new Map(festivalStories.map(story => [story.id, story]));
+const intros = new Map(festivalStories.map(story => [story.id, story.openingScenes.map((scene, i): StoryBeat => ({ picture: `festival:${story.id}:${i}`, caption: scene.caption, ms: scene.ms }))]));
+export const festivalStory = (id: string) => stories.get(id);
+export const festivalIntro = (id: string) => intros.get(id);

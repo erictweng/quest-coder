@@ -24,6 +24,8 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run test:packs
+      - name: Verify all 28 festival stories, public examples and frozen pack hashes
+        run: python3 scripts/verify_island_festival.py
       - name: Verify all 28 public teaching traces against Python
         run: python3 scripts/verify_tutorial_workflow.py
       - name: Verify the Forest ladder's public teaching traces against Python

@@ -1,0 +1,257 @@
+{
+  "config": {
+    "argv": [
+      "/opt/homebrew/Cellar/node/26.6.0/bin/node",
+      "/Users/aibert/projects/quest-coder-island-festival/node_modules/.bin/playwright",
+      "test",
+      "tests/e2e/picky-dragon.spec.ts",
+      "--config",
+      "playwright.festival.config.ts",
+      "--project=festival-regression"
+    ],
+    "configFile": "/Users/aibert/projects/quest-coder-island-festival/playwright.festival.config.ts",
+    "rootDir": "/Users/aibert/projects/quest-coder-island-festival/tests/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/aibert/projects/quest-coder-island-festival/.data/island-festival-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "festival-desktop",
+        "name": "festival-desktop",
+        "testDir": "/Users/aibert/projects/quest-coder-island-festival/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "/island-festival\\.spec\\.ts/"
+        ],
+        "timeout": 600000
+      },
+      {
+        "outputDir": "/Users/aibert/projects/quest-coder-island-festival/.data/island-festival-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "festival-phone",
+        "name": "festival-phone",
+        "testDir": "/Users/aibert/projects/quest-coder-island-festival/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "/island-festival\\.spec\\.ts/"
+        ],
+        "timeout": 600000
+      },
+      {
+        "outputDir": "/Users/aibert/projects/quest-coder-island-festival/.data/island-festival-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "festival-regression",
+        "name": "festival-regression",
+        "testDir": "/Users/aibert/projects/quest-coder-island-festival/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "/(forest-continuity|tutorial-island|picky-dragon|wobblesworth|masquerade|royal-joust|numerology-goblin|fresh-editor|browser-run)\\.spec\\.ts/"
+        ],
+        "timeout": 600000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": ".data/island-festival-evidence/browser-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.63.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "picky-dragon.spec.ts",
+      "file": "picky-dragon.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "the Dragon questline is graded in order, pays 60 XP / 20 Gold and no Shard, then opens Questline 2",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-regression",
+              "projectName": "festival-regression",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5891,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T21:56:57.483Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8beb386d678d4661025e-f89b98efdc1c1c706a23",
+          "file": "picky-dragon.spec.ts",
+          "line": 25,
+          "column": 1
+        },
+        {
+          "title": "a count that never restarts per chest fails The Big Pick",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-regression",
+              "projectName": "festival-regression",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4822,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T21:57:03.469Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8beb386d678d4661025e-88fbb5f6d3c904b54ccb",
+          "file": "picky-dragon.spec.ts",
+          "line": 44,
+          "column": 1
+        },
+        {
+          "title": "fill-in quests mark their \u270f\ufe0f lines in blue; the boss opens with only the def line; the replay is the queue",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-regression",
+              "projectName": "festival-regression",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7160,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T21:57:08.296Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8beb386d678d4661025e-7b30c559a91a55db5140",
+          "file": "picky-dragon.spec.ts",
+          "line": 54,
+          "column": 1
+        },
+        {
+          "title": "preview mode: the island shows Questline 1 first and the Joust as Questline 4",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-regression",
+              "projectName": "festival-regression",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1236,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T21:57:15.461Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8beb386d678d4661025e-ce14ee9f5a9c5c2107de",
+          "file": "picky-dragon.spec.ts",
+          "line": 88,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-10-08T21:56:56.678Z",
+    "duration": 20067.155,
+    "expected": 4,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

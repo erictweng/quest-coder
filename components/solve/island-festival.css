@@ -1,0 +1,11 @@
+.mq-finale:has([data-testid="tutorial-boss-payoff"]) { max-height:calc(100dvh - 32px); overflow-y:auto; }
+.mq-festival-picture { width:100%; min-width:0; background:#334b51; color:#fff1cb; }
+.mq-story__stage:has(.mq-festival-picture) { aspect-ratio:auto; height:auto; max-height:none; }
+.mq-story__stage .mq-festival-picture > svg { position:static; display:block; width:100%; height:auto; max-height:320px; }
+.mq-festival-props { display:flex; justify-content:center; gap:5px; flex-wrap:wrap; padding:8px; }
+.mq-festival-props span { padding:3px 7px; background:#f0dfb7; color:#292320; border:2px solid #ad8b56; font-size:13px; overflow-wrap:anywhere; max-width:100%; }
+.mq-festival-label { margin:0; padding:4px 10px 8px; text-align:center; font-size:14px; }
+.mq-festival-cinematic { display:contents; }
+.mq-festival-cinematic > .mq-story { width:min(740px,100%); max-height:calc(100dvh - 40px); overflow:auto; }
+.mq-festival-payoff { padding:12px; background:var(--mq-stone); border:2px solid var(--mq-brass); margin:8px 0; }
+@media(max-width:639px) { .mq-festival-cinematic { pointer-events:none; } .mq-festival-props { padding:5px; } .mq-festival-props span { font-size:12px; } .mq-story:has(.mq-festival-picture) { max-height:calc(100dvh - 24px); overflow:auto; } }

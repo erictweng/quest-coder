@@ -1,0 +1,18 @@
+
+Running 10 tests using 2 workers
+
+  ✓   2 [festival-desktop] › tests/e2e/island-festival.spec.ts:57:1 › festival arrival and story share a pausable clock, keyboard navigation, stills and no progress (4.4s)
+  ✓   1 [festival-phone] › tests/e2e/island-festival.spec.ts:57:1 › festival arrival and story share a pausable clock, keyboard navigation, stills and no progress (4.9s)
+  ✓   3 [festival-desktop] › tests/e2e/island-festival.spec.ts:97:1 › all28: integrated semantic frames, Notebook, gate, no progress, overflow and errors (3.3m)
+  ✓   5 [festival-desktop] › tests/e2e/island-festival.spec.ts:178:1 › phone Question strip: above the editor, same card as the combat log, remembered per session (2.5s)
+  ✓   4 [festival-phone] › tests/e2e/island-festival.spec.ts:97:1 › all28: integrated semantic frames, Notebook, gate, no progress, overflow and errors (3.5m)
+  ✓   7 [festival-phone] › tests/e2e/island-festival.spec.ts:178:1 › phone Question strip: above the editor, same card as the combat log, remembered per session (4.9s)
+  ✓   6 [festival-desktop] › tests/e2e/island-festival.spec.ts:252:1 › keyboard, reduced motion, pause, focus return, persistence and idle saves (17.5s)
+  ✓   8 [festival-phone] › tests/e2e/island-festival.spec.ts:252:1 › keyboard, reduced motion, pause, focus return, persistence and idle saves (17.0s)
+  ✓   9 [festival-desktop] › tests/e2e/island-festival.spec.ts:287:1 › all28: only real passing Submit clears and shows each approved payoff (2.2m)
+  ✓  10 [festival-phone] › tests/e2e/island-festival.spec.ts:287:1 › all28: only real passing Submit clears and shows each approved payoff (2.3m)
+
+  Slow test file: [festival-phone] › tests/e2e/island-festival.spec.ts (6.3m)
+  Slow test file: [festival-desktop] › tests/e2e/island-festival.spec.ts (5.9m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  10 passed (6.3m)

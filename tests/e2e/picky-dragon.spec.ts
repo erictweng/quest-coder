@@ -56,6 +56,10 @@ test("fill-in quests mark their ✏️ lines in blue; the boss opens with only t
   await page.goto(`/?quest=${dragon.quests[0].id}`);
   const editor = page.getByLabel("Python solution editor");
   await expect(editor).toHaveValue(dragon.quests[0].starterCode);
+  // First entry now visits the dock before the local quest story. Dismiss both through real controls.
+  await expect(page.getByTestId("festival-arrival")).toHaveCount(1);
+  await page.getByTestId("story-strip").getByRole("button", { name: "Skip", exact: true }).click();
+  await page.getByTestId("story-strip").getByRole("button", { name: "Skip", exact: true }).click();
   await expect(page.getByTestId("editor-todo-lines")).toHaveAttribute("data-lines", "3");
   await editor.fill(dragon.quests[0].solution.code);
   await expect(page.getByTestId("editor-todo-lines")).toHaveCount(0);

@@ -1,0 +1,10 @@
+$ python3 scripts/verify_island_festival_wobblesworth.py
+PASS wobble-read-dance-card: 5 scenes; 3 real runner public cases
+PASS wobble-so-many-lefts: 5 scenes; 3 real runner public cases
+PASS wobble-one-step: 5 scenes; 3 real runner public cases
+PASS wobble-whole-dance: 6 scenes; 3 real runner public cases
+PASS boss-home-yet: 5 scenes; 4 real runner public cases
+PASS totals: 5 IDs; 26 approved scenes; 16 real runner public cases; 9 unchanged worked examples; 48 monotonic frames
+PASS 4 pinned pack/teaching hashes match main 2b68effcf5c3de4af30223ebdf50ae3850bee4c2; approved content hash; source allowlist; False/invitation boundary; RRUL coordinates
+
+Exit code: 0

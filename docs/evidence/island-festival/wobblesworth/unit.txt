@@ -1,0 +1,18 @@
+$ node --experimental-strip-types --test tests/unit/island-festival-wobblesworth.test.ts
+✔ all five assigned IDs use only the public approved schema (1.014333ms)
+✔ first Run examples remain exact, with zero/empty/tuple/Boolean results (0.116458ms)
+✔ approved mock projection is exact, not an invented replacement storyboard (0.920833ms)
+✔ counting stands still; movement preserves positive-up and fresh inputs (0.0935ms)
+✔ False stays away; invitation is separately offered from the actual tile (0.970417ms)
+✔ no reference source or private solution metadata in public additions (1.127375ms)
+✔ grading packs, existing worked examples and cards remain byte-identical to pinned main (0.823292ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 76.196458
+
+Exit code: 0

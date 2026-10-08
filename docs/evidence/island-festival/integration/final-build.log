@@ -1,0 +1,60 @@
+
+> quest-coder@0.0.0 prebuild
+> node scripts/copy_browser_runtime.mjs
+
+browser runtime: pyodide 314.0.7 + 3 engine files copied to public/
+
+> quest-coder@0.0.0 build
+> next build
+
+▲ Next.js 16.3.8 (Turbopack)
+✓ Running next.config.ts took 14ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 711ms
+  Running TypeScript ...
+  Finished TypeScript in 220ms ...
+  Collecting page data using 11 workers ...
+(node:72553) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:72555) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:72556) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:72557) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  Generating static pages using 11 workers (0/14) ...
+(node:72561) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  Generating static pages using 11 workers (3/14)
+  Generating static pages using 11 workers (6/14)
+  Generating static pages using 11 workers (10/14)
+✓ Generating static pages using 11 workers (14/14) in 230ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /api/friends
+├ ƒ /api/health
+├ ƒ /api/packs
+├ ƒ /api/packs/[slug]
+├ ƒ /api/party
+├ ƒ /api/party/assist
+├ ƒ /api/party/boss
+├ ƒ /api/progress
+├ ƒ /api/run
+├ ƒ /api/session
+├ ƒ /auth/callback
+├ ƒ /auth/confirm
+├ ƒ /auth/google
+├ ○ /icon.svg
+├ ○ /robots.txt
+├ ○ /sitemap.xml
+└ ○ /styleguide
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
