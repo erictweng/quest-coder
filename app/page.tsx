@@ -1579,6 +1579,7 @@ export default function Home() {
                   </>
                 ) : (
                   <>
+                    {activeTeaching && result && !resultMatchesCode ? <TutorialRequest lesson={activeTeaching} challenge={activeChallenge} /> : null}
                     {result ? <ResultSummary result={result} onHint={() => { setQuestNotebookOpen(true); setSolveTab("Hints"); }} /> : null}
                     {!result && vaultPreview ? <VaultRow values={vaultPreview.values} target={vaultPreview.target} state={null} limit={vaultPreview.limit} caption="example vault" /> : null}
                     {!result && !activeTeaching && scrollExample ? <JoustScroll calls={scrollExample.calls} frame={null} previewLines={scrollExample.lines} /> : null}
@@ -1586,7 +1587,7 @@ export default function Home() {
                     {!result && !activeTeaching && queueExample ? <DragonQueue mode={queueExample.mode} rows={queueExample.rows} given={queueExample.given} frame={null} previewCaption={queueExample.caption} /> : null}
                     {!result && !activeTeaching && cauldronExample ? <GoblinCauldron kind={cauldronExample.kind} frame={null} preview={cauldronExample} /> : null}
                     {!result && !activeTeaching && masqExample ? <MasqueradeLine kase={masqExample} frame={null} /> : null}
-                    {result ? <CasesPanel result={result} /> : activeTeaching ? <TutorialRequest lesson={activeTeaching} /> : hasStoryPanels(activeChallenge.story) ? <IllustratedStatement panels={activeChallenge.story.panels} example={activeChallenge.story.example} submitLabel={activeChallenge.isBoss ? "Submit Boss" : "Submit all"} /> : <p className="m-0 text-sm text-[var(--mq-textMuted)]">Run basic cases or submit the full suite. Open the Quest Notebook for the prompt, examples, hints, or solution gate.</p>}
+                    {result ? <CasesPanel result={result} /> : activeTeaching ? <TutorialRequest lesson={activeTeaching} challenge={activeChallenge} /> : hasStoryPanels(activeChallenge.story) ? <IllustratedStatement panels={activeChallenge.story.panels} example={activeChallenge.story.example} submitLabel={activeChallenge.isBoss ? "Submit Boss" : "Submit all"} /> : <p className="m-0 text-sm text-[var(--mq-textMuted)]">Run basic cases or submit the full suite. Open the Quest Notebook for the prompt, examples, hints, or solution gate.</p>}
                     {result?.replay && resultMatchesCode ? <button type="button" className="mq-btn mq-btn--secondary mq-notch mt-3 !min-h-[40px] text-sm" onClick={() => { setCursor(0); setLogView("animation"); }}>View Animation</button> : null}
                   </>
                 )}

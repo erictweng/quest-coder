@@ -45,6 +45,18 @@ test("all28: integrated semantic frames, Notebook, gate, no progress, overflow a
   for (const lesson of lessons) {
     await open(page, lesson.id); visited.push(lesson.id);
     await expect(page.getByTestId("tutorial-request")).toContainText(lesson.goal);
+    // The question is in the combat log while coding: simple goal + the Notebook's exact Task/Input/Output/Example.
+    const q = all.find(item => item.id === lesson.id)!;
+    const card = page.getByTestId("question-card");
+    await expect(card).toBeVisible();
+    await expect(card.getByTestId("question-plain")).toContainText(lesson.goal);
+    await expect(card.getByTestId("question-task")).toHaveText(q.problem.statement);
+    for (const input of q.problem.inputs) await expect(card.getByTestId("question-inputs")).toContainText(input);
+    await expect(card.getByTestId("question-output")).toHaveText(q.problem.output);
+    await expect(card.getByTestId("question-example")).toHaveText(`${q.problem.examples[0].input} → ${q.problem.examples[0].output}`);
+    await expect(card.getByTestId("question-signature")).toHaveText(q.signature.replace(/^def\s+/, ""));
+    await expect(page.getByTestId("cases-panel")).toHaveCount(0);
+    if (lesson.id === lessons[0].id || lesson.id.startsWith("boss-")) await card.screenshot({ path: `${evidence}/${info.project.name}-${lesson.id}-question-card.png` });
     const editor = page.getByLabel("Python solution editor"); const starter = await editor.inputValue();
     await page.getByTestId("open-worked-example").click();
     const player = page.getByTestId("tutorial-worked-example");
@@ -71,6 +83,11 @@ test("all28: integrated semantic frames, Notebook, gate, no progress, overflow a
     await expect(page.getByTestId("open-worked-example")).toBeFocused();
     expect(await editor.inputValue()).toBe(starter);
     await page.getByRole("button", { name: "Open quest notebook" }).click();
+    // ONE source: the Notebook shows the very same question card text.
+    const bookCard = page.getByTestId("notebook-question-card");
+    await expect(bookCard.getByTestId("question-task")).toHaveText(q.problem.statement);
+    await expect(bookCard.getByTestId("question-output")).toHaveText(q.problem.output);
+    await expect(bookCard.getByTestId("question-example")).toHaveText(`${q.problem.examples[0].input} → ${q.problem.examples[0].output}`);
     await expect(page.getByTestId("problem-statement")).toContainText(lesson.notebook[0].replace(/\*\*/g, "").replace(/```(?:text|python)?\n?/g, "").replace(/`/g, ""));
     await page.getByRole("tab", { name: "Solution", exact: true }).click();
     await expect(page.getByText("Solution is hidden", { exact: true })).toBeVisible();
@@ -132,6 +149,12 @@ test("all28: only real passing Submit clears and shows each approved payoff", as
       await editor.fill(q.solution.code);
       await page.getByRole("button", { name: "Run basic", exact: true }).click();
       await expect(page.getByTestId("cases-panel")).toBeVisible({ timeout: 60000 });
+      // Results replace the question right after a run; editing brings the question back above them.
+      await expect(page.getByTestId("question-card")).toHaveCount(0);
+      await editor.press("End"); await editor.type(" ");
+      await expect(page.getByTestId("question-card")).toBeVisible();
+      await expect(page.getByTestId("cases-panel")).toBeVisible();
+      await page.screenshot({ path: `${evidence}/${info.project.name}-question-card-after-edit.png` });
       await expect(page.getByTestId("completion-floating-panel")).toHaveCount(0);
       const progress = (await (await page.request.get("/api/progress")).json()).progress;
       expect(progress.cleared[q.id]).toBeUndefined();

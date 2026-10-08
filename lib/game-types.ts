@@ -94,6 +94,8 @@ export type BaseChallenge = {
   starterCode: string;
   /** What Run/Submit call, e.g. "Solution().search" or "find_chest". */
   entrypoint?: string;
+  /** Public function signature from the pack, e.g. "chest_total(chest: list[int]) -> int". */
+  signature?: string;
   problem?: ProblemPrompt;
   hints?: Hint[];
   unlock: { requiresQuestIds: string[]; requiresPassed: boolean };
