@@ -5,6 +5,7 @@
  * with a small thud; things that grow use ease-out; crumbling uses ease-in.
  */
 import { clamp01, easeIn, easeOut } from "./story-beats.ts";
+import { FOREST_BEATS, forestPose, type ForestActor, type ForestPose } from "./forest-story.ts";
 
 /** Old Bramblehorn's shrine (Forest of Patience). */
 export type BrambleState = {
@@ -26,7 +27,7 @@ export type BrambleState = {
   seedGlow?: number;
 };
 
-export type StoryScene = { scene: "bramblehorn"; pose: (u: number) => BrambleState };
+export type StoryScene = { scene: "bramblehorn"; pose: (u: number) => BrambleState } | { scene: "forest"; pose: (u: number) => ForestPose };
 
 const standing = { rise: 1, stairs: 1, cracks: true, lean: 1 };
 
@@ -45,7 +46,7 @@ function riseWithThud(u: number) {
   return Math.min(1, rise) + thud;
 }
 
-export const STORY_SCENES: Record<string, StoryScene> = {
+const BRAMBLE_SCENES: Record<`bramblehorn/${string}`, Extract<StoryScene, { scene: "bramblehorn" }>> = {
   "bramblehorn/shrine": { scene: "bramblehorn", pose: (u) => ({ rise: 0, stairs: 0, seedGlow: u }) },
   "bramblehorn/uproot": { scene: "bramblehorn", pose: (u) => ({ rise: riseWithThud(u), stairs: 0, seedGlow: u }) },
   "bramblehorn/stairs": { scene: "bramblehorn", pose: (u) => ({ rise: 1, stairs: easeOut(clamp01(u / 0.8)), cracks: u > 0.8, seedGlow: u }) },
@@ -59,4 +60,10 @@ export const STORY_SCENES: Record<string, StoryScene> = {
   "bramblehorn/panel-crumble": { scene: "bramblehorn", pose: () => ({ ...standing, ghost: { step: 3, lift: 0 }, crumble: 1, seedGlow: 0.25 }) }
 };
 
+export const STORY_SCENES: typeof BRAMBLE_SCENES & Record<string, StoryScene> = { ...BRAMBLE_SCENES };
+for (const actor of Object.keys(FOREST_BEATS) as ForestActor[]) {
+  for (const action of FOREST_BEATS[actor]) {
+    STORY_SCENES[`${actor}/${action}`] = { scene: "forest", pose: (u) => forestPose(actor, action, u) };
+  }
+}
 export const STORY_PICTURE_IDS: ReadonlySet<string> = new Set(Object.keys(STORY_SCENES));

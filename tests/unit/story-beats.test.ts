@@ -67,7 +67,8 @@ test("every story picture poses deterministically for any progress", () => {
     for (const u of [0, 0.25, 0.5, 0.9, 1]) {
       const a = scene.pose(u), b = scene.pose(u);
       assert.deepEqual(a, b, `${id} @ ${u}`);
-      assert.ok(a.rise >= 0 && a.rise <= 1.05 && a.stairs >= 0 && a.stairs <= 1, `${id} @ ${u} in range`);
+      if ("rise" in a) assert.ok(a.rise >= 0 && a.rise <= 1.05 && a.stairs >= 0 && a.stairs <= 1, `${id} @ ${u} in range`);
+      else assert.ok(a.u >= 0 && a.u <= 1 && a.fall >= 0 && a.fall <= 1, `${id} @ ${u} in range`);
     }
   }
   // Bramblehorn rises with gravity (slow start, fast landing) and lands with a thud.

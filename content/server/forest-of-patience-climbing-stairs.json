@@ -89,15 +89,15 @@
       "id": "patience-squirrel-chain",
       "order": 1,
       "title": "Quest 1: The Squirrel Chain",
-      "brief": "Squirrels line the path, each guarding a pile of acorns. You may only ask the first one how many the whole chain holds.",
+      "brief": "Help Grandmother Pip count the family’s winter acorns, one squirrel and one smaller question at a time.",
       "learningGoal": "Write a recursive function: a base case for the empty chain, and one pile plus the answer for the rest.",
       "signature": "acorn_toll(acorns: list[int]) -> int",
       "entrypoint": "acorn_toll",
-      "starterCode": "def acorn_toll(acorns):\n    # acorns: one pile per squirrel, first squirrel first.\n    # Return the total: an empty chain owes 0; otherwise the first pile plus the toll of the rest.\n    pass\n",
+      "starterCode": "def acorn_toll(acorns):\n    # acorns: one pile per squirrel, first squirrel first.\n    # Return the total: an empty chain has 0; otherwise the first pile plus the total of the rest.\n    pass\n",
       "hints": [
         {
           "id": "h1",
-          "text": "An empty chain owes nothing. That is the only answer you give without asking.",
+          "text": "An empty chain holds nothing: return 0 without asking another squirrel.",
           "cost": "free"
         },
         {
@@ -171,15 +171,15 @@
         "gold": 5
       },
       "problem": {
-        "statement": "Given a list of acorn piles, return the total number of acorns. Solve it recursively: an empty list totals 0; otherwise the answer is the first pile plus the total of the rest of the list.",
-        "gamifiedStatement": "The path into the deep forest is lined with squirrels, each guarding a pile of acorns: Bramblehorn's toll. You can't walk the line (the squirrels bite). You may only ask the first squirrel how many acorns the whole chain holds, and each squirrel can only count its own pile and ask the squirrel behind it. Bramblehorn: \"Count them yourself, if you can reach the last one.\" You: \"I don't have to reach the last one. I just have to ask.\"",
+        "statement": "Given a list of acorn piles, return the total number of acorns. An empty list totals 0; otherwise add the first pile to the total of the rest. Try recursion to practise the idea; any correct method is accepted.",
+        "gamifiedStatement": "The only road toward the Heartwood hoard passes Grandmother Pip and her youngsters. Everyone talks at once until the youngest covers their ears. Pip steps between you: “One voice! ONE voice. Talk to me. I’ll ask the one behind me.” They are packing for winter and need the total of their acorn piles. Each squirrel counts its own pile and asks the squirrel behind it; an empty chain answers 0.",
         "inputs": [
           "acorns: a list of 0 to 50 pile sizes, each a whole number from 0 to 100"
         ],
         "output": "Return the total number of acorns in the chain.",
         "guarantees": [
-          "An empty chain owes 0 acorns.",
-          "The toll of a chain is its first pile plus the toll of the rest of the chain.",
+          "An empty chain has 0 acorns.",
+          "The total is the first pile plus the total of the rest of the chain.",
           "The chain is never longer than 50 squirrels, so asking down the whole line is safe."
         ],
         "examples": [
@@ -200,13 +200,94 @@
           }
         ]
       },
-      "difficulty": 1
+      "difficulty": 1,
+      "story": {
+        "intro": {
+          "beats": [
+            {
+              "picture": "pip/approach",
+              "caption": "The only road to the Heartwood hoard crosses this forest. Three squirrels clutch acorns and raise their tails.",
+              "ms": 4000
+            },
+            {
+              "picture": "pip/hello",
+              "caption": "You: “Hello, everyone—”",
+              "ms": 1800
+            },
+            {
+              "picture": "pip/chatter",
+              "caption": "Everyone answers at once. The youngest covers their ears.",
+              "ms": 2400
+            },
+            {
+              "picture": "pip/protect",
+              "caption": "Grandmother Pip steps between you: “One voice! ONE voice. Talk to me. I’ll ask the one behind me.”",
+              "ms": 4600
+            },
+            {
+              "picture": "pip/request",
+              "caption": "Pip relaxes. “We’re packing for winter, and nobody knows how much we have altogether. Help us count?”",
+              "ms": 4400
+            },
+            {
+              "picture": "pip/piles",
+              "caption": "acorns = [2, 5, 1]: one pile per squirrel, first squirrel first.",
+              "ms": 3000
+            },
+            {
+              "picture": "pip/ask",
+              "caption": "Each squirrel adds its own pile to the answer from behind. The question travels down the chain.",
+              "ms": 3700
+            },
+            {
+              "picture": "pip/empty",
+              "caption": "The youngest looks behind: nobody. An empty list returns 0.",
+              "ms": 2800
+            },
+            {
+              "picture": "pip/return",
+              "caption": "The answers come back: 1 + 0 = 1, then 5 + 1 = 6, then 2 + 6 = 8.",
+              "ms": 4000
+            },
+            {
+              "picture": "pip/output",
+              "caption": "Return the total: acorn_toll([2, 5, 1]) → 8. Try recursion; any correct method is welcome.",
+              "ms": 3700
+            }
+          ]
+        },
+        "panels": [
+          {
+            "picture": "pip/piles",
+            "caption": "Input: [2, 5, 1]. Each squirrel holds one pile."
+          },
+          {
+            "picture": "pip/ask",
+            "caption": "Own pile + the answer from the rest. Try asking recursively."
+          },
+          {
+            "picture": "pip/empty",
+            "caption": "Base case: an empty list returns 0."
+          },
+          {
+            "picture": "pip/output",
+            "caption": "Answers return 1, 6, 8. Return the total, 8."
+          }
+        ],
+        "example": [
+          {
+            "call": "acorn_toll([2, 5, 1])",
+            "result": "8",
+            "note": "An empty list returns 0; up to 50 piles."
+          }
+        ]
+      }
     },
     {
       "id": "patience-owls-ledger",
       "order": 2,
       "title": "Quest 2: The Owl's Ledger",
-      "brief": "The Owl counts root-paths for one feather per new riddle, and reads repeats from her ledger for free. Don't go bald.",
+      "brief": "Archivist Ulla knows the way to Mallow’s cave—until a low branch interrupts. Keep the fork counts in her notebook.",
       "learningGoal": "Memoize a recursive function: check the ledger before computing, write the answer down after.",
       "signature": "root_paths(r: int, c: int, memo: dict | None = None) -> int",
       "entrypoint": "root_paths",
@@ -282,7 +363,7 @@
       },
       "problem": {
         "statement": "Bramblehorn's roots fork and fork again. Fork (r, c) sits r rows below the surface at position c from the left. The edge forks (c = 0 or c = r) have exactly one path from the surface; every other fork is reached from the two forks above it, (r - 1, c - 1) and (r - 1, c). Return the number of root-paths from the surface to fork (r, c). Repeated riddles must be read from a ledger, not worked out again: hidden forks go as deep as row 30.",
-        "gamifiedStatement": "The Owl knows the root map and will tell you how many root-paths reach any fork, but she charges one feather per new riddle and reads repeats from her ledger for free. A fork reached from two parent forks is the same riddle asked twice; waste feathers and you're bald before the shrine. Bramblehorn: \"My roots fork a thousand times. You'll run out of feathers.\" You: \"Only if I ask the same thing twice.\"",
+        "gamifiedStatement": "Archivist Ulla swoops in to guide you to Mallow’s cave, turns while talking, and bonks a low branch. On a stump she straightens her spectacles: “Right! Where were we going?” You point at the sign. “Mallow’s! Yes. You’d better write this down for me.” Her request: keep a record of how many ways reach each fork, not which route to take. When a fork repeats: “Oh—we’ve done this one!” Read its saved count.",
         "inputs": [
           "r: the row, a whole number from 0 to 30",
           "c: the position, a whole number from 0 to r",
@@ -309,17 +390,98 @@
           {
             "input": "r = 6, c = 3",
             "output": "20",
-            "explanation": "The ledger holds every inner fork once; no riddle is paid for twice."
+            "explanation": "The ledger holds every inner fork once; no count needs to be worked out twice."
           }
         ]
       },
-      "difficulty": 2
+      "difficulty": 2,
+      "story": {
+        "intro": {
+          "beats": [
+            {
+              "picture": "ulla/swoop",
+              "caption": "Archivist Ulla swoops in: “Mallow’s cave? Of course! I know every turn. Follow me!”",
+              "ms": 3900
+            },
+            {
+              "picture": "ulla/bonk",
+              "caption": "She turns to talk while flying. Bonk! A low branch interrupts.",
+              "ms": 2600
+            },
+            {
+              "picture": "ulla/stump",
+              "caption": "Ulla settles on a stump and straightens her spectacles. “Right! Where were we going?”",
+              "ms": 3800
+            },
+            {
+              "picture": "ulla/sign",
+              "caption": "You point at the cave sign. “Mallow’s! Yes. You’d better write this down for me.”",
+              "ms": 3800
+            },
+            {
+              "picture": "ulla/request",
+              "caption": "“Keep a record of how many ways reach each fork.” Count ways, not a route to follow.",
+              "ms": 3600
+            },
+            {
+              "picture": "ulla/fork",
+              "caption": "Fork (r, c) means row r, position c from the left. Here the target is (4, 2).",
+              "ms": 3500
+            },
+            {
+              "picture": "ulla/parents",
+              "caption": "Two parents reach each inner fork: (r−1, c−1) and (r−1, c). Add their path counts.",
+              "ms": 3900
+            },
+            {
+              "picture": "ulla/edges",
+              "caption": "At either edge, c == 0 or c == r, there is exactly 1 path.",
+              "ms": 2900
+            },
+            {
+              "picture": "ulla/memo",
+              "caption": "“Oh—we’ve done this one!” Save (2, 1) → 2 in the ledger; read it back when asked again.",
+              "ms": 3900
+            },
+            {
+              "picture": "ulla/output",
+              "caption": "At (4, 2): 3 + 3 = 6. Return root_paths(4, 2) → 6. Forks reach row 30.",
+              "ms": 3100
+            }
+          ]
+        },
+        "panels": [
+          {
+            "picture": "ulla/fork",
+            "caption": "Input: fork (r, c), row r and position c from the left; 0 ≤ c ≤ r ≤ 30."
+          },
+          {
+            "picture": "ulla/parents",
+            "caption": "Add counts from (r−1, c−1) and (r−1, c). At (4, 2): 3 + 3 = 6."
+          },
+          {
+            "picture": "ulla/edges",
+            "caption": "Base case: c == 0 or c == r gives 1 path."
+          },
+          {
+            "picture": "ulla/memo",
+            "caption": "Memoize each fork’s count. Reuse it instead of computing it again."
+          }
+        ],
+        "example": [
+          {
+            "call": "root_paths(4, 2)",
+            "result": "6",
+            "note": "Return a count, not a route; r goes to 30."
+          }
+        ]
+      }
     },
     {
       "id": "patience-rows-of-roots",
       "order": 3,
       "title": "Quest 3: Rows of Roots",
-      "brief": "The Owl flew off with her ledger. Draw the root map yourself, from the surface down, each row built only from the row before it.",
+      "brief": "Old Mallow’s chalk map loses its lower rows to falling earth. Help Ulla’s former teacher rebuild it, one row at a time.",
       "learningGoal": "Build the answer bottom-up: start from the base row and compute each new row from the previous one.",
       "signature": "root_row(r: int) -> list[int]",
       "entrypoint": "root_row",
@@ -343,7 +505,7 @@
       ],
       "solution": {
         "code": "def root_row(r):\n    prev = [1]\n    for i in range(1, r + 1):\n        row = [1]\n        for j in range(1, i):\n            row.append(prev[j - 1] + prev[j])\n        row.append(1)\n        prev = row\n    return prev\n",
-        "explanation": "No riddles and no feathers: each row is built only from the row before it, from the surface down, so every number is computed exactly once and nothing is ever asked twice.",
+        "explanation": "Each row is built only from the row before it, from the surface down. Every number is computed once; only the previous row is needed.",
         "complexity": {
           "time": "O(r^2)",
           "space": "O(r)"
@@ -405,7 +567,7 @@
       },
       "problem": {
         "statement": "Return row r of the root map as a list. Row 0 is [1]; every row starts and ends with 1, and every inner number is the sum of the two numbers directly above it in the previous row. Build it from row 0 upward: hidden rows go as deep as r = 200.",
-        "gamifiedStatement": "You reach the deepest fork, and the Owl leaves, ledger and all. Bramblehorn laughs through the roots: \"Your clever bird is gone. Start over.\" You: \"I don't need her. I watched how the rows were made.\" Chalk [1] on the first root and fill the rows downward under your own hand: no riddles, no feathers, no asking anyone.",
+        "gamifiedStatement": "Old Mallow, the proud blind mole who taught Ulla, unveils forty years of chalk tunnels. A stone falls; Mallow catches it without looking: “Perfectly normal.” Then loose earth erases the lower rows. “…Less normal.” Brushing the surviving [1], Mallow hands you chalk: “Don’t look at me like that. I haven’t lost the forest. We just need to draw it again.” Mallow remembers how rows are built: start with [1], put 1 at both edges, and sum adjacent values from the previous row inside. Return the whole requested row.",
         "inputs": [
           "r: the row to draw, a whole number from 0 to 200"
         ],
@@ -434,7 +596,88 @@
           }
         ]
       },
-      "difficulty": 3
+      "difficulty": 3,
+      "story": {
+        "intro": {
+          "beats": [
+            {
+              "picture": "mallow/unveil",
+              "caption": "Old Mallow, the blind mole who taught Ulla, unveils a chalk map. “Every tunnel. Every junction. Forty years of work.”",
+              "ms": 4800
+            },
+            {
+              "picture": "mallow/catch",
+              "caption": "A small stone falls. Mallow catches it without looking. “Perfectly normal.”",
+              "ms": 3200
+            },
+            {
+              "picture": "mallow/erase",
+              "caption": "Loose earth falls across the chalk, wiping away the lower rows.",
+              "ms": 2600
+            },
+            {
+              "picture": "mallow/worry",
+              "caption": "A pause. “…Less normal.”",
+              "ms": 1800
+            },
+            {
+              "picture": "mallow/brush",
+              "caption": "Mallow brushes the surviving [1]. “Don’t look at me like that. I haven’t lost the forest.”",
+              "ms": 3900
+            },
+            {
+              "picture": "mallow/chalk",
+              "caption": "Mallow hands you the chalk. “We just need to draw it again.” The rules are still remembered.",
+              "ms": 3900
+            },
+            {
+              "picture": "mallow/base",
+              "caption": "Start with row 0: [1]. Every row starts and ends with 1.",
+              "ms": 2900
+            },
+            {
+              "picture": "mallow/sum",
+              "caption": "Inside a row, add the two adjacent values from the previous row. Here, 1 + 1 = 2.",
+              "ms": 3800
+            },
+            {
+              "picture": "mallow/build",
+              "caption": "Build downward from row 0 to row r, using the previous row each time. The map goes to r = 200.",
+              "ms": 4000
+            },
+            {
+              "picture": "mallow/output",
+              "caption": "Return the whole row: root_row(5) → [1, 5, 10, 10, 5, 1].",
+              "ms": 3300
+            }
+          ]
+        },
+        "panels": [
+          {
+            "picture": "mallow/base",
+            "caption": "Base row 0 is [1]; every row has 1 at both edges."
+          },
+          {
+            "picture": "mallow/sum",
+            "caption": "Each inner value is the sum of two adjacent values in the previous row."
+          },
+          {
+            "picture": "mallow/build",
+            "caption": "Build downward, row by row, until r (0 ≤ r ≤ 200)."
+          },
+          {
+            "picture": "mallow/output",
+            "caption": "Return the whole row, not a single fork’s count."
+          }
+        ],
+        "example": [
+          {
+            "call": "root_row(5)",
+            "result": "[1, 5, 10, 10, 5, 1]",
+            "note": "r = 0 returns [1]; rows go to 200."
+          }
+        ]
+      }
     }
   ],
   "boss": {
