@@ -50,6 +50,8 @@ import { ReplayView, type ReplayPlayback } from "../components/solve/replay-view
 import { BramblehornWorkedExample } from "../components/solve/bramblehorn-example";
 import { TutorialWorkedExample, TutorialRequest } from "../components/solve/tutorial-worked-example";
 import { TutorialTeachingScene } from "../components/solve/tutorial-teaching-scene";
+import { PhoneQuestionStrip } from "../components/solve/phone-question-strip";
+import { questionCardFor } from "../components/solve/question-source";
 import { tutorialWorkflow, tutorialIntro, tutorialClearCaption, tutorialOnwardStory } from "../lib/tutorial-workflow-content";
 import { BRAMBLEHORN_ID, FOREST_CLEAR_CAPTIONS, workedExampleSeenKey } from "../lib/bramblehorn-example";
 import { IllustratedStatement, StoryStrip, useStoryOverlay } from "../components/solve/story-strip";
@@ -755,6 +757,7 @@ export default function Home() {
   // The boss intro plays the first time this account opens an unlocked, uncleared boss on this browser.
   // A quest with a story intro plays it in the combat log instead (once per quest per browser, see storyOpen).
   const activeTeaching = tutorialWorkflow(activeChallenge.id);
+  const activeQuestionCard = useMemo(() => questionCardFor(activeChallenge), [activeChallenge]);
   const storyIntro = hasStoryIntro(activeChallenge.story) ? activeChallenge.story.intro.beats : tutorialIntro(activeChallenge.id);
   const teachingClear = tutorialClearCaption(result);
   const onwardStory = tutorialOnwardStory(result);
@@ -1513,6 +1516,7 @@ export default function Home() {
                     note: bossView?.status === "won" ? "The boss fell. Rewards are on the victory card." : bossMe?.submitted ? "You submitted. Press again to take it back; any edit resets every Submit." : "Party Submit: everyone presses Submit on the same code."
                   } : undefined}
                 />
+                {activeQuestionCard ? <PhoneQuestionStrip key={activeChallenge.id} card={activeQuestionCard} /> : null}
                 {inPartyFight && party.state?.party ? (
                   <BossTogether partyId={party.state.party.id} myName={userName ?? "You"} onText={setCode} onLeft={() => { void party.refresh(); setSurface("hub"); }}
                     onView={(view, fight) => { setBossView(view); bossFightRef.current = fight; }} onWon={() => { void party.refresh(); }} />
