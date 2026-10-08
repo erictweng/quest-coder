@@ -1,5 +1,6 @@
 import { ROOT_ROWS, type ForestPose } from "../../lib/forest-story";
 import { spriteRects } from "../medieval/sprites";
+import { UllaPathMap } from "./ulla-path-map";
 
 // Original, swappable pixel placeholders; pose and layout remain independent of art.
 const ART = {
@@ -12,25 +13,6 @@ function Critter({ name, x, y, scale = 1.5 }: { name: keyof typeof ART; x: numbe
   return <g transform={`translate(${x} ${y}) scale(${scale})`}>{ART[name].flatMap((row, j) => [...row].map((c, i) => c === "." ? null : <rect key={`${j}-${i}`} x={i} y={j} width="1" height="1" fill={PAL[c]} />))}</g>;
 }
 const Label = ({ x, y, children, fill = "#FFF3C4", size = 5.5 }: { x: number; y: number; children: React.ReactNode; fill?: string; size?: number }) => <text x={x} y={y} textAnchor="middle" fontSize={size} fill={fill} style={{ fontFamily: "ui-monospace, monospace" }}>{children}</text>;
-const nx = (r: number, c: number) => 77 + (c - r / 2) * 23;
-const ny = (r: number) => 17 + r * 16;
-function Lattice({ s }: { s: ForestPose }) {
-  const edges = s.action === "edges", parents = ["parents", "output"].includes(s.action), memo = s.action === "memo";
-  return <>
-    {ROOT_ROWS.slice(0, 5).flatMap((row, r) => row.map((_, c) => <g key={`edge-${r}-${c}`}>
-      {r > 0 && c > 0 && <path d={`M${nx(r - 1, c - 1)} ${ny(r - 1)}L${nx(r, c)} ${ny(r)}`} stroke="#7A5637" />}
-      {r > 0 && c < r && <path d={`M${nx(r - 1, c)} ${ny(r - 1)}L${nx(r, c)} ${ny(r)}`} stroke="#7A5637" />}
-    </g>))}
-    {ROOT_ROWS.slice(0, 5).flatMap((row, r) => row.map((v, c) => <g key={`${r}-${c}`}>
-      <rect x={nx(r, c) - 5} y={ny(r) - 5} width="10" height="10" fill={(edges && (c === 0 || c === r)) || (parents && ((r === 4 && c === 2) || (s.u > .3 && r === 3 && (c === 1 || c === 2)))) || (memo && r === 2 && c === 1) ? "#8BE29E" : "#F3E9D2"} />
-      <Label x={nx(r, c)} y={ny(r) + 2} fill="#2A1C10">{edges ? c === 0 || c === r ? 1 : "?" : v}</Label>
-    </g>))}
-    {ROOT_ROWS.slice(0, 5).map((_, r) => <Label key={r} x={10} y={ny(r) + 2} size={4.5}>r={r}</Label>)}
-    <Label x={78} y={96}>{parents ? "(4,2): 3 + 3 = 6" : memo ? "(2,1) = 2 • reuse" : edges ? "c == 0 or c == r: 1" : "fork (r=4, c=2)"}</Label>
-    {memo && <g transform={`translate(${s.u > .5 ? -5 : 0} 0)`}><rect x="126" y="29" width="32" height="24" fill="#F3E9D2"/><Label x={142} y={39} fill="#2A1C10" size={4}>(2,1):2</Label><Label x={142} y={47} fill="#2A1C10" size={4}>saved ✓</Label></g>}
-    <Critter name="owl" x={135} y={8} scale={1.4} />
-  </>;
-}
 function ChalkMap({ s }: { s: ForestPose }) {
   return <>{ROOT_ROWS.slice(0, s.rows).flatMap((row, r) => row.map((v, c) => {
     const x = 82 + (c - r / 2) * 18, y = 15 + r * 11;
@@ -41,12 +23,12 @@ function ChalkMap({ s }: { s: ForestPose }) {
   </>;
 }
 export function ForestStoryScene({ s }: { s: ForestPose }) {
-  const diagram = s.actor === "ulla" && ["fork", "parents", "edges", "memo", "output"].includes(s.action);
+  const diagram = s.actor === "ulla" && ["goal", "movement", "route-left", "route-right", "cave-six", "notebook"].includes(s.action);
   return <svg viewBox="0 0 160 100" shapeRendering="crispEdges" aria-hidden="true" focusable="false" data-testid="forest-story-scene" data-actor={s.actor} data-action={s.action}>
     <rect width="160" height="100" fill="#120E0A" />
     {Array.from({ length: 9 }, (_, i) => <g key={i}><rect x={i * 19} y="12" width="14" height={18 + i % 3 * 5} fill="#262B27"/><rect x={i * 19 + 5} y="31" width="4" height="55" fill="#2B1F14"/></g>)}
     <rect y="86" width="160" height="14" fill="#382719"/>
-    {diagram ? <Lattice s={s} /> : <>
+    {diagram ? <UllaPathMap action={s.action} u={s.u} /> : <>
       {spriteRects("knight", s.playerX, 72, 1.2)}
       {s.actor === "pip" && <>
         <rect x="44" y="80" width="103" height="6" fill="#7A5637" />

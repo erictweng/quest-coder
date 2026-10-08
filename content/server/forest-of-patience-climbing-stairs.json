@@ -287,7 +287,7 @@
       "id": "patience-owls-ledger",
       "order": 2,
       "title": "Quest 2: The Owl's Ledger",
-      "brief": "Archivist Ulla knows the way to Mallow’s cave—until a low branch interrupts. Keep the fork counts in her notebook.",
+      "brief": "Help Ulla count how many different journeys reach Mallow’s cave. The cave’s position fixes how far you can travel.",
       "learningGoal": "Memoize a recursive function: check the ledger before computing, write the answer down after.",
       "signature": "root_paths(r: int, c: int, memo: dict | None = None) -> int",
       "entrypoint": "root_paths",
@@ -295,12 +295,12 @@
       "hints": [
         {
           "id": "h1",
-          "text": "Fork (r, c) is reached from the two forks above it: (r - 1, c - 1) and (r - 1, c). The root edges (c == 0 or c == r) have exactly one path.",
+          "text": "Either outside edge has only 1 route. Every route into an inner junction comes from one of its two parents above: add their route counts.",
           "cost": "free"
         },
         {
           "id": "h2",
-          "text": "Fork (3, 1) gets asked from (4, 1) and from (4, 2). The second time, the Owl should just read her ledger instead of working it out again.",
+          "text": "When two branches need the same junction’s count, calculate it once and save it under (r, c). Reuse the count, without discarding any routes.",
           "cost": "free"
         },
         {
@@ -311,7 +311,7 @@
       ],
       "solution": {
         "code": "def root_paths(r, c, memo=None):\n    if memo is None:\n        memo = {}\n    if c == 0 or c == r:\n        return 1\n    if (r, c) in memo:\n        return memo[(r, c)]\n    memo[(r, c)] = root_paths(r - 1, c - 1, memo) + root_paths(r - 1, c, memo)\n    return memo[(r, c)]\n",
-        "explanation": "A fork reached from two parent forks is the same riddle asked twice. The ledger (memo) answers a repeat for free, so each fork is worked out once: about r * r riddles instead of a number that doubles with every row.",
+        "explanation": "Work backward from the marked cave. An outside edge has 1 route; an inner junction adds the counts of its two parents. Store each computed count in memo and read it back when needed again. This avoids repeating the calculation, not counting fewer routes.",
         "complexity": {
           "time": "O(r^2)",
           "space": "O(r^2) ledger + O(r) call stack"
@@ -362,35 +362,36 @@
         "gold": 10
       },
       "problem": {
-        "statement": "Bramblehorn's roots fork and fork again. Fork (r, c) sits r rows below the surface at position c from the left. The edge forks (c = 0 or c = r) have exactly one path from the surface; every other fork is reached from the two forks above it, (r - 1, c - 1) and (r - 1, c). Return the number of root-paths from the surface to fork (r, c). Repeated riddles must be read from a ledger, not worked out again: hidden forks go as deep as row 30.",
-        "gamifiedStatement": "Archivist Ulla swoops in to guide you to Mallow’s cave, turns while talking, and bonks a low branch. On a stump she straightens her spectacles: “Right! Where were we going?” You point at the sign. “Mallow’s! Yes. You’d better write this down for me.” Her request: keep a record of how many ways reach each fork, not which route to take. When a fork repeats: “Oh—we’ve done this one!” Read its saved count.",
+        "statement": "Count how many different routes lead from the entrance to the marked cave. Return a number, not directions.\n\nThe paths form a triangle. Start at the single entrance in row 0. At each junction, go down-left or down-right to the next row. Some paths meet again farther down. Different sequences of choices count as different routes, even when they reach the same cave.\n\nThe cave is at row r, position c, counting positions from 0 on the left. Down-left goes from (row, position) to (row + 1, position); down-right goes to (row + 1, position + 1).\n\nNo going back up, no sideways moves, and no circles. Every move takes you one row farther down. Once you reach the cave’s row, the journey ends. If you finish somewhere else, that route does not count.",
+        "gamifiedStatement": "Ulla swoops down beside you.\n“Mallow’s cave? Of course! I know every turn. Follow me!”\nShe turns to speak while flying—bonk. A low branch interrupts.\n\nUlla settles on a stump and straightens her spectacles with great dignity.\n“Right. Where were we going?”\nYou point to the sign.\n“Mallow’s! Yes. I was just about to say that.”\nShe unfolds a map.\n\n“One cave. Several ways to get there.”\n“Here’s the entrance,” Ulla says, tapping the top. “And here’s Mallow’s cave.”\nThe paths spread downward. At each junction, you can go down-left or down-right. Some paths meet again farther down.\n“You could take different turns and still arrive at the same cave,” she explains. “I wonder how many different journeys would get us there?”\nYou look back toward the entrance.\n“No going back up,” Ulla adds. “No sideways shortcuts, either. Every move takes you one row farther down.”\n\nA little example\nUlla points to a cave two moves down, in the middle.\n“Left, then right. That gets us there.”\nShe traces another path.\n“Right, then left. That gets us there too!”\nBut left-left ends on one side of the cave, and right-right ends on the other.\nTwo different journeys reach the cave. The answer is 2.\n\nWhat decides how many ways there are?\nWhere the cave sits on the map.\nIf the cave is six moves down, in the middle, reaching it takes exactly three left moves and three right moves.\nThose moves can happen in different orders. There are 20 different orders that reach that cave, so the answer is 20.\nYou cannot keep wandering to create more routes: once you reach the cave’s row, the journey ends. If you finish somewhere else, that route does not count.\n\nUlla’s request\n“Tell me how far down the cave is, and where it sits in that row,” Ulla says. “Then work out how many different journeys reach it from the entrance.”\nShe hands you a notebook.\n“Write down any counts you work out. Some of these paths meet at the same junction, and we may need its answer again.”\nA moment later, she points at a junction.\n“How many ways reach this one?”\nYou show her the entry.\n“Oh! Excellent. Exactly what I remembered.”",
         "inputs": [
-          "r: the row, a whole number from 0 to 30",
-          "c: the position, a whole number from 0 to r",
-          "memo: the ledger, a dict that starts as None on the first call"
+          "r: how many moves down the cave is (0 to 30); the entrance is row 0",
+          "c: the cave’s position in row r, counted from 0 on the left (0 to r)",
+          "memo: an optional dictionary of saved counts, initially None"
         ],
-        "output": "Return the number of root-paths from the surface to fork (r, c).",
+        "output": "Return the number of different routes that finish at the cave—not the directions.",
         "guarantees": [
           "0 <= c <= r <= 30.",
-          "Edge forks (c = 0 or c = r) have exactly one path.",
-          "paths(r, c) = paths(r - 1, c - 1) + paths(r - 1, c) for every inner fork.",
-          "Row 30 has forks with over 155 million paths: asking every riddle again runs out of time."
+          "Each move goes down one row: down-left keeps the position; down-right increases it by 1.",
+          "The journey ends at row r. Routes ending anywhere except position c do not count.",
+          "At either outside edge, there is 1 route: keep choosing the same direction. At (0, 0), the one empty route counts as 1.",
+          "For an inner junction, add the counts from (r - 1, c - 1) and (r - 1, c). Save a count so later requests can reuse it."
         ],
         "examples": [
           {
             "input": "r = 2, c = 1",
             "output": "2",
-            "explanation": "Fork (2, 1) is reached from (1, 0) and (1, 1), both edges with one path each."
-          },
-          {
-            "input": "r = 4, c = 2",
-            "output": "6",
-            "explanation": "paths(3, 1) + paths(3, 2) = 3 + 3. Fork (2, 1) is asked by both: the second time comes from the ledger."
+            "explanation": "Left-right and right-left reach the middle cave. Left-left and right-right end elsewhere, so do not count."
           },
           {
             "input": "r = 6, c = 3",
             "output": "20",
-            "explanation": "The ledger holds every inner fork once; no count needs to be worked out twice."
+            "explanation": "The cave is six moves down, in the middle. Every valid route has three left moves and three right moves; there are 20 different orders."
+          },
+          {
+            "input": "r = 4, c = 2",
+            "output": "6",
+            "explanation": "Every valid route has two left moves and two right moves: LLRR, LRLR, LRRL, RLLR, RLRL, RRLL."
           }
         ]
       },
@@ -400,79 +401,89 @@
           "beats": [
             {
               "picture": "ulla/swoop",
-              "caption": "Archivist Ulla swoops in: “Mallow’s cave? Of course! I know every turn. Follow me!”",
-              "ms": 3900
+              "caption": "Ulla swoops in. “Mallow’s cave? Of course! I know every turn. Follow me!”",
+              "ms": 3000
             },
             {
               "picture": "ulla/bonk",
-              "caption": "She turns to talk while flying. Bonk! A low branch interrupts.",
-              "ms": 2600
+              "caption": "She turns to speak while flying—bonk. A low branch interrupts.",
+              "ms": 2000
             },
             {
               "picture": "ulla/stump",
-              "caption": "Ulla settles on a stump and straightens her spectacles. “Right! Where were we going?”",
-              "ms": 3800
+              "caption": "Ulla straightens her spectacles with great dignity. “Right. Where were we going?”",
+              "ms": 2500
             },
             {
               "picture": "ulla/sign",
-              "caption": "You point at the cave sign. “Mallow’s! Yes. You’d better write this down for me.”",
-              "ms": 3800
-            },
-            {
-              "picture": "ulla/request",
-              "caption": "“Keep a record of how many ways reach each fork.” Count ways, not a route to follow.",
-              "ms": 3600
-            },
-            {
-              "picture": "ulla/fork",
-              "caption": "Fork (r, c) means row r, position c from the left. Here the target is (4, 2).",
+              "caption": "You point at the sign. “Mallow’s! Yes. I was just about to say that.” She unfolds a map.",
               "ms": 3500
             },
             {
-              "picture": "ulla/parents",
-              "caption": "Two parents reach each inner fork: (r−1, c−1) and (r−1, c). Add their path counts.",
-              "ms": 3900
+              "picture": "ulla/goal",
+              "caption": "“One cave. Several ways to get there.” Count how many journeys reach the marked cave. Return a number, not directions.",
+              "ms": 4000
             },
             {
-              "picture": "ulla/edges",
-              "caption": "At either edge, c == 0 or c == r, there is exactly 1 path.",
-              "ms": 2900
+              "picture": "ulla/movement",
+              "caption": "Every move goes one row down: down-left or down-right. No upward or sideways moves. Stop at the cave’s row.",
+              "ms": 4000
             },
             {
-              "picture": "ulla/memo",
-              "caption": "“Oh—we’ve done this one!” Save (2, 1) → 2 in the ledger; read it back when asked again.",
-              "ms": 3900
+              "picture": "ulla/route-left",
+              "caption": "A cave two moves down, in the middle. Left, then right reaches it. Left-left ends elsewhere and does not count.",
+              "ms": 4000
             },
             {
-              "picture": "ulla/output",
-              "caption": "At (4, 2): 3 + 3 = 6. Return root_paths(4, 2) → 6. Forks reach row 30.",
-              "ms": 3100
+              "picture": "ulla/route-right",
+              "caption": "Right, then left also reaches it. Two different journeys: 1 + 1 = 2. Return root_paths(2, 1) → 2.",
+              "ms": 4000
+            },
+            {
+              "picture": "ulla/cave-six",
+              "caption": "The cave’s position sets the limit. Six moves down, in the middle: 3 left and 3 right, in 20 different orders.",
+              "ms": 4000
+            },
+            {
+              "picture": "ulla/notebook",
+              "caption": "“How many ways reach this one?” You show Ulla the saved 2. “Oh! Excellent. Exactly what I remembered.”",
+              "ms": 4000
             }
           ]
         },
         "panels": [
           {
-            "picture": "ulla/fork",
-            "caption": "Input: fork (r, c), row r and position c from the left; 0 ≤ c ≤ r ≤ 30."
+            "picture": "ulla/movement",
+            "caption": "Start at the entrance. Move down-left or down-right, one row per move. No up or sideways."
           },
           {
-            "picture": "ulla/parents",
-            "caption": "Add counts from (r−1, c−1) and (r−1, c). At (4, 2): 3 + 3 = 6."
+            "picture": "ulla/route-right",
+            "caption": "Cave (2, 1): left-right and right-left reach it. Two routes; return 2."
           },
           {
-            "picture": "ulla/edges",
-            "caption": "Base case: c == 0 or c == r gives 1 path."
+            "picture": "ulla/cave-six",
+            "caption": "The cave’s row limits the journey. Cave (6, 3): 3 left and 3 right in 20 orders. Other endpoints do not count."
           },
           {
-            "picture": "ulla/memo",
-            "caption": "Memoize each fork’s count. Reuse it instead of computing it again."
+            "picture": "ulla/notebook",
+            "caption": "r = moves down; c = position from 0 on the left. Return a count. Reuse saved counts to avoid recounting."
           }
         ],
         "example": [
           {
-            "call": "root_paths(4, 2)",
-            "result": "6",
-            "note": "Return a count, not a route; r goes to 30."
+            "call": "root_paths(2, 1)",
+            "result": "2",
+            "note": "left-right · right-left"
+          },
+          {
+            "call": "root_paths(6, 3)",
+            "result": "20",
+            "note": "six moves; three left and three right"
+          },
+          {
+            "call": "root_paths(0, 0)",
+            "result": "1",
+            "note": "already at the entrance: one empty route"
           }
         ]
       }

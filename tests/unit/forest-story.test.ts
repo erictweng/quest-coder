@@ -18,7 +18,7 @@ test("Forest stories are registered, readable, bounded and independent from repl
     assert.ok(q.tests.run.some((c: {id: string}) => c.id === q.tests.replayCaseId));
   }
   assert.match(pack.quests[0].problem.statement, /any correct method/);
-  assert.equal(pack.quests[1].story.example[0].result, "6");
+  assert.equal(pack.quests[1].story.example[0].result, "2");
   assert.equal(pack.quests[2].story.example[0].result, "[1, 5, 10, 10, 5, 1]");
 });
 test("encounter actions move deterministically: approach, protect, flight, catch, erasure and chalk", () => {
