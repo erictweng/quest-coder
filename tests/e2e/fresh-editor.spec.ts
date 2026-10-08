@@ -3,7 +3,7 @@ import { expect, test, type Page } from "./fixtures";
 
 /**
  * Every open of a quest is a fresh attempt (starter code): map, Campaigns, Quests, Replay. Continue picks the last
- * attempt back up, including after a reload. Past attempts stay in the Log.
+ * attempt back up, and so does a reload of the quest's page (/quest/<id>). Past attempts stay in the Log.
  */
 const forest = JSON.parse(readFileSync("content/server/forest-of-patience-climbing-stairs.json", "utf8"));
 const q1 = forest.quests[0];
@@ -58,10 +58,11 @@ test("opening a quest starts fresh; Continue picks the last attempt back up, eve
   await page.getByTestId("campaign-detail").getByRole("button", { name: new RegExp(`: ${q1.title}$`) }).click();
   await expect(editor).toHaveValue(q1.starterCode);
 
-  // A reload mid-attempt keeps the attempt (Continue).
+  // A reload mid-attempt stays on the quest and keeps the attempt; so does Continue from Home.
   await typeAndSave(page, "# attempt three");
   await page.reload();
-  await expect(page.getByText("Signed in as").first()).toBeVisible();
+  await expect(editor).toHaveValue("# attempt three");
+  await home(page);
   await page.getByRole("button", { name: "Continue Last Quest" }).click();
   await expect(editor).toHaveValue("# attempt three");
 });

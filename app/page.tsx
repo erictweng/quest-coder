@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { EMPTY_QUEST_FILTERS, RETURN_TO_KEY, formatRoute, isNewEntry, parseRoute, resumesOnLoad, safeReturnPath, type Route } from "../lib/route";
+import type { QuestFilters } from "../lib/quest-list";
 import dynamic from "next/dynamic";
 import { CompletionMoment } from "../components/completion-moment";
 import { RewardToasts, TOAST_STAGGER_MS } from "../components/reward-toasts";
@@ -234,8 +236,11 @@ export default function Home() {
   // Co-op: the map, with the friends book open (parties start from your friends).
   const navigate = (target: NavTarget) => {
     if (target === "coop") { setSurface("hub"); setFriendsSignal((n) => n + 1); return; }
+    if (target === "questions") setQuestFilters(EMPTY_QUEST_FILTERS);
     setSurface(target);
   };
+  const [questFilters, setQuestFilters] = useState<QuestFilters>(EMPTY_QUEST_FILTERS);
+
   const [selectedPackSlug, setSelectedPackSlug] = useState(DEFAULT_PACK.slug);
   const [mapFocus, setMapFocus] = useState<string | null>(null);
   const [solveTab, setSolveTab] = useState<SolveTab>("Question");
@@ -646,7 +651,9 @@ export default function Home() {
   /** Adopts a save without letting a delayed initial load replace live editor work. */
   const applySave = useCallback((displayName: string, saved: unknown, released: Revealed | undefined, preserveEditor = false) => {
     const loaded = normalizeProgress(saved);
-    const restoredId = validLastChallengeId(loaded.lastChallengeId, CHALLENGE_IDS);
+    const requested = parseRoute(window.location.pathname, window.location.search);
+    const restoredId = requested.view === "solve" && CHALLENGE_BY_ID[requested.quest]
+      ? requested.quest : validLastChallengeId(loaded.lastChallengeId, CHALLENGE_IDS);
     const challenge = restoredId ? CHALLENGE_BY_ID[restoredId] : activeChallengeRef.current;
     serverVersionRef.current = Math.max(serverVersionRef.current, loaded.version);
     setUserName(displayName);
@@ -687,19 +694,10 @@ export default function Home() {
     return () => controller.abort();
   }, [applySave, beginRequest, endRequest, handleAuthResponse, requestIsCurrent]);
 
-  // A direct link to a quest (/?quest=<id>) opens it once the save has loaded, then tidies the URL.
-  const selectChallengeRef = useRef<(id: string) => void>(() => undefined);
-  // Signed in, it also waits for the party state: a party-locked quest must land on the map with the notice.
+  // The address opens its screen once the save has loaded (see "Addresses" below). Signed in, it also waits for the
+  // party state: a party-locked quest must land on the map with the notice.
   const partyKnown = !userName || party.state !== null;
-  useEffect(() => {
-    if (sessionLoading || !partyKnown) return;
-    const url = new URL(window.location.href);
-    const id = url.searchParams.get("quest");
-    if (!id) return;
-    url.searchParams.delete("quest");
-    window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
-    if (CHALLENGE_BY_ID[id]) selectChallengeRef.current(id);
-  }, [sessionLoading, partyKnown]);
+  const returnedFromSignInRef = useRef(false);
 
   // /auth/callback and /auth/confirm report the outcome in the URL; show it once, then tidy the URL.
   useEffect(() => {
@@ -708,7 +706,11 @@ export default function Home() {
     if (!reason && !url.searchParams.has("signed_in")) return;
     if (reason) setSessionError(AUTH_ERROR_COPY[reason] ?? "Sign-in did not complete. Try again.");
     for (const key of ["auth_error", "signed_in", "error", "error_code", "error_description"]) url.searchParams.delete(key);
-    window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+    // Back to the screen the player signed in from (Google always returns to /).
+    let back: string | null = null;
+    try { back = safeReturnPath(window.sessionStorage.getItem(RETURN_TO_KEY)); window.sessionStorage.removeItem(RETURN_TO_KEY); } catch { /* storage blocked */ }
+    if (back && url.pathname === "/") returnedFromSignInRef.current = true;
+    window.history.replaceState(null, "", back && url.pathname === "/" ? back : `${url.pathname}${url.search}${url.hash}`);
   }, []);
 
   // Drafts, attempts, resume position and preferences are the only client-owned fields.
@@ -1223,7 +1225,115 @@ export default function Home() {
     setSurface("campaigns");
   }
 
-  useEffect(() => { selectChallengeRef.current = selectChallenge; });
+
+  // ---- Addresses: the URL mirrors the screen, so Refresh and Back keep the player where they were (lib/route.ts).
+  const routeNow: Route = surface === "solve" ? { view: "solve", quest: activeChallenge.id }
+    : surface === "campaigns" ? { view: "campaigns", region: selectedPackSlug }
+    : surface === "questions" ? { view: "questions", filters: questFilters }
+    : surface === "profile" ? { view: "profile" } : { view: "hub" };
+  const pathNow = formatRoute(routeNow);
+  const pathNowRef = useRef(pathNow);
+  pathNowRef.current = pathNow;
+  const routeReadyRef = useRef(false);
+  const applyingUrlRef = useRef(false);
+  const [urlRevision, setUrlRevision] = useState(0);
+  const restoreScrollRef = useRef(false);
+  const scrollMemoryRef = useRef(new Map<string, number>());
+
+  /** Shows the screen the address names. Refresh/Back resume the quest's attempt; a link starts fresh. */
+  function applyUrl(resume: boolean, fromHistory: boolean) {
+    const route = parseRoute(window.location.pathname, window.location.search);
+    applyingUrlRef.current = true;
+    restoreScrollRef.current = fromHistory;
+    if (route.view === "solve") {
+      if (!CHALLENGE_BY_ID[route.quest]) {
+        setSessionError("That quest could not be found. Choose a quest from Home.");
+        setSurface("hub");
+      }
+      else if (!fromHistory || surface !== "solve" || activeId !== route.quest) selectChallenge(route.quest, resume && !route.legacyLink);
+    } else if (route.view === "campaigns") {
+      if (route.region && PACK_BY_SLUG[route.region]) setSelectedPackSlug(route.region);
+      setSurface("campaigns");
+    } else if (route.view === "questions") {
+      setQuestFilters(route.filters);
+      setSurface("questions");
+    } else setSurface(route.view);
+    // Force a commit even for Back to another entry of the same screen. URL reconciliation happens after that
+    // commit, not after a guessed timeout (a busy browser may defer React work beyond any timer).
+    setUrlRevision(n => n + 1);
+  }
+  const applyUrlRef = useRef(applyUrl);
+  applyUrlRef.current = applyUrl;
+
+  // Before the save loads, draw the screen the address names (no flash of Home on Refresh); the quest opens properly below.
+  useLayoutEffect(() => {
+    const route = parseRoute(window.location.pathname, window.location.search);
+    if (route.view === "solve") {
+      const challenge = CHALLENGE_BY_ID[route.quest];
+      if (!challenge) return;
+      setActiveId(challenge.id);
+      setSelectedPackSlug(challenge.packSlug);
+      setCode(challenge.starterCode);
+      setSurface("solve");
+    } else if (route.view === "campaigns") {
+      if (route.region && PACK_BY_SLUG[route.region]) setSelectedPackSlug(route.region);
+      setSurface("campaigns");
+    } else if (route.view === "questions") {
+      setQuestFilters(route.filters);
+      setSurface("questions");
+    } else if (route.view === "profile") setSurface("profile");
+  }, []);
+
+  // Once the save (and party) are known, open what the address names.
+  useEffect(() => {
+    if (routeReadyRef.current || sessionLoading || !partyKnown) return;
+    routeReadyRef.current = true;
+    // The player may have opened Continue or typed while the initial save was loading. That live action wins
+    // over the initial URL, just as applySave(preserveEditor) protects it from the delayed server response.
+    if (editorGenerationRef.current > 0) {
+      applyingUrlRef.current = true;
+      setUrlRevision(n => n + 1);
+      return;
+    }
+    const navigation = (performance.getEntriesByType?.("navigation")[0] as PerformanceNavigationTiming | undefined)?.type;
+    applyUrlRef.current(resumesOnLoad(navigation) || returnedFromSignInRef.current, false);
+  }, [sessionLoading, partyKnown]);
+
+  useLayoutEffect(() => {
+    if (!applyingUrlRef.current) return;
+    const want = pathNowRef.current;
+    if (window.location.pathname + window.location.search !== want) window.history.replaceState(null, "", want);
+    applyingUrlRef.current = false;
+    // The existing surface effect resets scroll first. Restore on the next paint, using an explicit zero too.
+    if (restoreScrollRef.current) {
+      const y = scrollMemoryRef.current.get(want) ?? 0;
+      window.requestAnimationFrame(() => window.scrollTo(0, y));
+    }
+  }, [urlRevision]);
+
+  // Every screen change writes the address: a new screen or quest is a Back step, filters/region picks replace.
+  useEffect(() => {
+    if (!routeReadyRef.current || applyingUrlRef.current) return;
+    const here = window.location.pathname + window.location.search;
+    if (here === pathNow) return;
+    if (isNewEntry(here, pathNow)) window.history.pushState(null, "", pathNow);
+    else window.history.replaceState(null, "", pathNow);
+  }, [pathNow]);
+
+  useEffect(() => {
+    const priorRestoration = window.history.scrollRestoration;
+    window.history.scrollRestoration = "manual";
+    const onPop = () => applyUrlRef.current(true, true);
+    let frame = 0;
+    const onScroll = () => {
+      if (frame || applyingUrlRef.current) return;
+      const path = pathNowRef.current, y = window.scrollY;
+      frame = window.requestAnimationFrame(() => { frame = 0; scrollMemoryRef.current.set(path, y); });
+    };
+    window.addEventListener("popstate", onPop);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => { window.history.scrollRestoration = priorRestoration; window.removeEventListener("popstate", onPop); window.removeEventListener("scroll", onScroll); window.cancelAnimationFrame(frame); };
+  }, []);
   selectChallengeRefForBoss.current = (id: string) => selectChallenge(id);
   /**
    * Opens a quest. Every open starts a fresh attempt from the starter code (map, Campaigns, Quests, Replay, Next quest,
@@ -1490,7 +1600,7 @@ export default function Home() {
             onViewOnMap={(slug) => { setMapFocus(slug); setSurface("hub"); }}
           />
         ) : surface === "questions" ? (
-          <QuestsView rows={[...questRowsByPack.flat(), ...islandRows.flat()]} regions={[...discovered.map((pack) => ({ slug: pack.slug, title: pack.title })), ...islandModel.map((entry) => ({ slug: entry.pack.slug, title: `${TUTORIAL_ISLAND.name} · ${entry.pack.title}` }))]} onOpenQuest={selectChallenge} />
+          <QuestsView rows={[...questRowsByPack.flat(), ...islandRows.flat()]} regions={[...discovered.map((pack) => ({ slug: pack.slug, title: pack.title })), ...islandModel.map((entry) => ({ slug: entry.pack.slug, title: `${TUTORIAL_ISLAND.name} · ${entry.pack.title}` }))]} onOpenQuest={selectChallenge} filters={questFilters} onFilters={setQuestFilters} />
         ) : (
           <section className="one-question-workspace relative min-h-[calc(100vh-4rem)] pb-20 xl:min-h-0 xl:pb-0" aria-label="Full-screen compiler workspace">
             <section ref={solveRowRef} inert={questNotebookOpen && notebookDocked ? true : undefined} className="mq-solve-grid grid grid-cols-1 gap-3" style={{ ["--log-w" as string]: `${logWidth}px` }} aria-label="Code editor">

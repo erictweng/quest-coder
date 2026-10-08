@@ -11,6 +11,11 @@ const SECURITY_HEADERS = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Every screen has its own address (lib/route.ts); one client page draws them all, so these paths serve `/`
+  // and the browser keeps the address. Keep in sync with APP_PATH_SOURCES in lib/route.ts.
+  rewrites() {
+    return ["/quest/:id", "/campaigns", "/campaigns/:region", "/quests", "/profile"].map((source) => ({ source, destination: "/" }));
+  },
   headers() {
     return [
       { source: "/(.*)", headers: SECURITY_HEADERS },

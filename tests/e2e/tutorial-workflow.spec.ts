@@ -220,7 +220,7 @@ test("keyboard, reduced motion, pause, focus return, persistence and idle saves"
   await page.waitForTimeout(1500); let saves = 0;
   page.on("request", request => { if (request.method() === "PUT" && request.url().includes("/api/progress")) saves++; });
   await page.waitForTimeout(5500); expect(saves).toBe(0);
-  await page.reload(); await page.getByRole("button", { name: "Continue Last Quest" }).click();
+  await page.reload(); // /quest/<id> resumes in place.
   await expect(page.getByLabel("Python solution editor")).toHaveValue(/retained only/);
   await expect(page.getByTestId("open-worked-example")).toContainText("Replay worked example");
 });

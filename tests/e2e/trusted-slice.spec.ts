@@ -157,8 +157,7 @@ test("drafts survive a reload and logging out keeps the save", async ({ page, co
   expect(save.ok()).toBeTruthy();
   expect((save.request().postData() ?? "").length).toBeGreaterThan(64_000);
   await page.reload();
-  await expect(page.getByText("Signed in as")).toContainText("Draft Ranger");
-  await page.getByRole("button", { name: "Continue Last Quest" }).click();
+  // Refresh now stays on /quest/<id> instead of returning Home.
   await expect(page.getByLabel("Python solution editor")).toHaveValue(draft);
   // Give the autosave a chance to (wrongly) write starter code back, then check the server copy.
   await page.waitForTimeout(1_000);
@@ -489,7 +488,7 @@ test("Quest Notebook drags by its binding, resizes from the dog-ear, and remembe
     return saved ? Math.round(saved.x * width) : null;
   }, { timeout: 10_000 }).toBe(Math.round(kept.x));
   await page.reload();
-  await page.getByRole("button", { name: "Continue Last Quest" }).click();
+  await expect(page.getByLabel("Python solution editor")).toBeVisible();
   await page.getByRole("button", { name: "Open quest notebook" }).click();
   const restored = (await page.getByTestId("quest-notebook").boundingBox())!;
   expect(Math.abs(restored.x - kept.x)).toBeLessThanOrEqual(2);
@@ -814,8 +813,6 @@ test("combat log replays in place, lines up with the action bar, and resizes hor
 
   // The chosen width survives a reload.
   await page.reload();
-  await expect(page.getByText("Signed in as")).toBeVisible().catch(() => {});
-  await page.getByRole("button", { name: "Continue Last Quest" }).click();
   await expect(page.getByRole("separator", { name: "Resize editor and combat log" })).toHaveAttribute("aria-valuenow", String(widest));
 });
 
@@ -1116,7 +1113,7 @@ test("the Q shortcut can be switched off, and stays off after a reload", async (
   await expect(dialog).toHaveCount(0);
 
   await page.reload();
-  await page.getByRole("button", { name: "Continue Last Quest" }).click();
+  await expect(page.getByLabel("Python solution editor")).toBeVisible();
   await page.locator("body").press("q");
   await expect(dialog).toHaveCount(0);
   await page.getByRole("button", { name: "Open quest notebook" }).click();

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "./fixtures";
+import { expect, test, openMap, type Page } from "./fixtures";
 import { readFileSync } from "node:fs";
 
 /** V2: the Spun Vault pack is gradable (lockpick budgets, the two-chest trap) but stays hidden until V4 releases it. */
@@ -71,6 +71,9 @@ test("the vault stays under the fog until Old Bramblehorn falls, then appears on
   await page.reload();
   await expect(page.getByText("Signed in as").first()).toBeVisible();
 
+  // Refresh stays on Quests now; open Home to inspect the map.
+  await page.getByRole("button", { name: "Quest Coder home" }).first().click();
+  await openMap(page);
   // Map: the vault's sign replaces "??? Peaks".
   await expect(page.getByRole("button", { name: /Binary Search: The Spun Vault/ })).toBeVisible();
   await expect(page.getByText("??? Peaks")).toHaveCount(0);
