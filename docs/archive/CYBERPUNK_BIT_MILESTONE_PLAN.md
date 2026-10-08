@@ -29,9 +29,9 @@ Replace the rejected fantasy-cloud direction with **Cyberpunk Bit**: a dark neon
 
 **Deliverables:**
 
-- Create `docs/CYBERPUNK_BIT_AESTHETIC.md`.
-- Patch `docs/UI_UX_FLOW_AND_AESTHETIC.md`.
-- Patch `docs/UI_UX_REDESIGN_BRIEF.md`.
+- Create `docs/archive/CYBERPUNK_BIT_AESTHETIC.md`.
+- Patch `docs/archive/UI_UX_FLOW_AND_AESTHETIC.md`.
+- Patch `docs/archive/UI_UX_REDESIGN_BRIEF.md`.
 - Remove obsolete fantasy-cloud markdown docs from the active repo docs.
 
 **Acceptance:**
@@ -44,7 +44,7 @@ Replace the rejected fantasy-cloud direction with **Cyberpunk Bit**: a dark neon
 **Verification:**
 
 ```bash
-grep -R "Cyberpunk Bit" docs/CYBERPUNK_BIT_AESTHETIC.md docs/UI_UX_FLOW_AND_AESTHETIC.md docs/UI_UX_REDESIGN_BRIEF.md
+grep -R "Cyberpunk Bit" docs/archive/CYBERPUNK_BIT_AESTHETIC.md docs/archive/UI_UX_FLOW_AND_AESTHETIC.md docs/archive/UI_UX_REDESIGN_BRIEF.md
 ```
 
 ## Milestone 2 — Cyberpunk Token Layer

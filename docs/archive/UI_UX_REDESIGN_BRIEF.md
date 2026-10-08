@@ -117,7 +117,7 @@ Cyberpunk Bit means Quest Coder should feel like a dark neon arcade-coding termi
 - **Characters:** small pixel operator / glitch patrols / firewall bosses can represent topics, review reminders, failing tests, and victory states.
 - **UI chrome:** panels should feel like neon arcade terminals or encounter boxes while preserving the split-pane coding workflow.
 - **Animation:** subtle terminal glows, packet traces, reward bursts, firewall clear flashes, and node unlocks. Avoid constant motion that distracts from solving.
-- **Detailed spec:** see `docs/UI_UX_FLOW_AND_AESTHETIC.md` and `docs/CYBERPUNK_BIT_AESTHETIC.md`.
+- **Detailed spec:** see `docs/archive/UI_UX_FLOW_AND_AESTHETIC.md` and `docs/archive/CYBERPUNK_BIT_AESTHETIC.md`.
 
 ### Visual tokens
 

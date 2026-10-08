@@ -655,7 +655,7 @@ Mitigation: borrow only broad principles: pixel framing, dialogue boxes, encount
 
 ## 18. Source docs
 
-- `docs/UI_UX_REDESIGN_BRIEF.md`
-- `docs/UI_UX_FLOW_AND_AESTHETIC.md`
+- `docs/archive/UI_UX_REDESIGN_BRIEF.md`
+- `docs/archive/UI_UX_FLOW_AND_AESTHETIC.md`
 - `docs/PRD_EXTRACTED_SUMMARY.md`
-- `docs/SPRINTS_AND_MILESTONES.md`
+- `docs/archive/SPRINTS_AND_MILESTONES.md`

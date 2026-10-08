@@ -172,7 +172,7 @@ Files:
 
 - `content/packs/forest-of-patience-climbing-stairs.json`
 - `scripts/climbing-stairs-smoke.mjs`
-- `docs/CLIMBING_STAIRS_QUEST_DRAFT.md`
+- `docs/archive/CLIMBING_STAIRS_QUEST_DRAFT.md`
 
 Acceptance verified:
 
@@ -228,7 +228,7 @@ Files:
 
 - `content/packs/forest-of-patience-climbing-stairs.json`
 - `app/page.tsx`
-- `docs/CLIMBING_STAIRS_QUEST_DRAFT.md`
+- `docs/archive/CLIMBING_STAIRS_QUEST_DRAFT.md`
 
 Work:
 
