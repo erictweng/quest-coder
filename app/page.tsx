@@ -48,6 +48,9 @@ import { SolveHud } from "../components/solve/hud";
 import { NotesPanel, QuestJournal, StoneTray, type JournalPathNode, type NotesStatus } from "../components/solve/quest-journal";
 import { ReplayView, type ReplayPlayback } from "../components/solve/replay-view";
 import { BramblehornWorkedExample } from "../components/solve/bramblehorn-example";
+import { TutorialWorkedExample, TutorialRequest } from "../components/solve/tutorial-worked-example";
+import { TutorialTeachingScene } from "../components/solve/tutorial-teaching-scene";
+import { tutorialWorkflow, tutorialIntro, tutorialClearCaption, tutorialOnwardStory } from "../lib/tutorial-workflow-content";
 import { BRAMBLEHORN_ID, FOREST_CLEAR_CAPTIONS, workedExampleSeenKey } from "../lib/bramblehorn-example";
 import { IllustratedStatement, StoryStrip, useStoryOverlay } from "../components/solve/story-strip";
 import { hasStoryIntro, hasStoryPanels, storySeenKey } from "../lib/story-beats";
@@ -751,7 +754,10 @@ export default function Home() {
 
   // The boss intro plays the first time this account opens an unlocked, uncleared boss on this browser.
   // A quest with a story intro plays it in the combat log instead (once per quest per browser, see storyOpen).
-  const storyIntro = hasStoryIntro(activeChallenge.story) ? activeChallenge.story.intro.beats : null;
+  const activeTeaching = tutorialWorkflow(activeChallenge.id);
+  const storyIntro = hasStoryIntro(activeChallenge.story) ? activeChallenge.story.intro.beats : tutorialIntro(activeChallenge.id);
+  const teachingClear = tutorialClearCaption(result);
+  const onwardStory = tutorialOnwardStory(result);
   useEffect(() => {
     if (surface !== "solve" || !activeChallenge.isBoss || isActiveLocked || progress.cleared[activeChallenge.id] || sessionLoading || storyIntro) return;
     const key = `quest-coder:boss-intro:${userName ?? "guest"}:${activeChallenge.id}`;
@@ -1029,6 +1035,7 @@ export default function Home() {
             setLevelUp(null);
             setFinale({
               challengeId: activePack.boss.id,
+              storyCaption: tutorialClearCaption(runResult),
               bossTitle: activePack.boss.title.replace(/^Boss:\s*/, ""),
               regionTitle: activePack.title,
               questsCleared: [...packIds].filter((id) => runResult.progress.cleared[id]).length,
@@ -1535,7 +1542,7 @@ export default function Home() {
                   <button type="button" className="mq-btn mq-btn--secondary mq-notch !min-h-[36px] !px-3 !py-1 text-xs" onClick={() => { setWorkedOpen(false); setPlaying(false); setStoryOpen(true); }}>▶ Story</button>
                 ) : null}
                 notices={<>
-                  {activeChallenge.id === BRAMBLEHORN_ID && !storyOpen && !workedOpen ? <button ref={workedButton} type="button" className="mq-btn mq-btn--secondary mq-story__btn" data-testid="open-worked-example" onClick={() => { setPlaying(false); setWorkedOpen(true); }}>{workedSeen ? "Replay worked example" : "Worked example"}</button> : null}
+                  {(activeChallenge.id === BRAMBLEHORN_ID || activeTeaching) && !storyOpen && !workedOpen ? <button ref={workedButton} type="button" className="mq-btn mq-btn--secondary mq-story__btn" data-testid="open-worked-example" onClick={() => { setPlaying(false); setWorkedOpen(true); }}>{workedSeen ? "Replay worked example" : "Worked example"}</button> : null}
                   {!userName ? <p className="mq-notice-line mq-notice-line--gold" data-testid="signed-out-prompt"><b>Sign in to run code.</b> {authProvider === "supabase" ? "Use Sign in with Google in the top bar" : "Enter a display name in the top bar"}; your drafts and clears are saved to that account.</p> : isActiveLocked ? <p className="mq-notice-line"><PixelSprite name="lock" scale={2} /> This quest is locked. {LOCKED_REASON}.</p> : null}
                   {partyClaim ? <p className="mq-notice-line mq-notice-line--gold mq-party-quest-note" data-testid="party-quest-note"><b>⚔ Party quest.</b> {partyIsLeader ? "Your clear counts for the whole party." : `Your clear counts in ${partyLeaderName ?? "the leader"}'s world. You get the rewards if you haven't earned them for this quest yet.`}</p> : null}
                   {assistHelper && assistRoom ? <p className="mq-notice-line mq-notice-line--gold" data-testid="assist-note-solve"><b>✚ Assisting {assistRoom.ownerName}.</b> Only {assistRoom.ownerName} can submit; they get the rewards. Run basic runs the shared code in your browser.</p> : null}
@@ -1554,8 +1561,8 @@ export default function Home() {
                   {result?.passed && result.execution.mode === "run" && resultMatchesCode ? <p className="mq-notice-line mq-notice-line--emerald" role="status"><b>Basic checks passed.</b> Submit all to clear this quest and unlock the next stage.</p> : null}
                 </>}
               >
-                {storyOpen && storyIntro ? <StoryStrip title={activeChallenge.title.replace(/^Boss:\s*/, "")} beats={storyIntro} onDone={() => setStoryOpen(false)} /> : null}
-                {workedOpen ? <BramblehornWorkedExample onDone={closeWorkedExample} /> : null}
+                {storyOpen && storyIntro ? <StoryStrip title={activeChallenge.title.replace(/^Boss:\s*/, "")} beats={storyIntro} onDone={() => setStoryOpen(false)} renderPicture={activeTeaching ? (index) => <TutorialTeachingScene visual={activeTeaching.story[index].visual} caption={activeTeaching.story[index].caption} /> : undefined} /> : null}
+                {workedOpen ? activeTeaching ? <TutorialWorkedExample key={activeTeaching.id} lesson={activeTeaching} onDone={closeWorkedExample} /> : <BramblehornWorkedExample onDone={closeWorkedExample} /> : null}
                 {workedOpen ? null : storyOpen && storyIntro && !storyOverlay ? null : logView === "animation" && replay && !resultMatchesCode ? (
                   <p className="mq-notice-line mq-notice-line--amethyst" role="status" data-testid="replay-paused"><b>Replay paused: code changed.</b> Run again to replay this quest line by line.</p>
                 ) : logView === "animation" && replay ? (
@@ -1574,18 +1581,19 @@ export default function Home() {
                   <>
                     {result ? <ResultSummary result={result} onHint={() => { setQuestNotebookOpen(true); setSolveTab("Hints"); }} /> : null}
                     {!result && vaultPreview ? <VaultRow values={vaultPreview.values} target={vaultPreview.target} state={null} limit={vaultPreview.limit} caption="example vault" /> : null}
-                    {!result && scrollExample ? <JoustScroll calls={scrollExample.calls} frame={null} previewLines={scrollExample.lines} /> : null}
-                    {!result && danceExample ? <WobbleDance mode={danceExample.mode} card={danceExample.card} letter={danceExample.letter} frame={null} previewStart={danceExample.start} previewCaption={danceExample.caption} /> : null}
-                    {!result && queueExample ? <DragonQueue mode={queueExample.mode} rows={queueExample.rows} given={queueExample.given} frame={null} previewCaption={queueExample.caption} /> : null}
-                    {!result && cauldronExample ? <GoblinCauldron kind={cauldronExample.kind} frame={null} preview={cauldronExample} /> : null}
-                    {!result && masqExample ? <MasqueradeLine kase={masqExample} frame={null} /> : null}
-                    {result ? <CasesPanel result={result} /> : hasStoryPanels(activeChallenge.story) ? <IllustratedStatement panels={activeChallenge.story.panels} example={activeChallenge.story.example} submitLabel={activeChallenge.isBoss ? "Submit Boss" : "Submit all"} /> : <p className="m-0 text-sm text-[var(--mq-textMuted)]">Run basic cases or submit the full suite. Open the Quest Notebook for the prompt, examples, hints, or solution gate.</p>}
+                    {!result && !activeTeaching && scrollExample ? <JoustScroll calls={scrollExample.calls} frame={null} previewLines={scrollExample.lines} /> : null}
+                    {!result && !activeTeaching && danceExample ? <WobbleDance mode={danceExample.mode} card={danceExample.card} letter={danceExample.letter} frame={null} previewStart={danceExample.start} previewCaption={danceExample.caption} /> : null}
+                    {!result && !activeTeaching && queueExample ? <DragonQueue mode={queueExample.mode} rows={queueExample.rows} given={queueExample.given} frame={null} previewCaption={queueExample.caption} /> : null}
+                    {!result && !activeTeaching && cauldronExample ? <GoblinCauldron kind={cauldronExample.kind} frame={null} preview={cauldronExample} /> : null}
+                    {!result && !activeTeaching && masqExample ? <MasqueradeLine kase={masqExample} frame={null} /> : null}
+                    {result ? <CasesPanel result={result} /> : activeTeaching ? <TutorialRequest lesson={activeTeaching} /> : hasStoryPanels(activeChallenge.story) ? <IllustratedStatement panels={activeChallenge.story.panels} example={activeChallenge.story.example} submitLabel={activeChallenge.isBoss ? "Submit Boss" : "Submit all"} /> : <p className="m-0 text-sm text-[var(--mq-textMuted)]">Run basic cases or submit the full suite. Open the Quest Notebook for the prompt, examples, hints, or solution gate.</p>}
                     {result?.replay && resultMatchesCode ? <button type="button" className="mq-btn mq-btn--secondary mq-notch mt-3 !min-h-[40px] text-sm" onClick={() => { setCursor(0); setLogView("animation"); }}>View Animation</button> : null}
                   </>
                 )}
               </CombatLog>
             </section>
 
+            {onwardStory && resultMatchesCode && !revealPending && !finale ? <aside className="mq-notice-line" data-testid="tutorial-onward-story"><b>Story · after the result</b><p>{onwardStory}</p><p>Computed result remains {'""'}.</p></aside> : null}
             <RewardToasts grant={toastGrant} skillName={activePack.rewards?.skill?.name} />
             <LevelUpToast levelUp={levelUp?.info ?? null} delayMs={levelUp?.delayMs ?? 0} stackCount={levelUp?.stackCount ?? 0} />
             {finale ? <BossFinale finale={finale} onDone={() => {
@@ -1596,7 +1604,7 @@ export default function Home() {
               moveToNextQuest();
               if (next) setSelectedPackSlug(next.slug);
             }} /> : null}
-            {result?.passed && result.execution.mode === "submit" && resultMatchesCode && !finale && !revealPending && !inPartyFight ? <div inert={questNotebookOpen && notebookDocked ? true : undefined} className={`fixed bottom-24 left-1/2 z-40 w-[min(42rem,calc(100vw-2rem))] ${FOREST_CLEAR_CAPTIONS[activeChallenge.id] ? "mq-forest-completion" : "-translate-x-1/2"}`} data-testid="completion-floating-panel"><CompletionMoment storyCaption={FOREST_CLEAR_CAPTIONS[activeChallenge.id]} showFireworks={passMoment} reward={recentReward} isBoss={activeChallenge.isBoss} assisted={completionAssistance} nextTitle={nextChallenge?.title ?? null} onNext={moveToNextQuest} party={inPartyRun ? partyMoves("What next?", activeChallenge.id) : undefined} /></div> : null}
+            {result?.passed && result.execution.mode === "submit" && resultMatchesCode && !finale && !revealPending && !inPartyFight ? <div inert={questNotebookOpen && notebookDocked ? true : undefined} className={`fixed bottom-24 left-1/2 z-40 w-[min(42rem,calc(100vw-2rem))] ${FOREST_CLEAR_CAPTIONS[activeChallenge.id] || activeTeaching ? "mq-forest-completion" : "-translate-x-1/2"}`} data-testid="completion-floating-panel"><CompletionMoment storyCaption={teachingClear ?? FOREST_CLEAR_CAPTIONS[activeChallenge.id]} showFireworks={passMoment} reward={recentReward} isBoss={activeChallenge.isBoss} assisted={completionAssistance} nextTitle={nextChallenge?.title ?? null} onNext={moveToNextQuest} party={inPartyRun ? partyMoves("What next?", activeChallenge.id) : undefined} /></div> : null}
 
             <button ref={notebookToggleRef} tabIndex={questNotebookOpen && notebookDocked ? -1 : 0} className="quest-notebook-toggle mq-btn mq-btn--primary mq-notch fixed bottom-5 right-3 z-[55] sm:right-5" aria-label={questNotebookOpen ? "Close quest notebook" : "Open quest notebook"} aria-expanded={questNotebookOpen} aria-controls="quest-notebook-dialog" aria-keyshortcuts={qShortcut ? "Q" : undefined} title={qShortcut ? "Quest Notebook (Q)" : "Quest Notebook"} onClick={() => setQuestNotebookOpen((value) => !value)}><span className="inline-flex items-center gap-2"><PixelSprite name="scroll" scale={2} />Quest Notebook{qShortcut ? <kbd className="mq-kbd" aria-hidden="true">Q</kbd> : null}</span></button>
 

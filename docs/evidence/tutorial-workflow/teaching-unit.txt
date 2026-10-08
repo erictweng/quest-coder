@@ -1,0 +1,15 @@
+✔ all28 complete inventory, explanations, endpoints and unchanged intro caps (1.204583ms)
+✔ all five packs remain byte-identical: grading, starters, reference, hints, rewards, unlocks, public Run/replay and budgets (0.50925ms)
+✔ public schema contains no source, grading fixtures, internal line events or hidden data (2.0925ms)
+✔ Python labels retain false, zero, minus-one and empty values (0.094958ms)
+✔ correct negative and empty results only celebrate passing Submit (0.207334ms)
+✔ Joust approved example records the canceled 2 separately, then returns 30 (0.082417ms)
+✔ false, minus-one and empty contrast scenes retain the actual result (0.071084ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 154.128583

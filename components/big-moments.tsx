@@ -71,6 +71,8 @@ export function BossIntro({ title, brief, onDone }: { title: string; brief: stri
 
 export type Finale = {
   challengeId?: string;
+  /** Verified passing-Submit story, separate from the computed replay. */
+  storyCaption?: string;
   bossTitle: string;
   regionTitle: string;
   questsCleared: number;
@@ -120,6 +122,7 @@ export function BossFinale({ finale, onDone }: { finale: Finale; onDone: () => v
         {step === 0 ? (
           <div className="mq-finale__body">
             {finale.challengeId === BRAMBLEHORN_ID ? <div className="mq-forest-finale" data-testid="forest-seed-planted"><BramblehornExampleScene beat={BRAMBLEHORN_EXAMPLE[0]} u={1} planted/><p>{FOREST_CLEAR_CAPTIONS[BRAMBLEHORN_ID]}</p></div> : <PixelSprite name="castle" scale={6} />}
+            {finale.storyCaption ? <p data-testid="tutorial-boss-payoff">{finale.storyCaption}</p> : null}
             <p><b>{finale.bossTitle}</b> defeated!</p>
             <p>{finale.regionTitle} cleared · {finale.questsCleared}/{finale.questsTotal} quests</p>
           </div>

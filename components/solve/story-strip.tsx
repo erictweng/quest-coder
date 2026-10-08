@@ -124,7 +124,7 @@ export function useStoryOverlay() {
 }
 
 // ---------- intro player ----------
-export function StoryStrip({ title, beats, onDone, testId = "story-strip" }: { title: string; beats: StoryBeat[]; onDone: () => void; testId?: string }) {
+export function StoryStrip({ title, beats, onDone, testId = "story-strip", renderPicture }: { title: string; beats: StoryBeat[]; onDone: () => void; testId?: string; renderPicture?: (index: number, u: number) => ReactNode }) {
   const reduced = useMedia("(prefers-reduced-motion: reduce)");
   const overlay = useStoryOverlay();
   const total = useMemo(() => totalMs(beats), [beats]);
@@ -170,7 +170,7 @@ export function StoryStrip({ title, beats, onDone, testId = "story-strip" }: { t
         <button type="button" className="mq-btn mq-btn--secondary mq-notch mq-story__btn" onClick={skip} autoFocus={overlay}>Skip</button>
       </div>
       <div className="mq-story__stage">
-        <StoryPicture picture={beat.picture} u={u} caption={beat.kind ? beat.caption : undefined} kind={beat.kind} />
+        {renderPicture ? renderPicture(at.index, u) : <StoryPicture picture={beat.picture} u={u} caption={beat.kind ? beat.caption : undefined} kind={beat.kind} />}
       </div>
       <p className={`mq-story__caption ${beat.kind ? `is-${beat.kind}` : ""}`} aria-live="polite" data-testid="story-caption">
         {beat.kind ? <q>{beat.caption}</q> : beat.caption}

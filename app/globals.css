@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./medieval.css";
+@import "./tutorial-workflow.css";
 
 /*
  * Medieval pixel MMO theme (docs/MEDIEVAL_REDESIGN.md).

@@ -1,0 +1,198 @@
+[
+  {
+    "id": "dragon-chests-wanted",
+    "desktopWorked": "tutorial-desktop-dragon-chests-wanted-case0.png",
+    "desktopPassingSubmit": "tutorial-desktop-dragon-chests-wanted-submit.png",
+    "phoneWorked": "tutorial-phone-dragon-chests-wanted-case0.png",
+    "phonePassingSubmit": "tutorial-phone-dragon-chests-wanted-submit.png"
+  },
+  {
+    "id": "dragon-count-one-chest",
+    "desktopWorked": "tutorial-desktop-dragon-count-one-chest-case0.png",
+    "desktopPassingSubmit": "tutorial-desktop-dragon-count-one-chest-submit.png",
+    "phoneWorked": "tutorial-phone-dragon-count-one-chest-case0.png",
+    "phonePassingSubmit": "tutorial-phone-dragon-count-one-chest-submit.png"
+  },
+  {
+    "id": "dragon-ooh-shiny",
+    "desktopWorked": "tutorial-desktop-dragon-ooh-shiny-case0.png",
+    "desktopPassingSubmit": "tutorial-desktop-dragon-ooh-shiny-submit.png",
+    "phoneWorked": "tutorial-phone-dragon-ooh-shiny-case0.png",
+    "phonePassingSubmit": "tutorial-phone-dragon-ooh-shiny-submit.png"
+  },
+  {
+    "id": "dragon-whole-queue",
+    "desktopWorked": "tutorial-desktop-dragon-whole-queue-case0.png",
+    "desktopPassingSubmit": "tutorial-desktop-dragon-whole-queue-submit.png",
+    "phoneWorked": "tutorial-phone-dragon-whole-queue-case0.png",
+    "phonePassingSubmit": "tutorial-phone-dragon-whole-queue-submit.png"
+  },
+  {
+    "id": "boss-big-pick",
+    "desktopWorked": "tutorial-desktop-boss-big-pick-case0.png",
+    "desktopPassingSubmit": "tutorial-desktop-boss-big-pick-submit.png",
+    "phoneWorked": "tutorial-phone-boss-big-pick-case0.png",
+    "phonePassingSubmit": "tutorial-phone-boss-big-pick-submit.png"
+  },
+  {
+    "id": "goblin-peek-last-coin",
+    "desktopWorked": "tutorial-desktop-goblin-peek-last-coin-case0.png",
+    "desktopPassingSubmit": "tutorial-desktop-goblin-peek-last-coin-submit.png",
+    "phoneWorked": "tutorial-phone-goblin-peek-last-coin-case0.png",
+    "phonePassingSubmit": "tutorial-phone-goblin-peek-last-coin-submit.png"
+  },
+  {
+    "id": "goblin-snip",
+    "desktopWorked": "tutorial-desktop-goblin-snip-case0.png",
+    "desktopPassingSubmit": "tutorial-desktop-goblin-snip-submit.png",
+    "phoneWorked": "tutorial-phone-goblin-snip-case0.png",
+    "phonePassingSubmit": "tutorial-phone-goblin-snip-submit.png"
+  },
+  {
+    "id": "goblin-digit-stew",
+    "desktopWorked": "tutorial-desktop-goblin-digit-stew-case0.png",
+    "desktopPassingSubmit": "tutorial-desktop-goblin-digit-stew-submit.png",
+    "phoneWorked": "tutorial-phone-goblin-digit-stew-case0.png",
+    "phonePassingSubmit": "tutorial-phone-goblin-digit-stew-submit.png"
+  },
+  {
+    "id": "goblin-tax-form",
+    "desktopWorked": "tutorial-desktop-goblin-tax-form-case0.png",
+    "desktopPassingSubmit": "tutorial-desktop-goblin-tax-form-submit.png",
+    "phoneWorked": "tutorial-phone-goblin-tax-form-case0.png",
+    "phonePassingSubmit": "tutorial-phone-goblin-tax-form-submit.png"
+  },
+  {
+    "id": "goblin-digits-divide",
+    "desktopWorked": "tutorial-desktop-goblin-digits-divide-case0.png",
+    "desktopPassingSubmit": "tutorial-desktop-goblin-digits-divide-submit.png",
+    "phoneWorked": "tutorial-phone-goblin-digits-divide-case0.png",
+    "phonePassingSubmit": "tutorial-phone-goblin-digits-divide-submit.png"
+  },
+  {
+    "id": "boss-shrinking-spell",
+    "desktopWorked": "tutorial-desktop-boss-shrinking-spell-case0.png",
+    "desktopPassingSubmit": "tutorial-desktop-boss-shrinking-spell-submit.png",
+    "phoneWorked": "tutorial-phone-boss-shrinking-spell-case0.png",
+    "phonePassingSubmit": "tutorial-phone-boss-shrinking-spell-submit.png"
+  },
+  {
+    "id": "wobble-read-dance-card",
+    "desktopWorked": "tutorial-desktop-wobble-read-dance-card-case0.png",
+    "desktopPassingSubmit": "tutorial-desktop-wobble-read-dance-card-submit.png",
+    "phoneWorked": "tutorial-phone-wobble-read-dance-card-case0.png",
+    "phonePassingSubmit": "tutorial-phone-wobble-read-dance-card-submit.png"
+  },
+  {
+    "id": "wobble-so-many-lefts",
+    "desktopWorked": "tutorial-desktop-wobble-so-many-lefts-case0.png",
+    "desktopPassingSubmit": "tutorial-desktop-wobble-so-many-lefts-submit.png",
+    "phoneWorked": "tutorial-phone-wobble-so-many-lefts-case0.png",
+    "phonePassingSubmit": "tutorial-phone-wobble-so-many-lefts-submit.png"
+  },
+  {
+    "id": "wobble-one-step",
+    "desktopWorked": "tutorial-desktop-wobble-one-step-case0.png",
+    "desktopPassingSubmit": "tutorial-desktop-wobble-one-step-submit.png",
+    "phoneWorked": "tutorial-phone-wobble-one-step-case0.png",
+    "phonePassingSubmit": "tutorial-phone-wobble-one-step-submit.png"
+  },
+  {
+    "id": "wobble-whole-dance",
+    "desktopWorked": "tutorial-desktop-wobble-whole-dance-case0.png",
+    "desktopPassingSubmit": "tutorial-desktop-wobble-whole-dance-submit.png",
+    "phoneWorked": "tutorial-phone-wobble-whole-dance-case0.png",
+    "phonePassingSubmit": "tutorial-phone-wobble-whole-dance-submit.png"
+  },
+  {
+    "id": "boss-home-yet",
+    "desktopWorked": "tutorial-desktop-boss-home-yet-case0.png",
+    "desktopPassingSubmit": "tutorial-desktop-boss-home-yet-submit.png",
+    "phoneWorked": "tutorial-phone-boss-home-yet-case0.png",
+    "phonePassingSubmit": "tutorial-phone-boss-home-yet-submit.png"
+  },
+  {
+    "id": "masq-mirror-spell",
+    "desktopWorked": "tutorial-desktop-masq-mirror-spell-case0.png",
+    "desktopPassingSubmit": "tutorial-desktop-masq-mirror-spell-submit.png",
+    "phoneWorked": "tutorial-phone-masq-mirror-spell-case0.png",
+    "phonePassingSubmit": "tutorial-phone-masq-mirror-spell-submit.png"
+  },
+  {
+    "id": "masq-how-many-dukes",
+    "desktopWorked": "tutorial-desktop-masq-how-many-dukes-case0.png",
+    "desktopPassingSubmit": "tutorial-desktop-masq-how-many-dukes-submit.png",
+    "phoneWorked": "tutorial-phone-masq-how-many-dukes-case0.png",
+    "phonePassingSubmit": "tutorial-phone-masq-how-many-dukes-submit.png"
+  },
+  {
+    "id": "masq-tally-book",
+    "desktopWorked": "tutorial-desktop-masq-tally-book-case0.png",
+    "desktopPassingSubmit": "tutorial-desktop-masq-tally-book-submit.png",
+    "phoneWorked": "tutorial-phone-masq-tally-book-case0.png",
+    "phonePassingSubmit": "tutorial-phone-masq-tally-book-submit.png"
+  },
+  {
+    "id": "masq-every-letter",
+    "desktopWorked": "tutorial-desktop-masq-every-letter-case0.png",
+    "desktopPassingSubmit": "tutorial-desktop-masq-every-letter-submit.png",
+    "phoneWorked": "tutorial-phone-masq-every-letter-case0.png",
+    "phonePassingSubmit": "tutorial-phone-masq-every-letter-submit.png"
+  },
+  {
+    "id": "masq-one-of-a-kind",
+    "desktopWorked": "tutorial-desktop-masq-one-of-a-kind-case0.png",
+    "desktopPassingSubmit": "tutorial-desktop-masq-one-of-a-kind-submit.png",
+    "phoneWorked": "tutorial-phone-masq-one-of-a-kind-case0.png",
+    "phonePassingSubmit": "tutorial-phone-masq-one-of-a-kind-submit.png"
+  },
+  {
+    "id": "boss-prize-originality",
+    "desktopWorked": "tutorial-desktop-boss-prize-originality-case0.png",
+    "desktopPassingSubmit": "tutorial-desktop-boss-prize-originality-submit.png",
+    "phoneWorked": "tutorial-phone-boss-prize-originality-case0.png",
+    "phonePassingSubmit": "tutorial-phone-boss-prize-originality-submit.png"
+  },
+  {
+    "id": "joust-read-the-shout",
+    "desktopWorked": "tutorial-desktop-joust-read-the-shout-case0.png",
+    "desktopPassingSubmit": "tutorial-desktop-joust-read-the-shout-submit.png",
+    "phoneWorked": "tutorial-phone-joust-read-the-shout-case0.png",
+    "phonePassingSubmit": "tutorial-phone-joust-read-the-shout-submit.png"
+  },
+  {
+    "id": "joust-write-it-down",
+    "desktopWorked": "tutorial-desktop-joust-write-it-down-case0.png",
+    "desktopPassingSubmit": "tutorial-desktop-joust-write-it-down-submit.png",
+    "phoneWorked": "tutorial-phone-joust-write-it-down-case0.png",
+    "phonePassingSubmit": "tutorial-phone-joust-write-it-down-submit.png"
+  },
+  {
+    "id": "joust-doesnt-count",
+    "desktopWorked": "tutorial-desktop-joust-doesnt-count-case0.png",
+    "desktopPassingSubmit": "tutorial-desktop-joust-doesnt-count-submit.png",
+    "phoneWorked": "tutorial-phone-joust-doesnt-count-case0.png",
+    "phonePassingSubmit": "tutorial-phone-joust-doesnt-count-submit.png"
+  },
+  {
+    "id": "joust-crowd-goes-wild",
+    "desktopWorked": "tutorial-desktop-joust-crowd-goes-wild-case0.png",
+    "desktopPassingSubmit": "tutorial-desktop-joust-crowd-goes-wild-submit.png",
+    "phoneWorked": "tutorial-phone-joust-crowd-goes-wild-case0.png",
+    "phonePassingSubmit": "tutorial-phone-joust-crowd-goes-wild-submit.png"
+  },
+  {
+    "id": "joust-combo",
+    "desktopWorked": "tutorial-desktop-joust-combo-case0.png",
+    "desktopPassingSubmit": "tutorial-desktop-joust-combo-submit.png",
+    "phoneWorked": "tutorial-phone-joust-combo-case0.png",
+    "phonePassingSubmit": "tutorial-phone-joust-combo-submit.png"
+  },
+  {
+    "id": "boss-grand-tournament",
+    "desktopWorked": "tutorial-desktop-boss-grand-tournament-case0.png",
+    "desktopPassingSubmit": "tutorial-desktop-boss-grand-tournament-submit.png",
+    "phoneWorked": "tutorial-phone-boss-grand-tournament-case0.png",
+    "phonePassingSubmit": "tutorial-phone-boss-grand-tournament-submit.png"
+  }
+]
