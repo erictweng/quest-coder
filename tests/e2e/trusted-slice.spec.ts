@@ -339,9 +339,9 @@ test("401 cleanup removes profile, help, result, reward and attempt state", asyn
   // Earned XP is gone. (Quest notices legitimately show fixed reward labels such as "15 XP" and "210 XP".)
   await expect(page.getByText(/\+15 XP/)).toHaveCount(0);
   await expect(page.getByText("15 XP total")).toHaveCount(0);
-  await openCrew(page);
-  await page.getByRole("button", { name: "Player card" }).click();
-  await expect(page.getByTestId("character-sheet")).toContainText("0 XP total");
+  // Signed out: the crew box (profile + party) is gone and the sign-in form is back.
+  await expect(page.getByTestId("crew-box")).toHaveCount(0);
+  await expect(page.getByLabel("User name")).toBeVisible();
 });
 
 test("non-JSON gateway failures show retry guidance instead of parser errors", async ({ page }) => {
@@ -696,7 +696,10 @@ test("town hub: notices open quests, locks are explained, and the character shee
   await page.getByRole("link", { name: "Skip to Quest Bulletin" }).press("Enter");
   await expect(board.getByRole("button", { name: new RegExp(path[0].title) })).toContainText("Cleared");
   await expect(board.getByRole("button", { name: new RegExp(path[1].title) })).toBeEnabled();
+  await openCrew(page);
+  await page.getByRole("button", { name: "Player card" }).click();
   await expect(sheet).toContainText(`${path[0].rewards.xp} XP total`);
+  await page.keyboard.press("Escape");
 
   // The map's region sign opens the region's card, which links to the region page.
   await openMap(page); // Home is bulletin-first: pull the map down again

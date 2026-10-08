@@ -36,7 +36,6 @@ test("Home opens on the bulletin with a strip of map hanging under the bar; map 
   // 40 px of paper below the roll.
   expect((await sheetBottom(page)) - (await rollBottom(page))).toBe(40);
   await expect(page.getByRole("heading", { name: "Quest Bulletin" })).toBeInViewport();
-  await expect(page.getByTestId("character-sheet")).toBeHidden();
   await expect(page.getByRole("button", { name: "Zoom in" })).toHaveCount(0); // inert while wound up
   await expect(page.getByTestId("friends-toggle")).toBeHidden();
   // The strip shows the land around you: your marker is inside the strip.
@@ -66,7 +65,7 @@ test("dragging the strip doesn't move the map: only the tab opens it; Esc winds 
   await pull(page).click();
   await expect(pull(page)).toHaveAttribute("aria-expanded", "true");
   await expect(page.locator(".mq-home.is-open")).toHaveCount(1);
-  await expect(page.getByTestId("character-sheet")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Zoom in" })).toBeVisible();
   await expect(page.getByTestId("friends-toggle")).toBeVisible();
   await expect(pull(page)).toHaveAccessibleName("Roll up the world map");
 

@@ -37,7 +37,12 @@ export async function openMap(page: import("@playwright/test").Page) {
   const pull = page.getByTestId("map-pull");
   await base.expect(pull).toBeVisible();
   await base.expect(page.getByTestId("home-loader")).toHaveCount(0, { timeout: 10_000 });
-  if ((await pull.getAttribute("aria-expanded")) !== "true") await pull.click();
+  if ((await pull.getAttribute("aria-expanded")) !== "true") {
+    // In a party the map drops open by itself a moment after load: clicking the tab mid-fall would wind it up again.
+    const inParty = (await page.getByTestId("crew-seat").count()) > 0;
+    if (inParty) await base.expect(pull).toHaveAttribute("aria-expanded", "true", { timeout: 4000 }).catch(() => undefined);
+    if ((await pull.getAttribute("aria-expanded")) !== "true") await pull.click();
+  }
   await base.expect(pull).toHaveAttribute("aria-expanded", "true");
   await base.expect(page.locator(".mq-home.is-open")).toHaveCount(1);
 }
