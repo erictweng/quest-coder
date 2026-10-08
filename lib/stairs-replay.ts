@@ -44,6 +44,8 @@ export type StairsModel = {
   failedStep: number | null;
   outcome: StairsOutcome | null;
   caption: string;
+  /** Plain note when the scene couldn't follow the code (a loop without a value pair), else null. */
+  note: string | null;
   view: "stairs" | "scroll";
 };
 
@@ -66,36 +68,123 @@ const LOOP_COUNTERS = new Set(["i", "j", "k", "step", "_"]);
 const PAIR_FALLBACKS: Array<[string, string]> = [["a", "b"], ["prev", "curr"]];
 
 /**
- * Which two variables are the "pouch": the pair updated like (x, y) -> (y, x + y). Detected from the
- * recorded run so the scene uses the player's own names (prev/curr, one/two, ...).
+ * The loop's header line: the line the code jumps BACK to most often in one call (a `for`/`while` line runs once
+ * per pass). Indexes of its visits split the run into passes; null when the code never looped.
  */
-export function detectPairNames(events: TimelineEvent[], args: Record<string, unknown> = {}): [string, string] {
+export function loopHeaderVisits(events: TimelineEvent[]): number[] | null {
+  return loopPasses(events).visits;
+}
+
+type LoopPasses = { visits: number[] | null; passBefore: Int32Array | null };
+// Scenes rebuild their model on every replay step; the run never changes, so its loop shape is worked out once.
+const passCache = new WeakMap<TimelineEvent[], LoopPasses>();
+
+function loopPasses(events: TimelineEvent[]): LoopPasses {
+  const cached = passCache.get(events);
+  if (cached) return cached;
+  let depth = 0;
+  const lastLine = new Map<number, number>();
+  const backs = new Map<string, number>();
+  const at: Array<{ index: number; key: string }> = [];
+  events.forEach((event, index) => {
+    if (event.kind === "call") { depth += 1; lastLine.delete(depth); return; }
+    if (event.kind === "return") { lastLine.delete(depth); depth = Math.max(0, depth - 1); return; }
+    if (event.kind !== "line" || typeof event.line !== "number") return;
+    const key = `${depth}:${event.line}`;
+    const before = lastLine.get(depth);
+    if (before !== undefined && event.line <= before) backs.set(key, (backs.get(key) ?? 0) + 1);
+    lastLine.set(depth, event.line);
+    at.push({ index, key });
+  });
+  let header: string | null = null;
+  let most = 0;
+  for (const [key, count] of backs) if (count > most) { header = key; most = count; }
+  let result: LoopPasses = { visits: null, passBefore: null };
+  if (header) {
+    const visits = at.filter((item) => item.key === header).map((item) => item.index);
+    // passBefore[i] = how many header visits come before event i: the pass a change at event i belongs to.
+    const passBefore = new Int32Array(events.length + 1);
+    let v = 0;
+    for (let i = 0; i <= events.length; i += 1) {
+      passBefore[i] = v;
+      if (visits[v] === i) v += 1;
+    }
+    result = { visits, passBefore };
+  }
+  passCache.set(events, result);
+  return result;
+}
+
+type Pair = { a: number; b: number; names: [string, string] };
+
+/**
+ * Timeline indexes where the pair (x, y) changed, one per loop pass: a pass that changes the pair in several
+ * statements (`current = p1 + p2; p2 = p1; p1 = current`) counts once, at its last change. Without a loop header
+ * every change counts.
+ */
+function pairChanges(events: TimelineEvent[], names: [string, string], passBefore: Int32Array | null): number[] {
+  const raw: number[] = [];
+  let last: Pair | null = null;
+  events.forEach((event, index) => {
+    const pair = pairOf(event.vars, names);
+    if (!pair) return;
+    if (last && (pair.a !== last.a || pair.b !== last.b)) raw.push(index);
+    last = pair;
+  });
+  if (!passBefore) return raw;
+  // A change at index c belongs to the pass that ends at the first header visit at or after c.
+  return raw.filter((c, k) => k === raw.length - 1 || passBefore[raw[k + 1]] !== passBefore[c]);
+}
+
+const pairCache = new WeakMap<TimelineEvent[], Map<string, [string, string] | null>>();
+
+/**
+ * Which two variables are the "pouch": two whole numbers that shift every pass, the newer value moving into the
+ * older slot (x gets y's old value) while y gets a new one, like (x, y) -> (y, x + y). Found from the recorded run by
+ * behaviour, so any names work (prev2/prev1, one/two, x/y, ...), in one line or with a temp variable. Null when no
+ * pair behaves like that (and the old a/b, prev/curr names aren't there either).
+ */
+export function detectPairNames(events: TimelineEvent[], args: Record<string, unknown> = {}): [string, string] | null {
+  const argKey = Object.keys(args).sort().join(",");
+  const cached = pairCache.get(events)?.get(argKey);
+  if (cached !== undefined) return cached;
+  const found = findPairNames(events, args);
+  if (!pairCache.has(events)) pairCache.set(events, new Map());
+  pairCache.get(events)!.set(argKey, found);
+  return found;
+}
+
+function findPairNames(events: TimelineEvent[], args: Record<string, unknown>): [string, string] | null {
   const candidates = new Set<string>();
   for (const event of events) for (const [name, value] of Object.entries(event.vars ?? {})) {
     if (num(value) !== null && !(name in args) && !LOOP_COUNTERS.has(name)) candidates.add(name);
   }
   const names = [...candidates];
+  const { passBefore } = loopPasses(events);
   let best: [string, string] | null = null;
   let bestScore = 0;
   for (const x of names) for (const y of names) {
     if (x === y) continue;
+    const pair: [string, string] = [x, y];
+    const start = events.find((event) => pairOf(event.vars, pair));
+    if (!start) continue;
+    let before = pairOf(start.vars, pair)!;
     let score = 0;
-    let last: Record<string, unknown> | null = null;
-    for (const event of events) {
-      const vars = event.vars ?? {};
-      const xv = num(vars[x]), yv = num(vars[y]);
-      if (xv === null || yv === null) continue;
-      if (last && (xv !== last[x] || yv !== last[y]) && xv === last[y] && yv !== last[y]) score += 1;
-      last = { [x]: xv, [y]: yv };
+    for (const index of pairChanges(events, pair, passBefore)) {
+      const now = pairOf(events[index].vars, pair)!;
+      // The shift (x takes y's old value, y gets a new one) is what makes a pair; a new y that is the sum of the
+      // old two (routes add up) breaks ties against counters that happen to step in lockstep (`p = q; q += 1`).
+      if (now.a === before.b && now.b !== before.b) score += now.b === before.a + before.b ? 2 : 1;
+      before = now;
     }
-    if (score > bestScore) { best = [x, y]; bestScore = score; }
+    if (score > bestScore) { best = pair; bestScore = score; }
   }
   if (best) return best;
   for (const pair of PAIR_FALLBACKS) if (candidates.has(pair[0]) && candidates.has(pair[1])) return pair;
-  return names.length >= 2 ? [names[0], names[1]] : ["a", "b"];
+  return null;
 }
 
-function pairOf(vars: Record<string, unknown> | undefined, names?: [string, string]): { a: number; b: number; names: [string, string] } | null {
+function pairOf(vars: Record<string, unknown> | undefined, names?: [string, string]): Pair | null {
   if (!vars) return null;
   for (const [x, y] of names ? [names] : PAIR_FALLBACKS) {
     const a = num(vars[x]);
@@ -105,17 +194,31 @@ function pairOf(vars: Record<string, unknown> | undefined, names?: [string, stri
   return null;
 }
 
-/** Timeline indexes where the pouch pair changed: each is one loop step (a new stair computed). */
+/** Timeline indexes where the pouch pair finished a loop pass: each is one loop step (a new stair computed). */
 export function loopJumpEvents(events: TimelineEvent[], names: [string, string]): number[] {
-  const jumps: number[] = [];
-  let last: ReturnType<typeof pairOf> = null;
-  events.forEach((event, index) => {
-    const pair = pairOf(event.vars, names);
-    if (!pair) return;
-    if (last && (pair.a !== last.a || pair.b !== last.b)) jumps.push(index);
-    last = pair;
-  });
-  return jumps;
+  return pairChanges(events, names, loopPasses(events).passBefore);
+}
+
+/** The number a call is about: `n`, else its first whole-number argument (`go(k)`, `climb(step)`...). */
+export function callArg(event: TimelineEvent): number | null {
+  const vars = event.vars ?? {};
+  const n = num(vars.n);
+  if (n !== null) return n;
+  for (const [name, value] of Object.entries(vars)) if (name !== "self" && num(value) !== null) return num(value);
+  return null;
+}
+
+/** True when some function is called again while a call of it is still open: recursion, whatever its names. */
+function recurses(events: TimelineEvent[]): boolean {
+  const open: string[] = [];
+  for (const event of events) {
+    if (event.kind === "call") {
+      const fn = event.fn ?? "";
+      if (open.includes(fn) && callArg(event) !== null) return true;
+      open.push(fn);
+    } else if (event.kind === "return") open.pop();
+  }
+  return false;
 }
 
 const listOf = (vars: Record<string, unknown> | undefined): number[] | null => {
@@ -129,12 +232,15 @@ const listOf = (vars: Record<string, unknown> | undefined): number[] | null => {
 export function detectMode(events: TimelineEvent[], args: Record<string, unknown>): StairsMode {
   if (num(args.n) === null && num(args.a) !== null && num(args.b) !== null) return "pouch";
   const ns = new Set(events.filter((event) => event.kind === "call").map((event) => num(event.vars?.n)).filter((n) => n !== null));
-  if (ns.size > 1) return "recursion";
+  if (ns.size > 1 || recurses(events)) return "recursion";
   if (events.some((event) => listOf(event.vars))) return "scroll";
   const names = detectPairNames(events, args);
-  if (events.some((event) => pairOf(event.vars, names))) return "loop";
+  if (names && events.some((event) => pairOf(event.vars, names))) return "loop";
   return "unknown";
 }
+
+/** Shown under the stairs when the run looped but no two numbers handed their values along. */
+export const NO_PAIR_NOTE = "No two numbers were seen handing their values along each pass (like a, b = b, a + b), so the knight just walks the stairs.";
 
 /** For the pouch quest: the step whose two previous counts are (a, b). */
 function pouchStep(a: number, b: number): number | null {
@@ -161,10 +267,12 @@ export function buildStairs(replay: ReplayCase, events: TimelineEvent[], cursor:
   const ensure = (size: number) => { while (steps.length < size) steps.push(null); };
 
   let changes: VarChange[] | null = null;
+  let note: string | null = null;
   if (mode === "loop") {
     ensure(top + 1);
-    const names = detectPairNames(events, args);
-    let last: ReturnType<typeof pairOf> = null;
+    const names = detectPairNames(events, args)!;
+    const jumps = new Set(loopJumpEvents(events, names));
+    let last: Pair | null = null;
     let lastVars: Record<string, unknown> = {};
     let known = -1;
     seen.forEach((event, index) => {
@@ -176,7 +284,9 @@ export function buildStairs(replay: ReplayCase, events: TimelineEvent[], cursor:
         known = pair.a === 0 && pair.b === 1 ? 0 : 1;
         if (known === 1) steps[0] = pair.a;
         steps[known] = pair.b;
-      } else if (pair.a !== last.a || pair.b !== last.b) {
+        last = pair;
+      } else if (jumps.has(index)) {
+        // One stair per loop pass, even when the pass moved the pair in several statements (via a temp variable).
         known += 1;
         ensure(known + 1);
         steps[known] = pair.b;
@@ -185,8 +295,8 @@ export function buildStairs(replay: ReplayCase, events: TimelineEvent[], cursor:
           changes = diffVars(lastVars, event.vars ?? {}, names);
         }
         lastVars = event.vars ?? {};
+        last = pair;
       }
-      last = pair;
       pouch = pair;
     });
     knight = Math.max(known, 0);
@@ -220,7 +330,7 @@ export function buildStairs(replay: ReplayCase, events: TimelineEvent[], cursor:
     const stack: Frame[] = [];
     seen.forEach((event, index) => {
       if (event.kind === "call") {
-        const n = num(event.vars?.n);
+        const n = callArg(event);
         if (n === null) return;
         calls += 1;
         stack.push({ n, childValues: [] });
@@ -267,6 +377,8 @@ export function buildStairs(replay: ReplayCase, events: TimelineEvent[], cursor:
   } else {
     ensure(top + 1);
     knight = Math.min(top, num(current?.vars?.i) ?? 0);
+    // A run that looped (a header line came round again) but had no pair: say so plainly instead of guessing.
+    if (loopHeaderVisits(events)) note = NO_PAIR_NOTE;
   }
 
   // Wrong steps: the first written count that isn't the true number of routes.
@@ -300,14 +412,18 @@ export function buildStairs(replay: ReplayCase, events: TimelineEvent[], cursor:
   else if (mode === "pouch") caption = `The pouch holds the route counts for steps ${Math.max(knight - 1, 0)} and ${knight}.`;
   else caption = `The knight is on step ${knight}.`;
 
-  return { mode, top, steps, firstWrong, knight, ghosts, pouch, jump, calls, changes, failedStep, outcome, caption, view: top > STAIRS_MAX_VISIBLE ? "scroll" : "stairs" };
+  return { mode, top, steps, firstWrong, knight, ghosts, pouch, jump, calls, changes, failedStep, outcome, caption, note, view: top > STAIRS_MAX_VISIBLE ? "scroll" : "stairs" };
 }
+
+/** At most this many change chips per loop step: the runner now records every whole-number local, so a long body
+ * with many counters must not turn the chip row into clutter. Changed ones come first, so they always make it. */
+export const MAX_CHANGE_CHIPS = 6;
 
 /** Changed variables first (pouch pair, then the rest), then unchanged ones, dimmed in the scene. */
 function diffVars(before: Record<string, unknown>, after: Record<string, unknown>, names: [string, string]): VarChange[] {
   const order = [...names, ...Object.keys(after).filter((name) => !names.includes(name))];
   const rows = order.filter((name) => name in after).map((name) => ({ name, from: before[name], to: after[name], same: before[name] === after[name] }));
-  return [...rows.filter((row) => !row.same), ...rows.filter((row) => row.same)];
+  return [...rows.filter((row) => !row.same), ...rows.filter((row) => row.same)].slice(0, MAX_CHANGE_CHIPS);
 }
 
 /** Milliseconds per timeline event so a replay lasts about 20 seconds at 1×. */

@@ -122,6 +122,15 @@ type SceneSpec = {
 };
 ```
 
+What a replay records (`capture_vars_counted` in `runner/quest_runner.py`, same engine in the browser): every local
+named in the runner's `TRACKED_NAMES` (lists, dicts, pointers the scenes look up by name), plus every other
+whole-number local under any name (`prev2`, `one`, `x`...): `bool` excluded, `_private`/dunder names, `self` and
+names over 32 characters skipped, ints beyond ±(2^53 − 1) left out, at most 16 extra ints per event (in the code's own
+variable order) and a 256,000-character allowance per replay. Only the traced replay case records anything. Scenes
+must find what they draw by name or by behaviour (the castle staircase finds its pair by how two numbers shift each
+pass) and ignore names they don't know; `lib/replay-names.ts` mirrors `TRACKED_NAMES` for scenes that need the
+by-name list.
+
 Required outcome visuals:
 
 - `passed`

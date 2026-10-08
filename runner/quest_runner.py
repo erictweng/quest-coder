@@ -65,6 +65,17 @@ _NOT_A_PLAYER_CALL_FLAGS = 0x20 | 0x80 | 0x200  # CO_GENERATOR | CO_COROUTINE | 
 NOT_RUN_MESSAGE = "not run: the time limit was already used up by an earlier case"
 BLOCKED_SOURCE_NAMES = {"open", "eval", "exec", "compile", "input", "globals", "locals", "vars", "dir", "getattr", "setattr", "delattr", "__import__"}
 BLOCKED_ATTRIBUTE_ROOTS = {"os", "sys", "socket", "subprocess", "pathlib", "shutil"}
+# Replays also record whole-number locals under ANY name (prev2/prev1, one/two...), so scenes can find the loop's
+# values by behaviour instead of by a name list. Bounded per event: at most this many extra ints, each within what a
+# browser number holds exactly (2**53 - 1); bigger ints are left out rather than rounded.
+MAX_EXTRA_INT_VARS = 16
+MAX_RECORDED_INT = 2**53 - 1
+MAX_RECORDED_NAME_LENGTH = 32
+# Whole-replay allowance for those extra ints, in JSON characters (`"name":value,`). A normal replay uses a few KB;
+# a pathological one (16 long names on every one of 3,000 events) stops adding extra ints here instead of pushing the
+# trace toward the worker's 2 MB output cap. TRACKED_NAMES are not counted against it.
+MAX_EXTRA_INT_CHARS = 256_000
+# Names recorded whatever their type (lists, dicts, pointers): the scenes look these up by name.
 TRACKED_NAMES = {
     "a",
     "b",
@@ -295,10 +306,19 @@ class Recorder:
     # Distinct (list, index) pairs read: "chests opened" for array_open budgets. Re-reading is free.
     opened: Set[Tuple[str, int]] = field(default_factory=set)
     off_end_read: Optional[Dict[str, Any]] = None
+    # What's left of the extra-int allowance for this replay (see MAX_EXTRA_INT_CHARS).
+    extra_int_chars: int = 0
+
+    def __post_init__(self) -> None:
+        self.extra_int_chars = MAX_EXTRA_INT_CHARS
 
     @property
     def truncated(self) -> bool:
         return len(self.events) >= self.max_events
+
+    @property
+    def full(self) -> bool:
+        return not self.enabled or len(self.events) >= self.max_events
 
     def add(self, event: Dict[str, Any]) -> None:
         if not self.enabled or len(self.events) >= self.max_events:
@@ -308,8 +328,18 @@ class Recorder:
         event.setdefault("t", len(self.events))
         self.events.append(event)
 
+    def snapshot(self, frame: Optional[FrameType]) -> Dict[str, Any]:
+        """Variables for one event; nothing when the recorder is off or already full (the event would be dropped)."""
+        if frame is None or self.full:
+            return {}
+        values, used = capture_vars_counted(frame, self.extra_int_chars)
+        self.extra_int_chars -= used
+        return values
+
     def line(self, frame: FrameType) -> None:
-        self.add({"kind": "line", "line": frame.f_lineno, "vars": capture_vars(frame)})
+        if self.full:
+            return
+        self.add({"kind": "line", "line": frame.f_lineno, "vars": self.snapshot(frame)})
 
     def read(self, name: str, index: int, value: Any = None, off_end: bool = False) -> None:
         self.read_count += 1
@@ -323,7 +353,8 @@ class Recorder:
             "readCount": self.read_count,
             "openedCount": len(self.opened),
             "offEnd": off_end,
-            "vars": capture_vars(frame) if frame else {},
+            # Variables only matter to a traced replay; untraced cases (every hidden case) skip the frame walk.
+            "vars": self.snapshot(frame),
         }
         if not off_end:
             event["value"] = make_jsonable(value)
@@ -340,7 +371,7 @@ class Recorder:
             "ref": {"structure": "linked_list", "name": "list", "nodeId": node_id, "field": field},
             "value": make_jsonable(value),
             "readCount": self.read_count,
-            "vars": capture_vars(frame) if frame else {},
+            "vars": self.snapshot(frame),
         })
 
 
@@ -500,14 +531,65 @@ def node_to_list(node: Optional[ListNode], limit: int = 100) -> PyList[Any]:
     return values
 
 
-def capture_vars(frame: Optional[FrameType]) -> Dict[str, Any]:
-    if frame is None:
-        return {}
+def _recordable_int(name: str, value: Any) -> bool:
+    """A plain whole number in one of the player's own local names (any name: `prev2`, `one`, `x`...).
+
+    bool is an int subclass but never a count; private/dunder names, very long names and values a browser can't hold
+    exactly are left out. Lists, dicts, functions, classes and modules are never picked up this way (only
+    TRACKED_NAMES records those).
+    """
+    return (
+        type(value) is int
+        and -MAX_RECORDED_INT <= value <= MAX_RECORDED_INT
+        and not name.startswith("_")
+        and len(name) <= MAX_RECORDED_NAME_LENGTH
+        and name.isidentifier()
+        and name != "self"
+    )
+
+
+def capture_vars_counted(frame: FrameType, extra_chars_left: int) -> Tuple[Dict[str, Any], int]:
+    """The variables a replay event carries, and how much of the extra-int allowance they used.
+
+    Every TRACKED_NAMES local (lists, dicts, pointers the scenes know by name), plus up to MAX_EXTRA_INT_VARS other
+    whole-number locals so a scene can follow the player's own names. Extra ints are taken in the code object's own
+    variable order (parameters first, then locals as the compiler numbered them), which is the same on CPython 3.11 and
+    Pyodide, so the browser and the runner record the same names. Once a replay has spent its allowance
+    (``extra_chars_left``) only TRACKED_NAMES are recorded, so the extra ints can never blow up a trace.
+
+    Only the replay case is traced (the recorder is off for every other case), and the frame only ever holds the
+    player's own values: the expected answer never reaches the executing process.
+    """
+    local_values = frame.f_locals
     values: Dict[str, Any] = {}
-    for name, value in frame.f_locals.items():
+    for name, value in local_values.items():
         if name in TRACKED_NAMES:
             values[name] = make_jsonable(value)
-    return values
+    extra = 0
+    used = 0
+    code = frame.f_code
+    for name in (*code.co_varnames, *code.co_cellvars, *code.co_freevars):
+        if extra >= MAX_EXTRA_INT_VARS:
+            break
+        if name in values or name in TRACKED_NAMES or name not in local_values:
+            continue
+        value = local_values[name]
+        if not _recordable_int(name, value):
+            continue
+        cost = len(name) + len(str(value)) + 4  # "name":value, in JSON
+        if used + cost > extra_chars_left:
+            break
+        values[name] = value
+        used += cost
+        extra += 1
+    return values, used
+
+
+def capture_vars(frame: Optional[FrameType]) -> Dict[str, Any]:
+    """One event's variables with a fresh allowance (see capture_vars_counted)."""
+    if frame is None:
+        return {}
+    return capture_vars_counted(frame, MAX_EXTRA_INT_CHARS)[0]
 
 
 def first_user_frame() -> Optional[FrameType]:
@@ -534,7 +616,7 @@ def trace_factory(recorder: Recorder) -> Callable[[FrameType, str, Any], Any]:
         if event == "line":
             recorder.line(frame)
         elif event == "call":
-            recorder.add({"kind": "call", "line": frame.f_lineno, "fn": frame.f_code.co_name, "vars": capture_vars(frame)})
+            recorder.add({"kind": "call", "line": frame.f_lineno, "fn": frame.f_code.co_name, "vars": recorder.snapshot(frame)})
         elif event == "exception":
             raising.add(id(frame))
         elif event == "return":

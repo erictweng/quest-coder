@@ -42,6 +42,7 @@ export function StairsScene({ replay, events, cursor, frames, frameIndex, source
       {crumbling && model.pouch ? <BeatPouch model={model} beat={beat} /> : model.pouch ? <Pouch model={model} cursor={cursor} /> : null}
       {crumbling ? <BeatChips model={model} beat={beat} /> : null}
       {tree ? <CallTreeView tree={tree} /> : null}
+      {model.note ? <p className="mq-stairs__caption" data-testid="stairs-note">{model.note}</p> : null}
       <p className="mq-stairs__caption" data-testid="stairs-caption">{caption}</p>
     </div>
   );
@@ -155,7 +156,7 @@ function BeatTrack({ frames, frameIndex }: { frames: StairsFrame[]; frameIndex: 
 
 function BeatCode({ line, beat }: { line: string; beat: Beat }) {
   const parts = splitPairAssignment(line);
-  if (!parts) return <pre className="mq-beatcode"><mark>{line.trim()}</mark></pre>;
+  if (!parts) return <pre className="mq-beatcode" data-testid="beat-code"><mark>{line.trim()}</mark></pre>;
   const lit = {
     add: [false, false, false, true], slide: [true, false, true, false], forget: [true, false, false, false], store: [false, true, false, true]
   }[beat];
