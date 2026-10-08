@@ -122,7 +122,7 @@ export function useStoryOverlay() {
 }
 
 // ---------- intro player ----------
-export function StoryStrip({ title, beats, onDone, testId = "story-strip", renderPicture }: { title: string; beats: StoryBeat[]; onDone: () => void; testId?: string; renderPicture?: (index: number, u: number) => ReactNode }) {
+export function StoryStrip({ title, beats, onDone, testId = "story-strip", renderPicture, sceneControls = false }: { title: string; beats: StoryBeat[]; onDone: () => void; testId?: string; renderPicture?: (index: number, u: number) => ReactNode; sceneControls?: boolean }) {
   const reduced = useMedia("(prefers-reduced-motion: reduce)");
   const overlay = useStoryOverlay();
   const total = useMemo(() => totalMs(beats), [beats]);
@@ -150,11 +150,20 @@ export function StoryStrip({ title, beats, onDone, testId = "story-strip", rende
     raf = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(raf);
   }, [run]);
-  useEffect(() => { if (t >= total && total > 0) doneRef.current(); }, [t, total]);
+  useEffect(() => {
+    if (t < total || total <= 0) return;
+    if (sceneControls) { setPlaying(false); setT(total - 1); }
+    else doneRef.current();
+  }, [t, total, sceneControls]);
 
   const at = beatAt(beats, Math.min(t, Math.max(0, total - 1)));
   const beat = beats[at.index];
   const u = reduced ? STILL_U : at.u;
+  const jumpTo = (index: number) => {
+    setPlaying(false);
+    // Manual navigation lands on a readable still; Pause itself freezes the exact current frame.
+    setT(beats.slice(0, index).reduce((sum, item) => sum + item.ms, 0) + beats[index].ms * STILL_U);
+  };
   const next = useCallback(() => {
     const start = nextBeatStart(beats, t);
     if (start >= total) doneRef.current(); else setT(start);
@@ -175,9 +184,13 @@ export function StoryStrip({ title, beats, onDone, testId = "story-strip", rende
       </p>
       <div className="mq-story__beats" aria-hidden="true">{beats.map((_, k) => <i key={k} className={k < at.index ? "is-done" : k === at.index ? "is-on" : ""} />)}</div>
       <div className="mq-story__foot">
-        <span>{reduced ? `Beat ${at.index + 1} of ${beats.length}` : overlay ? "Plays once, the first time you open this quest." : "Plays once in the combat log; the editor is yours."}</span>
-        <span className="flex gap-2">
-          {reduced
+        <span>{sceneControls ? `Scene ${at.index + 1} of ${beats.length}` : reduced ? `Beat ${at.index + 1} of ${beats.length}` : overlay ? "Plays once, the first time you open this quest." : "Plays once in the combat log; the editor is yours."}</span>
+        <span className="flex flex-wrap gap-2">
+          {sceneControls ? <>
+            <button type="button" className="mq-btn mq-btn--secondary mq-notch mq-story__btn" disabled={at.index === 0} onClick={() => jumpTo(at.index - 1)}>◀ Back</button>
+            {!reduced ? <button type="button" className="mq-btn mq-btn--secondary mq-notch mq-story__btn" onClick={() => { if (!playing && t >= total - 1) jumpTo(at.index); setPlaying(p => !p); }} aria-pressed={!playing}>{playing ? "⏸ Pause" : "▶ Play"}</button> : null}
+            <button type="button" className="mq-btn mq-btn--secondary mq-notch mq-story__btn" onClick={() => at.index === beats.length - 1 ? doneRef.current() : jumpTo(at.index + 1)}>{at.index === beats.length - 1 ? "Done" : "Next ▶"}</button>
+          </> : reduced
             ? <button type="button" className="mq-btn mq-btn--secondary mq-notch mq-story__btn" onClick={next}>Next ▶</button>
             : <button type="button" className="mq-btn mq-btn--secondary mq-notch mq-story__btn" onClick={() => setPlaying((p) => !p)} aria-pressed={!playing}>{playing ? "⏸ Pause" : "▶ Play"}</button>}
         </span>
