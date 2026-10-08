@@ -53,7 +53,15 @@ MAX_WORKER_OUTPUT_BYTES = 2_000_000
 MAX_WORKER_ERROR_BYTES = 64_000
 # Larger integers cannot be converted to text on CPython 3.11+ and are never a correct answer here.
 MAX_INT_BITS = 4096
-EXECUTION_ERROR_KINDS = {"compile_error", "runtime_error", "loop_guard", "off_end_read"}
+EXECUTION_ERROR_KINDS = {"compile_error", "runtime_error", "loop_guard", "off_end_read", "repeated_work"}
+# `call` budgets: how many times the player's own functions may be called on one case. Packs set `absoluteLimit`;
+# this is only the fallback. Distinct argument tuples tracked for the "same value N times" count are capped so a
+# huge search can't grow the tally without bound (calls past the cap are still counted).
+DEFAULT_CALL_BUDGET = 10_000
+MAX_TRACKED_CALL_KEYS = 4096
+# Code objects that aren't a call the player wrote: comprehensions (frames before Python 3.12, inlined after) and
+# the module body. Generator/coroutine frames fire a "call" event on every resume, so they are skipped as well.
+_NOT_A_PLAYER_CALL_FLAGS = 0x20 | 0x80 | 0x200  # CO_GENERATOR | CO_COROUTINE | CO_ASYNC_GENERATOR
 NOT_RUN_MESSAGE = "not run: the time limit was already used up by an earlier case"
 BLOCKED_SOURCE_NAMES = {"open", "eval", "exec", "compile", "input", "globals", "locals", "vars", "dir", "getattr", "setattr", "delattr", "__import__"}
 BLOCKED_ATTRIBUTE_ROOTS = {"os", "sys", "socket", "subprocess", "pathlib", "shutil"}
@@ -131,6 +139,8 @@ TRACKED_NAMES = {
     "num",
     "digit",
     "product",
+    # Forest of Patience · Min Cost Climbing Stairs (LC 746): the thorn costs per step.
+    "cost",
 }
 
 
@@ -140,6 +150,104 @@ class RunnerTimeout(BaseException):
     Derives from BaseException so a bare ``except Exception`` in submitted code
     cannot swallow the guard.
     """
+
+
+class CallBudgetExceeded(BaseException):
+    """Raised when the player's functions were called more often than the case's `call` budget allows.
+
+    A BaseException for the same reason as RunnerTimeout. Code that swallows it anyway (a bare ``except:``) is still
+    graded ``repeated_work``: the counter remembers that it tripped.
+    """
+
+
+@dataclass
+class CallCounter:
+    """Counts calls of the player's own functions on one case and which call (function + arguments) repeats most."""
+
+    limit: int
+    calls: int = 0
+    tripped: bool = False
+    tally: Dict[Tuple[Any, ...], int] = field(default_factory=dict)
+
+    def on_call(self, frame: FrameType) -> None:
+        code = frame.f_code
+        if code.co_filename != USER_FILENAME or code.co_name.startswith("<") or code.co_flags & _NOT_A_PLAYER_CALL_FLAGS:
+            return
+        self.calls += 1
+        key = call_key(frame)
+        if key is not None and (key in self.tally or len(self.tally) < MAX_TRACKED_CALL_KEYS):
+            self.tally[key] = self.tally.get(key, 0) + 1
+        if self.calls > self.limit:
+            self.tripped = True
+            raise CallBudgetExceeded(f"more than {self.limit} calls")
+
+    def most_repeated(self) -> Optional[Tuple[str, int]]:
+        """The call made most often (first one wins a tie, so CPython and Pyodide agree) and how many times."""
+        best: Optional[Tuple[Tuple[Any, ...], int]] = None
+        for key, count in self.tally.items():
+            if best is None or count > best[1]:
+                best = (key, count)
+        if best is None:
+            return None
+        fn, args = best[0][0], best[0][1:]
+        shown = ", ".join("…" if arg is _SKIPPED_ARG else repr(arg) for arg in args)
+        return f"{fn}({shown})"[:120], best[1]
+
+    def error(self) -> Dict[str, Any]:
+        error: Dict[str, Any] = {"kind": "repeated_work", "calls": self.calls, "limit": self.limit}
+        repeated = self.most_repeated()
+        if repeated is not None and repeated[1] > 1:
+            error["repeatedCall"], error["repeatedCount"] = repeated
+            error["message"] = f"{repeated[0]} was worked out {repeated[1]:,} times; stopped after {self.calls:,} calls (limit {self.limit:,})."
+        else:
+            error["message"] = f"Stopped after {self.calls:,} function calls (limit {self.limit:,})."
+        return error
+
+
+class _Skipped:
+    def __repr__(self) -> str:
+        return "…"
+
+
+_SKIPPED_ARG = _Skipped()
+_KEY_TYPES = (int, str, bool, float, type(None))
+
+
+def call_key(frame: FrameType) -> Optional[Tuple[Any, ...]]:
+    """(function name, *arguments) for the repeat tally. `self` is left out; lists, dicts and other objects show as
+    "…" (a memo dict passed along doesn't make two calls different). None when nothing comparable is left."""
+    code = frame.f_code
+    count = code.co_argcount + code.co_kwonlyargcount + (1 if code.co_flags & 0x04 else 0)  # + *args
+    local = frame.f_locals
+    args: PyList[Any] = []
+    for name in code.co_varnames[:count]:
+        if name == "self":
+            continue
+        value = local.get(name)
+        if isinstance(value, tuple) and len(value) <= 8 and all(isinstance(item, _KEY_TYPES) for item in value):
+            args.append(value)
+        elif isinstance(value, _KEY_TYPES) and not (isinstance(value, str) and len(value) > 64):
+            args.append(value)
+        else:
+            args.append(_SKIPPED_ARG)
+    if args and all(arg is _SKIPPED_ARG for arg in args):
+        return None
+    return (code.co_name, *args)
+
+
+def call_budget_tracer(counter: CallCounter, inner: Optional[Callable[[FrameType, str, Any], Any]] = None) -> Callable[[FrameType, str, Any], Any]:
+    """Counts player calls on "call" events. Without an inner tracer it asks for no line events (cheap); with one it
+    forwards every event, so replays and the browser's deadline checks keep working."""
+
+    def tracer(frame: FrameType, event: str, arg: Any):
+        if event == "call":
+            counter.on_call(frame)
+        if inner is None:
+            return None
+        inner(frame, event, arg)
+        return tracer
+
+    return tracer
 
 
 class DummySubscriptable:
@@ -624,12 +732,15 @@ def execute_case(
     trace: bool,
     timeout_ms: int,
     max_events: int,
+    call_limit: Optional[int] = None,
 ) -> Dict[str, Any]:
     """Execute submitted code on one input and report what it did.
 
-    This function never sees the expected value: grading happens in the caller.
+    This function never sees the expected value: grading happens in the caller. With ``call_limit`` the player's
+    functions may be called at most that many times; one call more stops the case with ``repeated_work``.
     """
     recorder = Recorder(enabled=trace, max_events=max_events)
+    counter = CallCounter(limit=call_limit) if call_limit is not None else None
     started = time.time()
     actual: Any = None
     error: Optional[Dict[str, Any]] = None
@@ -640,6 +751,8 @@ def execute_case(
         arg_values = list(wrap_inputs(inputs, recorder).values())
 
         tracer = trace_factory(recorder) if trace else None
+        if counter is not None:
+            tracer = call_budget_tracer(counter, tracer)
         if not HAS_ALARM:
             tracer = deadline_tracer(timeout_ms, tracer)
 
@@ -653,13 +766,20 @@ def execute_case(
                     sys.settrace(None)
 
         actual = make_jsonable(guarded_call(invoke, timeout_ms) if HAS_ALARM else invoke())
+        if counter is not None and counter.tripped:  # the player's code caught the stop and carried on
+            actual, error = None, counter.error()
     except SyntaxError as exc:
         error = {"kind": "compile_error", "message": exc.msg, **syntax_error_position(exc)}
+    except CallBudgetExceeded:
+        error = counter.error() if counter is not None else {"kind": "repeated_work", "message": "too many calls"}
     except RunnerTimeout as exc:
-        error = {"kind": "loop_guard", "message": str(exc)}
+        # A swallowed call-budget stop that then ran into the time guard is still repeated work.
+        error = counter.error() if counter is not None and counter.tripped else {"kind": "loop_guard", "message": str(exc)}
     except Exception as exc:  # noqa: BLE001 - runner must classify arbitrary user errors.
         where = user_error_position(exc)
-        if recorder.off_end_read is not None or isinstance(exc, IndexError):
+        if counter is not None and counter.tripped:
+            error = counter.error()
+        elif recorder.off_end_read is not None or isinstance(exc, IndexError):
             read_line = recorder.off_end_read.get("line") if recorder.off_end_read else None
             if read_line is not None and read_line != where.get("line"):
                 where = {"line": read_line}
@@ -674,6 +794,7 @@ def execute_case(
         "error": error,
         "readCount": recorder.read_count,
         "openedCount": len(recorder.opened),
+        "callCount": counter.calls if counter is not None else 0,
         "events": recorder.events,
         "truncated": recorder.truncated,
         "durationMs": int((time.time() - started) * 1000),
@@ -682,7 +803,7 @@ def execute_case(
 
 
 def _failed_execution(kind: str, message: str, duration_ms: int = 0) -> Dict[str, Any]:
-    return {"actual": None, "error": {"kind": kind, "message": message}, "readCount": 0, "openedCount": 0, "events": [], "truncated": False, "durationMs": duration_ms, "memoryKb": 0}
+    return {"actual": None, "error": {"kind": kind, "message": message}, "readCount": 0, "openedCount": 0, "callCount": 0, "events": [], "truncated": False, "durationMs": duration_ms, "memoryKb": 0}
 
 
 def execute_case_isolated(
@@ -693,13 +814,17 @@ def execute_case_isolated(
     trace: bool,
     timeout_ms: int,
     max_events: int,
+    call_limit: Optional[int] = None,
 ) -> Dict[str, Any]:
     """Run ``execute_case`` in a throwaway worker process.
 
     The worker gets the source and inputs only. It is killed if it outlives the
     in-process guard, and its output is treated as untrusted data.
     """
-    request = json.dumps({"source": source, "inputs": inputs, "entrypoint": entrypoint, "trace": trace, "timeoutMs": timeout_ms, "maxEvents": max_events})
+    payload: Dict[str, Any] = {"source": source, "inputs": inputs, "entrypoint": entrypoint, "trace": trace, "timeoutMs": timeout_ms, "maxEvents": max_events}
+    if call_limit is not None:
+        payload["callLimit"] = call_limit  # a count, never an expected value
+    request = json.dumps(payload)
     started = time.time()
     try:
         proc = run_bounded(
@@ -749,6 +874,14 @@ def _sanitize_execution(raw: Any) -> Dict[str, Any]:
             clean["col"] = col
             if isinstance(end_col, int) and not isinstance(end_col, bool) and col < end_col <= 10_000:
                 clean["endCol"] = end_col
+        if clean["kind"] == "repeated_work":
+            # The counts the combat log shows ("worked out the same value N times").
+            for key in ("calls", "limit", "repeatedCount"):
+                value = error.get(key)
+                if isinstance(value, int) and not isinstance(value, bool) and 0 <= value <= 10**9:
+                    clean[key] = value
+            if isinstance(error.get("repeatedCall"), str):
+                clean["repeatedCall"] = error["repeatedCall"][:120]
         error = clean
     events = raw.get("events")
     return {
@@ -756,6 +889,7 @@ def _sanitize_execution(raw: Any) -> Dict[str, Any]:
         "error": error,
         "readCount": int(raw.get("readCount", 0)),
         "openedCount": int(raw.get("openedCount", 0)),
+        "callCount": int(raw.get("callCount", 0)),
         "events": [event for event in events if isinstance(event, dict)] if isinstance(events, list) else [],
         "truncated": bool(raw.get("truncated")),
         "durationMs": int(raw.get("durationMs", 0)),
@@ -779,20 +913,27 @@ def run_one_case(
     """Execute one case and grade the outcome against the expected value."""
     expected = test.get("expected")
     inputs = test.get("input", {})
+    # `call` budgets are enforced while the code runs (stopped at limit + 1); the others are counted, then compared.
+    call_limit = budget_limit if budget_unit == "call" else None
     if skip_reason is not None:
         execution = _failed_execution("loop_guard", skip_reason)
     else:
         if isolate:
-            execution = execute_case_isolated(source, inputs, entrypoint=entrypoint, trace=trace, timeout_ms=timeout_ms, max_events=max_events)
+            execution = execute_case_isolated(source, inputs, entrypoint=entrypoint, trace=trace, timeout_ms=timeout_ms, max_events=max_events, call_limit=call_limit)
         else:
             # Same cleaning as the isolated path, so in-process runs (the browser's Run) have the identical shape.
-            execution = _sanitize_execution(execute_case(source, inputs, entrypoint=entrypoint, trace=trace, timeout_ms=timeout_ms, max_events=max_events))
+            execution = _sanitize_execution(execute_case(source, inputs, entrypoint=entrypoint, trace=trace, timeout_ms=timeout_ms, max_events=max_events, call_limit=call_limit))
 
     error = execution["error"]
     actual = execution["actual"]
     # array_read: every nums[i] counts. array_open: each distinct index counts once (a lockpick per chest).
-    read_count = execution["openedCount"] if budget_unit == "array_open" else execution["readCount"]
-    over_budget = budget_limit is not None and read_count > budget_limit
+    # call: every call of the player's own functions counts.
+    if budget_unit == "call":
+        read_count = execution["callCount"]
+        over_budget = error is not None and error["kind"] == "repeated_work"
+    else:
+        read_count = execution["openedCount"] if budget_unit == "array_open" else execution["readCount"]
+        over_budget = budget_limit is not None and read_count > budget_limit
     if error is not None:
         status = error["kind"]
     elif actual != make_jsonable(expected):
@@ -949,16 +1090,20 @@ def default_open_budget(n: int) -> int:
 
 # Budget rules and the challenge-level entry point, shared by the runner CLI (Run and Submit) and the browser (Run).
 def budget_unit(challenge: dict[str, Any]) -> str:
-    return "array_open" if challenge.get("budget", {}).get("unit") == "array_open" else "array_read"
+    unit = challenge.get("budget", {}).get("unit")
+    return unit if unit in {"array_open", "call"} else "array_read"
 
 
 def budget_limit(challenge: dict[str, Any], tests: list[dict[str, Any]]) -> int | None:
-    """One limit for the whole suite (array_read budgets)."""
+    """One limit for the whole suite (array_read budgets), or per case for `call` budgets (each case may call the
+    player's functions this many times)."""
     budget = challenge.get("budget", {})
     if not budget.get("enabled"):
         return None
     if "absoluteLimit" in budget:
         return int(budget["absoluteLimit"])
+    if budget_unit(challenge) == "call":
+        return DEFAULT_CALL_BUDGET
     max_n = max((len(test.get("input", {}).get("nums", [])) for test in tests), default=1)
     return default_rotated_budget(max_n)
 

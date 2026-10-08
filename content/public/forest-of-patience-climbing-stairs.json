@@ -708,8 +708,9 @@
       "replayCaseId": "boss-10"
     },
     "budget": {
-      "enabled": false,
-      "unit": "line_step",
+      "enabled": true,
+      "unit": "call",
+      "absoluteLimit": 10000,
       "failureMode": "hard_fail"
     },
     "unlock": {

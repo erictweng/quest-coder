@@ -355,6 +355,7 @@ function Summit({ model }: { model: StairsModel }) {
   if (outcome.kind === "passed") return <p className="mq-stairs__summit mq-stairs__summit--ok" data-testid="stairs-outcome"><PixelSprite name="check" scale={2} />Summit reached: {formatCount(numberOr(outcome.actual))} routes</p>;
   if (outcome.kind === "wrong") return <p className="mq-stairs__summit mq-stairs__summit--bad" data-testid="stairs-outcome"><PixelSprite name="cross" scale={2} />Returned {formatAny(outcome.actual)}, expected {formatAny(outcome.expected)}</p>;
   if (outcome.kind === "stuck") return <p className="mq-stairs__summit mq-stairs__summit--bad" data-testid="stairs-outcome"><PixelSprite name="cross" scale={2} />Stuck on step {model.failedStep}: the loop never finished</p>;
+  if (outcome.kind === "repeated") return <p className="mq-stairs__summit mq-stairs__summit--bad" data-testid="stairs-outcome"><PixelSprite name="cross" scale={2} />Too much repeated work</p>;
   return <p className="mq-stairs__summit mq-stairs__summit--bad" data-testid="stairs-outcome"><PixelSprite name="cross" scale={2} />{outcome.message}{outcome.line ? ` (line ${outcome.line})` : ""}</p>;
 }
 

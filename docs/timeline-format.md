@@ -19,6 +19,7 @@ type RunResult = {
     | "over_budget"
     | "loop_guard"
     | "off_end_read"
+    | "repeated_work"
     | "internal_error";
   passed: boolean;
   expected?: JsonValue;
@@ -41,6 +42,7 @@ type RunError = {
     | "runtime_error"
     | "loop_guard"
     | "off_end_read"
+    | "repeated_work"
     | "internal_error";
   message: string;
   line?: number;

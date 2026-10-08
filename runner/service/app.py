@@ -33,6 +33,7 @@ HIDDEN_ERROR_MESSAGES = {
     "runtime_error": "The code raised an error on a hidden case.",
     "loop_guard": "The code did not finish in time on a hidden case.",
     "off_end_read": "The code read outside a list on a hidden case.",
+    "repeated_work": "The code worked out the same values over and over on a hidden case.",
 }
 RUN_SLOTS_ENV = "QUEST_CODER_RUN_SLOTS"
 DEFAULT_RUN_SLOTS = 2

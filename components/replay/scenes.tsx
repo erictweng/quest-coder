@@ -13,6 +13,7 @@ const OUTCOME_COPY: Record<Status, { title: string; visual: string; tone: string
   over_budget: { title: "over_budget:", visual: "empty chrono meter", tone: "text-amethyst-200 bg-amethyst-500/15 border-amethyst-300/40" },
   loop_guard: { title: "loop_guard:", visual: "spinning pathfinder", tone: "text-sapphire-200 bg-sapphire-500/15 border-sapphire-300/40" },
   off_end_read: { title: "off_end_read:", visual: "ghost room fall", tone: "text-amethyst-200 bg-amethyst-500/15 border-amethyst-300/40" },
+  repeated_work: { title: "repeated_work:", visual: "the same step asked again and again", tone: "text-amethyst-200 bg-amethyst-500/15 border-amethyst-300/40" },
   internal_error: { title: "internal_error:", visual: "theater lights out", tone: "text-stone-200 bg-stone-500/15 border-stone-300/40" }
 };
 

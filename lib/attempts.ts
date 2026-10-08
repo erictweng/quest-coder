@@ -15,6 +15,7 @@ export type AttemptStatus =
   | "over_budget"
   | "loop_guard"
   | "off_end_read"
+  | "repeated_work"
   | "internal_error";
 
 export type AttemptMode = "run" | "submit";

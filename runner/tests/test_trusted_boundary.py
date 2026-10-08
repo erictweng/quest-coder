@@ -94,6 +94,28 @@ class TrustedRunnerBoundaryTests(unittest.TestCase):
         self.assertNotIn("123456789", spawn.call_args.kwargs["input_bytes"].decode())
         self.assertNotIn("secret-case", spawn.call_args.kwargs["input_bytes"].decode())
 
+    def test_a_call_budget_sends_only_the_limit_to_the_worker(self):
+        test = {"id": "secret-case", "input": {"n": 25}, "expected": 987654321}
+        naive = "def count_routes(n):\n    if n <= 1:\n        return 1\n    return count_routes(n - 1) + count_routes(n - 2)\n"
+        with mock.patch.object(quest_runner, "run_bounded", wraps=quest_runner.run_bounded) as spawn:
+            case = quest_runner.run_one_case(
+                naive, test, entrypoint="count_routes", trace=False,
+                budget_limit=500, budget_unit="call", timeout_ms=2000, max_events=100, isolate=True,
+            )
+        self.assertEqual(case["status"], "repeated_work")
+        self.assertEqual(case["budget"], {"enabled": True, "limit": 500, "used": 501, "unit": "call", "exceeded": True})
+        sent = json.loads(spawn.call_args.kwargs["input_bytes"])
+        self.assertEqual(set(sent), {"source", "inputs", "entrypoint", "trace", "timeoutMs", "maxEvents", "callLimit"})
+        self.assertEqual(sent["callLimit"], 500)
+        self.assertNotIn("987654321", spawn.call_args.kwargs["input_bytes"].decode())
+        self.assertNotIn("secret-case", spawn.call_args.kwargs["input_bytes"].decode())
+
+    def test_forged_repeated_work_counts_from_the_worker_are_cleaned(self):
+        clean = quest_runner._sanitize_execution({"error": {"kind": "repeated_work", "message": "x", "calls": True, "limit": -3, "repeatedCount": 10**12, "repeatedCall": "y" * 500}})
+        self.assertEqual(clean["error"], {"kind": "repeated_work", "message": "x", "line": None, "repeatedCall": "y" * 120})
+        other = quest_runner._sanitize_execution({"error": {"kind": "runtime_error", "message": "x", "calls": 5, "repeatedCall": "z"}})
+        self.assertEqual(other["error"], {"kind": "runtime_error", "message": "x", "line": None})
+
     def test_oversized_worker_output_is_stopped_and_classified(self):
         result = self.run_cli("def acorn_toll(acorns):\n    return 'x' * 3000000", mode="run")
         self.assertEqual(result.returncode, 0, result.stderr)

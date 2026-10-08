@@ -59,6 +59,12 @@ function sourcesFor(slug: string, challenge: Challenge, reference: string): Reco
     sources.scan = withBody(challenge.entrypoint, `        nums = args[0]\n        best = 0\n        for i in range(len(nums)):\n            best = max(best, nums[i])\n        return best`);
   }
   if (challenge.id.startsWith("boss-")) sources.infiniteLoop = withBody(challenge.entrypoint, `        steps = 1\n        while steps > 0:\n            steps += 1`);
+  if (challenge.id === "boss-old-bramblehorn") {
+    // The boss's call budget: naive recursion passes the small Run cases; recomputing it 100 times runs out of calls on
+    // n = 10 and must stop the same way (status, counts, message, replay) in both places.
+    sources.naive = withBody(challenge.entrypoint, `        def go(k):\n            if k <= 1:\n                return 1\n            return go(k - 1) + go(k - 2)\n        return go(args[0])`);
+    sources.repeatedWork = withBody(challenge.entrypoint, `        def go(k):\n            if k <= 1:\n                return 1\n            return go(k - 1) + go(k - 2)\n        answer = 0\n        for _ in range(100):\n            answer = go(args[0])\n        return answer`);
+  }
   return sources;
 }
 
@@ -94,6 +100,14 @@ test("Run in the browser matches Run on the runner for every public quest", { ti
         assert.deepEqual(comparable(browser), comparable(runner), `${challenge.id} / ${kind}`);
         if (kind === "reference") assert.equal(browser.passed, true, `${challenge.id} reference must pass`);
         if (kind === "infiniteLoop") assert.equal(browser.status, "loop_guard", `${challenge.id} loop`);
+        if (kind === "naive") assert.equal(browser.passed, true, `${challenge.id} naive recursion passes Run`);
+        if (kind === "repeatedWork") {
+          assert.equal(browser.status, "repeated_work", `${challenge.id} repeated work`);
+          const stopped = (browser.cases as { status: string; error: { calls?: number; repeatedCall?: string; repeatedCount?: number } }[]).find((item) => item.status === "repeated_work")!;
+          assert.equal(stopped.error.calls, 10_001);
+          assert.equal(stopped.error.repeatedCall, "go(1)");
+          assert.ok((stopped.error.repeatedCount ?? 0) > 1_000, `${challenge.id} repeated count`);
+        }
         if (kind === "runtimeError") {
           // Pyodide is 3.11+, so the browser always knows which expression crashed: the squiggle has columns.
           const error = (browser.cases as { error: { line?: number; col?: number; endCol?: number } }[])[0].error;

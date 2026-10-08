@@ -9,6 +9,7 @@
  * written by line k shows up on the next event.
  */
 import type { ReplayCase, TimelineEvent } from "./game-types";
+import { repeatedWorkMessage } from "./repeated-work.ts";
 
 export const STAIRS_MAX_VISIBLE = 12;
 
@@ -17,7 +18,9 @@ export type StairsOutcome =
   | { kind: "passed"; actual: unknown }
   | { kind: "wrong"; actual: unknown; expected: unknown }
   | { kind: "crash"; message: string; line?: number }
-  | { kind: "stuck"; message: string };
+  | { kind: "stuck"; message: string }
+  /** The call budget ran out (e.g. recursion without a memo): the code may be right, just far too much repeated work. */
+  | { kind: "repeated"; message: string };
 export type VarChange = { name: string; from: unknown; to: unknown; same: boolean };
 export type StairsMode = "loop" | "scroll" | "recursion" | "pouch" | "unknown";
 
@@ -278,6 +281,7 @@ export function buildStairs(replay: ReplayCase, events: TimelineEvent[], cursor:
     if (status === "passed") outcome = { kind: "passed", actual: current?.actual ?? replay.actual };
     else if (status === "wrong_answer") outcome = { kind: "wrong", actual: current?.actual ?? replay.actual, expected: current?.expected ?? replay.expected };
     else if (status === "loop_guard" || status === "over_budget") outcome = { kind: "stuck", message: replay.error?.message ?? "The code never finished." };
+    else if (status === "repeated_work") outcome = { kind: "repeated", message: repeatedWorkMessage(replay.error) };
     else outcome = { kind: "crash", message: current?.message ?? replay.error?.message ?? "The code stopped with an error.", line: replay.error?.line };
   }
 
@@ -288,6 +292,7 @@ export function buildStairs(replay: ReplayCase, events: TimelineEvent[], cursor:
   const fallen = jump as StairJump | null;
   if (outcome?.kind === "crash") caption = `The knight fell on step ${failedStep}: ${outcome.message}`;
   else if (outcome?.kind === "stuck") caption = `The knight is stuck on step ${failedStep}: the loop never moved on.`;
+  else if (outcome?.kind === "repeated") caption = outcome.message;
   else if (outcome?.kind === "wrong") caption = `Reached the summit with ${formatCount(num(outcome.actual))} routes, but the answer is ${formatCount(num(outcome.expected))}.`;
   else if (outcome?.kind === "passed") caption = `Summit! ${formatCount(num(outcome.actual) ?? steps[top] ?? null)} routes to step ${top}.`;
   else if (fallen) caption = `Step ${fallen.to}: a 1-hop from step ${fallen.oneFrom} (${formatCount(fallen.oneValue)}) + a 2-jump from step ${fallen.twoFrom} (${formatCount(fallen.twoValue)}) = ${formatCount(fallen.sum)} routes.`;

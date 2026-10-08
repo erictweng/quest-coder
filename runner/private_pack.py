@@ -217,8 +217,12 @@ def validate_private_pack(pack: Any) -> dict[str, Any]:
         budget = challenge.get("budget", {})
         if not isinstance(budget, dict):
             raise PrivatePackError(f"private pack challenge {challenge_id} budget must be an object")
-        if budget.get("enabled") and budget.get("unit", "array_read") not in {"array_read", "array_open"}:
-            raise PrivatePackError(f"private pack challenge {challenge_id} budget unit must be array_read or array_open")
+        if budget.get("enabled") and budget.get("unit", "array_read") not in {"array_read", "array_open", "call"}:
+            raise PrivatePackError(f"private pack challenge {challenge_id} budget unit must be array_read, array_open or call")
+        if budget.get("enabled") and budget.get("unit") == "call":
+            limit = budget.get("absoluteLimit")
+            if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= 1_000_000:
+                raise PrivatePackError(f"private pack challenge {challenge_id} call budget needs an absoluteLimit from 1 to 1000000")
         found[challenge_id] = challenge
     if set(found) != allowed_ids:
         raise PrivatePackError("private pack must define every allowed challenge exactly once")

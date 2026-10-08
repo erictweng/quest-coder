@@ -19,6 +19,7 @@ const RESULT_WORDS: Record<AttemptRecord["status"], string> = {
   over_budget: "Too slow",
   loop_guard: "Loop never ended",
   off_end_read: "Read past the end",
+  repeated_work: "Too much repeated work",
   internal_error: "Runner error"
 };
 const WEEKDAYS = ["Mon", "", "Wed", "", "Fri", "", ""];
