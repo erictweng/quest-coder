@@ -1,0 +1,1571 @@
+{
+  "config": {
+    "argv": [
+      "/Users/aibert/.hermes/node/bin/node",
+      "/Users/aibert/projects/quest-coder-tutorial-workflow/node_modules/.bin/playwright",
+      "test",
+      "--config",
+      "playwright.tutorial.config.ts"
+    ],
+    "configFile": "/Users/aibert/projects/quest-coder-tutorial-workflow/playwright.tutorial.config.ts",
+    "rootDir": "/Users/aibert/projects/quest-coder-tutorial-workflow/tests/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/aibert/projects/quest-coder-tutorial-workflow/.data/tutorial-workflow-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "tutorial-desktop",
+        "name": "tutorial-desktop",
+        "testDir": "/Users/aibert/projects/quest-coder-tutorial-workflow/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "/tutorial-workflow\\.spec\\.ts/"
+        ],
+        "timeout": 600000
+      },
+      {
+        "outputDir": "/Users/aibert/projects/quest-coder-tutorial-workflow/.data/tutorial-workflow-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "tutorial-phone",
+        "name": "tutorial-phone",
+        "testDir": "/Users/aibert/projects/quest-coder-tutorial-workflow/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "/tutorial-workflow\\.spec\\.ts/"
+        ],
+        "timeout": 600000
+      },
+      {
+        "outputDir": "/Users/aibert/projects/quest-coder-tutorial-workflow/.data/tutorial-workflow-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "tutorial-regression",
+        "name": "tutorial-regression",
+        "testDir": "/Users/aibert/projects/quest-coder-tutorial-workflow/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "/(forest-continuity|tutorial-island|picky-dragon|wobblesworth|masquerade|royal-joust|numerology-goblin|fresh-editor|browser-run)\\.spec\\.ts/"
+        ],
+        "timeout": 600000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": ".data/tutorial-workflow-evidence/browser-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.63.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "tutorial-workflow.spec.ts",
+      "file": "tutorial-workflow.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "all28: integrated semantic frames, Notebook, gate, no progress, overflow and errors",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tutorial-desktop",
+              "projectName": "tutorial-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 128352,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T04:48:21.864Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c7b1eebe74efef4f24cb-72a9411f2c1fc6f75a12",
+          "file": "tutorial-workflow.spec.ts",
+          "line": 37,
+          "column": 1
+        },
+        {
+          "title": "keyboard, reduced motion, pause, focus return, persistence and idle saves",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tutorial-desktop",
+              "projectName": "tutorial-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 16103,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T04:50:30.283Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c7b1eebe74efef4f24cb-dfdac0bf225d41e33c4b",
+          "file": "tutorial-workflow.spec.ts",
+          "line": 86,
+          "column": 1
+        },
+        {
+          "title": "all28: only real passing Submit clears and shows each approved payoff",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tutorial-desktop",
+              "projectName": "tutorial-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 88185,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T04:50:46.390Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c7b1eebe74efef4f24cb-b15abcc50f6d7455e353",
+          "file": "tutorial-workflow.spec.ts",
+          "line": 121,
+          "column": 1
+        },
+        {
+          "title": "all28: integrated semantic frames, Notebook, gate, no progress, overflow and errors",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tutorial-phone",
+              "projectName": "tutorial-phone",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 141988,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T04:52:14.832Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c7b1eebe74efef4f24cb-7a754d883a4e23643740",
+          "file": "tutorial-workflow.spec.ts",
+          "line": 37,
+          "column": 1
+        },
+        {
+          "title": "keyboard, reduced motion, pause, focus return, persistence and idle saves",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tutorial-phone",
+              "projectName": "tutorial-phone",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 16949,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T04:54:36.891Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c7b1eebe74efef4f24cb-fce73f1ff49d4922af44",
+          "file": "tutorial-workflow.spec.ts",
+          "line": 86,
+          "column": 1
+        },
+        {
+          "title": "all28: only real passing Submit clears and shows each approved payoff",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tutorial-phone",
+              "projectName": "tutorial-phone",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 94875,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T04:54:53.844Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c7b1eebe74efef4f24cb-51383b3857e8584e7e66",
+          "file": "tutorial-workflow.spec.ts",
+          "line": 121,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "browser-run.spec.ts",
+      "file": "browser-run.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "Run basic grades in the browser: results and the replay without calling the server",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tutorial-regression",
+              "projectName": "tutorial-regression",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2749,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T04:56:28.959Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7566e3eb4b4e66314b70-e8a938ca71a20ecba90f",
+          "file": "browser-run.spec.ts",
+          "line": 26,
+          "column": 1
+        },
+        {
+          "title": "an infinite loop is stopped and the next Run still works",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tutorial-regression",
+              "projectName": "tutorial-regression",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7033,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T04:56:31.781Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7566e3eb4b4e66314b70-6ee30fcb5c8ecf0e575a",
+          "file": "browser-run.spec.ts",
+          "line": 48,
+          "column": 1
+        },
+        {
+          "title": "if Python can't load, Run falls back to the server runner",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tutorial-regression",
+              "projectName": "tutorial-regression",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1950,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T04:56:38.818Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7566e3eb4b4e66314b70-3be85319d14309ae30da",
+          "file": "browser-run.spec.ts",
+          "line": 62,
+          "column": 1
+        },
+        {
+          "title": "only Submit counts toward the streak; Run basic doesn't",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tutorial-regression",
+              "projectName": "tutorial-regression",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3276,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T04:56:40.772Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7566e3eb4b4e66314b70-dcff9195d4eed3972e38",
+          "file": "browser-run.spec.ts",
+          "line": 73,
+          "column": 1
+        },
+        {
+          "title": "the server's Run fallback no longer counts toward the streak",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tutorial-regression",
+              "projectName": "tutorial-regression",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1999,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T04:56:44.053Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7566e3eb4b4e66314b70-7831ad4d7d7dafb64974",
+          "file": "browser-run.spec.ts",
+          "line": 93,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "forest-continuity.spec.ts",
+      "file": "forest-continuity.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "worked example 1920: stills, controls, success-only finale and submitted handoff",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tutorial-regression",
+              "projectName": "tutorial-regression",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 12005,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T04:56:46.087Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "51cc57c7b6eb265e03eb-6853c3f1a80936f8f808",
+          "file": "forest-continuity.spec.ts",
+          "line": 26,
+          "column": 33
+        },
+        {
+          "title": "worked example 390: stills, controls, success-only finale and submitted handoff",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tutorial-regression",
+              "projectName": "tutorial-regression",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 12078,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T04:56:58.097Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "51cc57c7b6eb265e03eb-589b37d7419661298122",
+          "file": "forest-continuity.spec.ts",
+          "line": 26,
+          "column": 33
+        },
+        {
+          "title": "worked example keyboard loop, Done, focus restoration and idle persistence",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tutorial-regression",
+              "projectName": "tutorial-regression",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 12196,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T04:57:10.178Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "51cc57c7b6eb265e03eb-b53b7378636201ff19cf",
+          "file": "forest-continuity.spec.ts",
+          "line": 83,
+          "column": 1
+        },
+        {
+          "title": "optional Play advances naturally, Pause freezes motion, Replay resets",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tutorial-regression",
+              "projectName": "tutorial-regression",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 51626,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T04:57:22.379Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "51cc57c7b6eb265e03eb-3b0371d1497b4178811e",
+          "file": "forest-continuity.spec.ts",
+          "line": 115,
+          "column": 1
+        },
+        {
+          "title": "Forest quest transitions appear after Submit, never basic Run; Mallow teaches row 2",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tutorial-regression",
+              "projectName": "tutorial-regression",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 11829,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T04:58:14.008Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "51cc57c7b6eb265e03eb-6a1f1788caa56e6ac0f2",
+          "file": "forest-continuity.spec.ts",
+          "line": 136,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "fresh-editor.spec.ts",
+      "file": "fresh-editor.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "opening a quest starts fresh; Continue picks the last attempt back up, even after a reload",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tutorial-regression",
+              "projectName": "tutorial-regression",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4714,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T04:58:25.846Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f972f2b1e36d05cdbab9-127897a6f3cc6f5d7872",
+          "file": "fresh-editor.spec.ts",
+          "line": 35,
+          "column": 1
+        },
+        {
+          "title": "Replay on a cleared quest opens a fresh editor, and the earlier Submit is still in the Log",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tutorial-regression",
+              "projectName": "tutorial-regression",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2886,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T04:58:30.564Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f972f2b1e36d05cdbab9-7c522caedc76bb321c8f",
+          "file": "fresh-editor.spec.ts",
+          "line": 69,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "masquerade.spec.ts",
+      "file": "masquerade.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "the Masquerade opens after Wobblesworth's boss, is graded in order, pays 100 XP / 33 Gold, no Shard, then opens the Joust",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tutorial-regression",
+              "projectName": "tutorial-regression",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 13502,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T04:58:33.458Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5d7e54b1bf337db7ada0-3245fb0e2d253eb55954",
+          "file": "masquerade.spec.ts",
+          "line": 31,
+          "column": 1
+        },
+        {
+          "title": "looking only ahead of each guest fails The Prize of Originality; a tally book in any style passes",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tutorial-regression",
+              "projectName": "tutorial-regression",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 13260,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T04:58:46.963Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5d7e54b1bf337db7ada0-6e90a92ad8179d7b02fc",
+          "file": "masquerade.spec.ts",
+          "line": 46,
+          "column": 1
+        },
+        {
+          "title": "fill-in quests mark their ✏️ lines; Quest 5 comes with the tally book written; the boss opens with only the def line",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tutorial-regression",
+              "projectName": "tutorial-regression",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 12655,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T04:59:00.226Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5d7e54b1bf337db7ada0-b3fcc050a43e4d039204",
+          "file": "masquerade.spec.ts",
+          "line": 63,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "numerology-goblin.spec.ts",
+      "file": "numerology-goblin.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "the Goblin opens after the Dragon's boss, is graded in order and pays 80 XP / 27 Gold, no Shard",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tutorial-regression",
+              "projectName": "tutorial-regression",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 9617,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T04:59:39.219Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6b0e96499ab664c75fcb-11a36573914f892fcca4",
+          "file": "numerology-goblin.spec.ts",
+          "line": 29,
+          "column": 1
+        },
+        {
+          "title": "adding the digits only once fails The Shrinking Spell; Grizzle's secret needs its 0 guard",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tutorial-regression",
+              "projectName": "tutorial-regression",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 9228,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T04:59:48.906Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6b0e96499ab664c75fcb-b7f94fad16374a0dfa00",
+          "file": "numerology-goblin.spec.ts",
+          "line": 44,
+          "column": 1
+        },
+        {
+          "title": "fill-in quests mark their ✏️ lines; the stew is submitted from the editor; the boss opens with only the def line",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tutorial-regression",
+              "projectName": "tutorial-regression",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 11703,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T04:59:58.138Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6b0e96499ab664c75fcb-d239885264ae13f793b1",
+          "file": "numerology-goblin.spec.ts",
+          "line": 59,
+          "column": 1
+        },
+        {
+          "title": "preview mode: Campaigns lists the Goblin as an optional side boss after the questlines",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tutorial-regression",
+              "projectName": "tutorial-regression",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1206,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T05:00:09.847Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6b0e96499ab664c75fcb-919334a0e387959e1c10",
+          "file": "numerology-goblin.spec.ts",
+          "line": 86,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "picky-dragon.spec.ts",
+      "file": "picky-dragon.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "the Dragon questline is graded in order, pays 60 XP / 20 Gold and no Shard, then opens Questline 2",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tutorial-regression",
+              "projectName": "tutorial-regression",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5103,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T05:00:11.066Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8beb386d678d4661025e-4ee95e757bc563ee5e24",
+          "file": "picky-dragon.spec.ts",
+          "line": 25,
+          "column": 1
+        },
+        {
+          "title": "a count that never restarts per chest fails The Big Pick",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tutorial-regression",
+              "projectName": "tutorial-regression",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4254,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T05:00:16.174Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8beb386d678d4661025e-b170f5fb76382744ec0e",
+          "file": "picky-dragon.spec.ts",
+          "line": 44,
+          "column": 1
+        },
+        {
+          "title": "fill-in quests mark their ✏️ lines in blue; the boss opens with only the def line; the replay is the queue",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tutorial-regression",
+              "projectName": "tutorial-regression",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8198,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T05:00:20.432Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8beb386d678d4661025e-2c006ac02067f92d23d4",
+          "file": "picky-dragon.spec.ts",
+          "line": 54,
+          "column": 1
+        },
+        {
+          "title": "preview mode: the island shows Questline 1 first and the Joust as Questline 4",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tutorial-regression",
+              "projectName": "tutorial-regression",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 975,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T05:00:28.634Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8beb386d678d4661025e-7d569472d0b93b1aed75",
+          "file": "picky-dragon.spec.ts",
+          "line": 84,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "royal-joust.spec.ts",
+      "file": "royal-joust.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "the Joust questline is graded in order and its boss pays the island's only Shard",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tutorial-regression",
+              "projectName": "tutorial-regression",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 19632,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T05:00:29.620Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "0dd83037163b6e960745-438cb6022ec833f45a72",
+          "file": "royal-joust.spec.ts",
+          "line": 48,
+          "column": 1
+        },
+        {
+          "title": "a wrong-order combo fails the Grand Tournament",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tutorial-regression",
+              "projectName": "tutorial-regression",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 19898,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T05:00:49.256Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "0dd83037163b6e960745-9e49d46ac9fc4082c1d0",
+          "file": "royal-joust.spec.ts",
+          "line": 68,
+          "column": 1
+        },
+        {
+          "title": "a fill-in quest opens with its ✏️ line marked in blue; the boss opens with only the def line",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tutorial-regression",
+              "projectName": "tutorial-regression",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 15558,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T05:01:09.157Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "0dd83037163b6e960745-eb5dc9b9e40ea2c9ea8a",
+          "file": "royal-joust.spec.ts",
+          "line": 78,
+          "column": 1
+        },
+        {
+          "title": "preview mode: a new player chooses Tutorial Island and lands on its first questline in Campaigns",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tutorial-regression",
+              "projectName": "tutorial-regression",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4209,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T05:01:24.718Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "0dd83037163b6e960745-8a4332f4ec575fd55216",
+          "file": "royal-joust.spec.ts",
+          "line": 99,
+          "column": 1
+        },
+        {
+          "title": "preview mode: Jump right in stays on the map; existing players are never asked",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tutorial-regression",
+              "projectName": "tutorial-regression",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5216,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T05:01:28.932Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "0dd83037163b6e960745-c0491aed4dd3ae7eeac8",
+          "file": "royal-joust.spec.ts",
+          "line": 126,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "tutorial-island.spec.ts",
+      "file": "tutorial-island.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "the first-login choice is stored once on the account (server-owned, a second answer is ignored)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tutorial-regression",
+              "projectName": "tutorial-regression",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 584,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T05:01:34.160Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2f414085d4c4cac93012-769c818540315369d025",
+          "file": "tutorial-island.spec.ts",
+          "line": 20,
+          "column": 1
+        },
+        {
+          "title": "released: without preview mode, new players are asked once and the island shows on the map, Campaigns and Quests",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tutorial-regression",
+              "projectName": "tutorial-regression",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2673,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T05:01:34.751Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2f414085d4c4cac93012-c4c08617318c491187ae",
+          "file": "tutorial-island.spec.ts",
+          "line": 33,
+          "column": 1
+        },
+        {
+          "title": "with no island questline released, new players aren't asked and the island stays off the map and Campaigns",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "an island questline is released",
+                  "location": {
+                    "file": "/Users/aibert/projects/quest-coder-tutorial-workflow/tests/e2e/tutorial-island.spec.ts",
+                    "line": 59,
+                    "column": 8
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "tutorial-regression",
+              "projectName": "tutorial-regression",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "skipped",
+                  "duration": 173,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T05:01:37.429Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "an island questline is released",
+                      "location": {
+                        "file": "/Users/aibert/projects/quest-coder-tutorial-workflow/tests/e2e/tutorial-island.spec.ts",
+                        "line": 59,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "2f414085d4c4cac93012-7138a1135681a1ee5269",
+          "file": "tutorial-island.spec.ts",
+          "line": 58,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "wobblesworth.spec.ts",
+      "file": "wobblesworth.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "Wobblesworth opens after the Dragon's boss, is graded in order and pays 80 XP / 27 Gold, no Shard",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tutorial-regression",
+              "projectName": "tutorial-regression",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8265,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T04:59:12.889Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "77874dc79bcab88027fd-058ab8b55215a58760b2",
+          "file": "wobblesworth.spec.ts",
+          "line": 28,
+          "column": 1
+        },
+        {
+          "title": "checking only one axis fails Is He Home Yet?; the counting shortcut passes",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tutorial-regression",
+              "projectName": "tutorial-regression",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8069,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T04:59:21.158Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "77874dc79bcab88027fd-1717ea8afa7e4a9c6c53",
+          "file": "wobblesworth.spec.ts",
+          "line": 41,
+          "column": 1
+        },
+        {
+          "title": "fill-in quests mark their ✏️ lines; a pair answer runs in the editor; the boss opens with only the def line",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "tutorial-regression",
+              "projectName": "tutorial-regression",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 9577,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T04:59:29.231Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "77874dc79bcab88027fd-532992fea82c151b6e83",
+          "file": "wobblesworth.spec.ts",
+          "line": 54,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-10-08T04:48:20.969Z",
+    "duration": 796712.74,
+    "expected": 39,
+    "skipped": 1,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

@@ -1,0 +1,386 @@
+[WebServer] runner-service: "GET /healthz HTTP/1.1" 200 -
+[WebServer] runner-service: "GET /ready HTTP/1.1" 200 -
+
+Running 40 tests using 1 worker
+
+[WebServer] (node:56781) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+  ✓   1 [tutorial-desktop] › tests/e2e/tutorial-workflow.spec.ts:37:1 › all28: integrated semantic frames, Notebook, gate, no progress, overflow and errors (2.1m)
+  ✓   2 [tutorial-desktop] › tests/e2e/tutorial-workflow.spec.ts:86:1 › keyboard, reduced motion, pause, focus return, persistence and idle saves (16.1s)
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+  ✓   3 [tutorial-desktop] › tests/e2e/tutorial-workflow.spec.ts:121:1 › all28: only real passing Submit clears and shows each approved payoff (1.5m)
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+  ✓   4 [tutorial-phone] › tests/e2e/tutorial-workflow.spec.ts:37:1 › all28: integrated semantic frames, Notebook, gate, no progress, overflow and errors (2.4m)
+  ✓   5 [tutorial-phone] › tests/e2e/tutorial-workflow.spec.ts:86:1 › keyboard, reduced motion, pause, focus return, persistence and idle saves (16.9s)
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+  ✓   6 [tutorial-phone] › tests/e2e/tutorial-workflow.spec.ts:121:1 › all28: only real passing Submit clears and shows each approved payoff (1.6m)
+  ✓   7 [tutorial-regression] › tests/e2e/browser-run.spec.ts:26:1 › Run basic grades in the browser: results and the replay without calling the server (2.7s)
+  ✓   8 [tutorial-regression] › tests/e2e/browser-run.spec.ts:48:1 › an infinite loop is stopped and the next Run still works (7.0s)
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+  ✓   9 [tutorial-regression] › tests/e2e/browser-run.spec.ts:62:1 › if Python can't load, Run falls back to the server runner (1.9s)
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+  ✓  10 [tutorial-regression] › tests/e2e/browser-run.spec.ts:73:1 › only Submit counts toward the streak; Run basic doesn't (3.3s)
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+  ✓  11 [tutorial-regression] › tests/e2e/browser-run.spec.ts:93:1 › the server's Run fallback no longer counts toward the streak (2.0s)
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+  ✓  12 [tutorial-regression] › tests/e2e/forest-continuity.spec.ts:26:33 › worked example 1920: stills, controls, success-only finale and submitted handoff (12.0s)
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+  ✓  13 [tutorial-regression] › tests/e2e/forest-continuity.spec.ts:26:33 › worked example 390: stills, controls, success-only finale and submitted handoff (12.1s)
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+  ✓  14 [tutorial-regression] › tests/e2e/forest-continuity.spec.ts:83:1 › worked example keyboard loop, Done, focus restoration and idle persistence (12.2s)
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+  ✓  15 [tutorial-regression] › tests/e2e/forest-continuity.spec.ts:115:1 › optional Play advances naturally, Pause freezes motion, Replay resets (51.6s)
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+  ✓  16 [tutorial-regression] › tests/e2e/forest-continuity.spec.ts:136:1 › Forest quest transitions appear after Submit, never basic Run; Mallow teaches row 2 (11.8s)
+  ✓  17 [tutorial-regression] › tests/e2e/fresh-editor.spec.ts:35:1 › opening a quest starts fresh; Continue picks the last attempt back up, even after a reload (4.7s)
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+  ✓  18 [tutorial-regression] › tests/e2e/fresh-editor.spec.ts:69:1 › Replay on a cleared quest opens a fresh editor, and the earlier Submit is still in the Log (2.9s)
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+  ✓  19 [tutorial-regression] › tests/e2e/masquerade.spec.ts:31:1 › the Masquerade opens after Wobblesworth's boss, is graded in order, pays 100 XP / 33 Gold, no Shard, then opens the Joust (13.5s)
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+  ✓  20 [tutorial-regression] › tests/e2e/masquerade.spec.ts:46:1 › looking only ahead of each guest fails The Prize of Originality; a tally book in any style passes (13.3s)
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+  ✓  21 [tutorial-regression] › tests/e2e/masquerade.spec.ts:63:1 › fill-in quests mark their ✏️ lines; Quest 5 comes with the tally book written; the boss opens with only the def line (12.7s)
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+  ✓  22 [tutorial-regression] › tests/e2e/wobblesworth.spec.ts:28:1 › Wobblesworth opens after the Dragon's boss, is graded in order and pays 80 XP / 27 Gold, no Shard (8.3s)
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+  ✓  23 [tutorial-regression] › tests/e2e/wobblesworth.spec.ts:41:1 › checking only one axis fails Is He Home Yet?; the counting shortcut passes (8.1s)
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+  ✓  24 [tutorial-regression] › tests/e2e/wobblesworth.spec.ts:54:1 › fill-in quests mark their ✏️ lines; a pair answer runs in the editor; the boss opens with only the def line (9.6s)
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+  ✓  25 [tutorial-regression] › tests/e2e/numerology-goblin.spec.ts:29:1 › the Goblin opens after the Dragon's boss, is graded in order and pays 80 XP / 27 Gold, no Shard (9.6s)
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+  ✓  26 [tutorial-regression] › tests/e2e/numerology-goblin.spec.ts:44:1 › adding the digits only once fails The Shrinking Spell; Grizzle's secret needs its 0 guard (9.2s)
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+  ✓  27 [tutorial-regression] › tests/e2e/numerology-goblin.spec.ts:59:1 › fill-in quests mark their ✏️ lines; the stew is submitted from the editor; the boss opens with only the def line (11.7s)
+  ✓  28 [tutorial-regression] › tests/e2e/numerology-goblin.spec.ts:86:1 › preview mode: Campaigns lists the Goblin as an optional side boss after the questlines (1.2s)
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+  ✓  29 [tutorial-regression] › tests/e2e/picky-dragon.spec.ts:25:1 › the Dragon questline is graded in order, pays 60 XP / 20 Gold and no Shard, then opens Questline 2 (5.1s)
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+  ✓  30 [tutorial-regression] › tests/e2e/picky-dragon.spec.ts:44:1 › a count that never restarts per chest fails The Big Pick (4.3s)
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+  ✓  31 [tutorial-regression] › tests/e2e/picky-dragon.spec.ts:54:1 › fill-in quests mark their ✏️ lines in blue; the boss opens with only the def line; the replay is the queue (8.2s)
+  ✓  32 [tutorial-regression] › tests/e2e/picky-dragon.spec.ts:84:1 › preview mode: the island shows Questline 1 first and the Joust as Questline 4 (975ms)
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+  ✓  33 [tutorial-regression] › tests/e2e/royal-joust.spec.ts:48:1 › the Joust questline is graded in order and its boss pays the island's only Shard (19.6s)
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+  ✓  34 [tutorial-regression] › tests/e2e/royal-joust.spec.ts:68:1 › a wrong-order combo fails the Grand Tournament (19.9s)
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+  ✓  35 [tutorial-regression] › tests/e2e/royal-joust.spec.ts:78:1 › a fill-in quest opens with its ✏️ line marked in blue; the boss opens with only the def line (15.6s)
+  ✓  36 [tutorial-regression] › tests/e2e/royal-joust.spec.ts:99:1 › preview mode: a new player chooses Tutorial Island and lands on its first questline in Campaigns (4.2s)
+[WebServer] runner-service: "POST /v1/runs HTTP/1.1" 200 -
+  ✓  37 [tutorial-regression] › tests/e2e/royal-joust.spec.ts:126:1 › preview mode: Jump right in stays on the map; existing players are never asked (5.2s)
+  ✓  38 [tutorial-regression] › tests/e2e/tutorial-island.spec.ts:20:1 › the first-login choice is stored once on the account (server-owned, a second answer is ignored) (584ms)
+  ✓  39 [tutorial-regression] › tests/e2e/tutorial-island.spec.ts:33:1 › released: without preview mode, new players are asked once and the island shows on the map, Campaigns and Quests (2.7s)
+  -  40 [tutorial-regression] › tests/e2e/tutorial-island.spec.ts:58:1 › with no island questline released, new players aren't asked and the island stays off the map and Campaigns
+
+  1 skipped
+  39 passed (13.3m)

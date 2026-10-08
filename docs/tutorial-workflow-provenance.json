@@ -1,0 +1,125 @@
+{
+  "base": "c838ea6",
+  "batches": [
+    {
+      "batch": 1,
+      "sha256": "0e2bc57905bd7a485f43453fa7bfea4f33133b98bef2dad9310708519f57c453",
+      "ids": [
+        "dragon-chests-wanted",
+        "dragon-count-one-chest",
+        "dragon-ooh-shiny"
+      ]
+    },
+    {
+      "batch": 2,
+      "sha256": "01009f89d63e63c152c312c5015a0acaa878883ef8b5defef335a95fdd0b848a",
+      "ids": [
+        "dragon-whole-queue",
+        "boss-big-pick",
+        "goblin-peek-last-coin"
+      ]
+    },
+    {
+      "batch": 3,
+      "sha256": "d201a293fd308a11d8403328b5b1e3665a3b15620f169f184fc680443e1ce2b9",
+      "ids": [
+        "goblin-snip",
+        "goblin-digit-stew",
+        "goblin-tax-form"
+      ]
+    },
+    {
+      "batch": 4,
+      "sha256": "43f737a971064c2212a216c2c6af69cdda93e572c80c289378fb6ac9fdde84ed",
+      "ids": [
+        "goblin-digits-divide",
+        "boss-shrinking-spell",
+        "wobble-read-dance-card"
+      ]
+    },
+    {
+      "batch": 5,
+      "sha256": "a87b5f036ba920a5b73febfa7ffeff2c0e042db9898196369a586a0589f9d73c",
+      "ids": [
+        "wobble-so-many-lefts",
+        "wobble-one-step",
+        "wobble-whole-dance"
+      ]
+    },
+    {
+      "batch": 6,
+      "sha256": "2b5f7221dbf8c35c36d7dc2909aaafd10862dedba00f3d3b1b338c7bfe721e89",
+      "ids": [
+        "boss-home-yet",
+        "masq-mirror-spell",
+        "masq-how-many-dukes"
+      ]
+    },
+    {
+      "batch": 7,
+      "sha256": "9cb0095c9fc2a688678ea34b1f80d65560ed14d0d4abc38cf3d7c5e68b3f5c65",
+      "ids": [
+        "masq-tally-book",
+        "masq-every-letter",
+        "masq-one-of-a-kind"
+      ]
+    },
+    {
+      "batch": 8,
+      "sha256": "9ce36fe05736e2c3b5a2da9b9814112a3450bb7cb444998a43a9dc748dcfa801",
+      "ids": [
+        "boss-prize-originality",
+        "joust-read-the-shout",
+        "joust-write-it-down"
+      ]
+    },
+    {
+      "batch": 9,
+      "sha256": "60cc8a9bbc30ec437217a703dc6242d6ac04a543de37e966d714fb36deeb02d2",
+      "ids": [
+        "joust-doesnt-count",
+        "joust-crowd-goes-wild",
+        "joust-combo"
+      ]
+    },
+    {
+      "batch": 10,
+      "sha256": "1566e82aa285a83bb416dbb3854424ea1b939a5b033a29e828bcc374c902df2b",
+      "ids": [
+        "boss-grand-tournament"
+      ]
+    }
+  ],
+  "ids": [
+    "boss-big-pick",
+    "boss-grand-tournament",
+    "boss-home-yet",
+    "boss-prize-originality",
+    "boss-shrinking-spell",
+    "dragon-chests-wanted",
+    "dragon-count-one-chest",
+    "dragon-ooh-shiny",
+    "dragon-whole-queue",
+    "goblin-digit-stew",
+    "goblin-digits-divide",
+    "goblin-peek-last-coin",
+    "goblin-snip",
+    "goblin-tax-form",
+    "joust-combo",
+    "joust-crowd-goes-wild",
+    "joust-doesnt-count",
+    "joust-read-the-shout",
+    "joust-write-it-down",
+    "masq-every-letter",
+    "masq-how-many-dukes",
+    "masq-mirror-spell",
+    "masq-one-of-a-kind",
+    "masq-tally-book",
+    "wobble-one-step",
+    "wobble-read-dance-card",
+    "wobble-so-many-lefts",
+    "wobble-whole-dance"
+  ],
+  "examples": 68,
+  "frames": 471
+}
