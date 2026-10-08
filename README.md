@@ -71,4 +71,4 @@ npm audit --omit=dev
 - Never expose the runner token through `NEXT_PUBLIC_*` variables.
 - Do not deploy durable SQLite on an ephemeral serverless filesystem; mount a durable volume or replace the repository with a managed database before multi-instance hosting.
 
-See `docs/PRIVATE_RUNNER_PACK.md`, `docs/DEPLOYMENT.md`, `docs/SECURITY_REVIEW.md`, `docs/RELEASE_VERIFICATION.md`, and `docs/TRUSTED_CLIMBING_STAIRS_SLICE.md`.
+See `docs/PRIVATE_RUNNER_PACK.md`, `docs/DEPLOYMENT.md`, `docs/SECURITY_REVIEW.md`, `docs/RELEASE_VERIFICATION.md`, and `ARCHITECTURE.md` (the progression contract that replaced `docs/archive/TRUSTED_CLIMBING_STAIRS_SLICE.md`).

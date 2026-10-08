@@ -2,7 +2,7 @@
 
 Direction: **Cyberpunk Bit** — a dark neon pixel/bit interface that sits between **Pac-Man** maze clarity and **Undertale** encounter framing, while preserving a focused coding workflow.
 
-This document expands `docs/UI_UX_REDESIGN_BRIEF.md` into the active flow, aesthetic, and color scheme. The detailed design doctrine lives in `docs/CYBERPUNK_BIT_AESTHETIC.md`.
+This document expands `docs/archive/UI_UX_REDESIGN_BRIEF.md` into the active flow, aesthetic, and color scheme. The detailed design doctrine lives in `docs/archive/CYBERPUNK_BIT_AESTHETIC.md`.
 
 ## Product feeling
 

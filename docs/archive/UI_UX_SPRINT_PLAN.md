@@ -2,9 +2,9 @@
 
 Source docs:
 
-- `docs/FRONTEND_REDESIGN_PRD.md`
-- `docs/UI_UX_FLOW_AND_AESTHETIC.md`
-- `docs/UI_UX_REDESIGN_BRIEF.md`
+- `docs/archive/FRONTEND_REDESIGN_PRD.md`
+- `docs/archive/UI_UX_FLOW_AND_AESTHETIC.md`
+- `docs/archive/UI_UX_REDESIGN_BRIEF.md`
 
 Routing rule: all UI/UX updates and documentation should be routed to Discord channel `1555044301363355658` (`quest-coder-ux-ui`) when send-message tooling is available.
 
