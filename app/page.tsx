@@ -60,6 +60,7 @@ import { LOG_WIDTH_DEFAULT, LOG_WIDTH_MIN, ResizeHandle } from "../components/so
 import { AttemptHistory, CasesPanel } from "../components/solve/results";
 import { PUBLIC_PACKS } from "../lib/public-packs";
 import { VaultRow } from "../components/replay/vault-row";
+import { THORN_QUEST_ID } from "../lib/thorn-replay";
 import { JoustScroll } from "../components/replay/joust-scroll";
 import { buildScrollFrames, scrollPreview } from "../lib/joust-scroll";
 import { WobbleDance } from "../components/replay/wobble-dance";
@@ -307,6 +308,8 @@ export default function Home() {
   const stairsScene = PACK_BY_SLUG[activeChallenge.packSlug]?.scene.smallInputMode === "stairs" && activeChallenge.isBoss;
   // Binary-search packs draw the Spun Vault as a row of chests: the example vault before running, the replay after.
   const vaultScene = PACK_BY_SLUG[activeChallenge.packSlug]?.scene.smallInputMode === "row";
+  // Forest · Mallow's thorn steps (LC 746): the replay draws the player's own dp/memo marks on the steps.
+  const thornScene = activeChallenge.id === THORN_QUEST_ID;
   const vaultPreview = useMemo(() => {
     if (!vaultScene) return null;
     const runs = activeChallenge.tests?.run ?? [];
@@ -1565,7 +1568,7 @@ export default function Home() {
                   {result?.passed && result.execution.mode === "run" && resultMatchesCode ? <p className="mq-notice-line mq-notice-line--emerald" role="status"><b>Basic checks passed.</b> Submit all to clear this quest and unlock the next stage.</p> : null}
                 </>}
               >
-                {storyOpen && storyIntro ? <StoryStrip title={activeChallenge.title.replace(/^Boss:\s*/, "")} beats={storyIntro} onDone={() => setStoryOpen(false)} renderPicture={activeTeaching ? (index) => <TutorialTeachingScene visual={activeTeaching.story[index].visual} caption={activeTeaching.story[index].caption} /> : undefined} /> : null}
+                {storyOpen && storyIntro ? <StoryStrip title={activeChallenge.title.replace(/^Boss:\s*/, "")} beats={storyIntro} onDone={() => setStoryOpen(false)} renderPicture={activeTeaching ? (index, u) => <TutorialTeachingScene visual={activeTeaching.story[index].visual} caption={activeTeaching.story[index].caption} u={u} /> : undefined} /> : null}
                 {workedOpen ? activeTeaching ? <TutorialWorkedExample key={activeTeaching.id} lesson={activeTeaching} onDone={closeWorkedExample} /> : <BramblehornWorkedExample onDone={closeWorkedExample} /> : null}
                 {workedOpen ? null : storyOpen && storyIntro && !storyOverlay ? null : logView === "animation" && replay && !resultMatchesCode ? (
                   <p className="mq-notice-line mq-notice-line--amethyst" role="status" data-testid="replay-paused"><b>Replay paused: code changed.</b> Run again to replay this quest line by line.</p>
@@ -1579,7 +1582,7 @@ export default function Home() {
                           : <><b>▶ Submitted.</b> Watch where it goes wrong.</>}
                       </p>
                     ) : null}
-                    <ReplayView stacked showTrace={false} stairs={stairsScene} vault={vaultScene} stairsFrames={stairsFrames} scrollFrames={scrollFrames} danceScene={danceScene} queueFrames={queueFrames} cauldron={cauldron} masqFrames={masqFrames} events={events} replay={replay} stale={false} caseLabel={failedReplayLabel(result) ?? replayCaseLabel} playback={playback} activeReadIndex={activeReadIndex} vars={latestVars} mode={sceneMode} ranSource={ranSource} activeLine={activeLine} activeEvent={activeEvent} />
+                    <ReplayView stacked showTrace={false} stairs={stairsScene} vault={vaultScene} thorns={thornScene} stairsFrames={stairsFrames} scrollFrames={scrollFrames} danceScene={danceScene} queueFrames={queueFrames} cauldron={cauldron} masqFrames={masqFrames} events={events} replay={replay} stale={false} caseLabel={failedReplayLabel(result) ?? replayCaseLabel} playback={playback} activeReadIndex={activeReadIndex} vars={latestVars} mode={sceneMode} ranSource={ranSource} activeLine={activeLine} activeEvent={activeEvent} />
                   </>
                 ) : (
                   <>

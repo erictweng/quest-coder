@@ -74,16 +74,17 @@ class GeneratedPrivatePackTests(unittest.TestCase):
 
     def test_private_cases_respect_quest_constraints(self):
         by_id = {c["id"]: c["tests"]["submit"] for c in self.pack["challenges"]}
-        chains = [case["input"]["acorns"] for case in by_id["patience-squirrel-chain"]]
-        self.assertTrue(all(len(acorns) <= 50 and all(0 <= pile <= 100 for pile in acorns) for acorns in chains))
-        self.assertIn([], chains)                                  # the empty chain (base case)
-        self.assertTrue(any(len(acorns) == 50 for acorns in chains))  # the deepest chain
-        forks = [(case["input"]["r"], case["input"]["c"]) for case in by_id["patience-owls-ledger"]]
-        self.assertTrue(all(0 <= c <= r <= 30 for r, c in forks))
-        self.assertIn((30, 15), forks)                             # 155,117,520 paths: no memo, no clear
-        rows = [case["input"]["r"] for case in by_id["patience-rows-of-roots"]]
-        self.assertTrue(all(0 <= r <= 200 for r in rows))
-        self.assertIn(200, rows)
+        months = [case["input"]["n"] for case in by_id["patience-pip-nests"]]
+        self.assertTrue(all(0 <= n <= 30 for n in months))
+        self.assertIn(30, months)                                  # plain recursion still has to finish month 30
+        self.assertIn(1, months)                                   # a base case
+        nights = [case["input"]["n"] for case in by_id["patience-ulla-moths"]]
+        self.assertTrue(all(0 <= n <= 37 for n in nights))
+        self.assertIn(37, nights)                                  # billions of calls without a ledger
+        stairs = [case["input"]["cost"] for case in by_id["patience-mallow-thorns"]]
+        self.assertTrue(all(2 <= len(cost) <= 500 and all(0 <= c <= 999 for c in cost) for cost in stairs))
+        self.assertTrue(any(len(cost) == 500 for cost in stairs))  # the longest staircase
+        self.assertIn([0, 0], stairs)                              # free steps: the answer can be 0
         self.assertTrue(all(1 <= case["input"]["n"] <= 45 for case in by_id["boss-old-bramblehorn"]))
 
     def test_every_reference_solution_passes_the_generated_pack(self):

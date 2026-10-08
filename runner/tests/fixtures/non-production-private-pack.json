@@ -11,8 +11,8 @@
       },
       "challenges": [
         {
-          "id": "patience-squirrel-chain",
-          "entrypoint": "acorn_toll",
+          "id": "patience-pip-nests",
+          "entrypoint": "Solution().fib",
           "budget": {
             "enabled": false,
             "unit": "line_step",
@@ -21,223 +21,207 @@
           "tests": {
             "run": [
               {
-                "id": "one-squirrel",
+                "id": "month-4",
                 "input": {
-                  "acorns": [
-                    3
-                  ]
+                  "n": 4
                 },
                 "expected": 3
               },
               {
-                "id": "three-squirrels",
+                "id": "month-0",
                 "input": {
-                  "acorns": [
-                    2,
-                    5,
-                    1
-                  ]
+                  "n": 0
                 },
-                "expected": 8
+                "expected": 0
               },
               {
-                "id": "five-squirrels",
+                "id": "month-6",
                 "input": {
-                  "acorns": [
-                    4,
-                    0,
-                    6,
-                    2,
-                    1
-                  ]
+                  "n": 6
                 },
-                "expected": 13
+                "expected": 8
               }
             ],
             "submit": [
               {
-                "id": "one-squirrel",
+                "id": "month-4",
                 "input": {
-                  "acorns": [
-                    3
-                  ]
+                  "n": 4
                 },
                 "expected": 3
               },
               {
-                "id": "three-squirrels",
+                "id": "month-0",
                 "input": {
-                  "acorns": [
-                    2,
-                    5,
-                    1
-                  ]
+                  "n": 0
                 },
-                "expected": 8
+                "expected": 0
               },
               {
-                "id": "five-squirrels",
+                "id": "month-6",
                 "input": {
-                  "acorns": [
-                    4,
-                    0,
-                    6,
-                    2,
-                    1
-                  ]
+                  "n": 6
                 },
-                "expected": 13
+                "expected": 8
               }
             ],
-            "replayCaseId": "five-squirrels"
+            "replayCaseId": "month-6"
           }
         },
         {
-          "id": "patience-owls-ledger",
-          "entrypoint": "root_paths",
+          "id": "patience-ulla-moths",
+          "entrypoint": "Solution().tribonacci",
           "budget": {
-            "enabled": false,
-            "unit": "line_step",
+            "enabled": true,
+            "unit": "call",
+            "absoluteLimit": 1000,
             "failureMode": "hard_fail"
           },
           "tests": {
             "run": [
               {
-                "id": "fork-2-1",
+                "id": "night-4",
                 "input": {
-                  "r": 2,
-                  "c": 1
+                  "n": 4
                 },
-                "expected": 2
+                "expected": 4
               },
               {
-                "id": "fork-6-3",
+                "id": "night-0",
                 "input": {
-                  "r": 6,
-                  "c": 3
+                  "n": 0
                 },
-                "expected": 20
+                "expected": 0
               },
               {
-                "id": "fork-4-2",
+                "id": "night-7",
                 "input": {
-                  "r": 4,
-                  "c": 2
+                  "n": 7
+                },
+                "expected": 24
+              }
+            ],
+            "submit": [
+              {
+                "id": "night-4",
+                "input": {
+                  "n": 4
+                },
+                "expected": 4
+              },
+              {
+                "id": "night-0",
+                "input": {
+                  "n": 0
+                },
+                "expected": 0
+              },
+              {
+                "id": "night-7",
+                "input": {
+                  "n": 7
+                },
+                "expected": 24
+              }
+            ],
+            "replayCaseId": "night-7"
+          }
+        },
+        {
+          "id": "patience-mallow-thorns",
+          "entrypoint": "Solution().minCostClimbingStairs",
+          "budget": {
+            "enabled": true,
+            "unit": "call",
+            "absoluteLimit": 5000,
+            "failureMode": "hard_fail"
+          },
+          "tests": {
+            "run": [
+              {
+                "id": "steps-4-9-2",
+                "input": {
+                  "cost": [
+                    4,
+                    9,
+                    2
+                  ]
+                },
+                "expected": 6
+              },
+              {
+                "id": "steps-10-15-20",
+                "input": {
+                  "cost": [
+                    10,
+                    15,
+                    20
+                  ]
+                },
+                "expected": 15
+              },
+              {
+                "id": "steps-ten",
+                "input": {
+                  "cost": [
+                    1,
+                    100,
+                    1,
+                    1,
+                    1,
+                    100,
+                    1,
+                    1,
+                    100,
+                    1
+                  ]
                 },
                 "expected": 6
               }
             ],
             "submit": [
               {
-                "id": "fork-2-1",
+                "id": "steps-4-9-2",
                 "input": {
-                  "r": 2,
-                  "c": 1
+                  "cost": [
+                    4,
+                    9,
+                    2
+                  ]
                 },
-                "expected": 2
+                "expected": 6
               },
               {
-                "id": "fork-6-3",
+                "id": "steps-10-15-20",
                 "input": {
-                  "r": 6,
-                  "c": 3
+                  "cost": [
+                    10,
+                    15,
+                    20
+                  ]
                 },
-                "expected": 20
+                "expected": 15
               },
               {
-                "id": "fork-4-2",
+                "id": "steps-ten",
                 "input": {
-                  "r": 4,
-                  "c": 2
+                  "cost": [
+                    1,
+                    100,
+                    1,
+                    1,
+                    1,
+                    100,
+                    1,
+                    1,
+                    100,
+                    1
+                  ]
                 },
                 "expected": 6
               }
             ],
-            "replayCaseId": "fork-4-2"
-          }
-        },
-        {
-          "id": "patience-rows-of-roots",
-          "entrypoint": "root_row",
-          "budget": {
-            "enabled": false,
-            "unit": "line_step",
-            "failureMode": "hard_fail"
-          },
-          "tests": {
-            "run": [
-              {
-                "id": "row-0",
-                "input": {
-                  "r": 0
-                },
-                "expected": [
-                  1
-                ]
-              },
-              {
-                "id": "row-2",
-                "input": {
-                  "r": 2
-                },
-                "expected": [
-                  1,
-                  2,
-                  1
-                ]
-              },
-              {
-                "id": "row-5",
-                "input": {
-                  "r": 5
-                },
-                "expected": [
-                  1,
-                  5,
-                  10,
-                  10,
-                  5,
-                  1
-                ]
-              }
-            ],
-            "submit": [
-              {
-                "id": "row-0",
-                "input": {
-                  "r": 0
-                },
-                "expected": [
-                  1
-                ]
-              },
-              {
-                "id": "row-2",
-                "input": {
-                  "r": 2
-                },
-                "expected": [
-                  1,
-                  2,
-                  1
-                ]
-              },
-              {
-                "id": "row-5",
-                "input": {
-                  "r": 5
-                },
-                "expected": [
-                  1,
-                  5,
-                  10,
-                  10,
-                  5,
-                  1
-                ]
-              }
-            ],
-            "replayCaseId": "row-5"
+            "replayCaseId": "steps-ten"
           }
         },
         {

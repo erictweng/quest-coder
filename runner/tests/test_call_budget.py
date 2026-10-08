@@ -71,8 +71,11 @@ class CallBudgetTests(unittest.TestCase):
         self.assertEqual(SERVER["boss"]["budget"], {"enabled": True, "unit": "call", "absoluteLimit": LIMIT, "failureMode": "hard_fail"})
         self.assertEqual(PUBLIC["boss"]["budget"], SERVER["boss"]["budget"])
         self.assertEqual(self.boss["budget"], SERVER["boss"]["budget"])
-        for quest in SERVER["quests"]:
-            self.assertEqual(quest["budget"], {"enabled": False, "unit": "line_step", "failureMode": "hard_fail"}, quest["id"])
+        budgets = {quest["id"]: quest["budget"] for quest in SERVER["quests"]}
+        self.assertEqual(budgets["patience-pip-nests"], {"enabled": False, "unit": "line_step", "failureMode": "hard_fail"})
+        # The Forest ladder's memo lessons (Ulla 1137, Mallow 746) use the same call budget; see test_forest_bramblehorn.
+        self.assertEqual(budgets["patience-ulla-moths"]["unit"], "call")
+        self.assertEqual(budgets["patience-mallow-thorns"]["unit"], "call")
         self.assertEqual(budget_unit(self.boss), "call")
         self.assertEqual(budget_limit(self.boss, self.boss["tests"]["submit"]), LIMIT)
         self.assertEqual(budget_limit({"budget": {"enabled": True, "unit": "call"}}, []), DEFAULT_CALL_BUDGET)

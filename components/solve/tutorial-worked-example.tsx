@@ -42,9 +42,9 @@ export function TutorialWorkedExample({ lesson, onDone }: { lesson: TutorialWork
   }, [overlay, mounted]);
   useEffect(() => {
     if (!playing || reduced || end) return;
-    const timer = setTimeout(() => setIndex(current => current + 1), 2400);
+    const timer = setTimeout(() => setIndex(current => current + 1), lesson.frameMs ?? 2400);
     return () => clearTimeout(timer);
-  }, [playing, reduced, end, index]);
+  }, [playing, reduced, end, index, lesson.frameMs]);
   useEffect(() => { if (end) setPlaying(false); }, [end]);
 
   const body = <section className={`mq-story mq-worked mq-tutorial-worked${overlay ? " mq-story--card" : ""}`} data-testid="tutorial-worked-example" data-quest={lesson.id} data-step={index} data-case={exampleIndex} data-playing={playing} role={overlay ? "dialog" : "region"} aria-modal={overlay || undefined} aria-label="Worked example" tabIndex={-1} onKeyDown={event => {
@@ -63,7 +63,7 @@ export function TutorialWorkedExample({ lesson, onDone }: { lesson: TutorialWork
     <p className="mq-teaching-disclosure">Public example · not your code · no quest clear</p>
     {example.frames.length ? <div className="mq-teaching-example-picker"><label>Example <select value={exampleIndex} onChange={event => { setPlaying(false); setIndex(0); setExampleIndex(Number(event.target.value)); }}>{lesson.examples.map((item, i) => <option value={i} key={i}>Example {i + 1} · {item.resultText}</option>)}</select></label><code>{example.call} → {example.resultText}</code></div> : null}
     <TutorialTeachingScene visual={frame.visual} caption={frame.caption} />
-    <div className="mq-story__caption" aria-live="polite" aria-atomic="true" data-testid="teaching-caption"><p>{frame.caption}</p></div>
+    <div className="mq-story__caption" aria-live="polite" aria-atomic="true" data-testid="teaching-caption">{frame.title ? <b>{frame.title}</b> : null}<p>{frame.caption}</p></div>
     <div className="mq-worked__controls">
       {frame.final ? <p className="mq-teaching-return" data-testid="teaching-result"><b>Return {frame.resultText}</b> · {example.resultType}</p> : null}
       <button type="button" className="mq-btn mq-btn--secondary mq-story__btn" disabled={index === 0} onClick={() => step(index - 1)}>← Back</button>
@@ -83,7 +83,8 @@ export function TutorialWorkedExample({ lesson, onDone }: { lesson: TutorialWork
 export function TutorialRequest({ lesson, challenge }: { lesson: TutorialWorkflow; challenge: Challenge }) {
   return <div className="mq-teaching-request" data-testid="tutorial-request">
     <QuestionCard {...(questionCardFor(challenge) ?? { challenge })} tone="stone" />
-    <details className="mq-teaching-details" data-testid="question-picture"><summary>Picture it · rules</summary><TutorialTeachingScene visual={lesson.examples[0].frames[0].visual} caption={lesson.goal} /><ul>{lesson.rules.map(rule => <li key={rule}>{rule}</li>)}</ul></details>
+    {lesson.reference ? <p className="mq-teaching-reference" data-testid="question-reference"><b>{lesson.reference}</b> · reference only, our own wording</p> : null}
+    <details className="mq-teaching-details" data-testid="question-picture"><summary>Picture it · rules</summary><TutorialTeachingScene visual={lesson.picture ?? lesson.examples[0].frames[0].visual} caption={lesson.goal} /><ul>{lesson.rules.map(rule => <li key={rule}>{rule}</li>)}</ul></details>
     <p>Worked example shows the steps. Run basic checks your code; passing Submit clears the quest.</p>
   </div>;
 }

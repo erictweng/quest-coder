@@ -3,9 +3,12 @@
 import { Fragment } from "react";
 import { PixelSprite } from "../medieval/sprites";
 import type { TeachingVisual } from "../../lib/tutorial-workflow";
+import { isForestVisual } from "../../lib/forest-teaching";
+import { ForestTeachingScene } from "./forest-teaching-scene";
 
 /** Public teaching diagrams only. Player replay remains in components/replay and reads the real runner timeline. */
-export function TutorialTeachingScene({ visual, caption }: { visual: TeachingVisual; caption: string }) {
+export function TutorialTeachingScene({ visual, caption, u }: { visual: TeachingVisual; caption: string; u?: number }) {
+  if (isForestVisual(visual)) return <ForestTeachingScene visual={visual} caption={caption} u={u} />;
   const v = visual;
   return <figure className={`mq-teaching-scene mq-teaching-scene--${v.kind}`} data-testid="teaching-scene" data-scene={v.kind} aria-label={caption}>
     {v.kind === "dragon" ? <>

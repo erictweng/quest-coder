@@ -6,7 +6,7 @@
   "status": "validated",
   "metadata": {
     "displayName": "Climbing Stairs",
-    "shortDescription": "Learn 1-DP in the Forest of Patience: win Old Bramblehorn's bet with recursion, a ledger and root rows.",
+    "shortDescription": "Learn 1-DP in the Forest of Patience: win Old Bramblehorn's bet with recursion, Ulla's ledger and Mallow's chalk.",
     "difficulty": "easy",
     "sourceInspiredBy": "Climbing Stairs",
     "originalTextConfirmed": true,
@@ -15,7 +15,7 @@
       "Hermes"
     ],
     "createdAt": "2026-10-02T00:00:00.000Z",
-    "updatedAt": "2026-10-07T00:00:00.000Z",
+    "updatedAt": "2026-10-08T00:00:00.000Z",
     "category": "1-DP",
     "topic": "Dynamic Programming"
   },
@@ -33,10 +33,11 @@
   "concepts": [
     "1-DP",
     "dynamic_programming",
-    "climbing_stairs",
+    "recursion",
     "fibonacci",
     "memoization",
     "tabulation",
+    "climbing_stairs",
     "space_optimization"
   ],
   "runtime": {
@@ -67,12 +68,7 @@
       "ways",
       "dp",
       "memo",
-      "acorns",
-      "rest",
-      "r",
-      "c",
-      "row",
-      "j"
+      "cost"
     ],
     "outcomeVisuals": {
       "passed": "route_scroll_glow",
@@ -86,76 +82,64 @@
   },
   "quests": [
     {
-      "id": "patience-squirrel-chain",
+      "id": "patience-pip-nests",
       "order": 1,
-      "title": "Quest 1: The Squirrel Chain",
-      "brief": "Help Grandmother Pip count the family’s winter acorns, one squirrel and one smaller question at a time.",
-      "learningGoal": "Write a recursive function: a base case for the empty chain, and one pile plus the answer for the rest.",
-      "signature": "acorn_toll(acorns: list[int]) -> int",
-      "entrypoint": "acorn_toll",
-      "starterCode": "def acorn_toll(acorns):\n    # acorns: one pile per squirrel, first squirrel first.\n    # Return the total: an empty chain has 0; otherwise the first pile plus the total of the rest.\n    pass\n",
+      "title": "Quest 1: Pip's Nests",
+      "brief": "Pip's family has outgrown the old oak. Count the nests she needs in month n: one nest per squirrel pair.",
+      "learningGoal": "Recursion: two base cases, then answer month n by asking the smaller months n - 1 and n - 2.",
+      "signature": "class Solution:\n    def fib(self, n: int) -> int:",
+      "entrypoint": "Solution().fib",
+      "starterCode": "class Solution:\n    def fib(self, n: int) -> int:\n        pass\n",
       "hints": [
         {
           "id": "h1",
-          "text": "An empty chain holds nothing: return 0 without asking another squirrel.",
+          "text": "Months 0 and 1 answer by themselves: month 0 has 0 nests, month 1 has 1 nest. Return n when n is 0 or 1.",
           "cost": "free"
         },
         {
           "id": "h2",
-          "text": "A squirrel's answer is its own pile plus the answer from the rest of the chain: acorns[1:].",
+          "text": "Every later month keeps all of last month's nests and adds one new nest for each nest from two months ago. Ask self.fib(n - 1) and self.fib(n - 2).",
           "cost": "free"
         },
         {
           "id": "h3",
-          "text": "if not acorns: return 0, then return acorns[0] + acorn_toll(acorns[1:]).",
+          "text": "if n < 2: return n, then return self.fib(n - 1) + self.fib(n - 2).",
           "cost": "free"
         }
       ],
       "solution": {
-        "code": "def acorn_toll(acorns):\n    if not acorns:\n        return 0\n    rest = acorn_toll(acorns[1:])\n    return acorns[0] + rest\n",
-        "explanation": "You never walk the line. The first squirrel counts its own pile and asks the next one; the question hops down the chain, and the answers hop back up. The empty chain is the base case that stops the hopping.",
+        "code": "class Solution:\n    def fib(self, n: int) -> int:\n        # Months 0 and 1 answer by themselves: 0 nests, then 1 nest.\n        if n < 2:\n            return n\n        # Everyone from last month stays, plus one new nest per nest from two months ago.\n        return self.fib(n - 1) + self.fib(n - 2)\n",
+        "explanation": "Pip never counts the whole family tree. Month n asks month n - 1 and month n - 2, those ask smaller months, and months 1 and 0 answer by themselves. The answers climb back up and add. n stops at 30, so plain recursion is fast enough here; Ulla's quest shows what to do when it is not.",
         "complexity": {
-          "time": "O(n^2) with slicing, O(n) calls",
+          "time": "O(2^n) calls without a memo (fine for n <= 30)",
           "space": "O(n) call stack"
         }
       },
       "tests": {
         "run": [
           {
-            "id": "one-squirrel",
+            "id": "month-4",
             "input": {
-              "acorns": [
-                3
-              ]
+              "n": 4
             },
             "expected": 3
           },
           {
-            "id": "three-squirrels",
+            "id": "month-0",
             "input": {
-              "acorns": [
-                2,
-                5,
-                1
-              ]
+              "n": 0
             },
-            "expected": 8
+            "expected": 0
           },
           {
-            "id": "five-squirrels",
+            "id": "month-6",
             "input": {
-              "acorns": [
-                4,
-                0,
-                6,
-                2,
-                1
-              ]
+              "n": 6
             },
-            "expected": 13
+            "expected": 8
           }
         ],
-        "replayCaseId": "five-squirrels"
+        "replayCaseId": "month-6"
       },
       "budget": {
         "enabled": false,
@@ -171,189 +155,106 @@
         "gold": 5
       },
       "problem": {
-        "statement": "Given a list of acorn piles, return the total number of acorns. An empty list totals 0; otherwise add the first pile to the total of the rest. Try recursion to practise the idea; any correct method is accepted.",
-        "gamifiedStatement": "Wren presses the last Heartwood Seed into your palm. “It belongs in the Heartwood shrine. Bramblehorn has wrapped his roots around the place.” She points down the forest road. “If the squirrels all speak at once, let their grandmother handle it.”\n\nThe only road toward the Heartwood shrine passes Grandmother Pip and her youngsters. Everyone talks at once until the youngest covers their ears. Pip steps between you: “One voice! ONE voice. Talk to me. I’ll ask the one behind me.” They are packing for winter and need the total of their acorn piles. Each squirrel counts its own pile and asks the squirrel behind it; an empty chain answers 0.",
+        "statement": "Count the nests in Pip's oak in month n. Each nest holds one squirrel pair, so the answer is the number of pairs.\n\nMonth 0: the oak is empty, 0 nests. Month 1: Pip and her mate build the first nest, 1 nest. Nobody ever leaves. From its second month on, every pair raises one baby pair each month, and the baby pair builds its own nest.\n\nSo month n has every nest from month n - 1, plus one new nest for each nest that was already there in month n - 2. Return that number. Inspired by LeetCode 509, Fibonacci Number; the wording here is our own.",
+        "gamifiedStatement": "Wren presses her last Heartwood Seed into your palm: plant it at the shrine. The only road there passes Grandmother Pip's oak, and it is full of squirrels. Her grandchildren all chatter at once until Pip steps in front of them. “One voice at a time, please.” She is dragging twigs for new nests. “I don't need names, ranger. I need how many nests.”",
         "inputs": [
-          "acorns: a list of 0 to 50 pile sizes, each a whole number from 0 to 100"
+          "n: the month number, an integer with 0 <= n <= 30"
         ],
-        "output": "Return the total number of acorns in the chain.",
+        "output": "Return the number of nests in the oak in month n (one nest per squirrel pair).",
         "guarantees": [
-          "An empty chain has 0 acorns.",
-          "The total is the first pile plus the total of the rest of the chain.",
-          "The chain is never longer than 50 squirrels, so asking down the whole line is safe."
+          "fib(0) = 0 and fib(1) = 1.",
+          "From month 2 on, month n = month n - 1 + month n - 2.",
+          "n is at most 30, so plain recursion finishes in time."
         ],
         "examples": [
           {
-            "input": "acorns = [3]",
+            "input": "fib(4)",
             "output": "3",
-            "explanation": "One squirrel, one pile, and the rest of the chain is empty: 3 + 0."
+            "explanation": "Months 0 to 4 have 0, 1, 1, 2, 3 nests. Month 4 = month 3's 2 nests + 1 new nest from the 1 nest of month 2."
           },
           {
-            "input": "acorns = [2, 5, 1]",
+            "input": "fib(0)",
+            "output": "0",
+            "explanation": "Month 0: the oak is still empty."
+          },
+          {
+            "input": "fib(6)",
             "output": "8",
-            "explanation": "The empty tail answers 0. Answers return up the chain: 1 + 0 = 1, then 5 + 1 = 6, then 2 + 6 = 8."
-          },
-          {
-            "input": "acorns = [4, 0, 6, 2, 1]",
-            "output": "13",
-            "explanation": "Five squirrels, five nested questions, and the answers hop back: 1, 3, 9, 9, 13."
+            "explanation": "0, 1, 1, 2, 3, 5, 8: month 6 = 5 + 3."
           }
         ]
       },
-      "difficulty": 1,
-      "story": {
-        "intro": {
-          "beats": [
-            {
-              "picture": "pip/wren",
-              "caption": "Wren gives you the last Heartwood Seed. “Plant it at the shrine beyond Bramblehorn’s roots. Start down this road.”",
-              "ms": 4000
-            },
-            {
-              "picture": "pip/approach",
-              "caption": "Carrying Wren’s last Heartwood Seed toward the shrine, you meet three squirrels clutching acorns.",
-              "ms": 3000
-            },
-            {
-              "picture": "pip/chatter",
-              "caption": "Everyone answers at once. The youngest covers their ears.",
-              "ms": 2400
-            },
-            {
-              "picture": "pip/protect",
-              "caption": "Grandmother Pip steps between you: “One voice! ONE voice. Talk to me. I’ll ask the one behind me.”",
-              "ms": 3400
-            },
-            {
-              "picture": "pip/request",
-              "caption": "Pip relaxes. “We’re packing for winter, and nobody knows how much we have altogether. Help us count?”",
-              "ms": 3600
-            },
-            {
-              "picture": "pip/piles",
-              "caption": "acorns = [2, 5, 1]: one pile per squirrel, first squirrel first.",
-              "ms": 3000
-            },
-            {
-              "picture": "pip/ask",
-              "caption": "Each squirrel adds its own pile to the answer from behind. The question travels down the chain.",
-              "ms": 3700
-            },
-            {
-              "picture": "pip/empty",
-              "caption": "The youngest looks behind: nobody. An empty list returns 0.",
-              "ms": 2800
-            },
-            {
-              "picture": "pip/return",
-              "caption": "The answers come back: 1 + 0 = 1, then 5 + 1 = 6, then 2 + 6 = 8.",
-              "ms": 4000
-            },
-            {
-              "picture": "pip/output",
-              "caption": "Return the total: acorn_toll([2, 5, 1]) → 8. Try recursion; any correct method is welcome.",
-              "ms": 3000
-            }
-          ]
-        },
-        "panels": [
-          {
-            "picture": "pip/piles",
-            "caption": "Input: [2, 5, 1]. Each squirrel holds one pile."
-          },
-          {
-            "picture": "pip/ask",
-            "caption": "Own pile + the answer from the rest. Try asking recursively."
-          },
-          {
-            "picture": "pip/empty",
-            "caption": "Base case: an empty list returns 0."
-          },
-          {
-            "picture": "pip/output",
-            "caption": "Answers return 1, 6, 8. Return the total, 8."
-          }
-        ],
-        "example": [
-          {
-            "call": "acorn_toll([2, 5, 1])",
-            "result": "8",
-            "note": "An empty list returns 0; up to 50 piles."
-          }
-        ]
-      }
+      "difficulty": 1
     },
     {
-      "id": "patience-owls-ledger",
+      "id": "patience-ulla-moths",
       "order": 2,
-      "title": "Quest 2: The Owl's Ledger",
-      "brief": "Help Ulla count how many different journeys reach Mallow’s cave. The cave’s position fixes how far you can travel.",
-      "learningGoal": "Memoize a recursive function: check the ledger before computing, write the answer down after.",
-      "signature": "root_paths(r: int, c: int, memo: dict | None = None) -> int",
-      "entrypoint": "root_paths",
-      "starterCode": "def root_paths(r, c, memo=None):\n    # Fork (r, c): row r below the surface, position c from the left (0 <= c <= r).\n    # Root edges (c == 0 or c == r) have exactly one path.\n    # Every other fork is reached from (r - 1, c - 1) and (r - 1, c).\n    pass\n",
+      "title": "Quest 2: Ulla's Lantern Moths",
+      "brief": "Ulla lights the dark way to Mallow with lantern moths. Count the moths that arrive on night n, and keep a ledger so no night is counted twice.",
+      "learningGoal": "Memoization: look a night up in the ledger before counting it, and write the answer down after.",
+      "signature": "class Solution:\n    def tribonacci(self, n: int) -> int:",
+      "entrypoint": "Solution().tribonacci",
+      "starterCode": "class Solution:\n    def tribonacci(self, n: int) -> int:\n        pass\n",
       "hints": [
         {
           "id": "h1",
-          "text": "Either outside edge has only 1 route. Every route into an inner junction comes from one of its two parents above: add their route counts.",
+          "text": "Nights 0, 1 and 2 give 0, 1 and 1 moths. Every later night adds the three nights before it.",
           "cost": "free"
         },
         {
           "id": "h2",
-          "text": "When two branches need the same junction’s count, calculate it once and save it under (r, c). Reuse the count, without discarding any routes.",
+          "text": "Counting the same nights again and again is what fails Submit. Keep a ledger, a dictionary from night to moths: look a night up before counting it, and write it in after.",
           "cost": "free"
         },
         {
           "id": "h3",
-          "text": "Start with if memo is None: memo = {}. Before computing: if (r, c) in memo: return memo[(r, c)]. After computing, write memo[(r, c)] = answer and pass memo down every call.",
+          "text": "Write a small helper inside tribonacci that returns ledger[k] when k is already written down; otherwise it counts k from k - 1, k - 2 and k - 3 and stores the answer. A loop that keeps only the last three counts works too.",
           "cost": "free"
         }
       ],
       "solution": {
-        "code": "def root_paths(r, c, memo=None):\n    if memo is None:\n        memo = {}\n    if c == 0 or c == r:\n        return 1\n    if (r, c) in memo:\n        return memo[(r, c)]\n    memo[(r, c)] = root_paths(r - 1, c - 1, memo) + root_paths(r - 1, c, memo)\n    return memo[(r, c)]\n",
-        "explanation": "Work backward from the marked cave. An outside edge has 1 route; an inner junction adds the counts of its two parents. Store each computed count in memo and read it back when needed again. This avoids repeating the calculation, not counting fewer routes.",
+        "code": "class Solution:\n    def tribonacci(self, n: int) -> int:\n        ledger = {}  # Ulla's ledger: night -> moths that arrived that night\n\n        def night(k):\n            if k in ledger:  # look it up first\n                return ledger[k]\n            if k == 0:\n                answer = 0\n            elif k <= 2:\n                answer = 1\n            else:\n                answer = night(k - 1) + night(k - 2) + night(k - 3)\n            ledger[k] = answer  # write it down after counting\n            return answer\n\n        return night(n)\n",
+        "explanation": "Each night is counted once and written in the ledger. Any later question about that night is answered from the ledger instead of counting it again, so night 37 needs about a hundred calls instead of billions.",
         "complexity": {
-          "time": "O(r^2)",
-          "space": "O(r^2) ledger + O(r) call stack"
+          "time": "O(n)",
+          "space": "O(n) ledger and call stack"
         }
       },
       "tests": {
         "run": [
           {
-            "id": "fork-2-1",
+            "id": "night-4",
             "input": {
-              "r": 2,
-              "c": 1
+              "n": 4
             },
-            "expected": 2
+            "expected": 4
           },
           {
-            "id": "fork-6-3",
+            "id": "night-0",
             "input": {
-              "r": 6,
-              "c": 3
+              "n": 0
             },
-            "expected": 20
+            "expected": 0
           },
           {
-            "id": "fork-4-2",
+            "id": "night-7",
             "input": {
-              "r": 4,
-              "c": 2
+              "n": 7
             },
-            "expected": 6
+            "expected": 24
           }
         ],
-        "replayCaseId": "fork-4-2"
+        "replayCaseId": "night-7"
       },
       "budget": {
-        "enabled": false,
-        "unit": "line_step",
+        "enabled": true,
+        "unit": "call",
+        "absoluteLimit": 1000,
         "failureMode": "hard_fail"
       },
       "unlock": {
         "requiresQuestIds": [
-          "patience-squirrel-chain"
+          "patience-pip-nests"
         ],
         "requiresPassed": true
       },
@@ -362,213 +263,125 @@
         "gold": 10
       },
       "problem": {
-        "statement": "Count how many different routes lead from the entrance to the marked cave. Return a number, not directions.\n\nThe paths form a triangle. Start at the single entrance in row 0. At each junction, go down-left or down-right to the next row. Some paths meet again farther down. Different sequences of choices count as different routes, even when they reach the same cave.\n\nThe cave is at row r, position c, counting positions from 0 on the left. Down-left goes from (row, position) to (row + 1, position); down-right goes to (row + 1, position + 1).\n\nNo going back up, no sideways moves, and no circles. Every move takes you one row farther down. Once you reach the cave’s row, the journey ends. If you finish somewhere else, that route does not count.",
-        "gamifiedStatement": "Ulla swoops down beside you.\n“Pip sent you? Mallow’s cave, then. Of course! I know every turn. Follow me!”\nShe turns to speak while flying—bonk. A low branch interrupts.\n\nUlla settles on a stump and straightens her spectacles with great dignity.\n“Right. Where were we going?”\nYou point to the sign.\n“Mallow’s! Yes. I was just about to say that.”\nShe unfolds a map.\n\n“One cave. Several ways to get there.”\n“Here’s the entrance,” Ulla says, tapping the top. “And here’s Mallow’s cave.”\nThe paths spread downward. At each junction, you can go down-left or down-right. Some paths meet again farther down.\n“You could take different turns and still arrive at the same cave,” she explains. “I wonder how many different journeys would get us there?”\nYou look back toward the entrance.\n“No going back up,” Ulla adds. “No sideways shortcuts, either. Every move takes you one row farther down.”\n\nA little example\nUlla points to a cave two moves down, in the middle.\n“Left, then right. That gets us there.”\nShe traces another path.\n“Right, then left. That gets us there too!”\nBut left-left ends on one side of the cave, and right-right ends on the other.\nTwo different journeys reach the cave. The answer is 2.\n\nWhat decides how many ways there are?\nWhere the cave sits on the map.\nIf the cave is six moves down, in the middle, reaching it takes exactly three left moves and three right moves.\nThose moves can happen in different orders. There are 20 different orders that reach that cave, so the answer is 20.\nYou cannot keep wandering to create more routes: once you reach the cave’s row, the journey ends. If you finish somewhere else, that route does not count.\n\nUlla’s request\n“Tell me how far down the cave is, and where it sits in that row,” Ulla says. “Then work out how many different journeys reach it from the entrance.”\nShe hands you a notebook.\n“Write down any counts you work out. Some of these paths meet at the same junction, and we may need its answer again.”\nA moment later, she points at a junction.\n“How many ways reach this one?”\nYou show her the entry.\n“Oh! Excellent. Exactly what I remembered.”",
+        "statement": "Count how many lantern moths arrive on night n. Return the moths that arrive that one night, not the total in the sky.\n\nNight 0 is dark: 0 moths. On night 1 Ulla lights her lantern and 1 moth arrives. Every moth brings exactly one new friend on each of the 3 nights after it arrives, then stops. So tonight's arrivals are the arrivals of the last three nights added: night n = night n - 1 + night n - 2 + night n - 3.\n\nUlla forgets things, so keep a ledger (a memo): write each night down once and look it up next time. Counting the same nights again and again is too much repeated work and fails Submit. Inspired by LeetCode 1137, N-th Tribonacci Number; the wording here is our own.",
+        "gamifiedStatement": "Pip sent you to Ulla, keeper of the forest ledger. She swoops down, bonks a branch and loses her spectacles. “Meant to do that. I forget things, ranger. I'm rather proud of it.” The way to Mallow is dark, and she lights it with lantern moths.",
         "inputs": [
-          "r: how many moves down the cave is (0 to 30); the entrance is row 0",
-          "c: the cave’s position in row r, counted from 0 on the left (0 to r)",
-          "memo: an optional dictionary of saved counts, initially None"
+          "n: the night number, an integer with 0 <= n <= 37"
         ],
-        "output": "Return the number of different routes that finish at the cave—not the directions.",
+        "output": "Return the number of moths that arrive on night n.",
         "guarantees": [
-          "0 <= c <= r <= 30.",
-          "Each move goes down one row: down-left keeps the position; down-right increases it by 1.",
-          "The journey ends at row r. Routes ending anywhere except position c do not count.",
-          "At either outside edge, there is 1 route: keep choosing the same direction. At (0, 0), the one empty route counts as 1.",
-          "For an inner junction, add the counts from (r - 1, c - 1) and (r - 1, c). Save a count so later requests can reuse it."
+          "Nights 0, 1 and 2 give 0, 1 and 1.",
+          "The answer fits in a 32-bit signed integer.",
+          "Submit stops a run after 1,000 calls of your functions: recounting the same nights runs out, a ledger never does."
         ],
         "examples": [
           {
-            "input": "r = 2, c = 1",
-            "output": "2",
-            "explanation": "Left-right and right-left reach the middle cave. Left-left and right-right end elsewhere, so do not count."
+            "input": "tribonacci(4)",
+            "output": "4",
+            "explanation": "Nights 0 to 4 go 0, 1, 1, 2, 4. Night 4 = 2 + 1 + 1."
           },
           {
-            "input": "r = 6, c = 3",
-            "output": "20",
-            "explanation": "The cave is six moves down, in the middle. Every valid route has three left moves and three right moves; there are 20 different orders."
+            "input": "tribonacci(0)",
+            "output": "0",
+            "explanation": "Night 0 is dark."
           },
           {
-            "input": "r = 4, c = 2",
-            "output": "6",
-            "explanation": "Every valid route has two left moves and two right moves: LLRR, LRLR, LRRL, RLLR, RLRL, RRLL."
+            "input": "tribonacci(7)",
+            "output": "24",
+            "explanation": "0, 1, 1, 2, 4, 7, 13, 24: night 7 = 13 + 7 + 4."
           }
         ]
       },
-      "difficulty": 2,
-      "story": {
-        "intro": {
-          "beats": [
-            {
-              "picture": "ulla/swoop",
-              "caption": "“Pip sent you? Mallow’s cave, then. Follow me!” Ulla swoops ahead, wings wide.",
-              "ms": 3000
-            },
-            {
-              "picture": "ulla/bonk",
-              "caption": "She turns to speak while flying—bonk. A low branch interrupts.",
-              "ms": 2000
-            },
-            {
-              "picture": "ulla/stump",
-              "caption": "Ulla straightens her spectacles with great dignity. “Right. Where were we going?”",
-              "ms": 2500
-            },
-            {
-              "picture": "ulla/sign",
-              "caption": "You point at the sign. “Mallow’s! Yes. I was just about to say that.” She unfolds a map.",
-              "ms": 3500
-            },
-            {
-              "picture": "ulla/goal",
-              "caption": "“One cave. Several ways to get there.” Count how many journeys reach the marked cave. Return a number, not directions.",
-              "ms": 4000
-            },
-            {
-              "picture": "ulla/movement",
-              "caption": "Every move goes one row down: down-left or down-right. No upward or sideways moves. Stop at the cave’s row.",
-              "ms": 4000
-            },
-            {
-              "picture": "ulla/route-left",
-              "caption": "A cave two moves down, in the middle. Left, then right reaches it. Left-left ends elsewhere and does not count.",
-              "ms": 4000
-            },
-            {
-              "picture": "ulla/route-right",
-              "caption": "Right, then left also reaches it. Two different journeys: 1 + 1 = 2. Return root_paths(2, 1) → 2.",
-              "ms": 4000
-            },
-            {
-              "picture": "ulla/cave-six",
-              "caption": "The cave’s position sets the limit. Six moves down, in the middle: 3 left and 3 right, in 20 different orders.",
-              "ms": 4000
-            },
-            {
-              "picture": "ulla/notebook",
-              "caption": "“How many ways reach this one?” You show Ulla the saved 2. “Oh! Excellent. Exactly what I remembered.”",
-              "ms": 4000
-            }
-          ]
-        },
-        "panels": [
-          {
-            "picture": "ulla/movement",
-            "caption": "Start at the entrance. Move down-left or down-right, one row per move. No up or sideways."
-          },
-          {
-            "picture": "ulla/route-right",
-            "caption": "Cave (2, 1): left-right and right-left reach it. Two routes; return 2."
-          },
-          {
-            "picture": "ulla/cave-six",
-            "caption": "The cave’s row limits the journey. Cave (6, 3): 3 left and 3 right in 20 orders. Other endpoints do not count."
-          },
-          {
-            "picture": "ulla/notebook",
-            "caption": "r = moves down; c = position from 0 on the left. Return a count. Reuse saved counts to avoid recounting."
-          }
-        ],
-        "example": [
-          {
-            "call": "root_paths(2, 1)",
-            "result": "2",
-            "note": "left-right · right-left"
-          },
-          {
-            "call": "root_paths(6, 3)",
-            "result": "20",
-            "note": "six moves; three left and three right"
-          },
-          {
-            "call": "root_paths(0, 0)",
-            "result": "1",
-            "note": "already at the entrance: one empty route"
-          }
-        ]
-      }
+      "difficulty": 2
     },
     {
-      "id": "patience-rows-of-roots",
+      "id": "patience-mallow-thorns",
       "order": 3,
-      "title": "Quest 3: Rows of Roots",
-      "brief": "Old Mallow’s chalk map loses its lower rows to falling earth. Help Ulla’s former teacher rebuild it, one row at a time.",
-      "learningGoal": "Build the answer bottom-up: start from the base row and compute each new row from the previous one.",
-      "signature": "root_row(r: int) -> list[int]",
-      "entrypoint": "root_row",
-      "starterCode": "def root_row(r):\n    # Row 0 is [1]. Every row starts and ends with 1.\n    # Every inner number is the sum of the two numbers above it in the previous row.\n    # Return row r as a list.\n    pass\n",
+      "title": "Quest 3: Mallow's Thorn Steps",
+      "brief": "The root steps under the shrine are full of thorns. Find the fewest pricks to reach the landing, so the Seed arrives unbruised.",
+      "learningGoal": "Build each answer from the two below it with min: the cheapest way onto step i came from step i - 1 or step i - 2.",
+      "signature": "class Solution:\n    def minCostClimbingStairs(self, cost: list[int]) -> int:",
+      "entrypoint": "Solution().minCostClimbingStairs",
+      "starterCode": "class Solution:\n    def minCostClimbingStairs(self, cost: list[int]) -> int:\n        pass\n",
       "hints": [
         {
           "id": "h1",
-          "text": "Row 0 is [1], and every row starts and ends with 1.",
+          "text": "Standing on step 0 or step 1 costs nothing yet. The landing is position len(cost), just past the last step.",
           "cost": "free"
         },
         {
           "id": "h2",
-          "text": "Each inner number is the sum of the two numbers above it: row[j] = prev[j - 1] + prev[j].",
+          "text": "To stand on step i you came from step i - 1, paying cost[i - 1], or from step i - 2, paying cost[i - 2]. Keep the cheaper of the two, like Mallow's chalk mark.",
           "cost": "free"
         },
         {
           "id": "h3",
-          "text": "prev = [1], then loop i from 1 to r: build row = [1] + [prev[j - 1] + prev[j] for j in range(1, i)] + [1], then prev = row.",
+          "text": "Fill a list dp of length len(cost) + 1, starting at 0, 0, and for i from 2 upward set dp[i] = min(dp[i - 1] + cost[i - 1], dp[i - 2] + cost[i - 2]). Return the landing's mark.",
           "cost": "free"
         }
       ],
       "solution": {
-        "code": "def root_row(r):\n    prev = [1]\n    for i in range(1, r + 1):\n        row = [1]\n        for j in range(1, i):\n            row.append(prev[j - 1] + prev[j])\n        row.append(1)\n        prev = row\n    return prev\n",
-        "explanation": "Each row is built only from the row before it, from the surface down. Every number is computed once; only the previous row is needed.",
+        "code": "class Solution:\n    def minCostClimbingStairs(self, cost: list[int]) -> int:\n        n = len(cost)\n        # dp[i] = Mallow's chalk mark: the fewest pricks needed to stand on step i (step n is the landing).\n        dp = [0] * (n + 1)\n        for i in range(2, n + 1):\n            one = dp[i - 1] + cost[i - 1]  # came up 1 step, pushing off step i - 1\n            two = dp[i - 2] + cost[i - 2]  # came up 2 steps, pushing off step i - 2\n            dp[i] = min(one, two)\n        return dp[n]\n",
+        "explanation": "Mallow chalks one number on each step: the fewest pricks needed to stand there. Steps 0 and 1 are free. Every other mark only needs the two marks below it, so one pass up the stairs reaches the landing.",
         "complexity": {
-          "time": "O(r^2)",
-          "space": "O(r)"
+          "time": "O(n)",
+          "space": "O(n), or O(1) keeping only the last two marks"
         }
       },
       "tests": {
         "run": [
           {
-            "id": "row-0",
+            "id": "steps-4-9-2",
             "input": {
-              "r": 0
+              "cost": [
+                4,
+                9,
+                2
+              ]
             },
-            "expected": [
-              1
-            ]
+            "expected": 6
           },
           {
-            "id": "row-2",
+            "id": "steps-10-15-20",
             "input": {
-              "r": 2
+              "cost": [
+                10,
+                15,
+                20
+              ]
             },
-            "expected": [
-              1,
-              2,
-              1
-            ]
+            "expected": 15
           },
           {
-            "id": "row-5",
+            "id": "steps-ten",
             "input": {
-              "r": 5
+              "cost": [
+                1,
+                100,
+                1,
+                1,
+                1,
+                100,
+                1,
+                1,
+                100,
+                1
+              ]
             },
-            "expected": [
-              1,
-              5,
-              10,
-              10,
-              5,
-              1
-            ]
+            "expected": 6
           }
         ],
-        "replayCaseId": "row-5"
+        "replayCaseId": "steps-ten"
       },
       "budget": {
-        "enabled": false,
-        "unit": "line_step",
+        "enabled": true,
+        "unit": "call",
+        "absoluteLimit": 5000,
         "failureMode": "hard_fail"
       },
       "unlock": {
         "requiresQuestIds": [
-          "patience-owls-ledger"
+          "patience-ulla-moths"
         ],
         "requiresPassed": true
       },
@@ -577,118 +390,36 @@
         "gold": 15
       },
       "problem": {
-        "statement": "Rebuild the requested row of Mallow’s map. Return all its numbers in a list, from left to right. Each number counts the different downward journeys from the entrance to that place—the same kind of count Ulla asked for.\n\nStart with row 0: [1]. To build the next row, put 1 at each end. For every position between them, add the two neighboring numbers above it in the previous row.\n\nStop when you have built row r. Return that row only, not the entire map and not one total. For row 2: [1] → [1, 1] → [1, 2, 1]. The middle 2 comes from 1 + 1.\n\nroot_row(0) returns [1]. The limit is 0 <= r <= 200.",
-        "gamifiedStatement": "“Mallow? Ulla sent us.”\n\n“Did she now? I taught that bird every path she knows. Most of them twice.” Mallow runs a paw across the chalk wall. “Each number counts journeys to that place. Your owl counted one place. I need the whole row.”\n\nOld Mallow, the proud blind mole who taught Ulla, unveils forty years of chalk tunnels. A stone falls; Mallow catches it without looking: “Perfectly normal.” Then loose earth erases the lower rows. “…Less normal.” Brushing the surviving [1], Mallow hands you chalk: “Don’t look at me like that. I haven’t lost the forest. We just need to draw it again.” Mallow remembers how rows are built: start with [1], put 1 at both edges, and sum adjacent values from the previous row inside. Return the whole requested row.",
+        "statement": "Find the fewest thorn pricks needed to reach the landing above the root steps. Return a number, not the route.\n\ncost has one number per step: cost[i] is how many thorns are on step i. You may start on step 0 or step 1, and standing there is free. Pushing off step i pricks you cost[i] times. Each move goes up 1 or 2 steps, never down. You are done on the landing just past the last step.\n\nAdd up the pricks of the steps you push off and return the smallest possible total. Steps are capped at 500 here (LeetCode allows 1000). Inspired by LeetCode 746, Min Cost Climbing Stairs; the wording here is our own.",
+        "gamifiedStatement": "Ulla's moths lead you down under the shrine to her old teacher Mallow. A stone falls; blind old Mallow catches it without looking. He points up at the root steps. “Full of thorns. That Seed must arrive unbruised.” He hands you his chalk. “Mark each step. I can't see, but I can count.”",
         "inputs": [
-          "r: the row to draw, a whole number from 0 to 200"
+          "cost: a list of 2 to 500 integers, each from 0 to 999 thorns"
         ],
-        "output": "Return row r as a list of r + 1 whole numbers.",
+        "output": "Return the fewest total pricks needed to reach the landing.",
         "guarantees": [
-          "Row 0 is [1].",
-          "Every row starts and ends with 1.",
-          "Each inner number is the sum of the two numbers above it in the previous row.",
-          "Python integers never overflow, so row 200's big numbers are fine."
+          "You may start on step 0 or step 1 for free.",
+          "Every move goes up exactly 1 or 2 steps.",
+          "Submit stops a run after 5,000 calls of your functions: trying every climb again and again runs out on long staircases."
         ],
         "examples": [
           {
-            "input": "r = 0",
-            "output": "[1]",
-            "explanation": "The surface root: one number, no rows to build."
+            "input": "minCostClimbingStairs([4, 9, 2])",
+            "output": "6",
+            "explanation": "Step 0, step 2, landing: 4 + 2 = 6. Starting on step 1 and jumping to the landing costs 9."
           },
           {
-            "input": "r = 2",
-            "output": "[1, 2, 1]",
-            "explanation": "Row 1 is [1, 1]; the inner 2 is 1 + 1 from the row above."
+            "input": "minCostClimbingStairs([10, 15, 20])",
+            "output": "15",
+            "explanation": "Start on step 1 and jump straight to the landing: 15."
           },
           {
-            "input": "r = 5",
-            "output": "[1, 5, 10, 10, 5, 1]",
-            "explanation": "Built from [1, 4, 6, 4, 1]: 1+4, 4+6, 6+4, 4+1, with a 1 at each end."
+            "input": "minCostClimbingStairs([1, 100, 1, 1, 1, 100, 1, 1, 100, 1])",
+            "output": "6",
+            "explanation": "Hop over every 100: six steps of 1."
           }
         ]
       },
-      "difficulty": 3,
-      "story": {
-        "intro": {
-          "beats": [
-            {
-              "picture": "mallow/unveil",
-              "caption": "“Ulla sent us.” Mallow unveils forty years of chalk paths. “I taught that bird. Most paths twice.”",
-              "ms": 4800
-            },
-            {
-              "picture": "mallow/catch",
-              "caption": "A small stone falls. Mallow catches it without looking. “Perfectly normal.”",
-              "ms": 3200
-            },
-            {
-              "picture": "mallow/erase",
-              "caption": "Loose earth falls across the chalk, wiping away the lower rows.",
-              "ms": 2600
-            },
-            {
-              "picture": "mallow/worry",
-              "caption": "A pause. “…Less normal.”",
-              "ms": 1800
-            },
-            {
-              "picture": "mallow/brush",
-              "caption": "Mallow brushes the surviving [1]. “Don’t look at me like that. I haven’t lost the forest.”",
-              "ms": 3900
-            },
-            {
-              "picture": "mallow/chalk",
-              "caption": "“Each number counts journeys to that place. Ulla counted one place; rebuild my whole row.” Mallow hands you chalk.",
-              "ms": 4000
-            },
-            {
-              "picture": "mallow/base",
-              "caption": "Start with row 0: [1]. Every row starts and ends with 1.",
-              "ms": 2900
-            },
-            {
-              "picture": "mallow/sum",
-              "caption": "Inside a row, add the two adjacent values from the previous row. Here, 1 + 1 = 2.",
-              "ms": 3800
-            },
-            {
-              "picture": "mallow/build",
-              "caption": "For row 2, build [1], then [1, 1], then [1, 2, 1]. Stop at the requested row.",
-              "ms": 4000
-            },
-            {
-              "picture": "mallow/output",
-              "caption": "root_row(2) → [1, 2, 1]. Return that row left to right, not the map or one total.",
-              "ms": 3500
-            }
-          ]
-        },
-        "panels": [
-          {
-            "picture": "mallow/base",
-            "caption": "Each number counts downward journeys from the entrance to that place. Row 0 is [1]."
-          },
-          {
-            "picture": "mallow/sum",
-            "caption": "Each inner value is the sum of two adjacent values in the previous row."
-          },
-          {
-            "picture": "mallow/build",
-            "caption": "For row 2: [1] → [1, 1] → [1, 2, 1]. Stop at row r (0 ≤ r ≤ 200)."
-          },
-          {
-            "picture": "mallow/output",
-            "caption": "Return row 2 as [1, 2, 1], left to right—not the whole map or one total."
-          }
-        ],
-        "example": [
-          {
-            "call": "root_row(2)",
-            "result": "[1, 2, 1]",
-            "note": "One count per place; r = 0 returns [1]."
-          }
-        ]
-      }
+      "difficulty": 3
     }
   ],
   "boss": {
@@ -703,12 +434,12 @@
     "hints": [
       {
         "id": "h1",
-        "text": "The last move onto stair n was a step from n - 1 or a vault from n - 2: add both route counts, like the root forks.",
+        "text": "The last move onto stair n was a step from n - 1 or a vault from n - 2: add both route counts, like Pip's nests.",
         "cost": "free"
       },
       {
         "id": "h2",
-        "text": "Asking every stair again is 2^n work; build up from stairs 0 and 1 like the root rows.",
+        "text": "Asking every stair again is 2^n work; build up from stairs 0 and 1 like Mallow's chalk marks.",
         "cost": "free"
       },
       {
@@ -759,9 +490,9 @@
     },
     "unlock": {
       "requiresQuestIds": [
-        "patience-squirrel-chain",
-        "patience-owls-ledger",
-        "patience-rows-of-roots"
+        "patience-pip-nests",
+        "patience-ulla-moths",
+        "patience-mallow-thorns"
       ],
       "requiresPassed": true
     },

@@ -133,7 +133,7 @@ test("optional Play advances naturally, Pause freezes motion, Replay resets", as
   await expect(example).not.toContainText("You plant the Seed");
 });
 
-test("Forest quest transitions appear after Submit, never basic Run; Mallow teaches row 2",async({page})=>{
+test("Forest quest transitions appear after Submit, never basic Run; Mallow shows the cheapest climb",async({page})=>{
   await page.emulateMedia({reducedMotion:"reduce"});
   await signIn(page);
   for(const [index,q] of pack.quests.entries()) {
@@ -142,9 +142,9 @@ test("Forest quest transitions appear after Submit, never basic Run; Mallow teac
     if(index===0) await expect(strip).toContainText("last Heartwood Seed");
     if(index===1) await expect(strip).toContainText("Pip sent you");
     if(index===2) {
-      for(let i=0;i<9;i++) await strip.getByRole("button",{name:"Next ▶"}).click();
-      await expect(strip).toContainText("root_row(2) → [1, 2, 1]");
-      await shot(page,"mallow-row2");
+      for(let i=0;i<6;i++) await strip.getByRole("button",{name:"Next ▶"}).click();
+      await expect(strip).toContainText("Steps [4, 9, 2]: step 0, step 2, landing costs 4 + 2 = 6 pricks.");
+      await shot(page,"mallow-cheapest");
     }
     await strip.getByRole("button",{name:"Skip"}).click();
     await expect(page.getByTestId("forest-clear-transition")).toHaveCount(0);
@@ -154,7 +154,7 @@ test("Forest quest transitions appear after Submit, never basic Run; Mallow teac
     await expect(page.getByTestId("forest-clear-transition")).toHaveCount(0);
     await page.getByRole("button",{name:"Submit all",exact:true}).click();
     await expect(page.getByTestId("forest-clear-transition")).toBeVisible({timeout:60000});
-    await expect(page.getByTestId("forest-clear-transition")).toContainText(["Ulla","Mallow","shrine"][index]);
+    await expect(page.getByTestId("forest-clear-transition")).toContainText(["Ulla","Mallow","Bramblehorn"][index]);
     const panel=await page.getByTestId("completion-floating-panel").boundingBox();
     expect(panel!.x).toBeGreaterThanOrEqual(0);
     expect(panel!.x+panel!.width).toBeLessThanOrEqual(page.viewportSize()!.width);

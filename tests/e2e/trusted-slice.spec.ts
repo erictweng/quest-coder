@@ -59,10 +59,10 @@ test("trusted Climbing Stairs journey is submit-gated and durable", async ({ pag
   await page.getByRole("button", { name: "Continue Last Quest" }).click();
 
   const failureCases = [
-    { source: "def acorn_toll(acorns)\n    return 1", text: /compile_error|syntax/i },
-    { source: "def acorn_toll(acorns):\n    raise Exception('boom')", text: /runtime_error|boom/i },
-    { source: "def acorn_toll(acorns):\n    while True:\n        pass", text: /loop_guard|terminate/i, timeout: 15_000 },
-    { source: "import os\ndef acorn_toll(acorns):\n    return 1", text: /imports are disabled|runtime_error/i }
+    { source: "class Solution:\n    def fib(self, n)\n        return 1", text: /compile_error|syntax/i },
+    { source: "class Solution:\n    def fib(self, n):\n        raise Exception('boom')", text: /runtime_error|boom/i },
+    { source: "class Solution:\n    def fib(self, n):\n        while True:\n            pass", text: /loop_guard|terminate/i, timeout: 15_000 },
+    { source: "import os\nclass Solution:\n    def fib(self, n):\n        return 1", text: /imports are disabled|runtime_error/i }
   ];
   for (const sample of failureCases) {
     await setCode(page, sample.source);
@@ -70,7 +70,7 @@ test("trusted Climbing Stairs journey is submit-gated and durable", async ({ pag
     await expect(page.getByTestId("result-summary")).toContainText(sample.text, { timeout: sample.timeout ?? 5_000 });
   }
 
-  await setCode(page, "def acorn_toll(acorns):\n    return 999");
+  await setCode(page, "class Solution:\n    def fib(self, n):\n        return 999");
   await page.getByRole("button", { name: "Submit all" }).click();
   // Submit opens on its animation; the case list is one click away.
   await expect(page.getByTestId("submit-moment")).toBeVisible();
@@ -79,7 +79,7 @@ test("trusted Climbing Stairs journey is submit-gated and durable", async ({ pag
   await expect(page.getByTestId("completion-floating-panel")).toHaveCount(0);
 
   // A non-terminating Submit must come back classified, not as a gateway timeout.
-  await setCode(page, "def acorn_toll(acorns):\n    while True:\n        pass");
+  await setCode(page, "class Solution:\n    def fib(self, n):\n        while True:\n            pass");
   await page.getByRole("button", { name: "Submit all" }).click();
   await expect(page.getByTestId("submit-moment")).toBeVisible({ timeout: 15_000 });
   await page.getByRole("button", { name: "View test cases" }).click();
@@ -575,7 +575,7 @@ test("runner boundary fails closed and hides submit fixtures", async ({ request 
 
   // Hidden-case errors keep their kind but never echo text produced by the submission, except the first failed
   // case: Submit replays it, so that one case is shown in full.
-  const leaky = await request.post("/api/run", { data: { ...run, source: "def acorn_toll(acorns):\n    raise ValueError('leak-' + str(len(acorns)))", mode: "submit" } });
+  const leaky = await request.post("/api/run", { data: { ...run, source: "class Solution:\n    def fib(self, n):\n        raise ValueError('leak-' + str(n))", mode: "submit" } });
   const leakyPayload = await leaky.json();
   expect(leakyPayload.status).toBe("runtime_error");
   expect(leakyPayload.cases[0].revealed).toBe(true);
@@ -587,7 +587,7 @@ test("runner boundary fails closed and hides submit fixtures", async ({ request 
   expect(lockedHelp.status()).toBe(409);
 
   // A submission returning a non-finite number is graded, not turned into a gateway error.
-  const infinite = await request.post("/api/run", { data: { ...run, source: "def acorn_toll(acorns):\n    return float('inf')", mode: "run" } });
+  const infinite = await request.post("/api/run", { data: { ...run, source: "class Solution:\n    def fib(self, n):\n        return float('inf')", mode: "run" } });
   expect(infinite.status()).toBe(200);
   expect((await infinite.json()).status).toBe("wrong_answer");
 

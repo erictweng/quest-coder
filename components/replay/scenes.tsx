@@ -5,6 +5,8 @@ import { StairsScene } from "./stairs-scene";
 import { VaultRow } from "./vault-row";
 import { vaultStateAt } from "../../lib/vault-row";
 import { trackedOnly } from "../../lib/replay-names";
+import { thornStateAt } from "../../lib/thorn-replay";
+import { ThornSteps } from "./thorn-steps";
 
 const OUTCOME_COPY: Record<Status, { title: string; visual: string; tone: string }> = {
   passed: { title: "passed:", visual: "gold relic glow", tone: "text-emerald-200 bg-emerald-500/15 border-emerald-300/40" },
@@ -35,7 +37,10 @@ export function PlaybackControls(props: { cursor: number; total: number; playing
     </div>
   );
 }
-export function SceneRenderer(props: { replay: ReplayCase | null; activeReadIndex?: number; vars: Record<string, unknown>; mode: string; stairs?: boolean; vault?: boolean; events?: TimelineEvent[]; cursor?: number; frames?: StairsFrame[]; frameIndex?: number; source?: string }) {
+export function SceneRenderer(props: { replay: ReplayCase | null; activeReadIndex?: number; vars: Record<string, unknown>; mode: string; stairs?: boolean; vault?: boolean; thorns?: boolean; events?: TimelineEvent[]; cursor?: number; frames?: StairsFrame[]; frameIndex?: number; source?: string }) {
+  // Forest · Mallow (LC 746): the thorn steps with the chalk marks the player's code actually wrote.
+  const thorns = props.thorns && props.replay ? thornStateAt(props.replay, props.events ?? props.replay.events, props.cursor ?? 0) : null;
+  if (thorns) return <ThornSteps state={thorns} />;
   if (props.vault && props.replay && props.replay.input.structure === "array" && props.replay.input.values.length > 0) {
     const values = props.replay.input.values;
     const state = vaultStateAt(props.events ?? props.replay.events, props.cursor ?? 0, values.length, props.replay.actual);

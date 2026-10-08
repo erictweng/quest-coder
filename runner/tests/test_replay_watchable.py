@@ -45,7 +45,7 @@ class ReplayWatchableTests(unittest.TestCase):
             self.assertLessEqual(events, MAX_EVENTS, f"{challenge['id']} replay has {events} events")
 
     def test_recursion_records_calls_and_returns(self):
-        pack, challenge = next((p, c) for p, c in challenges() if c["id"] == "patience-squirrel-chain")
+        pack, challenge = next((p, c) for p, c in challenges() if c["id"] == "patience-pip-nests")
         case = challenge["tests"]["run"][-1]
         events = run_submission(challenge["solution"]["code"], [case], quest_id=challenge["id"], entrypoint=challenge["entrypoint"], mode="run", replay_test=case)["replay"]["events"]
         calls = [event for event in events if event["kind"] == "call"]
