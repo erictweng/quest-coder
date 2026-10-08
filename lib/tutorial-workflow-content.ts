@@ -1,11 +1,11 @@
-import { festivalStory } from "./island-festival-content";
+import { festivalPayoff } from "./island-festival-payoff";
 import data from "../content/teaching/tutorial-island.json";
 import cardData from "../content/teaching/tutorial-island-cards.json";
 import forestData from "../content/teaching/forest-of-patience.json";
 import forestCardData from "../content/teaching/forest-of-patience-cards.json";
 import type { StoryBeat } from "./story-beats";
 import type { RunResult } from "./game-types";
-import { FOREST_WORKFLOW_IDS, teachingSuccess, validateTutorialWorkflow, type TutorialWorkflow } from "./tutorial-workflow";
+import { FOREST_WORKFLOW_IDS, validateTutorialWorkflow, type TutorialWorkflow } from "./tutorial-workflow";
 import { validateTutorialCards, type QuestionDetail } from "./tutorial-cards";
 
 // One teaching model for every region that has one: Tutorial Island and the Forest ladder, each validated against its own IDs.
@@ -26,9 +26,7 @@ export const tutorialIntro = (id: string) => intros.get(id) ?? null;
 
 /** Call only with the actual runner response: successful examples/Run never produce a payoff. */
 export function tutorialClearCaption(result: RunResult | null | undefined): string | undefined {
-  const previous = teachingSuccess(result ? byId.get(result.questId) : undefined, result);
-  const festival = result ? festivalStory(result.questId) : undefined;
-  return previous && festival ? `${festival.success} ${festival.handoff}` : previous;
+  return festivalPayoff(result ? byId.get(result.questId) : undefined, result);
 }
 export function tutorialOnwardStory(result: RunResult | null | undefined): string | undefined {
   if (!result?.passed || result.execution.mode !== "submit" || result.replay?.actual !== "") return undefined;

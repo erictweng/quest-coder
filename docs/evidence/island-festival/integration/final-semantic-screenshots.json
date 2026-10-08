@@ -1,0 +1,18 @@
+[
+  {
+    "path": "browser/dukes-semantic-1920.png",
+    "sha256": "90c023ea6618abbfddd8507ba1dc6a3c426d687ccf3bce5b281a39b57e804658"
+  },
+  {
+    "path": "browser/dukes-semantic-390.png",
+    "sha256": "c6e7528e1bff2db056d3eabf681b13611ee0b6fa7e9cfb49b0089e64598e684a"
+  },
+  {
+    "path": "browser/tally-semantic-1920.png",
+    "sha256": "f27e8204c838f890a3159a9c653402e02119266766853c999cc421a5b44af2ad"
+  },
+  {
+    "path": "browser/tally-semantic-390.png",
+    "sha256": "e50ee6235d51704ef4058b6d564dcdf51ba62d8bf85632de9521cdecef7c7a01"
+  }
+]

@@ -2,6 +2,7 @@ import { mkdirSync, readFileSync, readdirSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { test, expect, type Page } from "./fixtures";
 import type { TutorialWorkflow } from "../../lib/tutorial-workflow";
+import { festivalPayoff } from "../../lib/island-festival-payoff";
 test.setTimeout(600_000);
 const lessons: TutorialWorkflow[] = JSON.parse(readFileSync("content/teaching/tutorial-island.json", "utf8"));
 const cards: Record<string, { plain: string; steps: string[]; inputs: string[]; output: string; why: string }> = JSON.parse(readFileSync("content/teaching/tutorial-island-cards.json", "utf8"));
@@ -45,6 +46,19 @@ async function open(page: Page, id: string) {
       await expect(story).toHaveAttribute("data-beat", String(i));
       await expect(story.getByTestId("story-caption")).toHaveText(entry.openingScenes[i].caption);
       await expect(story.getByTestId("festival-picture")).toHaveAttribute("data-scene", String(i));
+      if (id === "masq-how-many-dukes" && i === 2) {
+        await expect(story.locator('[data-object="requested-mask"]')).toContainText("z");
+        await expect(story.getByTestId("festival-action-state")).toHaveAttribute("data-count","0");
+      }
+      if (id === "masq-how-many-dukes" && i === 3 && await page.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+        await expect(story.locator('[data-kind="mask"][data-mark="cross"]')).toHaveCount(5);
+        await expect(story.getByTestId("festival-action-state")).toHaveAttribute("data-end","true");
+        await page.screenshot({path:`${evidence}/dukes-semantic-${page.viewportSize()!.width}.png`});
+      }
+      if (id === "masq-tally-book" && i === 2 && await page.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+        await expect(story.locator('[data-object="tally-book"]')).toContainText("a : 1");
+        await page.screenshot({path:`${evidence}/tally-semantic-${page.viewportSize()!.width}.png`});
+      }
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       if (i < entry.openingScenes.length - 1) await story.getByRole("button", { name: "Next ▶", exact: true }).click();
     }
@@ -53,6 +67,41 @@ async function open(page: Page, id: string) {
   }
   await expect(page.getByTestId("open-worked-example")).toBeVisible();
 }
+
+test("Dukes completed SVG marks and counter remain separated on the real solve screen",async({page})=>{
+  await page.emulateMedia({reducedMotion:"reduce"});await signIn(page);
+  for(const q of all){if(q.id==="masq-how-many-dukes")break;await submit(page,q);}
+  await page.goto("/?quest=masq-how-many-dukes");
+  const story=page.getByTestId("story-strip");await expect(story).toBeVisible();
+  for(let i=0;i<3;i++)await story.getByRole("button",{name:"Next ▶",exact:true}).click();
+  await expect(story.locator('[data-kind="mask"][data-mark="cross"]')).toHaveCount(5);
+  await expect(story.locator('[data-object="counter"]')).toContainText("0");
+  const end=await story.locator('[data-object="end"]').boundingBox();
+  const counter=await story.locator('[data-object="counter"]').boundingBox();
+  expect(end!.x).toBeGreaterThan(counter!.x+counter!.width);
+  await page.screenshot({path:`${evidence}/dukes-semantic-${page.viewportSize()!.width}.png`});
+});
+
+test("returning browser receives new arrival without replaying a seen quest intro or resetting earned state", async ({page})=>{
+  await signIn(page);
+  const q=all.find(q=>q.id==="dragon-chests-wanted")!;
+  await submit(page,q);
+  const before=(await(await page.request.get("/api/progress")).json()).progress;
+  await page.evaluate(()=>localStorage.setItem("quest-coder:story-seen:dragon-chests-wanted","seen"));
+  await page.goto("/?quest=dragon-chests-wanted");
+  const player=page.getByTestId("story-strip");
+  await expect(page.getByTestId("festival-arrival")).toHaveCount(1);
+  await player.getByRole("button",{name:"Skip",exact:true}).click();
+  await expect(player).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByLabel("Python solution editor")).toBeVisible();
+  await expect(page.getByTestId("festival-arrival")).toHaveCount(0);
+  await page.getByRole("button",{name:"Replay island arrival",exact:true}).click();
+  await expect(page.getByTestId("festival-arrival")).toHaveCount(1);
+  await player.getByRole("button",{name:"Skip",exact:true}).click();
+  const after=(await(await page.request.get("/api/progress")).json()).progress;
+  expect(after.cleared).toEqual(before.cleared);expect(after.rewards).toEqual(before.rewards);
+});
 
 test("festival arrival and story share a pausable clock, keyboard navigation, stills and no progress", async ({ page }, info) => {
   await signIn(page);
@@ -324,9 +373,10 @@ test("all28: only real passing Submit clears and shows each approved payoff", as
       await page.waitForTimeout(5000);
     }
     expect(body.passed, JSON.stringify(body)).toBe(true);
-    const lesson = festival.find((item: { id: string }) => item.id === q.id)!;
     const payoff = q.id.startsWith("boss-") ? page.getByTestId("tutorial-boss-payoff") : page.getByTestId("completion-floating-panel");
-    await expect(payoff).toContainText(lesson.success, { timeout: 60000 });
+    const message = festivalPayoff(lessons.find(item => item.id === q.id), body)!;
+    await expect(payoff).toContainText(message, { timeout: 60000 });
+    await expect(payoff).not.toContainText(/offline|preview only|authoritative|provisional|keep the actual|after a passing Submit/i);
     expect(body.progress.cleared[q.id]).toBeTruthy(); paid.push(q.id);
     // Never put reference source into screenshots. Capture only the payoff element.
     await payoff.screenshot({ path: `${evidence}/${info.project.name}-${q.id}-payoff.png` });

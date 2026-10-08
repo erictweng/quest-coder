@@ -2,6 +2,7 @@
 import { createElement, type CSSProperties, type ReactNode } from "react";
 import { spriteRects } from "../medieval/sprites";
 import type { FestivalScene } from "../../lib/island-festival";
+import { festivalSceneState, type FestivalSceneState, type SceneItem } from "../../lib/island-festival-scene-state";
 import art from "../../content/teaching/island-festival-art.json";
 
 type Primitive = { tag: string; attrs: Record<string, string>; text: string; children: Primitive[] };
@@ -35,6 +36,38 @@ function primitive(node: Primitive, key: number, u: number): ReactNode {
   if (c === "wide-placard") attrs.transform = `translate(${-50+32*t} 0)`;
   return createElement(node.tag, { ...attrs, key }, node.text || null, ...node.children.map((child,i) => primitive(child,i,u)));
 }
+/** React SVG only. Geometry and semantic marks share the same pure clock state. */
+function ActionItem({ item }: { item: SceneItem }) {
+  const { key, kind, x, y, text, w = 60, h = 36, mark, detail } = item;
+  const ink = "#302218", paper = "#f0dfb7", gold = "#eac16e";
+  if (kind === "line") return <path data-object={key} d={`M${x} ${y}L${item.x2} ${item.y2}`} stroke={gold} strokeWidth="3" fill="none"/>;
+  if (kind === "label") return <text data-object={key} x={x} y={y} fill="#fff1cb" fontSize="13">{text}</text>;
+  if (kind === "cursor") return <path data-object={key} d={`M${x} ${y}h${w}l${-w/2} ${h}z`} fill={gold}/>;
+  return <g data-object={key} data-kind={kind} data-mark={mark} transform={`translate(${x} ${y})`}>
+    {kind === "mask" ? <>
+      <path d={`M2 0h${w-4}v${h-8}l${-(w-4)/2} 8L2 ${h-8}z`} fill="#d6bb8a" stroke={ink} strokeWidth="2"/>
+      <rect x="5" y="6" width="6" height="4" fill={ink}/><rect x={w-11} y="6" width="6" height="4" fill={ink}/>
+    </> : kind === "boot" ? <path d={`M3 0h12v14h9v10H0V8h3z`} fill={gold} stroke={ink} strokeWidth="2"/>
+      : kind === "home" ? <rect y="14" width={w} height="12" fill="#97633c" stroke={gold} strokeWidth="2"/>
+      : kind === "bowl" ? <path d={`M0 8h${w}l-14 ${h-8}H14z`} fill="#c7a679" stroke={ink} strokeWidth="3"/>
+      : <>
+        <rect width={w} height={h} fill={kind === "chest" ? "#9a7049" : paper} stroke={ink} strokeWidth="3"/>
+        {kind === "book" ? <path d={`M7 0v${h}M11 0v${h}`} stroke="#986b45" strokeWidth="2"/> : null}
+        {kind === "chest" ? <path d={`M0 12h${w}M8 0v${h}M${w-8} 0v${h}`} stroke={gold} strokeWidth="3"/> : null}
+      </>}
+    {text ? <text x={w/2} y={kind === "mask" ? 26 : h/2+5} textAnchor="middle" fill={ink} fontSize={kind === "mask" ? 18 : text.length > 17 ? 13 : 15} fontFamily="ui-monospace, monospace">{text}</text> : null}
+    {detail ? <text x={kind === "mask" ? w/2 : 0} y={kind === "mask" ? h+16 : -6} textAnchor={kind === "mask" ? "middle" : "start"} fill="#fff1cb" fontSize="12">{detail}</text> : null}
+    {mark === "cross" ? <path d={`M${w-9} ${h+5}l10 10m0 -10l-10 10`} stroke="#ffc8af" strokeWidth="3"/> : null}
+    {mark === "ring" ? <rect x="-4" y="-4" width={w+8} height={h+8} fill="none" stroke={gold} strokeWidth="3"/> : null}
+    {mark === "underline" ? <path d={`M0 ${h+4}h${w}`} stroke={gold} strokeWidth="4"/> : null}
+  </g>;
+}
+function ActionScene({ state }: { state: FestivalSceneState }) {
+  return <g data-testid="festival-action-state" data-cursor={state.cursor} data-checked={state.checked.join(",")} data-end={state.end} data-count={state.count}>
+    <rect x="172" y="63" width="405" height="217" fill="#343136" stroke="#aa8254" strokeWidth="3"/>
+    {state.items.map(item => <ActionItem key={item.key} item={item}/>)}
+  </g>;
+}
 const character = { dragon: "marigold", walk: "wobblesworth", masquerade: "herald", joust: "herald", goblin: "goblin", dock: "villager" } as const;
 const labels = { dragon: "Marigold’s cave", walk: "Wobblesworth’s lane", masquerade: "Lady Featherwhistle’s preparations", joust: "Herald Pip’s tournament desk", goblin: "Grizzle’s optional stall", dock: "Puddlewick dock" };
 export function FestivalPicture({ id, index, scene, u }: { id: string; index: number; scene: FestivalScene; u: number }) {
@@ -42,6 +75,7 @@ export function FestivalPicture({ id, index, scene, u }: { id: string; index: nu
   const sailing = phase === "sailaway" ? 235*t : phase === "harbour" ? -100 : phase === "arrive" ? 130*(1-t) : 0;
   const helperX = phase === "board" ? 245+150*t : phase === "sailaway" || phase === "harbour" ? 395+sailing : 245;
   const programme = phase === "programme-flight";
+  const actionState = dock ? null : festivalSceneState(id, index, u);
   return <div className="mq-festival-picture" data-testid="festival-picture" data-stage={scene.stage} data-scene={index} data-phase={phase} data-u={u.toFixed(3)}>
     <svg viewBox="0 0 600 290" role="img" aria-label={scene.action} shapeRendering="crispEdges">
       <rect width="600" height="290" fill={scene.stage === "joust" ? "#433945" : "#334b51"}/>
@@ -61,7 +95,7 @@ export function FestivalPicture({ id, index, scene, u }: { id: string; index: nu
         <g transform={`translate(${programme ? 470-(470-helperX-25)*t : helperX+25} ${programme ? 38+140*t*t : 178}) rotate(${programme ? 300*(1-t) : 0})`}><rect width="24" height="32" fill="#eed8a9" stroke="#785638" strokeWidth="2"/><path d="M4 9h16m-16 7h16m-16 7h12" stroke="#785638" strokeWidth="2"/></g>
       </> : <>
         <g transform={`translate(${scene.animation === "enter" ? -20*(1-t) : 0} ${scene.animation === "celebrate" ? -5*Math.abs(Math.sin(t*Math.PI*2)) : 0})`}>{spriteRects(character[scene.stage],5,130,4)}</g>
-        <g transform="translate(0 57)">{(drawings[id]?.[index] ?? []).map((node,i)=>primitive(node,i,u))}</g>
+        {actionState ? <ActionScene state={actionState}/> : <g transform="translate(0 57)">{(drawings[id]?.[index] ?? []).map((node,i)=>primitive(node,i,u))}</g>}
         {spriteRects("knight",558,167,1.7)}
       </>}
     </svg>

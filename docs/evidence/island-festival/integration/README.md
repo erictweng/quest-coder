@@ -2,6 +2,12 @@
 
 Worker A owns the React scene renderer, clock integration, arrival/departure, Dragon5 projection and all28 harness. B/C/D own the other three story JSON files and their independent verifiers.
 
+## Final review evidence
+
+`FINAL-REVIEW.md` records independent findings and remediation. `final-browser-results.json`/`final-browser.log` supersede the initial integration browser run: 45 passed, one expected unreleased-island skip, zero failures/flakes. `final-spacing-*` records the last phone/desktop SVG label-spacing check. The initial `RESULTS.md`, logs and manifest remain historical; consult the final evidence files for the reviewed implementation.
+
+The approved tableaux now supply hook artwork; later scenes use typed, pure `festivalSceneState` action projections rendered as real React SVG. `festivalPayoff` projects player-facing completion copy rather than printing raw mockup directions.
+
 ## Data boundary
 
 - `lib/island-festival.ts`: closed public story schema; final-departure guard requires a passing Submit of `boss-grand-tournament`, independent of result truthiness.

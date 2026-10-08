@@ -2,12 +2,12 @@ import { mkdirSync, readFileSync, readdirSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { test, expect, type Page } from "./fixtures";
 import type { TutorialWorkflow } from "../../lib/tutorial-workflow";
+import { festivalPayoff } from "../../lib/island-festival-payoff";
 test.setTimeout(600_000);
 const lessons: TutorialWorkflow[] = JSON.parse(readFileSync("content/teaching/tutorial-island.json", "utf8"));
 const cards: Record<string, { plain: string; steps: string[]; inputs: string[]; output: string; why: string }> = JSON.parse(readFileSync("content/teaching/tutorial-island-cards.json", "utf8"));
 const packs = readdirSync("content/server").filter(name => name.startsWith("tutorial-island-")).map(name => JSON.parse(readFileSync(`content/server/${name}`, "utf8"))).sort((a, b) => (a.island.order ?? a.island.after + .5) - (b.island.order ?? b.island.after + .5));
 const all = packs.flatMap(pack => [...pack.quests, pack.boss].map(q => ({ ...q, packSlug: pack.slug })));
-const festival = ["dragon", "wobblesworth", "masquerade", "joust-goblin"].flatMap(name => JSON.parse(readFileSync(`content/teaching/island-festival/${name}.json`, "utf8"))) as {id:string;success:string}[];
 const evidence = ".data/tutorial-workflow-evidence";
 mkdirSync(evidence, { recursive: true });
 
@@ -267,9 +267,10 @@ test("all28: only real passing Submit clears and shows each approved payoff", as
       await page.waitForTimeout(5000);
     }
     expect(body.passed, JSON.stringify(body)).toBe(true);
-    const lesson = festival.find(item => item.id === q.id)!;
     const payoff = q.id.startsWith("boss-") ? page.getByTestId("tutorial-boss-payoff") : page.getByTestId("completion-floating-panel");
-    await expect(payoff).toContainText(lesson.success, { timeout: 60000 });
+    const message = festivalPayoff(lessons.find(item => item.id === q.id), body)!;
+    await expect(payoff).toContainText(message, { timeout: 60000 });
+    await expect(payoff).not.toContainText(/offline|preview only|authoritative|provisional|keep the actual|after a passing Submit/i);
     expect(body.progress.cleared[q.id]).toBeTruthy(); paid.push(q.id);
     await page.screenshot({ path: `${evidence}/${info.project.name}-${q.id}-submit.png` });
     if (q.id === "boss-big-pick") {

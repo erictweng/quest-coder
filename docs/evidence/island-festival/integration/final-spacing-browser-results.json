@@ -1,0 +1,192 @@
+{
+  "config": {
+    "argv": [
+      "/Users/aibert/.hermes/node/bin/node",
+      "/Users/aibert/projects/quest-coder-island-festival/node_modules/.bin/playwright",
+      "test",
+      "--config",
+      "playwright.festival.config.ts",
+      "--project=festival-desktop",
+      "--project=festival-phone",
+      "-g",
+      "Dukes completed SVG",
+      "--workers=2"
+    ],
+    "configFile": "/Users/aibert/projects/quest-coder-island-festival/playwright.festival.config.ts",
+    "rootDir": "/Users/aibert/projects/quest-coder-island-festival/tests/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 2
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/aibert/projects/quest-coder-island-festival/.data/island-festival-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 2
+        },
+        "id": "festival-desktop",
+        "name": "festival-desktop",
+        "testDir": "/Users/aibert/projects/quest-coder-island-festival/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "/island-festival\\.spec\\.ts/"
+        ],
+        "timeout": 600000
+      },
+      {
+        "outputDir": "/Users/aibert/projects/quest-coder-island-festival/.data/island-festival-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 2
+        },
+        "id": "festival-phone",
+        "name": "festival-phone",
+        "testDir": "/Users/aibert/projects/quest-coder-island-festival/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "/island-festival\\.spec\\.ts/"
+        ],
+        "timeout": 600000
+      },
+      {
+        "outputDir": "/Users/aibert/projects/quest-coder-island-festival/.data/island-festival-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 2
+        },
+        "id": "festival-regression",
+        "name": "festival-regression",
+        "testDir": "/Users/aibert/projects/quest-coder-island-festival/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "/(forest-continuity|tutorial-island|picky-dragon|wobblesworth|masquerade|royal-joust|numerology-goblin|fresh-editor|browser-run)\\.spec\\.ts/"
+        ],
+        "timeout": 600000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": ".data/island-festival-evidence/browser-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.63.0",
+    "workers": 2,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "island-festival.spec.ts",
+      "file": "island-festival.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "Dukes completed SVG marks and counter remain separated on the real solve screen",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-desktop",
+              "projectName": "festival-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 15914,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:32:22.197Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "125f358e95778b6ed4cf-0e3851b1d517cd5fe607",
+          "file": "island-festival.spec.ts",
+          "line": 71,
+          "column": 1
+        },
+        {
+          "title": "Dukes completed SVG marks and counter remain separated on the real solve screen",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-phone",
+              "projectName": "festival-phone",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 16370,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:32:22.198Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "125f358e95778b6ed4cf-651be1434c52b3da4f2f",
+          "file": "island-festival.spec.ts",
+          "line": 71,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-10-08T23:32:21.404Z",
+    "duration": 17304.854,
+    "expected": 2,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

@@ -1,0 +1,1779 @@
+{
+  "config": {
+    "argv": [
+      "/Users/aibert/.hermes/node/bin/node",
+      "/Users/aibert/projects/quest-coder-island-festival/node_modules/.bin/playwright",
+      "test",
+      "--config",
+      "playwright.festival.config.ts",
+      "--project=festival-desktop",
+      "--project=festival-phone",
+      "--project=festival-regression",
+      "--workers=2"
+    ],
+    "configFile": "/Users/aibert/projects/quest-coder-island-festival/playwright.festival.config.ts",
+    "rootDir": "/Users/aibert/projects/quest-coder-island-festival/tests/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 2
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/aibert/projects/quest-coder-island-festival/.data/island-festival-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 2
+        },
+        "id": "festival-desktop",
+        "name": "festival-desktop",
+        "testDir": "/Users/aibert/projects/quest-coder-island-festival/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "/island-festival\\.spec\\.ts/"
+        ],
+        "timeout": 600000
+      },
+      {
+        "outputDir": "/Users/aibert/projects/quest-coder-island-festival/.data/island-festival-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 2
+        },
+        "id": "festival-phone",
+        "name": "festival-phone",
+        "testDir": "/Users/aibert/projects/quest-coder-island-festival/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "/island-festival\\.spec\\.ts/"
+        ],
+        "timeout": 600000
+      },
+      {
+        "outputDir": "/Users/aibert/projects/quest-coder-island-festival/.data/island-festival-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 2
+        },
+        "id": "festival-regression",
+        "name": "festival-regression",
+        "testDir": "/Users/aibert/projects/quest-coder-island-festival/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "/(forest-continuity|tutorial-island|picky-dragon|wobblesworth|masquerade|royal-joust|numerology-goblin|fresh-editor|browser-run)\\.spec\\.ts/"
+        ],
+        "timeout": 600000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": ".data/island-festival-evidence/browser-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.63.0",
+    "workers": 2,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "island-festival.spec.ts",
+      "file": "island-festival.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "returning browser receives new arrival without replaying a seen quest intro or resetting earned state",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-desktop",
+              "projectName": "festival-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2858,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:21:42.105Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "125f358e95778b6ed4cf-935f42f4eb00fc78d19c",
+          "file": "island-festival.spec.ts",
+          "line": 71,
+          "column": 1
+        },
+        {
+          "title": "festival arrival and story share a pausable clock, keyboard navigation, stills and no progress",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-desktop",
+              "projectName": "festival-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4403,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:21:45.051Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "125f358e95778b6ed4cf-ba583b2b1d4419c4248b",
+          "file": "island-festival.spec.ts",
+          "line": 92,
+          "column": 1
+        },
+        {
+          "title": "all28: integrated semantic frames, Notebook, gate, no progress, overflow and errors",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-desktop",
+              "projectName": "festival-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 201112,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:21:49.461Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "125f358e95778b6ed4cf-28bc4fdce83f340dc8fb",
+          "file": "island-festival.spec.ts",
+          "line": 132,
+          "column": 1
+        },
+        {
+          "title": "phone Question strip: above the editor, same card as the combat log, remembered per session",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-desktop",
+              "projectName": "festival-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2160,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:25:10.578Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "125f358e95778b6ed4cf-85102689c4204974667d",
+          "file": "island-festival.spec.ts",
+          "line": 213,
+          "column": 1
+        },
+        {
+          "title": "keyboard, reduced motion, pause, focus return, persistence and idle saves",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-desktop",
+              "projectName": "festival-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 16860,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:25:12.744Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "125f358e95778b6ed4cf-678556ffdd581db3a07c",
+          "file": "island-festival.spec.ts",
+          "line": 287,
+          "column": 1
+        },
+        {
+          "title": "all28: only real passing Submit clears and shows each approved payoff",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-desktop",
+              "projectName": "festival-desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 124209,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:25:29.608Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "125f358e95778b6ed4cf-298b21b2b03c61f3f352",
+          "file": "island-festival.spec.ts",
+          "line": 322,
+          "column": 1
+        },
+        {
+          "title": "returning browser receives new arrival without replaying a seen quest intro or resetting earned state",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-phone",
+              "projectName": "festival-phone",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3136,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:21:42.103Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "125f358e95778b6ed4cf-7b6dd6a9f8ef5d780d7d",
+          "file": "island-festival.spec.ts",
+          "line": 71,
+          "column": 1
+        },
+        {
+          "title": "festival arrival and story share a pausable clock, keyboard navigation, stills and no progress",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-phone",
+              "projectName": "festival-phone",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 5238,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:21:45.329Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "125f358e95778b6ed4cf-5bcf530ae44a1af2ff05",
+          "file": "island-festival.spec.ts",
+          "line": 92,
+          "column": 1
+        },
+        {
+          "title": "all28: integrated semantic frames, Notebook, gate, no progress, overflow and errors",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-phone",
+              "projectName": "festival-phone",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 209278,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:21:50.573Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "125f358e95778b6ed4cf-cfb4a2c13a5590566c39",
+          "file": "island-festival.spec.ts",
+          "line": 132,
+          "column": 1
+        },
+        {
+          "title": "phone Question strip: above the editor, same card as the combat log, remembered per session",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-phone",
+              "projectName": "festival-phone",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 5470,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:25:19.857Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "125f358e95778b6ed4cf-df9de31b2b23d19bca15",
+          "file": "island-festival.spec.ts",
+          "line": 213,
+          "column": 1
+        },
+        {
+          "title": "keyboard, reduced motion, pause, focus return, persistence and idle saves",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-phone",
+              "projectName": "festival-phone",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 17047,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:25:25.331Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "125f358e95778b6ed4cf-b9a4e2e7418acb9163eb",
+          "file": "island-festival.spec.ts",
+          "line": 287,
+          "column": 1
+        },
+        {
+          "title": "all28: only real passing Submit clears and shows each approved payoff",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-phone",
+              "projectName": "festival-phone",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 129041,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:25:42.383Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "125f358e95778b6ed4cf-8d25999201862060b51e",
+          "file": "island-festival.spec.ts",
+          "line": 322,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "browser-run.spec.ts",
+      "file": "browser-run.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "Run basic grades in the browser: results and the replay without calling the server",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-regression",
+              "projectName": "festival-regression",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3421,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:27:34.173Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7566e3eb4b4e66314b70-21b21bc6c4d500c5d8b3",
+          "file": "browser-run.spec.ts",
+          "line": 26,
+          "column": 1
+        },
+        {
+          "title": "an infinite loop is stopped and the next Run still works",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-regression",
+              "projectName": "festival-regression",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7533,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:27:37.676Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7566e3eb4b4e66314b70-0d88e69b2c2d48ff64ae",
+          "file": "browser-run.spec.ts",
+          "line": 48,
+          "column": 1
+        },
+        {
+          "title": "if Python can't load, Run falls back to the server runner",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-regression",
+              "projectName": "festival-regression",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1876,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:27:45.213Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7566e3eb4b4e66314b70-f539493796f650d317a6",
+          "file": "browser-run.spec.ts",
+          "line": 62,
+          "column": 1
+        },
+        {
+          "title": "only Submit counts toward the streak; Run basic doesn't",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-regression",
+              "projectName": "festival-regression",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4331,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:27:47.094Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7566e3eb4b4e66314b70-7e5d4cf0a074155ab3de",
+          "file": "browser-run.spec.ts",
+          "line": 73,
+          "column": 1
+        },
+        {
+          "title": "the server's Run fallback no longer counts toward the streak",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-regression",
+              "projectName": "festival-regression",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2538,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:27:51.429Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7566e3eb4b4e66314b70-93b379446a25c6040ac0",
+          "file": "browser-run.spec.ts",
+          "line": 93,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "forest-continuity.spec.ts",
+      "file": "forest-continuity.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "worked example 1920: stills, controls, success-only finale and submitted handoff",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-regression",
+              "projectName": "festival-regression",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 14760,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:27:51.744Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "51cc57c7b6eb265e03eb-5ad0eee124a5e071f42b",
+          "file": "forest-continuity.spec.ts",
+          "line": 26,
+          "column": 33
+        },
+        {
+          "title": "worked example 390: stills, controls, success-only finale and submitted handoff",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-regression",
+              "projectName": "festival-regression",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 12194,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:28:06.573Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "51cc57c7b6eb265e03eb-9a9fa07c1b19e191e44b",
+          "file": "forest-continuity.spec.ts",
+          "line": 26,
+          "column": 33
+        },
+        {
+          "title": "worked example keyboard loop, Done, focus restoration and idle persistence",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-regression",
+              "projectName": "festival-regression",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 13883,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:28:18.771Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "51cc57c7b6eb265e03eb-b6eaa46d37a7833734b0",
+          "file": "forest-continuity.spec.ts",
+          "line": 83,
+          "column": 1
+        },
+        {
+          "title": "optional Play advances naturally, Pause freezes motion, Replay resets",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-regression",
+              "projectName": "festival-regression",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 52401,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:28:32.658Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "51cc57c7b6eb265e03eb-02b348401946884fefc1",
+          "file": "forest-continuity.spec.ts",
+          "line": 115,
+          "column": 1
+        },
+        {
+          "title": "Forest quest transitions appear after Submit, never basic Run; Mallow shows the cheapest climb",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-regression",
+              "projectName": "festival-regression",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 13180,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:29:25.063Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "51cc57c7b6eb265e03eb-d6db9090e24934b04f5e",
+          "file": "forest-continuity.spec.ts",
+          "line": 136,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "fresh-editor.spec.ts",
+      "file": "fresh-editor.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "opening a quest starts fresh; Continue picks the last attempt back up, even after a reload",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-regression",
+              "projectName": "festival-regression",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4948,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:27:53.975Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f972f2b1e36d05cdbab9-19108f72aa82d5040cfd",
+          "file": "fresh-editor.spec.ts",
+          "line": 35,
+          "column": 1
+        },
+        {
+          "title": "Replay on a cleared quest opens a fresh editor, and the earlier Submit is still in the Log",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-regression",
+              "projectName": "festival-regression",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4027,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:27:58.929Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f972f2b1e36d05cdbab9-df1bb97be5f6a25db754",
+          "file": "fresh-editor.spec.ts",
+          "line": 70,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "masquerade.spec.ts",
+      "file": "masquerade.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "the Masquerade opens after Wobblesworth's boss, is graded in order, pays 100 XP / 33 Gold, no Shard, then opens the Joust",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-regression",
+              "projectName": "festival-regression",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 15659,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:28:02.967Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5d7e54b1bf337db7ada0-efced4f179da4d8afbde",
+          "file": "masquerade.spec.ts",
+          "line": 31,
+          "column": 1
+        },
+        {
+          "title": "looking only ahead of each guest fails The Prize of Originality; a tally book in any style passes",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-regression",
+              "projectName": "festival-regression",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 14733,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:28:18.629Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5d7e54b1bf337db7ada0-c769376c1ed95fef5a0d",
+          "file": "masquerade.spec.ts",
+          "line": 46,
+          "column": 1
+        },
+        {
+          "title": "fill-in quests mark their \u270f\ufe0f lines; Quest 5 comes with the tally book written; the boss opens with only the def line",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-regression",
+              "projectName": "festival-regression",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 14237,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:28:33.365Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5d7e54b1bf337db7ada0-d8785028af4e1e94fe07",
+          "file": "masquerade.spec.ts",
+          "line": 63,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "numerology-goblin.spec.ts",
+      "file": "numerology-goblin.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "the Goblin opens after the Dragon's boss, is graded in order and pays 80 XP / 27 Gold, no Shard",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-regression",
+              "projectName": "festival-regression",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 9775,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:29:13.946Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6b0e96499ab664c75fcb-ab4e6a624b21d17f9f5d",
+          "file": "numerology-goblin.spec.ts",
+          "line": 29,
+          "column": 1
+        },
+        {
+          "title": "adding the digits only once fails The Shrinking Spell; Grizzle's secret needs its 0 guard",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-regression",
+              "projectName": "festival-regression",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 12203,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:29:23.795Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6b0e96499ab664c75fcb-4281c12f06afc6b5f963",
+          "file": "numerology-goblin.spec.ts",
+          "line": 44,
+          "column": 1
+        },
+        {
+          "title": "fill-in quests mark their \u270f\ufe0f lines; the stew is submitted from the editor; the boss opens with only the def line",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-regression",
+              "projectName": "festival-regression",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 12193,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:29:36.003Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6b0e96499ab664c75fcb-9c96f706a7a47c8ce9c4",
+          "file": "numerology-goblin.spec.ts",
+          "line": 59,
+          "column": 1
+        },
+        {
+          "title": "preview mode: Campaigns lists the Goblin as an optional side boss after the questlines",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-regression",
+              "projectName": "festival-regression",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1289,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:29:48.201Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6b0e96499ab664c75fcb-3709bb8f6a6fc4a0e9fa",
+          "file": "numerology-goblin.spec.ts",
+          "line": 86,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "picky-dragon.spec.ts",
+      "file": "picky-dragon.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "the Dragon questline is graded in order, pays 60 XP / 20 Gold and no Shard, then opens Questline 2",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-regression",
+              "projectName": "festival-regression",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 8278,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:29:38.463Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8beb386d678d4661025e-f89b98efdc1c1c706a23",
+          "file": "picky-dragon.spec.ts",
+          "line": 25,
+          "column": 1
+        },
+        {
+          "title": "a count that never restarts per chest fails The Big Pick",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-regression",
+              "projectName": "festival-regression",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 5485,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:29:46.816Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8beb386d678d4661025e-88fbb5f6d3c904b54ccb",
+          "file": "picky-dragon.spec.ts",
+          "line": 44,
+          "column": 1
+        },
+        {
+          "title": "fill-in quests mark their \u270f\ufe0f lines in blue; the boss opens with only the def line; the replay is the queue",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-regression",
+              "projectName": "festival-regression",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 7525,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:29:52.308Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8beb386d678d4661025e-7b30c559a91a55db5140",
+          "file": "picky-dragon.spec.ts",
+          "line": 54,
+          "column": 1
+        },
+        {
+          "title": "preview mode: the island shows Questline 1 first and the Joust as Questline 4",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-regression",
+              "projectName": "festival-regression",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1138,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:29:59.838Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8beb386d678d4661025e-ce14ee9f5a9c5c2107de",
+          "file": "picky-dragon.spec.ts",
+          "line": 88,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "royal-joust.spec.ts",
+      "file": "royal-joust.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "the Joust questline is graded in order and its boss pays the island's only Shard",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-regression",
+              "projectName": "festival-regression",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 20907,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:29:49.507Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "0dd83037163b6e960745-89b2e23e8839fb5ce659",
+          "file": "royal-joust.spec.ts",
+          "line": 48,
+          "column": 1
+        },
+        {
+          "title": "a wrong-order combo fails the Grand Tournament",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-regression",
+              "projectName": "festival-regression",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 15631,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:30:10.418Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "0dd83037163b6e960745-ebf67ffa4985ac24622f",
+          "file": "royal-joust.spec.ts",
+          "line": 68,
+          "column": 1
+        },
+        {
+          "title": "a fill-in quest opens with its \u270f\ufe0f line marked in blue; the boss opens with only the def line",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-regression",
+              "projectName": "festival-regression",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 13586,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:30:26.052Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "0dd83037163b6e960745-12574d20dfd0b03aa5ba",
+          "file": "royal-joust.spec.ts",
+          "line": 78,
+          "column": 1
+        },
+        {
+          "title": "preview mode: a new player chooses Tutorial Island and lands on its first questline in Campaigns",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-regression",
+              "projectName": "festival-regression",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3061,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:30:39.642Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "0dd83037163b6e960745-ea2fccd7a3aad14c9cf5",
+          "file": "royal-joust.spec.ts",
+          "line": 99,
+          "column": 1
+        },
+        {
+          "title": "preview mode: Jump right in stays on the map; existing players are never asked",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-regression",
+              "projectName": "festival-regression",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4834,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:30:42.707Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "0dd83037163b6e960745-0e2489b6e61ff706577a",
+          "file": "royal-joust.spec.ts",
+          "line": 126,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "tutorial-island.spec.ts",
+      "file": "tutorial-island.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "the first-login choice is stored once on the account (server-owned, a second answer is ignored)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-regression",
+              "projectName": "festival-regression",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1052,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:30:00.991Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2f414085d4c4cac93012-71ba12c07279b9b1fab9",
+          "file": "tutorial-island.spec.ts",
+          "line": 20,
+          "column": 1
+        },
+        {
+          "title": "released: without preview mode, new players are asked once and the island shows on the map, Campaigns and Quests",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-regression",
+              "projectName": "festival-regression",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2842,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:30:02.048Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2f414085d4c4cac93012-ea3000ce87d368e2f0a9",
+          "file": "tutorial-island.spec.ts",
+          "line": 33,
+          "column": 1
+        },
+        {
+          "title": "with no island questline released, new players aren't asked and the island stays off the map and Campaigns",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [
+                {
+                  "type": "skip",
+                  "description": "an island questline is released",
+                  "location": {
+                    "file": "/Users/aibert/projects/quest-coder-island-festival/tests/e2e/tutorial-island.spec.ts",
+                    "line": 59,
+                    "column": 8
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "festival-regression",
+              "projectName": "festival-regression",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 1,
+                  "status": "skipped",
+                  "duration": 136,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:30:04.895Z",
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "an island questline is released",
+                      "location": {
+                        "file": "/Users/aibert/projects/quest-coder-island-festival/tests/e2e/tutorial-island.spec.ts",
+                        "line": 59,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "2f414085d4c4cac93012-58c1225c35307133c5b0",
+          "file": "tutorial-island.spec.ts",
+          "line": 58,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "wobblesworth.spec.ts",
+      "file": "wobblesworth.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "Wobblesworth opens after the Dragon's boss, is graded in order and pays 80 XP / 27 Gold, no Shard",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-regression",
+              "projectName": "festival-regression",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8399,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:28:47.611Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "77874dc79bcab88027fd-4ceb4640d63f4c36f1c5",
+          "file": "wobblesworth.spec.ts",
+          "line": 28,
+          "column": 1
+        },
+        {
+          "title": "checking only one axis fails Is He Home Yet?; the counting shortcut passes",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-regression",
+              "projectName": "festival-regression",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8313,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:28:56.014Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "77874dc79bcab88027fd-7ff64c6afa1de9feb561",
+          "file": "wobblesworth.spec.ts",
+          "line": 41,
+          "column": 1
+        },
+        {
+          "title": "fill-in quests mark their \u270f\ufe0f lines; a pair answer runs in the editor; the boss opens with only the def line",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "festival-regression",
+              "projectName": "festival-regression",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 9328,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-08T23:29:04.330Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "77874dc79bcab88027fd-fba6cb1e28c614ccb3de",
+          "file": "wobblesworth.spec.ts",
+          "line": 54,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-10-08T23:21:41.267Z",
+    "duration": 546334.682,
+    "expected": 45,
+    "skipped": 1,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

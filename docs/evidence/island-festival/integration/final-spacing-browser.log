@@ -1,0 +1,7 @@
+
+Running 2 tests using 2 workers
+
+  ✓  1 [festival-desktop] › tests/e2e/island-festival.spec.ts:71:1 › Dukes completed SVG marks and counter remain separated on the real solve screen (15.9s)
+  ✓  2 [festival-phone] › tests/e2e/island-festival.spec.ts:71:1 › Dukes completed SVG marks and counter remain separated on the real solve screen (16.4s)
+
+  2 passed (17.3s)

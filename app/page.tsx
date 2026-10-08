@@ -792,13 +792,13 @@ export default function Home() {
   useEffect(() => {
     if (surface !== "solve" || !storyIntro || isActiveLocked || sessionLoading) return;
     const key = storySeenKey(activeChallenge.id);
-    if (safeLocalStorageGet(key)) return;
-    safeLocalStorageSet(key, "seen");
-    setStoryOpen(true);
     if (activeChallenge.id === FESTIVAL_FIRST_ID && !safeLocalStorageGet("quest-coder:festival-arrival")) {
       safeLocalStorageSet("quest-coder:festival-arrival", "seen");
       setFestivalCinema("arrival");
     }
+    if (safeLocalStorageGet(key)) return;
+    safeLocalStorageSet(key, "seen");
+    setStoryOpen(true);
   }, [surface, activeChallenge.id, storyIntro, isActiveLocked, sessionLoading]);
 
   // A new result (or a new quest) always opens on the case list.
