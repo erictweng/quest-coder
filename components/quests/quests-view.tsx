@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { STATUS_FILTERS, actionWord, filterQuests, summarise, type QuestFilters, type QuestRow } from "../../lib/quest-list";
 import { DifficultyPips, StatusWord } from "../campaigns/campaigns-view";
 import { PixelSprite } from "../medieval/sprites";
@@ -8,15 +8,18 @@ import { PixelSprite } from "../medieval/sprites";
 const EMPTY: QuestFilters = { query: "", status: "all", region: "all", difficulty: "all" };
 
 /** Quests: every quest from every region you've found, pinned to the cork board as one searchable table. */
-export function QuestsView({ rows, regions, onOpenQuest }: {
+/** Filters live in the page (and the /quests address), so Refresh and Back keep them. */
+export function QuestsView({ rows, regions, onOpenQuest, filters, onFilters }: {
   rows: QuestRow[];
   regions: { slug: string; title: string }[];
   onOpenQuest: (id: string) => void;
+  filters: QuestFilters;
+  onFilters: (next: QuestFilters) => void;
 }) {
-  const [filters, setFilters] = useState<QuestFilters>(EMPTY);
+  const setFilters = onFilters;
   const shown = useMemo(() => filterQuests(rows, filters), [rows, filters]);
   const sum = summarise(rows);
-  const set = (patch: Partial<QuestFilters>) => setFilters((f) => ({ ...f, ...patch }));
+  const set = (patch: Partial<QuestFilters>) => setFilters({ ...filters, ...patch });
   const filtered = JSON.stringify(filters) !== JSON.stringify(EMPTY);
 
   return (
