@@ -73,3 +73,35 @@ for (const [index, actor] of ["pip", "ulla", "mallow"].entries()) {
     await expect(page.getByTestId("illustrated-statement")).toBeVisible();
   });
 }
+
+test("Ulla explains a fixed cave and the two journeys; notebook keeps the approved story readable", async ({ page }, testInfo) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page, 1);
+  const strip = page.getByTestId("story-strip");
+  const next = strip.getByRole("button", { name: "Next ▶" });
+  for (let i = 0; i < 6; i++) await next.click();
+  const map = strip.getByTestId("ulla-path-map");
+  await expect(map).toHaveAttribute("data-route", "LR");
+  await expect(map).toHaveAttribute("data-rows", "2");
+  await expect(map).toHaveAttribute("data-position", "1");
+  await next.click();
+  await expect(map).toHaveAttribute("data-route", "RL");
+  await expect(map).toHaveAttribute("data-count", "2");
+  await expect(strip).toContainText("1 + 1 = 2");
+  await next.click();
+  await expect(map).toHaveAttribute("data-rows", "6");
+  await expect(map).toHaveAttribute("data-position", "3");
+  await expect(map).toHaveAttribute("data-count", "20");
+  await page.screenshot({ path: process.env.ULLA_SHOTS ? `${process.env.ULLA_SHOTS}/cave-six-${page.viewportSize()!.width}.png` : testInfo.outputPath("cave-six.png") });
+  await next.click();
+  await expect(strip).toContainText("No recount!");
+  await next.click();
+  await page.getByRole("button", { name: "Open quest notebook" }).click();
+  const statement = page.getByTestId("problem-statement"), story = page.getByTestId("problem-story");
+  await expect(statement).toContainText("Return a number, not directions");
+  await expect(statement).toContainText("Once you reach the cave’s row, the journey ends");
+  await expect(story).toContainText("straightens her spectacles with great dignity");
+  await expect(story).toContainText("Exactly what I remembered");
+  expect(await story.evaluate(el => getComputedStyle(el).whiteSpace)).toBe("pre-line");
+  await page.screenshot({ path: process.env.ULLA_SHOTS ? `${process.env.ULLA_SHOTS}/notebook-${page.viewportSize()!.width}.png` : testInfo.outputPath("notebook.png") });
+});

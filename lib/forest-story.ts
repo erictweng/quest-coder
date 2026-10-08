@@ -3,7 +3,7 @@ import { clamp01, easeIn, easeOut } from "./story-beats.ts";
 /** Intro-only poses: never inferred from, or substituted for, a submitted program. */
 export const FOREST_BEATS = {
   pip: ["approach", "hello", "chatter", "protect", "request", "piles", "ask", "empty", "return", "output"],
-  ulla: ["swoop", "bonk", "stump", "sign", "request", "fork", "parents", "edges", "memo", "output"],
+  ulla: ["swoop", "bonk", "stump", "sign", "goal", "movement", "route-left", "route-right", "cave-six", "notebook"],
   mallow: ["unveil", "catch", "erase", "worry", "brush", "chalk", "base", "sum", "build", "output"],
 } as const;
 export type ForestActor = keyof typeof FOREST_BEATS;
