@@ -76,6 +76,9 @@ test("Back and Forward step through screens; the next quest is its own step", as
   await typeAndSave(page, "# my attempt");
   await editor(page).fill(q1.solution.code);
   await page.getByRole("button", { name: "Submit all" }).click();
+  // The Forest Fibonacci replay can be long. Exercise its real Skip control rather than waiting for every call.
+  await page.getByTestId("submit-moment").waitFor();
+  await page.getByRole("button", { name: "Skip", exact: true }).click();
   await page.getByRole("button", { name: "Move to next quest" }).click({ timeout: 30_000 });
   await expect(page.getByRole("heading", { name: q2.title })).toBeVisible();
   expect(path(page)).toBe(`/quest/${q2.id}`);
