@@ -77,9 +77,9 @@ test("every story picture poses deterministically for any progress", () => {
   assert.ok(uproot(0.82).rise > 1, "thud stretches up");
   assert.ok(uproot(0.9).rise < 1, "then settles");
   assert.equal(uproot(1).rise, 1);
-  // The stairs grow with ease-out (fast start) and the splinters show at the end.
+  // The stairs grow with ease-out, without suggesting that routes change the stairs.
   const stairs = STORY_SCENES["bramblehorn/stairs"].pose;
-  assert.ok(stairs(0.4).stairs > 0.7 && !stairs(0.4).cracks && stairs(0.9).cracks);
+  assert.ok(stairs(0.4).stairs > 0.7 && !stairs(0.4).cracks && !stairs(0.9).cracks);
   // The ghost climber shows one step, then a vault of two.
   const moves = STORY_SCENES["bramblehorn/moves"].pose;
   assert.equal(moves(0.45).ghost?.step, 1);

@@ -29,7 +29,7 @@ export type BrambleState = {
 
 export type StoryScene = { scene: "bramblehorn"; pose: (u: number) => BrambleState } | { scene: "forest"; pose: (u: number) => ForestPose };
 
-const standing = { rise: 1, stairs: 1, cracks: true, lean: 1 };
+const standing = { rise: 1, stairs: 1, lean: 1 };
 
 /** The ghost climber shows a single step (0 → 1), rests, then a vault of two (1 → 3). */
 function ghostMoves(u: number): { step: number; lift: number } {
@@ -49,8 +49,8 @@ function riseWithThud(u: number) {
 const BRAMBLE_SCENES: Record<`bramblehorn/${string}`, Extract<StoryScene, { scene: "bramblehorn" }>> = {
   "bramblehorn/shrine": { scene: "bramblehorn", pose: (u) => ({ rise: 0, stairs: 0, seedGlow: u }) },
   "bramblehorn/uproot": { scene: "bramblehorn", pose: (u) => ({ rise: riseWithThud(u), stairs: 0, seedGlow: u }) },
-  "bramblehorn/stairs": { scene: "bramblehorn", pose: (u) => ({ rise: 1, stairs: easeOut(clamp01(u / 0.8)), cracks: u > 0.8, seedGlow: u }) },
-  "bramblehorn/taunt": { scene: "bramblehorn", pose: (u) => ({ rise: 1, stairs: 1, cracks: true, lean: easeOut(clamp01(u / 0.3)), taunt: u > 0.25, seedGlow: u }) },
+  "bramblehorn/stairs": { scene: "bramblehorn", pose: (u) => ({ rise: 1, stairs: easeOut(clamp01(u / 0.8)), seedGlow: u }) },
+  "bramblehorn/taunt": { scene: "bramblehorn", pose: (u) => ({ rise: 1, stairs: 1, lean: easeOut(clamp01(u / 0.3)), taunt: u > 0.25, seedGlow: u }) },
   "bramblehorn/thought": { scene: "bramblehorn", pose: (u) => ({ ...standing, thought: u > 0.15, seedGlow: u }) },
   "bramblehorn/moves": { scene: "bramblehorn", pose: (u) => ({ ...standing, ghost: ghostMoves(u), seedGlow: u }) },
   "bramblehorn/crumble": { scene: "bramblehorn", pose: (u) => ({ ...standing, ghost: { step: 3, lift: 0 }, crumble: clamp01(u / 0.8), seedGlow: u }) },

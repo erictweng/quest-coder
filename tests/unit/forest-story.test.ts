@@ -10,7 +10,7 @@ test("Forest stories are registered, readable, bounded and independent from repl
     const q = pack.quests[i], story: Story = q.story;
     assert.deepEqual(validateStory(story, STORY_PICTURE_IDS), []);
     const beats = story.intro!.beats;
-    assert.deepEqual(beats.map(b => b.picture), FOREST_BEATS[actor].map(a => `${actor}/${a}`));
+    assert.deepEqual(beats.map(b => b.picture), FOREST_BEATS[actor].filter(a => a !== "hello").map(a => `${actor}/${a}`));
     assert.ok(beats.every(b => !b.kind && b.ms >= b.caption.split(/\s+/).length * 160));
     assert.equal(beatAt(beats, totalMs(beats)).done, true);
     assert.equal(story.panels!.length, 4);
@@ -19,7 +19,7 @@ test("Forest stories are registered, readable, bounded and independent from repl
   }
   assert.match(pack.quests[0].problem.statement, /any correct method/);
   assert.equal(pack.quests[1].story.example[0].result, "2");
-  assert.equal(pack.quests[2].story.example[0].result, "[1, 5, 10, 10, 5, 1]");
+  assert.equal(pack.quests[2].story.example[0].result, "[1, 2, 1]");
 });
 test("encounter actions move deterministically: approach, protect, flight, catch, erasure and chalk", () => {
   for (const actor of Object.keys(FOREST_BEATS) as ForestActor[]) for (const action of FOREST_BEATS[actor]) {
@@ -35,7 +35,7 @@ test("encounter actions move deterministically: approach, protect, flight, catch
   assert.ok(fall(.6) - fall(.4) > fall(.4) - fall(.2), "fall accelerates under gravity");
   assert.equal(forestPose("mallow", "erase", 0).rows, 6);
   assert.equal(forestPose("mallow", "erase", 1).rows, 1);
-  assert.equal(forestPose("mallow", "build", 1).rows, 6);
+  assert.equal(forestPose("mallow", "build", 1).rows, 3);
   assert.deepEqual([.1, .5, .9].map(u => forestPose("pip", "return", u).answer), [1,6,8]);
 });
 test("illustrated roots obey the same recurrence and return a whole row", () => {

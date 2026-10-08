@@ -1648,6 +1648,22 @@ body:has(.mq-home:not(.is-open):not(.is-opening)) .mq-friends-toggle { display: 
 .mq-story-overlay { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(6, 5, 9, 0.72); }
 .mq-story-overlay .mq-story { width: min(760px, 100%); min-width: 0; max-width: 100%; max-height: 100%; overflow: auto; }
 .mq-story-overlay .mq-story__caption { font-size: 15px; min-height: 2.4em; }
+.mq-worked__state { display: grid; gap: 8px; padding: 10px; background: #2B1F14; color: var(--mq-text); font-size: 13px; }
+.mq-worked__state > div, .mq-worked__controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.mq-worked__state span { border: 1px solid var(--mq-gold); padding: 5px 8px; }
+.mq-worked__state p, .mq-worked .mq-story__caption p { margin: 0; }
+.mq-worked__state code, .mq-worked svg text { font-family: ui-monospace, monospace; font-variant-ligatures: none; }
+.mq-worked .mq-story__caption { min-height: 8em; display: grid; align-content: start; gap: 8px; }
+.mq-worked__controls { color: var(--mq-textMuted); font-size: 12px; }
+.mq-worked__controls button:disabled { opacity: 1; color: var(--mq-textMuted); }
+.mq-forest-completion { transform: translateX(-50%); }
+.mq-forest-completion .completion-moment { background: #18251E; }
+@media (min-width: 1280px) {
+  /* Forest dialogue must not cover the combat log's replay/case controls. */
+  .mq-forest-completion { left: 12px; bottom: 220px; translate: none; transform: none; width: min(42rem, 40vw); max-height: calc(100dvh - 300px); overflow: auto; }
+}
+.mq-forest-finale { max-width: 390px; }
+.mq-forest-finale svg { width: 100%; max-height: 200px; }
 /* Illustrated statement = the combat log's empty state for quests with story panels. */
 .mq-statement { display: grid; gap: 8px; font-variant-ligatures: no-common-ligatures; }
 .mq-statement__kicker { margin: 0; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mq-gold); }

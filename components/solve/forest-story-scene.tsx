@@ -30,7 +30,13 @@ export function ForestStoryScene({ s }: { s: ForestPose }) {
     <rect y="86" width="160" height="14" fill="#382719"/>
     {diagram ? <UllaPathMap action={s.action} u={s.u} /> : <>
       {spriteRects("knight", s.playerX, 72, 1.2)}
-      {s.actor === "pip" && <>
+      <rect x={s.playerX + 13} y="78" width="3" height="3" fill="#8BE29E"/>
+      {s.action === "wren" && <>
+        <g transform="translate(90 56)"><rect x="-4" y="0" width="20" height="4" fill="#8BE29E"/><rect x="0" y="4" width="12" height="9" fill="#E8C2A8"/><rect x="-1" y="13" width="14" height="15" fill="#1E6B3A"/><rect x="-8" y="15" width="9" height="3" fill="#E8C2A8"/></g>
+        <rect x={81-s.u*40} y="70" width="4" height="4" fill="#8BE29E"/>
+        <Label x={80} y={23}>Wren’s last Heartwood Seed</Label><Label x={80} y={38}>Destination: the shrine</Label>
+      </>}
+      {s.actor === "pip" && s.action !== "wren" && <>
         <rect x="44" y="80" width="103" height="6" fill="#7A5637" />
         {[2, 5, 1].map((n, k) => { const x = k === 0 ? s.actorX : 62 + k * 32, chatter = s.action === "chatter", y = 65 + (chatter ? Math.sin(s.u * 22 + k * 2) * 2 : 0); return <g key={k}>
           <Critter name="squirrel" x={x} y={y} scale={k === 2 ? 1.25 : 1.5} />
@@ -69,7 +75,7 @@ export function ForestStoryScene({ s }: { s: ForestPose }) {
         {s.action === "erase" && Array.from({ length: 16 }, (_, i) => <rect key={i} x={36 + i * 7} y={12 + ((i * 7) % 15) + s.fall * 62} width="5" height="7" fill="#7A5637" opacity={1 - Math.max(0, s.u - .8) * 5}/>)}
         {s.action === "brush" && <path d={`M135 73L${77 + s.hand * 12} 20`} stroke="#E8C2A8" strokeWidth="3"/>}
         {s.action === "chalk" && <rect x={125 - s.hand * 85} y="76" width="5" height="2" fill="#F3E9D2"/>}
-        <Label x={83} y={96}>{s.action === "output" ? "row 5: [1,5,10,10,5,1]" : "Old Mallow's chalk map"}</Label>
+        <Label x={83} y={96}>{s.action === "output" ? "row 2: [1, 2, 1]" : "Old Mallow's chalk map"}</Label>
       </>}
     </>}
   </svg>;

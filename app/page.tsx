@@ -46,6 +46,8 @@ import { CombatLog } from "../components/solve/combat-log";
 import { SolveHud } from "../components/solve/hud";
 import { NotesPanel, QuestJournal, StoneTray, type JournalPathNode, type NotesStatus } from "../components/solve/quest-journal";
 import { ReplayView, type ReplayPlayback } from "../components/solve/replay-view";
+import { BramblehornWorkedExample } from "../components/solve/bramblehorn-example";
+import { BRAMBLEHORN_ID, FOREST_CLEAR_CAPTIONS, workedExampleSeenKey } from "../lib/bramblehorn-example";
 import { IllustratedStatement, StoryStrip, useStoryOverlay } from "../components/solve/story-strip";
 import { hasStoryIntro, hasStoryPanels, storySeenKey } from "../lib/story-beats";
 import { LOG_WIDTH_DEFAULT, LOG_WIDTH_MIN, ResizeHandle } from "../components/solve/resize-handle";
@@ -274,6 +276,14 @@ export default function Home() {
   const [bossIntro, setBossIntro] = useState(false);
   // Story intro (pack `story.intro`): plays in the combat log once per quest per browser; ▶ Story replays it.
   const [storyOpen, setStoryOpen] = useState(false);
+  const [workedOpen, setWorkedOpen] = useState(false);
+  const [workedSeen, setWorkedSeen] = useState(false);
+  const workedButton = useRef<HTMLButtonElement>(null);
+  const closeWorkedExample = () => {
+    safeLocalStorageSet(workedExampleSeenKey(activeChallenge.id), "seen");
+    setWorkedSeen(true); setWorkedOpen(false);
+    window.requestAnimationFrame(() => workedButton.current?.focus());
+  };
   // Under 640px the strip is a card over the editor, so the combat log keeps its own contents behind it.
   const storyOverlay = useStoryOverlay();
   const [passMoment, setPassMoment] = useState(false);
@@ -726,8 +736,11 @@ export default function Home() {
   }, [surface, activeChallenge.id, activeChallenge.isBoss, isActiveLocked, progress.cleared, sessionLoading, userName, storyIntro]);
   // Another quest or a result (Run/Submit) ends the story; the combat log goes back to its usual contents.
   // (Declared before the first-open effect so that, on the render that opens a new quest, the open wins.)
-  useEffect(() => { setStoryOpen(false); }, [activeChallenge.id]);
-  useEffect(() => { if (result) setStoryOpen(false); }, [result]);
+  useEffect(() => {
+    setStoryOpen(false); setWorkedOpen(false);
+    setWorkedSeen(Boolean(safeLocalStorageGet(workedExampleSeenKey(activeChallenge.id))));
+  }, [activeChallenge.id]);
+  useEffect(() => { if (result) { setStoryOpen(false); setWorkedOpen(false); } }, [result]);
   useEffect(() => {
     if (surface !== "solve" || !storyIntro || isActiveLocked || sessionLoading) return;
     const key = storySeenKey(activeChallenge.id);
@@ -880,6 +893,7 @@ export default function Home() {
     setToastGrant(null);
     setLevelUp(null);
     setFinale({
+      challengeId: pack.boss.id,
       bossTitle: pack.boss.title.replace(/^Boss:\s*/, ""),
       regionTitle: pack.title,
       questsCleared: packIds.size,
@@ -910,6 +924,8 @@ export default function Home() {
       return;
     }
     runInFlightRef.current = true;
+    setStoryOpen(false);
+    setWorkedOpen(false);
     setIsRunning(true);
     setRunError(null);
     setResult(null);
@@ -987,6 +1003,7 @@ export default function Home() {
             setToastGrant(null);
             setLevelUp(null);
             setFinale({
+              challengeId: activePack.boss.id,
               bossTitle: activePack.boss.title.replace(/^Boss:\s*/, ""),
               regionTitle: activePack.title,
               questsCleared: [...packIds].filter((id) => runResult.progress.cleared[id]).length,
@@ -1484,14 +1501,15 @@ export default function Home() {
                 onOpenSubmissions={() => { setQuestNotebookOpen(true); setSolveTab("Log"); }}
                 headerAction={storyOpen && storyIntro ? null : logView === "animation" ? (
                   <span className="flex flex-wrap gap-2">
-                    {storyIntro ? <button type="button" className="mq-btn mq-btn--secondary mq-notch !min-h-[36px] !px-3 !py-1 text-xs" onClick={() => setStoryOpen(true)}>▶ Story</button> : null}
+                    {storyIntro ? <button type="button" className="mq-btn mq-btn--secondary mq-notch !min-h-[36px] !px-3 !py-1 text-xs" onClick={() => { setWorkedOpen(false); setPlaying(false); setStoryOpen(true); }}>▶ Story</button> : null}
                     {revealPending ? <button type="button" className="mq-btn mq-btn--secondary mq-notch !min-h-[36px] !px-3 !py-1 text-xs" onClick={skipAnimation}>Skip</button> : null}
                     <button type="button" className="mq-btn mq-btn--wood mq-notch !min-h-[36px] !px-3 !py-1 text-xs" onClick={() => { setPlaying(false); setLogView("cases"); if (pendingRevealRef.current) revealNow(); }}>View test cases</button>
                   </span>
                 ) : storyIntro ? (
-                  <button type="button" className="mq-btn mq-btn--secondary mq-notch !min-h-[36px] !px-3 !py-1 text-xs" onClick={() => setStoryOpen(true)}>▶ Story</button>
+                  <button type="button" className="mq-btn mq-btn--secondary mq-notch !min-h-[36px] !px-3 !py-1 text-xs" onClick={() => { setWorkedOpen(false); setPlaying(false); setStoryOpen(true); }}>▶ Story</button>
                 ) : null}
                 notices={<>
+                  {activeChallenge.id === BRAMBLEHORN_ID && !storyOpen && !workedOpen ? <button ref={workedButton} type="button" className="mq-btn mq-btn--secondary mq-story__btn" data-testid="open-worked-example" onClick={() => { setPlaying(false); setWorkedOpen(true); }}>{workedSeen ? "Replay worked example" : "Worked example"}</button> : null}
                   {!userName ? <p className="mq-notice-line mq-notice-line--gold" data-testid="signed-out-prompt"><b>Sign in to run code.</b> {authProvider === "supabase" ? "Use Sign in with Google in the top bar" : "Enter a display name in the top bar"}; your drafts and clears are saved to that account.</p> : isActiveLocked ? <p className="mq-notice-line"><PixelSprite name="lock" scale={2} /> This quest is locked. {LOCKED_REASON}.</p> : null}
                   {partyClaim ? <p className="mq-notice-line mq-notice-line--gold mq-party-quest-note" data-testid="party-quest-note"><b>⚔ Party quest.</b> {partyIsLeader ? "Your clear counts for the whole party." : `Your clear counts in ${partyLeaderName ?? "the leader"}'s world. You get the rewards if you haven't earned them for this quest yet.`}</p> : null}
                   {assistHelper && assistRoom ? <p className="mq-notice-line mq-notice-line--gold" data-testid="assist-note-solve"><b>✚ Assisting {assistRoom.ownerName}.</b> Only {assistRoom.ownerName} can submit; they get the rewards. Run basic runs the shared code in your browser.</p> : null}
@@ -1511,7 +1529,8 @@ export default function Home() {
                 </>}
               >
                 {storyOpen && storyIntro ? <StoryStrip title={activeChallenge.title.replace(/^Boss:\s*/, "")} beats={storyIntro} onDone={() => setStoryOpen(false)} /> : null}
-                {storyOpen && storyIntro && !storyOverlay ? null : logView === "animation" && replay && !resultMatchesCode ? (
+                {workedOpen ? <BramblehornWorkedExample onDone={closeWorkedExample} /> : null}
+                {workedOpen ? null : storyOpen && storyIntro && !storyOverlay ? null : logView === "animation" && replay && !resultMatchesCode ? (
                   <p className="mq-notice-line mq-notice-line--amethyst" role="status" data-testid="replay-paused"><b>Replay paused: code changed.</b> Run again to replay this quest line by line.</p>
                 ) : logView === "animation" && replay ? (
                   <>
@@ -1551,7 +1570,7 @@ export default function Home() {
               moveToNextQuest();
               if (next) setSelectedPackSlug(next.slug);
             }} /> : null}
-            {result?.passed && result.execution.mode === "submit" && resultMatchesCode && !finale && !revealPending && !inPartyFight ? <div inert={questNotebookOpen && notebookDocked ? true : undefined} className="fixed bottom-24 left-1/2 z-40 w-[min(42rem,calc(100vw-2rem))] -translate-x-1/2" data-testid="completion-floating-panel"><CompletionMoment showFireworks={passMoment} reward={recentReward} isBoss={activeChallenge.isBoss} assisted={completionAssistance} nextTitle={nextChallenge?.title ?? null} onNext={moveToNextQuest} party={inPartyRun ? partyMoves("What next?", activeChallenge.id) : undefined} /></div> : null}
+            {result?.passed && result.execution.mode === "submit" && resultMatchesCode && !finale && !revealPending && !inPartyFight ? <div inert={questNotebookOpen && notebookDocked ? true : undefined} className={`fixed bottom-24 left-1/2 z-40 w-[min(42rem,calc(100vw-2rem))] ${FOREST_CLEAR_CAPTIONS[activeChallenge.id] ? "mq-forest-completion" : "-translate-x-1/2"}`} data-testid="completion-floating-panel"><CompletionMoment storyCaption={FOREST_CLEAR_CAPTIONS[activeChallenge.id]} showFireworks={passMoment} reward={recentReward} isBoss={activeChallenge.isBoss} assisted={completionAssistance} nextTitle={nextChallenge?.title ?? null} onNext={moveToNextQuest} party={inPartyRun ? partyMoves("What next?", activeChallenge.id) : undefined} /></div> : null}
 
             <button ref={notebookToggleRef} tabIndex={questNotebookOpen && notebookDocked ? -1 : 0} className="quest-notebook-toggle mq-btn mq-btn--primary mq-notch fixed bottom-5 right-3 z-[55] sm:right-5" aria-label={questNotebookOpen ? "Close quest notebook" : "Open quest notebook"} aria-expanded={questNotebookOpen} aria-controls="quest-notebook-dialog" aria-keyshortcuts={qShortcut ? "Q" : undefined} title={qShortcut ? "Quest Notebook (Q)" : "Quest Notebook"} onClick={() => setQuestNotebookOpen((value) => !value)}><span className="inline-flex items-center gap-2"><PixelSprite name="scroll" scale={2} />Quest Notebook{qShortcut ? <kbd className="mq-kbd" aria-hidden="true">Q</kbd> : null}</span></button>
 
