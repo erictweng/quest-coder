@@ -5,7 +5,6 @@
  * with a small thud; things that grow use ease-out; crumbling uses ease-in.
  */
 import { clamp01, easeIn, easeOut } from "./story-beats.ts";
-import { FOREST_BEATS, forestPose, type ForestActor, type ForestPose } from "./forest-story.ts";
 
 /** Old Bramblehorn's shrine (Forest of Patience). */
 export type BrambleState = {
@@ -27,7 +26,8 @@ export type BrambleState = {
   seedGlow?: number;
 };
 
-export type StoryScene = { scene: "bramblehorn"; pose: (u: number) => BrambleState } | { scene: "forest"; pose: (u: number) => ForestPose };
+// The Forest mini quests draw their intros from the shared teaching data (lib/forest-teaching.ts), not from here.
+export type StoryScene = { scene: "bramblehorn"; pose: (u: number) => BrambleState };
 
 const standing = { rise: 1, stairs: 1, lean: 1 };
 
@@ -61,9 +61,4 @@ const BRAMBLE_SCENES: Record<`bramblehorn/${string}`, Extract<StoryScene, { scen
 };
 
 export const STORY_SCENES: typeof BRAMBLE_SCENES & Record<string, StoryScene> = { ...BRAMBLE_SCENES };
-for (const actor of Object.keys(FOREST_BEATS) as ForestActor[]) {
-  for (const action of FOREST_BEATS[actor]) {
-    STORY_SCENES[`${actor}/${action}`] = { scene: "forest", pose: (u) => forestPose(actor, action, u) };
-  }
-}
 export const STORY_PICTURE_IDS: ReadonlySet<string> = new Set(Object.keys(STORY_SCENES));

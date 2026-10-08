@@ -36,20 +36,20 @@ test("Run basic grades in the browser: results and the replay without calling th
   await expect(page.getByTestId("editor-replay-status")).toBeVisible();
 
   // A wrong answer comes back from the browser too.
-  await page.getByLabel("Python solution editor").fill("def acorn_toll(acorns):\n    return 0\n");
+  await page.getByLabel("Python solution editor").fill("class Solution:\n    def fib(self, n):\n        return 0\n");
   await page.getByRole("button", { name: "Run basic" }).click();
   await expect(page.getByTestId("case-row").filter({ hasText: /wrong/i }).first()).toBeVisible();
   expect(modes).toEqual([]);
   // Browser runs are still recorded as attempts (profile › Submissions).
   await page.getByRole("button", { name: "Your profile" }).click();
-  await expect(page.getByTestId("submissions").getByRole("row", { name: /Quest 1: The Squirrel Chain/ }).first()).toBeVisible();
+  await expect(page.getByTestId("submissions").getByRole("row", { name: /Quest 1: Pip's Nests/ }).first()).toBeVisible();
 });
 
 test("an infinite loop is stopped and the next Run still works", async ({ page }) => {
   test.setTimeout(120_000);
   const modes = countRunRequests(page);
   await openFirstQuest(page, "Loop Trainer");
-  await page.getByLabel("Python solution editor").fill("def acorn_toll(acorns):\n    steps = 1\n    while steps > 0:\n        steps += 1\n");
+  await page.getByLabel("Python solution editor").fill("class Solution:\n    def fib(self, n):\n        steps = 1\n        while steps > 0:\n            steps += 1\n");
   await page.getByRole("button", { name: "Run basic" }).click();
   await expect(page.getByTestId("case-row").first()).toBeVisible({ timeout: 60_000 });
   await expect(page.getByTestId("cases-panel")).toContainText(/time|loop/i);

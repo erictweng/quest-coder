@@ -4,7 +4,7 @@ export const RUN_SCHEMA_VERSION = "quest-coder.run.v1" as const;
  * runner/private_pack.py ALLOWED_PACKS; tests/unit/pack-registry.test.ts checks both against content/).
  */
 export const PACK_CHALLENGE_IDS: Readonly<Record<string, readonly string[]>> = {
-  "forest-of-patience-climbing-stairs": ["patience-squirrel-chain", "patience-owls-ledger", "patience-rows-of-roots", "boss-old-bramblehorn"],
+  "forest-of-patience-climbing-stairs": ["patience-pip-nests", "patience-ulla-moths", "patience-mallow-thorns", "boss-old-bramblehorn"],
   "spun-vault-binary-search": ["vault-keepers-ledger", "vault-find-the-seam", "vault-smooth-stretch", "boss-mimic-king"],
   "tutorial-island-royal-joust": ["joust-read-the-shout", "joust-write-it-down", "joust-doesnt-count", "joust-crowd-goes-wild", "joust-combo", "boss-grand-tournament"],
   "tutorial-island-picky-dragon": ["dragon-chests-wanted", "dragon-count-one-chest", "dragon-ooh-shiny", "dragon-whole-queue", "boss-big-pick"],

@@ -14,10 +14,8 @@ export const BRAMBLEHORN_EXAMPLE: readonly ExampleBeat[] = [
 ];
 export const workedExampleSeenKey = (id: string) => `quest-coder:worked-example-seen:${id}`;
 
-/** Short payoff only in existing success surfaces, never in pre-solving story beats. */
+/** Short payoff only in existing success surfaces, never in pre-solving story beats. The Forest mini quests'
+ * payoffs live in content/teaching/forest-of-patience.json (`success`), shown by the shared teaching workflow. */
 export const FOREST_CLEAR_CAPTIONS: Readonly<Record<string, string>> = {
-  "patience-squirrel-chain": "Pip checks the total. “The shrine? You’ll want Ulla. She knows Mallow’s cave; Mallow knows the passage under those roots.” The youngest starts counting again. “Once is plenty, dear.”",
-  "patience-owls-ledger": "Ulla writes the count with an enormous flourish. “There. This way to Mallow’s.” She checks the sign and her notebook, then leads you onward with the Seed.",
-  "patience-rows-of-roots": "Mallow checks the restored labels and points to a passage on the map. “That comes out beside the shrine.” She taps the Seed’s pouch. “Keep that dry. Bramblehorn tells the rain nobody gets past him.”",
   [BRAMBLEHORN_ID]: "Bramblehorn glances at the count. “Hm. Took your time.” You plant the Seed. Green shoots work between the old roots. He moves one enormous foot aside. “I was going to do that.”",
 };

@@ -1,0 +1,44 @@
+{
+  "patience-pip-nests": {
+    "plain": "Count the nests in Pip's oak in month `n`. Each nest holds one squirrel pair.",
+    "steps": [
+      "Month 0: the oak is empty, so 0 nests.",
+      "Month 1: Pip and her mate build the first nest, so 1 nest.",
+      "From month 2 on: every nest from last month is still there, because nobody leaves. Add one new nest for every nest that was already there two months ago. Only those pairs are old enough to raise a baby pair, and each baby pair builds its own nest.",
+      "So each month = last month + the month before it. In code: `fib(n) = fib(n - 1) + fib(n - 2)`."
+    ],
+    "inputs": [
+      "`n`: the month number, an int from 0 to 30."
+    ],
+    "output": "One int: how many nests are in the oak that month. Count nests, one per pair, not single squirrels.",
+    "why": "Months 0 to 4 go 0, 1, 1, 2, 3. Month 4 = month 3's 2 nests + 1 new nest, built by the baby pair of the 1 nest that was there in month 2. That makes 3."
+  },
+  "patience-ulla-moths": {
+    "plain": "Count how many new moths arrive on night `n`.",
+    "steps": [
+      "Night 0: dark, so 0 moths. Night 1: Ulla's lantern draws 1 moth. Night 2: that moth brings 1 friend, so 1.",
+      "Every moth brings one friend on each of the 3 nights after it arrives. So tonight's new moths = the last three nights added.",
+      "In code: `T(n) = T(n - 1) + T(n - 2) + T(n - 3)`.",
+      "Ulla forgets, so keep a ledger. In code this is called a memo: write each night's answer down once, then look it up next time. Counting the same nights again and again is too slow and fails Submit."
+    ],
+    "inputs": [
+      "`n`: the night number, an int from 0 to 37."
+    ],
+    "output": "One int: the moths that arrive on that one night, not the total already in the sky.",
+    "why": "Nights 0 to 4 go 0, 1, 1, 2, 4. Night 4 = night 3's 2 + night 2's 1 + night 1's 1 = 4."
+  },
+  "patience-mallow-thorns": {
+    "plain": "Find the cheapest way up Mallow's thorny steps.",
+    "steps": [
+      "`cost` is a list with one number per step: `cost[i]` is how many thorns are on step `i`.",
+      "You may start on step 0 or step 1. Standing there is free.",
+      "Stepping off step `i` pricks you `cost[i]` times. Each move goes up 1 or 2 steps, never down.",
+      "You're done when you reach the landing just past the last step. Add up the pricks and return the smallest total. Chalk each step's cheapest total once and reuse it: trying every climb again and again fails Submit."
+    ],
+    "inputs": [
+      "`cost`: a list of ints, 2 to 500 steps, each with 0 to 999 thorns."
+    ],
+    "output": "One int: the fewest pricks to reach the landing. A number, not the route.",
+    "why": "Start on step 0 and step off it: 4 pricks. Land on step 2 and step off it: 2 pricks. Reach the landing: 4 + 2 = 6. Starting on step 1 and jumping straight up costs 9, which is more."
+  }
+}

@@ -23,9 +23,6 @@ def routes(n):
     return [[m]+r for m in [1,2] if m<=n for r in routes(n-m)]
 assert ns['Solution']().climbStairs(1)==1
 assert ns['Solution']().climbStairs(45)==1836311903
-exec(p['quests'][2]['solution']['code'],ns)
-assert ns['root_row'](0)==[1]
-assert ns['root_row'](2)==[1,2,1]
 print(json.dumps({'states':states,'answer':answer,'routes':routes(3)}))
 `], { encoding: "utf8" });
   assert.equal(run.status, 0, run.stderr);
@@ -39,10 +36,7 @@ print(json.dumps({'states':states,'answer':answer,'routes':routes(3)}))
   assert.ok(!JSON.stringify(BRAMBLEHORN_EXAMPLE).match(/plant|crumbl|victory/i));
 });
 
-test("every Forest clear has a destination and the Seed payoff is boss-only", () => {
-  assert.equal(Object.keys(FOREST_CLEAR_CAPTIONS).length, 4);
-  assert.match(FOREST_CLEAR_CAPTIONS['patience-squirrel-chain'], /Ulla.*Mallow/);
-  assert.match(FOREST_CLEAR_CAPTIONS['patience-owls-ledger'], /leads you onward with the Seed/);
-  assert.match(FOREST_CLEAR_CAPTIONS['patience-rows-of-roots'], /passage.*shrine/);
+test("the Seed payoff is boss-only; the mini quests' payoffs live in the Forest teaching data", () => {
+  assert.deepEqual(Object.keys(FOREST_CLEAR_CAPTIONS), ['boss-old-bramblehorn']);
   assert.match(FOREST_CLEAR_CAPTIONS['boss-old-bramblehorn'], /You plant the Seed/);
 });

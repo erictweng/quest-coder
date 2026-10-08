@@ -31,48 +31,64 @@ def ways(n: int) -> int:
     return b if n > 0 else 1
 
 
-FOREST_CHAIN_MAX = 50      # the Squirrel Chain's longest line (recursion depth; far below Python's limit)
-FOREST_ROOT_MAX_R = 30     # the Owl's deepest fork: row 30 has 155,117,520 paths, so unmemoised recursion times out
-FOREST_ROWS_MAX_R = 200    # Rows of Roots' deepest row (bottom-up: 20,000 additions, milliseconds)
+FOREST_FIB_MAX = 30         # Pip's nests (LC 509): plain recursion is the lesson and finishes n = 30 well in time
+FOREST_TRIB_MAX = 37        # Ulla's moths (LC 1137): without a ledger, n = 37 needs billions of calls (call budget)
+FOREST_STAIRS_MAX = 500     # Mallow's thorn steps (LC 746): capped below LeetCode's 1000 so a top-down memo fits
+                            # Python's recursion limit; naive recursion runs out of its call budget long before.
 
 
-def _acorn_total(acorns: list[int]) -> int:
+def _fib(n: int) -> int:
     """Independent oracle: a plain loop, never the recursive reference."""
-    total = 0
-    for value in acorns:
-        total += value
-    return total
+    a, b = 0, 1
+    for _ in range(n):
+        a, b = b, a + b
+    return a
 
 
-def _acorn_chain(rng: secrets.SystemRandom, n: int) -> list[int]:
-    return [rng.randrange(0, 101) for _ in range(n)]
+def _trib(n: int) -> int:
+    t = [0, 1, 1]
+    while len(t) <= n:
+        t.append(t[-1] + t[-2] + t[-3])
+    return t[n]
+
+
+def _min_climb(cost: list[int]) -> int:
+    """Independent oracle: relax every move forward from each step (the reference fills marks from below)."""
+    best = [0, 0] + [None] * (len(cost) - 1)
+    for i in range(len(cost)):
+        for move in (1, 2):
+            if i + move <= len(cost):
+                value = best[i] + cost[i]
+                best[i + move] = value if best[i + move] is None else min(best[i + move], value)
+    return best[len(cost)]
+
+
+def _thorns(rng: secrets.SystemRandom, n: int, top: int = 1000) -> list[int]:
+    return [rng.randrange(0, top) for _ in range(n)]
 
 
 def forest_hidden_cases(challenge_id: str, public_inputs: list[dict], rng: secrets.SystemRandom) -> list[dict]:
-    """The Bet of Old Bramblehorn: fresh squirrel chains, root forks and root rows, edges first, so hard-coded examples
-    fail Submit. The oracles are math.comb and a plain sum, never the reference solutions. The Owl's ledger has forks at
-    row 30 (recursion without a memo exceeds the time limit: that is the lesson); Rows of Roots goes to row 200 and is
-    kept in rising order so a wrong answer is replayed on the smallest failing row."""
+    """The Forest LeetCode ladder: fresh months, nights and staircases, edges first, so hard-coded examples fail Submit.
+    The oracles are plain loops, never the reference solutions. Every quest keeps its hidden cases in RISING size so a
+    wrong answer replays the smallest failing case (a traced replay of a huge case is slow). Ulla's nights reach 37 and
+    Mallow's staircases 500 steps: recounting without a ledger runs out of the call budget there (that is the lesson)."""
     cases: list[tuple[dict, object]] = []
-    if challenge_id == "patience-squirrel-chain":
-        chains = [[], [0], [100] * FOREST_CHAIN_MAX, _acorn_chain(rng, FOREST_CHAIN_MAX), _acorn_chain(rng, 2),
-                  _acorn_chain(rng, rng.randrange(5, 20)), _acorn_chain(rng, rng.randrange(20, FOREST_CHAIN_MAX)), _acorn_chain(rng, rng.randrange(5, FOREST_CHAIN_MAX))]
-        for acorns in chains:
-            cases.append(({"acorns": acorns}, _acorn_total(acorns)))
-    elif challenge_id == "patience-owls-ledger":
-        r_max = FOREST_ROOT_MAX_R
-        forks = [(0, 0), (1, 1), (r_max, 0), (r_max, r_max), (r_max, r_max // 2), (r_max - 1, r_max // 2 - 1)]
-        while len(forks) < HIDDEN_CASES_PER_CHALLENGE:
-            r = rng.randrange(3, r_max + 1)
-            forks.append((r, rng.randrange(1, r)))
-        for r, c in forks:
-            cases.append(({"r": r, "c": c}, comb(r, c)))
-    elif challenge_id == "patience-rows-of-roots":
-        rows = sorted({1, 3, FOREST_ROWS_MAX_R, FOREST_ROWS_MAX_R - 1, rng.randrange(4, 30), rng.randrange(30, 80), rng.randrange(80, 150), rng.randrange(150, FOREST_ROWS_MAX_R - 1)})
-        while len(rows) < HIDDEN_CASES_PER_CHALLENGE:
-            rows = sorted({*rows, rng.randrange(4, FOREST_ROWS_MAX_R - 1)})
-        for r in rows:
-            cases.append(({"r": r}, [comb(r, k) for k in range(r + 1)]))
+    if challenge_id == "patience-pip-nests":
+        months = {1, 2, FOREST_FIB_MAX, FOREST_FIB_MAX - 1, rng.randrange(3, 10), rng.randrange(10, 20), rng.randrange(20, 29)}
+        while len(months - {case["n"] for case in public_inputs}) < HIDDEN_CASES_PER_CHALLENGE:
+            months.add(rng.randrange(3, FOREST_FIB_MAX))
+        cases = [({"n": n}, _fib(n)) for n in sorted(months)]
+    elif challenge_id == "patience-ulla-moths":
+        nights = {1, 2, 3, FOREST_TRIB_MAX, FOREST_TRIB_MAX - 1, rng.randrange(13, 25), rng.randrange(25, 36)}
+        while len(nights - {case["n"] for case in public_inputs}) < HIDDEN_CASES_PER_CHALLENGE:
+            nights.add(rng.randrange(5, FOREST_TRIB_MAX))
+        cases = [({"n": n}, _trib(n)) for n in sorted(nights)]
+    elif challenge_id == "patience-mallow-thorns":
+        stairs = [[0, 0], _thorns(rng, 2), _thorns(rng, rng.randrange(4, 12)), _thorns(rng, rng.randrange(20, 60)),
+                  _thorns(rng, rng.randrange(100, 300)), _thorns(rng, rng.randrange(300, FOREST_STAIRS_MAX - 1)),
+                  [999] * (FOREST_STAIRS_MAX - 1), _thorns(rng, FOREST_STAIRS_MAX)]
+        stairs.sort(key=len)
+        cases = [({"cost": cost}, _min_climb(cost)) for cost in stairs]
     elif challenge_id == "boss-old-bramblehorn":
         chosen: list[int] = []
         for value in [1, 45, *rng.sample(range(1, 46), 45)]:          # boss: 1 <= n <= 45
@@ -94,7 +110,7 @@ def forest_hidden_cases(challenge_id: str, public_inputs: list[dict], rng: secre
             continue
         seen.add(key)
         out.append({"id": f"p-{secrets.token_hex(4)}", "input": case_input, "expected": expected})
-    if challenge_id != "patience-rows-of-roots":
+    if challenge_id == "boss-old-bramblehorn":
         rng.shuffle(out)
     return out
 

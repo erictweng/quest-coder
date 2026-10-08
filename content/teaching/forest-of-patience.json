@@ -1,0 +1,5501 @@
+[
+  {
+    "id": "patience-pip-nests",
+    "hook": "“I don't need names, ranger. I need how many nests.”",
+    "goal": "Count the nests in Pip's oak in month n. Each nest holds one squirrel pair.",
+    "rules": [
+      "Month 0: the oak is empty, 0 nests. Month 1: Pip and her mate build the first nest, 1 nest.",
+      "Two months after a pair moves in, it raises a baby pair, and the baby pair builds its own nest. Then one more every month.",
+      "Squirrels never leave. Return the number of nests in month n, from 0 to 30."
+    ],
+    "notebook": [
+      "Pip's nests\nSquirrels everywhere. Grandmother Pip's family has outgrown the old oak, and she is dragging twigs for new nests. “I don't need names, ranger. I need how many.” One nest holds one squirrel pair.",
+      "Your goal\nCount how many nests are in Pip's oak in month n. Return a number.",
+      "The rules\n• Month 0: nobody lives there yet. 0 nests.\n• Month 1: Pip and her mate build the first nest. 1 nest.\n• Two months after a pair moves in, it raises its first baby pair, and the baby pair builds its own nest. After that it raises one new pair every month.\n• Squirrels never leave the oak.",
+      "So the nests in month n are every nest from last month, plus one new nest for every nest that was already there two months ago.",
+      "Tiny example\nmonth:  0  1  2  3  4  5  6\nnests:  0  1  1  2  3  5  8\nMonth 4 = 3 nests: month 3's 2 nests, plus 1 new nest from the 1 nest that was there in month 2. Not 4: the pair born in month 3 is too young to raise babies yet.",
+      "The contract\nclass Solution: def fib(self, n: int) -> int\nn is the month number, 0 <= n <= 30. Return the number of nests in month n as an int. fib(0) = 0 and fib(1) = 1. Plain recursion is fast enough for n up to 30.",
+      "LeetCode 509 · Fibonacci Number · reference only, our own wording."
+    ],
+    "technique": "Recursion: answer by itself for months 0 and 1, otherwise ask the smaller months n - 1 and n - 2 and add their answers.",
+    "story": [
+      {
+        "caption": "Ranger Wren gives you her last Heartwood Seed. Carry it to the shrine.",
+        "ms": 3200,
+        "visual": {
+          "kind": "forest-intro",
+          "actor": "pip",
+          "action": "wren"
+        }
+      },
+      {
+        "caption": "The only road to the shrine passes Pip's oak. It is full of squirrels.",
+        "ms": 3000,
+        "visual": {
+          "kind": "forest-intro",
+          "actor": "pip",
+          "action": "approach"
+        }
+      },
+      {
+        "caption": "Pip's grandchildren all chatter at once. The youngest covers its ears.",
+        "ms": 3400,
+        "visual": {
+          "kind": "forest-intro",
+          "actor": "pip",
+          "action": "chatter"
+        }
+      },
+      {
+        "caption": "Grandmother Pip steps in front of them. “One voice at a time, please.”",
+        "ms": 3000,
+        "visual": {
+          "kind": "forest-intro",
+          "actor": "pip",
+          "action": "protect"
+        }
+      },
+      {
+        "caption": "“I'm building nests, ranger. One nest per pair. I don't need names. I need how many.”",
+        "ms": 3600,
+        "visual": {
+          "kind": "forest-intro",
+          "actor": "pip",
+          "action": "twigs"
+        }
+      },
+      {
+        "caption": "Month 0: the oak is empty. Month 1: Pip and her mate build the first nest. 1 nest.",
+        "ms": 3400,
+        "visual": {
+          "kind": "forest-intro",
+          "actor": "pip",
+          "action": "month01"
+        }
+      },
+      {
+        "caption": "Two months after a pair moves in, it raises a baby pair with its own nest. Then one more every month.",
+        "ms": 4000,
+        "visual": {
+          "kind": "forest-intro",
+          "actor": "pip",
+          "action": "babies"
+        }
+      },
+      {
+        "caption": "Nobody ever leaves. Months 0 to 6: 0, 1, 1, 2, 3, 5, 8 nests.",
+        "ms": 3600,
+        "visual": {
+          "kind": "forest-intro",
+          "actor": "pip",
+          "action": "stay"
+        }
+      },
+      {
+        "caption": "Month 4 = month 3's 2 nests + 1 new nest (from the 1 nest of month 2) = 3.",
+        "ms": 3800,
+        "visual": {
+          "kind": "forest-intro",
+          "actor": "pip",
+          "action": "why"
+        }
+      },
+      {
+        "caption": "Your job: given a month n, return how many nests are in the oak.",
+        "ms": 3000,
+        "visual": {
+          "kind": "forest-intro",
+          "actor": "pip",
+          "action": "ask"
+        }
+      }
+    ],
+    "examples": [
+      {
+        "label": "fib(4) → 3",
+        "input": {
+          "n": 4
+        },
+        "call": "fib(4)",
+        "result": 3,
+        "resultText": "3",
+        "resultType": "int",
+        "frames": [
+          {
+            "title": "Pip's question: month 4",
+            "caption": "How many nests are in the oak in month 4? Pip can't see month 4 yet. She knows it is every nest from month 3, plus one new nest for each nest that was there in month 2.",
+            "state": {},
+            "visual": {
+              "kind": "forest-tree",
+              "unit": "month",
+              "mode": "plain",
+              "nodes": [
+                {
+                  "id": 0,
+                  "parent": null,
+                  "depth": 0,
+                  "arg": 4,
+                  "value": 3,
+                  "kids": [
+                    1,
+                    6
+                  ]
+                },
+                {
+                  "id": 1,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 3,
+                  "value": 2,
+                  "kids": [
+                    2,
+                    5
+                  ]
+                },
+                {
+                  "id": 2,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [
+                    3,
+                    4
+                  ]
+                },
+                {
+                  "id": 3,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": []
+                },
+                {
+                  "id": 4,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 0,
+                  "value": 0,
+                  "kids": []
+                },
+                {
+                  "id": 5,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": []
+                },
+                {
+                  "id": 6,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [
+                    7,
+                    8
+                  ]
+                },
+                {
+                  "id": 7,
+                  "parent": 6,
+                  "depth": 2,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": []
+                },
+                {
+                  "id": 8,
+                  "parent": 6,
+                  "depth": 2,
+                  "arg": 0,
+                  "value": 0,
+                  "kids": []
+                }
+              ],
+              "order": [
+                {
+                  "op": "call",
+                  "id": 0
+                },
+                {
+                  "op": "call",
+                  "id": 1
+                },
+                {
+                  "op": "call",
+                  "id": 2
+                },
+                {
+                  "op": "call",
+                  "id": 3
+                },
+                {
+                  "op": "return",
+                  "id": 3,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 4
+                },
+                {
+                  "op": "return",
+                  "id": 4,
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "id": 2,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 5
+                },
+                {
+                  "op": "return",
+                  "id": 5,
+                  "value": 1
+                },
+                {
+                  "op": "return",
+                  "id": 1,
+                  "value": 2
+                },
+                {
+                  "op": "call",
+                  "id": 6
+                },
+                {
+                  "op": "call",
+                  "id": 7
+                },
+                {
+                  "op": "return",
+                  "id": 7,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 8
+                },
+                {
+                  "op": "return",
+                  "id": 8,
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "id": 6,
+                  "value": 1
+                },
+                {
+                  "op": "return",
+                  "id": 0,
+                  "value": 3
+                }
+              ],
+              "upto": 1,
+              "prevUpto": 0,
+              "slots": [
+                "questions asked: 1",
+                "waiting: month 4"
+              ],
+              "code": "fib(4) = fib(3) + fib(2)"
+            },
+            "final": false
+          },
+          {
+            "title": "Ask a smaller question first",
+            "caption": "Month 4 waits. First ask: how many nests in month 3?",
+            "state": {},
+            "visual": {
+              "kind": "forest-tree",
+              "unit": "month",
+              "mode": "plain",
+              "nodes": [
+                {
+                  "id": 0,
+                  "parent": null,
+                  "depth": 0,
+                  "arg": 4,
+                  "value": 3,
+                  "kids": [
+                    1,
+                    6
+                  ]
+                },
+                {
+                  "id": 1,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 3,
+                  "value": 2,
+                  "kids": [
+                    2,
+                    5
+                  ]
+                },
+                {
+                  "id": 2,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [
+                    3,
+                    4
+                  ]
+                },
+                {
+                  "id": 3,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": []
+                },
+                {
+                  "id": 4,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 0,
+                  "value": 0,
+                  "kids": []
+                },
+                {
+                  "id": 5,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": []
+                },
+                {
+                  "id": 6,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [
+                    7,
+                    8
+                  ]
+                },
+                {
+                  "id": 7,
+                  "parent": 6,
+                  "depth": 2,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": []
+                },
+                {
+                  "id": 8,
+                  "parent": 6,
+                  "depth": 2,
+                  "arg": 0,
+                  "value": 0,
+                  "kids": []
+                }
+              ],
+              "order": [
+                {
+                  "op": "call",
+                  "id": 0
+                },
+                {
+                  "op": "call",
+                  "id": 1
+                },
+                {
+                  "op": "call",
+                  "id": 2
+                },
+                {
+                  "op": "call",
+                  "id": 3
+                },
+                {
+                  "op": "return",
+                  "id": 3,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 4
+                },
+                {
+                  "op": "return",
+                  "id": 4,
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "id": 2,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 5
+                },
+                {
+                  "op": "return",
+                  "id": 5,
+                  "value": 1
+                },
+                {
+                  "op": "return",
+                  "id": 1,
+                  "value": 2
+                },
+                {
+                  "op": "call",
+                  "id": 6
+                },
+                {
+                  "op": "call",
+                  "id": 7
+                },
+                {
+                  "op": "return",
+                  "id": 7,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 8
+                },
+                {
+                  "op": "return",
+                  "id": 8,
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "id": 6,
+                  "value": 1
+                },
+                {
+                  "op": "return",
+                  "id": 0,
+                  "value": 3
+                }
+              ],
+              "upto": 2,
+              "prevUpto": 1,
+              "slots": [
+                "questions asked: 2",
+                "waiting: month 4, month 3"
+              ],
+              "code": "fib(3) = fib(2) + fib(1)"
+            },
+            "final": false
+          },
+          {
+            "title": "Smaller again",
+            "caption": "Month 3 waits too. It asks about month 2.",
+            "state": {},
+            "visual": {
+              "kind": "forest-tree",
+              "unit": "month",
+              "mode": "plain",
+              "nodes": [
+                {
+                  "id": 0,
+                  "parent": null,
+                  "depth": 0,
+                  "arg": 4,
+                  "value": 3,
+                  "kids": [
+                    1,
+                    6
+                  ]
+                },
+                {
+                  "id": 1,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 3,
+                  "value": 2,
+                  "kids": [
+                    2,
+                    5
+                  ]
+                },
+                {
+                  "id": 2,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [
+                    3,
+                    4
+                  ]
+                },
+                {
+                  "id": 3,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": []
+                },
+                {
+                  "id": 4,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 0,
+                  "value": 0,
+                  "kids": []
+                },
+                {
+                  "id": 5,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": []
+                },
+                {
+                  "id": 6,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [
+                    7,
+                    8
+                  ]
+                },
+                {
+                  "id": 7,
+                  "parent": 6,
+                  "depth": 2,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": []
+                },
+                {
+                  "id": 8,
+                  "parent": 6,
+                  "depth": 2,
+                  "arg": 0,
+                  "value": 0,
+                  "kids": []
+                }
+              ],
+              "order": [
+                {
+                  "op": "call",
+                  "id": 0
+                },
+                {
+                  "op": "call",
+                  "id": 1
+                },
+                {
+                  "op": "call",
+                  "id": 2
+                },
+                {
+                  "op": "call",
+                  "id": 3
+                },
+                {
+                  "op": "return",
+                  "id": 3,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 4
+                },
+                {
+                  "op": "return",
+                  "id": 4,
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "id": 2,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 5
+                },
+                {
+                  "op": "return",
+                  "id": 5,
+                  "value": 1
+                },
+                {
+                  "op": "return",
+                  "id": 1,
+                  "value": 2
+                },
+                {
+                  "op": "call",
+                  "id": 6
+                },
+                {
+                  "op": "call",
+                  "id": 7
+                },
+                {
+                  "op": "return",
+                  "id": 7,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 8
+                },
+                {
+                  "op": "return",
+                  "id": 8,
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "id": 6,
+                  "value": 1
+                },
+                {
+                  "op": "return",
+                  "id": 0,
+                  "value": 3
+                }
+              ],
+              "upto": 3,
+              "prevUpto": 2,
+              "slots": [
+                "questions asked: 3",
+                "waiting: month 4, month 3, month 2"
+              ],
+              "code": "fib(2) = fib(1) + fib(0)"
+            },
+            "final": false
+          },
+          {
+            "title": "Month 1 answers by itself",
+            "caption": "Month 1: Pip and her mate just built their nest. That is 1 nest. No more asking needed.",
+            "state": {},
+            "visual": {
+              "kind": "forest-tree",
+              "unit": "month",
+              "mode": "plain",
+              "nodes": [
+                {
+                  "id": 0,
+                  "parent": null,
+                  "depth": 0,
+                  "arg": 4,
+                  "value": 3,
+                  "kids": [
+                    1,
+                    6
+                  ]
+                },
+                {
+                  "id": 1,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 3,
+                  "value": 2,
+                  "kids": [
+                    2,
+                    5
+                  ]
+                },
+                {
+                  "id": 2,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [
+                    3,
+                    4
+                  ]
+                },
+                {
+                  "id": 3,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": []
+                },
+                {
+                  "id": 4,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 0,
+                  "value": 0,
+                  "kids": []
+                },
+                {
+                  "id": 5,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": []
+                },
+                {
+                  "id": 6,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [
+                    7,
+                    8
+                  ]
+                },
+                {
+                  "id": 7,
+                  "parent": 6,
+                  "depth": 2,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": []
+                },
+                {
+                  "id": 8,
+                  "parent": 6,
+                  "depth": 2,
+                  "arg": 0,
+                  "value": 0,
+                  "kids": []
+                }
+              ],
+              "order": [
+                {
+                  "op": "call",
+                  "id": 0
+                },
+                {
+                  "op": "call",
+                  "id": 1
+                },
+                {
+                  "op": "call",
+                  "id": 2
+                },
+                {
+                  "op": "call",
+                  "id": 3
+                },
+                {
+                  "op": "return",
+                  "id": 3,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 4
+                },
+                {
+                  "op": "return",
+                  "id": 4,
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "id": 2,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 5
+                },
+                {
+                  "op": "return",
+                  "id": 5,
+                  "value": 1
+                },
+                {
+                  "op": "return",
+                  "id": 1,
+                  "value": 2
+                },
+                {
+                  "op": "call",
+                  "id": 6
+                },
+                {
+                  "op": "call",
+                  "id": 7
+                },
+                {
+                  "op": "return",
+                  "id": 7,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 8
+                },
+                {
+                  "op": "return",
+                  "id": 8,
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "id": 6,
+                  "value": 1
+                },
+                {
+                  "op": "return",
+                  "id": 0,
+                  "value": 3
+                }
+              ],
+              "upto": 5,
+              "prevUpto": 3,
+              "slots": [
+                "questions asked: 4",
+                "waiting: month 4, month 3, month 2"
+              ],
+              "code": "fib(1) returns 1"
+            },
+            "final": false
+          },
+          {
+            "title": "Month 0 answers by itself",
+            "caption": "Month 0: the oak is empty. 0 nests.",
+            "state": {},
+            "visual": {
+              "kind": "forest-tree",
+              "unit": "month",
+              "mode": "plain",
+              "nodes": [
+                {
+                  "id": 0,
+                  "parent": null,
+                  "depth": 0,
+                  "arg": 4,
+                  "value": 3,
+                  "kids": [
+                    1,
+                    6
+                  ]
+                },
+                {
+                  "id": 1,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 3,
+                  "value": 2,
+                  "kids": [
+                    2,
+                    5
+                  ]
+                },
+                {
+                  "id": 2,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [
+                    3,
+                    4
+                  ]
+                },
+                {
+                  "id": 3,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": []
+                },
+                {
+                  "id": 4,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 0,
+                  "value": 0,
+                  "kids": []
+                },
+                {
+                  "id": 5,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": []
+                },
+                {
+                  "id": 6,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [
+                    7,
+                    8
+                  ]
+                },
+                {
+                  "id": 7,
+                  "parent": 6,
+                  "depth": 2,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": []
+                },
+                {
+                  "id": 8,
+                  "parent": 6,
+                  "depth": 2,
+                  "arg": 0,
+                  "value": 0,
+                  "kids": []
+                }
+              ],
+              "order": [
+                {
+                  "op": "call",
+                  "id": 0
+                },
+                {
+                  "op": "call",
+                  "id": 1
+                },
+                {
+                  "op": "call",
+                  "id": 2
+                },
+                {
+                  "op": "call",
+                  "id": 3
+                },
+                {
+                  "op": "return",
+                  "id": 3,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 4
+                },
+                {
+                  "op": "return",
+                  "id": 4,
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "id": 2,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 5
+                },
+                {
+                  "op": "return",
+                  "id": 5,
+                  "value": 1
+                },
+                {
+                  "op": "return",
+                  "id": 1,
+                  "value": 2
+                },
+                {
+                  "op": "call",
+                  "id": 6
+                },
+                {
+                  "op": "call",
+                  "id": 7
+                },
+                {
+                  "op": "return",
+                  "id": 7,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 8
+                },
+                {
+                  "op": "return",
+                  "id": 8,
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "id": 6,
+                  "value": 1
+                },
+                {
+                  "op": "return",
+                  "id": 0,
+                  "value": 3
+                }
+              ],
+              "upto": 7,
+              "prevUpto": 5,
+              "slots": [
+                "questions asked: 5",
+                "waiting: month 4, month 3, month 2"
+              ],
+              "code": "fib(0) returns 0"
+            },
+            "final": false
+          },
+          {
+            "title": "The answer climbs up",
+            "caption": "Month 2 = 1 + 0 = 1 nest. It hands that answer up to month 3.",
+            "state": {},
+            "visual": {
+              "kind": "forest-tree",
+              "unit": "month",
+              "mode": "plain",
+              "nodes": [
+                {
+                  "id": 0,
+                  "parent": null,
+                  "depth": 0,
+                  "arg": 4,
+                  "value": 3,
+                  "kids": [
+                    1,
+                    6
+                  ]
+                },
+                {
+                  "id": 1,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 3,
+                  "value": 2,
+                  "kids": [
+                    2,
+                    5
+                  ]
+                },
+                {
+                  "id": 2,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [
+                    3,
+                    4
+                  ]
+                },
+                {
+                  "id": 3,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": []
+                },
+                {
+                  "id": 4,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 0,
+                  "value": 0,
+                  "kids": []
+                },
+                {
+                  "id": 5,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": []
+                },
+                {
+                  "id": 6,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [
+                    7,
+                    8
+                  ]
+                },
+                {
+                  "id": 7,
+                  "parent": 6,
+                  "depth": 2,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": []
+                },
+                {
+                  "id": 8,
+                  "parent": 6,
+                  "depth": 2,
+                  "arg": 0,
+                  "value": 0,
+                  "kids": []
+                }
+              ],
+              "order": [
+                {
+                  "op": "call",
+                  "id": 0
+                },
+                {
+                  "op": "call",
+                  "id": 1
+                },
+                {
+                  "op": "call",
+                  "id": 2
+                },
+                {
+                  "op": "call",
+                  "id": 3
+                },
+                {
+                  "op": "return",
+                  "id": 3,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 4
+                },
+                {
+                  "op": "return",
+                  "id": 4,
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "id": 2,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 5
+                },
+                {
+                  "op": "return",
+                  "id": 5,
+                  "value": 1
+                },
+                {
+                  "op": "return",
+                  "id": 1,
+                  "value": 2
+                },
+                {
+                  "op": "call",
+                  "id": 6
+                },
+                {
+                  "op": "call",
+                  "id": 7
+                },
+                {
+                  "op": "return",
+                  "id": 7,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 8
+                },
+                {
+                  "op": "return",
+                  "id": 8,
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "id": 6,
+                  "value": 1
+                },
+                {
+                  "op": "return",
+                  "id": 0,
+                  "value": 3
+                }
+              ],
+              "upto": 8,
+              "prevUpto": 7,
+              "slots": [
+                "questions asked: 5",
+                "waiting: month 4, month 3"
+              ],
+              "code": "fib(2) = 1 + 0 = 1"
+            },
+            "final": false
+          },
+          {
+            "title": "Month 3's other question",
+            "caption": "Month 3 also needs month 1: 1 nest.",
+            "state": {},
+            "visual": {
+              "kind": "forest-tree",
+              "unit": "month",
+              "mode": "plain",
+              "nodes": [
+                {
+                  "id": 0,
+                  "parent": null,
+                  "depth": 0,
+                  "arg": 4,
+                  "value": 3,
+                  "kids": [
+                    1,
+                    6
+                  ]
+                },
+                {
+                  "id": 1,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 3,
+                  "value": 2,
+                  "kids": [
+                    2,
+                    5
+                  ]
+                },
+                {
+                  "id": 2,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [
+                    3,
+                    4
+                  ]
+                },
+                {
+                  "id": 3,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": []
+                },
+                {
+                  "id": 4,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 0,
+                  "value": 0,
+                  "kids": []
+                },
+                {
+                  "id": 5,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": []
+                },
+                {
+                  "id": 6,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [
+                    7,
+                    8
+                  ]
+                },
+                {
+                  "id": 7,
+                  "parent": 6,
+                  "depth": 2,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": []
+                },
+                {
+                  "id": 8,
+                  "parent": 6,
+                  "depth": 2,
+                  "arg": 0,
+                  "value": 0,
+                  "kids": []
+                }
+              ],
+              "order": [
+                {
+                  "op": "call",
+                  "id": 0
+                },
+                {
+                  "op": "call",
+                  "id": 1
+                },
+                {
+                  "op": "call",
+                  "id": 2
+                },
+                {
+                  "op": "call",
+                  "id": 3
+                },
+                {
+                  "op": "return",
+                  "id": 3,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 4
+                },
+                {
+                  "op": "return",
+                  "id": 4,
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "id": 2,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 5
+                },
+                {
+                  "op": "return",
+                  "id": 5,
+                  "value": 1
+                },
+                {
+                  "op": "return",
+                  "id": 1,
+                  "value": 2
+                },
+                {
+                  "op": "call",
+                  "id": 6
+                },
+                {
+                  "op": "call",
+                  "id": 7
+                },
+                {
+                  "op": "return",
+                  "id": 7,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 8
+                },
+                {
+                  "op": "return",
+                  "id": 8,
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "id": 6,
+                  "value": 1
+                },
+                {
+                  "op": "return",
+                  "id": 0,
+                  "value": 3
+                }
+              ],
+              "upto": 10,
+              "prevUpto": 8,
+              "slots": [
+                "questions asked: 6",
+                "waiting: month 4, month 3"
+              ],
+              "code": "fib(1) returns 1"
+            },
+            "final": false
+          },
+          {
+            "title": "Month 3 is done",
+            "caption": "Month 3 = 1 + 1 = 2 nests. Back up to month 4.",
+            "state": {},
+            "visual": {
+              "kind": "forest-tree",
+              "unit": "month",
+              "mode": "plain",
+              "nodes": [
+                {
+                  "id": 0,
+                  "parent": null,
+                  "depth": 0,
+                  "arg": 4,
+                  "value": 3,
+                  "kids": [
+                    1,
+                    6
+                  ]
+                },
+                {
+                  "id": 1,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 3,
+                  "value": 2,
+                  "kids": [
+                    2,
+                    5
+                  ]
+                },
+                {
+                  "id": 2,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [
+                    3,
+                    4
+                  ]
+                },
+                {
+                  "id": 3,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": []
+                },
+                {
+                  "id": 4,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 0,
+                  "value": 0,
+                  "kids": []
+                },
+                {
+                  "id": 5,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": []
+                },
+                {
+                  "id": 6,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [
+                    7,
+                    8
+                  ]
+                },
+                {
+                  "id": 7,
+                  "parent": 6,
+                  "depth": 2,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": []
+                },
+                {
+                  "id": 8,
+                  "parent": 6,
+                  "depth": 2,
+                  "arg": 0,
+                  "value": 0,
+                  "kids": []
+                }
+              ],
+              "order": [
+                {
+                  "op": "call",
+                  "id": 0
+                },
+                {
+                  "op": "call",
+                  "id": 1
+                },
+                {
+                  "op": "call",
+                  "id": 2
+                },
+                {
+                  "op": "call",
+                  "id": 3
+                },
+                {
+                  "op": "return",
+                  "id": 3,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 4
+                },
+                {
+                  "op": "return",
+                  "id": 4,
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "id": 2,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 5
+                },
+                {
+                  "op": "return",
+                  "id": 5,
+                  "value": 1
+                },
+                {
+                  "op": "return",
+                  "id": 1,
+                  "value": 2
+                },
+                {
+                  "op": "call",
+                  "id": 6
+                },
+                {
+                  "op": "call",
+                  "id": 7
+                },
+                {
+                  "op": "return",
+                  "id": 7,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 8
+                },
+                {
+                  "op": "return",
+                  "id": 8,
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "id": 6,
+                  "value": 1
+                },
+                {
+                  "op": "return",
+                  "id": 0,
+                  "value": 3
+                }
+              ],
+              "upto": 11,
+              "prevUpto": 10,
+              "slots": [
+                "questions asked: 6",
+                "waiting: month 4"
+              ],
+              "code": "fib(3) = 1 + 1 = 2"
+            },
+            "final": false
+          },
+          {
+            "title": "Month 4's second question",
+            "caption": "Now month 4 asks about month 2.",
+            "state": {},
+            "visual": {
+              "kind": "forest-tree",
+              "unit": "month",
+              "mode": "plain",
+              "nodes": [
+                {
+                  "id": 0,
+                  "parent": null,
+                  "depth": 0,
+                  "arg": 4,
+                  "value": 3,
+                  "kids": [
+                    1,
+                    6
+                  ]
+                },
+                {
+                  "id": 1,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 3,
+                  "value": 2,
+                  "kids": [
+                    2,
+                    5
+                  ]
+                },
+                {
+                  "id": 2,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [
+                    3,
+                    4
+                  ]
+                },
+                {
+                  "id": 3,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": []
+                },
+                {
+                  "id": 4,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 0,
+                  "value": 0,
+                  "kids": []
+                },
+                {
+                  "id": 5,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": []
+                },
+                {
+                  "id": 6,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [
+                    7,
+                    8
+                  ]
+                },
+                {
+                  "id": 7,
+                  "parent": 6,
+                  "depth": 2,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": []
+                },
+                {
+                  "id": 8,
+                  "parent": 6,
+                  "depth": 2,
+                  "arg": 0,
+                  "value": 0,
+                  "kids": []
+                }
+              ],
+              "order": [
+                {
+                  "op": "call",
+                  "id": 0
+                },
+                {
+                  "op": "call",
+                  "id": 1
+                },
+                {
+                  "op": "call",
+                  "id": 2
+                },
+                {
+                  "op": "call",
+                  "id": 3
+                },
+                {
+                  "op": "return",
+                  "id": 3,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 4
+                },
+                {
+                  "op": "return",
+                  "id": 4,
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "id": 2,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 5
+                },
+                {
+                  "op": "return",
+                  "id": 5,
+                  "value": 1
+                },
+                {
+                  "op": "return",
+                  "id": 1,
+                  "value": 2
+                },
+                {
+                  "op": "call",
+                  "id": 6
+                },
+                {
+                  "op": "call",
+                  "id": 7
+                },
+                {
+                  "op": "return",
+                  "id": 7,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 8
+                },
+                {
+                  "op": "return",
+                  "id": 8,
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "id": 6,
+                  "value": 1
+                },
+                {
+                  "op": "return",
+                  "id": 0,
+                  "value": 3
+                }
+              ],
+              "upto": 12,
+              "prevUpto": 11,
+              "slots": [
+                "questions asked: 7",
+                "waiting: month 4, month 2"
+              ],
+              "code": "fib(2) = fib(1) + fib(0)"
+            },
+            "final": false
+          },
+          {
+            "title": "Same split, same answer",
+            "caption": "Month 2 splits into month 1 (1) and month 0 (0) again: 1 + 0 = 1.",
+            "state": {},
+            "visual": {
+              "kind": "forest-tree",
+              "unit": "month",
+              "mode": "plain",
+              "nodes": [
+                {
+                  "id": 0,
+                  "parent": null,
+                  "depth": 0,
+                  "arg": 4,
+                  "value": 3,
+                  "kids": [
+                    1,
+                    6
+                  ]
+                },
+                {
+                  "id": 1,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 3,
+                  "value": 2,
+                  "kids": [
+                    2,
+                    5
+                  ]
+                },
+                {
+                  "id": 2,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [
+                    3,
+                    4
+                  ]
+                },
+                {
+                  "id": 3,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": []
+                },
+                {
+                  "id": 4,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 0,
+                  "value": 0,
+                  "kids": []
+                },
+                {
+                  "id": 5,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": []
+                },
+                {
+                  "id": 6,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [
+                    7,
+                    8
+                  ]
+                },
+                {
+                  "id": 7,
+                  "parent": 6,
+                  "depth": 2,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": []
+                },
+                {
+                  "id": 8,
+                  "parent": 6,
+                  "depth": 2,
+                  "arg": 0,
+                  "value": 0,
+                  "kids": []
+                }
+              ],
+              "order": [
+                {
+                  "op": "call",
+                  "id": 0
+                },
+                {
+                  "op": "call",
+                  "id": 1
+                },
+                {
+                  "op": "call",
+                  "id": 2
+                },
+                {
+                  "op": "call",
+                  "id": 3
+                },
+                {
+                  "op": "return",
+                  "id": 3,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 4
+                },
+                {
+                  "op": "return",
+                  "id": 4,
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "id": 2,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 5
+                },
+                {
+                  "op": "return",
+                  "id": 5,
+                  "value": 1
+                },
+                {
+                  "op": "return",
+                  "id": 1,
+                  "value": 2
+                },
+                {
+                  "op": "call",
+                  "id": 6
+                },
+                {
+                  "op": "call",
+                  "id": 7
+                },
+                {
+                  "op": "return",
+                  "id": 7,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 8
+                },
+                {
+                  "op": "return",
+                  "id": 8,
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "id": 6,
+                  "value": 1
+                },
+                {
+                  "op": "return",
+                  "id": 0,
+                  "value": 3
+                }
+              ],
+              "upto": 17,
+              "prevUpto": 12,
+              "slots": [
+                "questions asked: 9",
+                "waiting: month 4"
+              ],
+              "code": "fib(2) = 1 + 0 = 1"
+            },
+            "final": false
+          },
+          {
+            "title": "Return 3",
+            "caption": "Month 4 = 2 + 1 = 3 nests. That's the answer: a number.",
+            "state": {},
+            "visual": {
+              "kind": "forest-tree",
+              "unit": "month",
+              "mode": "plain",
+              "nodes": [
+                {
+                  "id": 0,
+                  "parent": null,
+                  "depth": 0,
+                  "arg": 4,
+                  "value": 3,
+                  "kids": [
+                    1,
+                    6
+                  ]
+                },
+                {
+                  "id": 1,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 3,
+                  "value": 2,
+                  "kids": [
+                    2,
+                    5
+                  ]
+                },
+                {
+                  "id": 2,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [
+                    3,
+                    4
+                  ]
+                },
+                {
+                  "id": 3,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": []
+                },
+                {
+                  "id": 4,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 0,
+                  "value": 0,
+                  "kids": []
+                },
+                {
+                  "id": 5,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": []
+                },
+                {
+                  "id": 6,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [
+                    7,
+                    8
+                  ]
+                },
+                {
+                  "id": 7,
+                  "parent": 6,
+                  "depth": 2,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": []
+                },
+                {
+                  "id": 8,
+                  "parent": 6,
+                  "depth": 2,
+                  "arg": 0,
+                  "value": 0,
+                  "kids": []
+                }
+              ],
+              "order": [
+                {
+                  "op": "call",
+                  "id": 0
+                },
+                {
+                  "op": "call",
+                  "id": 1
+                },
+                {
+                  "op": "call",
+                  "id": 2
+                },
+                {
+                  "op": "call",
+                  "id": 3
+                },
+                {
+                  "op": "return",
+                  "id": 3,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 4
+                },
+                {
+                  "op": "return",
+                  "id": 4,
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "id": 2,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 5
+                },
+                {
+                  "op": "return",
+                  "id": 5,
+                  "value": 1
+                },
+                {
+                  "op": "return",
+                  "id": 1,
+                  "value": 2
+                },
+                {
+                  "op": "call",
+                  "id": 6
+                },
+                {
+                  "op": "call",
+                  "id": 7
+                },
+                {
+                  "op": "return",
+                  "id": 7,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 8
+                },
+                {
+                  "op": "return",
+                  "id": 8,
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "id": 6,
+                  "value": 1
+                },
+                {
+                  "op": "return",
+                  "id": 0,
+                  "value": 3
+                }
+              ],
+              "upto": 18,
+              "prevUpto": 17,
+              "slots": [
+                "questions asked: 9",
+                "waiting: nobody"
+              ],
+              "code": "return 3"
+            },
+            "final": false
+          },
+          {
+            "title": "Why it works",
+            "caption": "Every question split into two smaller ones until months 1 and 0 answered by themselves. That is recursion. 9 questions asked in all.",
+            "state": {},
+            "visual": {
+              "kind": "forest-tree",
+              "unit": "month",
+              "mode": "plain",
+              "nodes": [
+                {
+                  "id": 0,
+                  "parent": null,
+                  "depth": 0,
+                  "arg": 4,
+                  "value": 3,
+                  "kids": [
+                    1,
+                    6
+                  ]
+                },
+                {
+                  "id": 1,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 3,
+                  "value": 2,
+                  "kids": [
+                    2,
+                    5
+                  ]
+                },
+                {
+                  "id": 2,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [
+                    3,
+                    4
+                  ]
+                },
+                {
+                  "id": 3,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": []
+                },
+                {
+                  "id": 4,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 0,
+                  "value": 0,
+                  "kids": []
+                },
+                {
+                  "id": 5,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": []
+                },
+                {
+                  "id": 6,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [
+                    7,
+                    8
+                  ]
+                },
+                {
+                  "id": 7,
+                  "parent": 6,
+                  "depth": 2,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": []
+                },
+                {
+                  "id": 8,
+                  "parent": 6,
+                  "depth": 2,
+                  "arg": 0,
+                  "value": 0,
+                  "kids": []
+                }
+              ],
+              "order": [
+                {
+                  "op": "call",
+                  "id": 0
+                },
+                {
+                  "op": "call",
+                  "id": 1
+                },
+                {
+                  "op": "call",
+                  "id": 2
+                },
+                {
+                  "op": "call",
+                  "id": 3
+                },
+                {
+                  "op": "return",
+                  "id": 3,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 4
+                },
+                {
+                  "op": "return",
+                  "id": 4,
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "id": 2,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 5
+                },
+                {
+                  "op": "return",
+                  "id": 5,
+                  "value": 1
+                },
+                {
+                  "op": "return",
+                  "id": 1,
+                  "value": 2
+                },
+                {
+                  "op": "call",
+                  "id": 6
+                },
+                {
+                  "op": "call",
+                  "id": 7
+                },
+                {
+                  "op": "return",
+                  "id": 7,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 8
+                },
+                {
+                  "op": "return",
+                  "id": 8,
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "id": 6,
+                  "value": 1
+                },
+                {
+                  "op": "return",
+                  "id": 0,
+                  "value": 3
+                }
+              ],
+              "upto": 18,
+              "prevUpto": 18,
+              "slots": [
+                "questions asked: 9",
+                "waiting: nobody"
+              ],
+              "code": "fib(4) == 3"
+            },
+            "final": true,
+            "resultText": "3"
+          }
+        ]
+      }
+    ],
+    "success": "Pip counts the nests twice, then sighs. “Fine. Your count is right.” She points up the trail. “The ledger! Ulla writes everything down. Tell her Pip sent you.”",
+    "reference": "LeetCode 509 · Fibonacci Number",
+    "frameMs": 5200,
+    "picture": {
+      "kind": "forest-intro",
+      "actor": "pip",
+      "action": "why"
+    }
+  },
+  {
+    "id": "patience-ulla-moths",
+    "hook": "“I forget things, ranger. My ledger doesn't.”",
+    "goal": "Count how many new moths arrive on night n.",
+    "rules": [
+      "Night 0 is dark: 0 moths. Night 1: Ulla lights her lantern and 1 moth arrives.",
+      "Every moth brings one new friend on each of the 3 nights after it arrives, then stops.",
+      "Keep a ledger: look a night up before counting it, write it down after. Return the moths of night n, from 0 to 37."
+    ],
+    "notebook": [
+      "Ulla's lantern moths\nUlla swoops down, bonks a branch and loses her spectacles. She forgets things, and she's proud of it. To light the dark path to Mallow, she needs to know how many lantern moths will come on night n.",
+      "Your goal\nCount how many moths arrive on night n. Return a number.",
+      "The rules\n• Night 0: dark, no moths. 0.\n• Night 1: Ulla lights her lantern and one moth arrives.\n• Every moth brings exactly one new friend on each of the 3 nights after it arrives. Then it stops bringing friends.",
+      "So tonight's arrivals are one friend for each moth that arrived 1, 2 or 3 nights ago: the last three nights added.",
+      "Tiny example\nnight:  0  1  2  3  4  5  6\nmoths:  0  1  1  2  4  7  13\nNight 4 = 2 + 1 + 1 = 4: friends of the moths from nights 3, 2 and 1.",
+      "Ulla's ledger\nUlla forgets, so a plain count asks about the same night thousands of times: 128,287 counts for night 20. Keep a ledger, called a memo in code: look a night up before counting it, and write the answer down after. With the ledger, night 20 takes 55 counts. Slow counting fails Submit with a “too much repeated work” message.",
+      "The contract\nclass Solution: def tribonacci(self, n: int) -> int\nn is the night number, 0 <= n <= 37. Return the number of moths arriving on night n as an int. Nights 0, 1, 2 give 0, 1, 1.",
+      "LeetCode 1137 · N-th Tribonacci Number · reference only, our own wording."
+    ],
+    "technique": "Memoization: look a night up in the ledger before counting it, and write the answer down after.",
+    "story": [
+      {
+        "caption": "Pip sent you to Ulla, keeper of the forest ledger. She swoops down...",
+        "ms": 3000,
+        "visual": {
+          "kind": "forest-intro",
+          "actor": "ulla",
+          "action": "swoop"
+        }
+      },
+      {
+        "caption": "...bonks a branch, and loses her spectacles.",
+        "ms": 3000,
+        "visual": {
+          "kind": "forest-intro",
+          "actor": "ulla",
+          "action": "bonk"
+        }
+      },
+      {
+        "caption": "“Meant to do that. I forget things, ranger. I'm rather proud of it.”",
+        "ms": 3400,
+        "visual": {
+          "kind": "forest-intro",
+          "actor": "ulla",
+          "action": "proud"
+        }
+      },
+      {
+        "caption": "“The way to Mallow is dark. I light it with lantern moths.”",
+        "ms": 3200,
+        "visual": {
+          "kind": "forest-intro",
+          "actor": "ulla",
+          "action": "dark"
+        }
+      },
+      {
+        "caption": "Night 0 is dark: no moths. Night 1: Ulla lights her lantern and one moth arrives.",
+        "ms": 3400,
+        "visual": {
+          "kind": "forest-intro",
+          "actor": "ulla",
+          "action": "night1"
+        }
+      },
+      {
+        "caption": "Every moth brings one new friend on each of the 3 nights after it arrives. Then it stops.",
+        "ms": 4000,
+        "visual": {
+          "kind": "forest-intro",
+          "actor": "ulla",
+          "action": "friends"
+        }
+      },
+      {
+        "caption": "So tonight's arrivals = the last 3 nights added. Night 4: 2 + 1 + 1 = 4.",
+        "ms": 3800,
+        "visual": {
+          "kind": "forest-intro",
+          "actor": "ulla",
+          "action": "add"
+        }
+      },
+      {
+        "caption": "But Ulla forgets. She counts night 3... then counts night 3 again... and again.",
+        "ms": 3400,
+        "visual": {
+          "kind": "forest-intro",
+          "actor": "ulla",
+          "action": "forget"
+        }
+      },
+      {
+        "caption": "Her ledger fixes it: look the night up first. Count only if it's missing, then write it down.",
+        "ms": 3800,
+        "visual": {
+          "kind": "forest-intro",
+          "actor": "ulla",
+          "action": "ledger"
+        }
+      },
+      {
+        "caption": "Your job: given a night n, return how many moths arrive that night.",
+        "ms": 3000,
+        "visual": {
+          "kind": "forest-intro",
+          "actor": "ulla",
+          "action": "ask"
+        }
+      }
+    ],
+    "examples": [
+      {
+        "label": "tribonacci(5) → 7",
+        "input": {
+          "n": 5
+        },
+        "call": "tribonacci(5)",
+        "result": 7,
+        "resultText": "7",
+        "resultType": "int",
+        "frames": [
+          {
+            "title": "Forgetful Ulla: night 5",
+            "caption": "Night 5's moths are the arrivals of nights 4, 3 and 2 added. Ulla asks all three.",
+            "state": {},
+            "visual": {
+              "kind": "forest-tree",
+              "unit": "night",
+              "mode": "forgetful",
+              "nodes": [
+                {
+                  "id": 0,
+                  "parent": null,
+                  "depth": 0,
+                  "arg": 5,
+                  "value": 7,
+                  "kids": [
+                    1,
+                    8,
+                    12
+                  ],
+                  "repeat": false
+                },
+                {
+                  "id": 1,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 4,
+                  "value": 4,
+                  "kids": [
+                    2,
+                    6,
+                    7
+                  ],
+                  "repeat": false
+                },
+                {
+                  "id": 2,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 3,
+                  "value": 2,
+                  "kids": [
+                    3,
+                    4,
+                    5
+                  ],
+                  "repeat": false
+                },
+                {
+                  "id": 3,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [],
+                  "repeat": false
+                },
+                {
+                  "id": 4,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": [],
+                  "repeat": false
+                },
+                {
+                  "id": 5,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 0,
+                  "value": 0,
+                  "kids": [],
+                  "repeat": false
+                },
+                {
+                  "id": 6,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [],
+                  "repeat": true
+                },
+                {
+                  "id": 7,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": [],
+                  "repeat": true
+                },
+                {
+                  "id": 8,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 3,
+                  "value": 2,
+                  "kids": [
+                    9,
+                    10,
+                    11
+                  ],
+                  "repeat": true
+                },
+                {
+                  "id": 9,
+                  "parent": 8,
+                  "depth": 2,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [],
+                  "repeat": true
+                },
+                {
+                  "id": 10,
+                  "parent": 8,
+                  "depth": 2,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": [],
+                  "repeat": true
+                },
+                {
+                  "id": 11,
+                  "parent": 8,
+                  "depth": 2,
+                  "arg": 0,
+                  "value": 0,
+                  "kids": [],
+                  "repeat": true
+                },
+                {
+                  "id": 12,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [],
+                  "repeat": true
+                }
+              ],
+              "order": [
+                {
+                  "op": "call",
+                  "id": 0
+                },
+                {
+                  "op": "call",
+                  "id": 1
+                },
+                {
+                  "op": "call",
+                  "id": 2
+                },
+                {
+                  "op": "call",
+                  "id": 3
+                },
+                {
+                  "op": "return",
+                  "id": 3,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 4
+                },
+                {
+                  "op": "return",
+                  "id": 4,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 5
+                },
+                {
+                  "op": "return",
+                  "id": 5,
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "id": 2,
+                  "value": 2
+                },
+                {
+                  "op": "call",
+                  "id": 6
+                },
+                {
+                  "op": "return",
+                  "id": 6,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 7
+                },
+                {
+                  "op": "return",
+                  "id": 7,
+                  "value": 1
+                },
+                {
+                  "op": "return",
+                  "id": 1,
+                  "value": 4
+                },
+                {
+                  "op": "call",
+                  "id": 8
+                },
+                {
+                  "op": "call",
+                  "id": 9
+                },
+                {
+                  "op": "return",
+                  "id": 9,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 10
+                },
+                {
+                  "op": "return",
+                  "id": 10,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 11
+                },
+                {
+                  "op": "return",
+                  "id": 11,
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "id": 8,
+                  "value": 2
+                },
+                {
+                  "op": "call",
+                  "id": 12
+                },
+                {
+                  "op": "return",
+                  "id": 12,
+                  "value": 1
+                },
+                {
+                  "op": "return",
+                  "id": 0,
+                  "value": 7
+                }
+              ],
+              "upto": 1,
+              "prevUpto": 0,
+              "slots": [
+                "counts so far: 1",
+                "repeats: 0"
+              ],
+              "code": "trib(5) = trib(4) + trib(3) + trib(2)"
+            },
+            "final": false
+          },
+          {
+            "title": "Night 4 = 4",
+            "caption": "Night 4 = 2 + 1 + 1 = 4. Inside it she already counted nights 2 and 1 twice (glowing red).",
+            "state": {},
+            "visual": {
+              "kind": "forest-tree",
+              "unit": "night",
+              "mode": "forgetful",
+              "nodes": [
+                {
+                  "id": 0,
+                  "parent": null,
+                  "depth": 0,
+                  "arg": 5,
+                  "value": 7,
+                  "kids": [
+                    1,
+                    8,
+                    12
+                  ],
+                  "repeat": false
+                },
+                {
+                  "id": 1,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 4,
+                  "value": 4,
+                  "kids": [
+                    2,
+                    6,
+                    7
+                  ],
+                  "repeat": false
+                },
+                {
+                  "id": 2,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 3,
+                  "value": 2,
+                  "kids": [
+                    3,
+                    4,
+                    5
+                  ],
+                  "repeat": false
+                },
+                {
+                  "id": 3,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [],
+                  "repeat": false
+                },
+                {
+                  "id": 4,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": [],
+                  "repeat": false
+                },
+                {
+                  "id": 5,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 0,
+                  "value": 0,
+                  "kids": [],
+                  "repeat": false
+                },
+                {
+                  "id": 6,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [],
+                  "repeat": true
+                },
+                {
+                  "id": 7,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": [],
+                  "repeat": true
+                },
+                {
+                  "id": 8,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 3,
+                  "value": 2,
+                  "kids": [
+                    9,
+                    10,
+                    11
+                  ],
+                  "repeat": true
+                },
+                {
+                  "id": 9,
+                  "parent": 8,
+                  "depth": 2,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [],
+                  "repeat": true
+                },
+                {
+                  "id": 10,
+                  "parent": 8,
+                  "depth": 2,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": [],
+                  "repeat": true
+                },
+                {
+                  "id": 11,
+                  "parent": 8,
+                  "depth": 2,
+                  "arg": 0,
+                  "value": 0,
+                  "kids": [],
+                  "repeat": true
+                },
+                {
+                  "id": 12,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [],
+                  "repeat": true
+                }
+              ],
+              "order": [
+                {
+                  "op": "call",
+                  "id": 0
+                },
+                {
+                  "op": "call",
+                  "id": 1
+                },
+                {
+                  "op": "call",
+                  "id": 2
+                },
+                {
+                  "op": "call",
+                  "id": 3
+                },
+                {
+                  "op": "return",
+                  "id": 3,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 4
+                },
+                {
+                  "op": "return",
+                  "id": 4,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 5
+                },
+                {
+                  "op": "return",
+                  "id": 5,
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "id": 2,
+                  "value": 2
+                },
+                {
+                  "op": "call",
+                  "id": 6
+                },
+                {
+                  "op": "return",
+                  "id": 6,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 7
+                },
+                {
+                  "op": "return",
+                  "id": 7,
+                  "value": 1
+                },
+                {
+                  "op": "return",
+                  "id": 1,
+                  "value": 4
+                },
+                {
+                  "op": "call",
+                  "id": 8
+                },
+                {
+                  "op": "call",
+                  "id": 9
+                },
+                {
+                  "op": "return",
+                  "id": 9,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 10
+                },
+                {
+                  "op": "return",
+                  "id": 10,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 11
+                },
+                {
+                  "op": "return",
+                  "id": 11,
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "id": 8,
+                  "value": 2
+                },
+                {
+                  "op": "call",
+                  "id": 12
+                },
+                {
+                  "op": "return",
+                  "id": 12,
+                  "value": 1
+                },
+                {
+                  "op": "return",
+                  "id": 0,
+                  "value": 7
+                }
+              ],
+              "upto": 15,
+              "prevUpto": 1,
+              "slots": [
+                "counts so far: 8",
+                "repeats: 2"
+              ],
+              "code": "trib(4) = 2 + 1 + 1 = 4"
+            },
+            "final": false
+          },
+          {
+            "title": "Night 3... again",
+            "caption": "She forgot night 3, so she counts the whole thing a second time: 2.",
+            "state": {},
+            "visual": {
+              "kind": "forest-tree",
+              "unit": "night",
+              "mode": "forgetful",
+              "nodes": [
+                {
+                  "id": 0,
+                  "parent": null,
+                  "depth": 0,
+                  "arg": 5,
+                  "value": 7,
+                  "kids": [
+                    1,
+                    8,
+                    12
+                  ],
+                  "repeat": false
+                },
+                {
+                  "id": 1,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 4,
+                  "value": 4,
+                  "kids": [
+                    2,
+                    6,
+                    7
+                  ],
+                  "repeat": false
+                },
+                {
+                  "id": 2,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 3,
+                  "value": 2,
+                  "kids": [
+                    3,
+                    4,
+                    5
+                  ],
+                  "repeat": false
+                },
+                {
+                  "id": 3,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [],
+                  "repeat": false
+                },
+                {
+                  "id": 4,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": [],
+                  "repeat": false
+                },
+                {
+                  "id": 5,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 0,
+                  "value": 0,
+                  "kids": [],
+                  "repeat": false
+                },
+                {
+                  "id": 6,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [],
+                  "repeat": true
+                },
+                {
+                  "id": 7,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": [],
+                  "repeat": true
+                },
+                {
+                  "id": 8,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 3,
+                  "value": 2,
+                  "kids": [
+                    9,
+                    10,
+                    11
+                  ],
+                  "repeat": true
+                },
+                {
+                  "id": 9,
+                  "parent": 8,
+                  "depth": 2,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [],
+                  "repeat": true
+                },
+                {
+                  "id": 10,
+                  "parent": 8,
+                  "depth": 2,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": [],
+                  "repeat": true
+                },
+                {
+                  "id": 11,
+                  "parent": 8,
+                  "depth": 2,
+                  "arg": 0,
+                  "value": 0,
+                  "kids": [],
+                  "repeat": true
+                },
+                {
+                  "id": 12,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [],
+                  "repeat": true
+                }
+              ],
+              "order": [
+                {
+                  "op": "call",
+                  "id": 0
+                },
+                {
+                  "op": "call",
+                  "id": 1
+                },
+                {
+                  "op": "call",
+                  "id": 2
+                },
+                {
+                  "op": "call",
+                  "id": 3
+                },
+                {
+                  "op": "return",
+                  "id": 3,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 4
+                },
+                {
+                  "op": "return",
+                  "id": 4,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 5
+                },
+                {
+                  "op": "return",
+                  "id": 5,
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "id": 2,
+                  "value": 2
+                },
+                {
+                  "op": "call",
+                  "id": 6
+                },
+                {
+                  "op": "return",
+                  "id": 6,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 7
+                },
+                {
+                  "op": "return",
+                  "id": 7,
+                  "value": 1
+                },
+                {
+                  "op": "return",
+                  "id": 1,
+                  "value": 4
+                },
+                {
+                  "op": "call",
+                  "id": 8
+                },
+                {
+                  "op": "call",
+                  "id": 9
+                },
+                {
+                  "op": "return",
+                  "id": 9,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 10
+                },
+                {
+                  "op": "return",
+                  "id": 10,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 11
+                },
+                {
+                  "op": "return",
+                  "id": 11,
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "id": 8,
+                  "value": 2
+                },
+                {
+                  "op": "call",
+                  "id": 12
+                },
+                {
+                  "op": "return",
+                  "id": 12,
+                  "value": 1
+                },
+                {
+                  "op": "return",
+                  "id": 0,
+                  "value": 7
+                }
+              ],
+              "upto": 23,
+              "prevUpto": 15,
+              "slots": [
+                "counts so far: 12",
+                "repeats: 6"
+              ],
+              "code": "trib(3) = 1 + 1 + 0 = 2  (again)"
+            },
+            "final": false
+          },
+          {
+            "title": "Return 7",
+            "caption": "Night 2 again too: 1. Night 5 = 4 + 2 + 1 = 7. Right answer, lots of repeats.",
+            "state": {},
+            "visual": {
+              "kind": "forest-tree",
+              "unit": "night",
+              "mode": "forgetful",
+              "nodes": [
+                {
+                  "id": 0,
+                  "parent": null,
+                  "depth": 0,
+                  "arg": 5,
+                  "value": 7,
+                  "kids": [
+                    1,
+                    8,
+                    12
+                  ],
+                  "repeat": false
+                },
+                {
+                  "id": 1,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 4,
+                  "value": 4,
+                  "kids": [
+                    2,
+                    6,
+                    7
+                  ],
+                  "repeat": false
+                },
+                {
+                  "id": 2,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 3,
+                  "value": 2,
+                  "kids": [
+                    3,
+                    4,
+                    5
+                  ],
+                  "repeat": false
+                },
+                {
+                  "id": 3,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [],
+                  "repeat": false
+                },
+                {
+                  "id": 4,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": [],
+                  "repeat": false
+                },
+                {
+                  "id": 5,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 0,
+                  "value": 0,
+                  "kids": [],
+                  "repeat": false
+                },
+                {
+                  "id": 6,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [],
+                  "repeat": true
+                },
+                {
+                  "id": 7,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": [],
+                  "repeat": true
+                },
+                {
+                  "id": 8,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 3,
+                  "value": 2,
+                  "kids": [
+                    9,
+                    10,
+                    11
+                  ],
+                  "repeat": true
+                },
+                {
+                  "id": 9,
+                  "parent": 8,
+                  "depth": 2,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [],
+                  "repeat": true
+                },
+                {
+                  "id": 10,
+                  "parent": 8,
+                  "depth": 2,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": [],
+                  "repeat": true
+                },
+                {
+                  "id": 11,
+                  "parent": 8,
+                  "depth": 2,
+                  "arg": 0,
+                  "value": 0,
+                  "kids": [],
+                  "repeat": true
+                },
+                {
+                  "id": 12,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [],
+                  "repeat": true
+                }
+              ],
+              "order": [
+                {
+                  "op": "call",
+                  "id": 0
+                },
+                {
+                  "op": "call",
+                  "id": 1
+                },
+                {
+                  "op": "call",
+                  "id": 2
+                },
+                {
+                  "op": "call",
+                  "id": 3
+                },
+                {
+                  "op": "return",
+                  "id": 3,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 4
+                },
+                {
+                  "op": "return",
+                  "id": 4,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 5
+                },
+                {
+                  "op": "return",
+                  "id": 5,
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "id": 2,
+                  "value": 2
+                },
+                {
+                  "op": "call",
+                  "id": 6
+                },
+                {
+                  "op": "return",
+                  "id": 6,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 7
+                },
+                {
+                  "op": "return",
+                  "id": 7,
+                  "value": 1
+                },
+                {
+                  "op": "return",
+                  "id": 1,
+                  "value": 4
+                },
+                {
+                  "op": "call",
+                  "id": 8
+                },
+                {
+                  "op": "call",
+                  "id": 9
+                },
+                {
+                  "op": "return",
+                  "id": 9,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 10
+                },
+                {
+                  "op": "return",
+                  "id": 10,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 11
+                },
+                {
+                  "op": "return",
+                  "id": 11,
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "id": 8,
+                  "value": 2
+                },
+                {
+                  "op": "call",
+                  "id": 12
+                },
+                {
+                  "op": "return",
+                  "id": 12,
+                  "value": 1
+                },
+                {
+                  "op": "return",
+                  "id": 0,
+                  "value": 7
+                }
+              ],
+              "upto": 26,
+              "prevUpto": 23,
+              "slots": [
+                "counts so far: 13",
+                "repeats: 7"
+              ],
+              "code": "return 7"
+            },
+            "final": false
+          },
+          {
+            "title": "Counting the repeats",
+            "caption": "13 counts, 7 of them repeats. For night 20 she would count 128,287 times.",
+            "state": {},
+            "visual": {
+              "kind": "forest-tree",
+              "unit": "night",
+              "mode": "forgetful",
+              "nodes": [
+                {
+                  "id": 0,
+                  "parent": null,
+                  "depth": 0,
+                  "arg": 5,
+                  "value": 7,
+                  "kids": [
+                    1,
+                    8,
+                    12
+                  ],
+                  "repeat": false
+                },
+                {
+                  "id": 1,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 4,
+                  "value": 4,
+                  "kids": [
+                    2,
+                    6,
+                    7
+                  ],
+                  "repeat": false
+                },
+                {
+                  "id": 2,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 3,
+                  "value": 2,
+                  "kids": [
+                    3,
+                    4,
+                    5
+                  ],
+                  "repeat": false
+                },
+                {
+                  "id": 3,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [],
+                  "repeat": false
+                },
+                {
+                  "id": 4,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": [],
+                  "repeat": false
+                },
+                {
+                  "id": 5,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 0,
+                  "value": 0,
+                  "kids": [],
+                  "repeat": false
+                },
+                {
+                  "id": 6,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [],
+                  "repeat": true
+                },
+                {
+                  "id": 7,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": [],
+                  "repeat": true
+                },
+                {
+                  "id": 8,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 3,
+                  "value": 2,
+                  "kids": [
+                    9,
+                    10,
+                    11
+                  ],
+                  "repeat": true
+                },
+                {
+                  "id": 9,
+                  "parent": 8,
+                  "depth": 2,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [],
+                  "repeat": true
+                },
+                {
+                  "id": 10,
+                  "parent": 8,
+                  "depth": 2,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": [],
+                  "repeat": true
+                },
+                {
+                  "id": 11,
+                  "parent": 8,
+                  "depth": 2,
+                  "arg": 0,
+                  "value": 0,
+                  "kids": [],
+                  "repeat": true
+                },
+                {
+                  "id": 12,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [],
+                  "repeat": true
+                }
+              ],
+              "order": [
+                {
+                  "op": "call",
+                  "id": 0
+                },
+                {
+                  "op": "call",
+                  "id": 1
+                },
+                {
+                  "op": "call",
+                  "id": 2
+                },
+                {
+                  "op": "call",
+                  "id": 3
+                },
+                {
+                  "op": "return",
+                  "id": 3,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 4
+                },
+                {
+                  "op": "return",
+                  "id": 4,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 5
+                },
+                {
+                  "op": "return",
+                  "id": 5,
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "id": 2,
+                  "value": 2
+                },
+                {
+                  "op": "call",
+                  "id": 6
+                },
+                {
+                  "op": "return",
+                  "id": 6,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 7
+                },
+                {
+                  "op": "return",
+                  "id": 7,
+                  "value": 1
+                },
+                {
+                  "op": "return",
+                  "id": 1,
+                  "value": 4
+                },
+                {
+                  "op": "call",
+                  "id": 8
+                },
+                {
+                  "op": "call",
+                  "id": 9
+                },
+                {
+                  "op": "return",
+                  "id": 9,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 10
+                },
+                {
+                  "op": "return",
+                  "id": 10,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 11
+                },
+                {
+                  "op": "return",
+                  "id": 11,
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "id": 8,
+                  "value": 2
+                },
+                {
+                  "op": "call",
+                  "id": 12
+                },
+                {
+                  "op": "return",
+                  "id": 12,
+                  "value": 1
+                },
+                {
+                  "op": "return",
+                  "id": 0,
+                  "value": 7
+                }
+              ],
+              "upto": 26,
+              "prevUpto": 26,
+              "slots": [
+                "counts so far: 13",
+                "repeats: 7"
+              ],
+              "code": "13 calls · 7 repeats"
+            },
+            "final": false
+          },
+          {
+            "title": "Now with the ledger",
+            "caption": "Same question, but before counting a night Ulla looks it up in her ledger. The ledger is empty.",
+            "state": {},
+            "visual": {
+              "kind": "forest-tree",
+              "unit": "night",
+              "mode": "ledger",
+              "nodes": [
+                {
+                  "id": 0,
+                  "parent": null,
+                  "depth": 0,
+                  "arg": 5,
+                  "value": 7,
+                  "kids": [
+                    1,
+                    8,
+                    9
+                  ],
+                  "hit": false
+                },
+                {
+                  "id": 1,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 4,
+                  "value": 4,
+                  "kids": [
+                    2,
+                    6,
+                    7
+                  ],
+                  "hit": false
+                },
+                {
+                  "id": 2,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 3,
+                  "value": 2,
+                  "kids": [
+                    3,
+                    4,
+                    5
+                  ],
+                  "hit": false
+                },
+                {
+                  "id": 3,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [],
+                  "hit": false
+                },
+                {
+                  "id": 4,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": [],
+                  "hit": false
+                },
+                {
+                  "id": 5,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 0,
+                  "value": 0,
+                  "kids": [],
+                  "hit": false
+                },
+                {
+                  "id": 6,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [],
+                  "hit": true
+                },
+                {
+                  "id": 7,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": [],
+                  "hit": true
+                },
+                {
+                  "id": 8,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 3,
+                  "value": 2,
+                  "kids": [],
+                  "hit": true
+                },
+                {
+                  "id": 9,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [],
+                  "hit": true
+                }
+              ],
+              "order": [
+                {
+                  "op": "call",
+                  "id": 0
+                },
+                {
+                  "op": "call",
+                  "id": 1
+                },
+                {
+                  "op": "call",
+                  "id": 2
+                },
+                {
+                  "op": "call",
+                  "id": 3
+                },
+                {
+                  "op": "return",
+                  "id": 3,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 4
+                },
+                {
+                  "op": "return",
+                  "id": 4,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 5
+                },
+                {
+                  "op": "return",
+                  "id": 5,
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "id": 2,
+                  "value": 2
+                },
+                {
+                  "op": "call",
+                  "id": 6
+                },
+                {
+                  "op": "return",
+                  "id": 6,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 7
+                },
+                {
+                  "op": "return",
+                  "id": 7,
+                  "value": 1
+                },
+                {
+                  "op": "return",
+                  "id": 1,
+                  "value": 4
+                },
+                {
+                  "op": "call",
+                  "id": 8
+                },
+                {
+                  "op": "return",
+                  "id": 8,
+                  "value": 2
+                },
+                {
+                  "op": "call",
+                  "id": 9
+                },
+                {
+                  "op": "return",
+                  "id": 9,
+                  "value": 1
+                },
+                {
+                  "op": "return",
+                  "id": 0,
+                  "value": 7
+                }
+              ],
+              "upto": 1,
+              "prevUpto": 0,
+              "slots": [
+                "counts so far: 1",
+                "from ledger: 0"
+              ],
+              "code": "ledger = {}  (empty)",
+              "ledger": {}
+            },
+            "final": false
+          },
+          {
+            "title": "Small nights, written down",
+            "caption": "Nights 2, 1 and 0 are known by heart: 1, 1, 0. Each one goes into the ledger.",
+            "state": {},
+            "visual": {
+              "kind": "forest-tree",
+              "unit": "night",
+              "mode": "ledger",
+              "nodes": [
+                {
+                  "id": 0,
+                  "parent": null,
+                  "depth": 0,
+                  "arg": 5,
+                  "value": 7,
+                  "kids": [
+                    1,
+                    8,
+                    9
+                  ],
+                  "hit": false
+                },
+                {
+                  "id": 1,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 4,
+                  "value": 4,
+                  "kids": [
+                    2,
+                    6,
+                    7
+                  ],
+                  "hit": false
+                },
+                {
+                  "id": 2,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 3,
+                  "value": 2,
+                  "kids": [
+                    3,
+                    4,
+                    5
+                  ],
+                  "hit": false
+                },
+                {
+                  "id": 3,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [],
+                  "hit": false
+                },
+                {
+                  "id": 4,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": [],
+                  "hit": false
+                },
+                {
+                  "id": 5,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 0,
+                  "value": 0,
+                  "kids": [],
+                  "hit": false
+                },
+                {
+                  "id": 6,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [],
+                  "hit": true
+                },
+                {
+                  "id": 7,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": [],
+                  "hit": true
+                },
+                {
+                  "id": 8,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 3,
+                  "value": 2,
+                  "kids": [],
+                  "hit": true
+                },
+                {
+                  "id": 9,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [],
+                  "hit": true
+                }
+              ],
+              "order": [
+                {
+                  "op": "call",
+                  "id": 0
+                },
+                {
+                  "op": "call",
+                  "id": 1
+                },
+                {
+                  "op": "call",
+                  "id": 2
+                },
+                {
+                  "op": "call",
+                  "id": 3
+                },
+                {
+                  "op": "return",
+                  "id": 3,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 4
+                },
+                {
+                  "op": "return",
+                  "id": 4,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 5
+                },
+                {
+                  "op": "return",
+                  "id": 5,
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "id": 2,
+                  "value": 2
+                },
+                {
+                  "op": "call",
+                  "id": 6
+                },
+                {
+                  "op": "return",
+                  "id": 6,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 7
+                },
+                {
+                  "op": "return",
+                  "id": 7,
+                  "value": 1
+                },
+                {
+                  "op": "return",
+                  "id": 1,
+                  "value": 4
+                },
+                {
+                  "op": "call",
+                  "id": 8
+                },
+                {
+                  "op": "return",
+                  "id": 8,
+                  "value": 2
+                },
+                {
+                  "op": "call",
+                  "id": 9
+                },
+                {
+                  "op": "return",
+                  "id": 9,
+                  "value": 1
+                },
+                {
+                  "op": "return",
+                  "id": 0,
+                  "value": 7
+                }
+              ],
+              "upto": 9,
+              "prevUpto": 1,
+              "slots": [
+                "counts so far: 6",
+                "from ledger: 0"
+              ],
+              "code": "write night 2, night 1, night 0",
+              "ledger": {
+                "0": 0,
+                "1": 1,
+                "2": 1
+              }
+            },
+            "final": false
+          },
+          {
+            "title": "Night 3 = 2",
+            "caption": "Night 3 = 1 + 1 + 0 = 2. Written down.",
+            "state": {},
+            "visual": {
+              "kind": "forest-tree",
+              "unit": "night",
+              "mode": "ledger",
+              "nodes": [
+                {
+                  "id": 0,
+                  "parent": null,
+                  "depth": 0,
+                  "arg": 5,
+                  "value": 7,
+                  "kids": [
+                    1,
+                    8,
+                    9
+                  ],
+                  "hit": false
+                },
+                {
+                  "id": 1,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 4,
+                  "value": 4,
+                  "kids": [
+                    2,
+                    6,
+                    7
+                  ],
+                  "hit": false
+                },
+                {
+                  "id": 2,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 3,
+                  "value": 2,
+                  "kids": [
+                    3,
+                    4,
+                    5
+                  ],
+                  "hit": false
+                },
+                {
+                  "id": 3,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [],
+                  "hit": false
+                },
+                {
+                  "id": 4,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": [],
+                  "hit": false
+                },
+                {
+                  "id": 5,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 0,
+                  "value": 0,
+                  "kids": [],
+                  "hit": false
+                },
+                {
+                  "id": 6,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [],
+                  "hit": true
+                },
+                {
+                  "id": 7,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": [],
+                  "hit": true
+                },
+                {
+                  "id": 8,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 3,
+                  "value": 2,
+                  "kids": [],
+                  "hit": true
+                },
+                {
+                  "id": 9,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [],
+                  "hit": true
+                }
+              ],
+              "order": [
+                {
+                  "op": "call",
+                  "id": 0
+                },
+                {
+                  "op": "call",
+                  "id": 1
+                },
+                {
+                  "op": "call",
+                  "id": 2
+                },
+                {
+                  "op": "call",
+                  "id": 3
+                },
+                {
+                  "op": "return",
+                  "id": 3,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 4
+                },
+                {
+                  "op": "return",
+                  "id": 4,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 5
+                },
+                {
+                  "op": "return",
+                  "id": 5,
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "id": 2,
+                  "value": 2
+                },
+                {
+                  "op": "call",
+                  "id": 6
+                },
+                {
+                  "op": "return",
+                  "id": 6,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 7
+                },
+                {
+                  "op": "return",
+                  "id": 7,
+                  "value": 1
+                },
+                {
+                  "op": "return",
+                  "id": 1,
+                  "value": 4
+                },
+                {
+                  "op": "call",
+                  "id": 8
+                },
+                {
+                  "op": "return",
+                  "id": 8,
+                  "value": 2
+                },
+                {
+                  "op": "call",
+                  "id": 9
+                },
+                {
+                  "op": "return",
+                  "id": 9,
+                  "value": 1
+                },
+                {
+                  "op": "return",
+                  "id": 0,
+                  "value": 7
+                }
+              ],
+              "upto": 10,
+              "prevUpto": 9,
+              "slots": [
+                "counts so far: 6",
+                "from ledger: 0"
+              ],
+              "code": "ledger[3] = 1 + 1 + 0 = 2",
+              "ledger": {
+                "0": 0,
+                "1": 1,
+                "2": 1,
+                "3": 2
+              }
+            },
+            "final": false
+          },
+          {
+            "title": "Night 4: from the ledger",
+            "caption": "Night 4 also needs nights 2 and 1. They are in the ledger, so no recounting: 2 + 1 + 1 = 4.",
+            "state": {},
+            "visual": {
+              "kind": "forest-tree",
+              "unit": "night",
+              "mode": "ledger",
+              "nodes": [
+                {
+                  "id": 0,
+                  "parent": null,
+                  "depth": 0,
+                  "arg": 5,
+                  "value": 7,
+                  "kids": [
+                    1,
+                    8,
+                    9
+                  ],
+                  "hit": false
+                },
+                {
+                  "id": 1,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 4,
+                  "value": 4,
+                  "kids": [
+                    2,
+                    6,
+                    7
+                  ],
+                  "hit": false
+                },
+                {
+                  "id": 2,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 3,
+                  "value": 2,
+                  "kids": [
+                    3,
+                    4,
+                    5
+                  ],
+                  "hit": false
+                },
+                {
+                  "id": 3,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [],
+                  "hit": false
+                },
+                {
+                  "id": 4,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": [],
+                  "hit": false
+                },
+                {
+                  "id": 5,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 0,
+                  "value": 0,
+                  "kids": [],
+                  "hit": false
+                },
+                {
+                  "id": 6,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [],
+                  "hit": true
+                },
+                {
+                  "id": 7,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": [],
+                  "hit": true
+                },
+                {
+                  "id": 8,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 3,
+                  "value": 2,
+                  "kids": [],
+                  "hit": true
+                },
+                {
+                  "id": 9,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [],
+                  "hit": true
+                }
+              ],
+              "order": [
+                {
+                  "op": "call",
+                  "id": 0
+                },
+                {
+                  "op": "call",
+                  "id": 1
+                },
+                {
+                  "op": "call",
+                  "id": 2
+                },
+                {
+                  "op": "call",
+                  "id": 3
+                },
+                {
+                  "op": "return",
+                  "id": 3,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 4
+                },
+                {
+                  "op": "return",
+                  "id": 4,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 5
+                },
+                {
+                  "op": "return",
+                  "id": 5,
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "id": 2,
+                  "value": 2
+                },
+                {
+                  "op": "call",
+                  "id": 6
+                },
+                {
+                  "op": "return",
+                  "id": 6,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 7
+                },
+                {
+                  "op": "return",
+                  "id": 7,
+                  "value": 1
+                },
+                {
+                  "op": "return",
+                  "id": 1,
+                  "value": 4
+                },
+                {
+                  "op": "call",
+                  "id": 8
+                },
+                {
+                  "op": "return",
+                  "id": 8,
+                  "value": 2
+                },
+                {
+                  "op": "call",
+                  "id": 9
+                },
+                {
+                  "op": "return",
+                  "id": 9,
+                  "value": 1
+                },
+                {
+                  "op": "return",
+                  "id": 0,
+                  "value": 7
+                }
+              ],
+              "upto": 15,
+              "prevUpto": 10,
+              "slots": [
+                "counts so far: 8",
+                "from ledger: 2"
+              ],
+              "code": "ledger[4] = 2 + 1 + 1 = 4",
+              "ledger": {
+                "0": 0,
+                "1": 1,
+                "2": 1,
+                "3": 2,
+                "4": 4
+              }
+            },
+            "final": false
+          },
+          {
+            "title": "Return 7",
+            "caption": "Night 5 needs nights 3 and 2: both in the ledger. 4 + 2 + 1 = 7. Same answer.",
+            "state": {},
+            "visual": {
+              "kind": "forest-tree",
+              "unit": "night",
+              "mode": "ledger",
+              "nodes": [
+                {
+                  "id": 0,
+                  "parent": null,
+                  "depth": 0,
+                  "arg": 5,
+                  "value": 7,
+                  "kids": [
+                    1,
+                    8,
+                    9
+                  ],
+                  "hit": false
+                },
+                {
+                  "id": 1,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 4,
+                  "value": 4,
+                  "kids": [
+                    2,
+                    6,
+                    7
+                  ],
+                  "hit": false
+                },
+                {
+                  "id": 2,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 3,
+                  "value": 2,
+                  "kids": [
+                    3,
+                    4,
+                    5
+                  ],
+                  "hit": false
+                },
+                {
+                  "id": 3,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [],
+                  "hit": false
+                },
+                {
+                  "id": 4,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": [],
+                  "hit": false
+                },
+                {
+                  "id": 5,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 0,
+                  "value": 0,
+                  "kids": [],
+                  "hit": false
+                },
+                {
+                  "id": 6,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [],
+                  "hit": true
+                },
+                {
+                  "id": 7,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": [],
+                  "hit": true
+                },
+                {
+                  "id": 8,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 3,
+                  "value": 2,
+                  "kids": [],
+                  "hit": true
+                },
+                {
+                  "id": 9,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [],
+                  "hit": true
+                }
+              ],
+              "order": [
+                {
+                  "op": "call",
+                  "id": 0
+                },
+                {
+                  "op": "call",
+                  "id": 1
+                },
+                {
+                  "op": "call",
+                  "id": 2
+                },
+                {
+                  "op": "call",
+                  "id": 3
+                },
+                {
+                  "op": "return",
+                  "id": 3,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 4
+                },
+                {
+                  "op": "return",
+                  "id": 4,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 5
+                },
+                {
+                  "op": "return",
+                  "id": 5,
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "id": 2,
+                  "value": 2
+                },
+                {
+                  "op": "call",
+                  "id": 6
+                },
+                {
+                  "op": "return",
+                  "id": 6,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 7
+                },
+                {
+                  "op": "return",
+                  "id": 7,
+                  "value": 1
+                },
+                {
+                  "op": "return",
+                  "id": 1,
+                  "value": 4
+                },
+                {
+                  "op": "call",
+                  "id": 8
+                },
+                {
+                  "op": "return",
+                  "id": 8,
+                  "value": 2
+                },
+                {
+                  "op": "call",
+                  "id": 9
+                },
+                {
+                  "op": "return",
+                  "id": 9,
+                  "value": 1
+                },
+                {
+                  "op": "return",
+                  "id": 0,
+                  "value": 7
+                }
+              ],
+              "upto": 20,
+              "prevUpto": 15,
+              "slots": [
+                "counts so far: 10",
+                "from ledger: 4"
+              ],
+              "code": "return 7",
+              "ledger": {
+                "0": 0,
+                "1": 1,
+                "2": 1,
+                "3": 2,
+                "4": 4,
+                "5": 7
+              }
+            },
+            "final": false
+          },
+          {
+            "title": "Why the ledger wins",
+            "caption": "10 calls instead of 13; 4 answered from the ledger. For night 20: 55 calls instead of 128,287. That is memoization.",
+            "state": {},
+            "visual": {
+              "kind": "forest-tree",
+              "unit": "night",
+              "mode": "ledger",
+              "nodes": [
+                {
+                  "id": 0,
+                  "parent": null,
+                  "depth": 0,
+                  "arg": 5,
+                  "value": 7,
+                  "kids": [
+                    1,
+                    8,
+                    9
+                  ],
+                  "hit": false
+                },
+                {
+                  "id": 1,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 4,
+                  "value": 4,
+                  "kids": [
+                    2,
+                    6,
+                    7
+                  ],
+                  "hit": false
+                },
+                {
+                  "id": 2,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 3,
+                  "value": 2,
+                  "kids": [
+                    3,
+                    4,
+                    5
+                  ],
+                  "hit": false
+                },
+                {
+                  "id": 3,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [],
+                  "hit": false
+                },
+                {
+                  "id": 4,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": [],
+                  "hit": false
+                },
+                {
+                  "id": 5,
+                  "parent": 2,
+                  "depth": 3,
+                  "arg": 0,
+                  "value": 0,
+                  "kids": [],
+                  "hit": false
+                },
+                {
+                  "id": 6,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [],
+                  "hit": true
+                },
+                {
+                  "id": 7,
+                  "parent": 1,
+                  "depth": 2,
+                  "arg": 1,
+                  "value": 1,
+                  "kids": [],
+                  "hit": true
+                },
+                {
+                  "id": 8,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 3,
+                  "value": 2,
+                  "kids": [],
+                  "hit": true
+                },
+                {
+                  "id": 9,
+                  "parent": 0,
+                  "depth": 1,
+                  "arg": 2,
+                  "value": 1,
+                  "kids": [],
+                  "hit": true
+                }
+              ],
+              "order": [
+                {
+                  "op": "call",
+                  "id": 0
+                },
+                {
+                  "op": "call",
+                  "id": 1
+                },
+                {
+                  "op": "call",
+                  "id": 2
+                },
+                {
+                  "op": "call",
+                  "id": 3
+                },
+                {
+                  "op": "return",
+                  "id": 3,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 4
+                },
+                {
+                  "op": "return",
+                  "id": 4,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 5
+                },
+                {
+                  "op": "return",
+                  "id": 5,
+                  "value": 0
+                },
+                {
+                  "op": "return",
+                  "id": 2,
+                  "value": 2
+                },
+                {
+                  "op": "call",
+                  "id": 6
+                },
+                {
+                  "op": "return",
+                  "id": 6,
+                  "value": 1
+                },
+                {
+                  "op": "call",
+                  "id": 7
+                },
+                {
+                  "op": "return",
+                  "id": 7,
+                  "value": 1
+                },
+                {
+                  "op": "return",
+                  "id": 1,
+                  "value": 4
+                },
+                {
+                  "op": "call",
+                  "id": 8
+                },
+                {
+                  "op": "return",
+                  "id": 8,
+                  "value": 2
+                },
+                {
+                  "op": "call",
+                  "id": 9
+                },
+                {
+                  "op": "return",
+                  "id": 9,
+                  "value": 1
+                },
+                {
+                  "op": "return",
+                  "id": 0,
+                  "value": 7
+                }
+              ],
+              "upto": 20,
+              "prevUpto": 20,
+              "slots": [
+                "counts so far: 10",
+                "from ledger: 4"
+              ],
+              "code": "10 calls · 4 from ledger",
+              "ledger": {
+                "0": 0,
+                "1": 1,
+                "2": 1,
+                "3": 2,
+                "4": 4,
+                "5": 7
+              }
+            },
+            "final": true,
+            "resultText": "7"
+          }
+        ]
+      }
+    ],
+    "success": "Ulla writes the count in her ledger with an enormous flourish. “Follow the moths. They'll take you to Mallow. He taught me everything I've forgotten.”",
+    "reference": "LeetCode 1137 · N-th Tribonacci Number",
+    "frameMs": 5200,
+    "picture": {
+      "kind": "forest-intro",
+      "actor": "ulla",
+      "action": "add"
+    }
+  },
+  {
+    "id": "patience-mallow-thorns",
+    "hook": "“That Seed must arrive unbruised.”",
+    "goal": "Find the cheapest way up Mallow's thorny steps.",
+    "rules": [
+      "Start on step 0 or step 1 for free. Pushing off step i costs cost[i] pricks.",
+      "Each move goes up 1 or 2 steps, never down. Finish on the landing just past the last step.",
+      "Return the fewest total pricks as a number, not the route. Up to 500 steps."
+    ],
+    "notebook": [
+      "Mallow's thorn steps\nBlind old Mallow catches a falling stone without looking, then points up at the root steps under the shrine. They are full of thorns, and the Seed has to arrive unbruised.",
+      "Your goal\nFind the fewest thorn pricks needed to reach the landing above the steps. Return a number, not the route.",
+      "The rules\n• Start on step 0 or step 1.\n• Pushing off step i costs cost[i] pricks.\n• Each move goes up 1 or 2 steps. Never down.\n• Finish on the landing just above the last step.",
+      "Tiny example\ncost = [4, 9, 2]: step 0 has 4 thorns, step 1 has 9, step 2 has 2, then the landing.\n• step 0, step 2, landing: 4 + 2 = 6  (cheapest)\n• step 1, landing: 9 = 9\n• step 1, step 2, landing: 9 + 2 = 11\n• step 0, step 1, landing: 4 + 9 = 13\n• step 0, step 1, step 2, landing: 4 + 9 + 2 = 15\nThere are 5 possible climbs. Return 6. Starting on step 1 and jumping straight up uses fewer moves but costs 9.",
+      "Mallow's chalk\nMark each step once with the fewest pricks needed to stand on it. Each mark only needs the two marks below it. Trying every climb again and again from the top is too much repeated work on a long staircase and fails Submit.",
+      "The contract\nclass Solution: def minCostClimbingStairs(self, cost: list[int]) -> int\ncost[i] is the thorns on step i; 2 <= len(cost) <= 500 (LeetCode allows 1000), 0 <= cost[i] <= 999. Return the fewest total pricks to reach the landing as an int.",
+      "LeetCode 746 · Min Cost Climbing Stairs · reference only, our own wording."
+    ],
+    "technique": "Build each answer from the two below it: the cheapest way onto step i came from step i - 1 or step i - 2.",
+    "story": [
+      {
+        "caption": "Ulla's moths lead you down under the shrine, to her old teacher Mallow.",
+        "ms": 3200,
+        "visual": {
+          "kind": "forest-intro",
+          "actor": "mallow",
+          "action": "arrive"
+        }
+      },
+      {
+        "caption": "A stone falls. Blind old Mallow catches it without looking.",
+        "ms": 3000,
+        "visual": {
+          "kind": "forest-intro",
+          "actor": "mallow",
+          "action": "catch"
+        }
+      },
+      {
+        "caption": "“Root steps up to the shrine. Full of thorns. That Seed must arrive unbruised.”",
+        "ms": 3800,
+        "visual": {
+          "kind": "forest-intro",
+          "actor": "mallow",
+          "action": "steps"
+        }
+      },
+      {
+        "caption": "You may start on step 0 or step 1. Mallow's tunnel opens beside both.",
+        "ms": 3200,
+        "visual": {
+          "kind": "forest-intro",
+          "actor": "mallow",
+          "action": "start"
+        }
+      },
+      {
+        "caption": "Pushing off a step costs its thorns in pricks. Each move goes up 1 or 2 steps.",
+        "ms": 3800,
+        "visual": {
+          "kind": "forest-intro",
+          "actor": "mallow",
+          "action": "push"
+        }
+      },
+      {
+        "caption": "You finish on the landing just above the last step.",
+        "ms": 3000,
+        "visual": {
+          "kind": "forest-intro",
+          "actor": "mallow",
+          "action": "landing"
+        }
+      },
+      {
+        "caption": "Steps [4, 9, 2]: step 0, step 2, landing costs 4 + 2 = 6 pricks.",
+        "ms": 3600,
+        "visual": {
+          "kind": "forest-intro",
+          "actor": "mallow",
+          "action": "cheap"
+        }
+      },
+      {
+        "caption": "Start on step 1 and jump straight up? 9 pricks. Fewer moves, more thorns.",
+        "ms": 3600,
+        "visual": {
+          "kind": "forest-intro",
+          "actor": "mallow",
+          "action": "nearmiss"
+        }
+      },
+      {
+        "caption": "Mallow hands you his chalk. “Mark each step. I can't see, but I can count.”",
+        "ms": 3200,
+        "visual": {
+          "kind": "forest-intro",
+          "actor": "mallow",
+          "action": "chalk"
+        }
+      },
+      {
+        "caption": "Your job: return the fewest pricks to reach the landing. A number, not the route.",
+        "ms": 3200,
+        "visual": {
+          "kind": "forest-intro",
+          "actor": "mallow",
+          "action": "ask"
+        }
+      }
+    ],
+    "examples": [
+      {
+        "label": "minCostClimbingStairs([4, 9, 2]) → 6",
+        "input": {
+          "cost": [
+            4,
+            9,
+            2
+          ]
+        },
+        "call": "minCostClimbingStairs([4, 9, 2])",
+        "result": 6,
+        "resultText": "6",
+        "resultType": "int",
+        "frames": [
+          {
+            "title": "Mallow's chalk",
+            "caption": "cost = [4, 9, 2]. Mallow will chalk one number on each step: the fewest pricks needed to stand on it.",
+            "state": {},
+            "visual": {
+              "kind": "forest-stairs",
+              "cost": [
+                4,
+                9,
+                2
+              ],
+              "chalk": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "slots": [
+                "cost = [4, 9, 2]",
+                "chalk = [·, ·, ·, ·]"
+              ],
+              "code": "cost = [4, 9, 2]"
+            },
+            "final": false
+          },
+          {
+            "title": "Start for free",
+            "caption": "You may start on step 0 or step 1, so standing there costs nothing yet: chalk 0 and 0.",
+            "state": {},
+            "visual": {
+              "kind": "forest-stairs",
+              "cost": [
+                4,
+                9,
+                2
+              ],
+              "chalk": [
+                0,
+                0,
+                null,
+                null
+              ],
+              "slots": [
+                "cost = [4, 9, 2]",
+                "chalk = [0, 0, ·, ·]"
+              ],
+              "code": "steps 0 and 1: 0 pricks"
+            },
+            "final": false
+          },
+          {
+            "title": "Step 2: two ways in",
+            "caption": "Come from step 1: 0 + 9 = 9. Come from step 0: 0 + 4 = 4. Keep the smaller: 4.",
+            "state": {},
+            "visual": {
+              "kind": "forest-stairs",
+              "cost": [
+                4,
+                9,
+                2
+              ],
+              "chalk": [
+                0,
+                0,
+                4,
+                null
+              ],
+              "slots": [
+                "cost = [4, 9, 2]",
+                "chalk = [0, 0, 4, ·]"
+              ],
+              "code": "step 2 = min(9, 4) = 4",
+              "i": 2,
+              "one": 9,
+              "two": 4
+            },
+            "final": false
+          },
+          {
+            "title": "The landing",
+            "caption": "Come from step 2: 4 + 2 = 6. Come from step 1: 0 + 9 = 9. Keep the smaller: 6.",
+            "state": {},
+            "visual": {
+              "kind": "forest-stairs",
+              "cost": [
+                4,
+                9,
+                2
+              ],
+              "chalk": [
+                0,
+                0,
+                4,
+                6
+              ],
+              "slots": [
+                "cost = [4, 9, 2]",
+                "chalk = [0, 0, 4, 6]"
+              ],
+              "code": "landing = min(6, 9) = 6",
+              "i": 3,
+              "one": 6,
+              "two": 9
+            },
+            "final": false
+          },
+          {
+            "title": "Return 6",
+            "caption": "The landing reads 6. Read back down: it came from step 2, and step 2 came from step 0. Climb: step 0, step 2, landing.",
+            "state": {},
+            "visual": {
+              "kind": "forest-stairs",
+              "cost": [
+                4,
+                9,
+                2
+              ],
+              "chalk": [
+                0,
+                0,
+                4,
+                6
+              ],
+              "slots": [
+                "cost = [4, 9, 2]",
+                "chalk = [0, 0, 4, 6]"
+              ],
+              "code": "return 6",
+              "route": [
+                0,
+                2,
+                3
+              ]
+            },
+            "final": false
+          },
+          {
+            "title": "Why it works",
+            "caption": "Each mark only needed the two marks below it. Bramblehorn's staircase upstairs works the same way, but he will want a count, not a price.",
+            "state": {},
+            "visual": {
+              "kind": "forest-stairs",
+              "cost": [
+                4,
+                9,
+                2
+              ],
+              "chalk": [
+                0,
+                0,
+                4,
+                6
+              ],
+              "slots": [
+                "cost = [4, 9, 2]",
+                "chalk = [0, 0, 4, 6]"
+              ],
+              "code": "5 climbs exist; cheapest = 6",
+              "route": [
+                0,
+                2,
+                3
+              ]
+            },
+            "final": true,
+            "resultText": "6"
+          }
+        ]
+      }
+    ],
+    "success": "Mallow tucks the chalk behind his ear. “Six. The Seed won't feel a thing.” He points up. “Above the landing is Bramblehorn's staircase. He'll want a count, not a price.”",
+    "reference": "LeetCode 746 · Min Cost Climbing Stairs",
+    "frameMs": 5200,
+    "picture": {
+      "kind": "forest-intro",
+      "actor": "mallow",
+      "action": "cheap"
+    }
+  }
+]

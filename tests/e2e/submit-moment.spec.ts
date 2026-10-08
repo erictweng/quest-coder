@@ -63,8 +63,8 @@ test("reduced motion: the animation jumps to its last frame, then the rewards", 
 test("a failed Submit replays the case it failed on and says what went wrong", async ({ browser }) => {
   test.setTimeout(120_000);
   const page = await player(browser);
-  // Right for one squirrel, wrong later: the failed case is a hidden one.
-  await page.getByLabel("Python solution editor").fill("def acorn_toll(acorns):\n    if len(acorns) == 1:\n        return 3\n    return 0");
+  // Right for month 4 and month 0, wrong later: the failed case is a hidden one.
+  await page.getByLabel("Python solution editor").fill("class Solution:\n    def fib(self, n):\n        if n == 4:\n            return 3\n        return 0");
   await page.getByRole("button", { name: "Submit all" }).click();
   const moment = page.getByTestId("submit-moment");
   await expect(moment).toContainText("Watch where it goes wrong");
@@ -78,7 +78,7 @@ test("a failed Submit replays the case it failed on and says what went wrong", a
   await expect(page.getByTestId("completion-floating-panel")).toHaveCount(0);
 
   // A runtime error on a hidden case: stops on that line, with the editor's error mark.
-  await page.getByLabel("Python solution editor").fill("def acorn_toll(acorns):\n    if len(acorns) > 1:\n        return 1 // 0\n    return 3");
+  await page.getByLabel("Python solution editor").fill("class Solution:\n    def fib(self, n):\n        if n > 4:\n            return 1 // 0\n        return {4: 3, 0: 0}.get(n, 0)");
   await page.getByRole("button", { name: "Submit all" }).click();
   await expect(moment).toContainText("Watch where it goes wrong", { timeout: 15_000 });
   await log(page).getByRole("button", { name: /Skip to end|End/ }).first().click();
@@ -86,7 +86,7 @@ test("a failed Submit replays the case it failed on and says what went wrong", a
   await expect(page.getByTestId("editor-error-line")).toBeVisible();
 
   // A syntax error never ran: no animation, the case list and the mark.
-  await page.getByLabel("Python solution editor").fill("def acorn_toll(acorns)\n    return 0");
+  await page.getByLabel("Python solution editor").fill("class Solution:\n    def fib(self, n)\n        return 0");
   await page.getByRole("button", { name: "Submit all" }).click();
   await expect(log(page).getByTestId("cases-panel")).toBeVisible({ timeout: 15_000 });
   await expect(moment).toHaveCount(0);

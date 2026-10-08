@@ -1,7 +1,9 @@
-"""Forest of Patience · The Bet of Old Bramblehorn: the three teaching quests grade by real execution.
+"""Forest of Patience LeetCode ladder: Pip (LC 509), Ulla (LC 1137), Mallow (LC 746), then Old Bramblehorn (LC 70).
 
-Quest 1 (recursion) must survive the deepest chain, Quest 2's lesson (memoization) is enforced by the runner's time
-limit on row-30 forks, Quest 3 (bottom-up rows) reaches row 200 with margin, and hard-coded examples fail Submit.
+Graded by real execution on a freshly generated pack. Pip's plain recursion is allowed to pass (n <= 30 on purpose);
+Ulla's and Mallow's lessons are memoization, enforced by a per-case call budget: recounting without a ledger stops
+early with `repeated_work` on Submit while the same code still passes Run. Recursion itself cannot be enforced (a loop
+is also correct); the grader checks answers, the budget checks repeated work.
 """
 from __future__ import annotations
 
@@ -14,28 +16,47 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from runner.quest_runner import run_submission  # noqa: E402
+from runner.quest_runner import run_challenge, run_submission  # noqa: E402
 from scripts.private_pack import FOREST_SLUG, generated_pack, region_bytes  # noqa: E402
 
 SERVER = json.loads((ROOT / "content/server/forest-of-patience-climbing-stairs.json").read_text())
+PUBLIC = json.loads((ROOT / "content/public/forest-of-patience-climbing-stairs.json").read_text())
 BY_ID = {c["id"]: c for c in [*SERVER["quests"], SERVER["boss"]]}
 TIME_LIMIT_MS = SERVER["runtime"]["timeLimitMs"]
 
-CHAIN, LEDGER, ROWS, BOSS = "patience-squirrel-chain", "patience-owls-ledger", "patience-rows-of-roots", "boss-old-bramblehorn"
-NO_LEDGER = "def root_paths(r, c, memo=None):\n    if c == 0 or c == r:\n        return 1\n    return root_paths(r - 1, c - 1) + root_paths(r - 1, c)\n"
-LOOP_TOLL = "def acorn_toll(acorns):\n    total = 0\n    for pile in acorns:\n        total += pile\n    return total\n"
-TOP_DOWN_ROWS = "def root_row(r):\n    memo = {}\n    def paths(i, j):\n        if j == 0 or j == i:\n            return 1\n        if (i, j) not in memo:\n            memo[(i, j)] = paths(i - 1, j - 1) + paths(i - 1, j)\n        return memo[(i, j)]\n    return [paths(r, j) for j in range(r + 1)]\n"
+PIP, ULLA, MALLOW, BOSS = "patience-pip-nests", "patience-ulla-moths", "patience-mallow-thorns", "boss-old-bramblehorn"
+FIB_NAIVE = "class Solution:\n    def fib(self, n):\n        if n <= 1:\n            return n\n        return self.fib(n - 1) + self.fib(n - 2)\n"
+FIB_LOOP = "class Solution:\n    def fib(self, n):\n        a, b = 0, 1\n        for _ in range(n):\n            a, b = b, a + b\n        return a\n"
+FIB_NO_ZERO = "class Solution:\n    def fib(self, n):\n        if n <= 2:\n            return 1\n        return self.fib(n - 1) + self.fib(n - 2)\n"
+TRIB_FORGETFUL = ("class Solution:\n    def tribonacci(self, n):\n        if n == 0:\n            return 0\n        if n <= 2:\n            return 1\n"
+                  "        return self.tribonacci(n - 1) + self.tribonacci(n - 2) + self.tribonacci(n - 3)\n")
+TRIB_MEMO_ARG = ("class Solution:\n    def tribonacci(self, n, memo=None):\n        if memo is None:\n            memo = {0: 0, 1: 1, 2: 1}\n"
+                 "        if n not in memo:\n            memo[n] = self.tribonacci(n - 1, memo) + self.tribonacci(n - 2, memo) + self.tribonacci(n - 3, memo)\n"
+                 "        return memo[n]\n")
+TRIB_LOOP = "class Solution:\n    def tribonacci(self, n):\n        t = [0, 1, 1]\n        for _ in range(n):\n            t = [t[1], t[2], t[0] + t[1] + t[2]]\n        return t[0]\n"
+TRIB_BAD_BASE = TRIB_MEMO_ARG.replace("{0: 0, 1: 1, 2: 1}", "{0: 0, 1: 1, 2: 2}")
+STAIRS_NAIVE = ("class Solution:\n    def minCostClimbingStairs(self, cost):\n        def reach(i):\n            if i < 2:\n                return 0\n"
+                "            return min(reach(i - 1) + cost[i - 1], reach(i - 2) + cost[i - 2])\n        return reach(len(cost))\n")
+STAIRS_MEMO = ("class Solution:\n    def minCostClimbingStairs(self, cost):\n        memo = {}\n        def reach(i):\n            if i < 2:\n                return 0\n"
+               "            if i not in memo:\n                memo[i] = min(reach(i - 1) + cost[i - 1], reach(i - 2) + cost[i - 2])\n            return memo[i]\n"
+               "        return reach(len(cost))\n")
+# Top-down from the bottom (LeetCode's other common shape): f(i) = cost[i] + min(f(i + 1), f(i + 2)).
+STAIRS_MEMO_UP = ("class Solution:\n    def minCostClimbingStairs(self, cost):\n        memo = {}\n        def f(i):\n            if i >= len(cost):\n                return 0\n"
+                  "            if i not in memo:\n                memo[i] = cost[i] + min(f(i + 1), f(i + 2))\n            return memo[i]\n        return min(f(0), f(1))\n")
+STAIRS_TWO_MARKS = ("class Solution:\n    def minCostClimbingStairs(self, cost):\n        a, b = 0, 0\n        for i in range(2, len(cost) + 1):\n"
+                    "            a, b = b, min(b + cost[i - 1], a + cost[i - 2])\n        return b\n")
+# Greedy "always step onto the cheaper next step" is the near miss: right on [4, 9, 2], wrong on [10, 15, 20].
+STAIRS_GREEDY = ("class Solution:\n    def minCostClimbingStairs(self, cost):\n        i = 0 if cost[0] <= cost[1] else 1\n        total = 0\n"
+                 "        while i < len(cost):\n            total += cost[i]\n            if i + 2 >= len(cost):\n                break\n"
+                 "            i = i + 1 if cost[i + 1] <= cost[i + 2] else i + 2\n        return total\n")
 HARDCODED = {
-    CHAIN: "def acorn_toll(acorns):\n    return {1: 3, 3: 8, 5: 13}.get(len(acorns), 0)\n",
-    LEDGER: "def root_paths(r, c, memo=None):\n    return {(2, 1): 2, (6, 3): 20, (4, 2): 6}.get((r, c), 0)\n",
-    ROWS: "def root_row(r):\n    return {0: [1], 2: [1, 2, 1], 5: [1, 5, 10, 10, 5, 1]}.get(r, [])\n",
+    PIP: "class Solution:\n    def fib(self, n):\n        return {4: 3, 0: 0, 6: 8}.get(n, 0)\n",
+    ULLA: "class Solution:\n    def tribonacci(self, n):\n        return {4: 4, 0: 0, 7: 24}.get(n, 0)\n",
+    MALLOW: "class Solution:\n    def minCostClimbingStairs(self, cost):\n        return {3: 6 if cost[0] == 4 else 15, 10: 6}.get(len(cost), 0)\n",
 }
-# The lazy ones that are wrong, not just slow.
-OFF_BY_ONE_ROWS = BY_ID[ROWS]["solution"]["code"].replace("range(1, r + 1)", "range(1, r)")
-NO_BASE_CASE = "def acorn_toll(acorns):\n    return acorns[0] + acorn_toll(acorns[1:])\n"
 
 
-class BramblehornTests(unittest.TestCase):
+class ForestLadderTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.pack = generated_pack(FOREST_SLUG)
@@ -45,76 +66,104 @@ class BramblehornTests(unittest.TestCase):
         challenge = self.challenges[challenge_id]
         tests = challenge["tests"][mode]
         replay = next(case for case in tests if case["id"] == challenge["tests"]["replayCaseId"])
-        return run_submission(source, tests, quest_id=challenge_id, entrypoint=challenge["entrypoint"], timeout_ms=TIME_LIMIT_MS, mode=mode, replay_test=replay)
+        return run_challenge(source, challenge, SERVER["runtime"], tests, replay_test=replay, mode=mode, isolate=False, total_budget_ms=20_000)
 
-    def test_ids_signatures_and_chain(self):
-        self.assertEqual([q["id"] for q in SERVER["quests"]], [CHAIN, LEDGER, ROWS])
-        self.assertEqual([q["entrypoint"] for q in SERVER["quests"]], ["acorn_toll", "root_paths", "root_row"])
-        self.assertEqual(SERVER["quests"][0]["unlock"]["requiresQuestIds"], [])
-        self.assertEqual(SERVER["quests"][1]["unlock"]["requiresQuestIds"], [CHAIN])
-        self.assertEqual(SERVER["quests"][2]["unlock"]["requiresQuestIds"], [LEDGER])
-        self.assertEqual(SERVER["boss"]["unlock"]["requiresQuestIds"], [CHAIN, LEDGER, ROWS])
+    def test_ids_signatures_chain_rewards_and_unchanged_boss(self):
+        self.assertEqual([q["id"] for q in SERVER["quests"]], [PIP, ULLA, MALLOW])
+        self.assertEqual([q["entrypoint"] for q in SERVER["quests"]], ["Solution().fib", "Solution().tribonacci", "Solution().minCostClimbingStairs"])
+        self.assertEqual([q["title"] for q in SERVER["quests"]], ["Quest 1: Pip's Nests", "Quest 2: Ulla's Lantern Moths", "Quest 3: Mallow's Thorn Steps"])
+        self.assertEqual([q["unlock"]["requiresQuestIds"] for q in SERVER["quests"]], [[], [PIP], [ULLA]])
+        self.assertEqual(SERVER["boss"]["unlock"]["requiresQuestIds"], [PIP, ULLA, MALLOW])
+        self.assertEqual(SERVER["boss"]["title"], "Boss: Old Bramblehorn")
         self.assertEqual(SERVER["boss"]["entrypoint"], "Solution().climbStairs")
+        self.assertEqual(SERVER["boss"]["budget"], {"enabled": True, "unit": "call", "absoluteLimit": 10000, "failureMode": "hard_fail"})
         self.assertEqual([q["rewards"] for q in SERVER["quests"]], [{"xp": 15, "gold": 5}, {"xp": 30, "gold": 10}, {"xp": 45, "gold": 15}])
-        self.assertIn("You plant the Seed.", SERVER["story"]["victoryText"])
+        self.assertEqual(SERVER["boss"]["rewards"], {"xp": 210, "gold": 70, "shards": 1})
         self.assertIn("I was going to do that.", SERVER["story"]["victoryText"])
-        for word in ("neon", "Flash Jump", '"MP"'):
-            self.assertNotIn(word, json.dumps(SERVER))
-        for name in ("acorns", "rest", "r", "c", "row", "j", "memo", "prev"):
-            self.assertIn(name, SERVER["scene"]["trackedVariables"])
+        for q in SERVER["quests"]:
+            self.assertTrue(q["starterCode"].startswith("class Solution:\n    def "), q["id"])
+            self.assertTrue(q["starterCode"].rstrip().endswith("pass"), q["id"])
+            # LeetCode number as a reference only; the wording is ours.
+            self.assertIn("Inspired by LeetCode", q["problem"]["statement"])
+        text = json.dumps(SERVER)
+        for word in ("acorn", "root_paths", "root_row", "neon", "Flash Jump"):
+            self.assertNotIn(word, text)
+        # The public pack never carries references or hidden cases.
+        public = json.dumps(PUBLIC)
+        for q in [*SERVER["quests"], SERVER["boss"]]:
+            self.assertNotIn(json.dumps(q["solution"]["code"]), public)
+
+    def test_card_example_is_the_first_run_case(self):
+        # Eric 2026-10-08: the question card's Example is one easy case that Run basic also checks.
+        for q in SERVER["quests"]:
+            method = q["entrypoint"].split(".")[-1]
+            first = q["tests"]["run"][0]
+            example = q["problem"]["examples"][0]
+            self.assertEqual(example["input"], f"{method}({list(first['input'].values())[0]})", q["id"])
+            self.assertEqual(example["output"], json.dumps(first["expected"]), q["id"])
+        self.assertEqual([q["problem"]["examples"][0]["input"] for q in SERVER["quests"]], ["fib(4)", "tribonacci(4)", "minCostClimbingStairs([4, 9, 2])"])
 
     def test_every_reference_passes_submit_with_margin(self):
+        # Mallow's 500-step staircases: every counted read of `cost` snapshots the tracked list variables (`cost`, `dp`),
+        # so the runner's own bookkeeping is O(len) per read (~0.1 s untraced, ~0.4-0.6 s with the call budget on a
+        # loaded machine). That is the runner's cost, not the player's; keep a 2x margin there, 4x everywhere else.
         for challenge_id, item in BY_ID.items():
             with self.subTest(challenge_id):
                 started = time.monotonic()
                 result = self.grade(item["solution"]["code"], challenge_id)
-                elapsed = time.monotonic() - started
                 self.assertTrue(result["passed"], result["status"])
-                self.assertLess(max(case["summary"]["durationMs"] for case in result["cases"]), TIME_LIMIT_MS / 4, challenge_id)
-                self.assertLess(elapsed, 5)
+                margin = 2 if challenge_id == MALLOW else 4
+                self.assertLess(max(case["summary"]["durationMs"] for case in result["cases"]), TIME_LIMIT_MS / margin, challenge_id)
+                self.assertLess(time.monotonic() - started, 8)
 
-    def test_squirrel_chain_recursion_reaches_the_deepest_chain(self):
-        # Chains stop at 50 squirrels: far below Python's recursion limit even with the runner's own frames.
-        chains = [case["input"]["acorns"] for case in self.challenges[CHAIN]["tests"]["submit"]]
-        self.assertEqual(max(len(chain) for chain in chains), 50)
-        self.assertIn([], chains)
-        self.assertTrue(self.grade(BY_ID[CHAIN]["solution"]["code"], CHAIN)["passed"])
-        # Forgetting the base case crashes on the empty chain (real execution, not pattern matching).
-        result = self.grade(NO_BASE_CASE, CHAIN)
-        self.assertFalse(result["passed"])
-        self.assertEqual(result["status"], "off_end_read")  # acorns[0] on the empty chain
-        # A loop is also a correct toll: the quest teaches recursion, the grader checks answers.
-        self.assertTrue(self.grade(LOOP_TOLL, CHAIN)["passed"])
-
-    def test_owls_ledger_without_a_memo_runs_out_of_time_on_submit(self):
-        # Run (public forks up to row 6) passes either way; the hidden row-30 forks need the ledger.
-        self.assertTrue(self.grade(NO_LEDGER, LEDGER, mode="run")["passed"])
-        forks = [(case["input"]["r"], case["input"]["c"]) for case in self.challenges[LEDGER]["tests"]["submit"]]
-        self.assertIn((30, 15), forks)
-        started = time.monotonic()
-        result = self.grade(NO_LEDGER, LEDGER)
-        elapsed_ms = (time.monotonic() - started) * 1000
-        self.assertFalse(result["passed"])
-        self.assertEqual(result["status"], "loop_guard")
-        self.assertTrue(any(case["status"] == "loop_guard" for case in result["cases"]))
-        self.assertGreaterEqual(elapsed_ms, TIME_LIMIT_MS * 0.9)  # it really ran into the wall-time guard
-        # The memoised reference answers every fork in a few milliseconds.
-        memo = self.grade(BY_ID[LEDGER]["solution"]["code"], LEDGER)
-        self.assertTrue(memo["passed"])
-        self.assertLess(max(case["summary"]["durationMs"] for case in memo["cases"]), 100)
-
-    def test_rows_of_roots_reaches_row_200_and_a_top_down_memo_also_passes(self):
-        tests = self.challenges[ROWS]["tests"]
-        rows = [case["input"]["r"] for case in tests["submit"][len(tests["run"]):]]
-        self.assertEqual(max(rows), 200)
-        self.assertEqual(rows, sorted(rows), "hidden rows rise so a wrong answer replays the smallest failing row")
-        result = self.grade(BY_ID[ROWS]["solution"]["code"], ROWS)
-        self.assertTrue(result["passed"])
-        self.assertLess(max(case["summary"]["durationMs"] for case in result["cases"]), 100)
-        self.assertTrue(self.grade(TOP_DOWN_ROWS, ROWS)["passed"])
-        wrong = self.grade(OFF_BY_ONE_ROWS, ROWS)
+    def test_pip_plain_recursion_passes_month_30_and_a_loop_passes_too(self):
+        months = [case["input"]["n"] for case in self.challenges[PIP]["tests"]["submit"]]
+        self.assertIn(30, months)
+        self.assertFalse(self.challenges[PIP]["budget"]["enabled"])
+        for source in (FIB_NAIVE, FIB_LOOP):
+            result = self.grade(source, PIP)
+            self.assertTrue(result["passed"], result["status"])
+        # A wrong base case is caught on the public Run cases (month 0).
+        wrong = self.grade(FIB_NO_ZERO, PIP, mode="run")
         self.assertFalse(wrong["passed"])
         self.assertEqual(wrong["status"], "wrong_answer")
+
+    def test_ulla_without_a_ledger_passes_run_but_stops_with_repeated_work_on_submit(self):
+        self.assertTrue(self.grade(TRIB_FORGETFUL, ULLA, mode="run")["passed"])
+        started = time.monotonic()
+        result = self.grade(TRIB_FORGETFUL, ULLA)
+        self.assertLess(time.monotonic() - started, 4, "the call budget stops it long before the time guard")
+        self.assertFalse(result["passed"])
+        self.assertEqual(result["status"], "repeated_work")
+        failed = next(case for case in result["cases"] if case["status"] != "passed")
+        self.assertEqual(failed["status"], "repeated_work")
+        self.assertEqual(failed["error"]["limit"], 1000)
+        self.assertRegex(failed["error"]["repeatedCall"], r"^tribonacci\(\d+\)$")
+        self.assertGreater(failed["error"]["repeatedCount"], 1)
+        for source in (BY_ID[ULLA]["solution"]["code"], TRIB_MEMO_ARG, TRIB_LOOP):
+            self.assertTrue(self.grade(source, ULLA)["passed"])
+        bad = self.grade(TRIB_BAD_BASE, ULLA, mode="run")
+        self.assertFalse(bad["passed"])
+        self.assertEqual(bad["status"], "wrong_answer")
+
+    def test_mallow_without_marks_stops_with_repeated_work_and_memo_styles_reach_500_steps(self):
+        stairs = [case["input"]["cost"] for case in self.challenges[MALLOW]["tests"]["submit"]]
+        self.assertEqual(max(len(cost) for cost in stairs), 500)
+        self.assertTrue(self.grade(STAIRS_NAIVE, MALLOW, mode="run")["passed"])
+        result = self.grade(STAIRS_NAIVE, MALLOW)
+        self.assertFalse(result["passed"])
+        self.assertEqual(result["status"], "repeated_work")
+        for source in (BY_ID[MALLOW]["solution"]["code"], STAIRS_MEMO, STAIRS_MEMO_UP, STAIRS_TWO_MARKS):
+            graded = self.grade(source, MALLOW)
+            self.assertTrue(graded["passed"], graded["status"])
+        greedy = self.grade(STAIRS_GREEDY, MALLOW, mode="run")
+        self.assertFalse(greedy["passed"])
+        self.assertEqual(greedy["status"], "wrong_answer")
+
+    def test_boss_naive_recursion_still_stops_with_repeated_work(self):
+        naive = "class Solution:\n    def climbStairs(self, n):\n        if n <= 2:\n            return n\n        return self.climbStairs(n - 1) + self.climbStairs(n - 2)\n"
+        self.assertTrue(self.grade(naive, BOSS, mode="run")["passed"])
+        self.assertEqual(self.grade(naive, BOSS)["status"], "repeated_work")
 
     def test_hard_coding_the_public_examples_fails_submit(self):
         for challenge_id, source in HARDCODED.items():
@@ -126,6 +175,13 @@ class BramblehornTests(unittest.TestCase):
         for challenge_id, item in BY_ID.items():
             with self.subTest(challenge_id):
                 self.assertFalse(self.grade(item["starterCode"], challenge_id)["passed"])
+
+    def test_hidden_cases_rise_so_a_wrong_answer_replays_the_smallest(self):
+        for challenge_id, key in ((PIP, lambda c: c["n"]), (ULLA, lambda c: c["n"]), (MALLOW, lambda c: len(c["cost"]))):
+            tests = self.challenges[challenge_id]["tests"]
+            hidden = [key(case["input"]) for case in tests["submit"][len(tests["run"]):]]
+            self.assertEqual(len(hidden), 8, challenge_id)
+            self.assertEqual(hidden, sorted(hidden), challenge_id)
 
     def test_replay_cases_are_short_and_the_region_file_stays_small(self):
         for challenge_id, item in BY_ID.items():

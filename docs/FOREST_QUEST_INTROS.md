@@ -1,5 +1,7 @@
 # Forest quest opening encounters
 
+> **Superseded (2026-10-08):** the Forest mini quests are now the LeetCode ladder (Pip 509, Ulla 1137, Mallow 746); see `docs/FOREST_LEETCODE_LADDER.md`. The acorn chain, root forks and root rows below, and `lib/forest-story.ts`, are gone.
+
 The three Forest mini quests now introduce their problem through a physical encounter, a citizen's request, and an illustrated input/rule/base/output sequence. These are **intro illustrations**, not recordings of a reference solution. The submitted-program replay is unchanged: generic code replay for the mini quests; the staircase belongs only to Old Bramblehorn.
 
 ## Encounters

@@ -25,7 +25,7 @@ CHALLENGES = {item["id"]: item for item in PACK["challenges"]}
 
 
 class TrustedRunnerBoundaryTests(unittest.TestCase):
-    def run_cli(self, source: str, challenge_id: str = "patience-squirrel-chain", mode: str = "submit", *, pack_path: Path | None = FIXTURE_PATH):
+    def run_cli(self, source: str, challenge_id: str = "patience-pip-nests", mode: str = "submit", *, pack_path: Path | None = FIXTURE_PATH):
         payload = {"source": source, "packSlug": PACK["slug"], "challengeId": challenge_id, "mode": mode}
         env = os.environ.copy()
         if pack_path is None:
@@ -35,7 +35,7 @@ class TrustedRunnerBoundaryTests(unittest.TestCase):
         return subprocess.run([sys.executable, "runner/quest_runner_cli.py"], cwd=ROOT, env=env, input=json.dumps(payload), text=True, capture_output=True, timeout=10)
 
     def test_missing_private_pack_fails_closed(self):
-        result = self.run_cli("def acorn_toll(acorns):\n    return 1", pack_path=None)
+        result = self.run_cli("class Solution:\n    def fib(self, n):\n        return 1", pack_path=None)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("QUEST_CODER_PRIVATE_PACK_PATH is required", result.stderr)
 
@@ -44,7 +44,7 @@ class TrustedRunnerBoundaryTests(unittest.TestCase):
             handle.write('{"schemaVersion":"wrong"}')
             path = Path(handle.name)
         try:
-            result = self.run_cli("def acorn_toll(acorns):\n    return 1", pack_path=path)
+            result = self.run_cli("class Solution:\n    def fib(self, n):\n        return 1", pack_path=path)
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("schemaVersion", result.stderr)
             with self.assertRaises(PrivatePackError):
@@ -53,7 +53,7 @@ class TrustedRunnerBoundaryTests(unittest.TestCase):
             path.unlink()
 
     def test_wrong_code_is_executed_not_inferred(self):
-        result = self.run_cli("def acorn_toll(acorns):\n    return 999")
+        result = self.run_cli("class Solution:\n    def fib(self, n):\n        return 999")
         self.assertEqual(result.returncode, 0, result.stderr)
         payload = json.loads(result.stdout)
         self.assertFalse(payload["passed"])
@@ -117,7 +117,7 @@ class TrustedRunnerBoundaryTests(unittest.TestCase):
         self.assertEqual(other["error"], {"kind": "runtime_error", "message": "x", "line": None})
 
     def test_oversized_worker_output_is_stopped_and_classified(self):
-        result = self.run_cli("def acorn_toll(acorns):\n    return 'x' * 3000000", mode="run")
+        result = self.run_cli("class Solution:\n    def fib(self, n):\n        return 'x' * 3000000", mode="run")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(json.loads(result.stdout)["status"], "runtime_error")
 
@@ -131,7 +131,7 @@ class TrustedRunnerBoundaryTests(unittest.TestCase):
         self.assertLess(elapsed, 6.5)
 
     def test_hidden_case_errors_keep_the_kind_but_not_submitted_text(self):
-        raw = json.loads(self.run_cli("def acorn_toll(acorns):\n    raise ValueError('leak-' + str(len(acorns)))").stdout)
+        raw = json.loads(self.run_cli("class Solution:\n    def fib(self, n):\n        raise ValueError('leak-' + str(n))").stdout)
         redacted = redact_hidden_cases(raw, "submit")
         # The first failed case is replayed and shown in full; every other hidden case stays redacted.
         first, *rest = redacted["cases"]
@@ -146,7 +146,7 @@ class TrustedRunnerBoundaryTests(unittest.TestCase):
 
     def test_failed_submit_replays_the_first_failed_case_and_reveals_only_that_one(self):
         # Passes some cases, fails a later one: the replay is that case, not the pack's replay case.
-        raw = json.loads(self.run_cli("def acorn_toll(acorns):\n    return 3 if len(acorns) == 1 else 0").stdout)
+        raw = json.loads(self.run_cli("class Solution:\n    def fib(self, n):\n        return 3 if n == 4 else 0").stdout)
         self.assertFalse(raw["passed"])
         failed = next(i for i, case in enumerate(raw["cases"]) if case["status"] != "passed")
         self.assertTrue(raw["execution"]["replayFailed"])
@@ -173,25 +173,25 @@ class TrustedRunnerBoundaryTests(unittest.TestCase):
             self.assertEqual(redacted["replay"]["caseId"], challenge["tests"]["replayCaseId"])
             self.assertFalse(any(case.get("revealed") for case in redacted["cases"]))
             break
-        raw = json.loads(self.run_cli("def acorn_toll(acorns):\n    for i in range(len(acorns))\n        return i").stdout)
+        raw = json.loads(self.run_cli("class Solution:\n    def fib(self, n):\n        for i in range(n)\n            return i").stdout)
         self.assertFalse(redact_hidden_cases(raw, "submit")["execution"]["replayFailed"])
         # Run mode never reveals anything new: nothing is redacted there in the first place.
-        raw = json.loads(self.run_cli("def acorn_toll(acorns):\n    return len(acorns)", mode="run").stdout)
+        raw = json.loads(self.run_cli("class Solution:\n    def fib(self, n):\n        return n", mode="run").stdout)
         self.assertFalse(raw["execution"]["replayFailed"])
 
     def test_hidden_case_syntax_errors_keep_their_position(self):
         # Compile errors depend only on the player's code (no hidden input runs), so the editor can mark them.
-        raw = json.loads(self.run_cli("def acorn_toll(acorns):\n    for i in range(len(acorns))\n        return i").stdout)
+        raw = json.loads(self.run_cli("class Solution:\n    def fib(self, n):\n        for i in range(n)\n            return i").stdout)
         redacted = redact_hidden_cases(raw, "submit")
         for case in redacted["cases"]:
             self.assertEqual(case["error"]["kind"], "compile_error")
-            self.assertEqual(case["error"]["line"], 2)
+            self.assertEqual(case["error"]["line"], 3)
             self.assertIn("col", case["error"])
             self.assertIsNone(case["expected"])
         # Runtime errors on the other hidden cases still hide where they happened; the replayed one shows its line.
-        raw = json.loads(self.run_cli("def acorn_toll(acorns):\n    return 1 // 0").stdout)
+        raw = json.loads(self.run_cli("class Solution:\n    def fib(self, n):\n        return 1 // 0").stdout)
         first, *rest = redact_hidden_cases(raw, "submit")["cases"]
-        self.assertEqual(first["error"]["line"], 2)
+        self.assertEqual(first["error"]["line"], 3)
         for case in rest:
             self.assertEqual(set(case["error"]), {"kind", "message"})
 

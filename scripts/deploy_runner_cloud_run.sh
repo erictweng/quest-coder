@@ -173,6 +173,12 @@ checks = [
     ("forest boss: naive recursion passes Run", run(naive, "run")[1].get("passed") is True),
     ("forest boss: naive recursion stops early on Submit with repeated_work", run(naive, "submit")[1].get("status") == "repeated_work"),
 ]
+forest = json.load(open("content/server/forest-of-patience-climbing-stairs.json"))
+ulla = next(q for q in forest["quests"] if q["id"] == "patience-ulla-moths")
+urun = lambda source: call("/v1/runs", {"source": source, "packSlug": forest["slug"], "challengeId": ulla["id"], "mode": "submit"})[1]
+forgetful = "class Solution:\n    def tribonacci(self, n):\n        if n == 0:\n            return 0\n        if n <= 2:\n            return 1\n        return self.tribonacci(n - 1) + self.tribonacci(n - 2) + self.tribonacci(n - 3)\n"
+checks.append(("forest ulla: the ledger reference passes Submit", urun(ulla["solution"]["code"]).get("passed") is True))
+checks.append(("forest ulla: counting without a ledger stops with repeated_work", urun(forgetful).get("status") == "repeated_work"))
 vault = json.load(open("content/server/spun-vault-binary-search.json"))
 scan = "class Solution:\n    def search(self, nums, target):\n        for i, v in enumerate(nums):\n            if v == target:\n                return i\n        return -1\n"
 vrun = lambda source: call("/v1/runs", {"source": source, "packSlug": vault["slug"], "challengeId": vault["boss"]["id"], "mode": "submit"})[1]

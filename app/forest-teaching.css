@@ -1,0 +1,33 @@
+/* Forest of Patience LeetCode ladder: intro pictures and worked examples (components/solve/forest-teaching-scene.tsx). */
+.mq-forest-scene { margin: 0; min-width: 0; }
+.mq-forest-scene--intro { position: absolute; inset: 0; }
+.mq-forest-scene:not(.mq-forest-scene--intro) { display: grid; gap: 0; margin: 8px; border: 2px solid #2A2231; background: #0B0A10; }
+.mq-forest-scene:not(.mq-forest-scene--intro) > svg { display: block; width: 100%; height: auto; aspect-ratio: 360 / 220; image-rendering: pixelated; }
+.mq-teaching-request .mq-forest-scene--intro, .mq-teaching-details .mq-forest-scene--intro { position: relative; display: block; aspect-ratio: 16 / 10; border: 2px solid #2A2231; background: #0B0A10; margin: 8px 0; }
+.mq-teaching-request .mq-forest-scene--intro svg, .mq-teaching-details .mq-forest-scene--intro svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mq-forest-scene text { font-family: var(--mq-digits), var(--mq-font), ui-monospace, monospace; font-variant-ligatures: no-common-ligatures; }
+.mq-forest-state code { display: block; color: #FFE7A3; white-space: pre-wrap; overflow-wrap: anywhere; font-variant-ligatures: none; font-feature-settings: "calt" 0; }
+.mq-forest-state span { overflow-wrap: anywhere; font-family: var(--mq-digits), var(--mq-font), monospace; }
+.mq-tutorial-worked .mq-story__caption b { display: block; color: var(--mq-gold); margin-bottom: 2px; }
+.mq-teaching-reference { margin: 0; font-size: 12px; color: var(--mq-textMuted); letter-spacing: .04em; }
+.mq-teaching-reference b { color: var(--mq-gold); }
+
+/* Mallow's thorn steps: the player's own replay (components/replay/thorn-steps.tsx). */
+.mq-thorns { margin: 0; padding: 10px; border: 2px solid #2A2231; background: #0B0A10; color: var(--mq-text); min-width: 0; }
+.mq-thorns__row { display: flex; align-items: flex-end; gap: 4px; overflow-x: auto; padding: 4px 2px 2px; min-height: 160px; }
+.mq-thorns__step { display: grid; justify-items: center; gap: 4px; flex: 0 0 auto; width: 52px; margin-bottom: calc(var(--rise) * 6px); font-family: var(--mq-digits), var(--mq-font), monospace; }
+.mq-thorns__block { display: grid; justify-items: center; width: 100%; padding: 6px 0; background: #5C4028; border-top: 4px solid #B8323C; color: var(--mq-text); }
+.mq-thorns__block b { font-size: 1.05rem; }
+.mq-thorns__block small, .mq-thorns__label { font-size: .7rem; color: var(--mq-textMuted); }
+.mq-thorns__step.is-landing .mq-thorns__block { background: #4A3424; border-top-color: var(--mq-gold); }
+.mq-thorns__mark { min-width: 34px; padding: 2px 4px; text-align: center; background: var(--mq-parchment); color: var(--mq-ink); border: 2px solid #2A1C10; font-weight: 700; }
+.mq-thorns__step.is-new .mq-thorns__mark { outline: 3px solid var(--mq-emerald); }
+.mq-thorns__step.is-at .mq-thorns__block { box-shadow: inset 0 0 0 2px var(--mq-gold); }
+.mq-thorns__more { align-self: center; font-size: .75rem; color: var(--mq-textMuted); white-space: nowrap; }
+.mq-thorns__caption { margin-top: 8px; font-size: .9rem; overflow-wrap: anywhere; }
+.mq-thorns__legend { display: inline-block; margin-right: 8px; padding: 0 6px; border: 1px solid var(--mq-gold); color: var(--mq-gold); font-size: .75rem; }
+.mq-thorns__legend code { font-family: ui-monospace, Menlo, monospace; }
+.mq-thorns[data-outcome="wrong"] .mq-thorns__caption, .mq-thorns[data-outcome="repeated"] .mq-thorns__caption, .mq-thorns[data-outcome="crash"] .mq-thorns__caption { color: var(--mq-ember); }
+.mq-thorns[data-outcome="passed"] .mq-thorns__caption { color: var(--mq-emerald); }
+@media (prefers-reduced-motion: no-preference) { .mq-thorns__step.is-new .mq-thorns__mark { animation: mq-thorn-chalk .4s ease-out; } }
+@keyframes mq-thorn-chalk { from { transform: translateY(-6px); opacity: .2; } to { transform: none; opacity: 1; } }

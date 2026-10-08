@@ -23,7 +23,7 @@ test("the top bar takes you everywhere, and Co-op opens the map with your friend
 
   await main.getByRole("button", { name: "Quests" }).click();
   await expect(main.getByRole("button", { name: "Quests" })).toHaveAttribute("aria-current", "page");
-  await expect(page.getByText("Quest 1: The Squirrel Chain").first()).toBeVisible();
+  await expect(page.getByText("Quest 1: Pip's Nests").first()).toBeVisible();
 
   const coop = main.getByRole("button", { name: /Co-op/ });
   await expect(coop).not.toContainText("Soon");
@@ -41,7 +41,7 @@ test("Continue opens your current quest, and the solve screen keeps a slim heade
   await page.getByRole("button", { name: "Continue Last Quest" }).click();
   await expect(page.getByLabel("Python solution editor")).toBeVisible();
   const hud = page.getByTestId("solve-hud");
-  await expect(hud).toContainText("Quest 1: The Squirrel Chain");
+  await expect(hud).toContainText("Quest 1: Pip's Nests");
   // No main nav or tab bar while solving; the brand and the avatar stay.
   await expect(page.getByRole("navigation", { name: "Main", exact: true })).toHaveCount(0);
   await expect(page.getByTestId("tab-bar")).toHaveCount(0);

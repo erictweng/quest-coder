@@ -6,11 +6,11 @@ export type QuestionDetail = { plain: string; steps: string[]; inputs: string[];
 const KEYS = ["inputs", "output", "plain", "steps", "why"];
 
 /** Presentation validation, NOT a grader. Fail closed on an incomplete or malformed card set. */
-export function validateTutorialCards(cards: Record<string, QuestionDetail>): void {
+export function validateTutorialCards(cards: Record<string, QuestionDetail>, expected: readonly string[] = TUTORIAL_WORKFLOW_IDS): void {
   const ids = Object.keys(cards);
-  const missing = TUTORIAL_WORKFLOW_IDS.filter(id => !cards[id]);
-  const unknown = ids.filter(id => !(TUTORIAL_WORKFLOW_IDS as readonly string[]).includes(id));
-  if (missing.length || unknown.length) throw new Error(`Tutorial cards: missing ${missing.join(", ") || "none"}; unknown ${unknown.join(", ") || "none"}`);
+  const missing = expected.filter(id => !cards[id]);
+  const unknown = ids.filter(id => !expected.includes(id));
+  if (missing.length || unknown.length) throw new Error(`Question cards: missing ${missing.join(", ") || "none"}; unknown ${unknown.join(", ") || "none"}`);
   for (const [id, card] of Object.entries(cards)) {
     if (Object.keys(card).sort().join() !== KEYS.join()) throw new Error(`Card keys: ${id}`);
     if (card.steps.some(step => /^\s*\d+[.)]\s/.test(step))) throw new Error(`Hand-numbered step in ${id}: the list numbers itself`);

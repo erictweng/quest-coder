@@ -29,7 +29,7 @@ export type ReplayPlayback = {
 };
 
 /** Step-through replay of one test case. `stacked` lays it out for a narrow column such as the combat log. */
-export function ReplayView({ replay, stale, caseLabel, playback, activeReadIndex, vars, mode, ranSource, activeLine, activeEvent, stacked = false, showTrace = true, stairs = false, vault = false, events, stairsFrames, scrollFrames, danceScene, queueFrames, cauldron, masqFrames }: {
+export function ReplayView({ replay, stale, caseLabel, playback, activeReadIndex, vars, mode, ranSource, activeLine, activeEvent, stacked = false, showTrace = true, stairs = false, vault = false, thorns = false, events, stairsFrames, scrollFrames, danceScene, queueFrames, cauldron, masqFrames }: {
   replay: ReplayCase;
   stale: boolean;
   caseLabel: string;
@@ -47,6 +47,8 @@ export function ReplayView({ replay, stale, caseLabel, playback, activeReadIndex
   stairs?: boolean;
   /** Draw the Spun Vault row of chests (binary-search packs). */
   vault?: boolean;
+  /** Forest · Mallow's thorn steps with the player's own chalk marks (LC 746). */
+  thorns?: boolean;
   events?: TimelineEvent[];
   /** Beat plan for the staircase: the playback cursor walks frames, each pointing at a timeline event. */
   stairsFrames?: StairsFrame[];
@@ -98,7 +100,7 @@ export function ReplayView({ replay, stale, caseLabel, playback, activeReadIndex
         ) : scrollFrames && scrollFrame ? (
           <JoustScroll calls={scrollCalls} frame={scrollFrame} step={{ index: Math.min(playback.cursor, scrollFrames.length - 1), count: scrollFrames.length }} />
         ) : (
-          <SceneRenderer replay={replay} activeReadIndex={activeReadIndex} vars={vars} mode={mode} stairs={stairs} vault={vault} events={events} cursor={sceneCursor} frames={stairsFrames} frameIndex={stairsFrames ? playback.cursor : undefined} source={ranSource} />
+          <SceneRenderer replay={replay} activeReadIndex={activeReadIndex} vars={vars} mode={mode} stairs={stairs} vault={vault} thorns={thorns} events={events} cursor={sceneCursor} frames={stairsFrames} frameIndex={stairsFrames ? playback.cursor : undefined} source={ranSource} />
         )}
       </div>
       {scrollFrames || danceScene || queueFrames || cauldron || masqFrames ? null : showTrace ? (

@@ -5,7 +5,6 @@ import { createPortal } from "react-dom";
 import { spriteRects } from "../medieval/sprites";
 import { STILL_U, beatAt, nextBeatStart, totalMs, type StoryBeat, type StoryBeatKind, type StoryExample, type StoryPanel } from "../../lib/story-beats";
 import { STORY_SCENES, type BrambleState } from "../../lib/story-scenes";
-import { ForestStoryScene } from "./forest-story-scene";
 
 /**
  * Story intro player + illustrated statement. Scenes are code-drawn SVG pixel art (viewBox 160×100) built from
@@ -101,7 +100,6 @@ function BrambleScene({ s, caption, kind }: { s: BrambleState; caption?: string;
 export function StoryPicture({ picture, u, caption, kind }: { picture: string; u: number; caption?: string; kind?: StoryBeatKind }) {
   const scene = STORY_SCENES[picture];
   if (!scene) return <svg viewBox="0 0 160 100" aria-hidden="true" focusable="false"><rect width="160" height="100" fill={P.sky} /></svg>;
-  if (scene.scene === "forest") return <ForestStoryScene s={scene.pose(u)} />;
   return <BrambleScene s={scene.pose(u)} caption={caption} kind={kind} />;
 }
 
