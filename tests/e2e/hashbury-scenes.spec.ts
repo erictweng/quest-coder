@@ -239,7 +239,7 @@ test("worked example autoplay at Forest pacing, Pause freezes, keyboard, and axe
   await expect(story).toHaveCount(0);
   await page.getByTestId("open-worked-example").click();
   const worked = page.getByTestId("hashbury-worked-example");
-  await worked.getByRole("button", { name: "Play" }).click();
+  await worked.getByRole("button", { name: "Play", exact: true }).click();
   await expect(worked).toHaveAttribute("data-playing", "true");
   // One frame lasts 5200 ms: still on frame 0 after 4 s, on frame 1 by 6.5 s, frame 2 starts at 10.4 s.
   await page.waitForTimeout(4000);
@@ -269,6 +269,6 @@ test("worked example autoplay at Forest pacing, Pause freezes, keyboard, and axe
   // Under reduced motion there is no Play button and every frame is a complete still.
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.getByTestId("open-worked-example").click();
-  await expect(page.getByTestId("hashbury-worked-example").getByRole("button", { name: "Play" })).toHaveCount(0);
+  await expect(page.getByTestId("hashbury-worked-example").getByRole("button", { name: "Play", exact: true })).toHaveCount(0);
   await expect(page.getByTestId("hashbury-worked-count")).toContainText("Still frames");
 });

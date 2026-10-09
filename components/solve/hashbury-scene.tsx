@@ -172,6 +172,7 @@ export function HashburyPlates({ plates, townKey, compact = false }: { plates: n
 export function HashburyPayoffPanel({ scene, payoff }: { scene: HashburyScene; payoff: HashburyPayoff }) {
   return <div className="mq-hb-payoff" data-testid="hashbury-payoff" data-kind={payoff.kind}>
     {scene.payoff.drawing?.length ? <HashburyDrawing drawing={scene.payoff.drawing} label={`Payoff: ${scene.title}`} stage={HASHBURY_PAYOFF_STAGE} testId="hashbury-payoff-art" /> : null}
+    <p className="mq-hb-payoff__caption" data-testid="hashbury-payoff-caption">{withCode(payoff.caption)}</p>
     <p className="mq-hb-payoff__earned" data-testid="hashbury-payoff-earned">
       {payoff.kind === "tick"
         ? <><span className="mq-hb-tick" aria-hidden="true">✓</span> Errand step ticked in your Ledger.</>

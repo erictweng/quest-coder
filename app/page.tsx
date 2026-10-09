@@ -17,7 +17,7 @@ import { CampaignsView, type CampaignIsland, type CampaignRegion } from "../comp
 import { StartChoiceCard } from "../components/hub/start-choice";
 import { TUTORIAL_ISLAND, islandEntries, shouldAskStart, splitPacks, visibleIslandPacks, type StartChoice } from "../lib/tutorial-island";
 import { QuestsView } from "../components/quests/quests-view";
-import { difficultyOf, type QuestRow } from "../lib/quest-list";
+import { HASHBURY_QUESTS_REGION, difficultyOf, hashburyQuestRows, type QuestRow } from "../lib/quest-list";
 import { localDayKey, normalizeActiveDays, withAttemptDays } from "../lib/activity";
 import { ProfileView, type ProfileSubmission } from "../components/profile/profile-view";
 import { FOG_SIGNS } from "../lib/world-map";
@@ -54,7 +54,7 @@ import { TutorialWorkedExample, TutorialRequest } from "../components/solve/tuto
 import { TutorialTeachingScene } from "../components/solve/tutorial-teaching-scene";
 import { PhoneQuestionStrip } from "../components/solve/phone-question-strip";
 import { questionCardFor } from "../components/solve/question-source";
-import { QuestionCard } from "../components/solve/question-card";
+import { QuestionCard, withCode } from "../components/solve/question-card";
 import { spunVaultIntro, spunVaultLesson } from "../lib/spun-vault-teaching-content";
 import { partyResultPresentation } from "../lib/party-result-presentation";
 import { spunVaultPayoff } from "../lib/spun-vault-teaching";
@@ -70,7 +70,7 @@ import { hasStoryIntro, hasStoryPanels, storySeenKey, STILL_U } from "../lib/sto
 import { LOG_WIDTH_DEFAULT, LOG_WIDTH_MIN, ResizeHandle } from "../components/solve/resize-handle";
 import { AttemptHistory, CasesPanel } from "../components/solve/results";
 import { PUBLIC_PACKS } from "../lib/public-packs";
-import { errandsFromPacks, hashburyKeys, hashburyStartTarget, hashburyStates, type HashburyPackLike } from "../lib/hashbury-progress";
+import { errandsFromPacks, hashburyKeys, hashburyStartTarget, hashburyStates, missingRequirements, type HashburyPackLike } from "../lib/hashbury-progress";
 import { hashburyScene } from "../content/teaching/hashbury";
 import { hashburyHandoff, hashburyPayoff } from "../lib/hashbury-scenes";
 import { HashburyPayoffPanel, HashburyStoryPicture, HashburyWorkedExample } from "../components/solve/hashbury-scene";
@@ -87,7 +87,7 @@ import { GoblinCauldron } from "../components/replay/goblin-cauldron";
 import { buildCauldronFrames, cauldronKind, cauldronPreview } from "../lib/goblin-cauldron";
 import { MasqueradeLine } from "../components/replay/masquerade-line";
 import { buildMasqFrames, masqPreview } from "../lib/masquerade-line";
-import { discoveredRegions, regionArt } from "../lib/region-art";
+import { discoveredRegions, hashburyFinaleBossId, regionArt } from "../lib/region-art";
 import { appendAttempt, attemptFromFailure, attemptFromResult } from "../lib/attempts";
 import { describeBlock, parseSourceBlocked, type SourceBlock } from "../lib/grading";
 import { browserRunInputs, browserRunner, type BrowserRunStatus } from "../lib/browser-runner";
@@ -152,11 +152,10 @@ const PACKS = CAMPAIGN_PACKS.filter((pack) => pack.status !== "preview" && hashb
 /** Every Hashbury errand, previews included: unlock order is about the chain, not about what is shown. */
 const ALL_HB_ERRANDS = errandsFromPacks(ALL_PACKS as unknown as HashburyPackLike[], { includePreview: true });
 const RELEASED_HB_ERRANDS = errandsFromPacks(ALL_PACKS as unknown as HashburyPackLike[]);
+const HASHBURY_FINALE_BOSS = hashburyFinaleBossId(ALL_PACKS as unknown as HashburyPackLike[]);
 const HB_ERRAND_BY_CHALLENGE = new Map(ALL_HB_ERRANDS.flatMap((errand) => errand.steps.map((step) => [step.challengeId, errand] as const)));
 /** /?preview=hashbury shows "preview" Hashbury errands as if released, in this tab only (testing and screenshots). */
 const PREVIEW_HASHBURY_KEY = "quest-coder:preview-hashbury";
-/** The Quests page's region filter value for Hashbury rows (all nine errands are one region). */
-const HASHBURY_SLUG = "hashbury";
 /** /?preview=island shows "preview" island packs as if released, in this tab only (testing and screenshots). */
 const PREVIEW_ISLAND_KEY = "quest-coder:preview-island";
 /** Fallback when the server can't store the first-login choice yet (e.g. migration not applied): don't ask again here. */
@@ -428,7 +427,8 @@ export default function Home() {
   const reviewItems = useMemo(() => buildReviewItems(progress), [progress]);
   const dueReviews = reviewItems.filter((item) => item.isDue && !item.isSnoozed);
   // Regions beyond the next undefeated boss stay under the fog: off the map, Campaigns, Quests and every count.
-  const discovered = useMemo(() => discoveredRegions(PACKS, progress.cleared), [progress.cleared]);
+  // PACKS holds no errand packs, so the finale (the Spun Vault switch) is looked up in every pack.
+  const discovered = useMemo(() => discoveredRegions(PACKS, progress.cleared, HASHBURY_FINALE_BOSS), [progress.cleared]);
   const statBar = useMemo(() => buildStatBar(progress, discovered), [progress, discovered]);
   // Tutorial Island: hidden until an island questline is released (or previewed with /?preview=island).
   const [previewIsland, setPreviewIsland] = useState(false);
@@ -485,14 +485,14 @@ export default function Home() {
     const hub = toHubQuest(challenge, progress, dueReviews.some((review) => review.record.bossId === item.id), rowLock(item.id));
     return { id: hub.id, title: hub.title, brief: hub.brief, regionSlug: pack.slug, regionTitle: pack.title, topic: pack.metadata.topic ?? pack.concepts[0] ?? "", concepts: pack.concepts, difficulty: difficultyOf(challenge.difficulty, challenge.isBoss), isBoss: challenge.isBoss, xp: hub.xp, gold: hub.gold, shards: hub.shards, tries: (progress.attempts[item.id] ?? []).length, state: hub.state, lockedReason: hub.lockedReason };
   }));
-  // Quests page: Hashbury is Region 1, in campaign order (errand n, its quests, then its boss).
-  const hashburyRows: QuestRow[] = hbErrands.flatMap((errand) => errand.steps.flatMap((step): QuestRow[] => {
-    const challenge = CHALLENGE_BY_ID[step.challengeId];
-    if (!challenge) return [];
-    const hub = toHubQuest(challenge, progress, false, rowLock(step.challengeId));
-    const locked = hbErrandLocked(step.challengeId) && hub.state !== "cleared";
-    return [{ id: hub.id, title: hub.title, brief: hub.brief, regionSlug: HASHBURY_SLUG, regionTitle: `Hashbury · ${errand.title}`, topic: "Arrays & Hashing", concepts: challenge.packConcepts, difficulty: difficultyOf(challenge.difficulty, challenge.isBoss), isBoss: challenge.isBoss, xp: step.xp, gold: step.gold, shards: step.shards, tries: (progress.attempts[step.challengeId] ?? []).length, state: locked ? "locked" : hub.state, lockedReason: locked ? `Clear Boss ${errand.n - 1}, ${HASHBURY_BOSSES[errand.n - 2]?.title ?? "the previous errand"}, first` : hub.lockedReason }];
-  }));
+  // Quests page: Hashbury is Region 1, in campaign order (errand n, its quests, then its boss): lib/quest-list.ts rows.
+  const hashburyRows: QuestRow[] = hashburyQuestRows(hbErrands, (id) => {
+    const challenge = CHALLENGE_BY_ID[id], errand = HB_ERRAND_BY_CHALLENGE.get(id);
+    const step = errand?.steps.find((item) => item.challengeId === id);
+    const hub = toHubQuest(challenge, progress, false, rowLock(id));
+    const chain = hub.state === "locked" && !rowLock(id) && hbErrandLocked(id);
+    return { id: hub.id, title: hub.title, brief: hub.brief, regionSlug: HASHBURY_QUESTS_REGION.slug, regionTitle: HASHBURY_QUESTS_REGION.title, topic: HASHBURY_QUESTS_REGION.topic, concepts: challenge.packConcepts, difficulty: difficultyOf(challenge.difficulty, challenge.isBoss), isBoss: challenge.isBoss, xp: step?.xp ?? hub.xp, gold: step?.gold ?? hub.gold, shards: step?.shards ?? hub.shards, tries: (progress.attempts[id] ?? []).length, state: hub.state, lockedReason: chain && errand ? `Clear Boss ${errand.n - 1} (${HASHBURY_BOSSES[errand.n - 2]?.title ?? "the previous errand"}) first` : hub.lockedReason };
+  });
   const campaignRegions: CampaignRegion[] = discovered.map((pack, index) => {
     const quests = questRowsByPack[index];
     return { slug: pack.slug, title: pack.title, topic: pack.metadata.topic ?? "", description: pack.metadata.shortDescription, concepts: pack.concepts, art: regionArt(pack.slug).tile, cleared: hubRegions[index].cleared, total: hubRegions[index].total, rewards: quests.reduce((sum, q) => ({ xp: sum.xp + q.xp, gold: sum.gold + q.gold, shards: sum.shards + q.shards }), { xp: 0, gold: 0, shards: 0 }), quests };
@@ -596,7 +596,7 @@ export default function Home() {
   // Helpers see the room's text but never save it as their own draft.
   const sharedGuest = inPartyFight || assistHelper;
   const [assistNote, setAssistNote] = useState<string | null>(null);
-  const isActiveLocked = !partyClaim && !inPartyFight && !assistHelper && (!isUnlocked(activeChallenge, progress) || hbErrandLocked(activeChallenge.id));
+  const isActiveLocked = !partyClaim && !inPartyFight && !assistHelper && !isUnlocked(activeChallenge, progress);
   // Party questline: this quest belongs to the running run (bosses excluded), so "what next" moves apply here.
   const inPartyRun = Boolean(userName && partyRun && partyRun.region === activeChallenge.packSlug && !activeChallenge.isBoss);
   const solvingOwn = Boolean(partyClaim && !partyClaim.cleared);
@@ -845,7 +845,7 @@ export default function Home() {
   const onwardStory = tutorialOnwardStory(result);
   // Hashbury payoff: only the real passing Submit of this quest (keys are read from progress after the clear).
   const hbPayoff = hashburyPayoff(activeHashbury, result, { isBoss: activeChallenge.isBoss, errand: HB_ERRAND_BY_CHALLENGE.get(activeChallenge.id)?.n ?? null, keys: hbKeys });
-  const hbNextTitle = hbPayoff && CHALLENGE_BY_ID[hbPayoff.nextId] && hashburyHandoff(hbPayoff.nextId, (id) => hbVisible(id) && isUnlocked(CHALLENGE_BY_ID[id], progress) && !hbErrandLocked(id)).to === "quest" ? CHALLENGE_BY_ID[hbPayoff.nextId].title : null;
+  const hbNextTitle = hbPayoff && CHALLENGE_BY_ID[hbPayoff.nextId] && hashburyHandoff(hbPayoff.nextId, (id) => hbVisible(id) && isUnlocked(CHALLENGE_BY_ID[id], progress)).to === "quest" ? CHALLENGE_BY_ID[hbPayoff.nextId].title : null;
   useEffect(() => {
     if (surface !== "solve" || !activeChallenge.isBoss || isActiveLocked || progress.cleared[activeChallenge.id] || sessionLoading || storyIntro) return;
     const key = `quest-coder:boss-intro:${userName ?? "guest"}:${activeChallenge.id}`;
@@ -1491,7 +1491,7 @@ export default function Home() {
   }
   /** Hashbury handoff: Continue opens `nextId` when it is released and open for this player, else back to the hub. */
   function hashburyContinue(nextId: string) {
-    const go = hashburyHandoff(nextId, (id) => Boolean(CHALLENGE_BY_ID[id]) && hbVisible(id) && isUnlocked(CHALLENGE_BY_ID[id], progress) && !hbErrandLocked(id));
+    const go = hashburyHandoff(nextId, (id) => Boolean(CHALLENGE_BY_ID[id]) && hbVisible(id) && isUnlocked(CHALLENGE_BY_ID[id], progress));
     if (go.to === "quest") { selectChallenge(go.id); return; }
     setResult(null);
     setSurface("hub");
@@ -1726,7 +1726,7 @@ export default function Home() {
             onViewOnMap={(slug) => { setMapFocus(slug); setSurface("hub"); }}
           />
         ) : surface === "questions" ? (
-          <QuestsView rows={[...hashburyRows, ...questRowsByPack.flat(), ...islandRows.flat()]} regions={[...(hashburyRows.length ? [{ slug: HASHBURY_SLUG, title: "Region 1 · Hashbury" }] : []), ...discovered.map((pack) => ({ slug: pack.slug, title: pack.title })), ...islandModel.map((entry) => ({ slug: entry.pack.slug, title: `${TUTORIAL_ISLAND.name} · ${entry.pack.title}` }))]} onOpenQuest={selectChallenge} filters={questFilters} onFilters={setQuestFilters} />
+          <QuestsView rows={[...hashburyRows, ...questRowsByPack.flat(), ...islandRows.flat()]} regions={[...(hashburyRows.length ? [{ slug: HASHBURY_QUESTS_REGION.slug, title: `${HASHBURY_QUESTS_REGION.label} · ${HASHBURY_QUESTS_REGION.title}` }] : []), ...discovered.map((pack) => ({ slug: pack.slug, title: pack.title })), ...islandModel.map((entry) => ({ slug: entry.pack.slug, title: `${TUTORIAL_ISLAND.name} · ${entry.pack.title}` }))]} onOpenQuest={selectChallenge} filters={questFilters} onFilters={setQuestFilters} />
         ) : (
           <section className="one-question-workspace relative min-h-[calc(100vh-4rem)] pb-20 xl:min-h-0 xl:pb-0" aria-label="Full-screen compiler workspace">
             <section ref={solveRowRef} inert={questNotebookOpen && notebookDocked ? true : undefined} className="mq-solve-grid grid grid-cols-1 gap-3" style={{ ["--log-w" as string]: `${logWidth}px` }} aria-label="Code editor">
@@ -1805,7 +1805,7 @@ export default function Home() {
                   {result?.passed && result.execution.mode === "run" && resultMatchesCode ? <p className="mq-notice-line mq-notice-line--emerald" role="status"><b>Basic checks passed.</b> Submit all to clear this quest and unlock the next stage.</p> : null}
                 </>}
               >
-                {storyOpen && storyIntro && !festivalCinema ? <StoryStrip key={activeChallenge.id} sceneControls={Boolean(activeHashbury) || Boolean(activeVaultTeaching) || Boolean(activeFestival) || activeChallenge.packSlug === "forest-of-patience-climbing-stairs"} title={activeChallenge.title.replace(/^Boss:\s*/, "")} beats={storyIntro} onDone={() => setStoryOpen(false)} renderPicture={activeHashbury ? (index, u) => <HashburyStoryPicture frame={activeHashbury.story[index]} index={index} u={u} /> : activeVaultTeaching ? (index, u) => <SpunVaultScene frame={activeVaultTeaching.opening[index]} previous={activeVaultTeaching.opening[Math.max(0, index - 1)]} u={Math.min(1, u / STILL_U)} /> : activeFestival ? (index, u) => <FestivalPicture id={activeFestival.id} index={index} scene={activeFestival.openingScenes[index]} u={u} /> : activeTeaching ? (index, u) => <TutorialTeachingScene visual={activeTeaching.story[index].visual} caption={activeTeaching.story[index].caption} u={u} /> : undefined} /> : null}
+                {storyOpen && storyIntro && !festivalCinema ? <StoryStrip key={activeChallenge.id} sceneControls={Boolean(activeHashbury) || Boolean(activeVaultTeaching) || Boolean(activeFestival) || activeChallenge.packSlug === "forest-of-patience-climbing-stairs"} title={activeChallenge.title.replace(/^Boss:\s*/, "")} beats={storyIntro} onDone={() => setStoryOpen(false)} formatCaption={activeHashbury ? withCode : undefined} renderPicture={activeHashbury ? (index, u) => <HashburyStoryPicture frame={activeHashbury.story[index]} index={index} u={u} /> : activeVaultTeaching ? (index, u) => <SpunVaultScene frame={activeVaultTeaching.opening[index]} previous={activeVaultTeaching.opening[Math.max(0, index - 1)]} u={Math.min(1, u / STILL_U)} /> : activeFestival ? (index, u) => <FestivalPicture id={activeFestival.id} index={index} scene={activeFestival.openingScenes[index]} u={u} /> : activeTeaching ? (index, u) => <TutorialTeachingScene visual={activeTeaching.story[index].visual} caption={activeTeaching.story[index].caption} u={u} /> : undefined} /> : null}
                 {workedOpen ? activeHashbury ? <HashburyWorkedExample key={activeHashbury.id} scene={activeHashbury} onDone={closeWorkedExample} /> : activeVaultTeaching ? <SpunVaultWorkedExample key={activeVaultTeaching.id} lesson={activeVaultTeaching} onDone={closeWorkedExample} /> : activeTeaching ? <TutorialWorkedExample key={activeTeaching.id} lesson={activeTeaching} onDone={closeWorkedExample} /> : <BramblehornWorkedExample onDone={closeWorkedExample} /> : null}
                 {activeVaultTeaching && activeQuestionCard && !workedOpen && !storyOpen && (!result || !resultMatchesCode) ? <><QuestionCard {...activeQuestionCard} tone="stone" /><SpunVaultRules lesson={activeVaultTeaching} /></> : null}
                 {workedOpen ? null : storyOpen && storyIntro && !storyOverlay ? null : logView === "animation" && replay && !resultMatchesCode ? (
@@ -1866,7 +1866,7 @@ export default function Home() {
               if (next) setSelectedPackSlug(next.slug);
             }} /> : null}
             {result?.passed && result.execution.mode === "submit" && resultMatchesCode && !finale && !festivalCinema && !revealPending && !inPartyFight ? <div inert={questNotebookOpen && notebookDocked ? true : undefined} className={`fixed bottom-24 left-1/2 z-40 w-[min(42rem,calc(100vw-2rem))] ${FOREST_CLEAR_CAPTIONS[activeChallenge.id] || activeTeaching || activeVaultTeaching || activeHashbury ? "mq-forest-completion" : "-translate-x-1/2"}`} data-testid="completion-floating-panel">{hbPayoff && activeHashbury
-              ? <CompletionMoment storyCaption={hbPayoff.caption} showFireworks={passMoment} reward={recentReward} isBoss={activeChallenge.isBoss} assisted={completionAssistance} nextTitle={hbNextTitle} nextLabel={hbNextTitle ? `Continue: ${hbNextTitle.replace(/^(Quest \d+|Boss):\s*/, "")}` : "Back to the map"} onNext={() => hashburyContinue(hbPayoff.nextId)} party={inPartyRun ? partyMoves("What next?", activeChallenge.id) : undefined}><HashburyPayoffPanel scene={activeHashbury} payoff={hbPayoff} /></CompletionMoment>
+              ? <CompletionMoment showFireworks={passMoment} reward={recentReward} isBoss={activeChallenge.isBoss} assisted={completionAssistance} nextTitle={hbNextTitle} nextLabel={hbNextTitle ? `Continue: ${hbNextTitle.replace(/^(Quest \d+|Boss):\s*/, "")}` : "Back to the map"} onNext={() => hashburyContinue(hbPayoff.nextId)} party={inPartyRun ? partyMoves("What next?", activeChallenge.id) : undefined}><HashburyPayoffPanel scene={activeHashbury} payoff={hbPayoff} /></CompletionMoment>
               : <CompletionMoment storyCaption={teachingClear ?? FOREST_CLEAR_CAPTIONS[activeChallenge.id]} showFireworks={passMoment} reward={recentReward} isBoss={activeChallenge.isBoss} assisted={completionAssistance} nextTitle={nextChallenge?.title ?? null} onNext={moveToNextQuest} party={inPartyRun ? partyMoves("What next?", activeChallenge.id) : undefined} />}</div> : null}
 
             <button ref={notebookToggleRef} tabIndex={questNotebookOpen && notebookDocked ? -1 : 0} className="quest-notebook-toggle mq-btn mq-btn--primary mq-notch fixed bottom-5 right-3 z-[55] sm:right-5" aria-label={questNotebookOpen ? "Close quest notebook" : "Open quest notebook"} aria-expanded={questNotebookOpen} aria-controls="quest-notebook-dialog" aria-keyshortcuts={qShortcut ? "Q" : undefined} title={qShortcut ? "Quest Notebook (Q)" : "Quest Notebook"} onClick={() => setQuestNotebookOpen((value) => !value)}><span className="inline-flex items-center gap-2"><PixelSprite name="scroll" scale={2} />Quest Notebook{qShortcut ? <kbd className="mq-kbd" aria-hidden="true">Q</kbd> : null}</span></button>
@@ -1938,7 +1938,17 @@ function bestSkillName(skills: Record<string, number>) {
 }
 /** Why a helper can't open hints or the solution: they'd cost the owner XP. */
 function helperLock(owner: string, what: string) { return `Only ${owner} can open ${what} while you assist, so nothing you open costs them XP.`; }
-function isUnlocked(challenge: Challenge, progress: ProgressState) { return challenge.unlock.requiresQuestIds.every((id) => progress.cleared[id]); }
+/**
+ * The server's exact unlock rule (lib/hashbury-errands.ts missingRequirements): the quest's own requirements, the
+ * Hashbury errand chain (errand n's first quest needs errand n − 1's boss) and the Spun Vault switch once the finale
+ * is released. With no Hashbury pack released it is the old rule (requiresQuestIds), except that a quest already
+ * cleared stays open.
+ */
+function isUnlocked(challenge: Challenge, progress: ProgressState) {
+  const pack = PACK_BY_SLUG[challenge.packSlug];
+  if (!pack) return challenge.unlock.requiresQuestIds.every((id) => progress.cleared[id]);
+  return missingRequirements(pack as unknown as HashburyPackLike, challenge, ALL_PACKS as unknown as HashburyPackLike[], progress.cleared).length === 0;
+}
 function collectVars(events: TimelineEvent[], cursor: number) { const vars: Record<string, unknown> = {}; for (let i = 0; i <= cursor && i < events.length; i += 1) Object.assign(vars, events[i].vars ?? {}); return vars; }
 function normalizeProgress(value: unknown): ProgressState {
   if (!value || typeof value !== "object") return EMPTY_PROGRESS;
