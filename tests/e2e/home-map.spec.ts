@@ -24,6 +24,9 @@ test("the map hangs right under the top bar and can be dragged, zoomed and moved
   const barBottom = await page.locator(".mq-topbar-wrap").evaluate((el) => el.getBoundingClientRect().bottom - parseFloat(getComputedStyle(el.querySelector(".mq-topbar")!).borderBottomWidth));
   expect(Math.abs((await sheetTop(page)) - barBottom)).toBeLessThanOrEqual(6);
 
+  // The world was widened 1,120 px west for Hashbury (3760 × 1600).
+  await expect(page.getByTestId("map-world")).toHaveCSS("width", "3760px");
+
   const start = await worldTransform(page);
   const box = (await page.getByRole("application", { name: /^Map\./ }).boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.6);

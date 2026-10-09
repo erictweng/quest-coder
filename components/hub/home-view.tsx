@@ -12,7 +12,10 @@ import { HomeLoader } from "./home-loader";
 import { PixelSprite } from "../medieval/sprites";
 import type { HubQuest } from "./types";
 import type { PublicPlayer } from "../profile/public-card";
-import type { RegionArt } from "../../lib/region-art";
+import { regionLabel, type RegionArt } from "../../lib/region-art";
+import { HASHBURY, HASHBURY_BOSSES, HASHBURY_NAME, HASHBURY_REGION_LABEL, stopOf } from "../../lib/hashbury";
+import { hashburyTown } from "../../lib/hashbury-town";
+import { HashburyArt, HashburyBossCard, HashburyDirectoryCard, HashburyRoute, HashburyStops, HashburyTownCard, openBoss, type HashburyStates } from "./hashbury-map";
 
 export type MapRegion = { slug: string; title: string; topic: string; cleared: number; total: number; quests: HubQuest[]; art?: RegionArt };
 /** Tutorial Island on the map: one sign for the category, one flag per questline (in play order) and side boss. */
@@ -38,14 +41,28 @@ function actionLabel(quest: HubQuest) {
 
 type Placed = { region: MapRegion; index: number; points: Point[]; slot: (typeof REGION_SLOTS)[number] };
 type Card = { region: number; quest: string | null } | null;
+/** Hashbury's cards: a boss (1-9), the Town Directory board, or the town sign. */
+type HbCard = { kind: "boss"; n: number } | { kind: "dir" } | { kind: "town" } | null;
+
+/** Half-width (world px) of what a Hashbury card points at, so the card opens beside it, not over it. */
+const hbOff = (c: NonNullable<HbCard>) => (c.kind === "boss" ? 70 : c.kind === "dir" ? 90 : 0);
+
+/** Detail shown at each zoom: far = buildings only; mid = lane plates, signposts, townsfolk; near = house numbers, notes. */
+export const lodFor = (zoom: number) => (zoom < 0.6 ? "far" : zoom < 1.1 ? "mid" : "near");
 
 /**
  * Home, bulletin first: the cork Quest Bulletin is the page, and the world map is a parchment shade wound up under
  * the top bar with a strip of its torn edge hanging out. Only the brass tab opens it: the map drops open with gravity
  * over the bulletin (no dragging, so you read the bulletin first). The tab, Esc or scrolling the page winds it away. Dragging inside the open map moves the map, as before. Pure maths: lib/home-pull.ts.
  */
-export function HomeView({ regions, island, currentQuestId, player, ready, focusRegion = null, onFocused, onOpenQuest, onOpenRegion, children, partyMark, partyRegion, autoOpen = false }: {
+export function HomeView({ regions, island, hashbury, onStartHashbury, currentQuestId, player, ready, focusRegion = null, onFocused, onOpenQuest, onOpenRegion, children, partyMark, partyRegion, autoOpen = false }: {
   regions: MapRegion[];
+  /**
+   * Hashbury (Region 1) per-boss state, keyed by boss number. Absent = every boss "coming soon" (no packs yet); a later
+   * PR passes real progress, which also draws the gold route to the open boss.
+   */
+  hashbury?: HashburyStates;
+  onStartHashbury?: (n: number) => void;
   /** Tutorial Island (its own category, off the region chain). Absent until an island questline is released. */
   island?: MapIsland | null;
   currentQuestId: string;
@@ -101,6 +118,9 @@ export function HomeView({ regions, island, currentQuestId, player, ready, focus
   const [card, setCard] = useState<Card>(null);
   // The island's card: one questline (slug) or the whole island ("all").
   const [islandCard, setIslandCard] = useState<string | null>(null);
+  const [hbCard, setHbCard] = useState<HbCard>(null);
+  // Where focus goes back to when a Hashbury card closes with Escape or its ✕ (WAI dialog pattern).
+  const hbOpener = useRef<HTMLElement | null>(null);
   const [notice, setNotice] = useState("");
   const cam = useRef<Camera>({ cx: playerAt.x, cy: playerAt.y, zoom: 1 });
   const drag = useRef<{ x: number; y: number; cx: number; cy: number; moved: number } | null>(null);
@@ -124,11 +144,14 @@ export function HomeView({ regions, island, currentQuestId, player, ready, focus
     const shift = pullState(rolledRef.current ?? closedRolled(h), h).camShift;
     world.classList.toggle("is-animating", animate);
     world.style.transform = `translate(${w / 2 - cx * zoom}px, ${h / 2 - cy * zoom + shift}px) scale(${zoom})`;
+    world.dataset.lod = lodFor(zoom);
     const el = cardRef.current;
     if (el && el.dataset.anchorX && !window.matchMedia(PHONE_QUERY).matches) {
       const s = toScreen({ x: Number(el.dataset.anchorX), y: Number(el.dataset.anchorY) }, cam.current, w, h);
-      let left = s.x + 60;
-      if (left + 360 > w) left = s.x - 420;
+      // Wide anchors (Hashbury's buildings, the directory board) keep their half-width clear of the card.
+      const off = Number(el.dataset.anchorOff ?? 0) * zoom;
+      let left = s.x + 60 + off;
+      if (left + 360 > w) left = s.x - 420 - off;
       el.style.left = `${Math.max(12, left)}px`;
       el.style.top = `${Math.max(96, Math.min(h - el.offsetHeight - 40, s.y - 140))}px`;
     }
@@ -188,7 +211,7 @@ export function HomeView({ regions, island, currentQuestId, player, ready, focus
     if (window.matchMedia(PHONE_QUERY).matches) cam.current = { ...cam.current, zoom: 0.62 };
     apply(false);
   }, [apply]);
-  useLayoutEffect(() => { apply(false); }, [layout, card, islandCard, apply]);
+  useLayoutEffect(() => { apply(false); }, [layout, card, islandCard, hbCard, apply]);
 
   // ── terrain ───────────────────────────────────────────────────────────
   useEffect(() => {
@@ -322,7 +345,7 @@ export function HomeView({ regions, island, currentQuestId, player, ready, focus
     const d = drag.current;
     drag.current = null;
     event.currentTarget.classList.remove("is-dragging");
-    if (d && d.moved < 4) { setCard(null); setIslandCard(null); }
+    if (d && d.moved < 4) { setCard(null); setIslandCard(null); setHbCard(null); }
   };
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     if (event.target !== event.currentTarget) return;
@@ -335,24 +358,60 @@ export function HomeView({ regions, island, currentQuestId, player, ready, focus
     } else if (event.key === "+" || event.key === "=") { event.preventDefault(); zoomBy(1.25); }
     else if (event.key === "-") { event.preventDefault(); zoomBy(0.8); }
   };
+  const closeHb = useCallback((restore: boolean) => {
+    setHbCard((was) => {
+      const opener = hbOpener.current;
+      if (was && restore && opener && document.contains(opener)) window.setTimeout(() => opener.focus({ preventScroll: true }), 0);
+      return null;
+    });
+  }, []);
   // Esc closes an open card first, then winds the map away.
   const popupOpen = useRef(false);
-  popupOpen.current = Boolean(card || islandCard);
+  popupOpen.current = Boolean(card || islandCard || hbCard);
   useEffect(() => {
     const onEsc = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.defaultPrevented) return;
       // Esc in a book or dialog over the map (Friends, a party card) closes that, not the map.
       if (document.querySelector('[role="dialog"]:not(.mq-hm-pop), [data-testid="friends-book"]')) return;
-      if (popupOpen.current) { setCard(null); setIslandCard(null); }
+      if (popupOpen.current) { setCard(null); setIslandCard(null); closeHb(true); }
       else if (openRef.current) windUp();
     };
     window.addEventListener("keydown", onEsc);
     return () => window.removeEventListener("keydown", onEsc);
-  }, [windUp]);
+  }, [windUp, closeHb]);
 
-  const openStop = (p: Placed, quest: HubQuest, at: Point) => { setNotice(""); setIslandCard(null); setCard({ region: p.index, quest: quest.id }); flyTo({ x: at.x + 120, y: at.y }); };
-  const openRegion = (p: Placed) => { setNotice(""); setIslandCard(null); setCard({ region: p.index, quest: null }); flyTo(p.slot.centre, Math.max(cam.current.zoom, 1)); };
-  const openIsland = (slug: string, at: Point) => { setNotice(""); setCard(null); setIslandCard(slug); flyTo({ x: at.x + 120, y: at.y }, Math.max(cam.current.zoom, 0.9)); };
+  // A Hashbury card takes focus (its ✕) when it opens; Escape or ✕ hands focus back to the building that opened it.
+  useEffect(() => {
+    if (hbCard) (cardRef.current?.querySelector(".mq-hm-pop__x") as HTMLElement | null)?.focus({ preventScroll: true });
+  }, [hbCard]);
+
+  const openStop = (p: Placed, quest: HubQuest, at: Point) => { setNotice(""); setIslandCard(null); setHbCard(null); setCard({ region: p.index, quest: quest.id }); flyTo({ x: at.x + 120, y: at.y }); };
+  const openRegion = (p: Placed) => { setNotice(""); setIslandCard(null); setHbCard(null); setCard({ region: p.index, quest: null }); flyTo(p.slot.centre, Math.max(cam.current.zoom, 1)); };
+  const openIsland = (slug: string, at: Point) => { setNotice(""); setCard(null); setHbCard(null); setIslandCard(slug); flyTo({ x: at.x + 120, y: at.y }, Math.max(cam.current.zoom, 0.9)); };
+  const openHb = (next: NonNullable<HbCard>, at: Point, opener: HTMLElement | null) => {
+    setNotice(""); setCard(null); setIslandCard(null);
+    hbOpener.current = opener;
+    setHbCard(next);
+    const phoneNow = window.matchMedia(PHONE_QUERY).matches;
+    const zoom = Math.max(cam.current.zoom, phoneNow ? 0.62 : 0.9);
+    // Phones: the card is a bottom sheet, so the stop goes in the upper half. Desktop: the stop sits left of centre.
+    if (phoneNow) flyTo({ x: at.x, y: at.y + 150 / zoom }, zoom);
+    else flyTo({ x: at.x + 120 + hbOff(next), y: at.y }, zoom);
+  };
+
+  // Keyboard users tab through stops that may be off screen: the browser would scroll the clipped viewport to show
+  // them (breaking the camera), so undo that scroll and move the camera to the focused stop instead.
+  const onWorldFocus = (event: React.FocusEvent<HTMLDivElement>) => {
+    const vp = viewportRef.current, target = event.target as HTMLElement;
+    if (!vp || target === vp) return;
+    for (const el of [vp, vp.parentElement]) if (el && (el.scrollLeft || el.scrollTop)) { el.scrollLeft = 0; el.scrollTop = 0; }
+    const box = target.getBoundingClientRect(), view = vp.getBoundingClientRect();
+    const inside = box.left >= view.left + 8 && box.right <= view.right - 8 && box.top >= view.top + 8 && box.bottom <= view.bottom - 8;
+    if (inside) return;
+    const { cx, cy, zoom } = cam.current;
+    const sx = box.left + box.width / 2 - view.left, sy = box.top + box.height / 2 - view.top;
+    flyTo({ x: cx + (sx - view.width / 2) / zoom, y: cy + (sy - view.height / 2) / zoom });
+  };
 
   useEffect(() => {
     if (!shown || !focusRegion) return;
@@ -369,7 +428,11 @@ export function HomeView({ regions, island, currentQuestId, player, ready, focus
   const openQuest = open && card?.quest ? open.region.quests.find((q) => q.id === card.quest) ?? null : null;
   const nextQuest = open ? open.region.quests.find((q) => q.state === "available" || q.state === "review") ?? null : null;
   const anchor = open ? (openQuest ? open.points[open.region.quests.indexOf(openQuest)] : open.slot.sign) : null;
-  const regionNumber = open ? open.index + 1 : 0;
+  const slugs = placed.map((p) => p.region.slug);
+  const labelOf = (index: number) => regionLabel(slugs, index);
+  const side = (index: number) => labelOf(index) === "Side quest";
+  const hbOpenBoss = openBoss(hashbury);
+  const hbAnchor = hbCard ? (hbCard.kind === "boss" ? stopOf(HASHBURY_BOSSES[hbCard.n - 1]) : hbCard.kind === "dir" ? hashburyTown().dir : HASHBURY.sign) : null;
   const fogSigns = FOG_SIGNS.filter((f) => !placed.some((p) => Math.hypot(p.slot.sign.x - f.at.x, p.slot.sign.y - f.at.y) < 200));
   const firstBoss = placed[0]?.region.quests[placed[0].region.quests.length - 1];
   const hideAtTop = { top: `${layout.navH - 4}px` };
@@ -394,7 +457,7 @@ export function HomeView({ regions, island, currentQuestId, player, ready, focus
 
       {/* Top layer: the map sheet. */}
       <div ref={sheetRef} className="mq-hm-sheet" style={hideAtTop}>
-        <section id="world-map" className={card || islandCard ? "mq-hm-map has-card" : "mq-hm-map"} aria-label="World map" inert={!mapOpen} data-testid="world-map" style={{ height: layout.mapH, clipPath: tornEdge(layout.mapW, layout.mapH) }}>
+        <section id="world-map" className={card || islandCard || hbCard ? "mq-hm-map has-card" : "mq-hm-map"} aria-label="World map" inert={!mapOpen} data-testid="world-map" style={{ height: layout.mapH, clipPath: tornEdge(layout.mapW, layout.mapH) }}>
           <div
             ref={viewportRef}
             className="mq-hm-viewport"
@@ -407,6 +470,7 @@ export function HomeView({ regions, island, currentQuestId, player, ready, focus
             onPointerUp={onPointerUp}
             onPointerCancel={onPointerUp}
             onKeyDown={onKeyDown}
+            onFocus={onWorldFocus}
           >
             <div ref={worldRef} className="mq-hm-world" style={{ width: WORLD_W, height: WORLD_H }} data-testid="map-world">
               <canvas ref={canvasRef} width={GRID_W} height={GRID_H} className="mq-hm-terrain" aria-hidden="true" />
@@ -416,6 +480,8 @@ export function HomeView({ regions, island, currentQuestId, player, ready, focus
                   return <polyline key={p.region.slug} points={pts.map((pt) => `${pt.x},${pt.y}`).join(" ")} fill="none" stroke="#5B4632" strokeWidth="5" strokeDasharray="12 10" />;
                 })}
               </svg>
+              <HashburyArt routeLane={hbOpenBoss?.lane ?? null} />
+              {hbOpenBoss ? <HashburyRoute boss={hbOpenBoss} /> : null}
               {placed.map((p) => treesAround(p.slot, p.points, p.region.art?.prop === "chest" ? 22 : 46).map((t, i) => (
                 <span key={`${p.region.slug}-tree-${i}`} className="mq-hm-node mq-hm-tree" style={{ left: t.x, top: t.y }} aria-hidden="true"><PixelSprite name={p.region.art?.prop ?? "tree"} scale={4} /></span>
               )))}
@@ -436,17 +502,25 @@ export function HomeView({ regions, island, currentQuestId, player, ready, focus
                   </span>
                 );
               }))}
+              <HashburyStops
+                states={hashbury}
+                onOpenBoss={(n, opener) => openHb({ kind: "boss", n }, stopOf(HASHBURY_BOSSES[n - 1]), opener)}
+                onOpenDirectory={(opener) => openHb({ kind: "dir" }, hashburyTown().dir, opener)}
+              />
               <span className="mq-hm-player" style={{ left: playerAt.x, top: playerAt.y }} aria-hidden="true">
                 <span className="mq-hm-player__name">{player.name ?? "You"}</span><PixelSprite name="knight" scale={4} /><span className="mq-hm-player__ring" />
               </span>
+              <button type="button" className="mq-hm-sign mq-hm-sign--town" style={{ left: HASHBURY.sign.x, top: HASHBURY.sign.y }} onClick={(event) => openHb({ kind: "town" }, HASHBURY.sign, event.currentTarget)}>
+                {HASHBURY_NAME}<small>{HASHBURY_REGION_LABEL}</small>
+              </button>
               {placed.map((p) => (
-                <button key={`${p.region.slug}-sign`} type="button" className="mq-hm-sign" style={{ left: p.slot.sign.x, top: p.slot.sign.y }} onClick={() => openRegion(p)}>
-                  {p.region.title}<small>Region {p.index + 1} · {p.region.topic}</small>
+                <button key={`${p.region.slug}-sign`} type="button" className={side(p.index) ? "mq-hm-sign mq-hm-sign--side" : "mq-hm-sign"} style={{ left: p.slot.sign.x, top: p.slot.sign.y }} onClick={() => openRegion(p)}>
+                  {p.region.title}<small>{labelOf(p.index)} · {p.region.topic}</small>
                 </button>
               ))}
               {fogSigns.map((f) => (
                 <button key={f.name} type="button" className="mq-hm-sign mq-hm-sign--fog" style={{ left: f.at.x, top: f.at.y }}
-                  onClick={() => { setCard(null); flyTo(f.at, 0.9); setNotice(firstBoss ? `Undiscovered. Beat ${firstBoss.title.replace(/^Boss:\s*/, "")} to reveal new regions.` : "Undiscovered."); }}>
+                  onClick={() => { setCard(null); setHbCard(null); flyTo(f.at, 0.9); setNotice(firstBoss ? `Undiscovered. Beat ${firstBoss.title.replace(/^Boss:\s*/, "")} to reveal new regions.` : "Undiscovered."); }}>
                   {f.name}<small>Undiscovered</small>
                 </button>
               ))}
@@ -492,7 +566,7 @@ export function HomeView({ regions, island, currentQuestId, player, ready, focus
               <button type="button" className="mq-hm-pop__x" aria-label="Close map card" onClick={() => setCard(null)}>✕</button>
               <p className="mq-hm-pop__eb">{open.region.title}</p>
               <h3 id="map-card-title">{openQuest ? openQuest.title : open.region.title}</h3>
-              <p className="mq-hm-pop__sub">Region {regionNumber} · {open.region.topic} · {open.region.cleared} of {open.region.total} cleared</p>
+              <p className="mq-hm-pop__sub">{labelOf(open.index)} · {open.region.topic} · {open.region.cleared} of {open.region.total} cleared</p>
               <ul className="mq-hm-pop__list">
                 {open.region.quests.map((q) => (
                   <li key={q.id} className={q.id === openQuest?.id ? "is-selected" : undefined}>
@@ -542,10 +616,19 @@ export function HomeView({ regions, island, currentQuestId, player, ready, focus
             </div>
           ) : null}
 
+          {hbCard && hbAnchor ? (
+            <div ref={cardRef} className="mq-hm-ov mq-hm-pop mq-hm-pop--hb" role="dialog" aria-labelledby="map-card-title" data-anchor-x={hbAnchor.x} data-anchor-y={hbAnchor.y} data-anchor-off={hbOff(hbCard)} data-testid="hashbury-card">
+              <button type="button" className="mq-hm-pop__x" aria-label="Close map card" onClick={() => closeHb(true)}>✕</button>
+              {hbCard.kind === "boss" ? <HashburyBossCard n={hbCard.n} states={hashbury} onStart={onStartHashbury} />
+                : hbCard.kind === "dir" ? <HashburyDirectoryCard states={hashbury} />
+                : <HashburyTownCard states={hashbury} />}
+            </div>
+          ) : null}
+
           <p className="mq-hm-notice" role="status">{notice}</p>
           {phone ? null : (
             <div className="mq-hm-ov mq-hm-legend" aria-hidden="true">
-              <span><i style={{ background: "#CDEBC9" }} />Cleared</span><span><i style={{ background: "var(--mq-gold)" }} />Up next</span><span><i style={{ background: "#837D72" }} />Undiscovered</span>
+              <span><i style={{ background: "#CDEBC9" }} />Cleared</span><span><i style={{ background: "var(--mq-gold)" }} />Up next</span><span><i style={{ background: "#D9CCB0" }} />Locked or soon (padlock)</span><span><i className="dash" />Side quest</span><span><i style={{ background: "#837D72" }} />Undiscovered</span>
             </div>
           )}
         </section>

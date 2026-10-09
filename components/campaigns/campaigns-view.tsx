@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { DIFFICULTY_LABELS, actionWord, statusWord, type QuestRow } from "../../lib/quest-list";
 import { PixelSprite } from "../medieval/sprites";
+import { regionLabel } from "../../lib/region-art";
 
 export type CampaignRegion = {
   slug: string;
@@ -94,7 +95,7 @@ export function CampaignsView({ regions, island, selected, fogNames, revealHint,
               <span className={`mq-camp__art mq-camp__art--${r.art ?? "forest"}`} aria-hidden="true"><PixelSprite name={ART_SPRITE[r.art ?? "forest"]} scale={4} /></span>
               <span className="mq-camp__body">
                 <b>{r.title}</b>
-                <small>{r.topic} · Region {index + 1}</small>
+                <small>{r.topic} · {regionLabel(regions.map((x) => x.slug), index)}</small>
                 <span className="mq-camp__prog"><span className="mq-hm-bar" aria-hidden="true"><i style={{ width: `${Math.round((r.cleared / Math.max(1, r.total)) * 100)}%` }} /></span>{r.cleared} of {r.total} cleared</span>
               </span>
             </button>

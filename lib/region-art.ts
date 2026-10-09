@@ -26,3 +26,20 @@ export function discoveredRegions<T extends { boss: { id: string } }>(packs: T[]
   }
   return out;
 }
+
+/**
+ * Packs that are side quests on the map (open from the start, never part of the numbered region chain). The Forest
+ * of Patience became one when Hashbury took Region 1. Labels only: unlocking still follows `discoveredRegions`.
+ */
+export const SIDE_QUEST_SLUGS: ReadonlySet<string> = new Set(["forest-of-patience-climbing-stairs"]);
+export const isSideQuest = (slug: string) => SIDE_QUEST_SLUGS.has(slug);
+
+/**
+ * The label a pack region shows on the map and in Campaigns: "Side quest", or "Region N". Hashbury (a map-only
+ * region until its packs ship) is Region 1, so numbered packs start at 2.
+ */
+export function regionLabel(slugs: string[], index: number): string {
+  const slug = slugs[index];
+  if (isSideQuest(slug)) return "Side quest";
+  return `Region ${1 + slugs.slice(0, index + 1).filter((s) => !isSideQuest(s)).length}`;
+}
