@@ -208,7 +208,9 @@ test("a locked errand can't be started from the map; opened directly it is pract
   await expect(card.getByRole("button", { name: "Locked: clear Boss 1 first" })).toBeDisabled();
   await expect(card.getByTestId("hashbury-start")).toHaveCount(0);
   await page.goto("/quests");
-  const row = page.locator(".mq-qtable tbody tr", { hasText: "Fixture A: Say One" }).nth(1);
+  // Errand 1's Fixture A is open (no Practice button); errand 2's is locked: the only "Practice: Fixture A" row.
+  const row = page.locator(".mq-qtable tbody tr").filter({ has: page.getByRole("button", { name: "Practice: Fixture A: Say One", exact: true }) });
+  await expect(row).toHaveCount(1);
   await expect(row).toHaveClass(/is-locked/);
   await expect(row.getByTestId("practice-reason")).toHaveText("Locked on the map until Fixture Boss: Any Repeat? is cleared · practice only, no rewards");
   await page.goto("/quest/hashbury-chain-fixture-a");
