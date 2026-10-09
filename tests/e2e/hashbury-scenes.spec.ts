@@ -22,21 +22,14 @@ const ANSWERS: Record<string, string> = {
 const SHOTS = process.env.HASHBURY_UI_SHOTS ?? "test-results/hashbury-scenes-shots";
 mkdirSync(SHOTS, { recursive: true });
 
-type Pack = { slug: string; title: string; status: string; hashbury: { n: number }; quests: { id: string; unlock: { requiresQuestIds: string[] } }[]; boss: { id: string; unlock: { requiresQuestIds: string[] } } };
-/** A client-only second errand (n = 2): the fixture renamed, so the UI's errand lock can be seen. The server never knows it. */
-function secondErrand(pack: Pack): Pack {
-  const rename = (id: string) => id.replace("hashbury-fixture", "hashbury-two-fixture");
-  const copy = JSON.parse(JSON.stringify(pack)) as Pack;
-  copy.slug = "hashbury-two-fixture"; copy.title = "Second Fixture Errand (client only)"; copy.hashbury = { n: 2 };
-  for (const c of [...copy.quests, copy.boss]) { c.id = rename(c.id); c.unlock.requiresQuestIds = c.unlock.requiresQuestIds.map(rename); }
-  return copy;
-}
-
-async function inject(page: Page, extra = false) {
-  const res = await page.request.get("/api/packs/hashbury-fixture");
-  test.skip(!res.ok(), "fixture pack is not served (QUEST_CODER_TEST_PACKS_DIR unset)");
-  const pack = await res.json() as Pack;
-  const packs = extra ? [pack, secondErrand(pack)] : [pack];
+/** Fetch the server's public projection of the test packs (never bundled) and inject them with the fixture scenes. */
+async function inject(page: Page, slugs: string[] = ["hashbury-fixture"]) {
+  const packs: unknown[] = [];
+  for (const slug of slugs) {
+    const res = await page.request.get(`/api/packs/${slug}`);
+    test.skip(!res.ok(), `test pack ${slug} is not served (QUEST_CODER_TEST_PACKS_DIR unset)`);
+    packs.push(await res.json());
+  }
   await page.context().addInitScript(({ packs, scenes }) => {
     (window as unknown as Record<string, unknown>).__QUEST_CODER_TEST_PACKS__ = packs;
     (window as unknown as Record<string, unknown>).__QUEST_CODER_HASHBURY_FIXTURE_SCENES__ = scenes;
@@ -201,25 +194,32 @@ for (const size of ["1920", "390"] as const) {
   });
 }
 
-test("a locked errand can't be started: map card, Quests page and the solve screen all refuse it", async ({ page }) => {
+test("a locked errand can't be started: map card, Quests page, the solve screen and the server all refuse it", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await inject(page, true);
+  // The backend's chain fixture is errand 2: locked until errand 1's boss (boss-hashbury-fixture) is cleared.
+  await inject(page, ["hashbury-fixture", "hashbury-chain-fixture"]);
   await signIn(page, `HbLock${Date.now() % 100000}`);
   await openMap(page);
-  const alchemy = page.getByRole("button", { name: "Hashbury, Boss 2, Fizzwick's Alchemy: Second Fixture Errand (client only), locked", exact: true });
+  const alchemy = page.getByRole("button", { name: "Hashbury, Boss 2, Fizzwick's Alchemy: Fixture Errand 2 (test only, chain), locked", exact: true });
   await expect(alchemy).toHaveCount(1);
+  await expect(page.getByTestId("hashbury-route")).toHaveCount(1);
   await alchemy.press("Enter");
-  const card = page.getByRole("dialog", { name: "Second Fixture Errand (client only)" });
+  const card = page.getByRole("dialog", { name: "Fixture Errand 2 (test only, chain)" });
   await expect(card.getByRole("button", { name: "Locked: clear Boss 1 first" })).toBeDisabled();
   await expect(card.getByTestId("hashbury-start")).toHaveCount(0);
   await page.goto("/quests");
   const row = page.locator(".mq-qtable tbody tr", { hasText: "Fixture A: Say One" }).nth(1);
   await expect(row).toHaveClass(/is-locked/);
   await expect(row).toContainText("Clear Boss 1");
-  await page.goto("/quest/hashbury-two-fixture-a");
+  await page.goto("/quest/hashbury-chain-fixture-a");
   await expect(page.getByLabel("Python solution editor")).toBeVisible();
   await expect(page.getByText("This quest is locked.")).toBeVisible();
   await expect(page.getByTestId("submit-button")).toBeDisabled();
+  await expect(page.getByTestId("story-strip")).toHaveCount(0);
+  // The server agrees (and is the authority): the same Submit is refused.
+  const refused = await page.request.post("/api/run", { data: { source: ANSWERS["hashbury-fixture-a"], packSlug: "hashbury-chain-fixture", challengeId: "hashbury-chain-fixture-a", mode: "submit" } });
+  expect(refused.status()).toBe(409);
+  expect((await refused.json()).code).toBe("prerequisite_locked");
 });
 
 test("worked example autoplay at Forest pacing, Pause freezes, keyboard, and axe on story + worked", async ({ page }) => {
