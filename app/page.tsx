@@ -71,7 +71,7 @@ import { LOG_WIDTH_DEFAULT, LOG_WIDTH_MIN, ResizeHandle } from "../components/so
 import { AttemptHistory, CasesPanel } from "../components/solve/results";
 import { PUBLIC_PACKS } from "../lib/public-packs";
 import { HASHBURY_FINALE_N, errandsFromPacks, hashburyKeys, hashburyStartTarget, hashburyStates, missingRequirements, type HashburyPackLike } from "../lib/hashbury-progress";
-import { canPractice, practiceClearText, practiceNotice, practiceOf, practiceRowReason, type PracticeFields } from "../components/solve/practice";
+import { canPractice, practiceClearDetail, practiceNotice, practiceOf, practiceRowReason, type PracticeFields } from "../components/solve/practice";
 import { hashburyScene } from "../content/teaching/hashbury";
 import { hashburyHandoff, hashburyPayoff } from "../lib/hashbury-scenes";
 import { HashburyPayoffPanel, HashburyStoryPicture, HashburyWorkedExample } from "../components/solve/hashbury-scene";
@@ -1781,6 +1781,8 @@ export default function Home() {
                     note: bossView?.status === "won" ? "The boss fell. Rewards are on the victory card." : bossMe?.submitted ? "You submitted. Press again to take it back; any edit resets every Submit." : "Party Submit: everyone presses Submit on the same code."
                   } : undefined}
                 />
+                {/* Phones: the combat log (with its notice) is below the editor, so practice is also said up here. */}
+                {userName && (isActiveLocked || resultPractice.practice) ? <p className="mq-notice-line mq-notice-line--gold sm:hidden" role="note" data-testid="practice-notice-phone"><PixelSprite name="lock" scale={2} /> <b>Practice:</b> {practiceNotice(practiceMissing, titleOfId).replace(/^Practice: /, "")}</p> : null}
                 {activeQuestionCard ? <PhoneQuestionStrip key={activeChallenge.id} card={activeQuestionCard} /> : null}
                 {inPartyFight && party.state?.party ? (
                   <BossTogether partyId={party.state.party.id} myName={userName ?? "You"} onText={setCode} onLeft={() => { void party.refresh(); setSurface("hub"); }}
@@ -1895,7 +1897,7 @@ export default function Home() {
               <div className="fixed bottom-24 left-1/2 z-40 w-[min(42rem,calc(100vw-2rem))] -translate-x-1/2" data-testid="practice-result">
                 <div className="mq-practice-result" role="status" aria-live="polite">
                   <p className="mq-practice-result__kicker">Practice · not counted</p>
-                  <p><b>✓ Every test passed.</b> {practiceClearText(practiceMissing, titleOfId).replace(/^Practice clear: every test passed, /, "But ")}</p>
+                  <p><b>✓ Every test passed.</b> {practiceClearDetail(practiceMissing, titleOfId)}</p>
                   <button type="button" className="mq-btn mq-btn--secondary mq-notch" onClick={() => { setResult(null); setSurface("questions"); }}>Back to Quests</button>
                 </div>
               </div>

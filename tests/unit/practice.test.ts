@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { canPractice, practiceClearText, practiceNotice, practiceOf, practiceRowReason, requirementName, requirementPhrase } from "../../components/solve/practice.ts";
+import { canPractice, practiceClearDetail, practiceClearText, practiceNotice, practiceOf, practiceRowReason, requirementName, requirementPhrase } from "../../components/solve/practice.ts";
 
 const titles: Record<string, string> = { "q-a": "Quest 1: Is It on the Wall?", "q-b": "Quest 2: Pin It Up", "boss-x": "Boss: The Forged Tickets", "q-c": "Third" };
 const titleOf = (id: string) => titles[id] ?? null;
@@ -24,7 +24,8 @@ test("notice, row reason and practice clear say it in words (is/are)", () => {
   assert.equal(practiceNotice(["boss-x"], titleOf), "Practice: no rewards or campaign progress until The Forged Tickets is cleared on the map.");
   assert.equal(practiceNotice(["q-a", "q-b"], titleOf), "Practice: no rewards or campaign progress until Is It on the Wall? and Pin It Up are cleared on the map.");
   assert.equal(practiceRowReason(["boss-x"], titleOf), "Locked on the map until The Forged Tickets is cleared · practice only, no rewards");
-  assert.match(practiceClearText(["boss-x"], titleOf), /^Practice clear: every test passed, but nothing is earned yet\. Come back when it's unlocked to earn it/);
+  assert.equal(practiceClearText(["boss-x"], titleOf), "Practice clear: every test passed, but nothing is earned yet. Come back when it's unlocked to earn it (clear The Forged Tickets on the map first).");
+  assert.equal(practiceClearDetail(["boss-x"], titleOf), "But nothing is earned yet. Come back when it's unlocked to earn it (clear The Forged Tickets on the map first).");
 });
 
 test("practice comes only from the server's response fields", () => {

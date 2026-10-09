@@ -42,7 +42,11 @@ export function practiceRowReason(missing: readonly string[], titleOf: (id: stri
 }
 /** After a practice Submit that passes (no payoff, tick, plate, rewards or handoff). */
 export function practiceClearText(missing: readonly string[], titleOf: (id: string) => string | null | undefined): string {
-  return `Practice clear: every test passed, but nothing is earned yet. Come back when it's unlocked to earn it (clear ${requirementPhrase(missing, titleOf)} on the map first).`;
+  return `Practice clear: every test passed, but ${practiceClearDetail(missing, titleOf).replace(/^But /, "")}`;
+}
+/** The practice result card's line under "Every test passed." */
+export function practiceClearDetail(missing: readonly string[], titleOf: (id: string) => string | null | undefined): string {
+  return `But nothing is earned yet. Come back when it's unlocked to earn it (clear ${requirementPhrase(missing, titleOf)} on the map first).`;
 }
 
 /** What the Run/Submit response says about practice (server truth); absent fields = not practice. */

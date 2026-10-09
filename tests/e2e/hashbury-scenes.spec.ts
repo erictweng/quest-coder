@@ -249,6 +249,9 @@ for (const size of ["1920", "390"] as const) {
     await expect(page).toHaveURL(/\/quest\/boss-hashbury-fixture$/);
     const notice = page.getByTestId("practice-notice");
     await expect(notice).toHaveText(/Practice: no rewards or campaign progress until Fixture A: Say One and Fixture B: On the Wall\? are cleared on the map\./);
+    if (phone) await expect(page.getByTestId("practice-notice-phone")).toBeInViewport();
+    else await expect(notice).toBeInViewport();
+    await expect(page.getByText("But but")).toHaveCount(0);
     await noOverflow(page, "practice notice");
     await shot(page, "9-practice-notice", size);
 
