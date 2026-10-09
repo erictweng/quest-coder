@@ -152,3 +152,35 @@ the errand chain). Their private packs sit in the CI bundle and are ignored unle
 `QUEST_CODER_TEST_PACKS=1`; the app serves them only with `QUEST_CODER_TEST_PACKS_DIR=<abs dir>[:<abs dir>]`
 (read at runtime; refused when `VERCEL_ENV=production`). `tests/api/hashbury-fixture.spec.ts` grades them through the
 real runner.
+
+## Scene player
+
+Each Hashbury question plays the approved Wave B scene model on the real solve screen:
+**story → coding → worked example → payoff → handoff**.
+
+- **Data:** `content/teaching/hashbury/<challengeId>.json` (schema v1; the contract is in that folder's README and in
+  `lib/hashbury-scenes.ts`), registered in `content/teaching/hashbury/index.ts`. The validator is fail closed (explicit
+  key allowlists at every level, SVG tag/attribute allowlist, no urls/scripts/markup, worked frames 5200 ms, final
+  `result` equal to `expected`, the worked example = the card's example). All 33 approved errand files pass it.
+- **Rendering:** `components/solve/hashbury-scene.tsx` turns drawings into React SVG elements (text as text nodes);
+  nothing from the data is parsed as markup. Moving objects follow the player's clock and are complete at 90 % of a
+  frame, so Pause/Back/Next stills are complete. Reduced motion: no Play, every frame a still.
+- **Story** uses the shared `StoryStrip` (scene controls, phone overlay, Escape/arrow keys) and plays once per quest per
+  browser; ▶ Story replays it. **Coding**: the scene `card` is the question card in the combat log, the Notebook and the
+  phone Question strip (`components/solve/question-source.ts`). **Worked example**: opt-in, public example only, never
+  clears anything; phone = dialog over the editor (focus trapped).
+- **Payoff** (`hashburyPayoff`): only for the runner's passing Submit of that quest. Teaching quest → tick; boss →
+  stamp + brass plate n of 9 (`hashburyKeys`, after the clear); errand 9's boss → also the Town Key. A boss's first
+  clear shows the finale cards first (card 3 is the town: plate and next errand), then the payoff.
+- **Handoff** (`hashburyHandoff`): Continue opens `handoff.nextId` when that quest is released (or previewed) and open;
+  otherwise it returns to the map.
+- **Map:** `app/page.tsx` builds `hashbury` states, the errand list (pack titles, LC labels, step rewards) and the
+  plates/Town Key from real progress (`lib/hashbury-progress.ts`); the card's Start goes to `hashburyStartTarget`.
+  Errand packs never join the region chain (`PACKS`). Locks everywhere use the server's rule (`missingRequirements`).
+- **Quests page:** Hashbury rows first, as Region 1, in campaign order (`hashburyQuestRows`).
+- **Previews:** `/?preview=hashbury` shows preview errands in that tab (like `/?preview=island`).
+- **Fixture e2e** (`tests/e2e/hashbury-scenes.spec.ts`, not in the default projects): build with
+  `NEXT_PUBLIC_QUEST_CODER_E2E_FIXTURES=1`, start the app with `QUEST_CODER_TEST_PACKS_DIR=<abs>/tests/fixtures/hashbury`
+  and the runner with `QUEST_CODER_TEST_PACKS=1`. The spec injects the server's public fixture pack and
+  `tests/fixtures/hashbury-scenes/*.json` with `addInitScript`; only that build reads them (Turbopack bundles a `require`
+  even behind a dead env check, so fixtures are never imported). Rebuild without the flag before shipping.

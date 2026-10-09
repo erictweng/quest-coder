@@ -20,8 +20,8 @@
 
 /* Payoff: inside the post-clear card, after a real passing Submit only. */
 .mq-hb-payoff { display: grid; gap: 8px; }
-.mq-hb-payoff .mq-hb-svg { max-height: 150px; }
-.mq-hb-payoff__earned, .mq-hb-payoff__handoff { margin: 0; }
+.mq-hb-payoff .mq-hb-svg { width: min(100%, 415px); max-height: 150px; }
+.mq-hb-payoff__caption, .mq-hb-payoff__earned, .mq-hb-payoff__handoff { margin: 0; }
 .mq-hb-payoff__handoff { color: var(--mq-parchment, #F3E9D2); font-style: italic; }
 .mq-hb-tick { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: 4px; background: #CDEBC9; color: #1C3A28; font-weight: 900; }
 .mq-hb-stamp { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: 4px; background: #B8323C; color: #FFF2CC; }

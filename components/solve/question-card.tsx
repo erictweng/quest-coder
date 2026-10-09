@@ -21,7 +21,7 @@ export function QuestionCard({ challenge, plain, flavour, detail, tone, testId, 
   const inputs = detail?.inputs ?? problem.inputs;
   const sayPlain = detail?.plain ?? plain;
   return <section className={`mq-question-card mq-question-card--${tone}`} data-testid={testId ?? (tone === "stone" ? "question-card" : "notebook-question-card")} aria-label="The question">
-    {flavour ? <p className="mq-question-card__flavour" data-testid="question-flavour">{flavour}</p> : null}
+    {flavour ? <p className="mq-question-card__flavour" data-testid="question-flavour">{withCode(flavour)}</p> : null}
     {sayPlain ? <p className="mq-question-card__plain" data-testid="question-plain"><b>In plain words:</b> {withCode(sayPlain)}</p> : null}
     <dl>
       {signature ? <div><dt>Write</dt><dd><code data-testid="question-signature" className={signature.includes("\n") ? "mq-question-card__block" : undefined}>{signature}</code></dd></div> : null}

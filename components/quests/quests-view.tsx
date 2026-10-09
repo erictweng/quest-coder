@@ -86,7 +86,7 @@ export function QuestsView({ rows, regions, onOpenQuest, filters, onFilters }: {
               {shown.map((row) => (
                 <tr key={row.id} className={row.state === "locked" ? "is-locked" : undefined}>
                   <th scope="row">{row.title}{row.state === "locked" && row.lockedReason ? <small>{row.lockedReason}</small> : null}</th>
-                  <td className="mq-hide-sm">{row.regionTitle}</td>
+                  <td className="mq-hide-sm">{row.regionLabel ? `${row.regionLabel} · ` : ""}{row.regionTitle}</td>
                   <td className="mq-hide-sm">{row.topic}</td>
                   <td className="mq-hide-sm"><DifficultyPips level={row.difficulty} /></td>
                   <td className="mq-hide-sm">{row.xp} XP · {row.gold} Gold{row.shards ? ` · ${row.shards} Shard` : ""}</td>
