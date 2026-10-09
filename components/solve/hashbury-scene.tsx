@@ -7,7 +7,23 @@ import {
   type HashburyAttr, type HashburyFrame, type HashburyPayoff, type HashburyPrimitive, type HashburyScene
 } from "../../lib/hashbury-scenes";
 import { withCode } from "./question-card";
-import { useStoryOverlay } from "./story-strip";
+
+const PHONE = "(max-width: 639px)";
+/**
+ * Phone = the worked example is a dialog over the editor. Read synchronously on mount (the example only ever mounts
+ * after a click, never during SSR): a first inline frame at 390px put the floating Quest Notebook button over the
+ * bottom of the scene for a moment (supervisor's phone nit). The overlay (z 60) sits above that button (z 55).
+ */
+function usePhoneOverlay() {
+  const [phone, setPhone] = useState(() => typeof window !== "undefined" && window.matchMedia(PHONE).matches);
+  useEffect(() => {
+    const media = window.matchMedia(PHONE);
+    const change = () => setPhone(media.matches);
+    change(); media.addEventListener("change", change);
+    return () => media.removeEventListener("change", change);
+  }, []);
+  return phone;
+}
 
 /** Data attribute names → React SVG props. Only the validated allowlist ever reaches here. */
 const PROP: Record<HashburyAttr, string> = {
@@ -71,9 +87,9 @@ export function HashburyStoryPicture({ frame, index, u }: { frame: HashburyFrame
  * Phones show it as a dialog over the editor (focus trapped, page behind inert), like the Tutorial/Forest example.
  */
 export function HashburyWorkedExample({ scene, onDone }: { scene: HashburyScene; onDone: () => void }) {
-  const overlay = useStoryOverlay();
+  const overlay = usePhoneOverlay();
   const reduced = useReducedMotion();
-  const [mounted, setMounted] = useState(false);
+  const [mounted, setMounted] = useState(() => typeof document !== "undefined");
   const [index, setIndex] = useState(0);
   const [u, setU] = useState(1);
   const [playing, setPlaying] = useState(false);
@@ -176,7 +192,7 @@ export function HashburyPayoffPanel({ scene, payoff }: { scene: HashburyScene; p
     <p className="mq-hb-payoff__earned" data-testid="hashbury-payoff-earned">
       {payoff.kind === "tick"
         ? <><span className="mq-hb-tick" aria-hidden="true">✓</span> Errand step ticked in your Ledger.</>
-        : <><span className="mq-hb-stamp" aria-hidden="true">★</span> Boss stamp · brass plate <b data-testid="hashbury-plate">{payoff.plate}</b> of {HASHBURY_PLATES} on the Cubby Wall.{payoff.townKey ? <> <b data-testid="hashbury-town-key">The Town Key is yours.</b></> : null}</>}
+        : <><span className="mq-hb-stamp" aria-hidden="true">★</span> Boss stamp · brass plate <b data-testid="hashbury-plate">{payoff.plate}</b> of {HASHBURY_PLATES} on the Cubby Wall.{payoff.townKey ? <> <b data-testid="hashbury-town-key">The Town Key is yours.</b></> : null}{payoff.kind === "finale" ? <> <b data-testid="hashbury-finale">Hashbury&apos;s last errand is done.</b></> : null}</>}
     </p>
     {payoff.kind === "tick" ? null : <HashburyPlates plates={payoff.plate ?? 0} townKey={payoff.townKey} compact />}
     <p className="mq-hb-payoff__handoff" data-testid="hashbury-handoff">{withCode(payoff.handoffCaption)}</p>

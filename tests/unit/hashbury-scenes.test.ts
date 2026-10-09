@@ -5,6 +5,7 @@ import {
   HASHBURY_WORKED_MS, exampleLine, hashburyHandoff, hashburyPayoff, motionAt, pythonValue, sameValue, sceneRegistry, validateHashburyScene,
   type HashburyScene
 } from "../../lib/hashbury-scenes.ts";
+import { HASHBURY_FINALE_N, hashburyKeys, type HashburyErrand } from "../../lib/hashbury-errands.ts";
 
 const FIXTURE_DIR = "tests/fixtures/hashbury-scenes";
 const CONTENT_DIR = "content/teaching/hashbury";
@@ -119,12 +120,28 @@ test("payoff only after a real passing Submit of this quest: tick, boss stamp + 
   const stamp = hashburyPayoff(boss, submit(boss.id), { isBoss: true, errand: 1, keys: keys(1) })!;
   assert.deepEqual([stamp.kind, stamp.plate, stamp.townKey], ["boss", 1, false]);
   assert.equal(hashburyPayoff(boss, submit(boss.id), { isBoss: true, errand: 4, keys: keys(4) })!.plate, 4);
-  // Errand 9's boss with the key earned is the finale; the key never appears without hashburyKeys saying so.
-  const finale = hashburyPayoff(boss, submit(boss.id), { isBoss: true, errand: 9, keys: keys(9, true) })!;
-  assert.deepEqual([finale.kind, finale.plate, finale.townKey], ["finale", 9, true]);
-  assert.equal(hashburyPayoff(boss, submit(boss.id), { isBoss: true, errand: 9, keys: keys(8, false) })!.townKey, false);
-  assert.equal(hashburyPayoff(boss, submit(boss.id), { isBoss: true, errand: 2, keys: keys(12, true) })!.kind, "boss", "only errand 9 is the finale");
+  // Plates and the Town Key come only from the backend's hashburyKeys: nine synthetic errands, real rule.
+  const errands: HashburyErrand[] = Array.from({ length: 9 }, (_, i) => ({ n: i + 1, packSlug: `e${i + 1}`, status: "released", title: `E${i + 1}`, lc: "", difficulty: "Easy",
+    steps: [{ challengeId: `q${i + 1}`, title: "q", isBoss: false, xp: 0, gold: 0, shards: 0 }, { challengeId: `b${i + 1}`, title: "b", isBoss: true, xp: 0, gold: 0, shards: 0 }] }));
+  const clearedUpTo = (n: number) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`b${i + 1}`, true]));
+  const ctxFor = (n: number) => { const cleared = clearedUpTo(n); return { isBoss: true, errand: n, keys: hashburyKeys(errands, cleared), keysWithout: hashburyKeys(errands, { ...cleared, [`b${n}`]: false }), finaleN: HASHBURY_FINALE_N }; };
+  const kinds = Array.from({ length: 9 }, (_, i) => { const p = hashburyPayoff(boss, submit(boss.id), ctxFor(i + 1))!; return [p.kind, p.plate, p.townKey]; });
+  assert.deepEqual(kinds, [
+    ["boss", 1, false], ["boss", 2, false], ["boss", 3, false], ["boss", 4, false], ["boss", 5, false], ["boss", 6, false], ["boss", 7, false],
+    ["key", 8, true],      // errand 8's boss earns the Town Key (Eric, 2026-10-09)
+    ["finale", 9, false]   // errand 9: the 9th plate and Ned's beat; the key was already earned, not shown again
+  ]);
+  // Replaying errand 8's boss later still shows the key it earned; no keysWithout = never claim a key.
+  assert.equal(hashburyPayoff(boss, submit(boss.id), ctxFor(8))!.townKey, true);
+  assert.equal(hashburyPayoff(boss, submit(boss.id), { isBoss: true, errand: 8, keys: keys(8, true) })!.townKey, false);
   assert.equal(hashburyPayoff(boss, submit(boss.id), { isBoss: true, errand: 2, keys: keys(12, true) })!.plate, 9, "plate is clamped to 1..9");
+});
+
+test("practice: a passing practice Submit never pays off (no tick, stamp, plate, key or handoff)", () => {
+  const [a, , boss] = fixtures;
+  assert.equal(hashburyPayoff(a, { ...submit(a.id), practice: true }, { isBoss: false, errand: 1, keys: keys(0) }), null);
+  assert.equal(hashburyPayoff(boss, { ...submit(boss.id), practice: true }, { isBoss: true, errand: 8, keys: keys(8, true), keysWithout: keys(7) }), null);
+  assert.notEqual(hashburyPayoff(a, { ...submit(a.id), practice: false }, { isBoss: false, errand: 1, keys: keys(0) }), null);
 });
 
 test("handoff: nextId when released and playable, else back to the hub", () => {

@@ -70,7 +70,8 @@ import { hasStoryIntro, hasStoryPanels, storySeenKey, STILL_U } from "../lib/sto
 import { LOG_WIDTH_DEFAULT, LOG_WIDTH_MIN, ResizeHandle } from "../components/solve/resize-handle";
 import { AttemptHistory, CasesPanel } from "../components/solve/results";
 import { PUBLIC_PACKS } from "../lib/public-packs";
-import { errandsFromPacks, hashburyKeys, hashburyStartTarget, hashburyStates, missingRequirements, type HashburyPackLike } from "../lib/hashbury-progress";
+import { HASHBURY_FINALE_N, errandsFromPacks, hashburyKeys, hashburyStartTarget, hashburyStates, missingRequirements, type HashburyPackLike } from "../lib/hashbury-progress";
+import { canPractice, practiceClearText, practiceNotice, practiceOf, practiceRowReason, type PracticeFields } from "../components/solve/practice";
 import { hashburyScene } from "../content/teaching/hashbury";
 import { hashburyHandoff, hashburyPayoff } from "../lib/hashbury-scenes";
 import { HashburyPayoffPanel, HashburyStoryPicture, HashburyWorkedExample } from "../components/solve/hashbury-scene";
@@ -97,7 +98,8 @@ import { backspaceEdit, colonEdit, enterEdit, shiftTabEdit, tabEdit, type Editor
 
 /** State only the server can change. Run and action responses return it so the client never computes it. */
 type ServerOwned = Pick<ProgressState, "version" | "cleared" | "solutionOpened" | "hintsOpened" | "reviews" | "rewards" | "startChoice"> & { activeDays?: Record<string, number> };
-type RunResponse = RunResult & { reward: RewardGrant | null; progress: ServerOwned };
+/** `practice`/`missing` (addendum 1): the question is locked on the map, so it was graded but nothing was recorded. */
+type RunResponse = RunResult & { reward: RewardGrant | null; progress: ServerOwned; practice?: boolean; missing?: string[] };
 /** Hint text and solutions the server has released for this player, keyed by challenge id. */
 type Revealed = { hints: Record<string, string[]>; solutions: Record<string, string> };
 
@@ -493,6 +495,17 @@ export default function Home() {
     const chain = hub.state === "locked" && !rowLock(id) && hbErrandLocked(id);
     return { id: hub.id, title: hub.title, brief: hub.brief, regionSlug: HASHBURY_QUESTS_REGION.slug, regionTitle: HASHBURY_QUESTS_REGION.title, topic: HASHBURY_QUESTS_REGION.topic, concepts: challenge.packConcepts, difficulty: difficultyOf(challenge.difficulty, challenge.isBoss), isBoss: challenge.isBoss, xp: step?.xp ?? hub.xp, gold: step?.gold ?? hub.gold, shards: step?.shards ?? hub.shards, tries: (progress.attempts[id] ?? []).length, state: hub.state, lockedReason: chain && errand ? `Clear Boss ${errand.n - 1} (${HASHBURY_BOSSES[errand.n - 2]?.title ?? "the previous errand"}) first` : hub.lockedReason };
   });
+  // Quests page = practice mode (addendum 1): every released region is listed (the fog is the map's and Campaigns'),
+  // and a locked row opens as practice. `practiceReasons` says why it is locked, in words.
+  const questsPageRows: QuestRow[] = [...hashburyRows, ...PACKS.flatMap((pack) => {
+    const at = discovered.findIndex((item) => item.slug === pack.slug);
+    if (at >= 0) return questRowsByPack[at];
+    return [...pack.quests, pack.boss].map((item): QuestRow => {
+      const challenge = CHALLENGE_BY_ID[item.id];
+      const hub = toHubQuest(challenge, progress, false, rowLock(item.id));
+      return { id: hub.id, title: hub.title, brief: hub.brief, regionSlug: pack.slug, regionTitle: pack.title, topic: pack.metadata.topic ?? pack.concepts[0] ?? "", concepts: pack.concepts, difficulty: difficultyOf(challenge.difficulty, challenge.isBoss), isBoss: challenge.isBoss, xp: hub.xp, gold: hub.gold, shards: hub.shards, tries: (progress.attempts[item.id] ?? []).length, state: hub.state, lockedReason: hub.lockedReason };
+    });
+  })];
   const campaignRegions: CampaignRegion[] = discovered.map((pack, index) => {
     const quests = questRowsByPack[index];
     return { slug: pack.slug, title: pack.title, topic: pack.metadata.topic ?? "", description: pack.metadata.shortDescription, concepts: pack.concepts, art: regionArt(pack.slug).tile, cleared: hubRegions[index].cleared, total: hubRegions[index].total, rewards: quests.reduce((sum, q) => ({ xp: sum.xp + q.xp, gold: sum.gold + q.gold, shards: sum.shards + q.shards }), { xp: 0, gold: 0, shards: 0 }), quests };
@@ -504,6 +517,10 @@ export default function Home() {
   };
   const bossName = (id: string) => (CHALLENGE_BY_ID[id]?.title ?? "the previous boss").replace(/^Boss:\s*/, "");
   const islandRows = islandModel.map((entry) => [...entry.pack.quests, entry.pack.boss].map((item) => islandQuestRow(entry.pack, item)));
+  const questsRowsAll = [...questsPageRows, ...islandRows.flat()];
+  const practiceReasons: Record<string, string> = Object.fromEntries(questsRowsAll
+    .filter((row) => CHALLENGE_BY_ID[row.id] && canPractice(row, Boolean(rowLock(row.id) && !rowLock(row.id)!.allowed)))
+    .map((row) => [row.id, practiceRowReason(missingOf(CHALLENGE_BY_ID[row.id], progress), titleOfId)]));
   const mapIsland: MapIsland | null = islandModel.length ? {
     name: TUTORIAL_ISLAND.name,
     label: TUTORIAL_ISLAND.label,
@@ -596,7 +613,9 @@ export default function Home() {
   // Helpers see the room's text but never save it as their own draft.
   const sharedGuest = inPartyFight || assistHelper;
   const [assistNote, setAssistNote] = useState<string | null>(null);
+  /** Locked on the map: the quest is practice (graded for real, earns nothing until it unlocks; the server decides). */
   const isActiveLocked = !partyClaim && !inPartyFight && !assistHelper && !isUnlocked(activeChallenge, progress);
+  const activeMissing = isActiveLocked ? missingOf(activeChallenge, progress) : [];
   // Party questline: this quest belongs to the running run (bosses excluded), so "what next" moves apply here.
   const inPartyRun = Boolean(userName && partyRun && partyRun.region === activeChallenge.packSlug && !activeChallenge.isBoss);
   const solvingOwn = Boolean(partyClaim && !partyClaim.cleared);
@@ -842,9 +861,15 @@ export default function Home() {
   const hashburyIntro = useMemo(() => activeHashbury ? activeHashbury.story.map((frame, i) => ({ picture: `hashbury:${activeHashbury.id}:${i}`, caption: frame.caption, ms: frame.ms })) : null, [activeHashbury]);
   const storyIntro = hashburyIntro ?? spunVaultIntro(activeChallenge.id) ?? festivalIntro(activeChallenge.id) ?? (hasStoryIntro(activeChallenge.story) ? activeChallenge.story.intro.beats : tutorialIntro(activeChallenge.id));
   const teachingClear = spunVaultPayoff(result) ?? tutorialClearCaption(result);
-  const onwardStory = tutorialOnwardStory(result);
+  // Practice is the server's verdict on the result (never trusted from the browser); before a result, the local lock.
+  const resultPractice = practiceOf(result as (RunResult & PracticeFields) | null);
+  const practiceMissing = resultPractice.missing.length ? resultPractice.missing : activeMissing;
+  const onwardStory = resultPractice.practice ? undefined : tutorialOnwardStory(result);
   // Hashbury payoff: only the real passing Submit of this quest (keys are read from progress after the clear).
-  const hbPayoff = hashburyPayoff(activeHashbury, result, { isBoss: activeChallenge.isBoss, errand: HB_ERRAND_BY_CHALLENGE.get(activeChallenge.id)?.n ?? null, keys: hbKeys });
+  const hbPayoff = hashburyPayoff(activeHashbury, result as (RunResult & PracticeFields) | null, {
+    isBoss: activeChallenge.isBoss, errand: HB_ERRAND_BY_CHALLENGE.get(activeChallenge.id)?.n ?? null, keys: hbKeys, finaleN: HASHBURY_FINALE_N,
+    keysWithout: hashburyKeys(hbErrands, { ...progress.cleared, [activeChallenge.id]: false })
+  });
   const hbNextTitle = hbPayoff && CHALLENGE_BY_ID[hbPayoff.nextId] && hashburyHandoff(hbPayoff.nextId, (id) => hbVisible(id) && isUnlocked(CHALLENGE_BY_ID[id], progress)).to === "quest" ? CHALLENGE_BY_ID[hbPayoff.nextId].title : null;
   useEffect(() => {
     if (surface !== "solve" || !activeChallenge.isBoss || isActiveLocked || progress.cleared[activeChallenge.id] || sessionLoading || storyIntro) return;
@@ -1046,10 +1071,8 @@ export default function Home() {
 
   const submit = useCallback(async (mode: "run" | "submit" = "run") => {
     if (runInFlightRef.current || !userName || sessionLoading) return;
-    if (isActiveLocked) {
-      setRunError("This challenge is locked. Clear the prerequisite quests first.");
-      return;
-    }
+    // Locked on the map = practice: still graded for real; the server returns `practice` and records nothing.
+    const practiceNow = isActiveLocked;
     runInFlightRef.current = true;
     setStoryOpen(false);
     setWorkedOpen(false);
@@ -1092,7 +1115,7 @@ export default function Home() {
             setRanSource(code);
             setCursor(0);
           }
-          recordAttempt(attemptFromResult(outcome.result, context));
+          if (!practiceNow) recordAttempt(attemptFromResult(outcome.result, context));
           return;
         }
       }
@@ -1120,6 +1143,8 @@ export default function Home() {
         setCursor(0);
         // The clear's moment: pop-ups, level up, boss finale. After a Submit animation it waits for the end + a hold.
         const celebrate = () => {
+        // Practice: the verdict shows, but no clear moment, rewards, toasts, finale or payoff.
+        if (runResult.practice) return;
         if (runResult.passed && mode === "submit") {
           setPassMoment(true);
           setCompletionAssistance(runResult.progress.solutionOpened[context.challengeId]
@@ -1192,7 +1217,8 @@ export default function Home() {
           celebrate();
         }
       }
-      recordAttempt(attemptFromResult(runResult, context));
+      // Practice runs leave no attempt (attempts feed tries, streak and activity): addendum 1.
+      if (!practiceNow && !runResult.practice) recordAttempt(attemptFromResult(runResult, context));
     } catch (error) {
       if (isAbortError(error) || !requestIsCurrent(generation)) return;
       const message = error instanceof Error ? error.message : "Unknown run error";
@@ -1202,7 +1228,7 @@ export default function Home() {
       }
       // A failed bridge call is still an attempt the player made; keep it in the history so the
       // Log tab never silently stays empty after Run basic / Submit all.
-      recordAttempt(attemptFromFailure(message, context));
+      if (!practiceNow) recordAttempt(attemptFromFailure(message, context));
     } finally {
       endRequest(controller);
       if (requestIsCurrent(generation)) {
@@ -1726,7 +1752,7 @@ export default function Home() {
             onViewOnMap={(slug) => { setMapFocus(slug); setSurface("hub"); }}
           />
         ) : surface === "questions" ? (
-          <QuestsView rows={[...hashburyRows, ...questRowsByPack.flat(), ...islandRows.flat()]} regions={[...(hashburyRows.length ? [{ slug: HASHBURY_QUESTS_REGION.slug, title: `${HASHBURY_QUESTS_REGION.label} · ${HASHBURY_QUESTS_REGION.title}` }] : []), ...discovered.map((pack) => ({ slug: pack.slug, title: pack.title })), ...islandModel.map((entry) => ({ slug: entry.pack.slug, title: `${TUTORIAL_ISLAND.name} · ${entry.pack.title}` }))]} onOpenQuest={selectChallenge} filters={questFilters} onFilters={setQuestFilters} />
+          <QuestsView rows={questsRowsAll} practice={practiceReasons} regions={[...(hashburyRows.length ? [{ slug: HASHBURY_QUESTS_REGION.slug, title: `${HASHBURY_QUESTS_REGION.label} · ${HASHBURY_QUESTS_REGION.title}` }] : []), ...PACKS.map((pack) => ({ slug: pack.slug, title: pack.title })), ...islandModel.map((entry) => ({ slug: entry.pack.slug, title: `${TUTORIAL_ISLAND.name} · ${entry.pack.title}` }))]} onOpenQuest={selectChallenge} filters={questFilters} onFilters={setQuestFilters} />
         ) : (
           <section className="one-question-workspace relative min-h-[calc(100vh-4rem)] pb-20 xl:min-h-0 xl:pb-0" aria-label="Full-screen compiler workspace">
             <section ref={solveRowRef} inert={questNotebookOpen && notebookDocked ? true : undefined} className="mq-solve-grid grid grid-cols-1 gap-3" style={{ ["--log-w" as string]: `${logWidth}px` }} aria-label="Code editor">
@@ -1735,7 +1761,7 @@ export default function Home() {
                 <ActionBar
                   title={activeChallenge.title}
                   isBoss={activeChallenge.isBoss}
-                  disabled={sessionLoading || isRunning || isActiveLocked || !userName}
+                  disabled={sessionLoading || isRunning || !userName}
                   running={isRunning}
                   readying={isRunning && browserRunStatus === "loading"}
                   resetConfirmOpen={resetConfirmOpen}
@@ -1786,7 +1812,7 @@ export default function Home() {
                 ) : null}
                 notices={<>
                   {(activeChallenge.id === BRAMBLEHORN_ID || activeTeaching || activeVaultTeaching || activeHashbury) && !storyOpen && !workedOpen ? <button ref={workedButton} type="button" className="mq-btn mq-btn--secondary mq-story__btn" data-testid="open-worked-example" onClick={() => { setPlaying(false); setWorkedOpen(true); }}>{workedSeen ? "Replay worked example" : "Worked example"}</button> : null}
-                  {!userName ? <p className="mq-notice-line mq-notice-line--gold" data-testid="signed-out-prompt"><b>Sign in to run code.</b> {authProvider === "supabase" ? "Use Sign in with Google in the top bar" : "Enter a display name in the top bar"}; your drafts and clears are saved to that account.</p> : isActiveLocked ? <p className="mq-notice-line"><PixelSprite name="lock" scale={2} /> This quest is locked. {LOCKED_REASON}.</p> : null}
+                  {!userName ? <p className="mq-notice-line mq-notice-line--gold" data-testid="signed-out-prompt"><b>Sign in to run code.</b> {authProvider === "supabase" ? "Use Sign in with Google in the top bar" : "Enter a display name in the top bar"}; your drafts and clears are saved to that account.</p> : isActiveLocked || resultPractice.practice ? <p className="mq-notice-line mq-notice-line--gold" role="note" data-testid="practice-notice"><PixelSprite name="lock" scale={2} /> <b>Practice:</b> {practiceNotice(practiceMissing, titleOfId).replace(/^Practice: /, "")}</p> : null}
                   {partyClaim ? <p className="mq-notice-line mq-notice-line--gold mq-party-quest-note" data-testid="party-quest-note"><b>⚔ Party quest.</b> {partyIsLeader ? "Your clear counts for the whole party." : `Your clear counts in ${partyLeaderName ?? "the leader"}'s world. You get the rewards if you haven't earned them for this quest yet.`}</p> : null}
                   {assistHelper && assistRoom ? <p className="mq-notice-line mq-notice-line--gold" data-testid="assist-note-solve"><b>✚ Assisting {assistRoom.ownerName}.</b> Only {assistRoom.ownerName} can submit; they get the rewards. Run basic runs the shared code in your browser.</p> : null}
                   {assistRole === "owner" && assistRoom?.helpers.length ? <p className="mq-notice-line mq-notice-line--gold" data-testid="assist-owner-note"><b>✚ {assistRoom.helpers.map((h) => h.name).join(" & ")} {assistRoom.helpers.length === 1 ? "is" : "are"} helping.</b> Your Submit sends the shared code; the clear and the rewards are yours.</p> : null}
@@ -1802,7 +1828,7 @@ export default function Home() {
                   {runError ? <p className="mq-notice-line mq-notice-line--sapphire" role="alert">{runError}</p> : null}
                   {sourceBlock ? <p className="mq-notice-line mq-notice-line--sapphire" role="alert" data-testid="source-blocked" data-line={sourceBlock.block.line} data-col={sourceBlock.block.col}>{describeBlock(sourceBlock.block)}</p> : null}
                   {result && !resultMatchesCode ? <p className="mq-notice-line mq-notice-line--amethyst" role="status"><b>Previous run.</b> The editor has changed; run the current code to refresh this result.</p> : null}
-                  {result?.passed && result.execution.mode === "run" && resultMatchesCode ? <p className="mq-notice-line mq-notice-line--emerald" role="status"><b>Basic checks passed.</b> Submit all to clear this quest and unlock the next stage.</p> : null}
+                  {result?.passed && result.execution.mode === "run" && resultMatchesCode ? <p className="mq-notice-line mq-notice-line--emerald" role="status"><b>Basic checks passed.</b> {isActiveLocked ? "Submit grades every test as practice; nothing is earned until it unlocks." : "Submit all to clear this quest and unlock the next stage."}</p> : null}
                 </>}
               >
                 {storyOpen && storyIntro && !festivalCinema ? <StoryStrip key={activeChallenge.id} sceneControls={Boolean(activeHashbury) || Boolean(activeVaultTeaching) || Boolean(activeFestival) || activeChallenge.packSlug === "forest-of-patience-climbing-stairs"} title={activeChallenge.title.replace(/^Boss:\s*/, "")} beats={storyIntro} onDone={() => setStoryOpen(false)} formatCaption={activeHashbury ? withCode : undefined} renderPicture={activeHashbury ? (index, u) => <HashburyStoryPicture frame={activeHashbury.story[index]} index={index} u={u} /> : activeVaultTeaching ? (index, u) => <SpunVaultScene frame={activeVaultTeaching.opening[index]} previous={activeVaultTeaching.opening[Math.max(0, index - 1)]} u={Math.min(1, u / STILL_U)} /> : activeFestival ? (index, u) => <FestivalPicture id={activeFestival.id} index={index} scene={activeFestival.openingScenes[index]} u={u} /> : activeTeaching ? (index, u) => <TutorialTeachingScene visual={activeTeaching.story[index].visual} caption={activeTeaching.story[index].caption} u={u} /> : undefined} /> : null}
@@ -1844,7 +1870,7 @@ export default function Home() {
 
             {activeFestival && !storyOpen && !workedOpen ? <div className="flex flex-wrap gap-2">
               {activeChallenge.id === FESTIVAL_FIRST_ID ? <button className="mq-btn mq-btn--secondary" onClick={() => setFestivalCinema("arrival")}>Replay island arrival</button> : null}
-              {festivalDepartureEligible(result) && !revealPending && !finale ? <button className="mq-btn mq-btn--secondary" onClick={() => { departureNextRef.current = null; setFestivalCinema("departure"); }}>Replay departure</button> : null}
+              {festivalDepartureEligible(result) && !resultPractice.practice && !revealPending && !finale ? <button className="mq-btn mq-btn--secondary" onClick={() => { departureNextRef.current = null; setFestivalCinema("departure"); }}>Replay departure</button> : null}
             </div> : null}
             {festivalCinema ? <FestivalCinematic key={festivalCinema} mode={festivalCinema} onDone={() => { const next = departureNextRef.current; departureNextRef.current = null; setFestivalCinema(null); next?.(); }} /> : null}
             {onwardStory && resultMatchesCode && !revealPending && !finale ? <aside className="mq-notice-line" data-testid="tutorial-onward-story"><b>Story · after the result</b><p>{onwardStory}</p><p>Computed result remains {'""'}.</p></aside> : null}
@@ -1865,7 +1891,16 @@ export default function Home() {
               moveToNextQuest();
               if (next) setSelectedPackSlug(next.slug);
             }} /> : null}
-            {result?.passed && result.execution.mode === "submit" && resultMatchesCode && !finale && !festivalCinema && !revealPending && !inPartyFight ? <div inert={questNotebookOpen && notebookDocked ? true : undefined} className={`fixed bottom-24 left-1/2 z-40 w-[min(42rem,calc(100vw-2rem))] ${FOREST_CLEAR_CAPTIONS[activeChallenge.id] || activeTeaching || activeVaultTeaching || activeHashbury ? "mq-forest-completion" : "-translate-x-1/2"}`} data-testid="completion-floating-panel">{hbPayoff && activeHashbury
+            {result?.passed && result.execution.mode === "submit" && resultMatchesCode && resultPractice.practice && !revealPending ? (
+              <div className="fixed bottom-24 left-1/2 z-40 w-[min(42rem,calc(100vw-2rem))] -translate-x-1/2" data-testid="practice-result">
+                <div className="mq-practice-result" role="status" aria-live="polite">
+                  <p className="mq-practice-result__kicker">Practice · not counted</p>
+                  <p><b>✓ Every test passed.</b> {practiceClearText(practiceMissing, titleOfId).replace(/^Practice clear: every test passed, /, "But ")}</p>
+                  <button type="button" className="mq-btn mq-btn--secondary mq-notch" onClick={() => { setResult(null); setSurface("questions"); }}>Back to Quests</button>
+                </div>
+              </div>
+            ) : null}
+            {result?.passed && result.execution.mode === "submit" && resultMatchesCode && !resultPractice.practice && !finale && !festivalCinema && !revealPending && !inPartyFight ? <div inert={questNotebookOpen && notebookDocked ? true : undefined} className={`fixed bottom-24 left-1/2 z-40 w-[min(42rem,calc(100vw-2rem))] ${FOREST_CLEAR_CAPTIONS[activeChallenge.id] || activeTeaching || activeVaultTeaching || activeHashbury ? "mq-forest-completion" : "-translate-x-1/2"}`} data-testid="completion-floating-panel">{hbPayoff && activeHashbury
               ? <CompletionMoment showFireworks={passMoment} reward={recentReward} isBoss={activeChallenge.isBoss} assisted={completionAssistance} nextTitle={hbNextTitle} nextLabel={hbNextTitle ? `Continue: ${hbNextTitle.replace(/^(Quest \d+|Boss):\s*/, "")}` : "Back to the map"} onNext={() => hashburyContinue(hbPayoff.nextId)} party={inPartyRun ? partyMoves("What next?", activeChallenge.id) : undefined}><HashburyPayoffPanel scene={activeHashbury} payoff={hbPayoff} /></CompletionMoment>
               : <CompletionMoment storyCaption={teachingClear ?? FOREST_CLEAR_CAPTIONS[activeChallenge.id]} showFireworks={passMoment} reward={recentReward} isBoss={activeChallenge.isBoss} assisted={completionAssistance} nextTitle={nextChallenge?.title ?? null} onNext={moveToNextQuest} party={inPartyRun ? partyMoves("What next?", activeChallenge.id) : undefined} />}</div> : null}
 
@@ -1876,7 +1911,7 @@ export default function Home() {
                 dialogRef={notebookRef}
                 onKeyDown={handleNotebookKeyDown}
                 title={activeChallenge.title}
-                subtitle={`${activePack.title} · ${isActiveLocked ? "locked" : activeChallenge.isBoss ? "boss fight" : "available"}`}
+                subtitle={`${activePack.title} · ${isActiveLocked ? "practice (locked on the map)" : activeChallenge.isBoss ? "boss fight" : "available"}`}
                 onClose={closeNotebook}
                 path={journalPath}
                 onSelect={selectChallenge}
@@ -1944,11 +1979,14 @@ function helperLock(owner: string, what: string) { return `Only ${owner} can ope
  * is released. With no Hashbury pack released it is the old rule (requiresQuestIds), except that a quest already
  * cleared stays open.
  */
-function isUnlocked(challenge: Challenge, progress: ProgressState) {
+function missingOf(challenge: Challenge, progress: ProgressState): string[] {
   const pack = PACK_BY_SLUG[challenge.packSlug];
-  if (!pack) return challenge.unlock.requiresQuestIds.every((id) => progress.cleared[id]);
-  return missingRequirements(pack as unknown as HashburyPackLike, challenge, ALL_PACKS as unknown as HashburyPackLike[], progress.cleared).length === 0;
+  if (!pack) return challenge.unlock.requiresQuestIds.filter((id) => !progress.cleared[id]);
+  return missingRequirements(pack as unknown as HashburyPackLike, challenge, ALL_PACKS as unknown as HashburyPackLike[], progress.cleared);
 }
+function isUnlocked(challenge: Challenge, progress: ProgressState) { return missingOf(challenge, progress).length === 0; }
+/** A requirement ID's title for practice wording (components/solve/practice.ts). */
+const titleOfId = (id: string) => CHALLENGE_BY_ID[id]?.title ?? null;
 function collectVars(events: TimelineEvent[], cursor: number) { const vars: Record<string, unknown> = {}; for (let i = 0; i <= cursor && i < events.length; i += 1) Object.assign(vars, events[i].vars ?? {}); return vars; }
 function normalizeProgress(value: unknown): ProgressState {
   if (!value || typeof value !== "object") return EMPTY_PROGRESS;

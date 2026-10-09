@@ -207,30 +207,35 @@ export function motionAt(m: HashburyMotion, u: number, reduced: boolean): [numbe
 
 // ── payoff and handoff ─────────────────────────────────────────────────────────────────────────────
 
-export type HashburySubmit = { questId: string; passed: boolean; execution: { mode?: string } } | null | undefined;
+export type HashburySubmit = { questId: string; passed: boolean; execution: { mode?: string }; practice?: boolean } | null | undefined;
 export type HashburyKeys = { plates: number; townKey: boolean };
 export type HashburyPayoff = {
-  kind: "tick" | "boss" | "finale";
+  /** tick = teaching quest; boss = stamp + plate; key = the boss whose clear earned the Town Key; finale = the last errand. */
+  kind: "tick" | "boss" | "key" | "finale";
   caption: string;
   handoffCaption: string;
   nextId: string;
   /** Boss clears: the brass plate number on the Cubby Wall (cleared bosses, from hashburyKeys), of 9. */
   plate?: number;
-  /** The finale: the Town Key (hashburyKeys.townKey). */
+  /** This clear earned the Town Key (hashburyKeys flips to true because of it). */
   townKey: boolean;
 };
 
 /**
- * The payoff exists only for the real runner's passing Submit of THIS quest. Run, a failed Submit, a stale result
- * or the worked example never produce it. Teaching quests get a tick; a boss gets a stamp and its brass plate; the
- * finale (errand 9's boss) also gets the Town Key. `keys` must be computed from progress AFTER the clear.
+ * The payoff exists only for the real runner's passing, non-practice Submit of THIS quest. Run, a failed Submit, a
+ * practice Submit (question still locked on the map), a stale result or the worked example never produce it.
+ * Teaching quests get a tick; a boss gets a stamp and its brass plate. The Town Key is never hard-coded to an errand:
+ * it shows when `keys` (hashburyKeys after the clear) has it and `keysWithout` (hashburyKeys with this boss uncleared)
+ * does not, i.e. this boss is the one that earns it (errand 8, Eric 2026-10-09). `finale` = the last errand's boss
+ * (the 9th plate and Ned's beat).
  */
-export function hashburyPayoff(scene: HashburyScene | undefined, result: HashburySubmit, ctx: { isBoss: boolean; errand: number | null; keys: HashburyKeys }): HashburyPayoff | null {
-  if (!scene || !result?.passed || result.execution.mode !== "submit" || result.questId !== scene.id) return null;
-  const finale = ctx.isBoss && ctx.errand === HASHBURY_PLATES && ctx.keys.townKey;
+export function hashburyPayoff(scene: HashburyScene | undefined, result: HashburySubmit, ctx: { isBoss: boolean; errand: number | null; keys: HashburyKeys; keysWithout?: HashburyKeys; finaleN?: number }): HashburyPayoff | null {
+  if (!scene || !result?.passed || result.practice || result.execution.mode !== "submit" || result.questId !== scene.id) return null;
   const base = { caption: scene.payoff.caption, handoffCaption: scene.handoff.caption, nextId: scene.handoff.nextId };
   if (!ctx.isBoss) return { ...base, kind: "tick", townKey: false };
-  return { ...base, kind: finale ? "finale" : "boss", plate: Math.max(1, Math.min(HASHBURY_PLATES, ctx.keys.plates)), townKey: finale };
+  const townKey = ctx.keys.townKey && ctx.keysWithout?.townKey === false;
+  const finale = ctx.errand !== null && ctx.errand === (ctx.finaleN ?? HASHBURY_PLATES);
+  return { ...base, kind: finale ? "finale" : townKey ? "key" : "boss", plate: Math.max(1, Math.min(HASHBURY_PLATES, ctx.keys.plates)), townKey };
 }
 
 /** Continue goes to `nextId` when that quest is released and open for this player; otherwise back to the hub. */
