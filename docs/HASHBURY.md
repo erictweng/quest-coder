@@ -118,8 +118,23 @@ grading tests (reference passes, wrong answers fail), and the hashbury/forest/va
 
 **What you get for free:** map state (`hashburyStates`), Start/Continue target (`hashburyStartTarget`), plates and the
 Town Key (`hashburyKeys`: plates = cleared errand bosses, Town Key = errand 8's boss, per the B12 spine; errand 9 adds the 9th plate), Quests-page rows
-(`hashburyQuestRows`), server-enforced unlocks (`/api/run`, `/api/progress`), rewards from the pack (no DB change),
-and for errand 9 the Spun Vault switch.
+(`hashburyQuestRows`), server-computed locks (`/api/run` grades a locked question as practice, see below), rewards from
+the pack (no DB change), and for errand 9 the Spun Vault switch.
+
+**Practice mode (Eric, 2026-10-09).** The campaign map keeps its locks, but every question in every region (Hashbury,
+Forest, Vault, Tutorial Island) can be opened from the Quests page. A question the player's campaign still has locked is
+graded normally by `/api/run` (real runner, real verdict) and the response carries `practice: true` plus `missing` (the
+unmet requirement ids, computed on the server from its own `cleared`). A practice Run/Submit writes nothing: no clear,
+no XP / gold / shards / skill XP, no plate or Town Key, no review schedule, no activity or streak day, and so no unlock
+of later questions or errands. Once the question unlocks it is still uncleared and has to be solved again for credit.
+Hints and Show solution stay open in practice (`/api/progress` `open_hint` / `open_solution`): they only reveal text,
+and the reveal still applies the usual hint/solution multipliers when the question is later solved for credit. Saved
+code, notes and the attempt log are the player's own (client-owned) and credit nothing. A party claim is not practice
+(party C3: a member's claimed quest counts in the leader's world). The decision lives in one pure function,
+`creditPlan` in `lib/progress-practice.ts`, which the run route asks before every write; `isPractice(pack, challenge,
+packs, cleared)` in `lib/hashbury-progress.ts` gives the browser the same answer for labels. The run contract rejects
+any extra request field, so a browser can't send `practice: false`. The old `409 prerequisite_locked` is gone for
+Run/Submit and for help.
 
 **Test-only fixture** (never registered or bundled): `tests/fixtures/hashbury/hashbury-fixture.json` (n = 1, preview,
 `hashbury-fixture-a`, `hashbury-fixture-b`, `boss-hashbury-fixture`) and `tests/fixtures/hashbury-chain/` (n = 2, for
