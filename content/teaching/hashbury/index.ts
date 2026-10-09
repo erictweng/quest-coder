@@ -15,8 +15,9 @@ const SCENES: unknown[] = [
 /**
  * Non-production fixture scenes (tests/fixtures/hashbury-scenes/) never enter any bundle: Turbopack bundles a
  * `require` even inside a dead env branch (checked: it did), so the UI e2e injects them instead. Only a build made
- * with NEXT_PUBLIC_QUEST_CODER_E2E_FIXTURES=1 reads the injected list (the variable is inlined, so in every other
- * build this whole branch is the constant `[]`). Injected data goes through the same fail-closed validator.
+ * with NEXT_PUBLIC_QUEST_CODER_E2E_FIXTURES=1 reads the injected list; in every other build the variable is undefined
+ * (Turbopack leaves the check in the chunk, it can never be true), so only this global's name ships, never data.
+ * Injected data goes through the same fail-closed validator.
  */
 export const FIXTURE_SCENES_GLOBAL = "__QUEST_CODER_HASHBURY_FIXTURE_SCENES__";
 const FIXTURE: unknown[] = process.env.NEXT_PUBLIC_QUEST_CODER_E2E_FIXTURES === "1" && typeof window !== "undefined"
