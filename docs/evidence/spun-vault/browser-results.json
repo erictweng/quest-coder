@@ -1,0 +1,227 @@
+{
+  "stats": {
+    "startTime": "2026-10-09T01:51:31.424Z",
+    "duration": 755321.452,
+    "expected": 43,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "tests": [
+    {
+      "project": "vault-teaching-desktop",
+      "title": "all four: public scenes, same cards, gated Source, no earned progress and responsive stills",
+      "status": "expected"
+    },
+    {
+      "project": "vault-teaching-desktop",
+      "title": "independent Story and Worked clocks move actual objects, freeze on Pause and preserve seen drafts",
+      "status": "expected"
+    },
+    {
+      "project": "vault-teaching-desktop",
+      "title": "editing after a recorded failing Submit retains the shared question above stale failure details",
+      "status": "expected"
+    },
+    {
+      "project": "vault-teaching-desktop",
+      "title": "vault-keepers-ledger: real Run/Submit, actual-code replay, clean earned payoff and next starter",
+      "status": "expected"
+    },
+    {
+      "project": "vault-teaching-desktop",
+      "title": "vault-find-the-seam: real Run/Submit, actual-code replay, clean earned payoff and next starter",
+      "status": "expected"
+    },
+    {
+      "project": "vault-teaching-desktop",
+      "title": "vault-smooth-stretch: real Run/Submit, actual-code replay, clean earned payoff and next starter",
+      "status": "expected"
+    },
+    {
+      "project": "vault-teaching-desktop",
+      "title": "boss-mimic-king: real Run/Submit, actual-code replay, clean earned payoff and next starter",
+      "status": "expected"
+    },
+    {
+      "project": "vault-teaching-phone",
+      "title": "all four: public scenes, same cards, gated Source, no earned progress and responsive stills",
+      "status": "expected"
+    },
+    {
+      "project": "vault-teaching-phone",
+      "title": "independent Story and Worked clocks move actual objects, freeze on Pause and preserve seen drafts",
+      "status": "expected"
+    },
+    {
+      "project": "vault-teaching-phone",
+      "title": "editing after a recorded failing Submit retains the shared question above stale failure details",
+      "status": "expected"
+    },
+    {
+      "project": "vault-teaching-phone",
+      "title": "vault-keepers-ledger: real Run/Submit, actual-code replay, clean earned payoff and next starter",
+      "status": "expected"
+    },
+    {
+      "project": "vault-teaching-phone",
+      "title": "vault-find-the-seam: real Run/Submit, actual-code replay, clean earned payoff and next starter",
+      "status": "expected"
+    },
+    {
+      "project": "vault-teaching-phone",
+      "title": "vault-smooth-stretch: real Run/Submit, actual-code replay, clean earned payoff and next starter",
+      "status": "expected"
+    },
+    {
+      "project": "vault-teaching-phone",
+      "title": "boss-mimic-king: real Run/Submit, actual-code replay, clean earned payoff and next starter",
+      "status": "expected"
+    },
+    {
+      "project": "vault-neighbours",
+      "title": "worked example 1920: stills, controls, success-only finale and submitted handoff",
+      "status": "expected"
+    },
+    {
+      "project": "vault-neighbours",
+      "title": "worked example 390: stills, controls, success-only finale and submitted handoff",
+      "status": "expected"
+    },
+    {
+      "project": "vault-neighbours",
+      "title": "worked example keyboard loop, Done, focus restoration and idle persistence",
+      "status": "expected"
+    },
+    {
+      "project": "vault-neighbours",
+      "title": "optional Play advances naturally, Pause freezes motion, Replay resets",
+      "status": "expected"
+    },
+    {
+      "project": "vault-neighbours",
+      "title": "Forest quest transitions appear after Submit, never basic Run; Mallow shows the cheapest climb",
+      "status": "expected"
+    },
+    {
+      "project": "vault-neighbours",
+      "title": "patience-pip-nests: opening scenes can be revisited and paused",
+      "status": "expected"
+    },
+    {
+      "project": "vault-neighbours",
+      "title": "patience-ulla-moths: opening scenes can be revisited and paused",
+      "status": "expected"
+    },
+    {
+      "project": "vault-neighbours",
+      "title": "patience-mallow-thorns: opening scenes can be revisited and paused",
+      "status": "expected"
+    },
+    {
+      "project": "vault-neighbours",
+      "title": "boss-old-bramblehorn: opening scenes can be revisited and paused",
+      "status": "expected"
+    },
+    {
+      "project": "vault-neighbours",
+      "title": "reduced motion keeps Forest scenes still and keyboard navigation works",
+      "status": "expected"
+    },
+    {
+      "project": "vault-neighbours",
+      "title": "opening a quest starts fresh; Continue picks the last attempt back up, even after a reload",
+      "status": "expected"
+    },
+    {
+      "project": "vault-neighbours",
+      "title": "Replay on a cleared quest opens a fresh editor, and the earlier Submit is still in the Log",
+      "status": "expected"
+    },
+    {
+      "project": "vault-neighbours",
+      "title": "Dukes completed SVG marks and counter remain separated on the real solve screen",
+      "status": "expected"
+    },
+    {
+      "project": "vault-neighbours",
+      "title": "returning browser receives new arrival without replaying a seen quest intro or resetting earned state",
+      "status": "expected"
+    },
+    {
+      "project": "vault-neighbours",
+      "title": "festival arrival and story share a pausable clock, keyboard navigation, stills and no progress",
+      "status": "expected"
+    },
+    {
+      "project": "vault-neighbours",
+      "title": "all28: integrated semantic frames, Notebook, gate, no progress, overflow and errors",
+      "status": "expected"
+    },
+    {
+      "project": "vault-neighbours",
+      "title": "phone Question strip: above the editor, same card as the combat log, remembered per session",
+      "status": "expected"
+    },
+    {
+      "project": "vault-neighbours",
+      "title": "keyboard, reduced motion, pause, focus return, persistence and idle saves",
+      "status": "expected"
+    },
+    {
+      "project": "vault-neighbours",
+      "title": "all28: only real passing Submit clears and shows each approved payoff",
+      "status": "expected"
+    },
+    {
+      "project": "vault-neighbours",
+      "title": "fight together: shared live editing, cursors, pings, leaving",
+      "status": "expected"
+    },
+    {
+      "project": "vault-neighbours",
+      "title": "shared Submit: everyone submits, an edit resets, a failed grade resets, a win pays each fighter once",
+      "status": "expected"
+    },
+    {
+      "project": "vault-neighbours",
+      "title": "the vault is locked until Old Bramblehorn falls, then each quest is graded with lockpicks",
+      "status": "expected"
+    },
+    {
+      "project": "vault-neighbours",
+      "title": "the Mimic King's two-chest trap catches a strict comparison",
+      "status": "expected"
+    },
+    {
+      "project": "vault-neighbours",
+      "title": "the vault stays under the fog until Old Bramblehorn falls, then appears on the map, Campaigns and Quests",
+      "status": "expected"
+    },
+    {
+      "project": "vault-neighbours",
+      "title": "page scroll and wheel do not change map open state or sheet position; button still toggles",
+      "status": "expected"
+    },
+    {
+      "project": "vault-neighbours",
+      "title": "real Submit Continue panel is viewport-centered and next quest remains usable",
+      "status": "expected"
+    },
+    {
+      "project": "vault-neighbours",
+      "title": "before running, the shared question is visible and illustration is opt-in; actual replay is absent",
+      "status": "expected"
+    },
+    {
+      "project": "vault-neighbours",
+      "title": "the replay walks the row: lanterns stay in view, chests open, chalk, the seam once revealed, the returned chest",
+      "status": "expected"
+    },
+    {
+      "project": "vault-neighbours",
+      "title": "Quest 3 previews with its 3 lockpicks; unknown quest links are ignored",
+      "status": "expected"
+    }
+  ]
+}

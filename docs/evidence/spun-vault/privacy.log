@@ -1,0 +1,5 @@
+
+> quest-coder@0.0.0 test:privacy
+> python3 scripts/privacy_check.py
+
+privacy check passed: 683 tracked files, 7 public pack(s)

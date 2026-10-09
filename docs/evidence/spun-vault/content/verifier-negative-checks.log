@@ -1,0 +1,9 @@
+PASS rejection: output type/value — Example return value/type
+PASS rejection: paid count — Paid count
+PASS rejection: stale midpoint — vault-keepers-ledger/ledger-12/frame-4 stale midpoint
+PASS rejection: ordered actual read — vault-keepers-ledger/ledger-12/frame-2 read order/charge
+PASS rejection: budget — Budget changed
+PASS rejection: chronological frames — vault-keepers-ledger/ledger-12/frame-1 opened not actual read prefix
+PASS rejection: private authoring key — Document allowlist/identity
+PASS rejection: escaped private source (not emitted)
+PASS TOTAL: 8 verifier negative checks; originals unmodified.

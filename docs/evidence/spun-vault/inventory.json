@@ -1,0 +1,45 @@
+{
+  "baseline": "f2382b63ee1017abf763d1b2624fc6cded297708",
+  "ids": [
+    "vault-keepers-ledger",
+    "vault-find-the-seam",
+    "vault-smooth-stretch",
+    "boss-mimic-king"
+  ],
+  "assignments": {
+    "content-batch": [
+      "vault-keepers-ledger",
+      "vault-find-the-seam",
+      "vault-smooth-stretch"
+    ],
+    "integration": [
+      "boss-mimic-king"
+    ]
+  },
+  "screenshots": [
+    "boss-mimic-king-vault-teaching-desktop-story.png",
+    "boss-mimic-king-vault-teaching-desktop-worked.png",
+    "boss-mimic-king-vault-teaching-phone-story.png",
+    "boss-mimic-king-vault-teaching-phone-worked.png",
+    "vault-find-the-seam-vault-teaching-desktop-story.png",
+    "vault-find-the-seam-vault-teaching-desktop-worked.png",
+    "vault-find-the-seam-vault-teaching-phone-story.png",
+    "vault-find-the-seam-vault-teaching-phone-worked.png",
+    "vault-keepers-ledger-vault-teaching-desktop-story.png",
+    "vault-keepers-ledger-vault-teaching-desktop-worked.png",
+    "vault-keepers-ledger-vault-teaching-phone-story.png",
+    "vault-keepers-ledger-vault-teaching-phone-worked.png",
+    "vault-smooth-stretch-vault-teaching-desktop-story.png",
+    "vault-smooth-stretch-vault-teaching-desktop-worked.png",
+    "vault-smooth-stretch-vault-teaching-phone-story.png",
+    "vault-smooth-stretch-vault-teaching-phone-worked.png"
+  ],
+  "browser_stats": {
+    "startTime": "2026-10-09T01:51:31.424Z",
+    "duration": 755321.452,
+    "expected": 43,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

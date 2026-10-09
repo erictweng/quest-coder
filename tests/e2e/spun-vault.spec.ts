@@ -90,5 +90,7 @@ test("the vault stays under the fog until Old Bramblehorn falls, then appears on
   await page.getByRole("button", { name: "Quests" }).first().click();
   await expect(page.getByText("Quest 1: The keeper's ledger")).toBeVisible();
   await page.getByRole("button", { name: /Open Quest 1: The keeper's ledger|Quest 1: The keeper's ledger/ }).first().click();
-  await expect(page.getByTestId("vault-row")).toBeVisible();
+  await expect(page.getByTestId("story-strip")).toBeVisible();
+  await page.getByTestId("story-strip").getByRole("button", { name: "Skip", exact: true }).click();
+  await expect(page.getByTestId("question-card")).toBeVisible();
 });

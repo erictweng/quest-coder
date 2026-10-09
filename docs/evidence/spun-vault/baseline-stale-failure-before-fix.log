@@ -1,0 +1,84 @@
+
+Running 2 tests using 1 worker
+
+  ✘  1 [vault-teaching-desktop] › tests/e2e/spun-vault-teaching.spec.ts:139:1 › editing after a recorded failing Submit retains the shared question above stale failure details (10.0s)
+  ✘  2 [vault-teaching-phone] › tests/e2e/spun-vault-teaching.spec.ts:139:1 › editing after a recorded failing Submit retains the shared question above stale failure details (10.0s)
+
+
+  1) [vault-teaching-desktop] › tests/e2e/spun-vault-teaching.spec.ts:139:1 › editing after a recorded failing Submit retains the shared question above stale failure details
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByTestId('cases-panel')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByTestId('cases-panel') with timeout 5000ms
+      - waiting for getByTestId('cases-panel')
+
+
+      149 |   await editor.fill(wrong + " ");
+      150 |   const card = page.getByTestId("question-card"), cases = page.getByTestId("cases-panel");
+    > 151 |   await expect(card).toBeVisible(); await expect(cases).toBeVisible(); await expect(cases).toContainText(/wrong answer/i);
+          |                                                         ^
+      152 |   const a = await card.boundingBox(), b = await cases.boundingBox(); expect(a!.y + a!.height).toBeLessThanOrEqual(b!.y);
+      153 |   const after = await progress(page); expect(after.cleared).toEqual(before.cleared); expect(after.rewards).toEqual(before.rewards);
+      154 | });
+        at /Users/aibert/projects/quest-coder-spun-vault/tests/e2e/spun-vault-teaching.spec.ts:151:57
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .data/spun-vault-teaching-results/spun-vault-teaching-editin-13087-above-stale-failure-details-vault-teaching-desktop/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .data/spun-vault-teaching-results/spun-vault-teaching-editin-13087-above-stale-failure-details-vault-teaching-desktop/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    .data/spun-vault-teaching-results/spun-vault-teaching-editin-13087-above-stale-failure-details-vault-teaching-desktop/trace.zip
+    Usage:
+
+        npx playwright show-trace .data/spun-vault-teaching-results/spun-vault-teaching-editin-13087-above-stale-failure-details-vault-teaching-desktop/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [vault-teaching-phone] › tests/e2e/spun-vault-teaching.spec.ts:139:1 › editing after a recorded failing Submit retains the shared question above stale failure details
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByTestId('cases-panel')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByTestId('cases-panel') with timeout 5000ms
+      - waiting for getByTestId('cases-panel')
+
+
+      149 |   await editor.fill(wrong + " ");
+      150 |   const card = page.getByTestId("question-card"), cases = page.getByTestId("cases-panel");
+    > 151 |   await expect(card).toBeVisible(); await expect(cases).toBeVisible(); await expect(cases).toContainText(/wrong answer/i);
+          |                                                         ^
+      152 |   const a = await card.boundingBox(), b = await cases.boundingBox(); expect(a!.y + a!.height).toBeLessThanOrEqual(b!.y);
+      153 |   const after = await progress(page); expect(after.cleared).toEqual(before.cleared); expect(after.rewards).toEqual(before.rewards);
+      154 | });
+        at /Users/aibert/projects/quest-coder-spun-vault/tests/e2e/spun-vault-teaching.spec.ts:151:57
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .data/spun-vault-teaching-results/spun-vault-teaching-editin-13087-above-stale-failure-details-vault-teaching-phone/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .data/spun-vault-teaching-results/spun-vault-teaching-editin-13087-above-stale-failure-details-vault-teaching-phone/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    .data/spun-vault-teaching-results/spun-vault-teaching-editin-13087-above-stale-failure-details-vault-teaching-phone/trace.zip
+    Usage:
+
+        npx playwright show-trace .data/spun-vault-teaching-results/spun-vault-teaching-editin-13087-above-stale-failure-details-vault-teaching-phone/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [vault-teaching-desktop] › tests/e2e/spun-vault-teaching.spec.ts:139:1 › editing after a recorded failing Submit retains the shared question above stale failure details
+    [vault-teaching-phone] › tests/e2e/spun-vault-teaching.spec.ts:139:1 › editing after a recorded failing Submit retains the shared question above stale failure details

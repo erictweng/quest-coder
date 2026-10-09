@@ -159,9 +159,9 @@ test("Forest quest transitions appear after Submit, never basic Run; Mallow show
     expect(panel!.x).toBeGreaterThanOrEqual(0);
     expect(panel!.x+panel!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
     if(page.viewportSize()!.width>=1280) {
-      const log=await page.getByTestId("combat-log").boundingBox();
-      expect(panel!.x+panel!.width).toBeLessThan(log!.x);
-      expect(panel!.y+panel!.height).toBeLessThanOrEqual(page.viewportSize()!.height-200);
+      // Centered post-clear panel (Eric's correction): measured center within 2px, no longer pinned beside the editor.
+      expect(Math.abs(panel!.x+panel!.width/2-page.viewportSize()!.width/2)).toBeLessThanOrEqual(2);
+      expect(panel!.y+panel!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
     }
     await shot(page,`transition-${index}`);
   }
