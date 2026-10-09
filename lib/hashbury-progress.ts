@@ -11,7 +11,7 @@ import { errandsFromPacks, type HashburyErrand, type HashburyPackLike } from "./
 export type { HashburyStates } from "./hashbury";
 export {
   HASHBURY_ERRAND_COUNT, HASHBURY_FINALE_N, errandNumber, errandsFromPacks, hashburyKeys, hashburyStartTarget, hashburyStates, isHashburyPack,
-  isReleased, missingRequirements, requiredQuestIds
+  isPractice, isReleased, missingRequirements, requiredQuestIds
 } from "./hashbury-errands";
 export type { HashburyErrand, HashburyPackLike, HashburyStepInfo } from "./hashbury-errands";
 

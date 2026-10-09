@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { chooseStartOnce, readServerProgress, recordHintOpened, recordSolutionOpened, unlockShopPreview, writeClientProgress, type StoredProgress } from "../../../lib/progress-store";
-import { findChallengeById, missingPrerequisites, revealedContent } from "../../../lib/quests";
+import { findChallengeById, revealedContent } from "../../../lib/quests";
 import { currentSession } from "../../../lib/session";
 import { JsonRequestError, readCappedJson } from "../../../lib/read-json-request";
 
@@ -41,19 +41,16 @@ export async function POST(request: Request) {
   try { body = await readCappedJson(request, MAX_BODY_BYTES) as { action?: unknown; challengeId?: unknown; choice?: unknown }; }
   catch (error) { return jsonBodyError(error); }
   const found = typeof body?.challengeId === "string" ? findChallengeById(body.challengeId) : null;
-  // Help is only available for quests the player has reached.
-  const { cleared } = await readServerProgress(session.progressKey);
-  const locked = found ? missingPrerequisites(found.pack, found.challenge, cleared).length > 0 : false;
-  const lockedResponse = () => NextResponse.json({ error: "Clear the previous quest with Submit all first.", code: "prerequisite_locked" }, { status: 409 });
+  // Practice mode (lib/progress-practice.ts): hints and the solution are open for every question, locked or not. They
+  // only reveal text (hintsOpened / solutionOpened); they never clear, pay, unlock or schedule anything, and the
+  // reveal still counts when the question is later solved for credit (the usual hint/solution multipliers).
 
   switch (body?.action) {
     case "open_hint":
       if (!found) return NextResponse.json({ error: "unknown challenge" }, { status: 400 });
-      if (locked) return lockedResponse();
       return progressResponse(await recordHintOpened(session.progressKey, found.challenge.id, found.challenge.hints?.length ?? 0));
     case "open_solution":
       if (!found) return NextResponse.json({ error: "unknown challenge" }, { status: 400 });
-      if (locked) return lockedResponse();
       return progressResponse(await recordSolutionOpened(session.progressKey, found.challenge.id));
     case "unlock_shop_preview":
       return progressResponse(await unlockShopPreview(session.progressKey));
