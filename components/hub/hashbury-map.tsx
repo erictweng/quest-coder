@@ -12,6 +12,31 @@ export const hbState = (states: HashburyStates | undefined, n: number) => states
 /** The boss whose door the gold route leads to: the first open one (none while everything is coming soon). */
 export const openBoss = (states: HashburyStates | undefined) => HASHBURY_BOSSES.find((b) => hbState(states, b.n).state === "open") ?? null;
 
+/**
+ * What a released (or previewed) errand pack says about itself (lib/hashbury-progress.ts `HashburyErrand`, structurally).
+ * When a pack exists, the map cards and the directory use its titles, LC label and per-step rewards; the static
+ * lib/hashbury.ts placeholders remain only for "soon" errands.
+ */
+export type HashburyErrandInfo = { n: number; title: string; lc: string; difficulty: "Easy" | "Medium"; steps: { title: string; isBoss: boolean; xp: number; gold: number; shards: number }[] };
+export type HashburyKeysInfo = { plates: number; townKey: boolean };
+const errandOf = (errands: HashburyErrandInfo[] | undefined, n: number) => errands?.find((e) => e.n === n) ?? null;
+/** "Boss: The Forged Tickets" / "Quest 1: Is It on the Wall?" → the bare title (the card adds its own labels). */
+const bare = (title: string) => title.replace(/^(Quest \d+|Boss):\s*/, "");
+/** The card's step list, questline title, LC label and reward totals: from the pack when it exists. */
+export function errandView(n: number, errands?: HashburyErrandInfo[]) {
+  const b = HASHBURY_BOSSES[n - 1], e = errandOf(errands, n);
+  if (!e) return {
+    title: b.title, lc: b.lc, difficulty: b.difficulty, rewards: b.rewards, bossTitle: b.boss.title,
+    steps: [...b.quests.map((q, k) => ({ label: `Quest ${k + 1} · ${q.title}`, xp: q.xp })), { label: `Boss · ${b.boss.title}`, xp: b.boss.xp }]
+  };
+  const quests = e.steps.filter((s) => !s.isBoss), boss = e.steps.find((s) => s.isBoss);
+  return {
+    title: e.title, lc: e.lc || b.lc, difficulty: e.difficulty, bossTitle: boss ? bare(boss.title) : e.title,
+    rewards: e.steps.reduce((sum, s) => ({ xp: sum.xp + s.xp, gold: sum.gold + s.gold, shards: sum.shards + s.shards }), { xp: 0, gold: 0, shards: 0 }),
+    steps: [...quests.map((q, k) => ({ label: `Quest ${k + 1} · ${bare(q.title)}`, xp: q.xp })), ...(boss ? [{ label: `Boss · ${bare(boss.title)}`, xp: boss.xp }] : [])]
+  };
+}
+
 // The static town: one SVG (sprites defined once as <symbol>s, placed with <use>) plus a few HTML labels.
 const BOX = { x: 200, y: 300, w: 1600, h: 1060 };
 
@@ -83,6 +108,17 @@ export const HashburyArt = memo(function HashburyArt({ routeLane }: { routeLane:
   );
 });
 
+/** Brass plates on the Cubby Wall (one per cleared boss, from hashburyKeys) and the Town Key once the finale falls. */
+export function HashburyCubbyPlates({ keys }: { keys?: HashburyKeysInfo }) {
+  if (!keys || (!keys.plates && !keys.townKey)) return null;
+  return (
+    <span className="hb-plates" style={{ left: HASHBURY.cubby.x, top: HASHBURY.cubby.y }} data-testid="hashbury-cubby-plates" data-plates={keys.plates} data-town-key={keys.townKey} aria-hidden="true">
+      {Array.from({ length: LANES }, (_, i) => <i key={i} className={i < keys.plates ? "is-on" : ""} />)}
+      {keys.townKey ? <b className="hb-plates__key">Town Key</b> : null}
+    </span>
+  );
+}
+
 /** The gold "walk straight there" route to the open boss (only drawn when a boss is open). */
 export function HashburyRoute({ boss }: { boss: HashburyBoss }) {
   const pts = routeTo(boss.n).map((p) => `${p.x - BOX.x},${p.y - BOX.y}`).join(" ");
@@ -97,7 +133,7 @@ export function HashburyRoute({ boss }: { boss: HashburyBoss }) {
 const statusWord = (s: HashburyBossState) => (s === "soon" ? "Soon" : s === "locked" ? "Locked" : s === "cleared" ? "Cleared" : "Open");
 
 /** The nine boss buildings (real buttons) and the Town Directory board. */
-export function HashburyStops({ states, onOpenBoss, onOpenDirectory }: { states?: HashburyStates; onOpenBoss: (n: number, opener: HTMLElement) => void; onOpenDirectory: (opener: HTMLElement) => void }) {
+export function HashburyStops({ states, errands, onOpenBoss, onOpenDirectory }: { states?: HashburyStates; errands?: HashburyErrandInfo[]; onOpenBoss: (n: number, opener: HTMLElement) => void; onOpenDirectory: (opener: HTMLElement) => void }) {
   const town = hashburyTown();
   return (
     <>
@@ -105,7 +141,7 @@ export function HashburyStops({ states, onOpenBoss, onOpenDirectory }: { states?
         const { state } = hbState(states, b.n), p = stopOf(b), locked = state === "soon" || state === "locked";
         return (
           <span key={b.n} className={`hb-node hb-node--${locked ? "locked" : state}${b.n === 9 ? " hb-node--finale" : ""}`} style={{ left: p.x, top: p.y }} data-testid="hashbury-stop">
-            <button type="button" className="hb-bld" aria-label={stopLabel(b, state)} onClick={(event) => onOpenBoss(b.n, event.currentTarget)}>
+            <button type="button" className="hb-bld" aria-label={stopLabel({ ...b, title: errandView(b.n, errands).title }, state)} onClick={(event) => onOpenBoss(b.n, event.currentTarget)}>
               {state === "open" ? <span className="hb-glow" /> : null}
               <span className="hb-art"><GridSprite grid={townSprite(b.sprite)} scale={BOSS_SCALE} grey={locked} /></span>
               <span className="hb-badge">{state === "cleared" ? <GridSprite grid={townSprite("checkGreen")} scale={3} /> : locked ? <GridSprite grid={townSprite("lockGrey")} scale={3} /> : <span aria-hidden="true">{b.n}</span>}</span>
@@ -145,17 +181,17 @@ function Row({ mark, children, status, selected }: { mark: "✓" | "▶" | "■"
 const markOf = (s: HashburyBossState) => (s === "cleared" ? "✓" : s === "open" ? "▶" : "■");
 
 /** A boss's map card: NPC, story, address, quests, rewards and (for now) a disabled "Coming soon" button. */
-export function HashburyBossCard({ n, states, onStart }: { n: number; states?: HashburyStates; onStart?: (n: number) => void }) {
+export function HashburyBossCard({ n, states, errands, onStart }: { n: number; states?: HashburyStates; errands?: HashburyErrandInfo[]; onStart?: (n: number) => void }) {
   const b = HASHBURY_BOSSES[n - 1], { state, done = 0 } = hbState(states, n), locked = state === "soon" || state === "locked";
-  const steps = [...b.quests.map((q, k) => ({ label: `Quest ${k + 1} · ${q.title}`, xp: q.xp })), { label: `Boss · ${b.boss.title}`, xp: b.boss.xp }];
+  const view = errandView(n, errands), steps = view.steps;
   return (
     <>
       <p className="mq-hm-pop__eb">Hashbury · Boss {b.n} of 9{b.n === 9 ? " · Finale" : ""}</p>
-      <h3 id="map-card-title">{b.title}</h3>
-      <p className="mq-hm-pop__sub">{b.building} · {addressOf(b)} · {b.difficulty} · {state === "soon" ? "Coming soon" : <><span className="num">{done}/{steps.length}</span> cleared</>}</p>
+      <h3 id="map-card-title">{view.title}</h3>
+      <p className="mq-hm-pop__sub">{b.building} · {addressOf(b)} · {view.difficulty} · {state === "soon" ? "Coming soon" : <><span className="num">{done}/{steps.length}</span> cleared</>}</p>
       <div className="mq-hm-pop__npc">
         <span className="av"><GridSprite grid={townSprite(b.sprite)} scale={2} grey={locked} /></span>
-        <p><b>{b.npc}</b>, {b.role}<br />{b.story}<br /><span className="mq-hm-pop__lc">{b.lc}</span></p>
+        <p><b>{b.npc}</b>, {b.role}<br />{b.story}<br /><span className="mq-hm-pop__lc" data-testid="hashbury-card-lc">{view.lc}</span></p>
       </div>
       <ul className="mq-hm-pop__list">
         {steps.map((s, k) => {
@@ -164,15 +200,15 @@ export function HashburyBossCard({ n, states, onStart }: { n: number; states?: H
         })}
       </ul>
       <div className="mq-hm-pop__rw">
-        <span className="lbl">Questline reward · {b.difficulty} boss</span>
-        <span><span className="num">{b.rewards.xp}</span>&nbsp;XP</span>
-        <span><PixelSprite name="coin" scale={2} /><span className="num">{b.rewards.gold}</span>&nbsp;Gold</span>
-        <span><PixelSprite name="gem" scale={2} /><span className="num">{b.rewards.shards}</span>&nbsp;Shard</span>
+        <span className="lbl">Questline reward · {view.difficulty} boss</span>
+        <span><span className="num">{view.rewards.xp}</span>&nbsp;XP</span>
+        <span><PixelSprite name="coin" scale={2} /><span className="num">{view.rewards.gold}</span>&nbsp;Gold</span>
+        <span><PixelSprite name="gem" scale={2} /><span className="num">{view.rewards.shards}</span>&nbsp;Shard{view.rewards.shards === 1 ? "" : "s"}</span>
       </div>
       {state === "open" && onStart ? (
-        <button type="button" className="mq-btn mq-btn--primary mq-hm-pop__go" onClick={() => onStart(n)}>{done ? "Continue" : "Start"}: {steps[done]?.label ?? b.title}</button>
+        <button type="button" className="mq-btn mq-btn--primary mq-hm-pop__go" data-testid="hashbury-start" onClick={() => onStart(n)}>{done ? "Continue" : "Start"}: {steps[done]?.label ?? view.title}</button>
       ) : state === "cleared" && onStart ? (
-        <button type="button" className="mq-btn mq-btn--primary mq-hm-pop__go" onClick={() => onStart(n)}>Replay</button>
+        <button type="button" className="mq-btn mq-btn--primary mq-hm-pop__go" data-testid="hashbury-start" onClick={() => onStart(n)}>Replay</button>
       ) : (
         <button type="button" className="mq-btn mq-btn--secondary mq-hm-pop__go mq-hm-pop__soon" disabled>{state === "locked" ? `Locked: clear Boss ${n - 1} first` : "Coming soon"}</button>
       )}
@@ -181,7 +217,7 @@ export function HashburyBossCard({ n, states, onStart }: { n: number; states?: H
 }
 
 /** The Town Directory: every name → its lane, in quest order, and the rule. */
-export function HashburyDirectoryCard({ states }: { states?: HashburyStates }) {
+export function HashburyDirectoryCard({ states, errands }: { states?: HashburyStates; errands?: HashburyErrandInfo[] }) {
   const next = openBoss(states);
   const example = next ?? HASHBURY_BOSSES[0];
   return (
@@ -192,7 +228,7 @@ export function HashburyDirectoryCard({ states }: { states?: HashburyStates }) {
       <ul className="mq-hm-pop__list" aria-label="Names and their lanes, in quest order">
         {HASHBURY_BOSSES.map((b) => {
           const { state } = hbState(states, b.n);
-          return <Row key={b.n} mark={markOf(state)} selected={state === "open"} status={statusWord(state)}>{b.key} → Lane <span className="num">{b.lane}</span> · {b.building}</Row>;
+          return <Row key={b.n} mark={markOf(state)} selected={state === "open"} status={statusWord(state)}>{b.key} → Lane <span className="num">{b.lane}</span> · {b.building}{errandOf(errands, b.n) ? <> · {errandView(b.n, errands).title}</> : null}</Row>;
         })}
       </ul>
       <p className="mq-hm-pop__locked">{next ? "Next" : "For example"}: {example.key}. {hashWhy(example.key)}, so Lane {example.lane}.</p>
@@ -201,7 +237,7 @@ export function HashburyDirectoryCard({ states }: { states?: HashburyStates }) {
 }
 
 /** The Hashbury sign's card: the region and its nine bosses. */
-export function HashburyTownCard({ states }: { states?: HashburyStates }) {
+export function HashburyTownCard({ states, errands, keys }: { states?: HashburyStates; errands?: HashburyErrandInfo[]; keys?: HashburyKeysInfo }) {
   const cleared = HASHBURY_BOSSES.filter((b) => hbState(states, b.n).state === "cleared").length;
   const allSoon = HASHBURY_BOSSES.every((b) => hbState(states, b.n).state === "soon");
   return (
@@ -212,10 +248,12 @@ export function HashburyTownCard({ states }: { states?: HashburyStates }) {
       <ul className="mq-hm-pop__list">
         {HASHBURY_BOSSES.map((b) => {
           const { state } = hbState(states, b.n);
-          return <Row key={b.n} mark={markOf(state)} selected={state === "open"} status={statusWord(state)}>{b.n} · {b.title}</Row>;
+          return <Row key={b.n} mark={markOf(state)} selected={state === "open"} status={statusWord(state)}>{b.n} · {errandView(b.n, errands).title}</Row>;
         })}
       </ul>
-      {allSoon ? <p className="mq-hm-pop__locked">Hashbury&apos;s quests are on their way. Until then, the Forest of Patience side quest is open.</p> : null}
+      {allSoon ? <p className="mq-hm-pop__locked">Hashbury&apos;s quests are on their way. Until then, the Forest of Patience side quest is open.</p> : (
+        <p className="mq-hm-pop__sub" data-testid="hashbury-town-keys">Cubby Wall: <span className="num">{keys?.plates ?? cleared}</span> of 9 brass plates{keys?.townKey ? <> · <b>Town Key earned</b></> : null}</p>
+      )}
     </>
   );
 }
