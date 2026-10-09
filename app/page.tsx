@@ -135,8 +135,8 @@ type ProgressState = {
 /**
  * UI e2e builds only (NEXT_PUBLIC_QUEST_CODER_E2E_FIXTURES=1 at build time, inlined): the spec injects the server's
  * public projection of its test packs (GET /api/packs/<slug>, served only while QUEST_CODER_TEST_PACKS_DIR is set).
- * In every other build this is the constant []: nothing of a test pack is ever bundled (a require behind an env check
- * would be, Turbopack keeps it).
+ * In every other build the variable is undefined, so this is always [] (only the global's name ships); nothing of a
+ * test pack is ever bundled (a require behind an env check would be: Turbopack keeps it).
  */
 const E2E_TEST_PACKS: Pack[] = process.env.NEXT_PUBLIC_QUEST_CODER_E2E_FIXTURES === "1" && typeof window !== "undefined"
   ? (((window as unknown as Record<string, unknown>).__QUEST_CODER_TEST_PACKS__ as Pack[] | undefined) ?? []).filter((pack) => pack.status === "preview" && pack.slug.endsWith("-fixture"))
