@@ -10,7 +10,7 @@ A region is one quest pack: 3 quests and a boss. Since V1 the app and the runner
    - `lib/quests.ts`: import the server pack and add it to `SERVER_PACKS`.
    - `lib/run-contract.ts`: `PACK_CHALLENGE_IDS`.
    - `runner/private_pack.py`: `ALLOWED_PACKS`.
-3. **Hidden cases:** add a generator to `HIDDEN_CASE_GENERATORS` in `scripts/private_pack.py` (independent oracle, edges first), and add the region to the CI fixture `runner/tests/fixtures/non-production-private-pack.json` (public Run cases only).
+3. **Hidden cases:** add a generator to `HIDDEN_CASE_GENERATORS` in `scripts/private_pack.py`, or drop a `scripts/hidden_cases/<slug_underscored>.py` exporting `hidden_cases(challenge_id, public_inputs, rng)` (no registry edit; see `scripts/hidden_cases/README.md`) (independent oracle, edges first), and add the region to the CI fixture `runner/tests/fixtures/non-production-private-pack.json` (public Run cases only).
 4. **Hidden until ready:** `"status": "preview"` keeps a region off the map, Campaigns and Quests (`RELEASED_PACKS`) while it can still be run through the API and tested. Set it to `"validated"` to release it.
 5. **Unlock:** the region's first quest lists the previous region's boss in `unlock.requiresQuestIds`; the server and the browser both enforce it.
 6. **Budgets:** binary-search regions use `"budget": {"enabled": true, "unit": "array_open", "failureMode": "hard_fail"}` (lockpicks; see `docs/quest-pack-schema.md`).

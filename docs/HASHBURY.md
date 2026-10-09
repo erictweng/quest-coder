@@ -117,7 +117,7 @@ Run cases (run = submit) to `runner/tests/fixtures/non-production-private-pack.j
 grading tests (reference passes, wrong answers fail), and the hashbury/forest/vault e2e.
 
 **What you get for free:** map state (`hashburyStates`), Start/Continue target (`hashburyStartTarget`), plates and the
-Town Key (`hashburyKeys`: plates = cleared errand bosses, Town Key = errand 9's boss), Quests-page rows
+Town Key (`hashburyKeys`: plates = cleared errand bosses, Town Key = errand 8's boss, per the B12 spine; errand 9 adds the 9th plate), Quests-page rows
 (`hashburyQuestRows`), server-enforced unlocks (`/api/run`, `/api/progress`), rewards from the pack (no DB change),
 and for errand 9 the Spun Vault switch.
 

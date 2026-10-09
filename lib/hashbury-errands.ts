@@ -103,11 +103,14 @@ export function hashburyStartTarget(n: number, errands: readonly HashburyErrand[
   return { packSlug: e.packSlug, challengeId: step.challengeId };
 }
 
-/** Brass plates = cleared errand bosses; the Town Key = the finale's (n = 9) boss is cleared. Derived, never stored. */
+/** Errand whose boss earns the Town Key: the Queen endorses it after errand 8 (B12 spine); Ned's errand 9 adds the 9th plate. */
+export const HASHBURY_TOWN_KEY_N = 8;
+
+/** Brass plates = cleared errand bosses; the Town Key = errand 8's boss is cleared (Eric, 2026-10-09). Derived, never stored. */
 export function hashburyKeys(errands: readonly HashburyErrand[], cleared: Record<string, boolean>): { plates: number; townKey: boolean } {
   const plates = errands.filter((e) => cleared[bossOf(e).challengeId]).length;
-  const finale = errands.find((e) => e.n === HASHBURY_FINALE_N);
-  return { plates, townKey: Boolean(finale && cleared[bossOf(finale).challengeId]) };
+  const keyErrand = errands.find((e) => e.n === HASHBURY_TOWN_KEY_N);
+  return { plates, townKey: Boolean(keyErrand && cleared[bossOf(keyErrand).challengeId]) };
 }
 
 // ── unlocks (the server enforces these; the browser should show the same) ─────────────────────────────────────────

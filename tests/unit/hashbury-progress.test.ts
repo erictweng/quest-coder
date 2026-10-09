@@ -69,13 +69,14 @@ test("hashburyStartTarget: the first uncleared step of an open errand; null whil
   for (const [n, cleared, want] of table) assert.deepEqual(hashburyStartTarget(n, errands, cleared), want, `errand ${n} with ${Object.keys(cleared).length} clears`);
 });
 
-test("hashburyKeys: one plate per cleared errand boss; the Town Key with the finale's boss", () => {
+test("hashburyKeys: one plate per cleared errand boss; the Town Key with errand 8's boss", () => {
   const errands = errandsFromPacks([1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => errandPack(n, { quests: [4, 6, 9].includes(n) ? 2 : 3 })));
   const bosses = (k: number) => all(errands.slice(0, k).map((e) => [e.steps[e.steps.length - 1].challengeId]).flat());
   assert.deepEqual(hashburyKeys(errands, {}), { plates: 0, townKey: false });
   assert.deepEqual(hashburyKeys(errands, all(ids(errands[0]).slice(0, 3))), { plates: 0, townKey: false }, "quests alone earn nothing");
   assert.deepEqual(hashburyKeys(errands, bosses(3)), { plates: 3, townKey: false });
-  assert.deepEqual(hashburyKeys(errands, bosses(8)), { plates: 8, townKey: false });
+  assert.deepEqual(hashburyKeys(errands, bosses(7)), { plates: 7, townKey: false });
+  assert.deepEqual(hashburyKeys(errands, bosses(8)), { plates: 8, townKey: true }, "the Queen endorses the Town Key after errand 8");
   assert.deepEqual(hashburyKeys(errands, bosses(9)), { plates: 9, townKey: true });
   assert.deepEqual(hashburyKeys([], {}), { plates: 0, townKey: false });
 });
