@@ -169,8 +169,9 @@ Each Hashbury question plays the approved Wave B scene model on the real solve s
   browser; ▶ Story replays it. **Coding**: the scene `card` is the question card in the combat log, the Notebook and the
   phone Question strip (`components/solve/question-source.ts`). **Worked example**: opt-in, public example only, never
   clears anything; phone = dialog over the editor (focus trapped).
-- **Payoff** (`hashburyPayoff`): only for the runner's passing Submit of that quest. Teaching quest → tick; boss →
-  stamp + brass plate n of 9 (`hashburyKeys`, after the clear); errand 9's boss → also the Town Key. A boss's first
+- **Payoff** (`hashburyPayoff`): only for the runner's passing, non-practice Submit of that quest. Teaching quest →
+  tick; boss → stamp + brass plate n of 9 (`hashburyKeys`, after the clear). The Town Key shows on the clear that flips
+  `hashburyKeys().townKey` (errand 8, never hard-coded in the UI); the finale (errand 9) shows the 9th plate. A boss's first
   clear shows the finale cards first (card 3 is the town: plate and next errand), then the payoff.
 - **Handoff** (`hashburyHandoff`): Continue opens `handoff.nextId` when that quest is released (or previewed) and open;
   otherwise it returns to the map.
@@ -184,3 +185,9 @@ Each Hashbury question plays the approved Wave B scene model on the real solve s
   and the runner with `QUEST_CODER_TEST_PACKS=1`. The spec injects the server's public fixture pack and
   `tests/fixtures/hashbury-scenes/*.json` with `addInitScript`; only that build reads them (Turbopack bundles a `require`
   even behind a dead env check, so fixtures are never imported). Rebuild without the flag before shipping.
+- **Practice mode (browser side, addendum 1):** the Quests page lists every released region and opens every question;
+  a locked row has a Practice button and says why, in words (`components/solve/practice.ts`). On the solve screen a
+  locked question shows "Practice: no rewards or campaign progress until … is cleared on the map." Run/Submit work;
+  the response's `practice`/`missing` (server truth) decide the result: a passing practice Submit shows "Practice · not
+  counted" and no payoff, tick, plate, key, toasts, finale or handoff, and the browser records no attempt. The map keeps
+  its locks (a locked errand's card can't Start). Hints, notes, saved code and the worked example work as usual.

@@ -194,7 +194,7 @@ for (const size of ["1920", "390"] as const) {
   });
 }
 
-test("a locked errand can't be started: map card, Quests page, the solve screen and the server all refuse it", async ({ page }) => {
+test("a locked errand can't be started from the map; opened directly it is practice (graded, nothing earned)", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   // The backend's chain fixture is errand 2: locked until errand 1's boss (boss-hashbury-fixture) is cleared.
   await inject(page, ["hashbury-fixture", "hashbury-chain-fixture"]);
@@ -210,16 +210,111 @@ test("a locked errand can't be started: map card, Quests page, the solve screen 
   await page.goto("/quests");
   const row = page.locator(".mq-qtable tbody tr", { hasText: "Fixture A: Say One" }).nth(1);
   await expect(row).toHaveClass(/is-locked/);
-  await expect(row).toContainText("Clear Boss 1");
+  await expect(row.getByTestId("practice-reason")).toHaveText("Locked on the map until Fixture Boss: Any Repeat? is cleared · practice only, no rewards");
   await page.goto("/quest/hashbury-chain-fixture-a");
   await expect(page.getByLabel("Python solution editor")).toBeVisible();
-  await expect(page.getByText("This quest is locked.")).toBeVisible();
-  await expect(page.getByTestId("submit-button")).toBeDisabled();
+  await expect(page.getByTestId("practice-notice")).toContainText("Practice: no rewards or campaign progress until Fixture Boss: Any Repeat? is cleared on the map.");
+  await expect(page.getByTestId("submit-button")).toBeEnabled();
   await expect(page.getByTestId("story-strip")).toHaveCount(0);
-  // The server agrees (and is the authority): the same Submit is refused.
-  const refused = await page.request.post("/api/run", { data: { source: ANSWERS["hashbury-fixture-a"], packSlug: "hashbury-chain-fixture", challengeId: "hashbury-chain-fixture-a", mode: "submit" } });
-  expect(refused.status()).toBe(409);
-  expect((await refused.json()).code).toBe("prerequisite_locked");
+  // The server is the authority: graded for real, flagged practice, nothing recorded.
+  const res = await page.request.post("/api/run", { data: { source: ANSWERS["hashbury-fixture-a"], packSlug: "hashbury-chain-fixture", challengeId: "hashbury-chain-fixture-a", mode: "submit" } });
+  expect(res.status()).toBe(200);
+  const body = await res.json();
+  expect([body.passed, body.practice, body.reward ?? null]).toEqual([true, true, null]);
+  expect(body.missing).toEqual(["boss-hashbury-fixture"]);
+});
+
+async function progressNow(page: Page) {
+  return (await (await page.request.get("/api/progress")).json()).progress as { cleared: Record<string, boolean>; rewards: { xp: number; gold: number; shards: number; grants: unknown[] }; attempts: Record<string, unknown[]>; activeDays?: Record<string, number> };
+}
+
+for (const size of ["1920", "390"] as const) {
+  test(`practice ${size}px: Quests opens the locked fixture boss; a passing Submit shows the practice result, records nothing; unlocked, it pays off`, async ({ page }) => {
+    const phone = size === "390";
+    await page.setViewportSize(phone ? { width: 390, height: 844 } : { width: 1920, height: 1080 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const errors: string[] = []; page.on("pageerror", (e) => errors.push(e.message));
+    await inject(page);
+    await signIn(page, `HbPrac${size}${Date.now() % 100000}`);
+    const before = await progressNow(page);
+
+    await page.goto("/quests");
+    const row = page.locator(".mq-qtable tbody tr", { hasText: "Fixture Boss: Any Repeat?" });
+    await expect(row).toHaveClass(/is-locked/);
+    await expect(row).toContainText("Locked");
+    await expect(row.getByTestId("practice-reason")).toHaveText("Locked on the map until Fixture A: Say One and Fixture B: On the Wall? are cleared · practice only, no rewards");
+    await row.getByRole("button", { name: "Practice: Fixture Boss: Any Repeat?" }).click();
+    await expect(page).toHaveURL(/\/quest\/boss-hashbury-fixture$/);
+    const notice = page.getByTestId("practice-notice");
+    await expect(notice).toHaveText(/Practice: no rewards or campaign progress until Fixture A: Say One and Fixture B: On the Wall\? are cleared on the map\./);
+    await noOverflow(page, "practice notice");
+    await shot(page, "9-practice-notice", size);
+
+    await submit(page, "boss-hashbury-fixture");
+    const practice = page.getByTestId("practice-result");
+    await expect(practice).toBeVisible({ timeout: 60_000 });
+    await expect(practice).toContainText("Practice · not counted");
+    await expect(practice).toContainText("Every test passed.");
+    await expect(practice).toContainText("Come back when it's unlocked to earn it");
+    for (const id of ["hashbury-payoff", "completion-floating-panel", "completion-moment", "reward-toast", "finale-hashbury"]) await expect(page.getByTestId(id)).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Next →" })).toHaveCount(0);
+    await noOverflow(page, "practice result");
+    await shot(page, "10-practice-result", size);
+
+    // Read back: nothing changed (no clear, rewards, grants, attempts or activity).
+    const after = await progressNow(page);
+    expect(after.cleared).toEqual(before.cleared);
+    expect([after.rewards.xp, after.rewards.gold, after.rewards.shards, after.rewards.grants.length]).toEqual([before.rewards.xp, before.rewards.gold, before.rewards.shards, before.rewards.grants.length]);
+    expect(after.attempts["boss-hashbury-fixture"] ?? []).toEqual([]);
+    expect(after.activeDays ?? {}).toEqual(before.activeDays ?? {});
+
+    // Clear the requirements for real; the same quest now pays off (stamp + plate 1), no longer practice.
+    for (const id of ["hashbury-fixture-a", "hashbury-fixture-b"]) {
+      const res = await page.request.post("/api/run", { data: { source: ANSWERS[id], packSlug: "hashbury-fixture", challengeId: id, mode: "submit" } });
+      const body = await res.json();
+      expect([body.passed, body.practice]).toEqual([true, false]);
+    }
+    await page.goto("/quest/boss-hashbury-fixture");
+    await expect(page.getByLabel("Python solution editor")).toBeVisible();
+    await page.getByTestId("story-strip").getByRole("button", { name: "Skip", exact: true }).click();
+    await expect(page.getByTestId("practice-notice")).toHaveCount(0);
+    await submit(page, "boss-hashbury-fixture");
+    const next = page.getByRole("button", { name: "Next →" });
+    await expect(next).toBeVisible({ timeout: 60_000 });
+    await next.click(); await next.click();
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await expect(page.getByTestId("hashbury-payoff")).toHaveAttribute("data-kind", "boss");
+    await expect(page.getByTestId("hashbury-plate")).toHaveText("1");
+    await expect(page.getByTestId("practice-result")).toHaveCount(0);
+    expect((await progressNow(page)).cleared["boss-hashbury-fixture"]).toBe(true);
+    expect(errors).toEqual([]);
+  });
+}
+
+test("a locked Spun Vault quest opens from Quests as practice and its passing Submit earns nothing", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const vault = JSON.parse(readFileSync("content/server/spun-vault-binary-search.json", "utf8")) as { slug: string; quests: { id: string; title: string; solution: { code: string } }[] };
+  const q = vault.quests[0];
+  await page.goto("/");
+  await expect(page.getByTestId("session-loading")).toHaveCount(0);
+  await page.getByLabel("User name").fill(`VaultPrac${Date.now() % 100000}`);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page.getByText("Signed in as").first()).toBeVisible();
+  const before = await progressNow(page);
+  await page.goto("/quests");
+  const row = page.locator(".mq-qtable tbody tr", { hasText: q.title }).first();
+  await expect(row).toHaveClass(/is-locked/);
+  await expect(row.getByTestId("practice-reason")).toContainText("practice only, no rewards");
+  await row.getByRole("button", { name: `Practice: ${q.title}` }).click();
+  await expect(page).toHaveURL(new RegExp(`/quest/${q.id}$`));
+  await expect(page.getByTestId("practice-notice")).toContainText("Practice: no rewards or campaign progress until");
+  await page.getByLabel("Python solution editor").fill(q.solution.code);
+  await page.getByTestId("submit-button").click();
+  await expect(page.getByTestId("practice-result")).toBeVisible({ timeout: 90_000 });
+  await expect(page.getByTestId("completion-floating-panel")).toHaveCount(0);
+  const after = await progressNow(page);
+  expect(after.cleared).toEqual(before.cleared);
+  expect(after.rewards.xp).toBe(before.rewards.xp);
 });
 
 test("worked example autoplay at Forest pacing, Pause freezes, keyboard, and axe on story + worked", async ({ page }) => {
