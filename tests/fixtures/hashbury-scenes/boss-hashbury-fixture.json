@@ -1,0 +1,2009 @@
+{
+ "id": "boss-hashbury-fixture",
+ "lc": 3,
+ "title": "Fixture Boss: Any Repeat?",
+ "errand": "Fixture · test-only errand",
+ "card": {
+  "flavour": "A test-only keeper checks the plumbing. This is fixture data, never a real quest.",
+  "plain": "Return whether any ticket number appears twice.",
+  "signature": "def has_repeat(nums: list[int]) -> bool:",
+  "steps": [
+   "Look at each slot of the row once, left to right.",
+   "Keep only what you need to remember as you go.",
+   "When the row is done (or you already know), return the answer."
+  ],
+  "inputs": [
+   "`nums` is a list of 1 to 10 small whole numbers."
+  ],
+  "output": "Return `True` or `False`.",
+  "example": {
+   "input": {
+    "nums": [
+     1,
+     2,
+     1
+    ]
+   },
+   "output": true
+  },
+  "why": "1 appears at slots 0 and 2, so the answer is True."
+ },
+ "story": [
+  {
+   "title": "The fixture booth",
+   "caption": "A test-only keeper waits at a plain booth. Nothing here is a real Hashbury errand.",
+   "ms": 3000,
+   "drawing": [
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 0,
+      "y": 0,
+      "width": 360,
+      "height": 300,
+      "fill": "#242732"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 0,
+      "y": 250,
+      "width": 360,
+      "height": 50,
+      "fill": "#554534"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 20,
+      "y": 24,
+      "width": 200,
+      "height": 34,
+      "fill": "#dfbf7f"
+     }
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 30,
+      "y": 47,
+      "fill": "#2a1c10",
+      "font-size": 15,
+      "text-anchor": "start"
+     },
+     "text": "FIXTURE BOOTH"
+    },
+    {
+     "tag": "g",
+     "attrs": {
+      "transform": "translate(300 180)"
+     },
+     "children": [
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 4,
+        "y": 0,
+        "width": 20,
+        "height": 8,
+        "fill": "#538575"
+       }
+      },
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 0,
+        "y": 8,
+        "width": 28,
+        "height": 5,
+        "fill": "#538575"
+       }
+      },
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 6,
+        "y": 13,
+        "width": 16,
+        "height": 14,
+        "fill": "#e6b482"
+       }
+      },
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 4,
+        "y": 27,
+        "width": 20,
+        "height": 26,
+        "fill": "#7a4b8c"
+       }
+      },
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 6,
+        "y": 53,
+        "width": 6,
+        "height": 14,
+        "fill": "#d8cbaa"
+       }
+      },
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 16,
+        "y": 53,
+        "width": 6,
+        "height": 14,
+        "fill": "#d8cbaa"
+       }
+      }
+     ],
+     "key": "fixture-keeper"
+    }
+   ]
+  },
+  {
+   "title": "The row",
+   "caption": "The keeper lays out `nums` in a row; each slot has a position.",
+   "ms": 3500,
+   "drawing": [
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 0,
+      "y": 0,
+      "width": 360,
+      "height": 300,
+      "fill": "#242732"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 0,
+      "y": 250,
+      "width": 360,
+      "height": 50,
+      "fill": "#554534"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 20,
+      "y": 24,
+      "width": 200,
+      "height": 34,
+      "fill": "#dfbf7f"
+     }
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 30,
+      "y": 47,
+      "fill": "#2a1c10",
+      "font-size": 15,
+      "text-anchor": "start"
+     },
+     "text": "FIXTURE BOOTH"
+    },
+    {
+     "tag": "g",
+     "attrs": {
+      "transform": "translate(300 180)"
+     },
+     "children": [
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 4,
+        "y": 0,
+        "width": 20,
+        "height": 8,
+        "fill": "#538575"
+       }
+      },
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 0,
+        "y": 8,
+        "width": 28,
+        "height": 5,
+        "fill": "#538575"
+       }
+      },
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 6,
+        "y": 13,
+        "width": 16,
+        "height": 14,
+        "fill": "#e6b482"
+       }
+      },
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 4,
+        "y": 27,
+        "width": 20,
+        "height": 26,
+        "fill": "#7a4b8c"
+       }
+      },
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 6,
+        "y": 53,
+        "width": 6,
+        "height": 14,
+        "fill": "#d8cbaa"
+       }
+      },
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 16,
+        "y": 53,
+        "width": 6,
+        "height": 14,
+        "fill": "#d8cbaa"
+       }
+      }
+     ],
+     "key": "fixture-keeper"
+    },
+    {
+     "tag": "g",
+     "attrs": {
+      "transform": "translate(30 150)"
+     },
+     "children": [
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 0,
+        "y": 0,
+        "width": 50,
+        "height": 40,
+        "fill": "#875a35"
+       }
+      },
+      {
+       "tag": "text",
+       "attrs": {
+        "x": 25,
+        "y": 26,
+        "fill": "#2a1c10",
+        "font-size": 16,
+        "text-anchor": "middle"
+       },
+       "text": "1"
+      },
+      {
+       "tag": "text",
+       "attrs": {
+        "x": 25,
+        "y": 58,
+        "fill": "#eee1c7",
+        "font-size": 12,
+        "text-anchor": "middle"
+       },
+       "text": "0"
+      }
+     ],
+     "key": "slot-0"
+    },
+    {
+     "tag": "g",
+     "attrs": {
+      "transform": "translate(92 150)"
+     },
+     "children": [
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 0,
+        "y": 0,
+        "width": 50,
+        "height": 40,
+        "fill": "#875a35"
+       }
+      },
+      {
+       "tag": "text",
+       "attrs": {
+        "x": 25,
+        "y": 26,
+        "fill": "#2a1c10",
+        "font-size": 16,
+        "text-anchor": "middle"
+       },
+       "text": "2"
+      },
+      {
+       "tag": "text",
+       "attrs": {
+        "x": 25,
+        "y": 58,
+        "fill": "#eee1c7",
+        "font-size": 12,
+        "text-anchor": "middle"
+       },
+       "text": "1"
+      }
+     ],
+     "key": "slot-1"
+    },
+    {
+     "tag": "g",
+     "attrs": {
+      "transform": "translate(154 150)"
+     },
+     "children": [
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 0,
+        "y": 0,
+        "width": 50,
+        "height": 40,
+        "fill": "#875a35"
+       }
+      },
+      {
+       "tag": "text",
+       "attrs": {
+        "x": 25,
+        "y": 26,
+        "fill": "#2a1c10",
+        "font-size": 16,
+        "text-anchor": "middle"
+       },
+       "text": "1"
+      },
+      {
+       "tag": "text",
+       "attrs": {
+        "x": 25,
+        "y": 58,
+        "fill": "#eee1c7",
+        "font-size": 12,
+        "text-anchor": "middle"
+       },
+       "text": "2"
+      }
+     ],
+     "key": "slot-2"
+    }
+   ]
+  },
+  {
+   "title": "The ask",
+   "caption": "“Walk the row once and tell me the answer.”",
+   "ms": 3500,
+   "drawing": [
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 0,
+      "y": 0,
+      "width": 360,
+      "height": 300,
+      "fill": "#242732"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 0,
+      "y": 250,
+      "width": 360,
+      "height": 50,
+      "fill": "#554534"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 20,
+      "y": 24,
+      "width": 200,
+      "height": 34,
+      "fill": "#dfbf7f"
+     }
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 30,
+      "y": 47,
+      "fill": "#2a1c10",
+      "font-size": 15,
+      "text-anchor": "start"
+     },
+     "text": "FIXTURE BOOTH"
+    },
+    {
+     "tag": "g",
+     "attrs": {
+      "transform": "translate(300 180)"
+     },
+     "children": [
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 4,
+        "y": 0,
+        "width": 20,
+        "height": 8,
+        "fill": "#538575"
+       }
+      },
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 0,
+        "y": 8,
+        "width": 28,
+        "height": 5,
+        "fill": "#538575"
+       }
+      },
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 6,
+        "y": 13,
+        "width": 16,
+        "height": 14,
+        "fill": "#e6b482"
+       }
+      },
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 4,
+        "y": 27,
+        "width": 20,
+        "height": 26,
+        "fill": "#7a4b8c"
+       }
+      },
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 6,
+        "y": 53,
+        "width": 6,
+        "height": 14,
+        "fill": "#d8cbaa"
+       }
+      },
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 16,
+        "y": 53,
+        "width": 6,
+        "height": 14,
+        "fill": "#d8cbaa"
+       }
+      }
+     ],
+     "key": "fixture-keeper"
+    },
+    {
+     "tag": "g",
+     "attrs": {
+      "transform": "translate(30 150)"
+     },
+     "children": [
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 0,
+        "y": 0,
+        "width": 50,
+        "height": 40,
+        "fill": "#875a35"
+       }
+      },
+      {
+       "tag": "text",
+       "attrs": {
+        "x": 25,
+        "y": 26,
+        "fill": "#2a1c10",
+        "font-size": 16,
+        "text-anchor": "middle"
+       },
+       "text": "1"
+      },
+      {
+       "tag": "text",
+       "attrs": {
+        "x": 25,
+        "y": 58,
+        "fill": "#eee1c7",
+        "font-size": 12,
+        "text-anchor": "middle"
+       },
+       "text": "0"
+      }
+     ],
+     "key": "slot-0"
+    },
+    {
+     "tag": "g",
+     "attrs": {
+      "transform": "translate(92 150)"
+     },
+     "children": [
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 0,
+        "y": 0,
+        "width": 50,
+        "height": 40,
+        "fill": "#875a35"
+       }
+      },
+      {
+       "tag": "text",
+       "attrs": {
+        "x": 25,
+        "y": 26,
+        "fill": "#2a1c10",
+        "font-size": 16,
+        "text-anchor": "middle"
+       },
+       "text": "2"
+      },
+      {
+       "tag": "text",
+       "attrs": {
+        "x": 25,
+        "y": 58,
+        "fill": "#eee1c7",
+        "font-size": 12,
+        "text-anchor": "middle"
+       },
+       "text": "1"
+      }
+     ],
+     "key": "slot-1"
+    },
+    {
+     "tag": "g",
+     "attrs": {
+      "transform": "translate(154 150)"
+     },
+     "children": [
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 0,
+        "y": 0,
+        "width": 50,
+        "height": 40,
+        "fill": "#875a35"
+       }
+      },
+      {
+       "tag": "text",
+       "attrs": {
+        "x": 25,
+        "y": 26,
+        "fill": "#2a1c10",
+        "font-size": 16,
+        "text-anchor": "middle"
+       },
+       "text": "1"
+      },
+      {
+       "tag": "text",
+       "attrs": {
+        "x": 25,
+        "y": 58,
+        "fill": "#eee1c7",
+        "font-size": 12,
+        "text-anchor": "middle"
+       },
+       "text": "2"
+      }
+     ],
+     "key": "slot-2"
+    },
+    {
+     "tag": "g",
+     "attrs": {},
+     "children": [
+      {
+       "tag": "path",
+       "attrs": {
+        "d": "M-8 -10L0 0 8-10",
+        "fill": "none",
+        "stroke": "#ffe59a",
+        "stroke-width": 4
+       }
+      }
+     ],
+     "key": "pointer",
+     "motion": {
+      "from": [
+       55,
+       128
+      ],
+      "to": [
+       179,
+       128
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "worked": {
+  "input": {
+   "nums": [
+    1,
+    2,
+    1
+   ]
+  },
+  "expected": true,
+  "frames": [
+   {
+    "title": "Ready",
+    "caption": "Start before the first slot.",
+    "ms": 5200,
+    "drawing": [
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 0,
+       "y": 0,
+       "width": 360,
+       "height": 300,
+       "fill": "#242732"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 0,
+       "y": 250,
+       "width": 360,
+       "height": 50,
+       "fill": "#554534"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 20,
+       "y": 24,
+       "width": 200,
+       "height": 34,
+       "fill": "#dfbf7f"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 30,
+       "y": 47,
+       "fill": "#2a1c10",
+       "font-size": 15,
+       "text-anchor": "start"
+      },
+      "text": "WORKED"
+     },
+     {
+      "tag": "g",
+      "attrs": {
+       "transform": "translate(300 180)"
+      },
+      "children": [
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 4,
+         "y": 0,
+         "width": 20,
+         "height": 8,
+         "fill": "#538575"
+        }
+       },
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 0,
+         "y": 8,
+         "width": 28,
+         "height": 5,
+         "fill": "#538575"
+        }
+       },
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 6,
+         "y": 13,
+         "width": 16,
+         "height": 14,
+         "fill": "#e6b482"
+        }
+       },
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 4,
+         "y": 27,
+         "width": 20,
+         "height": 26,
+         "fill": "#7a4b8c"
+        }
+       },
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 6,
+         "y": 53,
+         "width": 6,
+         "height": 14,
+         "fill": "#d8cbaa"
+        }
+       },
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 16,
+         "y": 53,
+         "width": 6,
+         "height": 14,
+         "fill": "#d8cbaa"
+        }
+       }
+      ],
+      "key": "fixture-keeper"
+     },
+     {
+      "tag": "g",
+      "attrs": {
+       "transform": "translate(30 150)"
+      },
+      "children": [
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 0,
+         "y": 0,
+         "width": 50,
+         "height": 40,
+         "fill": "#875a35"
+        }
+       },
+       {
+        "tag": "text",
+        "attrs": {
+         "x": 25,
+         "y": 26,
+         "fill": "#2a1c10",
+         "font-size": 16,
+         "text-anchor": "middle"
+        },
+        "text": "1"
+       },
+       {
+        "tag": "text",
+        "attrs": {
+         "x": 25,
+         "y": 58,
+         "fill": "#eee1c7",
+         "font-size": 12,
+         "text-anchor": "middle"
+        },
+        "text": "0"
+       }
+      ],
+      "key": "slot-0"
+     },
+     {
+      "tag": "g",
+      "attrs": {
+       "transform": "translate(92 150)"
+      },
+      "children": [
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 0,
+         "y": 0,
+         "width": 50,
+         "height": 40,
+         "fill": "#875a35"
+        }
+       },
+       {
+        "tag": "text",
+        "attrs": {
+         "x": 25,
+         "y": 26,
+         "fill": "#2a1c10",
+         "font-size": 16,
+         "text-anchor": "middle"
+        },
+        "text": "2"
+       },
+       {
+        "tag": "text",
+        "attrs": {
+         "x": 25,
+         "y": 58,
+         "fill": "#eee1c7",
+         "font-size": 12,
+         "text-anchor": "middle"
+        },
+        "text": "1"
+       }
+      ],
+      "key": "slot-1"
+     },
+     {
+      "tag": "g",
+      "attrs": {
+       "transform": "translate(154 150)"
+      },
+      "children": [
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 0,
+         "y": 0,
+         "width": 50,
+         "height": 40,
+         "fill": "#875a35"
+        }
+       },
+       {
+        "tag": "text",
+        "attrs": {
+         "x": 25,
+         "y": 26,
+         "fill": "#2a1c10",
+         "font-size": 16,
+         "text-anchor": "middle"
+        },
+        "text": "1"
+       },
+       {
+        "tag": "text",
+        "attrs": {
+         "x": 25,
+         "y": 58,
+         "fill": "#eee1c7",
+         "font-size": 12,
+         "text-anchor": "middle"
+        },
+        "text": "2"
+       }
+      ],
+      "key": "slot-2"
+     }
+    ]
+   },
+   {
+    "title": "Look at slot 0",
+    "caption": "Slot 0 holds 1; new, pin it on the wall.",
+    "ms": 5200,
+    "drawing": [
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 0,
+       "y": 0,
+       "width": 360,
+       "height": 300,
+       "fill": "#242732"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 0,
+       "y": 250,
+       "width": 360,
+       "height": 50,
+       "fill": "#554534"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 20,
+       "y": 24,
+       "width": 200,
+       "height": 34,
+       "fill": "#dfbf7f"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 30,
+       "y": 47,
+       "fill": "#2a1c10",
+       "font-size": 15,
+       "text-anchor": "start"
+      },
+      "text": "WORKED"
+     },
+     {
+      "tag": "g",
+      "attrs": {
+       "transform": "translate(300 180)"
+      },
+      "children": [
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 4,
+         "y": 0,
+         "width": 20,
+         "height": 8,
+         "fill": "#538575"
+        }
+       },
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 0,
+         "y": 8,
+         "width": 28,
+         "height": 5,
+         "fill": "#538575"
+        }
+       },
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 6,
+         "y": 13,
+         "width": 16,
+         "height": 14,
+         "fill": "#e6b482"
+        }
+       },
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 4,
+         "y": 27,
+         "width": 20,
+         "height": 26,
+         "fill": "#7a4b8c"
+        }
+       },
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 6,
+         "y": 53,
+         "width": 6,
+         "height": 14,
+         "fill": "#d8cbaa"
+        }
+       },
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 16,
+         "y": 53,
+         "width": 6,
+         "height": 14,
+         "fill": "#d8cbaa"
+        }
+       }
+      ],
+      "key": "fixture-keeper"
+     },
+     {
+      "tag": "g",
+      "attrs": {
+       "transform": "translate(30 150)"
+      },
+      "children": [
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 0,
+         "y": 0,
+         "width": 50,
+         "height": 40,
+         "fill": "#f2c14e"
+        }
+       },
+       {
+        "tag": "text",
+        "attrs": {
+         "x": 25,
+         "y": 26,
+         "fill": "#2a1c10",
+         "font-size": 16,
+         "text-anchor": "middle"
+        },
+        "text": "1"
+       },
+       {
+        "tag": "text",
+        "attrs": {
+         "x": 25,
+         "y": 58,
+         "fill": "#eee1c7",
+         "font-size": 12,
+         "text-anchor": "middle"
+        },
+        "text": "0"
+       }
+      ],
+      "key": "slot-0"
+     },
+     {
+      "tag": "g",
+      "attrs": {
+       "transform": "translate(92 150)"
+      },
+      "children": [
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 0,
+         "y": 0,
+         "width": 50,
+         "height": 40,
+         "fill": "#875a35"
+        }
+       },
+       {
+        "tag": "text",
+        "attrs": {
+         "x": 25,
+         "y": 26,
+         "fill": "#2a1c10",
+         "font-size": 16,
+         "text-anchor": "middle"
+        },
+        "text": "2"
+       },
+       {
+        "tag": "text",
+        "attrs": {
+         "x": 25,
+         "y": 58,
+         "fill": "#eee1c7",
+         "font-size": 12,
+         "text-anchor": "middle"
+        },
+        "text": "1"
+       }
+      ],
+      "key": "slot-1"
+     },
+     {
+      "tag": "g",
+      "attrs": {
+       "transform": "translate(154 150)"
+      },
+      "children": [
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 0,
+         "y": 0,
+         "width": 50,
+         "height": 40,
+         "fill": "#875a35"
+        }
+       },
+       {
+        "tag": "text",
+        "attrs": {
+         "x": 25,
+         "y": 26,
+         "fill": "#2a1c10",
+         "font-size": 16,
+         "text-anchor": "middle"
+        },
+        "text": "1"
+       },
+       {
+        "tag": "text",
+        "attrs": {
+         "x": 25,
+         "y": 58,
+         "fill": "#eee1c7",
+         "font-size": 12,
+         "text-anchor": "middle"
+        },
+        "text": "2"
+       }
+      ],
+      "key": "slot-2"
+     },
+     {
+      "tag": "g",
+      "attrs": {},
+      "children": [
+       {
+        "tag": "path",
+        "attrs": {
+         "d": "M-8 -10L0 0 8-10",
+         "fill": "none",
+         "stroke": "#ffe59a",
+         "stroke-width": 4
+        }
+       }
+      ],
+      "key": "pointer",
+      "motion": {
+       "from": [
+        55,
+        128
+       ],
+       "to": [
+        55,
+        128
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "title": "Look at slot 1",
+    "caption": "Slot 1 holds 2; new, pin it on the wall.",
+    "ms": 5200,
+    "drawing": [
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 0,
+       "y": 0,
+       "width": 360,
+       "height": 300,
+       "fill": "#242732"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 0,
+       "y": 250,
+       "width": 360,
+       "height": 50,
+       "fill": "#554534"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 20,
+       "y": 24,
+       "width": 200,
+       "height": 34,
+       "fill": "#dfbf7f"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 30,
+       "y": 47,
+       "fill": "#2a1c10",
+       "font-size": 15,
+       "text-anchor": "start"
+      },
+      "text": "WORKED"
+     },
+     {
+      "tag": "g",
+      "attrs": {
+       "transform": "translate(300 180)"
+      },
+      "children": [
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 4,
+         "y": 0,
+         "width": 20,
+         "height": 8,
+         "fill": "#538575"
+        }
+       },
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 0,
+         "y": 8,
+         "width": 28,
+         "height": 5,
+         "fill": "#538575"
+        }
+       },
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 6,
+         "y": 13,
+         "width": 16,
+         "height": 14,
+         "fill": "#e6b482"
+        }
+       },
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 4,
+         "y": 27,
+         "width": 20,
+         "height": 26,
+         "fill": "#7a4b8c"
+        }
+       },
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 6,
+         "y": 53,
+         "width": 6,
+         "height": 14,
+         "fill": "#d8cbaa"
+        }
+       },
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 16,
+         "y": 53,
+         "width": 6,
+         "height": 14,
+         "fill": "#d8cbaa"
+        }
+       }
+      ],
+      "key": "fixture-keeper"
+     },
+     {
+      "tag": "g",
+      "attrs": {
+       "transform": "translate(30 150)"
+      },
+      "children": [
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 0,
+         "y": 0,
+         "width": 50,
+         "height": 40,
+         "fill": "#8fe0af"
+        }
+       },
+       {
+        "tag": "text",
+        "attrs": {
+         "x": 25,
+         "y": 26,
+         "fill": "#2a1c10",
+         "font-size": 16,
+         "text-anchor": "middle"
+        },
+        "text": "1"
+       },
+       {
+        "tag": "text",
+        "attrs": {
+         "x": 25,
+         "y": 58,
+         "fill": "#eee1c7",
+         "font-size": 12,
+         "text-anchor": "middle"
+        },
+        "text": "0"
+       }
+      ],
+      "key": "slot-0"
+     },
+     {
+      "tag": "g",
+      "attrs": {
+       "transform": "translate(92 150)"
+      },
+      "children": [
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 0,
+         "y": 0,
+         "width": 50,
+         "height": 40,
+         "fill": "#f2c14e"
+        }
+       },
+       {
+        "tag": "text",
+        "attrs": {
+         "x": 25,
+         "y": 26,
+         "fill": "#2a1c10",
+         "font-size": 16,
+         "text-anchor": "middle"
+        },
+        "text": "2"
+       },
+       {
+        "tag": "text",
+        "attrs": {
+         "x": 25,
+         "y": 58,
+         "fill": "#eee1c7",
+         "font-size": 12,
+         "text-anchor": "middle"
+        },
+        "text": "1"
+       }
+      ],
+      "key": "slot-1"
+     },
+     {
+      "tag": "g",
+      "attrs": {
+       "transform": "translate(154 150)"
+      },
+      "children": [
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 0,
+         "y": 0,
+         "width": 50,
+         "height": 40,
+         "fill": "#875a35"
+        }
+       },
+       {
+        "tag": "text",
+        "attrs": {
+         "x": 25,
+         "y": 26,
+         "fill": "#2a1c10",
+         "font-size": 16,
+         "text-anchor": "middle"
+        },
+        "text": "1"
+       },
+       {
+        "tag": "text",
+        "attrs": {
+         "x": 25,
+         "y": 58,
+         "fill": "#eee1c7",
+         "font-size": 12,
+         "text-anchor": "middle"
+        },
+        "text": "2"
+       }
+      ],
+      "key": "slot-2"
+     },
+     {
+      "tag": "g",
+      "attrs": {},
+      "children": [
+       {
+        "tag": "path",
+        "attrs": {
+         "d": "M-8 -10L0 0 8-10",
+         "fill": "none",
+         "stroke": "#ffe59a",
+         "stroke-width": 4
+        }
+       }
+      ],
+      "key": "pointer",
+      "motion": {
+       "from": [
+        55,
+        128
+       ],
+       "to": [
+        117,
+        128
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "title": "Look at slot 2",
+    "caption": "Slot 2 holds 1; seen before: a twin!",
+    "ms": 5200,
+    "drawing": [
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 0,
+       "y": 0,
+       "width": 360,
+       "height": 300,
+       "fill": "#242732"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 0,
+       "y": 250,
+       "width": 360,
+       "height": 50,
+       "fill": "#554534"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 20,
+       "y": 24,
+       "width": 200,
+       "height": 34,
+       "fill": "#dfbf7f"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 30,
+       "y": 47,
+       "fill": "#2a1c10",
+       "font-size": 15,
+       "text-anchor": "start"
+      },
+      "text": "WORKED"
+     },
+     {
+      "tag": "g",
+      "attrs": {
+       "transform": "translate(300 180)"
+      },
+      "children": [
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 4,
+         "y": 0,
+         "width": 20,
+         "height": 8,
+         "fill": "#538575"
+        }
+       },
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 0,
+         "y": 8,
+         "width": 28,
+         "height": 5,
+         "fill": "#538575"
+        }
+       },
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 6,
+         "y": 13,
+         "width": 16,
+         "height": 14,
+         "fill": "#e6b482"
+        }
+       },
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 4,
+         "y": 27,
+         "width": 20,
+         "height": 26,
+         "fill": "#7a4b8c"
+        }
+       },
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 6,
+         "y": 53,
+         "width": 6,
+         "height": 14,
+         "fill": "#d8cbaa"
+        }
+       },
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 16,
+         "y": 53,
+         "width": 6,
+         "height": 14,
+         "fill": "#d8cbaa"
+        }
+       }
+      ],
+      "key": "fixture-keeper"
+     },
+     {
+      "tag": "g",
+      "attrs": {
+       "transform": "translate(30 150)"
+      },
+      "children": [
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 0,
+         "y": 0,
+         "width": 50,
+         "height": 40,
+         "fill": "#8fe0af"
+        }
+       },
+       {
+        "tag": "text",
+        "attrs": {
+         "x": 25,
+         "y": 26,
+         "fill": "#2a1c10",
+         "font-size": 16,
+         "text-anchor": "middle"
+        },
+        "text": "1"
+       },
+       {
+        "tag": "text",
+        "attrs": {
+         "x": 25,
+         "y": 58,
+         "fill": "#eee1c7",
+         "font-size": 12,
+         "text-anchor": "middle"
+        },
+        "text": "0"
+       }
+      ],
+      "key": "slot-0"
+     },
+     {
+      "tag": "g",
+      "attrs": {
+       "transform": "translate(92 150)"
+      },
+      "children": [
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 0,
+         "y": 0,
+         "width": 50,
+         "height": 40,
+         "fill": "#8fe0af"
+        }
+       },
+       {
+        "tag": "text",
+        "attrs": {
+         "x": 25,
+         "y": 26,
+         "fill": "#2a1c10",
+         "font-size": 16,
+         "text-anchor": "middle"
+        },
+        "text": "2"
+       },
+       {
+        "tag": "text",
+        "attrs": {
+         "x": 25,
+         "y": 58,
+         "fill": "#eee1c7",
+         "font-size": 12,
+         "text-anchor": "middle"
+        },
+        "text": "1"
+       }
+      ],
+      "key": "slot-1"
+     },
+     {
+      "tag": "g",
+      "attrs": {
+       "transform": "translate(154 150)"
+      },
+      "children": [
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 0,
+         "y": 0,
+         "width": 50,
+         "height": 40,
+         "fill": "#f2c14e"
+        }
+       },
+       {
+        "tag": "text",
+        "attrs": {
+         "x": 25,
+         "y": 26,
+         "fill": "#2a1c10",
+         "font-size": 16,
+         "text-anchor": "middle"
+        },
+        "text": "1"
+       },
+       {
+        "tag": "text",
+        "attrs": {
+         "x": 25,
+         "y": 58,
+         "fill": "#eee1c7",
+         "font-size": 12,
+         "text-anchor": "middle"
+        },
+        "text": "2"
+       }
+      ],
+      "key": "slot-2"
+     },
+     {
+      "tag": "g",
+      "attrs": {},
+      "children": [
+       {
+        "tag": "path",
+        "attrs": {
+         "d": "M-8 -10L0 0 8-10",
+         "fill": "none",
+         "stroke": "#ffe59a",
+         "stroke-width": 4
+        }
+       }
+      ],
+      "key": "pointer",
+      "motion": {
+       "from": [
+        117,
+        128
+       ],
+       "to": [
+        179,
+        128
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "title": "Answer",
+    "caption": "That is the whole answer for this public example.",
+    "ms": 5200,
+    "drawing": [
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 0,
+       "y": 0,
+       "width": 360,
+       "height": 300,
+       "fill": "#242732"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 0,
+       "y": 250,
+       "width": 360,
+       "height": 50,
+       "fill": "#554534"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 20,
+       "y": 24,
+       "width": 200,
+       "height": 34,
+       "fill": "#dfbf7f"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 30,
+       "y": 47,
+       "fill": "#2a1c10",
+       "font-size": 15,
+       "text-anchor": "start"
+      },
+      "text": "WORKED"
+     },
+     {
+      "tag": "g",
+      "attrs": {
+       "transform": "translate(300 180)"
+      },
+      "children": [
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 4,
+         "y": 0,
+         "width": 20,
+         "height": 8,
+         "fill": "#538575"
+        }
+       },
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 0,
+         "y": 8,
+         "width": 28,
+         "height": 5,
+         "fill": "#538575"
+        }
+       },
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 6,
+         "y": 13,
+         "width": 16,
+         "height": 14,
+         "fill": "#e6b482"
+        }
+       },
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 4,
+         "y": 27,
+         "width": 20,
+         "height": 26,
+         "fill": "#7a4b8c"
+        }
+       },
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 6,
+         "y": 53,
+         "width": 6,
+         "height": 14,
+         "fill": "#d8cbaa"
+        }
+       },
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 16,
+         "y": 53,
+         "width": 6,
+         "height": 14,
+         "fill": "#d8cbaa"
+        }
+       }
+      ],
+      "key": "fixture-keeper"
+     },
+     {
+      "tag": "g",
+      "attrs": {
+       "transform": "translate(30 150)"
+      },
+      "children": [
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 0,
+         "y": 0,
+         "width": 50,
+         "height": 40,
+         "fill": "#8fe0af"
+        }
+       },
+       {
+        "tag": "text",
+        "attrs": {
+         "x": 25,
+         "y": 26,
+         "fill": "#2a1c10",
+         "font-size": 16,
+         "text-anchor": "middle"
+        },
+        "text": "1"
+       },
+       {
+        "tag": "text",
+        "attrs": {
+         "x": 25,
+         "y": 58,
+         "fill": "#eee1c7",
+         "font-size": 12,
+         "text-anchor": "middle"
+        },
+        "text": "0"
+       }
+      ],
+      "key": "slot-0"
+     },
+     {
+      "tag": "g",
+      "attrs": {
+       "transform": "translate(92 150)"
+      },
+      "children": [
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 0,
+         "y": 0,
+         "width": 50,
+         "height": 40,
+         "fill": "#8fe0af"
+        }
+       },
+       {
+        "tag": "text",
+        "attrs": {
+         "x": 25,
+         "y": 26,
+         "fill": "#2a1c10",
+         "font-size": 16,
+         "text-anchor": "middle"
+        },
+        "text": "2"
+       },
+       {
+        "tag": "text",
+        "attrs": {
+         "x": 25,
+         "y": 58,
+         "fill": "#eee1c7",
+         "font-size": 12,
+         "text-anchor": "middle"
+        },
+        "text": "1"
+       }
+      ],
+      "key": "slot-1"
+     },
+     {
+      "tag": "g",
+      "attrs": {
+       "transform": "translate(154 150)"
+      },
+      "children": [
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 0,
+         "y": 0,
+         "width": 50,
+         "height": 40,
+         "fill": "#8fe0af"
+        }
+       },
+       {
+        "tag": "text",
+        "attrs": {
+         "x": 25,
+         "y": 26,
+         "fill": "#2a1c10",
+         "font-size": 16,
+         "text-anchor": "middle"
+        },
+        "text": "1"
+       },
+       {
+        "tag": "text",
+        "attrs": {
+         "x": 25,
+         "y": 58,
+         "fill": "#eee1c7",
+         "font-size": 12,
+         "text-anchor": "middle"
+        },
+        "text": "2"
+       }
+      ],
+      "key": "slot-2"
+     }
+    ],
+    "result": true
+   }
+  ]
+ },
+ "payoff": {
+  "caption": "Fixture payoff for Fixture Boss: Any Repeat?: the real Submit passed.",
+  "drawing": [
+   {
+    "tag": "rect",
+    "attrs": {
+     "x": 0,
+     "y": 0,
+     "width": 360,
+     "height": 130,
+     "fill": "#242732"
+    }
+   },
+   {
+    "tag": "circle",
+    "attrs": {
+     "cx": 70,
+     "cy": 65,
+     "r": 40,
+     "fill": "#b8323c"
+    },
+    "key": "boss-stamp"
+   },
+   {
+    "tag": "text",
+    "attrs": {
+     "x": 70,
+     "y": 72,
+     "fill": "#fff2cc",
+     "font-size": 16,
+     "text-anchor": "middle"
+    },
+    "text": "BOSS"
+   },
+   {
+    "tag": "rect",
+    "attrs": {
+     "x": 150,
+     "y": 45,
+     "width": 150,
+     "height": 40,
+     "fill": "#c9a24e"
+    },
+    "key": "brass-plate"
+   },
+   {
+    "tag": "text",
+    "attrs": {
+     "x": 225,
+     "y": 71,
+     "fill": "#2a1c10",
+     "font-size": 16,
+     "text-anchor": "middle"
+    },
+    "text": "PLATE 1"
+   }
+  ]
+ },
+ "handoff": {
+  "caption": "Fixture handoff: the next errand is not released, so Continue returns to the map.",
+  "nextId": "hashbury-fixture-unreleased-next"
+ }
+}
