@@ -24,7 +24,7 @@ type QuestPack = {
   id: string;
   slug: string;
   title: string;
-  status: "draft" | "validated" | "published";
+  status: "draft" | "preview" | "validated" | "published";
   metadata: PackMetadata;
   story: StorySpec;
   concepts: ConceptTag[];
@@ -35,8 +35,32 @@ type QuestPack = {
   review: ReviewSpec;
   rewards: RewardSpec;
   validation: ValidationSpec;
+  /** Tutorial Island packs only: { kind: "questline", order, finale? } | { kind: "side", after } (docs/TUTORIAL_ISLAND.md). */
+  island?: IslandSlot;
+  /** Hashbury errand packs only (see below). Never together with `island`. */
+  hashbury?: { n: number };
 };
 ```
+
+`status: "preview"` keeps a pack off the map, Campaigns and Quests while the API still grades it (tests); any other
+status is released.
+
+### Hashbury errand marker
+
+```ts
+hashbury?: { n: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 };   // exactly this one key
+```
+
+A pack with `hashbury` is one of Hashbury's nine errands (Region 1), not a map region: it never joins the region chain
+(`discoveredRegions` drops it) and Hashbury's town map shows it at boss `n` (`lib/hashbury.ts` `HASHBURY_BOSSES[n − 1]`).
+Rules (checked by `scripts/build_pack_projections.py` and `registryProblems` in `lib/hashbury-errands.ts`):
+
+- `n` is an integer 1-9, unique across packs; status is `preview`, `validated` or `published`.
+- `unlock.requiresQuestIds` names only quests of the same pack. The server adds the cross-errand link itself: errand
+  n's first quest needs errand n−1's boss (`requiredQuestIds`). Every referenced id must exist.
+- Per-challenge `rewards` follow the approved split by class (Easy / Medium, from `HASHBURY_BOSSES[n − 1].difficulty`)
+  and quest count; the boss alone carries the Shard. See docs/HASHBURY.md "Add an errand".
+- Releasing errand 9 (the finale) flips the Spun Vault switch (docs/HASHBURY.md).
 
 ## Metadata
 
@@ -293,6 +317,12 @@ type UnlockSpec = {
 ```
 
 Quests unlock in order for MVP.
+
+The server enforces the effective requirements (`requiredQuestIds` in `lib/hashbury-errands.ts`, used by `/api/run` and
+`/api/progress`): the challenge's own `requiresQuestIds`; for a Hashbury errand n > 1, its first quest also needs errand
+n−1's boss; once Hashbury's finale is released, a requirement on a side quest's boss (the Vault's Old Bramblehorn)
+becomes the finale's boss. A challenge the player already cleared stays playable. Every referenced id must exist
+(`tests/unit/pack-registry.test.ts`).
 
 ## Boss spec
 

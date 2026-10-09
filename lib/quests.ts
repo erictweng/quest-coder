@@ -58,19 +58,20 @@ export type QuestChallenge = {
 const SERVER_PACKS: QuestPack[] = [forestOfPatience, spunVault, royalJoust, pickyDragon, wobblesworth, masquerade, numerologyGoblin];
 
 /**
- * Test-only packs (e2e/API tests): every `*.json` server pack in the absolute folder this variable names, read at
- * runtime so nothing of them is bundled. Never set in production. Each must be `status: "preview"` with a slug ending
- * in `-fixture`; its runner side needs QUEST_CODER_TEST_PACKS=1 (runner/private_pack.py).
+ * Test-only packs (e2e/API tests): every `*.json` server pack in the absolute folder(s) this variable names (several
+ * joined with ":"), read at runtime so nothing of them is bundled. Never set in production. Each must be
+ * `status: "preview"` with a slug ending in `-fixture`; its runner side needs QUEST_CODER_TEST_PACKS=1
+ * (runner/private_pack.py).
  */
 export const TEST_PACKS_DIR_ENV = "QUEST_CODER_TEST_PACKS_DIR";
 
-export function loadTestPacks(dir: string | undefined = process.env[TEST_PACKS_DIR_ENV]): QuestPack[] {
-  const root = dir?.trim();
-  if (!root) return [];
-  if (!path.isAbsolute(root)) throw new Error(`${TEST_PACKS_DIR_ENV} must be an absolute path`);
+export function loadTestPacks(dirs: string | undefined = process.env[TEST_PACKS_DIR_ENV]): QuestPack[] {
+  const roots = (dirs ?? "").split(path.delimiter).map((dir) => dir.trim()).filter(Boolean);
+  if (!roots.length) return [];
+  if (roots.some((root) => !path.isAbsolute(root))) throw new Error(`${TEST_PACKS_DIR_ENV} must hold absolute paths`);
   if (process.env.VERCEL_ENV === "production") throw new Error(`${TEST_PACKS_DIR_ENV} is not allowed in production`);
-  const files = readdirSync(root).filter((name) => name.endsWith(".json")).sort();
-  const packs = files.map((name) => JSON.parse(readFileSync(path.join(root, name), "utf8")) as QuestPack);
+  const packs = roots.flatMap((root) => readdirSync(root).filter((name) => name.endsWith(".json")).sort()
+    .map((name) => JSON.parse(readFileSync(path.join(root, name), "utf8")) as QuestPack));
   for (const pack of packs) {
     if (typeof pack.slug !== "string" || !pack.slug.endsWith("-fixture") || pack.status !== "preview") {
       throw new Error(`test pack ${String(pack.slug)}: the slug must end in -fixture and the status must be preview`);
