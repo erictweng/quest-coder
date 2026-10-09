@@ -1,0 +1,30 @@
+
+Running 1 test using 1 worker
+
+  ✘  1 [main-repro] › tests/e2e/forest-continuity.spec.ts:136:1 › Forest quest transitions appear after Submit, never basic Run; Mallow shows the cheapest climb (7.1s)
+
+
+  1) [main-repro] › tests/e2e/forest-continuity.spec.ts:136:1 › Forest quest transitions appear after Submit, never basic Run; Mallow shows the cheapest climb
+
+    Error: expect(received).toBeLessThan(expected)
+
+    Expected: < 820
+    Received:   976
+
+      161 |     if(page.viewportSize()!.width>=1280) {
+      162 |       const log=await page.getByTestId("combat-log").boundingBox();
+    > 163 |       expect(panel!.x+panel!.width).toBeLessThan(log!.x);
+          |                                     ^
+      164 |       expect(panel!.y+panel!.height).toBeLessThanOrEqual(page.viewportSize()!.height-200);
+      165 |     }
+      166 |     await shot(page,`transition-${index}`);
+        at /Users/aibert/projects/quest-coder-main-check/tests/e2e/forest-continuity.spec.ts:163:37
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .data/main-repro-results/forest-continuity-Forest-q-58280-ow-shows-the-cheapest-climb-main-repro/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .data/main-repro-results/forest-continuity-Forest-q-58280-ow-shows-the-cheapest-climb-main-repro/error-context.md
+
+  1 failed
+    [main-repro] › tests/e2e/forest-continuity.spec.ts:136:1 › Forest quest transitions appear after Submit, never basic Run; Mallow shows the cheapest climb

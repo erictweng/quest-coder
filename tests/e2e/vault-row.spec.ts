@@ -17,8 +17,11 @@ async function openVaultBoss(page: Page, name: string) {
   for (const item of [...forest.quests, forest.boss]) await clear(item, forest.slug);
   for (const item of vault.quests) await clear(item, vault.slug);
   await page.goto(`/?quest=${vault.boss.id}`);
-  await expect(page.getByRole("heading", { name: vault.boss.title })).toBeVisible();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByLabel("Python solution editor")).toBeVisible();
+  await expect(page.getByTestId("story-strip")).toBeVisible();
+  await page.getByTestId("story-strip").getByRole("button", { name: "Skip", exact: true }).click();
+  await expect(page.getByTestId("question-card")).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`/quest/${vault.boss.id}$`));
 }
 
 /** True when the element sits inside the row's visible (scrolled) window. */
@@ -27,18 +30,17 @@ async function inView(row: Locator, chest: Locator) {
   return Boolean(box && el && el.x >= box.x - 1 && el.x + el.width <= box.x + box.width + 1);
 }
 
-test("before running, the combat log shows the example vault with every lid closed", async ({ page }) => {
+test("before running, the shared question is visible and illustration is opt-in; actual replay is absent", async ({ page }) => {
   test.setTimeout(60_000);
   await openVaultBoss(page, "Row Preview");
-  const row = page.getByTestId("vault-row");
-  await expect(row).toHaveAttribute("data-mode", "preview");
-  await expect(row.getByRole("img")).toHaveAttribute("aria-label", "Vault of 12 chests, all closed. Find #18. 10 lockpicks.");
-  await expect(row).toContainText("10 of 10 lockpicks left");
-  await expect(row.locator("[data-chest]")).toHaveCount(12);
-  await expect(row.locator("[data-open]")).toHaveCount(0);
-  await expect(row.locator("[data-lantern]")).toHaveCount(0);
-  await expect(row.locator(".mq-vault__tag").first()).toHaveText("?");
-  await expect(row.getByTestId("vault-seam")).toHaveCount(0);
+  await expect(page.getByTestId("question-card")).toContainText("position");
+  await expect(page.getByTestId("vault-row")).toHaveCount(0);
+  await expect(page.getByTestId("spun-vault-scene")).not.toBeVisible();
+  await page.getByText("Story and illustrated rules", { exact: true }).click({ position: { x: 24, y: 10 } });
+  const scene = page.getByTestId("spun-vault-scene");
+  await expect(scene).toBeVisible();
+  await expect(scene.locator('[data-vault-chest][data-open="true"]')).toHaveCount(0);
+  await expect(scene.locator("[data-vault-position]")).toHaveText(["0", "1"]);
 });
 
 test("the replay walks the row: lanterns stay in view, chests open, chalk, the seam once revealed, the returned chest", async ({ page }) => {
@@ -86,7 +88,11 @@ test("Quest 3 previews with its 3 lockpicks; unknown quest links are ignored", a
   test.setTimeout(60_000);
   await openVaultBoss(page, "Row Stretch");
   await page.goto(`/?quest=${vault.quests[2].id}`);
-  await expect(page.getByTestId("vault-row")).toContainText("3 of 3 lockpicks left");
+  await expect(page.getByTestId("story-strip")).toBeVisible();
+  await page.getByTestId("story-strip").getByRole("button", { name: "Skip", exact: true }).click();
+  await page.getByText("Story and illustrated rules", { exact: true }).click({ position: { x: 24, y: 10 } });
+  await expect(page.getByTestId("spun-vault-scene").locator("[data-spent]")).toHaveText("0");
+  await expect(page.getByTestId("spun-vault-scene")).toContainText("/ 3");
   await page.goto("/?quest=not-a-quest");
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByTestId("vault-row")).toHaveCount(0);

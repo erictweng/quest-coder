@@ -1745,3 +1745,24 @@ body:has(.mq-home:not(.is-open):not(.is-opening)) .mq-friends-toggle { display: 
 }
 /* The open crew menu must sit over the map's roll (z 41) and the fixed map layers: lift the bar while it's open. */
 .mq-topbar-wrap:has(.mq-crewbox.is-open) { z-index: 60; }
+
+/* Spun Vault public teaching: actual runner/replay remain independent. */
+.mq-vault-teaching-scene, .mq-vault-worked { min-width: 0; max-width: 100%; }
+/* Reserve room to scroll the last controls clear of the fixed Notebook toggle. */
+.mq-vault-worked { padding-bottom: 6rem; }
+.mq-vault-teaching-scroll { width: 100%; min-width: 0; overflow-x: auto; overflow-y: hidden; }
+.mq-vault-teaching-scene svg { display: block; max-width: none; height: auto; }
+.mq-story__stage:has(.mq-vault-teaching-scene) { aspect-ratio: auto; height: auto; overflow: visible; min-width: 0; width: 100%; max-width: 100%; }
+/* The grid-item stage must not grow to the wide row's min-content: only the inner scroller may scroll sideways. */
+.mq-story:has(.mq-vault-teaching-scene) { min-width: 0; overflow-x: hidden; }
+.mq-story__stage .mq-vault-teaching-scene svg { position: static; inset: auto; }
+.mq-vault-return { padding: .5rem .75rem; margin: .5rem 0; background: var(--mq-stone); color: var(--mq-text); border: 1px solid var(--mq-brass); overflow-wrap: anywhere; }
+.mq-vault-worked select { display: block; width: 100%; min-width: 0; max-width: 100%; background: var(--mq-stone); color: var(--mq-text); border: 1px solid var(--mq-brass); padding: .5rem; }
+.mq-vault-input { overflow-wrap: anywhere; }
+.mq-vault-controls { display: flex; flex-wrap: wrap; gap: .5rem; }
+.mq-vault-rules { margin-block: .75rem 4.5rem; }
+.mq-vault-rules summary { cursor: pointer; }
+.mq-vault-worked p { margin-block: .65rem; }
+@media (max-width: 639px) {
+  .mq-story--card:has(.mq-vault-teaching-scene) { max-height: calc(100dvh - 2rem); overflow-y: auto; }
+}

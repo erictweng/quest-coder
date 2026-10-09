@@ -1,0 +1,1080 @@
+{
+  "id": "vault-smooth-stretch",
+  "title": "Quest 3: The smooth stretch",
+  "card": {
+    "flavour": "Odo offers three lockpicks and asks for one direction before the Mimic King notices.",
+    "plain": "Say whether a number known to be in the marked range is at its middle, to its left, or to its right.",
+    "signature": "next_half(nums, lo, hi, target) -> str",
+    "steps": [
+      "Use the given range from position lo through position hi, including both ends. The target is guaranteed inside this range, so a missing-target answer is not needed.",
+      "The middle is halfway between those positions, rounding down. For an even number of places, use the earlier central place.",
+      "Return “found” if the middle holds the target. Otherwise return “left” if the target is before the middle, or “right” if it is after the middle, still inside the marked range.",
+      "Make only this one decision. Read at most three different positions; looking again at an opened position is free. Do not change the input or keep searching for a final position."
+    ],
+    "inputs": "nums is a rotated increasing list of 1 to 1,000 distinct integers. lo and hi are integer positions with 0 ≤ lo ≤ hi < len(nums). target is an integer guaranteed somewhere from lo through hi. The read limit is 3 different positions.",
+    "output": "Return exactly one string: “found”, “left”, or “right”. It describes the target’s side of the middle, not its exact position and not a completed search.",
+    "example": {
+      "input": {
+        "nums": [
+          40,
+          47,
+          55,
+          63,
+          71,
+          84,
+          96,
+          5,
+          12,
+          18,
+          23,
+          31
+        ],
+        "lo": 0,
+        "hi": 11,
+        "target": 18
+      },
+      "output": "right"
+    },
+    "why": "For positions 0 through 11, the middle is position 5, holding 84. The left stretch rises from 40 to 84. Target 18 is not in that value range, and is known to be present, so it must be to the right. Return “right”; this does not yet find its exact position."
+  },
+  "opening": [
+    {
+      "caption": "“Three peeks. One decision. Let’s not feed the furniture.”",
+      "detail": "Numbers are the supplied ledger values; position tags start at zero. All lids are closed. This story spends no lockpicks.",
+      "nums": [
+        40,
+        47,
+        55,
+        63,
+        71,
+        84,
+        96,
+        5,
+        12,
+        18,
+        23,
+        31
+      ],
+      "target": 18,
+      "lo": 0,
+      "hi": 11,
+      "opened": [],
+      "dim": [],
+      "spent": 0,
+      "budget": 3,
+      "kind": "hook",
+      "character": "odo",
+      "motion": {
+        "type": "enter",
+        "from": 0,
+        "to": 0
+      }
+    },
+    {
+      "caption": "“This time I know number 18 is inside these markers. You need only tell me which side of the middle it is on.”",
+      "detail": "Numbers are the supplied ledger values; position tags start at zero. All lids are closed. This story spends no lockpicks.",
+      "nums": [
+        40,
+        47,
+        55,
+        63,
+        71,
+        84,
+        96,
+        5,
+        12,
+        18,
+        23,
+        31
+      ],
+      "target": 18,
+      "lo": 0,
+      "hi": 11,
+      "opened": [],
+      "dim": [],
+      "spent": 0,
+      "budget": 3,
+      "kind": "task",
+      "character": "odo",
+      "motion": {
+        "type": "pointer",
+        "from": 0,
+        "to": 5
+      }
+    },
+    {
+      "caption": "“Say found for the middle itself. Otherwise say left or right. I am asking for one decision, not the final chest.”",
+      "detail": "Numbers are the supplied ledger values; position tags start at zero. All lids are closed. This story spends no lockpicks.",
+      "nums": [
+        40,
+        47,
+        55,
+        63,
+        71,
+        84,
+        96,
+        5,
+        12,
+        18,
+        23,
+        31
+      ],
+      "target": 18,
+      "lo": 0,
+      "hi": 11,
+      "mid": 5,
+      "opened": [],
+      "dim": [],
+      "spent": 0,
+      "budget": 3,
+      "kind": "rules",
+      "character": "odo",
+      "motion": {
+        "type": "picks",
+        "from": 0,
+        "to": 5
+      }
+    },
+    {
+      "caption": "“The seam taught us the shape. Now we can choose a half without finding the seam first.”",
+      "detail": "Numbers are the supplied ledger values; position tags start at zero. All lids are closed. This story spends no lockpicks.",
+      "nums": [
+        40,
+        47,
+        55,
+        63,
+        71,
+        84,
+        96,
+        5,
+        12,
+        18,
+        23,
+        31
+      ],
+      "target": 18,
+      "lo": 0,
+      "hi": 11,
+      "mid": 5,
+      "opened": [],
+      "dim": [],
+      "spent": 0,
+      "budget": 3,
+      "kind": "task",
+      "character": "odo",
+      "motion": {
+        "type": "pointer",
+        "from": 0,
+        "to": 5
+      }
+    }
+  ],
+  "examples": [
+    {
+      "id": "stretch-12",
+      "label": "stretch-12",
+      "input": {
+        "nums": [
+          40,
+          47,
+          55,
+          63,
+          71,
+          84,
+          96,
+          5,
+          12,
+          18,
+          23,
+          31
+        ],
+        "lo": 0,
+        "hi": 11,
+        "target": 18
+      },
+      "expected": "right",
+      "frames": [
+        {
+          "caption": "The possible range starts at position 0 and ends at position 11. No lid has been opened.",
+          "detail": "0 distinct paid reads out of 3. Ledger values are not open-lid marks.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 18,
+          "lo": 0,
+          "hi": 11,
+          "opened": [],
+          "dim": [],
+          "spent": 0,
+          "budget": 3,
+          "kind": "task",
+          "character": "odo"
+        },
+        {
+          "caption": "Between positions 0 and 11, the middle position is 5. Move only the middle pointer; the comparison comes next.",
+          "detail": "0 distinct paid reads out of 3. Ledger values are not open-lid marks.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 18,
+          "lo": 0,
+          "hi": 11,
+          "mid": 5,
+          "opened": [],
+          "dim": [],
+          "spent": 0,
+          "budget": 3,
+          "kind": "probe",
+          "character": "odo",
+          "motion": {
+            "type": "pointer",
+            "from": 0,
+            "to": 5
+          }
+        },
+        {
+          "caption": "Open position 5: its value is 84. Spend one lockpick.",
+          "detail": "1 of 3 lockpicks spent. Chests keep their fixed positions.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 18,
+          "lo": 0,
+          "hi": 11,
+          "mid": 5,
+          "opened": [
+            5
+          ],
+          "dim": [],
+          "spent": 1,
+          "budget": 3,
+          "kind": "compare",
+          "character": "odo",
+          "motion": {
+            "type": "open",
+            "from": 5,
+            "to": 5
+          }
+        },
+        {
+          "caption": "Opening position 5 reveals 84, not target 18. So “found” is ruled out. Next compare the middle with the left endpoint to identify an ordered half.",
+          "detail": "1 distinct paid reads out of 3. Ledger values are not open-lid marks.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 18,
+          "lo": 0,
+          "hi": 11,
+          "mid": 5,
+          "opened": [
+            5
+          ],
+          "dim": [
+            5
+          ],
+          "spent": 1,
+          "budget": 3,
+          "kind": "compare",
+          "character": "odo",
+          "motion": {
+            "type": "pointer",
+            "from": 5,
+            "to": 5
+          }
+        },
+        {
+          "caption": "Open position 0: its value is 40. Spend one lockpick.",
+          "detail": "2 of 3 lockpicks spent. Chests keep their fixed positions.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 18,
+          "lo": 0,
+          "hi": 11,
+          "mid": 5,
+          "opened": [
+            0,
+            5
+          ],
+          "dim": [
+            5
+          ],
+          "spent": 2,
+          "budget": 3,
+          "kind": "compare",
+          "character": "odo",
+          "motion": {
+            "type": "open",
+            "from": 5,
+            "to": 0
+          }
+        },
+        {
+          "caption": "Read position 5 again: its value is still 84. Already open, so this read is free.",
+          "detail": "2 of 3 lockpicks spent. Chests keep their fixed positions.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 18,
+          "lo": 0,
+          "hi": 11,
+          "mid": 5,
+          "opened": [
+            0,
+            5
+          ],
+          "dim": [
+            5
+          ],
+          "spent": 2,
+          "budget": 3,
+          "kind": "compare",
+          "character": "odo",
+          "motion": {
+            "type": "pointer",
+            "from": 0,
+            "to": 5
+          }
+        },
+        {
+          "caption": "Open the left endpoint at position 0: its number is 40. The middle’s 84 is already known; looking again costs nothing. Since 40 is no larger than 84, this left stretch is ordered. We have not yet decided whether target 18 fits it.",
+          "detail": "2 distinct paid reads out of 3. Ledger values are not open-lid marks.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 18,
+          "lo": 0,
+          "hi": 11,
+          "mid": 5,
+          "opened": [
+            0,
+            5
+          ],
+          "dim": [
+            5
+          ],
+          "spent": 2,
+          "budget": 3,
+          "kind": "compare",
+          "character": "odo",
+          "motion": {
+            "type": "pointer",
+            "from": 5,
+            "to": 5
+          }
+        },
+        {
+          "caption": "Read position 0 again: its value is still 40. Already open, so this read is free.",
+          "detail": "2 of 3 lockpicks spent. Chests keep their fixed positions.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 18,
+          "lo": 0,
+          "hi": 11,
+          "mid": 5,
+          "opened": [
+            0,
+            5
+          ],
+          "dim": [
+            5
+          ],
+          "spent": 2,
+          "budget": 3,
+          "kind": "compare",
+          "character": "odo",
+          "motion": {
+            "type": "pointer",
+            "from": 5,
+            "to": 0
+          }
+        },
+        {
+          "caption": "The left endpoint is 40 and the middle is 84, so the left stretch is ordered. Target 18 is outside that value interval, so the left stretch cannot contain it. Because this practice target is guaranteed present, it must be on the right. Return “right”. Stop after this one decision; do not open the target chest.",
+          "detail": "Return a word only; the supplied bounds do not change. 2 distinct paid reads out of 3. Ledger values are not open-lid marks.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 18,
+          "lo": 0,
+          "hi": 11,
+          "mid": 5,
+          "opened": [
+            0,
+            5
+          ],
+          "dim": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "result": "right",
+          "spent": 2,
+          "budget": 3,
+          "kind": "return",
+          "character": "odo"
+        }
+      ]
+    },
+    {
+      "id": "stretch-found",
+      "label": "stretch-found",
+      "input": {
+        "nums": [
+          40,
+          47,
+          55,
+          63,
+          71,
+          84,
+          96,
+          5,
+          12,
+          18,
+          23,
+          31
+        ],
+        "lo": 0,
+        "hi": 11,
+        "target": 84
+      },
+      "expected": "found",
+      "frames": [
+        {
+          "caption": "The possible range starts at position 0 and ends at position 11. No lid has been opened.",
+          "detail": "0 distinct paid reads out of 3. Ledger values are not open-lid marks.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 84,
+          "lo": 0,
+          "hi": 11,
+          "opened": [],
+          "dim": [],
+          "spent": 0,
+          "budget": 3,
+          "kind": "task",
+          "character": "odo"
+        },
+        {
+          "caption": "Between positions 0 and 11, the middle position is 5. Move only the middle pointer; the comparison comes next.",
+          "detail": "0 distinct paid reads out of 3. Ledger values are not open-lid marks.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 84,
+          "lo": 0,
+          "hi": 11,
+          "mid": 5,
+          "opened": [],
+          "dim": [],
+          "spent": 0,
+          "budget": 3,
+          "kind": "probe",
+          "character": "odo",
+          "motion": {
+            "type": "pointer",
+            "from": 0,
+            "to": 5
+          }
+        },
+        {
+          "caption": "Open position 5: its value is 84. Spend one lockpick.",
+          "detail": "1 of 3 lockpicks spent. Chests keep their fixed positions.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 84,
+          "lo": 0,
+          "hi": 11,
+          "mid": 5,
+          "opened": [
+            5
+          ],
+          "dim": [],
+          "spent": 1,
+          "budget": 3,
+          "kind": "compare",
+          "character": "odo",
+          "motion": {
+            "type": "open",
+            "from": 5,
+            "to": 5
+          }
+        },
+        {
+          "caption": "The middle at position 5 holds 84, exactly target 84. Return “found” immediately. No endpoint read is needed.",
+          "detail": "Return a word only; the supplied bounds do not change. 1 distinct paid reads out of 3. Ledger values are not open-lid marks.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 84,
+          "lo": 0,
+          "hi": 11,
+          "mid": 5,
+          "opened": [
+            5
+          ],
+          "dim": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "result": "found",
+          "spent": 1,
+          "budget": 3,
+          "kind": "return",
+          "character": "odo"
+        }
+      ]
+    },
+    {
+      "id": "stretch-left",
+      "label": "stretch-left",
+      "input": {
+        "nums": [
+          40,
+          47,
+          55,
+          63,
+          71,
+          84,
+          96,
+          5,
+          12,
+          18,
+          23,
+          31
+        ],
+        "lo": 0,
+        "hi": 11,
+        "target": 47
+      },
+      "expected": "left",
+      "frames": [
+        {
+          "caption": "The possible range starts at position 0 and ends at position 11. No lid has been opened.",
+          "detail": "0 distinct paid reads out of 3. Ledger values are not open-lid marks.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 47,
+          "lo": 0,
+          "hi": 11,
+          "opened": [],
+          "dim": [],
+          "spent": 0,
+          "budget": 3,
+          "kind": "task",
+          "character": "odo"
+        },
+        {
+          "caption": "Between positions 0 and 11, the middle position is 5. Move only the middle pointer; the comparison comes next.",
+          "detail": "0 distinct paid reads out of 3. Ledger values are not open-lid marks.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 47,
+          "lo": 0,
+          "hi": 11,
+          "mid": 5,
+          "opened": [],
+          "dim": [],
+          "spent": 0,
+          "budget": 3,
+          "kind": "probe",
+          "character": "odo",
+          "motion": {
+            "type": "pointer",
+            "from": 0,
+            "to": 5
+          }
+        },
+        {
+          "caption": "Open position 5: its value is 84. Spend one lockpick.",
+          "detail": "1 of 3 lockpicks spent. Chests keep their fixed positions.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 47,
+          "lo": 0,
+          "hi": 11,
+          "mid": 5,
+          "opened": [
+            5
+          ],
+          "dim": [],
+          "spent": 1,
+          "budget": 3,
+          "kind": "compare",
+          "character": "odo",
+          "motion": {
+            "type": "open",
+            "from": 5,
+            "to": 5
+          }
+        },
+        {
+          "caption": "Opening position 5 reveals 84, not target 47. So “found” is ruled out. Next compare the middle with the left endpoint to identify an ordered half.",
+          "detail": "1 distinct paid reads out of 3. Ledger values are not open-lid marks.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 47,
+          "lo": 0,
+          "hi": 11,
+          "mid": 5,
+          "opened": [
+            5
+          ],
+          "dim": [
+            5
+          ],
+          "spent": 1,
+          "budget": 3,
+          "kind": "compare",
+          "character": "odo",
+          "motion": {
+            "type": "pointer",
+            "from": 5,
+            "to": 5
+          }
+        },
+        {
+          "caption": "Open position 0: its value is 40. Spend one lockpick.",
+          "detail": "2 of 3 lockpicks spent. Chests keep their fixed positions.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 47,
+          "lo": 0,
+          "hi": 11,
+          "mid": 5,
+          "opened": [
+            0,
+            5
+          ],
+          "dim": [
+            5
+          ],
+          "spent": 2,
+          "budget": 3,
+          "kind": "compare",
+          "character": "odo",
+          "motion": {
+            "type": "open",
+            "from": 5,
+            "to": 0
+          }
+        },
+        {
+          "caption": "Read position 5 again: its value is still 84. Already open, so this read is free.",
+          "detail": "2 of 3 lockpicks spent. Chests keep their fixed positions.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 47,
+          "lo": 0,
+          "hi": 11,
+          "mid": 5,
+          "opened": [
+            0,
+            5
+          ],
+          "dim": [
+            5
+          ],
+          "spent": 2,
+          "budget": 3,
+          "kind": "compare",
+          "character": "odo",
+          "motion": {
+            "type": "pointer",
+            "from": 0,
+            "to": 5
+          }
+        },
+        {
+          "caption": "Open the left endpoint at position 0: its number is 40. The middle’s 84 is already known; looking again costs nothing. Since 40 is no larger than 84, this left stretch is ordered. We have not yet decided whether target 47 fits it.",
+          "detail": "2 distinct paid reads out of 3. Ledger values are not open-lid marks.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 47,
+          "lo": 0,
+          "hi": 11,
+          "mid": 5,
+          "opened": [
+            0,
+            5
+          ],
+          "dim": [
+            5
+          ],
+          "spent": 2,
+          "budget": 3,
+          "kind": "compare",
+          "character": "odo",
+          "motion": {
+            "type": "pointer",
+            "from": 5,
+            "to": 5
+          }
+        },
+        {
+          "caption": "Read position 0 again: its value is still 40. Already open, so this read is free.",
+          "detail": "2 of 3 lockpicks spent. Chests keep their fixed positions.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 47,
+          "lo": 0,
+          "hi": 11,
+          "mid": 5,
+          "opened": [
+            0,
+            5
+          ],
+          "dim": [
+            5
+          ],
+          "spent": 2,
+          "budget": 3,
+          "kind": "compare",
+          "character": "odo",
+          "motion": {
+            "type": "pointer",
+            "from": 5,
+            "to": 0
+          }
+        },
+        {
+          "caption": "Read position 5 again: its value is still 84. Already open, so this read is free.",
+          "detail": "2 of 3 lockpicks spent. Chests keep their fixed positions.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 47,
+          "lo": 0,
+          "hi": 11,
+          "mid": 5,
+          "opened": [
+            0,
+            5
+          ],
+          "dim": [
+            5
+          ],
+          "spent": 2,
+          "budget": 3,
+          "kind": "compare",
+          "character": "odo",
+          "motion": {
+            "type": "pointer",
+            "from": 0,
+            "to": 5
+          }
+        },
+        {
+          "caption": "The left endpoint is 40 and the middle is 84, so the left stretch is ordered. Target 47 lies from 40 up to, but not including, 84. It must be left of the middle; the other half cannot contain that value. Return “left”. Stop after this one decision; do not open the target chest.",
+          "detail": "Return a word only; the supplied bounds do not change. 2 distinct paid reads out of 3. Ledger values are not open-lid marks.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 47,
+          "lo": 0,
+          "hi": 11,
+          "mid": 5,
+          "opened": [
+            0,
+            5
+          ],
+          "dim": [
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "result": "left",
+          "spent": 2,
+          "budget": 3,
+          "kind": "return",
+          "character": "odo"
+        }
+      ]
+    }
+  ],
+  "payoff": {
+    "found": "“One sound decision.” Odo records the returned word. “Found means the middle; left or right tells us where to look next.”",
+    "missing": "The practice target is guaranteed present. Left and right are correct decisions, not missing results.",
+    "onward": "The Mimic King notices Odo’s ledger. “Choosing sides, are we?” His next opening shows one new spin. The full search starts fresh, and its target may be missing."
+  }
+}

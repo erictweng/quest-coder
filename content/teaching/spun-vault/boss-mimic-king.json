@@ -1,0 +1,4023 @@
+{
+  "id": "boss-mimic-king",
+  "title": "Boss: The Mimic King",
+  "card": {
+    "flavour": "The Mimic King snaps his lid: “You learned Odo’s trick? Let’s give it another spin!”",
+    "plain": "Find the position of the number you want in a shifted row of numbers, or return -1 if it is missing.",
+    "signature": "class Solution:\n    def search(self, nums: List[int], target: int) -> int",
+    "steps": [
+      "You are given a row of different whole numbers and one number to find. The row was in increasing order, then its beginning may have been moved to the end; the numbers keep their order around the circle.",
+      "Positions count from zero at the gate. Keep the given row unchanged and return the matching position, not the number written in the chest. The number you want might not be there.",
+      "Reading a position for the first time spends one lockpick. Reading that same position again is free. Use the order to rule out groups of positions instead of opening every chest; the available lockpicks limit your search.",
+      "Stop when you find a match or have ruled out every possible position. Return its position for a match, or -1 for no match. Both answers can be correct."
+    ],
+    "inputs": "nums is a list of 1 to 1,000 distinct integers, originally increasing and then rotated, possibly not rotated at all. target is the integer to find; it is not guaranteed to occur. Positions are the zero-based indexes in the supplied list and stay fixed during the search. For n chests: 2 × ceil(log2(n + 1)) + 2 lockpicks; 6 for 2 chests, 10 for 12, and 22 for 1,000. A reread of an opened position costs nothing. Search by repeatedly narrowing the possible range in one pass; no separate seam-finding step is required.",
+    "output": "Return one integer: the zero-based index of target, or -1 when target is absent. Return a position, not a chest value, a direction, or the seam. Position 0 is a valid match.",
+    "example": {
+      "input": {
+        "nums": [40, 47, 55, 63, 71, 84, 96, 5, 12, 18, 23, 31],
+        "target": 18
+      },
+      "output": 9
+    },
+    "why": "The requested number 18 is at position 9 in the supplied row, counting positions from zero. Return 9, not the value 18. The numbers stay in their supplied positions throughout the search."
+  },
+  "opening": [
+    {
+      "caption": "“So you learned Odo’s smooth-stretch trick,” the Mimic King says.",
+      "detail": "Odo holds the same ledger. The King peeks out from his crowned lid.",
+      "nums": [
+        61,
+        14
+      ],
+      "target": 14,
+      "opened": [],
+      "dim": [],
+      "spent": 0,
+      "budget": 6,
+      "kind": "hook",
+      "character": "king",
+      "motion": {
+        "type": "enter",
+        "from": 1,
+        "to": 0
+      }
+    },
+    {
+      "caption": "“Try it after THIS!” The King gives the carousel a push.",
+      "detail": "The carousel settles into a fresh row. These positions stay fixed throughout this search.",
+      "nums": [
+        61,
+        14
+      ],
+      "target": 14,
+      "opened": [],
+      "dim": [],
+      "spent": 0,
+      "budget": 6,
+      "kind": "spin",
+      "character": "king",
+      "motion": {
+        "type": "spin",
+        "from": 0,
+        "to": 1
+      }
+    },
+    {
+      "caption": "Find 14 at position 1. Return 1—not 14.",
+      "detail": "Task picture / example answer, not code execution. Given labels: 61 at position 0 and 14 at position 1. No lid has been read.",
+      "nums": [
+        61,
+        14
+      ],
+      "target": 14,
+      "opened": [],
+      "dim": [],
+      "result": 1,
+      "spent": 0,
+      "budget": 6,
+      "kind": "task",
+      "character": "king",
+      "motion": {
+        "type": "pointer",
+        "from": 0,
+        "to": 1
+      }
+    },
+    {
+      "caption": "A new position costs one lockpick. Another look is free.",
+      "detail": "Six lockpicks. Keep positions fixed. Worked example starts separately with zero reads. Position 0 is a valid answer; -1 means missing.",
+      "nums": [
+        61,
+        14
+      ],
+      "target": 14,
+      "opened": [],
+      "dim": [],
+      "spent": 0,
+      "budget": 6,
+      "kind": "rules",
+      "character": "king",
+      "motion": {
+        "type": "picks",
+        "from": 0,
+        "to": 6
+      }
+    }
+  ],
+  "examples": [
+    {
+      "id": "boss-two-trap",
+      "label": "Two chests: one-position smooth half",
+      "input": {
+        "nums": [
+          61,
+          14
+        ],
+        "target": 14
+      },
+      "expected": 1,
+      "frames": [
+        {
+          "caption": "Fresh worked example: find 14.",
+          "detail": "Given input labels are a ledger overlay, not opened lids. Positions stay fixed. No reads yet.",
+          "nums": [
+            61,
+            14
+          ],
+          "target": 14,
+          "lo": 0,
+          "hi": 1,
+          "opened": [],
+          "dim": [],
+          "spent": 0,
+          "budget": 6,
+          "kind": "task",
+          "character": "king"
+        },
+        {
+          "caption": "Check the middle: position 0.",
+          "detail": "The pointer moves first. The lid does not open until the actual read.",
+          "nums": [
+            61,
+            14
+          ],
+          "target": 14,
+          "lo": 0,
+          "hi": 1,
+          "mid": 0,
+          "opened": [],
+          "dim": [],
+          "spent": 0,
+          "budget": 6,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "pointer",
+            "from": 0,
+            "to": 0
+          }
+        },
+        {
+          "caption": "Open position 0: value 61.",
+          "detail": "One lockpick spent. 1 of 6 used.",
+          "nums": [
+            61,
+            14
+          ],
+          "target": 14,
+          "lo": 0,
+          "hi": 1,
+          "mid": 0,
+          "opened": [
+            0
+          ],
+          "dim": [],
+          "spent": 1,
+          "budget": 6,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "open",
+            "from": 0,
+            "to": 0
+          }
+        },
+        {
+          "caption": "61 == 14 is false.",
+          "detail": "Compare already-read values; this comparison costs no additional lockpick.",
+          "nums": [
+            61,
+            14
+          ],
+          "target": 14,
+          "lo": 0,
+          "hi": 1,
+          "mid": 0,
+          "opened": [
+            0
+          ],
+          "dim": [],
+          "spent": 1,
+          "budget": 6,
+          "kind": "compare",
+          "character": "king"
+        },
+        {
+          "caption": "Read again position 0: value 61.",
+          "detail": "Free reread; no lockpick spent. 1 of 6 used.",
+          "nums": [
+            61,
+            14
+          ],
+          "target": 14,
+          "lo": 0,
+          "hi": 1,
+          "mid": 0,
+          "opened": [
+            0
+          ],
+          "dim": [],
+          "spent": 1,
+          "budget": 6,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "pointer",
+            "from": 0,
+            "to": 0
+          }
+        },
+        {
+          "caption": "Read again position 0: value 61.",
+          "detail": "Free reread; no lockpick spent. 1 of 6 used.",
+          "nums": [
+            61,
+            14
+          ],
+          "target": 14,
+          "lo": 0,
+          "hi": 1,
+          "mid": 0,
+          "opened": [
+            0
+          ],
+          "dim": [],
+          "spent": 1,
+          "budget": 6,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "pointer",
+            "from": 0,
+            "to": 0
+          }
+        },
+        {
+          "caption": "61 <= 61 is true.",
+          "detail": "Compare already-read values; this comparison costs no additional lockpick.",
+          "nums": [
+            61,
+            14
+          ],
+          "target": 14,
+          "lo": 0,
+          "hi": 1,
+          "mid": 0,
+          "opened": [
+            0
+          ],
+          "dim": [],
+          "spent": 1,
+          "budget": 6,
+          "kind": "compare",
+          "character": "king"
+        },
+        {
+          "caption": "Read again position 0: value 61.",
+          "detail": "Free reread; no lockpick spent. 1 of 6 used.",
+          "nums": [
+            61,
+            14
+          ],
+          "target": 14,
+          "lo": 0,
+          "hi": 1,
+          "mid": 0,
+          "opened": [
+            0
+          ],
+          "dim": [],
+          "spent": 1,
+          "budget": 6,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "pointer",
+            "from": 0,
+            "to": 0
+          }
+        },
+        {
+          "caption": "61 <= 14 is false.",
+          "detail": "Compare already-read values; this comparison costs no additional lockpick.",
+          "nums": [
+            61,
+            14
+          ],
+          "target": 14,
+          "lo": 0,
+          "hi": 1,
+          "mid": 0,
+          "opened": [
+            0
+          ],
+          "dim": [],
+          "spent": 1,
+          "budget": 6,
+          "kind": "compare",
+          "character": "king"
+        },
+        {
+          "caption": "Possible positions: 1 through 1.",
+          "detail": "The gate and middle markers share position 0. Its value 61 equals itself, so this one-chest left stretch is smooth. Target 14 is not 61. Dim position 0; position 1 is still possible. Equality here does not mean duplicate chest numbers.",
+          "nums": [
+            61,
+            14
+          ],
+          "target": 14,
+          "lo": 1,
+          "hi": 1,
+          "opened": [
+            0
+          ],
+          "dim": [
+            0
+          ],
+          "spent": 1,
+          "budget": 6,
+          "kind": "narrow",
+          "character": "king",
+          "motion": {
+            "type": "pointer",
+            "from": 0,
+            "to": 1
+          }
+        },
+        {
+          "caption": "Check the middle: position 1.",
+          "detail": "The pointer moves first. The lid does not open until the actual read.",
+          "nums": [
+            61,
+            14
+          ],
+          "target": 14,
+          "lo": 1,
+          "hi": 1,
+          "mid": 1,
+          "opened": [
+            0
+          ],
+          "dim": [
+            0
+          ],
+          "spent": 1,
+          "budget": 6,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "pointer",
+            "from": 0,
+            "to": 1
+          }
+        },
+        {
+          "caption": "Open position 1: value 14.",
+          "detail": "One lockpick spent. 2 of 6 used.",
+          "nums": [
+            61,
+            14
+          ],
+          "target": 14,
+          "lo": 1,
+          "hi": 1,
+          "mid": 1,
+          "opened": [
+            0,
+            1
+          ],
+          "dim": [
+            0
+          ],
+          "spent": 2,
+          "budget": 6,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "open",
+            "from": 1,
+            "to": 1
+          }
+        },
+        {
+          "caption": "14 == 14 is true.",
+          "detail": "Compare already-read values; this comparison costs no additional lockpick.",
+          "nums": [
+            61,
+            14
+          ],
+          "target": 14,
+          "lo": 1,
+          "hi": 1,
+          "mid": 1,
+          "opened": [
+            0,
+            1
+          ],
+          "dim": [
+            0
+          ],
+          "spent": 2,
+          "budget": 6,
+          "kind": "compare",
+          "character": "king"
+        },
+        {
+          "caption": "Return 1.",
+          "detail": "The remaining chest at position 1 has value 14. Return position 1, not value 14.",
+          "nums": [
+            61,
+            14
+          ],
+          "target": 14,
+          "lo": 1,
+          "hi": 1,
+          "mid": 1,
+          "opened": [
+            0,
+            1
+          ],
+          "dim": [
+            0
+          ],
+          "result": 1,
+          "spent": 2,
+          "budget": 6,
+          "kind": "return",
+          "character": "king"
+        }
+      ]
+    },
+    {
+      "id": "boss-12",
+      "label": "Full search: left and right smooth halves",
+      "input": {
+        "nums": [
+          40,
+          47,
+          55,
+          63,
+          71,
+          84,
+          96,
+          5,
+          12,
+          18,
+          23,
+          31
+        ],
+        "target": 18
+      },
+      "expected": 9,
+      "frames": [
+        {
+          "caption": "Fresh worked example: find 18.",
+          "detail": "Given input labels are a ledger overlay, not opened lids. Positions stay fixed. No reads yet.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 18,
+          "lo": 0,
+          "hi": 11,
+          "opened": [],
+          "dim": [],
+          "spent": 0,
+          "budget": 10,
+          "kind": "task",
+          "character": "king"
+        },
+        {
+          "caption": "Check the middle: position 5.",
+          "detail": "The pointer moves first. The lid does not open until the actual read.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 18,
+          "lo": 0,
+          "hi": 11,
+          "mid": 5,
+          "opened": [],
+          "dim": [],
+          "spent": 0,
+          "budget": 10,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "pointer",
+            "from": 0,
+            "to": 5
+          }
+        },
+        {
+          "caption": "Open position 5: value 84.",
+          "detail": "One lockpick spent. 1 of 10 used.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 18,
+          "lo": 0,
+          "hi": 11,
+          "mid": 5,
+          "opened": [
+            5
+          ],
+          "dim": [],
+          "spent": 1,
+          "budget": 10,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "open",
+            "from": 5,
+            "to": 5
+          }
+        },
+        {
+          "caption": "84 == 18 is false.",
+          "detail": "Compare already-read values; this comparison costs no additional lockpick.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 18,
+          "lo": 0,
+          "hi": 11,
+          "mid": 5,
+          "opened": [
+            5
+          ],
+          "dim": [],
+          "spent": 1,
+          "budget": 10,
+          "kind": "compare",
+          "character": "king"
+        },
+        {
+          "caption": "Open position 0: value 40.",
+          "detail": "One lockpick spent. 2 of 10 used.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 18,
+          "lo": 0,
+          "hi": 11,
+          "mid": 5,
+          "opened": [
+            5,
+            0
+          ],
+          "dim": [],
+          "spent": 2,
+          "budget": 10,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "open",
+            "from": 5,
+            "to": 0
+          }
+        },
+        {
+          "caption": "Read again position 5: value 84.",
+          "detail": "Free reread; no lockpick spent. 2 of 10 used.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 18,
+          "lo": 0,
+          "hi": 11,
+          "mid": 5,
+          "opened": [
+            5,
+            0
+          ],
+          "dim": [],
+          "spent": 2,
+          "budget": 10,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "pointer",
+            "from": 0,
+            "to": 5
+          }
+        },
+        {
+          "caption": "40 <= 84 is true.",
+          "detail": "Compare already-read values; this comparison costs no additional lockpick.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 18,
+          "lo": 0,
+          "hi": 11,
+          "mid": 5,
+          "opened": [
+            5,
+            0
+          ],
+          "dim": [],
+          "spent": 2,
+          "budget": 10,
+          "kind": "compare",
+          "character": "king"
+        },
+        {
+          "caption": "Read again position 0: value 40.",
+          "detail": "Free reread; no lockpick spent. 2 of 10 used.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 18,
+          "lo": 0,
+          "hi": 11,
+          "mid": 5,
+          "opened": [
+            5,
+            0
+          ],
+          "dim": [],
+          "spent": 2,
+          "budget": 10,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "pointer",
+            "from": 5,
+            "to": 0
+          }
+        },
+        {
+          "caption": "40 <= 18 is false.",
+          "detail": "Compare already-read values; this comparison costs no additional lockpick.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 18,
+          "lo": 0,
+          "hi": 11,
+          "mid": 5,
+          "opened": [
+            5,
+            0
+          ],
+          "dim": [],
+          "spent": 2,
+          "budget": 10,
+          "kind": "compare",
+          "character": "king"
+        },
+        {
+          "caption": "Possible positions: 6 through 11.",
+          "detail": "Positions 0 through 5 climb from 40 to 84. Target 18 is below 40, so none of those chests can match. Dim positions 0 through 5 and keep 6 through 11 as possibilities, not a promise of a match.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 18,
+          "lo": 6,
+          "hi": 11,
+          "opened": [
+            5,
+            0
+          ],
+          "dim": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "spent": 2,
+          "budget": 10,
+          "kind": "narrow",
+          "character": "king",
+          "motion": {
+            "type": "pointer",
+            "from": 0,
+            "to": 6
+          }
+        },
+        {
+          "caption": "Check the middle: position 8.",
+          "detail": "The pointer moves first. The lid does not open until the actual read.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 18,
+          "lo": 6,
+          "hi": 11,
+          "mid": 8,
+          "opened": [
+            5,
+            0
+          ],
+          "dim": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "spent": 2,
+          "budget": 10,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "pointer",
+            "from": 0,
+            "to": 8
+          }
+        },
+        {
+          "caption": "Open position 8: value 12.",
+          "detail": "One lockpick spent. 3 of 10 used.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 18,
+          "lo": 6,
+          "hi": 11,
+          "mid": 8,
+          "opened": [
+            5,
+            0,
+            8
+          ],
+          "dim": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "spent": 3,
+          "budget": 10,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "open",
+            "from": 8,
+            "to": 8
+          }
+        },
+        {
+          "caption": "12 == 18 is false.",
+          "detail": "Compare already-read values; this comparison costs no additional lockpick.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 18,
+          "lo": 6,
+          "hi": 11,
+          "mid": 8,
+          "opened": [
+            5,
+            0,
+            8
+          ],
+          "dim": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "spent": 3,
+          "budget": 10,
+          "kind": "compare",
+          "character": "king"
+        },
+        {
+          "caption": "Open position 6: value 96.",
+          "detail": "One lockpick spent. 4 of 10 used.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 18,
+          "lo": 6,
+          "hi": 11,
+          "mid": 8,
+          "opened": [
+            5,
+            0,
+            8,
+            6
+          ],
+          "dim": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "spent": 4,
+          "budget": 10,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "open",
+            "from": 8,
+            "to": 6
+          }
+        },
+        {
+          "caption": "Read again position 8: value 12.",
+          "detail": "Free reread; no lockpick spent. 4 of 10 used.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 18,
+          "lo": 6,
+          "hi": 11,
+          "mid": 8,
+          "opened": [
+            5,
+            0,
+            8,
+            6
+          ],
+          "dim": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "spent": 4,
+          "budget": 10,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "pointer",
+            "from": 6,
+            "to": 8
+          }
+        },
+        {
+          "caption": "96 <= 12 is false.",
+          "detail": "Compare already-read values; this comparison costs no additional lockpick.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 18,
+          "lo": 6,
+          "hi": 11,
+          "mid": 8,
+          "opened": [
+            5,
+            0,
+            8,
+            6
+          ],
+          "dim": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "spent": 4,
+          "budget": 10,
+          "kind": "compare",
+          "character": "king"
+        },
+        {
+          "caption": "Read again position 8: value 12.",
+          "detail": "Free reread; no lockpick spent. 4 of 10 used.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 18,
+          "lo": 6,
+          "hi": 11,
+          "mid": 8,
+          "opened": [
+            5,
+            0,
+            8,
+            6
+          ],
+          "dim": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "spent": 4,
+          "budget": 10,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "pointer",
+            "from": 8,
+            "to": 8
+          }
+        },
+        {
+          "caption": "12 < 18 is true.",
+          "detail": "Compare already-read values; this comparison costs no additional lockpick.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 18,
+          "lo": 6,
+          "hi": 11,
+          "mid": 8,
+          "opened": [
+            5,
+            0,
+            8,
+            6
+          ],
+          "dim": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "spent": 4,
+          "budget": 10,
+          "kind": "compare",
+          "character": "king"
+        },
+        {
+          "caption": "Open position 11: value 31.",
+          "detail": "One lockpick spent. 5 of 10 used.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 18,
+          "lo": 6,
+          "hi": 11,
+          "mid": 8,
+          "opened": [
+            5,
+            0,
+            8,
+            6,
+            11
+          ],
+          "dim": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "spent": 5,
+          "budget": 10,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "open",
+            "from": 8,
+            "to": 11
+          }
+        },
+        {
+          "caption": "18 <= 31 is true.",
+          "detail": "Compare already-read values; this comparison costs no additional lockpick.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 18,
+          "lo": 6,
+          "hi": 11,
+          "mid": 8,
+          "opened": [
+            5,
+            0,
+            8,
+            6,
+            11
+          ],
+          "dim": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "spent": 5,
+          "budget": 10,
+          "kind": "compare",
+          "character": "king"
+        },
+        {
+          "caption": "Possible positions: 9 through 11.",
+          "detail": "At positions 6 and 8, 96 is greater than 12: the left stretch crosses the drop. The right stretch, positions 8 through 11, must climb smoothly from 12 to 31. Target 18 fits above 12 and at most 31. If present, it must be at positions 9 through 11. Dim 6 through 8, including the already checked middle.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 18,
+          "lo": 9,
+          "hi": 11,
+          "opened": [
+            5,
+            0,
+            8,
+            6,
+            11
+          ],
+          "dim": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "spent": 5,
+          "budget": 10,
+          "kind": "narrow",
+          "character": "king",
+          "motion": {
+            "type": "pointer",
+            "from": 11,
+            "to": 9
+          }
+        },
+        {
+          "caption": "Check the middle: position 10.",
+          "detail": "The pointer moves first. The lid does not open until the actual read.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 18,
+          "lo": 9,
+          "hi": 11,
+          "mid": 10,
+          "opened": [
+            5,
+            0,
+            8,
+            6,
+            11
+          ],
+          "dim": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "spent": 5,
+          "budget": 10,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "pointer",
+            "from": 11,
+            "to": 10
+          }
+        },
+        {
+          "caption": "Open position 10: value 23.",
+          "detail": "One lockpick spent. 6 of 10 used.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 18,
+          "lo": 9,
+          "hi": 11,
+          "mid": 10,
+          "opened": [
+            5,
+            0,
+            8,
+            6,
+            11,
+            10
+          ],
+          "dim": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "spent": 6,
+          "budget": 10,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "open",
+            "from": 10,
+            "to": 10
+          }
+        },
+        {
+          "caption": "23 == 18 is false.",
+          "detail": "Compare already-read values; this comparison costs no additional lockpick.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 18,
+          "lo": 9,
+          "hi": 11,
+          "mid": 10,
+          "opened": [
+            5,
+            0,
+            8,
+            6,
+            11,
+            10
+          ],
+          "dim": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "spent": 6,
+          "budget": 10,
+          "kind": "compare",
+          "character": "king"
+        },
+        {
+          "caption": "Open position 9: value 18.",
+          "detail": "One lockpick spent. 7 of 10 used.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 18,
+          "lo": 9,
+          "hi": 11,
+          "mid": 10,
+          "opened": [
+            5,
+            0,
+            8,
+            6,
+            11,
+            10,
+            9
+          ],
+          "dim": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "spent": 7,
+          "budget": 10,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "open",
+            "from": 10,
+            "to": 9
+          }
+        },
+        {
+          "caption": "Read again position 10: value 23.",
+          "detail": "Free reread; no lockpick spent. 7 of 10 used.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 18,
+          "lo": 9,
+          "hi": 11,
+          "mid": 10,
+          "opened": [
+            5,
+            0,
+            8,
+            6,
+            11,
+            10,
+            9
+          ],
+          "dim": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "spent": 7,
+          "budget": 10,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "pointer",
+            "from": 9,
+            "to": 10
+          }
+        },
+        {
+          "caption": "18 <= 23 is true.",
+          "detail": "Compare already-read values; this comparison costs no additional lockpick.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 18,
+          "lo": 9,
+          "hi": 11,
+          "mid": 10,
+          "opened": [
+            5,
+            0,
+            8,
+            6,
+            11,
+            10,
+            9
+          ],
+          "dim": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "spent": 7,
+          "budget": 10,
+          "kind": "compare",
+          "character": "king"
+        },
+        {
+          "caption": "Read again position 9: value 18.",
+          "detail": "Free reread; no lockpick spent. 7 of 10 used.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 18,
+          "lo": 9,
+          "hi": 11,
+          "mid": 10,
+          "opened": [
+            5,
+            0,
+            8,
+            6,
+            11,
+            10,
+            9
+          ],
+          "dim": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "spent": 7,
+          "budget": 10,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "pointer",
+            "from": 10,
+            "to": 9
+          }
+        },
+        {
+          "caption": "18 <= 18 is true.",
+          "detail": "Compare already-read values; this comparison costs no additional lockpick.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 18,
+          "lo": 9,
+          "hi": 11,
+          "mid": 10,
+          "opened": [
+            5,
+            0,
+            8,
+            6,
+            11,
+            10,
+            9
+          ],
+          "dim": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "spent": 7,
+          "budget": 10,
+          "kind": "compare",
+          "character": "king"
+        },
+        {
+          "caption": "Read again position 10: value 23.",
+          "detail": "Free reread; no lockpick spent. 7 of 10 used.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 18,
+          "lo": 9,
+          "hi": 11,
+          "mid": 10,
+          "opened": [
+            5,
+            0,
+            8,
+            6,
+            11,
+            10,
+            9
+          ],
+          "dim": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "spent": 7,
+          "budget": 10,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "pointer",
+            "from": 9,
+            "to": 10
+          }
+        },
+        {
+          "caption": "18 < 23 is true.",
+          "detail": "Compare already-read values; this comparison costs no additional lockpick.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 18,
+          "lo": 9,
+          "hi": 11,
+          "mid": 10,
+          "opened": [
+            5,
+            0,
+            8,
+            6,
+            11,
+            10,
+            9
+          ],
+          "dim": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "spent": 7,
+          "budget": 10,
+          "kind": "compare",
+          "character": "king"
+        },
+        {
+          "caption": "Possible positions: 9 through 9.",
+          "detail": "Positions 9 through 10 climb from 18 to 23. Target 18 fits below the middle value 23 and equals the left endpoint. Dim 10 through 11 and keep position 9. Reading an endpoint has already revealed 18; this demonstrated program returns only when its middle check matches.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 18,
+          "lo": 9,
+          "hi": 9,
+          "opened": [
+            5,
+            0,
+            8,
+            6,
+            11,
+            10,
+            9
+          ],
+          "dim": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            10,
+            11
+          ],
+          "spent": 7,
+          "budget": 10,
+          "kind": "narrow",
+          "character": "king",
+          "motion": {
+            "type": "pointer",
+            "from": 10,
+            "to": 9
+          }
+        },
+        {
+          "caption": "Check the middle: position 9.",
+          "detail": "The pointer moves first. The lid does not open until the actual read.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 18,
+          "lo": 9,
+          "hi": 9,
+          "mid": 9,
+          "opened": [
+            5,
+            0,
+            8,
+            6,
+            11,
+            10,
+            9
+          ],
+          "dim": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            10,
+            11
+          ],
+          "spent": 7,
+          "budget": 10,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "pointer",
+            "from": 10,
+            "to": 9
+          }
+        },
+        {
+          "caption": "Read again position 9: value 18.",
+          "detail": "Free reread; no lockpick spent. 7 of 10 used.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 18,
+          "lo": 9,
+          "hi": 9,
+          "mid": 9,
+          "opened": [
+            5,
+            0,
+            8,
+            6,
+            11,
+            10,
+            9
+          ],
+          "dim": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            10,
+            11
+          ],
+          "spent": 7,
+          "budget": 10,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "pointer",
+            "from": 9,
+            "to": 9
+          }
+        },
+        {
+          "caption": "18 == 18 is true.",
+          "detail": "Compare already-read values; this comparison costs no additional lockpick.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 18,
+          "lo": 9,
+          "hi": 9,
+          "mid": 9,
+          "opened": [
+            5,
+            0,
+            8,
+            6,
+            11,
+            10,
+            9
+          ],
+          "dim": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            10,
+            11
+          ],
+          "spent": 7,
+          "budget": 10,
+          "kind": "compare",
+          "character": "king"
+        },
+        {
+          "caption": "Return 9.",
+          "detail": "Both markers and the middle now meet at position 9. Its value is 18, the target. The lid is already open, so this look is free. Return position 9, not value 18.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 18,
+          "lo": 9,
+          "hi": 9,
+          "mid": 9,
+          "opened": [
+            5,
+            0,
+            8,
+            6,
+            11,
+            10,
+            9
+          ],
+          "dim": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            10,
+            11
+          ],
+          "result": 9,
+          "spent": 7,
+          "budget": 10,
+          "kind": "return",
+          "character": "king"
+        }
+      ]
+    },
+    {
+      "id": "boss-forged",
+      "label": "Missing target: correct -1",
+      "input": {
+        "nums": [
+          40,
+          47,
+          55,
+          63,
+          71,
+          84,
+          96,
+          5,
+          12,
+          18,
+          23,
+          31
+        ],
+        "target": 50
+      },
+      "expected": -1,
+      "frames": [
+        {
+          "caption": "Fresh worked example: find 50.",
+          "detail": "Given input labels are a ledger overlay, not opened lids. Positions stay fixed. No reads yet.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 50,
+          "lo": 0,
+          "hi": 11,
+          "opened": [],
+          "dim": [],
+          "spent": 0,
+          "budget": 10,
+          "kind": "task",
+          "character": "king"
+        },
+        {
+          "caption": "Check the middle: position 5.",
+          "detail": "The pointer moves first. The lid does not open until the actual read.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 50,
+          "lo": 0,
+          "hi": 11,
+          "mid": 5,
+          "opened": [],
+          "dim": [],
+          "spent": 0,
+          "budget": 10,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "pointer",
+            "from": 0,
+            "to": 5
+          }
+        },
+        {
+          "caption": "Open position 5: value 84.",
+          "detail": "One lockpick spent. 1 of 10 used.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 50,
+          "lo": 0,
+          "hi": 11,
+          "mid": 5,
+          "opened": [
+            5
+          ],
+          "dim": [],
+          "spent": 1,
+          "budget": 10,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "open",
+            "from": 5,
+            "to": 5
+          }
+        },
+        {
+          "caption": "84 == 50 is false.",
+          "detail": "Compare already-read values; this comparison costs no additional lockpick.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 50,
+          "lo": 0,
+          "hi": 11,
+          "mid": 5,
+          "opened": [
+            5
+          ],
+          "dim": [],
+          "spent": 1,
+          "budget": 10,
+          "kind": "compare",
+          "character": "king"
+        },
+        {
+          "caption": "Open position 0: value 40.",
+          "detail": "One lockpick spent. 2 of 10 used.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 50,
+          "lo": 0,
+          "hi": 11,
+          "mid": 5,
+          "opened": [
+            5,
+            0
+          ],
+          "dim": [],
+          "spent": 2,
+          "budget": 10,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "open",
+            "from": 5,
+            "to": 0
+          }
+        },
+        {
+          "caption": "Read again position 5: value 84.",
+          "detail": "Free reread; no lockpick spent. 2 of 10 used.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 50,
+          "lo": 0,
+          "hi": 11,
+          "mid": 5,
+          "opened": [
+            5,
+            0
+          ],
+          "dim": [],
+          "spent": 2,
+          "budget": 10,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "pointer",
+            "from": 0,
+            "to": 5
+          }
+        },
+        {
+          "caption": "40 <= 84 is true.",
+          "detail": "Compare already-read values; this comparison costs no additional lockpick.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 50,
+          "lo": 0,
+          "hi": 11,
+          "mid": 5,
+          "opened": [
+            5,
+            0
+          ],
+          "dim": [],
+          "spent": 2,
+          "budget": 10,
+          "kind": "compare",
+          "character": "king"
+        },
+        {
+          "caption": "Read again position 0: value 40.",
+          "detail": "Free reread; no lockpick spent. 2 of 10 used.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 50,
+          "lo": 0,
+          "hi": 11,
+          "mid": 5,
+          "opened": [
+            5,
+            0
+          ],
+          "dim": [],
+          "spent": 2,
+          "budget": 10,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "pointer",
+            "from": 5,
+            "to": 0
+          }
+        },
+        {
+          "caption": "40 <= 50 is true.",
+          "detail": "Compare already-read values; this comparison costs no additional lockpick.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 50,
+          "lo": 0,
+          "hi": 11,
+          "mid": 5,
+          "opened": [
+            5,
+            0
+          ],
+          "dim": [],
+          "spent": 2,
+          "budget": 10,
+          "kind": "compare",
+          "character": "king"
+        },
+        {
+          "caption": "Read again position 5: value 84.",
+          "detail": "Free reread; no lockpick spent. 2 of 10 used.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 50,
+          "lo": 0,
+          "hi": 11,
+          "mid": 5,
+          "opened": [
+            5,
+            0
+          ],
+          "dim": [],
+          "spent": 2,
+          "budget": 10,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "pointer",
+            "from": 0,
+            "to": 5
+          }
+        },
+        {
+          "caption": "50 < 84 is true.",
+          "detail": "Compare already-read values; this comparison costs no additional lockpick.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 50,
+          "lo": 0,
+          "hi": 11,
+          "mid": 5,
+          "opened": [
+            5,
+            0
+          ],
+          "dim": [],
+          "spent": 2,
+          "budget": 10,
+          "kind": "compare",
+          "character": "king"
+        },
+        {
+          "caption": "Possible positions: 0 through 4.",
+          "detail": "Positions 0 through 5 climb from 40 to 84. Target 50 fits that value range but is not the middle value 84. If 50 exists, it must be before position 5; no value in the other stretch can fill a gap inside this ordered stretch. Dim positions 5 through 11. A range fit is a possibility, not proof that 50 exists.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 50,
+          "lo": 0,
+          "hi": 4,
+          "opened": [
+            5,
+            0
+          ],
+          "dim": [
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "spent": 2,
+          "budget": 10,
+          "kind": "narrow",
+          "character": "king",
+          "motion": {
+            "type": "pointer",
+            "from": 5,
+            "to": 0
+          }
+        },
+        {
+          "caption": "Check the middle: position 2.",
+          "detail": "The pointer moves first. The lid does not open until the actual read.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 50,
+          "lo": 0,
+          "hi": 4,
+          "mid": 2,
+          "opened": [
+            5,
+            0
+          ],
+          "dim": [
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "spent": 2,
+          "budget": 10,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "pointer",
+            "from": 5,
+            "to": 2
+          }
+        },
+        {
+          "caption": "Open position 2: value 55.",
+          "detail": "One lockpick spent. 3 of 10 used.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 50,
+          "lo": 0,
+          "hi": 4,
+          "mid": 2,
+          "opened": [
+            5,
+            0,
+            2
+          ],
+          "dim": [
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "spent": 3,
+          "budget": 10,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "open",
+            "from": 2,
+            "to": 2
+          }
+        },
+        {
+          "caption": "55 == 50 is false.",
+          "detail": "Compare already-read values; this comparison costs no additional lockpick.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 50,
+          "lo": 0,
+          "hi": 4,
+          "mid": 2,
+          "opened": [
+            5,
+            0,
+            2
+          ],
+          "dim": [
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "spent": 3,
+          "budget": 10,
+          "kind": "compare",
+          "character": "king"
+        },
+        {
+          "caption": "Read again position 0: value 40.",
+          "detail": "Free reread; no lockpick spent. 3 of 10 used.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 50,
+          "lo": 0,
+          "hi": 4,
+          "mid": 2,
+          "opened": [
+            5,
+            0,
+            2
+          ],
+          "dim": [
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "spent": 3,
+          "budget": 10,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "pointer",
+            "from": 2,
+            "to": 0
+          }
+        },
+        {
+          "caption": "Read again position 2: value 55.",
+          "detail": "Free reread; no lockpick spent. 3 of 10 used.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 50,
+          "lo": 0,
+          "hi": 4,
+          "mid": 2,
+          "opened": [
+            5,
+            0,
+            2
+          ],
+          "dim": [
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "spent": 3,
+          "budget": 10,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "pointer",
+            "from": 0,
+            "to": 2
+          }
+        },
+        {
+          "caption": "40 <= 55 is true.",
+          "detail": "Compare already-read values; this comparison costs no additional lockpick.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 50,
+          "lo": 0,
+          "hi": 4,
+          "mid": 2,
+          "opened": [
+            5,
+            0,
+            2
+          ],
+          "dim": [
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "spent": 3,
+          "budget": 10,
+          "kind": "compare",
+          "character": "king"
+        },
+        {
+          "caption": "Read again position 0: value 40.",
+          "detail": "Free reread; no lockpick spent. 3 of 10 used.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 50,
+          "lo": 0,
+          "hi": 4,
+          "mid": 2,
+          "opened": [
+            5,
+            0,
+            2
+          ],
+          "dim": [
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "spent": 3,
+          "budget": 10,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "pointer",
+            "from": 2,
+            "to": 0
+          }
+        },
+        {
+          "caption": "40 <= 50 is true.",
+          "detail": "Compare already-read values; this comparison costs no additional lockpick.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 50,
+          "lo": 0,
+          "hi": 4,
+          "mid": 2,
+          "opened": [
+            5,
+            0,
+            2
+          ],
+          "dim": [
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "spent": 3,
+          "budget": 10,
+          "kind": "compare",
+          "character": "king"
+        },
+        {
+          "caption": "Read again position 2: value 55.",
+          "detail": "Free reread; no lockpick spent. 3 of 10 used.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 50,
+          "lo": 0,
+          "hi": 4,
+          "mid": 2,
+          "opened": [
+            5,
+            0,
+            2
+          ],
+          "dim": [
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "spent": 3,
+          "budget": 10,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "pointer",
+            "from": 0,
+            "to": 2
+          }
+        },
+        {
+          "caption": "50 < 55 is true.",
+          "detail": "Compare already-read values; this comparison costs no additional lockpick.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 50,
+          "lo": 0,
+          "hi": 4,
+          "mid": 2,
+          "opened": [
+            5,
+            0,
+            2
+          ],
+          "dim": [
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "spent": 3,
+          "budget": 10,
+          "kind": "compare",
+          "character": "king"
+        },
+        {
+          "caption": "Possible positions: 0 through 1.",
+          "detail": "Positions 0 through 2 climb from 40 to 55. Target 50 fits below 55, so only positions 0 through 1 remain possible. Dim positions 2 through 4.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 50,
+          "lo": 0,
+          "hi": 1,
+          "opened": [
+            5,
+            0,
+            2
+          ],
+          "dim": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "spent": 3,
+          "budget": 10,
+          "kind": "narrow",
+          "character": "king",
+          "motion": {
+            "type": "pointer",
+            "from": 2,
+            "to": 0
+          }
+        },
+        {
+          "caption": "Check the middle: position 0.",
+          "detail": "The pointer moves first. The lid does not open until the actual read.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 50,
+          "lo": 0,
+          "hi": 1,
+          "mid": 0,
+          "opened": [
+            5,
+            0,
+            2
+          ],
+          "dim": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "spent": 3,
+          "budget": 10,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "pointer",
+            "from": 2,
+            "to": 0
+          }
+        },
+        {
+          "caption": "Read again position 0: value 40.",
+          "detail": "Free reread; no lockpick spent. 3 of 10 used.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 50,
+          "lo": 0,
+          "hi": 1,
+          "mid": 0,
+          "opened": [
+            5,
+            0,
+            2
+          ],
+          "dim": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "spent": 3,
+          "budget": 10,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "pointer",
+            "from": 0,
+            "to": 0
+          }
+        },
+        {
+          "caption": "40 == 50 is false.",
+          "detail": "Compare already-read values; this comparison costs no additional lockpick.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 50,
+          "lo": 0,
+          "hi": 1,
+          "mid": 0,
+          "opened": [
+            5,
+            0,
+            2
+          ],
+          "dim": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "spent": 3,
+          "budget": 10,
+          "kind": "compare",
+          "character": "king"
+        },
+        {
+          "caption": "Read again position 0: value 40.",
+          "detail": "Free reread; no lockpick spent. 3 of 10 used.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 50,
+          "lo": 0,
+          "hi": 1,
+          "mid": 0,
+          "opened": [
+            5,
+            0,
+            2
+          ],
+          "dim": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "spent": 3,
+          "budget": 10,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "pointer",
+            "from": 0,
+            "to": 0
+          }
+        },
+        {
+          "caption": "Read again position 0: value 40.",
+          "detail": "Free reread; no lockpick spent. 3 of 10 used.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 50,
+          "lo": 0,
+          "hi": 1,
+          "mid": 0,
+          "opened": [
+            5,
+            0,
+            2
+          ],
+          "dim": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "spent": 3,
+          "budget": 10,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "pointer",
+            "from": 0,
+            "to": 0
+          }
+        },
+        {
+          "caption": "40 <= 40 is true.",
+          "detail": "Compare already-read values; this comparison costs no additional lockpick.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 50,
+          "lo": 0,
+          "hi": 1,
+          "mid": 0,
+          "opened": [
+            5,
+            0,
+            2
+          ],
+          "dim": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "spent": 3,
+          "budget": 10,
+          "kind": "compare",
+          "character": "king"
+        },
+        {
+          "caption": "Read again position 0: value 40.",
+          "detail": "Free reread; no lockpick spent. 3 of 10 used.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 50,
+          "lo": 0,
+          "hi": 1,
+          "mid": 0,
+          "opened": [
+            5,
+            0,
+            2
+          ],
+          "dim": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "spent": 3,
+          "budget": 10,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "pointer",
+            "from": 0,
+            "to": 0
+          }
+        },
+        {
+          "caption": "40 <= 50 is true.",
+          "detail": "Compare already-read values; this comparison costs no additional lockpick.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 50,
+          "lo": 0,
+          "hi": 1,
+          "mid": 0,
+          "opened": [
+            5,
+            0,
+            2
+          ],
+          "dim": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "spent": 3,
+          "budget": 10,
+          "kind": "compare",
+          "character": "king"
+        },
+        {
+          "caption": "Read again position 0: value 40.",
+          "detail": "Free reread; no lockpick spent. 3 of 10 used.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 50,
+          "lo": 0,
+          "hi": 1,
+          "mid": 0,
+          "opened": [
+            5,
+            0,
+            2
+          ],
+          "dim": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "spent": 3,
+          "budget": 10,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "pointer",
+            "from": 0,
+            "to": 0
+          }
+        },
+        {
+          "caption": "50 < 40 is false.",
+          "detail": "Compare already-read values; this comparison costs no additional lockpick.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 50,
+          "lo": 0,
+          "hi": 1,
+          "mid": 0,
+          "opened": [
+            5,
+            0,
+            2
+          ],
+          "dim": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "spent": 3,
+          "budget": 10,
+          "kind": "compare",
+          "character": "king"
+        },
+        {
+          "caption": "Possible positions: 1 through 1.",
+          "detail": "The left stretch is just position 0, value 40. Target 50 is larger, so it cannot be here. Dim position 0 and keep position 1.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 50,
+          "lo": 1,
+          "hi": 1,
+          "opened": [
+            5,
+            0,
+            2
+          ],
+          "dim": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "spent": 3,
+          "budget": 10,
+          "kind": "narrow",
+          "character": "king",
+          "motion": {
+            "type": "pointer",
+            "from": 0,
+            "to": 1
+          }
+        },
+        {
+          "caption": "Check the middle: position 1.",
+          "detail": "The pointer moves first. The lid does not open until the actual read.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 50,
+          "lo": 1,
+          "hi": 1,
+          "mid": 1,
+          "opened": [
+            5,
+            0,
+            2
+          ],
+          "dim": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "spent": 3,
+          "budget": 10,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "pointer",
+            "from": 0,
+            "to": 1
+          }
+        },
+        {
+          "caption": "Open position 1: value 47.",
+          "detail": "One lockpick spent. 4 of 10 used.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 50,
+          "lo": 1,
+          "hi": 1,
+          "mid": 1,
+          "opened": [
+            5,
+            0,
+            2,
+            1
+          ],
+          "dim": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "spent": 4,
+          "budget": 10,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "open",
+            "from": 1,
+            "to": 1
+          }
+        },
+        {
+          "caption": "47 == 50 is false.",
+          "detail": "Compare already-read values; this comparison costs no additional lockpick.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 50,
+          "lo": 1,
+          "hi": 1,
+          "mid": 1,
+          "opened": [
+            5,
+            0,
+            2,
+            1
+          ],
+          "dim": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "spent": 4,
+          "budget": 10,
+          "kind": "compare",
+          "character": "king"
+        },
+        {
+          "caption": "Read again position 1: value 47.",
+          "detail": "Free reread; no lockpick spent. 4 of 10 used.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 50,
+          "lo": 1,
+          "hi": 1,
+          "mid": 1,
+          "opened": [
+            5,
+            0,
+            2,
+            1
+          ],
+          "dim": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "spent": 4,
+          "budget": 10,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "pointer",
+            "from": 1,
+            "to": 1
+          }
+        },
+        {
+          "caption": "Read again position 1: value 47.",
+          "detail": "Free reread; no lockpick spent. 4 of 10 used.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 50,
+          "lo": 1,
+          "hi": 1,
+          "mid": 1,
+          "opened": [
+            5,
+            0,
+            2,
+            1
+          ],
+          "dim": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "spent": 4,
+          "budget": 10,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "pointer",
+            "from": 1,
+            "to": 1
+          }
+        },
+        {
+          "caption": "47 <= 47 is true.",
+          "detail": "Compare already-read values; this comparison costs no additional lockpick.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 50,
+          "lo": 1,
+          "hi": 1,
+          "mid": 1,
+          "opened": [
+            5,
+            0,
+            2,
+            1
+          ],
+          "dim": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "spent": 4,
+          "budget": 10,
+          "kind": "compare",
+          "character": "king"
+        },
+        {
+          "caption": "Read again position 1: value 47.",
+          "detail": "Free reread; no lockpick spent. 4 of 10 used.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 50,
+          "lo": 1,
+          "hi": 1,
+          "mid": 1,
+          "opened": [
+            5,
+            0,
+            2,
+            1
+          ],
+          "dim": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "spent": 4,
+          "budget": 10,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "pointer",
+            "from": 1,
+            "to": 1
+          }
+        },
+        {
+          "caption": "47 <= 50 is true.",
+          "detail": "Compare already-read values; this comparison costs no additional lockpick.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 50,
+          "lo": 1,
+          "hi": 1,
+          "mid": 1,
+          "opened": [
+            5,
+            0,
+            2,
+            1
+          ],
+          "dim": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "spent": 4,
+          "budget": 10,
+          "kind": "compare",
+          "character": "king"
+        },
+        {
+          "caption": "Read again position 1: value 47.",
+          "detail": "Free reread; no lockpick spent. 4 of 10 used.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 50,
+          "lo": 1,
+          "hi": 1,
+          "mid": 1,
+          "opened": [
+            5,
+            0,
+            2,
+            1
+          ],
+          "dim": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "spent": 4,
+          "budget": 10,
+          "kind": "probe",
+          "character": "king",
+          "motion": {
+            "type": "pointer",
+            "from": 1,
+            "to": 1
+          }
+        },
+        {
+          "caption": "50 < 47 is false.",
+          "detail": "Compare already-read values; this comparison costs no additional lockpick.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 50,
+          "lo": 1,
+          "hi": 1,
+          "mid": 1,
+          "opened": [
+            5,
+            0,
+            2,
+            1
+          ],
+          "dim": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "spent": 4,
+          "budget": 10,
+          "kind": "compare",
+          "character": "king"
+        },
+        {
+          "caption": "No possible position remains.",
+          "detail": "The only remaining value is 47 at position 1, not 50. Dim position 1. The markers cross: lo is 2 and hi is 1. No possible chest remains; return -1. No jewel was found.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 50,
+          "lo": 2,
+          "hi": 1,
+          "opened": [
+            5,
+            0,
+            2,
+            1
+          ],
+          "dim": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "spent": 4,
+          "budget": 10,
+          "kind": "narrow",
+          "character": "king",
+          "motion": {
+            "type": "pointer",
+            "from": 1,
+            "to": 1
+          }
+        },
+        {
+          "caption": "Return -1.",
+          "detail": "No match. Odo crosses out the forged entry; no Jewel was recovered.",
+          "nums": [
+            40,
+            47,
+            55,
+            63,
+            71,
+            84,
+            96,
+            5,
+            12,
+            18,
+            23,
+            31
+          ],
+          "target": 50,
+          "lo": 2,
+          "hi": 1,
+          "opened": [
+            5,
+            0,
+            2,
+            1
+          ],
+          "dim": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "result": -1,
+          "spent": 4,
+          "budget": 10,
+          "kind": "return",
+          "character": "king"
+        }
+      ]
+    }
+  ],
+  "payoff": {
+    "found": "Odo checks the chest at the returned position. “The Crown Jewel is back in the ledger.” The King shuts his lid with a sulky click.",
+    "missing": "“No chest has that number,” Odo says, crossing out the forged entry. The King’s grin slips. “You were meant to keep looking!”",
+    "onward": "Odo closes the corrected ledger. The King folds his crown beneath his lid. This search is complete."
+  }
+}
