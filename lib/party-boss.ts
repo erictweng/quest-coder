@@ -143,6 +143,8 @@ export const BOSS_MESSAGES: Record<string, string> = {
   finished: "The boss already fell.",
   stale: "Someone changed the code. Read the change, then Submit again.",
   grading: "Grading is already under way.",
+  blocked: "This code breaks the boss's rule, so it wasn't submitted. Nothing ran.",
+  check_failed: "The runner couldn't check the code, so your Submit wasn't recorded. Submit again in a moment.",
   not_lost: "They're still connected.",
   not_gone: "Everyone is still here. Wait for them to press Ready."
 };

@@ -3,6 +3,7 @@ import {
   type BossFighter, type BossSyncRequest, type BossSyncResponse, type BossView, type PartyBossSummary, type PartyGate, type BossRun, type BossResult
 } from "./party-boss.ts";
 import type { BossContext, BossStore, GateRow } from "./party-boss-store.ts";
+import { describeBlock, type GradingContract, type SourceBlock } from "./grading.ts";
 import { partyTopic } from "./party.ts";
 import { applyIncoming, codeOf, seedUpdate } from "./shared-doc.ts";
 
@@ -10,8 +11,9 @@ import { applyIncoming, codeOf, seedUpdate } from "./shared-doc.ts";
 export { codeOf, docFrom, seedUpdate } from "./shared-doc.ts";
 
 /** The party boss fight rules (C4). Pure logic over a BossStore; the route adds the session and the HTTP. */
-export type BossPack = { slug: string; quests: Array<{ id: string }>; boss: { id: string; starterCode: string } };
-export type GradeResult = { passed: boolean; passedCount: number; total: number; run?: Omit<BossRun, "source"> };
+export type BossPack = { slug: string; quests: Array<{ id: string }>; boss: { id: string; starterCode: string; grading?: GradingContract } };
+/** `blocked`: the code broke the boss's source rule and never ran (no run, no clear; everyone's Submit resets). */
+export type GradeResult = { passed: boolean; passedCount: number; total: number; run?: Omit<BossRun, "source">; blocked?: SourceBlock };
 export type BossDeps = {
   store: BossStore;
   now?: () => Date;
@@ -22,6 +24,9 @@ export type BossDeps = {
   payout?: (fight: { leader: string; bossId: string; region: string; fighters: Array<{ userId: string; name: string }> }) => Promise<Array<{ name: string; text: string }>>;
   /** C4b: Submit counts toward each submitter's streak. */
   activity?: (userId: string, localDate: unknown) => Promise<void>;
+  /** Bosses with a source rule (`grading.forbid`): the runner's check of the shared code, run before a Submit is
+   *  recorded. Resolves null (allowed) or the block; runs no player code. */
+  preflight?: (source: string, region: string, bossId: string) => Promise<SourceBlock | null>;
   /** Ping before slow work (grading), so the others see "grading" right away. */
   notify?: (topics: string[]) => Promise<unknown>;
 };
@@ -137,7 +142,7 @@ export class BossService {
   }
 
   /** Answer with the room as `ctx` describes it (a fresh read unless the caller already has one with its writes applied). */
-  private async respond(userId: string, result: string, since: number | null, topics: string[], given?: BossContext | null): Promise<BossOutcome> {
+  private async respond(userId: string, result: string, since: number | null, topics: string[], given?: BossContext | null, message?: string): Promise<BossOutcome> {
     const ctx = given === undefined ? await this.store.context(userId) : given;
     const fight = activeFight(ctx);
     if (!ctx || !fight) return { ...this.empty(result === "ok" ? "no_fight" : result), topics };
@@ -147,7 +152,7 @@ export class BossService {
       .filter((f) => f.userId !== userId && f.state === "joined" && f.awareness && f.lastSeen && now.getTime() - Date.parse(f.lastSeen) < LOST_AFTER_MS)
       .map((f) => ({ id: ctx.members.find((m) => m.userId === f.userId)?.memberId ?? "", data: f.awareness as string }))
       .filter((a) => a.id);
-    return { result, topics, response: { result, message: BOSS_MESSAGES[result] ?? null, boss: bossView(ctx, userId, now), updates, awareness } };
+    return { result, topics, response: { result, message: message ?? BOSS_MESSAGES[result] ?? null, boss: bossView(ctx, userId, now), updates, awareness } };
   }
 
   /** The leader's "Start anyway": the fight starts for the whole party, ready or not (everyone gets the 3-2-1). */
@@ -249,6 +254,17 @@ export class BossService {
       return this.respond(userId, "ok", null, [partyTopic(ctx.partyId)]);
     }
     if (head !== ctx.head) return this.respond(userId, "stale", null, []);
+    // Source rules (e.g. no dividing): the runner checks this exact version before the Submit (and its streak day)
+    // counts. Blocked code is never recorded as submitted, so it can't be graded and dates no one's streak. The runner
+    // decides from its own pack, so every boss is checked when a check is available (an app and runner deployed from
+    // different commits can't disagree about the rule); a boss whose pack declares a rule is never submitted unchecked.
+    // If the check can't run, nothing is recorded (fail closed).
+    if (this.deps.preflight || this.pack(fight.region)?.boss.grading?.forbid?.length) {
+      const source = codeOf((await this.store.all(ctx.partyId)).filter((row) => row.seq <= head));
+      const block = this.deps.preflight ? await this.deps.preflight(source, fight.region, fight.bossId).catch(() => undefined) : undefined;
+      if (block === undefined) return this.respond(userId, "check_failed", null, []);
+      if (block) return this.respond(userId, "blocked", null, [], undefined, describeBlock(block));
+    }
     await this.store.submit(ctx.partyId, userId, head);
     if (this.deps.activity) await this.deps.activity(userId, localDate).catch(() => undefined);
     await this.maybeGrade(ctx.partyId, userId);
@@ -295,7 +311,10 @@ export class BossService {
     const source = codeOf(await this.store.all(partyId));
     try { graded = await this.deps.grade(source, fight.region, fight.bossId); } catch { graded = null; }
     const run: BossRun | undefined = graded?.run ? { ...graded.run, source } : undefined;
-    if (graded?.passed) {
+    if (graded?.blocked) {
+      await this.store.clearSubmits(partyId);
+      await this.store.setStatus(partyId, "grading", "fighting", { passed: false, summary: describeBlock(graded.blocked), at });
+    } else if (graded?.passed) {
       const names = (id: string) => ctx.members.find((m) => m.userId === id)?.name ?? "Player";
       const rewards = this.deps.payout ? await this.deps.payout({ leader: ctx.leader, bossId: fight.bossId, region: fight.region, fighters: joined.map((f) => ({ userId: f.userId, name: names(f.userId) })) }) : [];
       await this.store.setStatus(partyId, "grading", "won", { passed: true, summary: `All ${graded.total} tests passed.`, at, rewards, run });

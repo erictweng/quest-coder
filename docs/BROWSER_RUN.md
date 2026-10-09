@@ -34,6 +34,29 @@ It asserts identical results (statuses, answers, lockpicks, replay events), igno
 
 **Known version difference:** a bare `while True: pass` replays its line numbers differently on 3.11 and 3.14 (bytecode changes). Realistic loops match. Moving the runner image to Python 3.14 would remove the difference.
 
+### Grading contract parity
+
+`browserRunInputs` sends the challenge's `grading` contract and `signature` to the worker, so Run basic applies the
+same comparators, exact return types and source rules as the runner. `tests/unit/browser-grading-parity.test.ts`
+grades every source in `runner/tests/grading_fixtures.py` (invented, non-production challenges: any-order groups,
+distinct answers, index pairs, LC 1282 partitions, the no-division rule incl. emoji before the operator, exact types,
+a 100x100 column walk) in Pyodide and in isolated CPython workers and asserts the same verdicts, notes and blocks; for
+the Codec round trip it asserts the browser refuses (below) and the runner's verdict. The one allowed difference: for
+a division inside an f-string, Python before 3.12 has no operator token there, so the runner underlines the whole
+expression instead of the operator (same line, same rule).
+
+**Round trips run only on the runner.** The runner grades encode and decode in two fresh worker processes. The browser
+has one interpreter and no subprocesses, so it never grades a round trip: `browserRunInputs` returns null for a
+`grading.roundTrip` challenge (Run basic goes to the server, like when Python can't load), `BrowserRunner.run` refuses
+one without starting a worker, and the engine itself backstops it (`run_challenge(isolate=False)` raises
+`RoundTripNeedsServer`; `browser_run.run_public` answers `{kind: "server_required"}` before running anything, which
+the page treats as "use the server"). Tests: `tests/unit/grading.test.ts`, the Codec rows of
+`tests/unit/browser-grading-parity.test.ts`, and `RoundTrip` in `runner/tests/test_grading_contract.py`.
+
+**Blocked code** comes back from the worker as `source_blocked`; the page shows it, marks the spot and records no
+attempt (`lib/browser-runner.ts` `browserOutcome`). `tests/e2e/source-blocked.spec.ts` checks it in a real browser,
+both in Pyodide and through the server fallback.
+
 ## What players can see (trust model)
 
 - The engine source, including the list of blocked names, is public now: anything a browser downloads, its owner can read.

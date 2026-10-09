@@ -84,6 +84,7 @@ import { MasqueradeLine } from "../components/replay/masquerade-line";
 import { buildMasqFrames, masqPreview } from "../lib/masquerade-line";
 import { discoveredRegions, regionArt } from "../lib/region-art";
 import { appendAttempt, attemptFromFailure, attemptFromResult } from "../lib/attempts";
+import { describeBlock, parseSourceBlocked, type SourceBlock } from "../lib/grading";
 import { browserRunInputs, browserRunner, type BrowserRunStatus } from "../lib/browser-runner";
 import { mergeRevisionRecord, mergeServerSnapshot, shouldApplyServerSnapshot, validLastChallengeId } from "../lib/client-progress";
 import { normalizeNotebookLayout, type NotebookLayout } from "../lib/progress";
@@ -587,10 +588,18 @@ export default function Home() {
   // Error marks: set from each Run / Submit result, then moved or cleared by edits (see lib/error-mark.ts).
   const [errorMark, setErrorMark] = useState<ErrorMark | null>(null);
   const markedCodeRef = useRef(code);
+  // Code that broke the quest's source rule (e.g. no dividing): nothing ran, no attempt; the editor marks the spot.
+  const [sourceBlock, setSourceBlock] = useState<{ block: SourceBlock; source: string } | null>(null);
   useEffect(() => {
     // A new result marks its first error, mapped onto whatever was typed while it ran.
     setErrorMark(result ? shiftErrorMark(firstErrorMark(result.cases), ranSource, markedCodeRef.current) : null);
   }, [result, ranSource]);
+  useEffect(() => {
+    if (!sourceBlock) return;
+    const { block, source } = sourceBlock;
+    const sameLine = block.endLine === undefined || block.endLine === block.line;
+    setErrorMark(shiftErrorMark({ line: block.line, col: block.col, endCol: sameLine ? block.endCol : undefined }, source, markedCodeRef.current));
+  }, [sourceBlock]);
   useEffect(() => {
     // Capture the previous text now: the updater runs later, after the ref has moved on.
     const before = markedCodeRef.current;
@@ -851,6 +860,7 @@ export default function Home() {
   useEffect(() => {
     setCode(progress.savedCode[activeChallenge.id] ?? activeChallenge.starterCode);
     setResult(null);
+    setSourceBlock(null);
     setCursor(0);
     setPlaying(false);
   }, [activeChallenge.id]);
@@ -988,6 +998,7 @@ export default function Home() {
     setIsRunning(true);
     setRunError(null);
     setResult(null);
+    setSourceBlock(null);
     setRecentReward(null);
     setPassMoment(false);
     setCompletionAssistance(null);
@@ -1012,6 +1023,11 @@ export default function Home() {
         if (outcome.kind === "timed_out") {
           throw new Error("The training dummy stopped your code: it didn't finish in time. Look for a loop that never ends or one very large calculation.");
         }
+        if (outcome.kind === "source_blocked") {
+          // Nothing ran: show where, and record no attempt.
+          if (stillOnThisQuest()) setSourceBlock({ block: outcome.block, source: code });
+          return;
+        }
         if (outcome.kind === "result") {
           if (stillOnThisQuest()) {
             setResult(outcome.result);
@@ -1031,8 +1047,14 @@ export default function Home() {
       if (handleAuthResponse(response) || !requestIsCurrent(generation)) return;
       const payload = await readApiPayload(response, "The runner returned an unreadable response. Retry in a moment.");
       if (!response.ok) throw new Error(payload.error ?? "Runner request failed");
-      const runResult = payload as RunResponse;
       if (!requestIsCurrent(generation)) return;
+      // Blocked by the quest's source rule: nothing ran on the runner either. No attempt, no clear, no reward.
+      const blocked = (() => { try { return parseSourceBlocked(payload); } catch { return null; } })();
+      if (blocked) {
+        if (stillOnThisQuest()) setSourceBlock({ block: blocked.block, source: code });
+        return;
+      }
+      const runResult = payload as RunResponse;
       adoptServerOwned(runResult.progress);
       if (stillOnThisQuest() && requestIsCurrent(generation)) {
         setResult(runResult);
@@ -1664,7 +1686,7 @@ export default function Home() {
               </div>
               <ResizeHandle rowRef={solveRowRef} width={logWidth} onChange={changeLogWidth} />
               <CombatLog
-                statusLabel={result?.execution.mode ? (resultMatchesCode ? `${result.execution.mode} suite` : "previous run") : runError ? "runner message" : "waiting for run"}
+                statusLabel={result?.execution.mode ? (resultMatchesCode ? `${result.execution.mode} suite` : "previous run") : sourceBlock ? "blocked · nothing ran" : runError ? "runner message" : "waiting for run"}
                 statusGood={Boolean(result?.passed && resultMatchesCode)}
                 replayLabel={result?.execution.replayCaseId ? `animation ${result.execution.replayCaseId}` : null}
                 attemptsCount={activeAttempts.length}
@@ -1694,6 +1716,7 @@ export default function Home() {
                     </div>
                   ) : null}
                   {runError ? <p className="mq-notice-line mq-notice-line--sapphire" role="alert">{runError}</p> : null}
+                  {sourceBlock ? <p className="mq-notice-line mq-notice-line--sapphire" role="alert" data-testid="source-blocked" data-line={sourceBlock.block.line} data-col={sourceBlock.block.col}>{describeBlock(sourceBlock.block)}</p> : null}
                   {result && !resultMatchesCode ? <p className="mq-notice-line mq-notice-line--amethyst" role="status"><b>Previous run.</b> The editor has changed; run the current code to refresh this result.</p> : null}
                   {result?.passed && result.execution.mode === "run" && resultMatchesCode ? <p className="mq-notice-line mq-notice-line--emerald" role="status"><b>Basic checks passed.</b> Submit all to clear this quest and unlock the next stage.</p> : null}
                 </>}
@@ -1790,7 +1813,7 @@ export default function Home() {
                 {assistHelper && assistRoom && (solveTab === "Hints" || solveTab === "Solution") ? <p className="mq-notice-line" data-testid="assist-locked-tab"><PixelSprite name="lock" scale={2} /> {helperLock(assistRoom.ownerName, solveTab === "Hints" ? "hints" : "the solution")}</p> : null}
                 {solveTab === "Hints" && !assistHelper ? <HintsPanel opened={revealed.hints[activeChallenge.id] ?? []} total={activeChallenge.hints?.length ?? 0} signedIn={userName !== null} xpShare={activePack.rewards?.xp?.hintAssistedMultiplier ?? 1} onReveal={() => void progressAction("open_hint", activeChallenge.id)} /> : null}
                 {solveTab === "Solution" && !assistHelper ? <SolutionGate solution={revealed.solutions[activeChallenge.id]} signedIn={userName !== null} xpShare={activePack.rewards?.xp?.solutionAssistedMultiplier ?? 0.5} confirming={solutionConfirmOpen} onAskConfirm={() => setSolutionConfirmOpen(true)} onCancel={() => setSolutionConfirmOpen(false)} onReveal={() => { void progressAction("open_solution", activeChallenge.id); setSolutionConfirmOpen(false); }} /> : null}
-                {solveTab === "Log" ? <StoneTray><div className="space-y-4">{runError ? <p className="mq-notice-line mq-notice-line--sapphire">{runError}</p> : null}<CasesPanel result={result} /><AttemptHistory attempts={activeAttempts} /></div></StoneTray> : null}
+                {solveTab === "Log" ? <StoneTray><div className="space-y-4">{runError ? <p className="mq-notice-line mq-notice-line--sapphire">{runError}</p> : null}{sourceBlock ? <p className="mq-notice-line mq-notice-line--sapphire" data-testid="source-blocked-log">{describeBlock(sourceBlock.block)}</p> : null}<CasesPanel result={result} /><AttemptHistory attempts={activeAttempts} /></div></StoneTray> : null}
               </QuestJournal>
             ) : null}
           </section>

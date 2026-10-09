@@ -155,8 +155,9 @@ def validate(payload):
         raise ValueError("unknown pack")
     if payload.get("challengeId") not in ALLOWED_PACKS[pack_slug]:
         raise ValueError("unknown challenge")
-    if payload.get("mode") not in {"run", "submit"}:
-        raise ValueError("mode must be run or submit")
+    # "check" runs no player code: only the challenge's source rules (the app's party boss checks a Submit first).
+    if payload.get("mode") not in {"run", "submit", "check"}:
+        raise ValueError("mode must be run, submit or check")
 
 
 def loaded_regions():
@@ -186,7 +187,31 @@ def safe_error(stderr: bytes):
         return "runner rejected submission"
 
 
+BLOCK_FIELDS = ("code", "message", "line", "col", "endLine", "endCol")
+
+
+def source_blocked_reply(result):
+    """Blocked code never ran, so the reply holds only the rule and where it was broken (no cases, no replay)."""
+    block = result.get("block") if isinstance(result.get("block"), dict) else {}
+    clean = {key: block[key] for key in BLOCK_FIELDS if key in block}
+    if not isinstance(clean.get("code"), str) or not isinstance(clean.get("message"), str):
+        raise ValueError("runner returned an unreadable block")
+    if result.get("executed") is not False or result.get("attemptDelta") != 0 or result.get("passed") is not False or result.get("cases") != [] or result.get("replay") is not None:
+        raise ValueError("runner returned a contradictory block")
+    return {
+        "schemaVersion": result.get("schemaVersion"), "kind": "source_blocked", "questId": result.get("questId"),
+        "language": "python", "status": "source_blocked", "passed": False, "executed": False, "attemptDelta": 0,
+        "mode": result.get("mode"), "block": clean, "cases": [], "replay": None,
+    }
+
+
 def redact_hidden_cases(result, mode):
+    if result.get("kind") == "source_blocked":
+        return source_blocked_reply(result)
+    if mode == "check":
+        if result.get("kind") != "source_ok" or result.get("executed") is not False:
+            raise ValueError("runner returned an unreadable check")
+        return {"schemaVersion": result.get("schemaVersion"), "kind": "source_ok", "questId": result.get("questId"), "executed": False}
     if mode != "submit":
         return result
     safe = dict(result)

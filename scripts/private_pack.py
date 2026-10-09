@@ -639,6 +639,11 @@ def skeleton_pack(public_server: dict) -> dict:
                 "id": challenge["id"],
                 "entrypoint": challenge["entrypoint"],
                 "budget": challenge.get("budget", {}),
+                # The grading contract (comparator, round trip, source rules) travels with the hidden tests: the
+                # runner reads it from its own pack, never from the request. The public signature tells it where a
+                # tuple is the promised return type (`-> tuple[int, int]`); JSON can't.
+                **({"grading": challenge["grading"]} if "grading" in challenge else {}),
+                **({"signature": challenge["signature"]} if "signature" in challenge else {}),
                 "tests": {"run": [], "submit": [], "replayCaseId": "REPLACE_WITH_A_PRIVATE_SUBMIT_CASE_ID"},
             }
             for challenge in challenges

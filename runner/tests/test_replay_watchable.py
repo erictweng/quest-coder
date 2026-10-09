@@ -9,7 +9,7 @@ import json
 import unittest
 from pathlib import Path
 
-from runner.quest_runner import run_submission
+from runner.quest_runner import grading_contract, run_submission
 
 ROOT = Path(__file__).resolve().parents[2]
 MAX_STEPS = 12          # the staircase switches to the route scroll above this
@@ -38,7 +38,7 @@ class ReplayWatchableTests(unittest.TestCase):
                 self.assertLessEqual(n, MAX_STEPS, f"{challenge['id']} replays n={n}")
             result = run_submission(
                 challenge["solution"]["code"], [case], quest_id=challenge["id"], entrypoint=challenge["entrypoint"],
-                mode="run", replay_test=case,
+                mode="run", replay_test=case, contract=grading_contract(challenge),
             )
             self.assertTrue(result["replay"]["passed"], challenge["id"])
             events = len(result["replay"]["events"])

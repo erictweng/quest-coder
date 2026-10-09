@@ -5,6 +5,7 @@ import pickyDragon from "../content/server/tutorial-island-picky-dragon.json";
 import wobblesworth from "../content/server/tutorial-island-wobblesworth.json";
 import masquerade from "../content/server/tutorial-island-masquerade.json";
 import numerologyGoblin from "../content/server/tutorial-island-numerology-goblin.json";
+import type { GradingContract } from "./grading";
 
 /**
  * Server-side view of a quest pack: everything except hidden submit tests,
@@ -41,6 +42,8 @@ export type QuestChallenge = {
   unlock?: { requiresQuestIds?: string[] };
   difficulty?: number;
   rewards?: { xp?: number; gold?: number; shards?: number };
+  /** Comparator and source rules (lib/grading.ts); the runner reads its own copy from the private pack. */
+  grading?: GradingContract;
 };
 
 /** Server-side packs, same regions and order as lib/public-packs.ts. */

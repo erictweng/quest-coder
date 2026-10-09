@@ -10,10 +10,11 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from runner.private_pack import ALLOWED_PACKS, load_private_pack
-from runner.quest_runner import budget_limit, budget_unit, case_budget, run_challenge  # noqa: F401 (re-exported for tests)
+from runner.quest_runner import budget_limit, budget_unit, case_budget, check_source, run_challenge  # noqa: F401 (re-exported for tests)
 
 ALLOWED_FIELDS = {"source", "packSlug", "challengeId", "mode"}
-ALLOWED_MODES = {"run", "submit"}
+# "check": only the challenge's source rules, nothing executed (used by the app before a party boss Submit counts).
+ALLOWED_MODES = {"run", "submit", "check"}
 
 # Whole-submission deadline. Must stay below the gateway's worker timeout so a
 # non-terminating submission comes back classified instead of as a gateway 504.
@@ -58,13 +59,17 @@ def parse_payload(payload: Any) -> tuple[str, str, str, str]:
     if not isinstance(challenge_id, str) or challenge_id not in ALLOWED_PACKS[pack_slug]:
         raise ValueError("unknown challenge")
     if mode not in ALLOWED_MODES:
-        raise ValueError("mode must be run or submit")
+        raise ValueError("mode must be run, submit or check")
     return source, pack_slug, challenge_id, mode
 
 
 def main() -> int:
     try:
         source, pack_slug, challenge_id, mode = parse_payload(json.load(sys.stdin))
+        if mode == "check":
+            pack = load_private_pack(pack_slug)
+            print(json.dumps(check_source(source, challenge_from_pack(pack, challenge_id)), allow_nan=False))
+            return 0
         pack, challenge, tests, replay_test = load_pack_challenge(pack_slug, challenge_id, mode)
         result = run_challenge(source, challenge, pack["runtime"], tests, replay_test=replay_test, mode=mode, isolate=True, total_budget_ms=TOTAL_BUDGET_MS)
         print(json.dumps(result, allow_nan=False))

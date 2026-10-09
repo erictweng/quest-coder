@@ -1,0 +1,485 @@
+{
+  "counts": {
+    "rows": 216,
+    "same": 148,
+    "changed": 68
+  },
+  "changes": [
+    {
+      "challenge": "patience-pip-nests",
+      "variant": "int_as_float",
+      "mode": "run",
+      "before": "passed 3/3",
+      "after": "wrong_answer 0/3"
+    },
+    {
+      "challenge": "patience-pip-nests",
+      "variant": "int_as_float",
+      "mode": "submit",
+      "before": "passed 11/11",
+      "after": "wrong_answer 0/11"
+    },
+    {
+      "challenge": "patience-ulla-moths",
+      "variant": "int_as_float",
+      "mode": "run",
+      "before": "passed 3/3",
+      "after": "wrong_answer 0/3"
+    },
+    {
+      "challenge": "patience-ulla-moths",
+      "variant": "int_as_float",
+      "mode": "submit",
+      "before": "passed 11/11",
+      "after": "wrong_answer 0/11"
+    },
+    {
+      "challenge": "patience-mallow-thorns",
+      "variant": "int_as_float",
+      "mode": "run",
+      "before": "passed 3/3",
+      "after": "wrong_answer 0/3"
+    },
+    {
+      "challenge": "patience-mallow-thorns",
+      "variant": "int_as_float",
+      "mode": "submit",
+      "before": "passed 11/11",
+      "after": "wrong_answer 0/11"
+    },
+    {
+      "challenge": "boss-old-bramblehorn",
+      "variant": "int_as_float",
+      "mode": "run",
+      "before": "passed 3/3",
+      "after": "wrong_answer 0/3"
+    },
+    {
+      "challenge": "boss-old-bramblehorn",
+      "variant": "int_as_float",
+      "mode": "submit",
+      "before": "passed 11/11",
+      "after": "wrong_answer 0/11"
+    },
+    {
+      "challenge": "vault-keepers-ledger",
+      "variant": "int_as_float",
+      "mode": "run",
+      "before": "passed 3/3",
+      "after": "wrong_answer 0/3"
+    },
+    {
+      "challenge": "vault-keepers-ledger",
+      "variant": "int_as_float",
+      "mode": "submit",
+      "before": "passed 11/11",
+      "after": "wrong_answer 0/11"
+    },
+    {
+      "challenge": "vault-find-the-seam",
+      "variant": "int_as_float",
+      "mode": "run",
+      "before": "passed 3/3",
+      "after": "wrong_answer 0/3"
+    },
+    {
+      "challenge": "vault-find-the-seam",
+      "variant": "int_as_float",
+      "mode": "submit",
+      "before": "passed 11/11",
+      "after": "wrong_answer 0/11"
+    },
+    {
+      "challenge": "boss-mimic-king",
+      "variant": "int_as_float",
+      "mode": "run",
+      "before": "passed 3/3",
+      "after": "wrong_answer 0/3"
+    },
+    {
+      "challenge": "boss-mimic-king",
+      "variant": "int_as_float",
+      "mode": "submit",
+      "before": "passed 11/11",
+      "after": "wrong_answer 0/11"
+    },
+    {
+      "challenge": "masq-how-many-dukes",
+      "variant": "int_as_float",
+      "mode": "run",
+      "before": "passed 3/3",
+      "after": "wrong_answer 0/3"
+    },
+    {
+      "challenge": "masq-how-many-dukes",
+      "variant": "int_as_float",
+      "mode": "submit",
+      "before": "passed 10/10",
+      "after": "wrong_answer 0/10"
+    },
+    {
+      "challenge": "masq-every-letter",
+      "variant": "bool_as_int",
+      "mode": "run",
+      "before": "passed 3/3",
+      "after": "wrong_answer 0/3"
+    },
+    {
+      "challenge": "masq-every-letter",
+      "variant": "bool_as_int",
+      "mode": "submit",
+      "before": "passed 10/10",
+      "after": "wrong_answer 0/10"
+    },
+    {
+      "challenge": "masq-one-of-a-kind",
+      "variant": "list_as_tuple",
+      "mode": "run",
+      "before": "passed 3/3",
+      "after": "wrong_answer 0/3"
+    },
+    {
+      "challenge": "masq-one-of-a-kind",
+      "variant": "list_as_tuple",
+      "mode": "submit",
+      "before": "passed 11/11",
+      "after": "wrong_answer 0/11"
+    },
+    {
+      "challenge": "boss-prize-originality",
+      "variant": "int_as_float",
+      "mode": "run",
+      "before": "passed 4/4",
+      "after": "wrong_answer 0/4"
+    },
+    {
+      "challenge": "boss-prize-originality",
+      "variant": "int_as_float",
+      "mode": "submit",
+      "before": "passed 16/16",
+      "after": "wrong_answer 0/16"
+    },
+    {
+      "challenge": "goblin-peek-last-coin",
+      "variant": "int_as_float",
+      "mode": "run",
+      "before": "passed 3/3",
+      "after": "wrong_answer 0/3"
+    },
+    {
+      "challenge": "goblin-peek-last-coin",
+      "variant": "int_as_float",
+      "mode": "submit",
+      "before": "passed 11/11",
+      "after": "wrong_answer 0/11"
+    },
+    {
+      "challenge": "goblin-snip",
+      "variant": "int_as_float",
+      "mode": "run",
+      "before": "passed 3/3",
+      "after": "wrong_answer 0/3"
+    },
+    {
+      "challenge": "goblin-snip",
+      "variant": "int_as_float",
+      "mode": "submit",
+      "before": "passed 12/12",
+      "after": "wrong_answer 0/12"
+    },
+    {
+      "challenge": "goblin-digit-stew",
+      "variant": "int_as_float",
+      "mode": "run",
+      "before": "passed 3/3",
+      "after": "wrong_answer 0/3"
+    },
+    {
+      "challenge": "goblin-digit-stew",
+      "variant": "int_as_float",
+      "mode": "submit",
+      "before": "passed 11/11",
+      "after": "wrong_answer 0/11"
+    },
+    {
+      "challenge": "goblin-tax-form",
+      "variant": "int_as_float",
+      "mode": "run",
+      "before": "passed 3/3",
+      "after": "wrong_answer 0/3"
+    },
+    {
+      "challenge": "goblin-tax-form",
+      "variant": "int_as_float",
+      "mode": "submit",
+      "before": "passed 11/11",
+      "after": "wrong_answer 0/11"
+    },
+    {
+      "challenge": "goblin-digits-divide",
+      "variant": "int_as_float",
+      "mode": "run",
+      "before": "passed 3/3",
+      "after": "wrong_answer 0/3"
+    },
+    {
+      "challenge": "goblin-digits-divide",
+      "variant": "int_as_float",
+      "mode": "submit",
+      "before": "passed 12/12",
+      "after": "wrong_answer 0/12"
+    },
+    {
+      "challenge": "boss-shrinking-spell",
+      "variant": "int_as_float",
+      "mode": "run",
+      "before": "passed 4/4",
+      "after": "wrong_answer 0/4"
+    },
+    {
+      "challenge": "boss-shrinking-spell",
+      "variant": "int_as_float",
+      "mode": "submit",
+      "before": "passed 17/17",
+      "after": "wrong_answer 0/17"
+    },
+    {
+      "challenge": "dragon-chests-wanted",
+      "variant": "int_as_bool_when_0_1",
+      "mode": "run",
+      "before": "passed 1/1",
+      "after": "wrong_answer 0/1"
+    },
+    {
+      "challenge": "dragon-chests-wanted",
+      "variant": "int_as_bool_when_0_1",
+      "mode": "submit",
+      "before": "passed 1/1",
+      "after": "wrong_answer 0/1"
+    },
+    {
+      "challenge": "dragon-chests-wanted",
+      "variant": "int_as_float",
+      "mode": "run",
+      "before": "passed 1/1",
+      "after": "wrong_answer 0/1"
+    },
+    {
+      "challenge": "dragon-chests-wanted",
+      "variant": "int_as_float",
+      "mode": "submit",
+      "before": "passed 1/1",
+      "after": "wrong_answer 0/1"
+    },
+    {
+      "challenge": "dragon-count-one-chest",
+      "variant": "int_as_float",
+      "mode": "run",
+      "before": "passed 3/3",
+      "after": "wrong_answer 0/3"
+    },
+    {
+      "challenge": "dragon-count-one-chest",
+      "variant": "int_as_float",
+      "mode": "submit",
+      "before": "passed 10/10",
+      "after": "wrong_answer 0/10"
+    },
+    {
+      "challenge": "dragon-ooh-shiny",
+      "variant": "int_as_float",
+      "mode": "run",
+      "before": "passed 3/3",
+      "after": "wrong_answer 0/3"
+    },
+    {
+      "challenge": "dragon-ooh-shiny",
+      "variant": "int_as_float",
+      "mode": "submit",
+      "before": "passed 10/10",
+      "after": "wrong_answer 0/10"
+    },
+    {
+      "challenge": "dragon-whole-queue",
+      "variant": "list_as_tuple",
+      "mode": "run",
+      "before": "passed 3/3",
+      "after": "wrong_answer 0/3"
+    },
+    {
+      "challenge": "dragon-whole-queue",
+      "variant": "list_as_tuple",
+      "mode": "submit",
+      "before": "passed 11/11",
+      "after": "wrong_answer 0/11"
+    },
+    {
+      "challenge": "boss-big-pick",
+      "variant": "int_as_float",
+      "mode": "run",
+      "before": "passed 4/4",
+      "after": "wrong_answer 0/4"
+    },
+    {
+      "challenge": "boss-big-pick",
+      "variant": "int_as_float",
+      "mode": "submit",
+      "before": "passed 12/12",
+      "after": "wrong_answer 0/12"
+    },
+    {
+      "challenge": "joust-read-the-shout",
+      "variant": "int_as_float",
+      "mode": "run",
+      "before": "passed 3/3",
+      "after": "wrong_answer 0/3"
+    },
+    {
+      "challenge": "joust-read-the-shout",
+      "variant": "int_as_float",
+      "mode": "submit",
+      "before": "passed 13/13",
+      "after": "wrong_answer 0/13"
+    },
+    {
+      "challenge": "joust-write-it-down",
+      "variant": "list_as_tuple",
+      "mode": "run",
+      "before": "passed 3/3",
+      "after": "wrong_answer 0/3"
+    },
+    {
+      "challenge": "joust-write-it-down",
+      "variant": "list_as_tuple",
+      "mode": "submit",
+      "before": "passed 8/8",
+      "after": "wrong_answer 0/8"
+    },
+    {
+      "challenge": "joust-doesnt-count",
+      "variant": "list_as_tuple",
+      "mode": "run",
+      "before": "passed 3/3",
+      "after": "wrong_answer 0/3"
+    },
+    {
+      "challenge": "joust-doesnt-count",
+      "variant": "list_as_tuple",
+      "mode": "submit",
+      "before": "passed 9/9",
+      "after": "wrong_answer 0/9"
+    },
+    {
+      "challenge": "joust-crowd-goes-wild",
+      "variant": "list_as_tuple",
+      "mode": "run",
+      "before": "passed 3/3",
+      "after": "wrong_answer 0/3"
+    },
+    {
+      "challenge": "joust-crowd-goes-wild",
+      "variant": "list_as_tuple",
+      "mode": "submit",
+      "before": "passed 9/9",
+      "after": "wrong_answer 0/9"
+    },
+    {
+      "challenge": "joust-combo",
+      "variant": "list_as_tuple",
+      "mode": "run",
+      "before": "passed 3/3",
+      "after": "wrong_answer 0/3"
+    },
+    {
+      "challenge": "joust-combo",
+      "variant": "list_as_tuple",
+      "mode": "submit",
+      "before": "passed 9/9",
+      "after": "wrong_answer 0/9"
+    },
+    {
+      "challenge": "boss-grand-tournament",
+      "variant": "int_as_float",
+      "mode": "run",
+      "before": "passed 4/4",
+      "after": "wrong_answer 0/4"
+    },
+    {
+      "challenge": "boss-grand-tournament",
+      "variant": "int_as_float",
+      "mode": "submit",
+      "before": "passed 12/12",
+      "after": "wrong_answer 0/12"
+    },
+    {
+      "challenge": "wobble-read-dance-card",
+      "variant": "int_as_float",
+      "mode": "run",
+      "before": "passed 3/3",
+      "after": "wrong_answer 0/3"
+    },
+    {
+      "challenge": "wobble-read-dance-card",
+      "variant": "int_as_float",
+      "mode": "submit",
+      "before": "passed 8/8",
+      "after": "wrong_answer 0/8"
+    },
+    {
+      "challenge": "wobble-so-many-lefts",
+      "variant": "int_as_float",
+      "mode": "run",
+      "before": "passed 3/3",
+      "after": "wrong_answer 0/3"
+    },
+    {
+      "challenge": "wobble-so-many-lefts",
+      "variant": "int_as_float",
+      "mode": "submit",
+      "before": "passed 9/9",
+      "after": "wrong_answer 0/9"
+    },
+    {
+      "challenge": "wobble-one-step",
+      "variant": "tuple_as_list",
+      "mode": "run",
+      "before": "passed 3/3",
+      "after": "wrong_answer 0/3"
+    },
+    {
+      "challenge": "wobble-one-step",
+      "variant": "tuple_as_list",
+      "mode": "submit",
+      "before": "passed 10/10",
+      "after": "wrong_answer 0/10"
+    },
+    {
+      "challenge": "wobble-whole-dance",
+      "variant": "tuple_as_list",
+      "mode": "run",
+      "before": "passed 3/3",
+      "after": "wrong_answer 0/3"
+    },
+    {
+      "challenge": "wobble-whole-dance",
+      "variant": "tuple_as_list",
+      "mode": "submit",
+      "before": "passed 9/9",
+      "after": "wrong_answer 0/9"
+    },
+    {
+      "challenge": "boss-home-yet",
+      "variant": "bool_as_int",
+      "mode": "run",
+      "before": "passed 4/4",
+      "after": "wrong_answer 0/4"
+    },
+    {
+      "challenge": "boss-home-yet",
+      "variant": "bool_as_int",
+      "mode": "submit",
+      "before": "passed 17/17",
+      "after": "wrong_answer 0/17"
+    }
+  ]
+}

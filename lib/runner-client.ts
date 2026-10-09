@@ -1,3 +1,4 @@
+import { parseSourceBlocked, type SourceBlock, type SourceBlockedResult } from "./grading.ts";
 import type { RunRequest } from "./run-contract";
 
 const DEFAULT_TIMEOUT_MS = 8_000;
@@ -28,7 +29,7 @@ function runnerConfig() {
  * second and tries once more; the player only sees "busy" if the second try is busy too. Nothing else is
  * retried: a timeout or a rejected submission would just fail again and cost the player more time.
  */
-export async function submitToRunner(payload: RunRequest, options: { busyRetryMs?: number } = {}): Promise<Record<string, unknown>> {
+export async function submitToRunner(payload: RunRequest | CheckRequest, options: { busyRetryMs?: number } = {}): Promise<Record<string, unknown>> {
   try {
     return await submitOnce(payload);
   } catch (error) {
@@ -46,7 +47,22 @@ export async function submitToRunner(payload: RunRequest, options: { busyRetryMs
   }
 }
 
-async function submitOnce(payload: RunRequest): Promise<Record<string, unknown>> {
+/** Server-only: the runner checks the challenge's source rules and runs nothing. Never accepted from a browser
+ *  request (lib/run-contract.ts allows only run and submit). */
+type CheckRequest = Omit<RunRequest, "mode"> & { mode: "check" };
+
+/**
+ * The challenge's source rule check, before a party boss Submit counts: null when the code may be submitted, the
+ * block when it may not. Throws a RunnerBoundaryError when the runner can't answer (callers fail closed).
+ */
+export async function preflightOnRunner(source: string, packSlug: string, challengeId: string): Promise<SourceBlock | null> {
+  const reply = await submitToRunner({ source, packSlug, challengeId, mode: "check" });
+  if (reply.kind === "source_blocked") return (reply as unknown as SourceBlockedResult).block;
+  if (reply.kind === "source_ok" && reply.schemaVersion === "source_check.v1" && reply.executed === false && reply.questId === challengeId) return null;
+  throw new RunnerBoundaryError("execution service returned an invalid check", 502, "invalid_runner_response");
+}
+
+async function submitOnce(payload: RunRequest | CheckRequest): Promise<Record<string, unknown>> {
   const { baseUrl, token } = runnerConfig();
   if (!baseUrl || !token) throw new RunnerBoundaryError("The execution service is not configured. Start the runner service, then try again.", 503, "runner_unavailable");
 
@@ -72,6 +88,14 @@ async function submitOnce(payload: RunRequest): Promise<Record<string, unknown>>
       const message = typeof parsed.error === "string" ? parsed.error : `execution service returned ${response.status}`;
       const code = typeof parsed.code === "string" ? parsed.code : "runner_error";
       throw new RunnerBoundaryError(message, normalizeStatus(response.status), code);
+    }
+    // Code that broke the challenge's source rule never ran: a separate reply, checked strictly (a malformed one fails).
+    let blocked: ReturnType<typeof parseSourceBlocked>;
+    try { blocked = parseSourceBlocked(parsed); } catch { throw new RunnerBoundaryError("execution service returned an invalid result", 502, "invalid_runner_response"); }
+    if (blocked) return blocked as unknown as Record<string, unknown>;
+    if (payload.mode === "check") {
+      if (parsed.kind !== "source_ok") throw new RunnerBoundaryError("execution service returned an invalid check", 502, "invalid_runner_response");
+      return parsed;
     }
     if (!parsed || typeof parsed !== "object" || typeof parsed.status !== "string" || !Array.isArray(parsed.cases)) {
       throw new RunnerBoundaryError("execution service returned an invalid result", 502, "invalid_runner_response");

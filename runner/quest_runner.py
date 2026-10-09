@@ -14,10 +14,13 @@ from __future__ import annotations
 
 import ast
 import copy
+import io
 import json
 import math
+import re
 import sys
 import time
+import tokenize
 import traceback
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -153,6 +156,30 @@ TRACKED_NAMES = {
     # Forest of Patience · Min Cost Climbing Stairs (LC 746): the thorn costs per step.
     "cost",
 }
+
+# Grading contracts. A challenge may declare `grading` in its pack (never in the request); absent means exact.
+#   comparator  exact (default) | unordered_groups (groups in any order, items inside a group in any order) |
+#               unordered_distinct (distinct answers in any order) | unordered_pair (two different indices, either
+#               order) | group_partition (every person in exactly one group of the size they asked for; checked
+#               against the input named by `sizesInput`, so any valid partition passes)
+#   roundTrip   {encode, decode, input}: encode(input) in one process must return a str; decode(that str) runs in a
+#               fresh process given only the str, and its result must equal the expected list exactly
+#   forbid      ["division"]: `/`, `//`, `/=`, `//=` anywhere in the code blocks it before anything runs
+# Every comparison is type-exact: True is not 1, 1 is not 1.0, a tuple is not a list.
+COMPARATORS = ("exact", "unordered_groups", "unordered_distinct", "unordered_pair", "group_partition")
+SOURCE_RULES = ("division",)
+GRADING_KEYS = {"comparator", "sizesInput", "roundTrip", "forbid"}
+ROUND_TRIP_KEYS = {"encode", "decode", "input"}
+# The decoder's one argument is named like LeetCode 271's `decode(self, s)`.
+ROUND_TRIP_DECODE_INPUT = "s"
+ENTRYPOINT_PATTERN = re.compile(r"^(?:[A-Za-z_][A-Za-z0-9_]*\(\)\.)?[A-Za-z_][A-Za-z0-9_]*$")
+EXACT_CONTRACT: Dict[str, Any] = {"comparator": "exact", "sizesInput": None, "roundTrip": None, "forbid": (), "returns": "any"}
+SOURCE_BLOCKED_SCHEMA = "source_blocked.v1"
+DIVISION_TOKENS = {"/", "//", "/=", "//="}
+
+
+class RoundTripNeedsServer(ValueError):
+    """A round-trip challenge asked to grade in one interpreter. Only the runner grades it (two fresh processes)."""
 
 
 class RunnerTimeout(BaseException):
@@ -345,6 +372,11 @@ class Recorder:
         self.read_count += 1
         if not off_end:
             self.opened.add((name, index))
+            if self.full:
+                # The counts above are all a budget needs. Without this, an untraced `matrix[r][c]` walk converted the
+                # whole row to JSON on every read (an event nobody keeps), so a column walk cost rows x columns x n.
+                # Off-end reads always continue: the error classification needs `off_end_read`.
+                return
         frame = first_user_frame()
         event: Dict[str, Any] = {
             "kind": "read",
@@ -505,6 +537,426 @@ def make_jsonable(value: Any) -> Any:
     if isinstance(value, dict):
         return {str(k): make_jsonable(v) for k, v in value.items()}
     return repr(value)
+
+
+_TYPE_WORDS = {bool: "a bool (True/False)", int: "an int", float: "a float", str: "a str", list: "a list", dict: "a dict", type(None): "None"}
+
+
+def _type_word(value: Any) -> str:
+    return _TYPE_WORDS.get(type(value)) or f"a {type(value).__name__}"
+
+
+def _annotation_shape(node: ast.AST) -> Any:
+    """Container shape of one return annotation: "any", ["list", item], ["dict", value], ["tuple", [items]],
+    ["tuple*", item] (tuple[int, ...]) or ["union", [shapes]]. Only tuples need it (see return_shape)."""
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.BitOr):
+        return ["union", [_annotation_shape(node.left), _annotation_shape(node.right)]]
+    base = node.value if isinstance(node, ast.Subscript) else node
+    name = base.id if isinstance(base, ast.Name) else base.attr if isinstance(base, ast.Attribute) else None
+    name = name.lower() if isinstance(name, str) else None
+    args: PyList[ast.AST] = []
+    if isinstance(node, ast.Subscript):
+        inner = node.slice
+        inner = getattr(inner, "value", inner) if type(inner).__name__ == "Index" else inner  # Python 3.8
+        args = list(inner.elts) if isinstance(inner, ast.Tuple) else [inner]
+    if name == "tuple":
+        if not args:
+            return ["tuple*", "any"]
+        if len(args) == 2 and isinstance(args[1], ast.Constant) and args[1].value is Ellipsis:
+            return ["tuple*", _annotation_shape(args[0])]
+        return ["tuple", [_annotation_shape(arg) for arg in args]]
+    if name == "list" and args:
+        return ["list", _annotation_shape(args[0])]
+    if name == "dict" and len(args) == 2:
+        return ["dict", _annotation_shape(args[1])]
+    if name == "optional" and args:
+        return ["union", [_annotation_shape(args[0]), "any"]]
+    if name == "union":
+        return ["union", [_annotation_shape(arg) for arg in args]]
+    return "any"
+
+
+def _has_tuple(shape: Any) -> bool:
+    if not isinstance(shape, list):
+        return False
+    kind, part = shape
+    if kind in ("tuple", "tuple*"):
+        return True
+    if kind == "union":
+        return any(_has_tuple(option) for option in part)
+    return _has_tuple(part)
+
+
+def return_shape(challenge: Dict[str, Any]) -> Any:
+    """Where the pack's own signature promises a tuple (`-> tuple[int, int]`), or "any".
+
+    JSON writes a tuple as a list, so the expected value alone can't say which one the quest wants. The signature
+    already does: there a tuple is required (and a list is wrong); everywhere else a tuple is wrong. Signatures without
+    a tuple change nothing. Public data, so it may go to the worker.
+    """
+    signature = challenge.get("signature")
+    if not isinstance(signature, str) or "->" not in signature:
+        return "any"
+    text = signature.rsplit("->", 1)[1].strip().rstrip(":").strip()
+    try:
+        shape = _annotation_shape(ast.parse(text, mode="eval").body)
+    except SyntaxError:
+        return "any"
+    return shape if _has_tuple(shape) else "any"
+
+
+def exact_type_issue(value: Any, shape: Any = "any") -> Optional[str]:
+    """Why the raw return value is not a plain JSON value, or None when it is.
+
+    Plain means exactly bool, int, float, str, None, list and dict with str keys, all the way down (the input list
+    the runner handed in counts as a list), with a tuple exactly where ``shape`` (return_shape) promises one.
+    make_jsonable erases the difference between a tuple and a list (and turns sets, objects and non-finite floats
+    into text), so this runs on the raw value in the process that produced it, before serialization. Call it only
+    after make_jsonable succeeded: that rules out cyclic values.
+    """
+    stack: PyList[Tuple[Any, bool, Any]] = [(value, True, shape)]
+    while stack:
+        item, top, want = stack.pop()
+        kind = type(item)
+        where = "the answer is" if top else "an item inside the answer is"
+        want_kind = want[0] if isinstance(want, list) else "any"
+        if want_kind == "union":
+            if not any(exact_type_issue(item, option) is None for option in want[1]):
+                return exact_type_issue(item, want[1][0])
+            continue
+        if want_kind in ("tuple", "tuple*"):
+            if kind is tuple:
+                items = want[1] if want_kind == "tuple" else []
+                stack.extend((inner, False, items[index] if index < len(items) else (want[1] if want_kind == "tuple*" else "any")) for index, inner in enumerate(item))
+                continue
+            if kind is list or isinstance(item, CountingList):
+                return f"{where} a list, but this quest wants a tuple"
+        item_shape = want[1] if want_kind in ("list", "dict") else "any"
+        if isinstance(item, CountingList):
+            stack.extend((inner, False, item_shape) for inner in item.raw())
+        elif kind is list:
+            stack.extend((inner, False, item_shape) for inner in item)
+        elif kind is dict:
+            for key, inner in item.items():
+                if type(key) is not str:
+                    return f"a dict key inside the answer is {_type_word(key)}, not a str"
+                stack.append((inner, False, item_shape))
+        elif kind is float:
+            if not math.isfinite(item):
+                return f"{where} {item!r}, which has no exact value"
+        elif kind is int:
+            if item.bit_length() > MAX_INT_BITS:
+                return f"{where} an int too large to check"
+        elif kind not in (bool, str, type(None)):
+            return f"{where} {_type_word(item)}"
+    return None
+
+
+def strict_equal(actual: Any, expected: Any) -> bool:
+    """`actual == expected` with exact types at every level: True != 1, 1 != 1.0, and dicts/lists compare deeply."""
+    if type(actual) is not type(expected):
+        return False
+    if type(actual) is list:
+        return len(actual) == len(expected) and all(strict_equal(a, e) for a, e in zip(actual, expected))
+    if type(actual) is dict:
+        return actual.keys() == expected.keys() and all(strict_equal(actual[key], expected[key]) for key in actual)
+    return actual == expected
+
+
+def _type_difference(actual: Any, expected: Any) -> Optional[Tuple[Any, Any]]:
+    """The first pair of values with equal value but different type, for a "right value, wrong type" note."""
+    if type(actual) is not type(expected):
+        return actual, expected
+    if type(actual) is list:
+        for a, e in zip(actual, expected):
+            found = _type_difference(a, e)
+            if found:
+                return found
+    if type(actual) is dict:
+        for key in actual:
+            if key in expected:
+                found = _type_difference(actual[key], expected[key])
+                if found:
+                    return found
+    return None
+
+
+def _value_key(value: Any) -> str:
+    """Canonical text for a plain JSON value; keeps True, 1 and 1.0 apart (json writes true, 1, 1.0)."""
+    return json.dumps(value, sort_keys=True, ensure_ascii=False)
+
+
+def _item_type_note(actual_items: Iterable[Any], expected_items: Iterable[Any]) -> Optional[str]:
+    """For an any-order answer: an item that equals an expected one only by value (True for 1, 1.0 for 1)."""
+    wanted = list(expected_items)
+    keys = {_value_key(item) for item in wanted}
+    for item in actual_items:
+        if _value_key(item) in keys:
+            continue
+        twin = next((want for want in wanted if want == item and type(want) is not type(item)), None)
+        if twin is not None:
+            return f"Right value, wrong type: the answer has {_type_word(item)} where this quest wants {_type_word(twin)}."
+    return None
+
+
+def _compare_exact(actual: Any, expected: Any, _inputs: Dict[str, Any], _contract: Dict[str, Any]) -> Tuple[bool, Optional[str]]:
+    if strict_equal(actual, expected):
+        return True, None
+    if actual == expected:
+        found = _type_difference(actual, expected)
+        if found:
+            return False, f"Right value, wrong type: the answer has {_type_word(found[0])} where this quest wants {_type_word(found[1])}."
+    return False, None
+
+
+def _compare_unordered_groups(actual: Any, expected: Any, _inputs: Dict[str, Any], _contract: Dict[str, Any]) -> Tuple[bool, Optional[str]]:
+    """Same groups, any group order, any order inside a group. Sorting canonical keys keeps it O(n log n)."""
+    if type(actual) is not list:
+        return False, f"The answer must be a list of groups, not {_type_word(actual)}."
+    groups = []
+    for group in actual:
+        if type(group) is not list:
+            return False, f"Every group must be a list, not {_type_word(group)}."
+        groups.append(tuple(sorted(_value_key(item) for item in group)))
+    wanted = sorted(tuple(sorted(_value_key(item) for item in group)) for group in expected)
+    if sorted(groups) == wanted:
+        return True, None
+    return False, _item_type_note((item for group in actual for item in group), (item for group in expected for item in group))
+
+
+def _compare_unordered_distinct(actual: Any, expected: Any, _inputs: Dict[str, Any], _contract: Dict[str, Any]) -> Tuple[bool, Optional[str]]:
+    if type(actual) is not list:
+        return False, f"The answer must be a list, not {_type_word(actual)}."
+    keys = [_value_key(item) for item in actual]
+    if len(set(keys)) != len(keys):
+        return False, "The same answer appears more than once."
+    if sorted(keys) == sorted(_value_key(item) for item in expected):
+        return True, None
+    return False, _item_type_note(actual, expected)
+
+
+def _compare_unordered_pair(actual: Any, expected: Any, _inputs: Dict[str, Any], _contract: Dict[str, Any]) -> Tuple[bool, Optional[str]]:
+    if type(actual) is not list or len(actual) != 2:
+        return False, "The answer must be a list of exactly two indices."
+    if any(type(index) is not int for index in actual):
+        return False, "Both indices must be ints."
+    if actual[0] == actual[1]:
+        return False, "The two indices must be different."
+    return sorted(actual) == sorted(expected), None
+
+
+def _compare_group_partition(actual: Any, _expected: Any, inputs: Dict[str, Any], contract: Dict[str, Any]) -> Tuple[bool, Optional[str]]:
+    """LeetCode 1282: every person 0..n-1 in exactly one non-empty group whose size is the size they asked for.
+    Checked against the input, so any valid grouping passes; the expected value is only one witness."""
+    sizes = inputs[contract["sizesInput"]]
+    if type(actual) is not list:
+        return False, f"The answer must be a list of groups, not {_type_word(actual)}."
+    placed: Set[int] = set()
+    for group in actual:
+        if type(group) is not list or not group:
+            return False, "Every group must be a non-empty list."
+        for person in group:
+            if type(person) is not int:
+                return False, f"Every person must be an int, not {_type_word(person)}."
+            if not 0 <= person < len(sizes):
+                return False, f"{person} is not one of the people (0 to {len(sizes) - 1})."
+            if person in placed:
+                return False, f"Person {person} is in more than one group."
+            placed.add(person)
+            if sizes[person] != len(group):
+                return False, f"Person {person} asked for a group of {sizes[person]} but is in a group of {len(group)}."
+    if len(placed) != len(sizes):
+        return False, f"{len(sizes) - len(placed)} of the people are not in any group."
+    return True, None
+
+
+COMPARE = {
+    "exact": _compare_exact,
+    "unordered_groups": _compare_unordered_groups,
+    "unordered_distinct": _compare_unordered_distinct,
+    "unordered_pair": _compare_unordered_pair,
+    "group_partition": _compare_group_partition,
+}
+
+
+def grade_answer(contract: Dict[str, Any], actual: Any, expected: Any, inputs: Dict[str, Any], type_issue: Optional[str]) -> Tuple[bool, Optional[str]]:
+    """(passed, note). Runs in the trusted grader on the worker's JSON answer plus the worker's raw-type report."""
+    if type_issue is not None:
+        return False, f"Wrong type: {type_issue}."
+    if contract["roundTrip"] is not None:
+        if type(actual) is not list:
+            return False, f"decode must return a list of str, not {_type_word(actual)}."
+        odd = next((item for item in actual if type(item) is not str), None)
+        if odd is not None or any(type(item) is not str for item in actual):
+            return False, f"decode must return a list of str; one item is {_type_word(odd)}."
+    return COMPARE[contract["comparator"]](actual, expected, inputs, contract)
+
+
+def grading_contract(challenge: Dict[str, Any]) -> Dict[str, Any]:
+    """The challenge's validated `grading` contract (see COMPARATORS). Raises ValueError on anything unknown, so a
+    malformed pack fails closed instead of silently grading exactly."""
+    raw = challenge.get("grading")
+    if raw is None:
+        return {**EXACT_CONTRACT, "returns": return_shape(challenge)}
+    if not isinstance(raw, dict):
+        raise ValueError("grading must be an object")
+    unknown = set(raw) - GRADING_KEYS
+    if unknown:
+        raise ValueError(f"grading has an unknown field: {sorted(unknown)[0]}")
+    comparator = raw.get("comparator", "exact")
+    if comparator not in COMPARATORS:
+        raise ValueError(f"grading.comparator must be one of {', '.join(COMPARATORS)}")
+    sizes_input = raw.get("sizesInput")
+    if comparator == "group_partition":
+        if not isinstance(sizes_input, str) or not sizes_input.isidentifier():
+            raise ValueError("grading.sizesInput must name the group-size input for group_partition")
+    elif sizes_input is not None:
+        raise ValueError("grading.sizesInput is only for group_partition")
+    round_trip = raw.get("roundTrip")
+    if round_trip is not None:
+        if not isinstance(round_trip, dict) or set(round_trip) != ROUND_TRIP_KEYS:
+            raise ValueError("grading.roundTrip needs exactly encode, decode and input")
+        for key in ("encode", "decode"):
+            if not isinstance(round_trip[key], str) or not ENTRYPOINT_PATTERN.match(round_trip[key]):
+                raise ValueError(f"grading.roundTrip.{key} must be an entrypoint like Codec().{key}")
+        if not isinstance(round_trip["input"], str) or not round_trip["input"].isidentifier() or round_trip["input"] == ROUND_TRIP_DECODE_INPUT:
+            raise ValueError(f"grading.roundTrip.input must name the encoder's input (not {ROUND_TRIP_DECODE_INPUT!r})")
+        if comparator != "exact":
+            raise ValueError("grading.roundTrip compares the decoded list exactly; leave comparator out")
+        if challenge.get("entrypoint") != round_trip["encode"]:
+            raise ValueError("grading.roundTrip.encode must be the challenge entrypoint")
+        round_trip = {key: round_trip[key] for key in ("encode", "decode", "input")}
+    forbid = raw.get("forbid", [])
+    if not isinstance(forbid, list) or any(rule not in SOURCE_RULES for rule in forbid) or len(set(forbid)) != len(forbid):
+        raise ValueError(f"grading.forbid must list distinct rules from: {', '.join(SOURCE_RULES)}")
+    # A round trip checks its own types (encode -> str, decode -> list of str); the signature names only encode.
+    returns = "any" if round_trip is not None else return_shape(challenge)
+    return {"comparator": comparator, "sizesInput": sizes_input, "roundTrip": round_trip, "forbid": tuple(forbid), "returns": returns}
+
+
+def contract_case_problem(contract: Dict[str, Any], case: Dict[str, Any]) -> Optional[str]:
+    """Pack check: why this case's expected value can't be graded under the contract, or None. The expected value must
+    itself pass (so it is well-formed: a real pair, distinct answers, a valid partition...)."""
+    inputs = case.get("input")
+    expected = case.get("expected")
+    if not isinstance(inputs, dict):
+        return "input must be an object"
+    if exact_type_issue(expected) is not None:
+        return "expected must be plain JSON"
+    if contract["comparator"] == "group_partition":
+        sizes = inputs.get(contract["sizesInput"])
+        if type(sizes) is not list or any(type(size) is not int for size in sizes):
+            return f"input {contract['sizesInput']} must be a list of ints"
+    if contract["comparator"] in ("unordered_groups", "unordered_distinct", "unordered_pair") and type(expected) is not list:
+        return "expected must be a list"
+    if contract["comparator"] == "unordered_groups" and any(type(group) is not list for group in expected):
+        return "expected must be a list of lists"
+    round_trip = contract["roundTrip"]
+    if round_trip is not None:
+        original = inputs.get(round_trip["input"])
+        if set(inputs) != {round_trip["input"]} or not strict_equal(original, expected):
+            return f"a round trip's expected value must equal input {round_trip['input']} (its only input)"
+    passed, note = grade_answer(contract, copy.deepcopy(expected), expected, inputs, None)
+    return None if passed else (note or "the expected value does not pass its own comparator")
+
+
+def _char_col(line_text: str, byte_offset: int) -> int:
+    """AST columns are UTF-8 byte offsets; the editor counts characters."""
+    return len(line_text.encode("utf-8")[:byte_offset].decode("utf-8", errors="ignore"))
+
+
+def source_block(source: str, contract: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """The challenge's source rule this code breaks, before ANY of it runs (module-level code included), or None.
+
+    `forbid: ["division"]` blocks the `/`, `//`, `/=` and `//=` operators anywhere in executable code: dead branches,
+    helpers and f-string expressions too. Slashes in strings, comments and docstrings are not operators and pass. Code
+    that doesn't parse is left to the normal compile_error path. Columns are 1-based UTF-16 code units (the editor's
+    JavaScript string positions: `é` is 1, `😀` is 2), endCol exclusive; AST byte offsets are converted.
+    """
+    if "division" not in contract["forbid"]:
+        return None
+    try:
+        tree = ast.parse(source, filename=USER_FILENAME)
+    except (SyntaxError, ValueError):
+        return None
+    hits = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.BinOp) and isinstance(node.op, (ast.Div, ast.FloorDiv)):
+            hits.append((node, node.left, node.right))
+        elif isinstance(node, ast.AugAssign) and isinstance(node.op, (ast.Div, ast.FloorDiv)):
+            hits.append((node, node.target, node.value))
+    if not hits:
+        return None
+    lines = re.split(r"\r\n|\r|\n", source)
+
+    def where(line: int, byte_col: int) -> Tuple[int, int]:
+        return line, _char_col(lines[line - 1], byte_col) if 0 < line <= len(lines) else byte_col
+
+    # The operator token itself, for an exact underline. Tokens skip strings and comments by construction.
+    operators: PyList[Tuple[Tuple[int, int], Tuple[int, int], str]] = []
+    try:
+        for token in tokenize.generate_tokens(io.StringIO(source).readline):
+            if token.type == tokenize.OP and token.string in DIVISION_TOKENS:
+                operators.append((token.start, token.end, token.string))
+    except (tokenize.TokenError, IndentationError, SyntaxError):
+        operators = []
+    spans = []
+    for node, left, right in hits:
+        after = where(left.end_lineno, left.end_col_offset)
+        before = where(right.lineno, right.col_offset)
+        token = next(((start, end, text) for start, end, text in operators if after <= (start[0], start[1]) < before), None)
+        if token is not None:
+            (line, col), (end_line, end_col), text = token
+        else:  # inside an f-string before Python 3.12 there are no operator tokens: underline the expression
+            (line, col), (end_line, end_col) = where(node.lineno, node.col_offset), where(node.end_lineno, node.end_col_offset)
+            text = "//" if isinstance(node.op, ast.FloorDiv) else "/"
+            text += "=" if isinstance(node, ast.AugAssign) else ""
+        spans.append((line, col, end_line, end_col, text))
+    line, col, end_line, end_col, text = min(spans)
+
+    def utf16(at_line: int, char_col: int) -> int:
+        """Editor columns count UTF-16 code units, like JavaScript strings (an emoji such as 😀 is 2)."""
+        line_text = lines[at_line - 1] if 0 < at_line <= len(lines) else ""
+        return len(line_text[:char_col].encode("utf-16-le")) // 2
+
+    return {
+        "code": "division_forbidden",
+        "message": f"No dividing on this quest: `{text}` on line {line}. Nothing ran and no attempt was used.",
+        "line": line,
+        "col": utf16(line, col) + 1,
+        "endLine": end_line,
+        "endCol": utf16(end_line, end_col) + 1,
+    }
+
+
+SOURCE_CHECK_SCHEMA = "source_check.v1"
+
+
+def check_source(source: str, challenge: Dict[str, Any]) -> Dict[str, Any]:
+    """Only the challenge's source rules, nothing executed (the party boss checks a Submit before it counts): the
+    `source_blocked` reply, or `source_ok`."""
+    block = source_block(source, grading_contract(challenge))
+    if block is not None:
+        return source_blocked_result(challenge["id"], "check", block)
+    return {"schemaVersion": SOURCE_CHECK_SCHEMA, "kind": "source_ok", "questId": challenge["id"], "executed": False}
+
+
+def source_blocked_result(quest_id: str, mode: str, block: Dict[str, Any]) -> Dict[str, Any]:
+    """The reply for blocked code: not a timeline and not an attempt. Nothing executed, so it carries no cases."""
+    return {
+        "schemaVersion": SOURCE_BLOCKED_SCHEMA,
+        "kind": "source_blocked",
+        "questId": quest_id,
+        "language": "python",
+        "status": "source_blocked",
+        "passed": False,
+        "executed": False,
+        "attemptDelta": 0,
+        "mode": mode,
+        "block": block,
+        "cases": [],
+        "replay": None,
+    }
 
 
 def list_to_nodes(values: PyList[Any], recorder: Recorder, prefix: str = "node", cycle_pos: Optional[int] = None) -> Optional[ListNode]:
@@ -718,12 +1170,15 @@ def build_namespace(source: str) -> Dict[str, Any]:
             "list": list,
             "max": max,
             "min": min,
+            "ord": ord,
             "range": range,
             "reversed": reversed,
             "set": set,
+            "sorted": sorted,
             "str": str,
             "sum": sum,
             "tuple": tuple,
+            "zip": zip,
             "ValueError": ValueError,
             "IndexError": IndexError,
         },
@@ -815,16 +1270,20 @@ def execute_case(
     timeout_ms: int,
     max_events: int,
     call_limit: Optional[int] = None,
+    returns: Any = "any",
 ) -> Dict[str, Any]:
     """Execute submitted code on one input and report what it did.
 
     This function never sees the expected value: grading happens in the caller. With ``call_limit`` the player's
     functions may be called at most that many times; one call more stops the case with ``repeated_work``.
+    ``typeIssue`` reports a raw return value that JSON would change (a tuple, a set, an object...), checked here
+    because the caller only ever sees the JSON.
     """
     recorder = Recorder(enabled=trace, max_events=max_events)
     counter = CallCounter(limit=call_limit) if call_limit is not None else None
     started = time.time()
     actual: Any = None
+    type_issue: Optional[str] = None
     error: Optional[Dict[str, Any]] = None
 
     try:
@@ -847,9 +1306,11 @@ def execute_case(
                 if tracer is not None:
                     sys.settrace(None)
 
-        actual = make_jsonable(guarded_call(invoke, timeout_ms) if HAS_ALARM else invoke())
+        raw = guarded_call(invoke, timeout_ms) if HAS_ALARM else invoke()
+        actual = make_jsonable(raw)
+        type_issue = exact_type_issue(raw, returns)
         if counter is not None and counter.tripped:  # the player's code caught the stop and carried on
-            actual, error = None, counter.error()
+            actual, type_issue, error = None, None, counter.error()
     except SyntaxError as exc:
         error = {"kind": "compile_error", "message": exc.msg, **syntax_error_position(exc)}
     except CallBudgetExceeded:
@@ -873,6 +1334,7 @@ def execute_case(
 
     return {
         "actual": actual,
+        "typeIssue": type_issue,
         "error": error,
         "readCount": recorder.read_count,
         "openedCount": len(recorder.opened),
@@ -885,7 +1347,7 @@ def execute_case(
 
 
 def _failed_execution(kind: str, message: str, duration_ms: int = 0) -> Dict[str, Any]:
-    return {"actual": None, "error": {"kind": kind, "message": message}, "readCount": 0, "openedCount": 0, "callCount": 0, "events": [], "truncated": False, "durationMs": duration_ms, "memoryKb": 0}
+    return {"actual": None, "typeIssue": None, "error": {"kind": kind, "message": message}, "readCount": 0, "openedCount": 0, "callCount": 0, "events": [], "truncated": False, "durationMs": duration_ms, "memoryKb": 0}
 
 
 def execute_case_isolated(
@@ -897,6 +1359,7 @@ def execute_case_isolated(
     timeout_ms: int,
     max_events: int,
     call_limit: Optional[int] = None,
+    returns: Any = "any",
 ) -> Dict[str, Any]:
     """Run ``execute_case`` in a throwaway worker process.
 
@@ -906,6 +1369,8 @@ def execute_case_isolated(
     payload: Dict[str, Any] = {"source": source, "inputs": inputs, "entrypoint": entrypoint, "trace": trace, "timeoutMs": timeout_ms, "maxEvents": max_events}
     if call_limit is not None:
         payload["callLimit"] = call_limit  # a count, never an expected value
+    if returns != "any":
+        payload["returns"] = returns  # from the public signature, never from an expected value
     request = json.dumps(payload)
     started = time.time()
     try:
@@ -966,8 +1431,13 @@ def _sanitize_execution(raw: Any) -> Dict[str, Any]:
                 clean["repeatedCall"] = error["repeatedCall"][:120]
         error = clean
     events = raw.get("events")
+    type_issue = raw.get("typeIssue")
+    if type_issue is not None and not isinstance(type_issue, str):
+        raise ValueError("worker typeIssue must be text")
     return {
         "actual": raw.get("actual"),
+        # Untrusted text, shown only next to this player's own answer; the answer's value is still compared in the parent.
+        "typeIssue": type_issue[:300] if type_issue is not None else None,
         "error": error,
         "readCount": int(raw.get("readCount", 0)),
         "openedCount": int(raw.get("openedCount", 0)),
@@ -991,23 +1461,45 @@ def run_one_case(
     isolate: bool = False,
     skip_reason: Optional[str] = None,
     budget_unit: str = "array_read",
+    contract: Optional[Dict[str, Any]] = None,
+    time_left_ms: Optional[Callable[[], Optional[int]]] = None,
 ) -> Dict[str, Any]:
-    """Execute one case and grade the outcome against the expected value."""
+    """Execute one case and grade the outcome against the expected value (with the challenge's grading contract).
+
+    ``time_left_ms`` (from run_submission) gives a round trip's second phase what is left of the submission deadline.
+    """
+    contract = contract or EXACT_CONTRACT
     expected = test.get("expected")
     inputs = test.get("input", {})
     # `call` budgets are enforced while the code runs (stopped at limit + 1); the others are counted, then compared.
     call_limit = budget_limit if budget_unit == "call" else None
+    # An input-driven comparator reads the trusted input; in one interpreter (the browser) keep a copy the code can't touch.
+    grading_inputs = copy.deepcopy(inputs) if contract["comparator"] == "group_partition" and not isolate else inputs
+
+    def run(case_inputs: Dict[str, Any], case_entrypoint: str, limit_ms: int, returns: Any = "any") -> Dict[str, Any]:
+        options = dict(entrypoint=case_entrypoint, trace=trace, timeout_ms=limit_ms, max_events=max_events, call_limit=call_limit, returns=returns)
+        if isolate:
+            return execute_case_isolated(source, case_inputs, **options)
+        # Same cleaning as the isolated path, so in-process runs (the browser's Run) have the identical shape.
+        return _sanitize_execution(execute_case(source, case_inputs, **options))
+
     if skip_reason is not None:
         execution = _failed_execution("loop_guard", skip_reason)
+    elif contract["roundTrip"] is not None:
+        if not isolate:
+            # Encode and decode must run in two fresh processes; one interpreter (the browser) can't promise that.
+            raise RoundTripNeedsServer("a round trip is graded only by the runner, in two fresh worker processes")
+        execution = _run_round_trip(run, contract["roundTrip"], inputs, timeout_ms, max_events, time_left_ms)
     else:
-        if isolate:
-            execution = execute_case_isolated(source, inputs, entrypoint=entrypoint, trace=trace, timeout_ms=timeout_ms, max_events=max_events, call_limit=call_limit)
-        else:
-            # Same cleaning as the isolated path, so in-process runs (the browser's Run) have the identical shape.
-            execution = _sanitize_execution(execute_case(source, inputs, entrypoint=entrypoint, trace=trace, timeout_ms=timeout_ms, max_events=max_events, call_limit=call_limit))
+        execution = run(inputs, entrypoint, timeout_ms, returns=contract.get("returns", "any"))
 
     error = execution["error"]
     actual = execution["actual"]
+    note: Optional[str] = execution.get("note")
+    if error is None and note is None:
+        passed, note = grade_answer(contract, actual, expected, grading_inputs, execution["typeIssue"])
+    else:
+        passed = False
     # array_read: every nums[i] counts. array_open: each distinct index counts once (a lockpick per chest).
     # call: every call of the player's own functions counts.
     if budget_unit == "call":
@@ -1018,7 +1510,7 @@ def run_one_case(
         over_budget = budget_limit is not None and read_count > budget_limit
     if error is not None:
         status = error["kind"]
-    elif actual != make_jsonable(expected):
+    elif not passed:
         status = "wrong_answer"
     elif over_budget:
         status = "over_budget"
@@ -1027,7 +1519,8 @@ def run_one_case(
 
     events = execution["events"][:max_events]
     if trace and len(events) < max_events:
-        outcome: Dict[str, Any] = {"kind": "outcome", "status": status, "message": error["message"] if error else status}
+        message = error["message"] if error else (note if status == "wrong_answer" and note else status)
+        outcome: Dict[str, Any] = {"kind": "outcome", "status": status, "message": message}
         if expected is not None:
             outcome["expected"] = make_jsonable(expected)
         if actual is not None:
@@ -1035,13 +1528,19 @@ def run_one_case(
         outcome["i"] = outcome["t"] = len(events)
         events.append(outcome)
 
-    return {
+    case: Dict[str, Any] = {
         "caseId": test.get("id", "case"),
         "status": status,
         "passed": status == "passed",
         "expected": make_jsonable(expected),
         "actual": actual,
         "error": error,
+    }
+    if status == "wrong_answer" and note:
+        case["mismatch"] = note  # why it is wrong beyond the values (a type, a duplicate, a missing person...)
+    if execution.get("phase"):
+        case["phase"] = execution["phase"]  # round trip: which call (encode/decode) the verdict is about
+    case.update({
         "budget": {
             "enabled": budget_limit is not None,
             "limit": budget_limit,
@@ -1058,6 +1557,51 @@ def run_one_case(
         "input": replay_input_from_test(test),
         "arguments": make_jsonable(inputs),
         "events": events,
+    })
+    return case
+
+
+def _run_round_trip(
+    run: Callable[..., Dict[str, Any]],
+    round_trip: Dict[str, Any],
+    inputs: Dict[str, Any],
+    timeout_ms: int,
+    max_events: int,
+    time_left_ms: Optional[Callable[[], Optional[int]]],
+) -> Dict[str, Any]:
+    """encode in one worker process, then decode in a NEW worker process (only ever isolated: run_one_case refuses
+    otherwise). The decoder gets only the encoded str: never the original list, the expected value or anything the
+    encoder made. The parent (the caller) compares the decoded list."""
+    original = inputs.get(round_trip["input"])
+    encoded = run({round_trip["input"]: copy.deepcopy(original)}, round_trip["encode"], timeout_ms)
+    encoded["phase"] = "encode"
+    if encoded["error"] is not None:
+        return encoded
+    if encoded["typeIssue"] is not None or type(encoded["actual"]) is not str:
+        issue = encoded["typeIssue"] or f"the answer is {_type_word(encoded['actual'])}"
+        encoded["note"] = f"encode must return a str: {issue}. decode did not run."
+        return encoded
+    limit = time_left_ms() if time_left_ms is not None else timeout_ms
+    if limit is None:
+        skipped = _failed_execution("loop_guard", NOT_RUN_MESSAGE)
+        skipped.update(phase="decode", durationMs=encoded["durationMs"])
+        return skipped
+    decoded = run({ROUND_TRIP_DECODE_INPUT: encoded["actual"]}, round_trip["decode"], min(limit, timeout_ms))
+    events = list(encoded["events"])
+    if events or decoded["events"]:
+        events.append({"kind": "note", "message": "decode", "phase": "decode", "value": encoded["actual"][:4000]})
+        events.extend(decoded["events"])
+        events = [dict(event, i=index, t=index) for index, event in enumerate(events[:max_events])]
+    return {
+        **decoded,
+        "phase": "decode",
+        "readCount": encoded["readCount"] + decoded["readCount"],
+        "openedCount": encoded["openedCount"] + decoded["openedCount"],
+        "callCount": encoded["callCount"] + decoded["callCount"],
+        "events": events,
+        "truncated": encoded["truncated"] or decoded["truncated"] or len(events) >= max_events,
+        "durationMs": encoded["durationMs"] + decoded["durationMs"],
+        "memoryKb": max(encoded["memoryKb"], decoded["memoryKb"]),
     }
 
 
@@ -1087,13 +1631,14 @@ def run_submission(
     replay_test: Optional[Dict[str, Any]] = None,
     isolate: bool = False,
     total_budget_ms: Optional[int] = None,
+    contract: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Run source against tests, then replay one case with tracing enabled.
 
     ``total_budget_ms`` bounds the whole submission, so a caller with its own
     deadline always gets a classified result back. Once a case hits the loop
     guard the remaining fast cases are reported as not run instead of each
-    burning a full time limit.
+    burning a full time limit. A round trip's two phases share that one deadline.
     """
     started_at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     deadline = None if total_budget_ms is None else time.monotonic() + total_budget_ms / 1000
@@ -1120,6 +1665,8 @@ def run_submission(
             max_events=max_events,
             isolate=isolate,
             skip_reason=skip_reason,
+            contract=contract,
+            time_left_ms=case_timeout_ms,
         )
 
     fast_cases: PyList[Dict[str, Any]] = []
@@ -1209,6 +1756,14 @@ def run_challenge(
     isolate: bool,
     total_budget_ms: Optional[int],
 ) -> Dict[str, Any]:
+    """Grade one challenge from its trusted pack data. Code that breaks the challenge's source rule (`grading.forbid`)
+    is blocked before anything runs: the reply is `source_blocked`, not a timeline, and costs no attempt."""
+    contract = grading_contract(challenge)
+    if contract["roundTrip"] is not None and not isolate:
+        raise RoundTripNeedsServer("a round trip is graded only by the runner, in two fresh worker processes")
+    block = source_block(source, contract)
+    if block is not None:
+        return source_blocked_result(challenge["id"], mode, block)
     return run_submission(
         source,
         tests,
@@ -1223,5 +1778,6 @@ def run_challenge(
         replay_test=replay_test,
         isolate=isolate,
         total_budget_ms=total_budget_ms,
+        contract=contract,
     )
 

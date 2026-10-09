@@ -30,7 +30,8 @@ export function CasesPanel({ result }: { result: RunResult | null }) {
               <span className={testCase.passed ? "text-[var(--mq-emerald)]" : "text-[var(--mq-ruby)]"}>{testCase.status}</span>
             </div>
             {result.execution.mode === "submit" && testCase.caseId.startsWith("hidden-") ? <p className="m-0 mt-1 text-xs text-[var(--mq-textMuted)]">Hidden case · inputs and expected value stay server-side</p> : <p className="m-0 mt-1 break-words font-mono text-xs text-[var(--mq-textMuted)]">{formatCaseArguments(testCase)} → expected {formatValue(testCase.expected)}{testCase.passed ? "" : ` · got ${formatValue(testCase.actual)}`}</p>}
-            {testCase.error ? <p className="m-0 mt-1 text-xs text-[var(--mq-ruby)]">{STATUS_WORD[testCase.error.kind] ?? testCase.error.kind}: {testCase.error.message}{testCase.error.line ? ` (line ${testCase.error.line})` : ""}</p> : null}
+            {testCase.error ? <p className="m-0 mt-1 text-xs text-[var(--mq-ruby)]">{STATUS_WORD[testCase.error.kind] ?? testCase.error.kind}: {testCase.phase ? `in ${testCase.phase}: ` : ""}{testCase.error.message}{testCase.error.line ? ` (line ${testCase.error.line})` : ""}</p> : null}
+            {!testCase.passed && testCase.mismatch ? <p className="m-0 mt-1 text-xs text-[var(--mq-ruby)]" data-testid="case-mismatch">{testCase.mismatch}</p> : null}
           </li>
         ))}
       </ol>

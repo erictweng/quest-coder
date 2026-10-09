@@ -1,4 +1,5 @@
 import type { AttemptRecord } from "./attempts";
+import type { GradingContract } from "./grading";
 import type { Story } from "./story-beats";
 
 /** Shapes shared by the page and its components. */
@@ -41,6 +42,10 @@ export type ReplayCase = {
   /** `col`/`endCol`: 1-based columns of the bad spot on `line` (endCol exclusive), when Python knows them.
    *  `repeated_work` (call budget ran out) adds `calls`, `limit` and the most repeated call with its count. */
   error?: { kind: Status; message: string; line?: number; col?: number; endCol?: number; calls?: number; limit?: number; repeatedCall?: string; repeatedCount?: number } | null;
+  /** wrong_answer only: why, beyond the values (wrong type, a duplicate, someone missing from every group...). */
+  mismatch?: string;
+  /** Round-trip quests (encode, then decode in a fresh process): which call the verdict is about. */
+  phase?: "encode" | "decode";
   budget: { enabled: boolean; limit?: number; used: number; unit: string; exceeded: boolean };
   summary: { durationMs: number; eventCount: number; truncated: boolean; memoryKb?: number };
   input: { structure: "array" | "linked_list"; values: number[]; target?: number; expectedIndex: unknown };
@@ -105,6 +110,8 @@ export type BaseChallenge = {
   difficulty?: number;
   rewards?: { xp?: number; gold?: number; shards?: number };
   budget?: { enabled: boolean; unit?: string; absoluteLimit?: number };
+  /** How answers are compared and which source rules apply (lib/grading.ts); absent = exact. */
+  grading?: GradingContract;
   /** Public Run cases (the replay case is one of them). */
   tests?: { run: Array<{ id: string; input: Record<string, unknown>; expected: unknown }>; replayCaseId?: string };
   /** Opening story (intro beats) and the illustrated statement (panels); absent or null = none. */
