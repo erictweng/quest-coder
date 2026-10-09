@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "./fixtures";
+import { expect, openMap, test, type Page } from "./fixtures";
 
 /** Hashbury (Region 1 · Arrays & Hashing) on the Home map: nine "coming soon" bosses laid out like a hash map. */
 
@@ -9,6 +9,8 @@ async function signIn(page: Page, name: string) {
   await page.getByLabel("User name").fill(name);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page.getByText("Signed in as").first()).toContainText(name);
+  // Home is bulletin-first: the map opens only from its tab (closed, it is inert and nothing on it can be clicked).
+  await openMap(page);
   await expect(page.getByRole("region", { name: "World map" })).toBeVisible();
 }
 
@@ -35,7 +37,7 @@ test("Hashbury is Region 1 with nine locked coming-soon bosses; the Forest is a 
   const forest = page.locator(".mq-hm-sign", { hasText: "Forest of Patience" });
   await expect(forest).toContainText("Side quest");
   await expect(forest).not.toContainText("Region 1");
-  await expect(page.getByRole("button", { name: "Quest 1: The last jump: available" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Quest 1: Pip's Nests: available" })).toBeVisible();
   await expect(page.locator(".mq-hm-sign--fog", { hasText: "??? Fens" })).toHaveCount(1);
 });
 
