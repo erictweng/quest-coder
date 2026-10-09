@@ -15,7 +15,7 @@ import type { PublicPlayer } from "../profile/public-card";
 import { regionLabel, type RegionArt } from "../../lib/region-art";
 import { HASHBURY, HASHBURY_BOSSES, HASHBURY_NAME, HASHBURY_REGION_LABEL, stopOf } from "../../lib/hashbury";
 import { hashburyTown } from "../../lib/hashbury-town";
-import { HashburyArt, HashburyBossCard, HashburyDirectoryCard, HashburyRoute, HashburyStops, HashburyTownCard, openBoss, type HashburyStates } from "./hashbury-map";
+import { HashburyArt, HashburyBossCard, HashburyCubbyPlates, HashburyDirectoryCard, HashburyRoute, HashburyStops, HashburyTownCard, openBoss, type HashburyErrandInfo, type HashburyKeysInfo, type HashburyStates } from "./hashbury-map";
 
 export type MapRegion = { slug: string; title: string; topic: string; cleared: number; total: number; quests: HubQuest[]; art?: RegionArt };
 /** Tutorial Island on the map: one sign for the category, one flag per questline (in play order) and side boss. */
@@ -55,13 +55,17 @@ export const lodFor = (zoom: number) => (zoom < 0.6 ? "far" : zoom < 1.1 ? "mid"
  * the top bar with a strip of its torn edge hanging out. Only the brass tab opens it: the map drops open with gravity
  * over the bulletin (no dragging, so you read the bulletin first). The tab, Esc or scrolling the page winds it away. Dragging inside the open map moves the map, as before. Pure maths: lib/home-pull.ts.
  */
-export function HomeView({ regions, island, hashbury, onStartHashbury, currentQuestId, player, ready, focusRegion = null, onFocused, onOpenQuest, onOpenRegion, children, partyMark, partyRegion, autoOpen = false }: {
+export function HomeView({ regions, island, hashbury, hashburyErrands, hashburyKeys, onStartHashbury, currentQuestId, player, ready, focusRegion = null, onFocused, onOpenQuest, onOpenRegion, children, partyMark, partyRegion, autoOpen = false }: {
   regions: MapRegion[];
   /**
    * Hashbury (Region 1) per-boss state, keyed by boss number. Absent = every boss "coming soon" (no packs yet); a later
    * PR passes real progress, which also draws the gold route to the open boss.
    */
   hashbury?: HashburyStates;
+  /** Released (or previewed) errand packs: their titles, LC labels and step rewards replace the placeholders. */
+  hashburyErrands?: HashburyErrandInfo[];
+  /** Brass plates and the Town Key (lib/hashbury-progress.ts hashburyKeys), shown on the Cubby Wall and town card. */
+  hashburyKeys?: HashburyKeysInfo;
   onStartHashbury?: (n: number) => void;
   /** Tutorial Island (its own category, off the region chain). Absent until an island questline is released. */
   island?: MapIsland | null;
@@ -482,6 +486,7 @@ export function HomeView({ regions, island, hashbury, onStartHashbury, currentQu
               </svg>
               <HashburyArt routeLane={hbOpenBoss?.lane ?? null} />
               {hbOpenBoss ? <HashburyRoute boss={hbOpenBoss} /> : null}
+              <HashburyCubbyPlates keys={hashburyKeys} />
               {placed.map((p) => treesAround(p.slot, p.points, p.region.art?.prop === "chest" ? 22 : 46).map((t, i) => (
                 <span key={`${p.region.slug}-tree-${i}`} className="mq-hm-node mq-hm-tree" style={{ left: t.x, top: t.y }} aria-hidden="true"><PixelSprite name={p.region.art?.prop ?? "tree"} scale={4} /></span>
               )))}
@@ -504,6 +509,7 @@ export function HomeView({ regions, island, hashbury, onStartHashbury, currentQu
               }))}
               <HashburyStops
                 states={hashbury}
+                errands={hashburyErrands}
                 onOpenBoss={(n, opener) => openHb({ kind: "boss", n }, stopOf(HASHBURY_BOSSES[n - 1]), opener)}
                 onOpenDirectory={(opener) => openHb({ kind: "dir" }, hashburyTown().dir, opener)}
               />
@@ -619,9 +625,9 @@ export function HomeView({ regions, island, hashbury, onStartHashbury, currentQu
           {hbCard && hbAnchor ? (
             <div ref={cardRef} className="mq-hm-ov mq-hm-pop mq-hm-pop--hb" role="dialog" aria-labelledby="map-card-title" data-anchor-x={hbAnchor.x} data-anchor-y={hbAnchor.y} data-anchor-off={hbOff(hbCard)} data-testid="hashbury-card">
               <button type="button" className="mq-hm-pop__x" aria-label="Close map card" onClick={() => closeHb(true)}>✕</button>
-              {hbCard.kind === "boss" ? <HashburyBossCard n={hbCard.n} states={hashbury} onStart={onStartHashbury} />
-                : hbCard.kind === "dir" ? <HashburyDirectoryCard states={hashbury} />
-                : <HashburyTownCard states={hashbury} />}
+              {hbCard.kind === "boss" ? <HashburyBossCard n={hbCard.n} states={hashbury} errands={hashburyErrands} onStart={onStartHashbury} />
+                : hbCard.kind === "dir" ? <HashburyDirectoryCard states={hashbury} errands={hashburyErrands} />
+                : <HashburyTownCard states={hashbury} errands={hashburyErrands} keys={hashburyKeys} />}
             </div>
           ) : null}
 

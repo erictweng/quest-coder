@@ -45,7 +45,7 @@ function Node({ p, u, reduced }: { p: HashburyPrimitive; u: number; reduced: boo
 export function HashburyDrawing({ drawing, u = 1, label, stage = HASHBURY_STAGE, testId = "hashbury-drawing", frameIndex }: { drawing: HashburyPrimitive[]; u?: number; label: string; stage?: { w: number; h: number }; testId?: string; frameIndex?: number }) {
   const reduced = useReducedMotion();
   return <svg className="mq-hb-svg" viewBox={`0 0 ${stage.w} ${stage.h}`} role="img" aria-label={label} focusable="false" shapeRendering="crispEdges" data-testid={testId} data-frame={frameIndex}
-    style={{ fontFamily: "var(--mq-font), ui-monospace, monospace" }}>
+>
     {drawing.map((p, i) => <Node key={i} p={p} u={u} reduced={reduced} />)}
   </svg>;
 }
