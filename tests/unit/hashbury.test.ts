@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { HASHBURY, HASHBURY_BOSSES, LANES, addressOf, bossOnLane, hashWhy, hashburyStreets, laneFor, laneX, stopLabel, stopOf } from "../../lib/hashbury.ts";
+import { HASHBURY, HASHBURY_BOSSES, LANES, addressOf, bossOnLane, hashWhy, hashburyStreets, laneFor, laneX, questRewardTable, stopLabel, stopOf } from "../../lib/hashbury.ts";
 import { BOSS_SCALE, bossBoxes, hashburyTown, routeTo } from "../../lib/hashbury-town.ts";
 import { HOUSE_KEYS, gridDims, toGrey, townSprite } from "../../lib/hashbury-sprites.ts";
 import { regionLabel } from "../../lib/region-art.ts";
@@ -37,11 +37,22 @@ test("rewards: bosses 1-3 are easy (150 XP / 50 Gold), 4-9 medium (300 / 100), o
     assert.deepEqual(b.rewards, easy ? { xp: 150, gold: 50, shards: 1 } : { xp: 300, gold: 100, shards: 1 });
     assert.equal(b.quests.reduce((s, q) => s + q.xp, b.boss.xp), b.rewards.xp);
     assert.equal(b.boss.xp, easy ? 105 : 210, "boss = 70% of the questline");
-    assert.ok(b.quests.length === 3 || b.quests.length === 4);
+    assert.ok(b.quests.length === 2 || b.quests.length === 3);
   }
   assert.equal(HASHBURY_BOSSES.reduce((s, b) => s + b.rewards.xp, 0), 2250);
   assert.equal(HASHBURY_BOSSES.reduce((s, b) => s + b.rewards.gold, 0), 750);
   assert.equal(HASHBURY_BOSSES.reduce((s, b) => s + b.rewards.shards, 0), 9);
+});
+
+test("rewards: the approved per-quest split by class (DECISIONS #4, B12), 24 quests + 9 bosses = 33", () => {
+  const steps = (n: number) => { const b = HASHBURY_BOSSES[n - 1]; return [...b.quests.map((q) => [q.xp, q.gold]), [b.boss.xp, b.boss.gold]]; };
+  assert.deepEqual(HASHBURY_BOSSES.map((b) => b.quests.length), [3, 3, 3, 2, 3, 2, 3, 3, 2], "the manifest's quest counts");
+  assert.equal(HASHBURY_BOSSES.reduce((s, b) => s + b.quests.length + 1, 0), 33);
+  for (const n of [1, 2, 3]) assert.deepEqual(steps(n), [[12, 4], [15, 5], [18, 6], [105, 35]], `Easy 3-quest line ${n}`);
+  for (const n of [4, 6, 9]) assert.deepEqual(steps(n), [[40, 13], [50, 17], [210, 70]], `Medium 2-quest line ${n} (not the 4-quest table)`);
+  for (const n of [5, 7, 8]) assert.deepEqual(steps(n), [[25, 8], [30, 10], [35, 12], [210, 70]], `Medium 3-quest line ${n}`);
+  assert.deepEqual(questRewardTable("Easy", 2), [[20, 7], [25, 8]]);
+  assert.throws(() => questRewardTable("Medium", 4), /no approved reward split/, "no silent fallback to another table");
 });
 
 test("boss 1 is Bramble's Ticket Booth on Lane 2; the finale is Old Ned's Ferry outside the south gate", () => {

@@ -18,7 +18,8 @@ MAX_PRIVATE_PACK_BYTES = 5_000_000
 PACK_SCHEMA = "quest-private-pack.v1"
 BUNDLE_SCHEMA = "quest-private-packs.v2"
 # Every region the runner may grade, with its exact challenge ids. Requests for anything else are rejected.
-# Keep in sync with content/server/*.json (runner/tests/test_pack_registry.py checks it).
+# Keep in sync with content/server/*.json (runner/tests/test_pack_registry.py checks it). Hashbury errand packs are
+# registered here like any region (one entry per errand, after the rest).
 ALLOWED_PACKS: dict[str, frozenset[str]] = {
     "forest-of-patience-climbing-stairs": frozenset({
         "patience-pip-nests",
@@ -78,8 +79,36 @@ ALLOWED_PACKS: dict[str, frozenset[str]] = {
 }
 
 
+# Test packs (CI/e2e only). With QUEST_CODER_TEST_PACKS=1 and a single mounted file (never the baked-in production
+# folder), packs in that NON-PRODUCTION bundle whose slug ends in "-fixture" may be graded too, with their own ids.
+# Without the flag they are ignored (dropped while loading), so CI's split-bundle and production never see them.
+TEST_PACKS_ENV = "QUEST_CODER_TEST_PACKS"
+TEST_PACK_SUFFIX = "-fixture"
+FIXTURE_LABEL_PREFIX = "NON-PRODUCTION CI/E2E FIXTURE"
+
+
 class PrivatePackError(ValueError):
     pass
+
+
+def test_packs_enabled() -> bool:
+    return os.environ.get(TEST_PACKS_ENV, "").strip() == "1" and not os.environ.get(PACK_DIR_ENV, "").strip()
+
+
+def is_test_slug(slug: Any) -> bool:
+    return isinstance(slug, str) and slug.endswith(TEST_PACK_SUFFIX) and slug not in ALLOWED_PACKS
+
+
+def allowed_packs(path: Path | None = None) -> dict[str, frozenset[str]]:
+    """The allowlist for this process: ALLOWED_PACKS, plus the mounted bundle's test packs when they are enabled."""
+    if not test_packs_enabled():
+        return ALLOWED_PACKS
+    try:
+        packs = load_private_packs(path)
+    except PrivatePackError:
+        return ALLOWED_PACKS
+    extra = {slug: frozenset(c["id"] for c in pack["challenges"]) for slug, pack in packs.items() if is_test_slug(slug)}
+    return {**ALLOWED_PACKS, **extra}
 
 
 def private_pack_path() -> Path:
@@ -163,23 +192,33 @@ def validate_private_bundle(raw: Any) -> dict[str, dict[str, Any]]:
         entries = [raw]
     else:
         raise PrivatePackError(f"private pack schemaVersion must be {BUNDLE_SCHEMA} or {PACK_SCHEMA}")
+    fixture_bundle = isinstance(raw, dict) and str(raw.get("fixtureLabel", "")).startswith(FIXTURE_LABEL_PREFIX)
     packs: dict[str, dict[str, Any]] = {}
     for entry in entries:
-        pack = validate_private_pack(entry)
+        if isinstance(entry, dict) and is_test_slug(entry.get("slug")):
+            if not (test_packs_enabled() and fixture_bundle):
+                continue  # a test pack is only ever graded from a labelled fixture bundle with the flag on
+            ids = frozenset(c.get("id") for c in entry.get("challenges", []) if isinstance(c, dict))
+            pack = validate_private_pack(entry, allowed_ids=ids)
+            if any(c["tests"]["submit"] != c["tests"]["run"] for c in pack["challenges"]):
+                raise PrivatePackError(f"test pack {pack['slug']} may hold only public Run cases")
+        else:
+            pack = validate_private_pack(entry)
         if pack["slug"] in packs:
             raise PrivatePackError("private pack bundle repeats a pack")
         packs[pack["slug"]] = pack
     return packs
 
 
-def validate_private_pack(pack: Any) -> dict[str, Any]:
+def validate_private_pack(pack: Any, allowed_ids: frozenset[str] | None = None) -> dict[str, Any]:
     if not isinstance(pack, dict):
         raise PrivatePackError("private pack must be a JSON object")
     if pack.get("schemaVersion") != PACK_SCHEMA:
         raise PrivatePackError(f"private pack schemaVersion must be {PACK_SCHEMA}")
-    if pack.get("slug") not in ALLOWED_PACKS:
-        raise PrivatePackError("private pack slug is not allowed")
-    allowed_ids = ALLOWED_PACKS[pack["slug"]]
+    if allowed_ids is None:
+        if pack.get("slug") not in ALLOWED_PACKS:
+            raise PrivatePackError("private pack slug is not allowed")
+        allowed_ids = ALLOWED_PACKS[pack["slug"]]
     runtime = pack.get("runtime")
     if not isinstance(runtime, dict):
         raise PrivatePackError("private pack runtime is required")

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { actionWord, difficultyOf, filterQuests, progressOf, statusWord, summarise, type QuestRow } from "../../lib/quest-list.ts";
+import { HASHBURY_QUESTS_REGION, actionWord, difficultyOf, filterQuests, hashburyQuestRows, progressOf, statusWord, summarise, type QuestRow } from "../../lib/quest-list.ts";
 
 const row = (over: Partial<QuestRow>): QuestRow => ({
   id: "q", title: "Quest 1: The Squirrel Chain", brief: "", regionSlug: "forest", regionTitle: "Forest of Patience", topic: "Dynamic Programming",
@@ -48,4 +48,16 @@ test("words for status and actions, and the summary", () => {
   assert.equal(difficultyOf(7, false), 3);
   assert.equal(difficultyOf(1, true), 3);
   assert.deepEqual(summarise(rows), { total: 5, cleared: 2, xpEarned: 225, bossesOpen: 0, rematches: 1 });
+});
+
+test("Hashbury rows: one region (Region 1), campaign order (errand n's quests, then its boss)", () => {
+  const errands = [
+    { n: 2, packSlug: "hashbury-fizzwick", steps: [{ challengeId: "f-q1" }, { challengeId: "boss-f" }] },
+    { n: 1, packSlug: "hashbury-bramble", steps: [{ challengeId: "b-q1" }, { challengeId: "b-q2" }, { challengeId: "boss-b" }] }
+  ];
+  const out = hashburyQuestRows(errands, (id, packSlug) => row({ id, regionSlug: packSlug, regionTitle: packSlug, isBoss: id.startsWith("boss") }));
+  assert.deepEqual(out.map((r) => [r.id, r.errand]), [["b-q1", 1], ["b-q2", 1], ["boss-b", 1], ["f-q1", 2], ["boss-f", 2]]);
+  assert.ok(out.every((r) => r.regionSlug === "hashbury" && r.regionTitle === "Hashbury" && r.regionLabel === "Region 1" && r.topic === "Arrays & Hashing"));
+  assert.deepEqual(filterQuests(out, { query: "hashbury", status: "all", region: HASHBURY_QUESTS_REGION.slug, difficulty: "all" }).length, 5);
+  assert.deepEqual(hashburyQuestRows([], () => row({})), []);
 });

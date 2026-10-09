@@ -17,7 +17,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from runner.bounded_subprocess import OutputLimitExceeded, run_bounded
-from runner.private_pack import ALLOWED_PACKS, PRIVATE_PACK_ENV, load_pack_dir, load_private_packs, pack_dir_path, region_pack_file
+from runner.private_pack import PRIVATE_PACK_ENV, TEST_PACKS_ENV, allowed_packs, load_pack_dir, load_private_packs, pack_dir_path, region_pack_file, test_packs_enabled
 from runner.service.request_body import RequestBodyError, RequestBodyTooLarge, read_bounded_body
 
 TOKEN = os.environ.get("QUEST_CODER_RUNNER_TOKEN", "")
@@ -151,9 +151,10 @@ def validate(payload):
     if len(source.encode()) > 24_000:
         raise ValueError("source exceeds public limit")
     pack_slug = payload.get("packSlug")
-    if not isinstance(pack_slug, str) or pack_slug not in ALLOWED_PACKS:
+    allowed = allowed_packs()
+    if not isinstance(pack_slug, str) or pack_slug not in allowed:
         raise ValueError("unknown pack")
-    if payload.get("challengeId") not in ALLOWED_PACKS[pack_slug]:
+    if payload.get("challengeId") not in allowed[pack_slug]:
         raise ValueError("unknown challenge")
     # "check" runs no player code: only the challenge's source rules (the app's party boss checks a Submit first).
     if payload.get("mode") not in {"run", "submit", "check"}:
@@ -177,6 +178,8 @@ def worker_env(pack_slug: str):
         "PYTHONDONTWRITEBYTECODE": "1",
         "QUEST_CODER_PUBLIC_HARDENED": "1",
         PRIVATE_PACK_ENV: pack_file,
+        # Test packs (CI/e2e only) stay gradable in the worker; never set in production.
+        **({TEST_PACKS_ENV: "1"} if test_packs_enabled() else {}),
     }
 
 

@@ -1,0 +1,337 @@
+{
+  "schemaVersion": "quest-pack.v0",
+  "id": "hashbury-fixture",
+  "slug": "hashbury-fixture",
+  "title": "Fixture Errand (test only)",
+  "status": "preview",
+  "hashbury": {
+    "n": 1
+  },
+  "metadata": {
+    "displayName": "Hashbury fixture errand",
+    "shortDescription": "NON-PRODUCTION test fixture: never registered, never bundled.",
+    "topic": "Arrays & Hashing"
+  },
+  "story": {
+    "worldName": "Hashbury · Fixture",
+    "premise": "Test fixture."
+  },
+  "concepts": [
+    "hash_set"
+  ],
+  "runtime": {
+    "language": "python",
+    "signature": "def has_repeat(nums: list[int]) -> bool:",
+    "entrypoint": "has_repeat",
+    "importsAllowed": [],
+    "timeLimitMs": 2000,
+    "timelineEventCap": 3000
+  },
+  "scene": {
+    "type": "array",
+    "renderer": "dragon-queue-v1",
+    "smallInputMode": "queue",
+    "visualTokens": {
+      "read": "pouch",
+      "target": "richest chest",
+      "node": "chest"
+    },
+    "trackedVariables": [
+      "richest",
+      "total",
+      "chest",
+      "pouch",
+      "totals"
+    ],
+    "outcomeVisuals": {
+      "passed": "dragon_takes_chest",
+      "wrong_answer": "dragon_squints",
+      "compile_error": "smudged_tally",
+      "runtime_error": "spilled_coins",
+      "over_budget": "queue_too_long",
+      "loop_guard": "counting_forever",
+      "off_end_read": "empty_cave"
+    }
+  },
+  "quests": [
+    {
+      "id": "hashbury-fixture-a",
+      "order": 1,
+      "title": "Fixture A: Say One",
+      "brief": "Test fixture: return 1.",
+      "learningGoal": "Test fixture.",
+      "signature": "def say_one() -> int",
+      "entrypoint": "say_one",
+      "starterCode": "def say_one() -> int:\n    \n",
+      "hints": [
+        {
+          "id": "h1",
+          "text": "Return the number 1.",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "def say_one() -> int:\n    return 1\n",
+        "explanation": "Returns 1."
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "a-one",
+            "input": {},
+            "expected": 1
+          }
+        ],
+        "replayCaseId": "a-one"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 20,
+        "gold": 7
+      },
+      "difficulty": 1,
+      "problem": {
+        "statement": "Return the number 1.",
+        "gamifiedStatement": "Return the number 1.",
+        "inputs": [
+          "None."
+        ],
+        "output": "Return 1 (an int).",
+        "guarantees": [
+          "Non-production test fixture."
+        ],
+        "examples": [
+          {
+            "input": "say_one()",
+            "output": "1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hashbury-fixture-b",
+      "order": 2,
+      "title": "Fixture B: On the Wall?",
+      "brief": "Test fixture: is x in the list?",
+      "learningGoal": "Test fixture.",
+      "signature": "def on_wall(wall: list[int], x: int) -> bool",
+      "entrypoint": "on_wall",
+      "starterCode": "def on_wall(wall: list[int], x: int) -> bool:\n    \n",
+      "hints": [
+        {
+          "id": "h1",
+          "text": "Use `in`.",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "def on_wall(wall: list[int], x: int) -> bool:\n    return x in set(wall)\n",
+        "explanation": "Membership test."
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "b-yes",
+            "input": {
+              "wall": [
+                1,
+                2,
+                3
+              ],
+              "x": 2
+            },
+            "expected": true
+          },
+          {
+            "id": "b-no",
+            "input": {
+              "wall": [
+                4
+              ],
+              "x": 5
+            },
+            "expected": false
+          }
+        ],
+        "replayCaseId": "b-no"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [
+          "hashbury-fixture-a"
+        ],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 25,
+        "gold": 8
+      },
+      "difficulty": 1,
+      "problem": {
+        "statement": "Return True when x is in wall.",
+        "gamifiedStatement": "Return True when x is in wall.",
+        "inputs": [
+          "wall: a list of ints",
+          "x: an int"
+        ],
+        "output": "Return a bool.",
+        "guarantees": [
+          "Non-production test fixture."
+        ],
+        "examples": [
+          {
+            "input": "on_wall([1, 2, 3], 2)",
+            "output": "True"
+          }
+        ]
+      }
+    }
+  ],
+  "boss": {
+    "id": "boss-hashbury-fixture",
+    "order": 3,
+    "title": "Fixture Boss: Any Repeat?",
+    "brief": "Test fixture: does any number repeat?",
+    "learningGoal": "Test fixture.",
+    "signature": "def has_repeat(nums: list[int]) -> bool",
+    "entrypoint": "has_repeat",
+    "starterCode": "def has_repeat(nums: list[int]) -> bool:\n    \n",
+    "hints": [
+      {
+        "id": "h1",
+        "text": "Compare sizes.",
+        "cost": "free"
+      }
+    ],
+    "solution": {
+      "code": "def has_repeat(nums: list[int]) -> bool:\n    return len(set(nums)) < len(nums)\n",
+      "explanation": "A set drops repeats."
+    },
+    "tests": {
+      "run": [
+        {
+          "id": "boss-yes",
+          "input": {
+            "nums": [
+              1,
+              2,
+              1
+            ]
+          },
+          "expected": true
+        },
+        {
+          "id": "boss-no",
+          "input": {
+            "nums": [
+              1,
+              2,
+              3
+            ]
+          },
+          "expected": false
+        }
+      ],
+      "replayCaseId": "boss-yes"
+    },
+    "budget": {
+      "enabled": false
+    },
+    "unlock": {
+      "requiresQuestIds": [
+        "hashbury-fixture-a",
+        "hashbury-fixture-b"
+      ],
+      "requiresPassed": true
+    },
+    "rewards": {
+      "xp": 105,
+      "gold": 35,
+      "shards": 1
+    },
+    "difficulty": 2,
+    "problem": {
+      "statement": "Return True when some number appears twice.",
+      "gamifiedStatement": "Return True when some number appears twice.",
+      "inputs": [
+        "nums: a list of ints"
+      ],
+      "output": "Return a bool.",
+      "guarantees": [
+        "Non-production test fixture."
+      ],
+      "examples": [
+        {
+          "input": "has_repeat([1, 2, 1])",
+          "output": "True"
+        }
+      ]
+    }
+  },
+  "review": {
+    "enabled": false,
+    "defaultSchedule": [
+      1,
+      3,
+      7,
+      14,
+      30
+    ]
+  },
+  "rewards": {
+    "questline": {
+      "xp": 150,
+      "gold": 50,
+      "questShare": 0.3
+    },
+    "skill": {
+      "id": "hashing",
+      "name": "Hashing"
+    },
+    "xp": {
+      "solutionAssistedMultiplier": 0.5
+    },
+    "currency": {
+      "gold": {
+        "name": "Gold"
+      },
+      "shards": {
+        "name": "Shards",
+        "bossOnly": true
+      },
+      "shopEnabled": false
+    }
+  },
+  "validation": {
+    "referenceMustPass": true,
+    "linearScanShouldFailBudget": false,
+    "requiredOutcomeFixtures": [
+      "passed",
+      "wrong_answer",
+      "compile_error",
+      "runtime_error",
+      "loop_guard",
+      "off_end_read"
+    ],
+    "maxTimelineEvents": 3000,
+    "originalTextChecklist": {
+      "noCopiedProblemStatement": true,
+      "originalStory": true,
+      "noRealGameCharactersArtLogosMapsOrUi": true
+    },
+    "visualQualityChecklist": {
+      "lineMovementVisible": true,
+      "pointerMovementVisible": true,
+      "sceneMetaphorOriginal": true,
+      "outcomeVisualsDistinct": true
+    }
+  }
+}

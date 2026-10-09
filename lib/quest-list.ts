@@ -22,7 +22,27 @@ export type QuestRow = {
   tries: number;
   state: QuestRowState;
   lockedReason?: string;
+  /** "Region 1" etc. when the page shows it (Hashbury rows set it). */
+  regionLabel?: string;
+  /** Hashbury rows: the errand (= boss) number, 1-9. */
+  errand?: number;
 };
+
+/** Hashbury on the Quests page: one region, Region 1, whatever errand a row belongs to. */
+export const HASHBURY_QUESTS_REGION = { slug: "hashbury", title: "Hashbury", label: "Region 1", topic: "Arrays & Hashing" } as const;
+
+/**
+ * Hashbury's rows in campaign order: errand 1's quests then its boss, errand 2's, … (`errands` as from
+ * lib/hashbury-progress.ts `hashburyErrands()`). `base` builds a row the way the page builds any region's row (title,
+ * state, tries, rewards…); this fixes the region fields and the order. Lock rows with lib/hashbury-progress.ts
+ * `missingRequirements` so the errand chain shows the same lock the server enforces.
+ */
+export function hashburyQuestRows(errands: readonly { n: number; packSlug: string; steps: readonly { challengeId: string }[] }[], base: (challengeId: string, packSlug: string) => QuestRow): QuestRow[] {
+  const region = HASHBURY_QUESTS_REGION;
+  return [...errands].sort((a, b) => a.n - b.n).flatMap((errand) => errand.steps.map((step) => ({
+    ...base(step.challengeId, errand.packSlug), regionSlug: region.slug, regionTitle: region.title, regionLabel: region.label, topic: region.topic, errand: errand.n
+  })));
+}
 
 export type StatusFilter = "all" | "notStarted" | "inProgress" | "cleared";
 export type QuestFilters = { query: string; status: StatusFilter; region: string; difficulty: number | "all" };

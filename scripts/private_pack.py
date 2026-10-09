@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import importlib.util
 import json
 import os
 import secrets
@@ -589,6 +590,48 @@ HIDDEN_CASE_GENERATORS = {
     GOBLIN_SLUG: goblin_hidden_cases,
 }
 
+# Hashbury errands (and later regions) add a file instead of editing this one: scripts/hidden_cases/<slug with
+# underscores>.py defining `hidden_cases(challenge_id, public_inputs, rng) -> list[tuple[dict, object]]` (input,
+# expected), from an independent oracle, edges first. See scripts/hidden_cases/README.md.
+HIDDEN_CASES_DIR = ROOT / "scripts" / "hidden_cases"
+
+
+def _finish_cases(cases: list, public_inputs: list[dict]) -> list[dict]:
+    """(input, expected) pairs → private cases with fresh ids, minus anything public or repeated, in the given order."""
+    public = {json.dumps(case, sort_keys=True) for case in public_inputs}
+    seen: set[str] = set()
+    out = []
+    for case_input, expected in cases:
+        key = json.dumps(case_input, sort_keys=True)
+        if key in public or key in seen:
+            continue
+        seen.add(key)
+        out.append({"id": f"p-{secrets.token_hex(4)}", "input": case_input, "expected": expected})
+    return out
+
+
+def hidden_case_generator(slug: str, directory: Path = HIDDEN_CASES_DIR):
+    """The region's generator: HIDDEN_CASE_GENERATORS, else scripts/hidden_cases/<slug_with_underscores>.py, else None."""
+    if slug in HIDDEN_CASE_GENERATORS:
+        return HIDDEN_CASE_GENERATORS[slug]
+    path = directory / f"{slug.replace('-', '_')}.py"
+    if not path.is_file():
+        return None
+    spec = importlib.util.spec_from_file_location(f"hidden_cases_{slug.replace('-', '_')}", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    oracle = getattr(module, "hidden_cases", None)
+    if not callable(oracle):
+        raise SystemExit(f"{path.relative_to(ROOT)} must define hidden_cases(challenge_id, public_inputs, rng)")
+
+    def generate(challenge_id: str, public_inputs: list[dict], rng: secrets.SystemRandom) -> list[dict]:
+        cases = _finish_cases(list(oracle(challenge_id, public_inputs, rng)), public_inputs)
+        if not cases:
+            raise SystemExit(f"{path.relative_to(ROOT)} drew no private cases for {challenge_id}")
+        return cases
+
+    return generate
+
 
 def server_packs() -> list[dict]:
     return [json.loads(path.read_text()) for path in sorted(SERVER_DIR.glob("*.json"))]
@@ -604,8 +647,9 @@ def server_pack(slug: str) -> dict:
 def generated_pack(slug: str = FOREST_SLUG) -> dict:
     """Public Run cases (also the animation replay) plus freshly drawn private Submit cases, for one region."""
     public_server = server_pack(slug)
-    if slug not in HIDDEN_CASE_GENERATORS:
-        raise SystemExit(f"no hidden-case generator for {slug}; add one to HIDDEN_CASE_GENERATORS")
+    generator = hidden_case_generator(slug)
+    if generator is None:
+        raise SystemExit(f"no hidden-case generator for {slug}; add scripts/hidden_cases/{slug.replace('-', '_')}.py")
     pack = skeleton_pack(public_server)
     public_runs = {challenge["id"]: challenge["tests"]["run"] for challenge in [*public_server["quests"], public_server["boss"]]}
     rng = secrets.SystemRandom()
@@ -613,7 +657,7 @@ def generated_pack(slug: str = FOREST_SLUG) -> dict:
         run_cases = [{"id": case["id"], "input": case["input"], "expected": case["expected"]} for case in public_runs[challenge["id"]]]
         challenge["tests"] = {
             "run": run_cases,
-            "submit": [*run_cases, *HIDDEN_CASE_GENERATORS[slug](challenge["id"], [case["input"] for case in run_cases], rng)],
+            "submit": [*run_cases, *generator(challenge["id"], [case["input"] for case in run_cases], rng)],
             # Replay details are returned to the browser, so the replay must be a public case.
             "replayCaseId": run_cases[-1]["id"],
         }

@@ -2,6 +2,7 @@ export const RUN_SCHEMA_VERSION = "quest-coder.run.v1" as const;
 /**
  * Every region the app may send to the runner, with its exact challenge ids (same list as the runner's
  * runner/private_pack.py ALLOWED_PACKS; tests/unit/pack-registry.test.ts checks both against content/).
+ * Hashbury errand packs are registered here like any region (one line per errand, in errand order, after the rest).
  */
 export const PACK_CHALLENGE_IDS: Readonly<Record<string, readonly string[]>> = {
   "forest-of-patience-climbing-stairs": ["patience-pip-nests", "patience-ulla-moths", "patience-mallow-thorns", "boss-old-bramblehorn"],
@@ -21,7 +22,8 @@ export type RunRequest = {
   mode: RunMode;
 };
 
-export function parseRunRequest(value: unknown): RunRequest {
+/** `packs`: the allowlist to check against. The run route passes lib/quests.ts `runChallengeIds()` (this list plus test packs). */
+export function parseRunRequest(value: unknown, packs: Readonly<Record<string, readonly string[]>> = PACK_CHALLENGE_IDS): RunRequest {
   if (!value || typeof value !== "object") throw new RunValidationError("request body must be an object");
   const body = value as Record<string, unknown>;
   const allowedFields = new Set(["source", "packSlug", "challengeId", "mode"]);
@@ -29,7 +31,7 @@ export function parseRunRequest(value: unknown): RunRequest {
   if (unknownField) throw new RunValidationError(`unknown field: ${unknownField}`);
   if (typeof body.source !== "string" || !body.source.trim()) throw new RunValidationError("source must be a non-empty Python string");
   if (Buffer.byteLength(body.source, "utf8") > 24_000) throw new RunValidationError("source exceeds 24000 byte public limit");
-  const challengeIds = typeof body.packSlug === "string" && Object.hasOwn(PACK_CHALLENGE_IDS, body.packSlug) ? PACK_CHALLENGE_IDS[body.packSlug] : null;
+  const challengeIds = typeof body.packSlug === "string" && Object.hasOwn(packs, body.packSlug) ? packs[body.packSlug] : null;
   if (!challengeIds) throw new RunValidationError("unknown pack");
   if (typeof body.challengeId !== "string" || !challengeIds.includes(body.challengeId)) throw new RunValidationError("unknown challenge");
   if (body.mode !== "run" && body.mode !== "submit") throw new RunValidationError("mode must be run or submit");

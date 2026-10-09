@@ -68,7 +68,22 @@ def challenges(pack: dict[str, Any]) -> list[dict[str, Any]]:
     return [*pack.get("quests", []), pack["boss"]]
 
 
+def validate_hashbury(pack: dict[str, Any], where: str) -> None:
+    """A Hashbury errand pack's marker: exactly {"n": 1..9}, never together with "island" (lib/hashbury-errands.ts)."""
+    if "hashbury" not in pack:
+        return
+    marker = pack["hashbury"]
+    n = marker.get("n") if isinstance(marker, dict) else None
+    if not isinstance(marker, dict) or set(marker) != {"n"} or not isinstance(n, int) or isinstance(n, bool) or not 1 <= n <= 9:
+        raise ValueError(f"{where}: hashbury must be exactly {{\"n\": 1..9}}")
+    if "island" in pack:
+        raise ValueError(f"{where}: a pack is either an island pack or a Hashbury errand")
+    if pack.get("status") not in ("preview", "validated", "published"):
+        raise ValueError(f"{where}: a Hashbury errand's status must be preview (hidden) or validated/published (released)")
+
+
 def validate_server_source(pack: dict[str, Any], source: Path) -> None:
+    validate_hashbury(pack, str(source.relative_to(ROOT)))
     for challenge in challenges(pack):
         tests = challenge.get("tests", {})
         leaked = [key for key in PRIVATE_TEST_KEYS if key in tests]

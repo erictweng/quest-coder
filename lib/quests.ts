@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
 import forestOfPatience from "../content/server/forest-of-patience-climbing-stairs.json";
 import spunVault from "../content/server/spun-vault-binary-search.json";
 import royalJoust from "../content/server/tutorial-island-royal-joust.json";
@@ -6,6 +8,8 @@ import wobblesworth from "../content/server/tutorial-island-wobblesworth.json";
 import masquerade from "../content/server/tutorial-island-masquerade.json";
 import numerologyGoblin from "../content/server/tutorial-island-numerology-goblin.json";
 import type { GradingContract } from "./grading";
+import { missingRequirements, registryProblems, requiredQuestIds, type HashburyPackLike } from "./hashbury-errands";
+import { PACK_CHALLENGE_IDS } from "./run-contract";
 
 /**
  * Server-side view of a quest pack: everything except hidden submit tests,
@@ -18,9 +22,13 @@ export type QuestPack = {
   id: string;
   slug: string;
   title: string;
+  /** "preview": gradable through the API, hidden from players. Anything else is released. */
+  status?: string;
   concepts: string[];
   /** Tutorial Island packs only (see lib/tutorial-island.ts). */
   island?: { kind: string; order?: number; finale?: boolean; after?: number };
+  /** Hashbury errand packs only: errand (= boss) number 1-9 (lib/hashbury-errands.ts, docs/HASHBURY.md). */
+  hashbury?: { n: number };
   quests: QuestChallenge[];
   boss: QuestChallenge;
   review?: { enabled: boolean; defaultSchedule: number[] };
@@ -46,16 +54,58 @@ export type QuestChallenge = {
   grading?: GradingContract;
 };
 
-/** Server-side packs, same regions and order as lib/public-packs.ts. */
+/** Server-side packs, same regions and order as lib/public-packs.ts (Hashbury errand packs go last, in errand order). */
 const SERVER_PACKS: QuestPack[] = [forestOfPatience, spunVault, royalJoust, pickyDragon, wobblesworth, masquerade, numerologyGoblin];
-const PACKS: Record<string, QuestPack> = Object.fromEntries(SERVER_PACKS.map((pack) => [pack.slug, pack]));
+
+/**
+ * Test-only packs (e2e/API tests): every `*.json` server pack in the absolute folder this variable names, read at
+ * runtime so nothing of them is bundled. Never set in production. Each must be `status: "preview"` with a slug ending
+ * in `-fixture`; its runner side needs QUEST_CODER_TEST_PACKS=1 (runner/private_pack.py).
+ */
+export const TEST_PACKS_DIR_ENV = "QUEST_CODER_TEST_PACKS_DIR";
+
+export function loadTestPacks(dir: string | undefined = process.env[TEST_PACKS_DIR_ENV]): QuestPack[] {
+  const root = dir?.trim();
+  if (!root) return [];
+  if (!path.isAbsolute(root)) throw new Error(`${TEST_PACKS_DIR_ENV} must be an absolute path`);
+  if (process.env.VERCEL_ENV === "production") throw new Error(`${TEST_PACKS_DIR_ENV} is not allowed in production`);
+  const files = readdirSync(root).filter((name) => name.endsWith(".json")).sort();
+  const packs = files.map((name) => JSON.parse(readFileSync(path.join(root, name), "utf8")) as QuestPack);
+  for (const pack of packs) {
+    if (typeof pack.slug !== "string" || !pack.slug.endsWith("-fixture") || pack.status !== "preview") {
+      throw new Error(`test pack ${String(pack.slug)}: the slug must end in -fixture and the status must be preview`);
+    }
+    if (Object.hasOwn(PACK_CHALLENGE_IDS, pack.slug)) throw new Error(`test pack ${pack.slug} collides with a registered pack`);
+  }
+  const problems = registryProblems([...SERVER_PACKS, ...packs] as unknown as HashburyPackLike[]);
+  if (problems.length) throw new Error(`test packs: ${problems.join("; ")}`);
+  return packs;
+}
+
+type Registry = { packs: QuestPack[]; bySlug: Map<string, QuestPack>; test: QuestPack[] };
+let cache: Registry | null = null;
+/** Registered packs plus any test packs, loaded on first use (never at build time). */
+function registry(): Registry {
+  if (!cache) {
+    const test = loadTestPacks();
+    const packs = [...SERVER_PACKS, ...test];
+    cache = { packs, bySlug: new Map(packs.map((pack) => [pack.slug, pack])), test };
+  }
+  return cache;
+}
+const asLike = (packs: readonly QuestPack[]) => packs as unknown as HashburyPackLike[];
 
 export function listPackSlugs() {
-  return Object.keys(PACKS);
+  return [...registry().bySlug.keys()];
+}
+
+/** Every server pack (registered + test packs), preview included. */
+export function serverPacks(): readonly QuestPack[] {
+  return registry().packs;
 }
 
 export function loadQuestPack(slug: string): QuestPack {
-  const pack = PACKS[slug];
+  const pack = registry().bySlug.get(slug);
   if (!pack) throw new Error(`Unknown quest pack: ${slug}`);
   return pack;
 }
@@ -67,18 +117,55 @@ export function findChallenge(pack: QuestPack, challengeId: string): QuestChalle
 }
 
 export function findChallengeById(challengeId: string): { pack: QuestPack; challenge: QuestChallenge } | null {
-  for (const pack of Object.values(PACKS)) {
+  for (const pack of registry().packs) {
     const challenge = [...pack.quests, pack.boss].find((item) => item.id === challengeId);
     if (challenge) return { pack, challenge };
   }
   return null;
 }
 
+/**
+ * The quest ids `challenge` needs cleared first, as the server enforces them: its own `unlock.requiresQuestIds`, the
+ * Hashbury errand chain (errand n's first quest needs errand n−1's boss) and the Spun Vault switch
+ * (lib/hashbury-errands.ts `requiredQuestIds`).
+ */
+export function requiredQuestIdsFor(pack: QuestPack, challenge: QuestChallenge): string[] {
+  return requiredQuestIds(asLike([pack])[0], challenge, asLike(registry().packs));
+}
+
+/** What the player still has to clear before `challenge` may be run, submitted or helped with (empty = playable). */
+export function missingPrerequisites(pack: QuestPack, challenge: QuestChallenge, cleared: Record<string, boolean>): string[] {
+  return missingRequirements(asLike([pack])[0], challenge, asLike(registry().packs), cleared);
+}
+
+/** The run contract's allowlist (lib/run-contract.ts) plus any test packs. */
+export function runChallengeIds(): Readonly<Record<string, readonly string[]>> {
+  const test = registry().test;
+  if (!test.length) return PACK_CHALLENGE_IDS;
+  return { ...PACK_CHALLENGE_IDS, ...Object.fromEntries(test.map((pack) => [pack.slug, [...pack.quests, pack.boss].map((c) => c.id)])) };
+}
+
+export function testPackSlugs(): string[] {
+  return registry().test.map((pack) => pack.slug);
+}
+
+/** A test pack's browser-safe projection (no solutions, no hint text), the same rule as scripts/build_pack_projections.py. */
+export function publicTestPack(slug: string): Record<string, unknown> | null {
+  const pack = registry().test.find((p) => p.slug === slug);
+  if (!pack) return null;
+  const project = (challenge: QuestChallenge) => {
+    const copy: Record<string, unknown> = { ...challenge, hints: (challenge.hints ?? []).map((hint) => ({ id: hint.id, cost: hint.cost })) };
+    delete copy.solution;
+    return copy;
+  };
+  return { ...pack, quests: pack.quests.map(project), boss: project(pack.boss) };
+}
+
 /** Hint text and solutions the player has already opened, keyed by challenge id. */
 export function revealedContent(progress: { hintsOpened: Record<string, number>; solutionOpened: Record<string, boolean> }) {
   const hints: Record<string, string[]> = {};
   const solutions: Record<string, string> = {};
-  for (const pack of Object.values(PACKS)) {
+  for (const pack of registry().packs) {
     for (const challenge of [...pack.quests, pack.boss]) {
       const opened = progress.hintsOpened[challenge.id] ?? 0;
       if (opened > 0) hints[challenge.id] = (challenge.hints ?? []).slice(0, opened).map((hint) => hint.text);

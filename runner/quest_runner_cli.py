@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from runner.private_pack import ALLOWED_PACKS, load_private_pack
+from runner.private_pack import allowed_packs, load_private_pack
 from runner.quest_runner import budget_limit, budget_unit, case_budget, check_source, run_challenge  # noqa: F401 (re-exported for tests)
 
 ALLOWED_FIELDS = {"source", "packSlug", "challengeId", "mode"}
@@ -29,7 +29,7 @@ def challenge_from_pack(pack: dict[str, Any], challenge_id: str) -> dict[str, An
 
 
 def load_pack_challenge(pack_slug: str, challenge_id: str, mode: str) -> tuple[dict[str, Any], dict[str, Any], list[dict[str, Any]], dict[str, Any] | None]:
-    if pack_slug not in ALLOWED_PACKS:
+    if pack_slug not in allowed_packs():
         raise ValueError("unknown pack")
     pack = load_private_pack(pack_slug)
     challenge = challenge_from_pack(pack, challenge_id)
@@ -54,9 +54,10 @@ def parse_payload(payload: Any) -> tuple[str, str, str, str]:
     mode = payload["mode"]
     if not isinstance(source, str) or not source.strip():
         raise ValueError("source must be a non-empty string")
-    if pack_slug not in ALLOWED_PACKS:
+    allowed = allowed_packs()
+    if pack_slug not in allowed:
         raise ValueError("unknown pack")
-    if not isinstance(challenge_id, str) or challenge_id not in ALLOWED_PACKS[pack_slug]:
+    if not isinstance(challenge_id, str) or challenge_id not in allowed[pack_slug]:
         raise ValueError("unknown challenge")
     if mode not in ALLOWED_MODES:
         raise ValueError("mode must be run, submit or check")
