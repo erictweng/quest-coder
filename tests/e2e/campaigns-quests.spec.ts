@@ -5,6 +5,7 @@ import { expect, test, type Page } from "./fixtures";
 const packs = readdirSync("content/server").filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(`content/server/${f}`, "utf8")));
 const ISLAND_QUESTS = packs.filter((p) => p.island && p.status !== "preview").reduce((n, p) => n + p.quests.length + 1, 0);
 const FOREST = packs.find((p) => p.slug === "forest-of-patience-climbing-stairs");
+const VAULT_QUESTS = packs.filter((p) => p.slug === "spun-vault-binary-search").reduce((n, p) => n + p.quests.length + 1, 0);
 
 /** F3: Campaigns (every region, its questline) and Quests (one searchable, filterable table). */
 
@@ -60,14 +61,16 @@ test("the quest table searches and filters, and says when nothing matches", asyn
   await expect(page.getByRole("heading", { name: "All quests" })).toBeVisible();
   const table = page.getByRole("table");
   const rows = table.locator("tbody tr:not(.mq-qtable__empty)");
-  await expect(rows).toHaveCount(4 + ISLAND_QUESTS);
-  await expect(page.getByTestId("quest-summary")).toContainText(`0 of ${4 + ISLAND_QUESTS} cleared`);
+  // Every released region is listed (practice mode, addendum 1): the Forest's 4 and the Spun Vault's 4 as practice.
+  await expect(rows).toHaveCount(4 + VAULT_QUESTS + ISLAND_QUESTS);
+  await expect(page.getByTestId("quest-summary")).toContainText(`0 of ${4 + VAULT_QUESTS + ISLAND_QUESTS} cleared`);
   // The checks below are about the Forest's four quests.
   const region = page.getByLabel("Region");
   await region.selectOption(FOREST.slug);
   await expect(rows).toHaveCount(4);
   await expect(rows.nth(1)).toContainText("Locked");
-  await expect(rows.nth(1)).toContainText("Clear the previous quest with Submit all first");
+  await expect(rows.nth(1)).toContainText("Locked on the map until Pip's Nests is cleared · practice only, no rewards");
+  await expect(rows.nth(1).getByRole("button", { name: "Practice: Quest 2: Ulla's Lantern Moths" })).toBeVisible();
 
   await page.getByRole("searchbox", { name: "Search quests" }).fill("bramble");
   await expect(rows).toHaveCount(1);
@@ -79,7 +82,7 @@ test("the quest table searches and filters, and says when nothing matches", asyn
   await expect(rows).toHaveCount(0);
   await expect(table).toContainText("No quests match.");
   await table.getByRole("button", { name: "Clear filters" }).click();
-  await expect(rows).toHaveCount(4 + ISLAND_QUESTS);
+  await expect(rows).toHaveCount(4 + VAULT_QUESTS + ISLAND_QUESTS);
   await region.selectOption(FOREST.slug);
   await expect(rows).toHaveCount(4);
 
