@@ -315,3 +315,99 @@ test("ready room: never-seen members count as gone 30 s after the gate opened; R
   await openGate(boss, act);
   assert.deepEqual((await boss.gate("b")).gate?.members.map((m) => m.ready), [false, false]);
 }));
+
+const BLOCK = { code: "division_forbidden", message: "No dividing on this quest: `//` on line 2. Nothing ran and no attempt was used.", line: 2, col: 9, endCol: 11 };
+const RULED_PACK = { ...PACK, boss: { ...PACK.boss, grading: { forbid: ["division" as const] } } };
+
+async function fight(boss: BossService, act: (u: string, a: Record<string, unknown>) => Promise<unknown>) {
+  const db = (boss as unknown as { store: { db: { prepare: (s: string) => { run: (...a: unknown[]) => void } } } }).store.db;
+  for (const [u, q] of [["a", QUESTS[0]], ["b", QUESTS[1]], ["a", QUESTS[2]]] as const) { await act(u, { action: "claim", quest: q }); db.prepare("UPDATE party_claims SET cleared = 1").run(); }
+  const ada = client(); ada.apply((await boss.start("a")).response.updates);
+  (await boss.join("b"));
+  const head = () => boss.sync("a", { since: 0 }).then((r) => r.response.boss!.head);
+  const edit = async (change: (text: Y.Text) => void) => { change(ada.doc.getText("code")); ada.apply((await boss.sync("a", { since: ada.since(), updates: ada.take() })).response.updates); };
+  return { head, edit, ada };
+}
+
+test("a boss with a source rule: blocked code is never submitted, so no fighter's streak day, no grading; allowed code counts as before", async () => {
+  const streak: Array<[string, unknown]> = [];
+  const checked: string[] = [];
+  const graded: string[] = [];
+  let pass = false;
+  await world(async ({ boss, act }) => {
+    const { head, edit, ada } = await fight(boss, act);
+    await edit((text) => text.insert(0, "# BLOCKME\n"));
+    for (const user of ["a", "b"]) {
+      const out = await boss.submit(user, await head(), true, "2026-10-09");
+      assert.equal(out.result, "blocked", user);
+      assert.equal(out.response.message, `${BLOCK.message} (line 2, column 9)`);
+      assert.ok(out.response.boss?.fighters.every((f) => !f.submitted), "not recorded as submitted");
+    }
+    assert.deepEqual(streak, [], "a blocked Submit dates no fighter's streak");
+    assert.deepEqual(graded, [], "and is never graded");
+    assert.equal(checked.at(-1), ada.text(), "the runner checked exactly the version being submitted");
+
+    // Fixed: both Submits count (with each fighter's own local date) and the code is graded once.
+    await edit((text) => text.delete(0, "# BLOCKME\n".length));
+    await boss.submit("a", await head(), true, "2026-10-09");
+    const failed = await boss.submit("b", await head(), true, "2026-10-10");
+    assert.deepEqual(streak, [["a", "2026-10-09"], ["b", "2026-10-10"]]);
+    assert.equal(graded.length, 1);
+    assert.equal(failed.response.boss?.result?.summary, "9 of 12 tests passed.");
+
+    // A failed grade resets the Submits; the next (passing) round counts again for both.
+    pass = true;
+    await boss.submit("a", await head(), true, "2026-10-11");
+    const won = await boss.submit("b", await head(), true, "2026-10-11");
+    assert.equal(won.response.boss?.status, "won");
+    assert.deepEqual(streak.slice(2), [["a", "2026-10-11"], ["b", "2026-10-11"]]);
+  }, {
+    pack: (slug) => (slug === VAULT ? RULED_PACK : null),
+    preflight: async (source) => { checked.push(source); return source.includes("BLOCKME") ? BLOCK : null; },
+    grade: async (source) => { graded.push(source); return { passed: pass, passedCount: pass ? 12 : 9, total: 12 }; },
+    payout: async (f) => f.fighters.map((x) => ({ name: x.name, text: "+210 XP" })),
+    activity: async (userId, localDate) => { streak.push([userId, localDate]); }
+  });
+});
+
+test("a source rule check that can't run records nothing (fail closed), with or without a configured check", async () => {
+  for (const preflight of [async () => { throw new Error("runner down"); }, undefined]) {
+    const streak: string[] = [];
+    await world(async ({ boss, act }) => {
+      const { head } = await fight(boss, act);
+      const out = await boss.submit("a", await head(), true, "2026-10-09");
+      assert.equal(out.result, "check_failed");
+      assert.equal(out.response.boss?.fighters[0].submitted, false);
+      assert.deepEqual(streak, []);
+    }, { pack: (slug) => (slug === VAULT ? RULED_PACK : null), ...(preflight ? { preflight } : {}), activity: async (userId) => { streak.push(userId); } });
+  }
+});
+
+test("a boss without a declared rule is still checked by the runner when a check is configured (the runner's pack decides)", async () => {
+  const streak: string[] = [];
+  await world(async ({ boss, act }) => {
+    const { head } = await fight(boss, act);
+    assert.equal((await boss.submit("a", await head(), true)).result, "blocked");
+    assert.deepEqual(streak, []);
+  }, { preflight: async () => BLOCK, activity: async (userId) => { streak.push(userId); } });
+});
+
+test("if grading itself reports a block (a runner updated mid-fight), the fight goes on: no payout, no run, Submits reset", async () => {
+  const paid: string[] = [];
+  const block = BLOCK;
+  await world(async ({ boss, act }) => {
+    const { head } = await fight(boss, act);
+    await boss.submit("a", await head(), true);
+    const after = await boss.submit("b", await head(), true);
+    assert.equal(after.response.boss?.status, "fighting");
+    assert.equal(after.response.boss?.result?.passed, false);
+    assert.equal(after.response.boss?.result?.summary, `${block.message} (line 2, column 9)`);
+    assert.ok(after.response.boss?.fighters.every((f) => !f.submitted), "everyone's Submit resets");
+    assert.deepEqual(await boss.run("b").then((r) => r.run), null, "no graded run to replay");
+    assert.deepEqual(paid, []);
+  }, {
+    preflight: async () => null,
+    grade: async () => ({ passed: false, passedCount: 0, total: 0, blocked: block }),
+    payout: async (fight) => { paid.push(fight.leader); return []; }
+  });
+});

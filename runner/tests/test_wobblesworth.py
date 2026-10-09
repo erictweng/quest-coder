@@ -1,5 +1,6 @@
 """Tutorial Island · Questline 2, Sir Wobblesworth: references pass, hard-coded examples fail Submit, checking only one
-axis or "passed the doormat once" fails, unfilled starter code fails, other correct styles (counting, lists) pass."""
+axis or "passed the doormat once" fails, unfilled starter code fails, other correct styles (counting, lookups) pass,
+and the `(x, y)` answers must be the tuple their signature promises."""
 from __future__ import annotations
 
 import gzip
@@ -12,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from runner.quest_runner_cli import budget_limit, budget_unit, case_budget  # noqa: E402
-from runner.quest_runner import run_submission  # noqa: E402
+from runner.quest_runner import grading_contract, run_submission  # noqa: E402
 from scripts.private_pack import generated_pack  # noqa: E402
 
 SLUG = "tutorial-island-wobblesworth"
@@ -27,9 +28,10 @@ def hard_coded(challenge_id: str) -> str:
     """Looks the public examples' answers up: passes Run, must fail Submit."""
     challenge = BY_ID[challenge_id]
     args = ARGS[challenge_id]
-    known = [([case["input"][a] for a in args], case["expected"]) for case in challenge["tests"]["run"]]
+    # (x, y) answers are the tuple the signature promises (exact return types).
+    known = [([case["input"][a] for a in args], tuple(case["expected"]) if isinstance(case["expected"], list) else case["expected"]) for case in challenge["tests"]["run"]]
     first = known[0][1]
-    default = False if isinstance(first, bool) else 0 if isinstance(first, int) else [0, 0]
+    default = False if isinstance(first, bool) else 0 if isinstance(first, int) else (0, 0)
     return (f"def {challenge['entrypoint']}({', '.join(args)}):\n"
             f"    known = {known!r}\n"
             f"    for given, answer in known:\n"
@@ -50,7 +52,8 @@ class WobblesworthTests(unittest.TestCase):
         replay = next(t for t in challenge["tests"]["run"] if t["id"] == challenge["tests"]["replayCaseId"])
         return run_submission(source, tests, quest_id=challenge_id, entrypoint=challenge["entrypoint"],
                               budget_limit=budget_limit(challenge, tests), budget_unit=budget_unit(challenge),
-                              budget_for=case_budget(challenge), timeout_ms=2000, mode=mode, replay_test=replay)
+                              budget_for=case_budget(challenge), timeout_ms=2000, mode=mode, replay_test=replay,
+                              contract=grading_contract(challenge))
 
     def test_island_slot_and_economy(self):
         self.assertEqual(SERVER["status"], "validated")
@@ -117,13 +120,24 @@ class WobblesworthTests(unittest.TestCase):
         variants = {
             "wobble-read-dance-card": "def count_steps(card):\n    return len(card)\n",
             "wobble-so-many-lefts": "def count_letter(card, letter):\n    return card.count(letter)\n",
-            "wobble-one-step": "def take_step(x, y, step):\n    dx, dy = {'U': (0, 1), 'D': (0, -1), 'R': (1, 0), 'L': (-1, 0)}[step]\n    return [x + dx, y + dy]\n",
+            "wobble-one-step": "def take_step(x, y, step):\n    dx, dy = {'U': (0, 1), 'D': (0, -1), 'R': (1, 0), 'L': (-1, 0)}[step]\n    return x + dx, y + dy\n",
             "wobble-whole-dance": "def walk_path(path):\n    return (path.count('R') - path.count('L'), path.count('U') - path.count('D'))\n",
             "boss-home-yet": "def judge_circle(moves: str) -> bool:\n    return moves.count('U') == moves.count('D') and moves.count('L') == moves.count('R')\n",
         }
         for challenge_id, source in variants.items():
             with self.subTest(challenge_id):
                 self.assertTrue(self.grade(source, challenge_id)["passed"])
+
+    def test_the_pair_must_be_the_promised_tuple(self):
+        # The signature (and the card) promise a tuple `(x, y)`; exact return types reject a list or True/False there.
+        for challenge_id, source, note in [
+            ("wobble-one-step", "def take_step(x, y, step):\n    x, y = take(x, y, step)\n    return [x, y]\n\ndef take(x, y, step):\n    return x + (step == 'R') - (step == 'L'), y + (step == 'U') - (step == 'D')\n", "wants a tuple"),
+            ("wobble-whole-dance", "def walk_path(path):\n    return [path.count('R') - path.count('L'), path.count('U') - path.count('D')]\n", "wants a tuple"),
+        ]:
+            with self.subTest(challenge_id):
+                result = self.grade(source, challenge_id, "run")
+                self.assertEqual(result["status"], "wrong_answer")
+                self.assertIn(note, result["cases"][0]["mismatch"])
 
     def test_the_replay_is_the_detour_card(self):
         result = self.grade(BOSS, "boss-home-yet", "run")

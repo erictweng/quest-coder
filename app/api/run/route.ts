@@ -5,6 +5,7 @@ import { getPartyStore } from "../../../lib/party-store";
 import { partyLockFor } from "../../../lib/party-lock-server";
 import { pingTopics } from "../../../lib/realtime";
 import { activityDay } from "../../../lib/activity";
+import { parseSourceBlocked } from "../../../lib/grading";
 import { createRateLimiter, createUsageLimiter } from "../../../lib/rate-limit";
 import { parseRunRequest, RunValidationError } from "../../../lib/run-contract";
 import { RunnerBoundaryError, submitToRunner } from "../../../lib/runner-client";
@@ -66,6 +67,20 @@ export async function POST(request: Request) {
       throw error;
     } finally {
       runnerTime.end(session.rateLimitKey, Date.now() - startedAt);
+    }
+
+    // The code broke this challenge's source rule (e.g. no dividing) and nothing ran. Return before anything that
+    // counts: no streak day, no clear, no reward, no party clear. The browser records no attempt for it either.
+    // (The per-session rate and runner-time limits above still apply: they protect the runner, they aren't attempts.)
+    const blocked = parseSourceBlocked(result);
+    if (blocked) {
+      return NextResponse.json({
+        ...blocked,
+        mode: payload.mode,
+        pack: { id: pack.id, slug: pack.slug, title: pack.title },
+        challenge: { id: challenge.id, title: challenge.title },
+        progress: serverOwned(await readServerProgress(session.progressKey))
+      });
     }
 
     // Only Submit counts as training today (streak + training calendar): Run basic normally runs in the

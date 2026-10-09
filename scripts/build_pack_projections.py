@@ -18,6 +18,11 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from runner.private_pack import validate_grading  # noqa: E402
+
 SERVER_DIR = ROOT / "content" / "server"
 PUBLIC_DIR = ROOT / "content" / "public"
 PRIVATE_TEST_KEYS = ("submit", "fixed", "replayCaseIds", "random")
@@ -70,6 +75,8 @@ def validate_server_source(pack: dict[str, Any], source: Path) -> None:
         if leaked:
             raise ValueError(f"{source.relative_to(ROOT)} contains private test keys: {', '.join(leaked)}")
         validate_story(challenge.get("story"), f"{source.relative_to(ROOT)} {challenge.get('id')}")
+        # Same contract check the runner applies to its private pack; the browser's Run basic reads it from here.
+        validate_grading(challenge, f"{source.relative_to(ROOT)} {challenge.get('id')}", tests.get("run", []))
     for variant in pack.get("review", {}).get("variants", []):
         if "tests" in variant:
             raise ValueError(f"{source.relative_to(ROOT)} contains private review tests")

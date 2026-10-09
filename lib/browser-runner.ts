@@ -6,18 +6,25 @@
  * Status: idle → loading → ready, or failed (Python couldn't load: the caller falls back to the server).
  */
 import type { RunResult } from "./game-types";
+import { parseSourceBlocked, type GradingContract, type SourceBlock } from "./grading.ts";
 
 export type BrowserRunStatus = "idle" | "loading" | "ready" | "failed";
 export type BrowserRunChallenge = {
   id: string;
   entrypoint: string;
   budget?: unknown;
+  /** The pack's grading contract (comparator, round trip, source rules): the same engine applies it here. */
+  grading?: GradingContract;
+  /** The public signature: its return annotation says where a tuple is the promised type (`-> tuple[int, int]`). */
+  signature?: string;
   tests: { run: unknown[]; replayCaseId?: string };
 };
 export type BrowserRunRuntime = { timeLimitMs: number; timelineEventCap: number };
 
 export type BrowserRunOutcome =
   | { kind: "result"; result: RunResult }
+  /** The code broke the challenge's source rule: nothing ran and it is not an attempt. */
+  | { kind: "source_blocked"; block: SourceBlock }
   | { kind: "unavailable" }
   /** The code didn't come back in time (e.g. stuck inside one long built-in call); the worker was replaced. */
   | { kind: "timed_out" };
@@ -59,6 +66,8 @@ class BrowserRunner {
   }
 
   async run(source: string, challenge: BrowserRunChallenge, runtime: BrowserRunRuntime): Promise<BrowserRunOutcome> {
+    // Never grade a round trip here, even if a caller skips browserRunInputs: the runner does it in two processes.
+    if (challenge.grading?.roundTrip) return { kind: "unavailable" };
     this.preload();
     if (!this.ready || !(await this.ready) || !this.worker) return { kind: "unavailable" };
     const worker = this.worker;
@@ -121,7 +130,7 @@ class BrowserRunner {
           if (!entry) return;
           clearTimeout(entry.timer);
           this.pending.delete(message.id);
-          entry.resolve(message.type === "result" ? { kind: "result", result: message.result } : { kind: "unavailable" });
+          entry.resolve(message.type === "result" ? browserOutcome(message.result) : { kind: "unavailable" });
         }
       };
     });
@@ -143,6 +152,18 @@ class BrowserRunner {
   }
 }
 
+/** The worker's reply: a graded run, or blocked code (a malformed block falls back to the server's Run). */
+export function browserOutcome(result: unknown): BrowserRunOutcome {
+  // The engine refused to grade here (a round trip needs the runner's two fresh processes): use the server.
+  if (result && typeof result === "object" && (result as { kind?: unknown }).kind === "server_required") return { kind: "unavailable" };
+  try {
+    const blocked = parseSourceBlocked(result);
+    return blocked ? { kind: "source_blocked", block: blocked.block } : { kind: "result", result: result as RunResult };
+  } catch {
+    return { kind: "unavailable" };
+  }
+}
+
 let shared: BrowserRunner | null = null;
 
 /** One worker per tab, shared by every quest. */
@@ -152,10 +173,17 @@ export function browserRunner(): BrowserRunner {
 }
 
 /** The public data Run needs, or null when this quest can't run in the browser (then Run uses the server). */
-export function browserRunInputs(challenge: { id: string; entrypoint?: string; budget?: unknown; tests?: { run: unknown[]; replayCaseId?: string } }, runtime?: Partial<BrowserRunRuntime>): { challenge: BrowserRunChallenge; runtime: BrowserRunRuntime } | null {
+export function browserRunInputs(challenge: { id: string; entrypoint?: string; budget?: unknown; grading?: GradingContract; signature?: string; tests?: { run: unknown[]; replayCaseId?: string } }, runtime?: Partial<BrowserRunRuntime>): { challenge: BrowserRunChallenge; runtime: BrowserRunRuntime } | null {
   if (!challenge.entrypoint || !challenge.tests?.run?.length || !runtime?.timeLimitMs || !runtime.timelineEventCap) return null;
+  // A round trip runs encode and decode in two fresh worker processes; one browser interpreter can't, so Run uses the runner.
+  if (challenge.grading?.roundTrip) return null;
   return {
-    challenge: { id: challenge.id, entrypoint: challenge.entrypoint, budget: challenge.budget, tests: { run: challenge.tests.run, replayCaseId: challenge.tests.replayCaseId } },
+    challenge: {
+      id: challenge.id, entrypoint: challenge.entrypoint, budget: challenge.budget,
+      ...(challenge.grading ? { grading: challenge.grading } : {}),
+      ...(challenge.signature ? { signature: challenge.signature } : {}),
+      tests: { run: challenge.tests.run, replayCaseId: challenge.tests.replayCaseId }
+    },
     runtime: { timeLimitMs: runtime.timeLimitMs, timelineEventCap: runtime.timelineEventCap }
   };
 }

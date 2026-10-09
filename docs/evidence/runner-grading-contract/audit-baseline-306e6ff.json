@@ -1,0 +1,4078 @@
+{
+ "engine": "<scratch>/baseline-engine (runner/ from origin/main 306e6ff)",
+ "engineFile": "<scratch>/baseline-engine/runner/quest_runner.py",
+ "rows": [
+  {
+   "pack": "forest-of-patience-climbing-stairs",
+   "challenge": "patience-pip-nests",
+   "variant": "reference",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "forest-of-patience-climbing-stairs",
+   "challenge": "patience-pip-nests",
+   "variant": "reference",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 11,
+   "cases": 11,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "forest-of-patience-climbing-stairs",
+   "challenge": "patience-pip-nests",
+   "variant": "starter",
+   "mode": "run",
+   "status": "wrong_answer",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 3,
+   "caseStatuses": [
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer"
+   ]
+  },
+  {
+   "pack": "forest-of-patience-climbing-stairs",
+   "challenge": "patience-pip-nests",
+   "variant": "starter",
+   "mode": "submit",
+   "status": "wrong_answer",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 11,
+   "caseStatuses": [
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer"
+   ]
+  },
+  {
+   "pack": "forest-of-patience-climbing-stairs",
+   "challenge": "patience-pip-nests",
+   "variant": "int_as_float",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "forest-of-patience-climbing-stairs",
+   "challenge": "patience-pip-nests",
+   "variant": "int_as_float",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 11,
+   "cases": 11,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "forest-of-patience-climbing-stairs",
+   "challenge": "patience-ulla-moths",
+   "variant": "reference",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "forest-of-patience-climbing-stairs",
+   "challenge": "patience-ulla-moths",
+   "variant": "reference",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 11,
+   "cases": 11,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "forest-of-patience-climbing-stairs",
+   "challenge": "patience-ulla-moths",
+   "variant": "starter",
+   "mode": "run",
+   "status": "wrong_answer",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 3,
+   "caseStatuses": [
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer"
+   ]
+  },
+  {
+   "pack": "forest-of-patience-climbing-stairs",
+   "challenge": "patience-ulla-moths",
+   "variant": "starter",
+   "mode": "submit",
+   "status": "wrong_answer",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 11,
+   "caseStatuses": [
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer"
+   ]
+  },
+  {
+   "pack": "forest-of-patience-climbing-stairs",
+   "challenge": "patience-ulla-moths",
+   "variant": "int_as_float",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "forest-of-patience-climbing-stairs",
+   "challenge": "patience-ulla-moths",
+   "variant": "int_as_float",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 11,
+   "cases": 11,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "forest-of-patience-climbing-stairs",
+   "challenge": "patience-mallow-thorns",
+   "variant": "reference",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "forest-of-patience-climbing-stairs",
+   "challenge": "patience-mallow-thorns",
+   "variant": "reference",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 11,
+   "cases": 11,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "forest-of-patience-climbing-stairs",
+   "challenge": "patience-mallow-thorns",
+   "variant": "starter",
+   "mode": "run",
+   "status": "wrong_answer",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 3,
+   "caseStatuses": [
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer"
+   ]
+  },
+  {
+   "pack": "forest-of-patience-climbing-stairs",
+   "challenge": "patience-mallow-thorns",
+   "variant": "starter",
+   "mode": "submit",
+   "status": "wrong_answer",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 11,
+   "caseStatuses": [
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer"
+   ]
+  },
+  {
+   "pack": "forest-of-patience-climbing-stairs",
+   "challenge": "patience-mallow-thorns",
+   "variant": "int_as_float",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "forest-of-patience-climbing-stairs",
+   "challenge": "patience-mallow-thorns",
+   "variant": "int_as_float",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 11,
+   "cases": 11,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "forest-of-patience-climbing-stairs",
+   "challenge": "boss-old-bramblehorn",
+   "variant": "reference",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "forest-of-patience-climbing-stairs",
+   "challenge": "boss-old-bramblehorn",
+   "variant": "reference",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 11,
+   "cases": 11,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "forest-of-patience-climbing-stairs",
+   "challenge": "boss-old-bramblehorn",
+   "variant": "starter",
+   "mode": "run",
+   "status": "wrong_answer",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 3,
+   "caseStatuses": [
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer"
+   ]
+  },
+  {
+   "pack": "forest-of-patience-climbing-stairs",
+   "challenge": "boss-old-bramblehorn",
+   "variant": "starter",
+   "mode": "submit",
+   "status": "wrong_answer",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 11,
+   "caseStatuses": [
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer"
+   ]
+  },
+  {
+   "pack": "forest-of-patience-climbing-stairs",
+   "challenge": "boss-old-bramblehorn",
+   "variant": "int_as_float",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "forest-of-patience-climbing-stairs",
+   "challenge": "boss-old-bramblehorn",
+   "variant": "int_as_float",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 11,
+   "cases": 11,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "spun-vault-binary-search",
+   "challenge": "vault-keepers-ledger",
+   "variant": "reference",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "spun-vault-binary-search",
+   "challenge": "vault-keepers-ledger",
+   "variant": "reference",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 11,
+   "cases": 11,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "spun-vault-binary-search",
+   "challenge": "vault-keepers-ledger",
+   "variant": "starter",
+   "mode": "run",
+   "status": "wrong_answer",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 3,
+   "caseStatuses": [
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer"
+   ]
+  },
+  {
+   "pack": "spun-vault-binary-search",
+   "challenge": "vault-keepers-ledger",
+   "variant": "starter",
+   "mode": "submit",
+   "status": "wrong_answer",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 11,
+   "caseStatuses": [
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer"
+   ]
+  },
+  {
+   "pack": "spun-vault-binary-search",
+   "challenge": "vault-keepers-ledger",
+   "variant": "int_as_float",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "spun-vault-binary-search",
+   "challenge": "vault-keepers-ledger",
+   "variant": "int_as_float",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 11,
+   "cases": 11,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "spun-vault-binary-search",
+   "challenge": "vault-find-the-seam",
+   "variant": "reference",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "spun-vault-binary-search",
+   "challenge": "vault-find-the-seam",
+   "variant": "reference",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 11,
+   "cases": 11,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "spun-vault-binary-search",
+   "challenge": "vault-find-the-seam",
+   "variant": "starter",
+   "mode": "run",
+   "status": "wrong_answer",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 3,
+   "caseStatuses": [
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer"
+   ]
+  },
+  {
+   "pack": "spun-vault-binary-search",
+   "challenge": "vault-find-the-seam",
+   "variant": "starter",
+   "mode": "submit",
+   "status": "wrong_answer",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 11,
+   "caseStatuses": [
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer"
+   ]
+  },
+  {
+   "pack": "spun-vault-binary-search",
+   "challenge": "vault-find-the-seam",
+   "variant": "int_as_float",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "spun-vault-binary-search",
+   "challenge": "vault-find-the-seam",
+   "variant": "int_as_float",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 11,
+   "cases": 11,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "spun-vault-binary-search",
+   "challenge": "vault-smooth-stretch",
+   "variant": "reference",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "spun-vault-binary-search",
+   "challenge": "vault-smooth-stretch",
+   "variant": "reference",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 11,
+   "cases": 11,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "spun-vault-binary-search",
+   "challenge": "vault-smooth-stretch",
+   "variant": "starter",
+   "mode": "run",
+   "status": "wrong_answer",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 3,
+   "caseStatuses": [
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer"
+   ]
+  },
+  {
+   "pack": "spun-vault-binary-search",
+   "challenge": "vault-smooth-stretch",
+   "variant": "starter",
+   "mode": "submit",
+   "status": "wrong_answer",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 11,
+   "caseStatuses": [
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer"
+   ]
+  },
+  {
+   "pack": "spun-vault-binary-search",
+   "challenge": "vault-smooth-stretch",
+   "variant": "str_as_char_list",
+   "mode": "run",
+   "status": "wrong_answer",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 3,
+   "caseStatuses": [
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer"
+   ]
+  },
+  {
+   "pack": "spun-vault-binary-search",
+   "challenge": "vault-smooth-stretch",
+   "variant": "str_as_char_list",
+   "mode": "submit",
+   "status": "wrong_answer",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 11,
+   "caseStatuses": [
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer"
+   ]
+  },
+  {
+   "pack": "spun-vault-binary-search",
+   "challenge": "boss-mimic-king",
+   "variant": "reference",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "spun-vault-binary-search",
+   "challenge": "boss-mimic-king",
+   "variant": "reference",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 11,
+   "cases": 11,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "spun-vault-binary-search",
+   "challenge": "boss-mimic-king",
+   "variant": "starter",
+   "mode": "run",
+   "status": "wrong_answer",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 3,
+   "caseStatuses": [
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer"
+   ]
+  },
+  {
+   "pack": "spun-vault-binary-search",
+   "challenge": "boss-mimic-king",
+   "variant": "starter",
+   "mode": "submit",
+   "status": "wrong_answer",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 11,
+   "caseStatuses": [
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer"
+   ]
+  },
+  {
+   "pack": "spun-vault-binary-search",
+   "challenge": "boss-mimic-king",
+   "variant": "int_as_float",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "spun-vault-binary-search",
+   "challenge": "boss-mimic-king",
+   "variant": "int_as_float",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 11,
+   "cases": 11,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-masquerade",
+   "challenge": "masq-mirror-spell",
+   "variant": "reference",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-masquerade",
+   "challenge": "masq-mirror-spell",
+   "variant": "reference",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 10,
+   "cases": 10,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-masquerade",
+   "challenge": "masq-mirror-spell",
+   "variant": "starter",
+   "mode": "run",
+   "status": "compile_error",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 3,
+   "caseStatuses": [
+    "compile_error",
+    "compile_error",
+    "compile_error"
+   ]
+  },
+  {
+   "pack": "tutorial-island-masquerade",
+   "challenge": "masq-mirror-spell",
+   "variant": "starter",
+   "mode": "submit",
+   "status": "compile_error",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 10,
+   "caseStatuses": [
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error"
+   ]
+  },
+  {
+   "pack": "tutorial-island-masquerade",
+   "challenge": "masq-mirror-spell",
+   "variant": "str_as_char_list",
+   "mode": "run",
+   "status": "wrong_answer",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 3,
+   "caseStatuses": [
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer"
+   ]
+  },
+  {
+   "pack": "tutorial-island-masquerade",
+   "challenge": "masq-mirror-spell",
+   "variant": "str_as_char_list",
+   "mode": "submit",
+   "status": "wrong_answer",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 10,
+   "caseStatuses": [
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer"
+   ]
+  },
+  {
+   "pack": "tutorial-island-masquerade",
+   "challenge": "masq-how-many-dukes",
+   "variant": "reference",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-masquerade",
+   "challenge": "masq-how-many-dukes",
+   "variant": "reference",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 10,
+   "cases": 10,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-masquerade",
+   "challenge": "masq-how-many-dukes",
+   "variant": "starter",
+   "mode": "run",
+   "status": "compile_error",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 3,
+   "caseStatuses": [
+    "compile_error",
+    "compile_error",
+    "compile_error"
+   ]
+  },
+  {
+   "pack": "tutorial-island-masquerade",
+   "challenge": "masq-how-many-dukes",
+   "variant": "starter",
+   "mode": "submit",
+   "status": "compile_error",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 10,
+   "caseStatuses": [
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error"
+   ]
+  },
+  {
+   "pack": "tutorial-island-masquerade",
+   "challenge": "masq-how-many-dukes",
+   "variant": "int_as_float",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-masquerade",
+   "challenge": "masq-how-many-dukes",
+   "variant": "int_as_float",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 10,
+   "cases": 10,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-masquerade",
+   "challenge": "masq-tally-book",
+   "variant": "reference",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-masquerade",
+   "challenge": "masq-tally-book",
+   "variant": "reference",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 10,
+   "cases": 10,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-masquerade",
+   "challenge": "masq-tally-book",
+   "variant": "starter",
+   "mode": "run",
+   "status": "compile_error",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 3,
+   "caseStatuses": [
+    "compile_error",
+    "compile_error",
+    "compile_error"
+   ]
+  },
+  {
+   "pack": "tutorial-island-masquerade",
+   "challenge": "masq-tally-book",
+   "variant": "starter",
+   "mode": "submit",
+   "status": "compile_error",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 10,
+   "caseStatuses": [
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error"
+   ]
+  },
+  {
+   "pack": "tutorial-island-masquerade",
+   "challenge": "masq-every-letter",
+   "variant": "reference",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-masquerade",
+   "challenge": "masq-every-letter",
+   "variant": "reference",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 10,
+   "cases": 10,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-masquerade",
+   "challenge": "masq-every-letter",
+   "variant": "starter",
+   "mode": "run",
+   "status": "compile_error",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 3,
+   "caseStatuses": [
+    "compile_error",
+    "compile_error",
+    "compile_error"
+   ]
+  },
+  {
+   "pack": "tutorial-island-masquerade",
+   "challenge": "masq-every-letter",
+   "variant": "starter",
+   "mode": "submit",
+   "status": "compile_error",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 10,
+   "caseStatuses": [
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error"
+   ]
+  },
+  {
+   "pack": "tutorial-island-masquerade",
+   "challenge": "masq-every-letter",
+   "variant": "bool_as_int",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-masquerade",
+   "challenge": "masq-every-letter",
+   "variant": "bool_as_int",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 10,
+   "cases": 10,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-masquerade",
+   "challenge": "masq-one-of-a-kind",
+   "variant": "reference",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-masquerade",
+   "challenge": "masq-one-of-a-kind",
+   "variant": "reference",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 11,
+   "cases": 11,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-masquerade",
+   "challenge": "masq-one-of-a-kind",
+   "variant": "starter",
+   "mode": "run",
+   "status": "wrong_answer",
+   "passed": false,
+   "casesPassed": 1,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "wrong_answer",
+    "wrong_answer"
+   ]
+  },
+  {
+   "pack": "tutorial-island-masquerade",
+   "challenge": "masq-one-of-a-kind",
+   "variant": "starter",
+   "mode": "submit",
+   "status": "wrong_answer",
+   "passed": false,
+   "casesPassed": 4,
+   "cases": 11,
+   "caseStatuses": [
+    "passed",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "passed",
+    "wrong_answer",
+    "passed",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-masquerade",
+   "challenge": "masq-one-of-a-kind",
+   "variant": "list_as_tuple",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-masquerade",
+   "challenge": "masq-one-of-a-kind",
+   "variant": "list_as_tuple",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 11,
+   "cases": 11,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-masquerade",
+   "challenge": "boss-prize-originality",
+   "variant": "reference",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 4,
+   "cases": 4,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-masquerade",
+   "challenge": "boss-prize-originality",
+   "variant": "reference",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 16,
+   "cases": 16,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-masquerade",
+   "challenge": "boss-prize-originality",
+   "variant": "starter",
+   "mode": "run",
+   "status": "compile_error",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 4,
+   "caseStatuses": [
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error"
+   ]
+  },
+  {
+   "pack": "tutorial-island-masquerade",
+   "challenge": "boss-prize-originality",
+   "variant": "starter",
+   "mode": "submit",
+   "status": "compile_error",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 16,
+   "caseStatuses": [
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error"
+   ]
+  },
+  {
+   "pack": "tutorial-island-masquerade",
+   "challenge": "boss-prize-originality",
+   "variant": "int_as_float",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 4,
+   "cases": 4,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-masquerade",
+   "challenge": "boss-prize-originality",
+   "variant": "int_as_float",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 16,
+   "cases": 16,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-numerology-goblin",
+   "challenge": "goblin-peek-last-coin",
+   "variant": "reference",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-numerology-goblin",
+   "challenge": "goblin-peek-last-coin",
+   "variant": "reference",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 11,
+   "cases": 11,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-numerology-goblin",
+   "challenge": "goblin-peek-last-coin",
+   "variant": "starter",
+   "mode": "run",
+   "status": "compile_error",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 3,
+   "caseStatuses": [
+    "compile_error",
+    "compile_error",
+    "compile_error"
+   ]
+  },
+  {
+   "pack": "tutorial-island-numerology-goblin",
+   "challenge": "goblin-peek-last-coin",
+   "variant": "starter",
+   "mode": "submit",
+   "status": "compile_error",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 11,
+   "caseStatuses": [
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error"
+   ]
+  },
+  {
+   "pack": "tutorial-island-numerology-goblin",
+   "challenge": "goblin-peek-last-coin",
+   "variant": "int_as_float",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-numerology-goblin",
+   "challenge": "goblin-peek-last-coin",
+   "variant": "int_as_float",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 11,
+   "cases": 11,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-numerology-goblin",
+   "challenge": "goblin-snip",
+   "variant": "reference",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-numerology-goblin",
+   "challenge": "goblin-snip",
+   "variant": "reference",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 12,
+   "cases": 12,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-numerology-goblin",
+   "challenge": "goblin-snip",
+   "variant": "starter",
+   "mode": "run",
+   "status": "compile_error",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 3,
+   "caseStatuses": [
+    "compile_error",
+    "compile_error",
+    "compile_error"
+   ]
+  },
+  {
+   "pack": "tutorial-island-numerology-goblin",
+   "challenge": "goblin-snip",
+   "variant": "starter",
+   "mode": "submit",
+   "status": "compile_error",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 12,
+   "caseStatuses": [
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error"
+   ]
+  },
+  {
+   "pack": "tutorial-island-numerology-goblin",
+   "challenge": "goblin-snip",
+   "variant": "int_as_float",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-numerology-goblin",
+   "challenge": "goblin-snip",
+   "variant": "int_as_float",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 12,
+   "cases": 12,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-numerology-goblin",
+   "challenge": "goblin-digit-stew",
+   "variant": "reference",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-numerology-goblin",
+   "challenge": "goblin-digit-stew",
+   "variant": "reference",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 11,
+   "cases": 11,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-numerology-goblin",
+   "challenge": "goblin-digit-stew",
+   "variant": "starter",
+   "mode": "run",
+   "status": "compile_error",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 3,
+   "caseStatuses": [
+    "compile_error",
+    "compile_error",
+    "compile_error"
+   ]
+  },
+  {
+   "pack": "tutorial-island-numerology-goblin",
+   "challenge": "goblin-digit-stew",
+   "variant": "starter",
+   "mode": "submit",
+   "status": "compile_error",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 11,
+   "caseStatuses": [
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error"
+   ]
+  },
+  {
+   "pack": "tutorial-island-numerology-goblin",
+   "challenge": "goblin-digit-stew",
+   "variant": "int_as_float",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-numerology-goblin",
+   "challenge": "goblin-digit-stew",
+   "variant": "int_as_float",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 11,
+   "cases": 11,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-numerology-goblin",
+   "challenge": "goblin-tax-form",
+   "variant": "reference",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-numerology-goblin",
+   "challenge": "goblin-tax-form",
+   "variant": "reference",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 11,
+   "cases": 11,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-numerology-goblin",
+   "challenge": "goblin-tax-form",
+   "variant": "starter",
+   "mode": "run",
+   "status": "wrong_answer",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 3,
+   "caseStatuses": [
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer"
+   ]
+  },
+  {
+   "pack": "tutorial-island-numerology-goblin",
+   "challenge": "goblin-tax-form",
+   "variant": "starter",
+   "mode": "submit",
+   "status": "wrong_answer",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 11,
+   "caseStatuses": [
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer"
+   ]
+  },
+  {
+   "pack": "tutorial-island-numerology-goblin",
+   "challenge": "goblin-tax-form",
+   "variant": "int_as_float",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-numerology-goblin",
+   "challenge": "goblin-tax-form",
+   "variant": "int_as_float",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 11,
+   "cases": 11,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-numerology-goblin",
+   "challenge": "goblin-digits-divide",
+   "variant": "reference",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-numerology-goblin",
+   "challenge": "goblin-digits-divide",
+   "variant": "reference",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 12,
+   "cases": 12,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-numerology-goblin",
+   "challenge": "goblin-digits-divide",
+   "variant": "starter",
+   "mode": "run",
+   "status": "wrong_answer",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 3,
+   "caseStatuses": [
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer"
+   ]
+  },
+  {
+   "pack": "tutorial-island-numerology-goblin",
+   "challenge": "goblin-digits-divide",
+   "variant": "starter",
+   "mode": "submit",
+   "status": "wrong_answer",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 12,
+   "caseStatuses": [
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer"
+   ]
+  },
+  {
+   "pack": "tutorial-island-numerology-goblin",
+   "challenge": "goblin-digits-divide",
+   "variant": "int_as_float",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-numerology-goblin",
+   "challenge": "goblin-digits-divide",
+   "variant": "int_as_float",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 12,
+   "cases": 12,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-numerology-goblin",
+   "challenge": "boss-shrinking-spell",
+   "variant": "reference",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 4,
+   "cases": 4,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-numerology-goblin",
+   "challenge": "boss-shrinking-spell",
+   "variant": "reference",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 17,
+   "cases": 17,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-numerology-goblin",
+   "challenge": "boss-shrinking-spell",
+   "variant": "starter",
+   "mode": "run",
+   "status": "compile_error",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 4,
+   "caseStatuses": [
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error"
+   ]
+  },
+  {
+   "pack": "tutorial-island-numerology-goblin",
+   "challenge": "boss-shrinking-spell",
+   "variant": "starter",
+   "mode": "submit",
+   "status": "compile_error",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 17,
+   "caseStatuses": [
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error"
+   ]
+  },
+  {
+   "pack": "tutorial-island-numerology-goblin",
+   "challenge": "boss-shrinking-spell",
+   "variant": "int_as_float",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 4,
+   "cases": 4,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-numerology-goblin",
+   "challenge": "boss-shrinking-spell",
+   "variant": "int_as_float",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 17,
+   "cases": 17,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-picky-dragon",
+   "challenge": "dragon-chests-wanted",
+   "variant": "reference",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 1,
+   "cases": 1,
+   "caseStatuses": [
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-picky-dragon",
+   "challenge": "dragon-chests-wanted",
+   "variant": "reference",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 1,
+   "cases": 1,
+   "caseStatuses": [
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-picky-dragon",
+   "challenge": "dragon-chests-wanted",
+   "variant": "starter",
+   "mode": "run",
+   "status": "compile_error",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 1,
+   "caseStatuses": [
+    "compile_error"
+   ]
+  },
+  {
+   "pack": "tutorial-island-picky-dragon",
+   "challenge": "dragon-chests-wanted",
+   "variant": "starter",
+   "mode": "submit",
+   "status": "compile_error",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 1,
+   "caseStatuses": [
+    "compile_error"
+   ]
+  },
+  {
+   "pack": "tutorial-island-picky-dragon",
+   "challenge": "dragon-chests-wanted",
+   "variant": "int_as_bool_when_0_1",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 1,
+   "cases": 1,
+   "caseStatuses": [
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-picky-dragon",
+   "challenge": "dragon-chests-wanted",
+   "variant": "int_as_bool_when_0_1",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 1,
+   "cases": 1,
+   "caseStatuses": [
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-picky-dragon",
+   "challenge": "dragon-chests-wanted",
+   "variant": "int_as_float",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 1,
+   "cases": 1,
+   "caseStatuses": [
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-picky-dragon",
+   "challenge": "dragon-chests-wanted",
+   "variant": "int_as_float",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 1,
+   "cases": 1,
+   "caseStatuses": [
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-picky-dragon",
+   "challenge": "dragon-count-one-chest",
+   "variant": "reference",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-picky-dragon",
+   "challenge": "dragon-count-one-chest",
+   "variant": "reference",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 10,
+   "cases": 10,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-picky-dragon",
+   "challenge": "dragon-count-one-chest",
+   "variant": "starter",
+   "mode": "run",
+   "status": "compile_error",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 3,
+   "caseStatuses": [
+    "compile_error",
+    "compile_error",
+    "compile_error"
+   ]
+  },
+  {
+   "pack": "tutorial-island-picky-dragon",
+   "challenge": "dragon-count-one-chest",
+   "variant": "starter",
+   "mode": "submit",
+   "status": "compile_error",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 10,
+   "caseStatuses": [
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error"
+   ]
+  },
+  {
+   "pack": "tutorial-island-picky-dragon",
+   "challenge": "dragon-count-one-chest",
+   "variant": "int_as_float",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-picky-dragon",
+   "challenge": "dragon-count-one-chest",
+   "variant": "int_as_float",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 10,
+   "cases": 10,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-picky-dragon",
+   "challenge": "dragon-ooh-shiny",
+   "variant": "reference",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-picky-dragon",
+   "challenge": "dragon-ooh-shiny",
+   "variant": "reference",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 10,
+   "cases": 10,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-picky-dragon",
+   "challenge": "dragon-ooh-shiny",
+   "variant": "starter",
+   "mode": "run",
+   "status": "compile_error",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 3,
+   "caseStatuses": [
+    "compile_error",
+    "compile_error",
+    "compile_error"
+   ]
+  },
+  {
+   "pack": "tutorial-island-picky-dragon",
+   "challenge": "dragon-ooh-shiny",
+   "variant": "starter",
+   "mode": "submit",
+   "status": "compile_error",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 10,
+   "caseStatuses": [
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error"
+   ]
+  },
+  {
+   "pack": "tutorial-island-picky-dragon",
+   "challenge": "dragon-ooh-shiny",
+   "variant": "int_as_float",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-picky-dragon",
+   "challenge": "dragon-ooh-shiny",
+   "variant": "int_as_float",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 10,
+   "cases": 10,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-picky-dragon",
+   "challenge": "dragon-whole-queue",
+   "variant": "reference",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-picky-dragon",
+   "challenge": "dragon-whole-queue",
+   "variant": "reference",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 11,
+   "cases": 11,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-picky-dragon",
+   "challenge": "dragon-whole-queue",
+   "variant": "starter",
+   "mode": "run",
+   "status": "wrong_answer",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 3,
+   "caseStatuses": [
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer"
+   ]
+  },
+  {
+   "pack": "tutorial-island-picky-dragon",
+   "challenge": "dragon-whole-queue",
+   "variant": "starter",
+   "mode": "submit",
+   "status": "wrong_answer",
+   "passed": false,
+   "casesPassed": 1,
+   "cases": 11,
+   "caseStatuses": [
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "passed",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer"
+   ]
+  },
+  {
+   "pack": "tutorial-island-picky-dragon",
+   "challenge": "dragon-whole-queue",
+   "variant": "list_as_tuple",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-picky-dragon",
+   "challenge": "dragon-whole-queue",
+   "variant": "list_as_tuple",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 11,
+   "cases": 11,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-picky-dragon",
+   "challenge": "boss-big-pick",
+   "variant": "reference",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 4,
+   "cases": 4,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-picky-dragon",
+   "challenge": "boss-big-pick",
+   "variant": "reference",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 12,
+   "cases": 12,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-picky-dragon",
+   "challenge": "boss-big-pick",
+   "variant": "starter",
+   "mode": "run",
+   "status": "compile_error",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 4,
+   "caseStatuses": [
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error"
+   ]
+  },
+  {
+   "pack": "tutorial-island-picky-dragon",
+   "challenge": "boss-big-pick",
+   "variant": "starter",
+   "mode": "submit",
+   "status": "compile_error",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 12,
+   "caseStatuses": [
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error"
+   ]
+  },
+  {
+   "pack": "tutorial-island-picky-dragon",
+   "challenge": "boss-big-pick",
+   "variant": "int_as_float",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 4,
+   "cases": 4,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-picky-dragon",
+   "challenge": "boss-big-pick",
+   "variant": "int_as_float",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 12,
+   "cases": 12,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-royal-joust",
+   "challenge": "joust-read-the-shout",
+   "variant": "reference",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-royal-joust",
+   "challenge": "joust-read-the-shout",
+   "variant": "reference",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 13,
+   "cases": 13,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-royal-joust",
+   "challenge": "joust-read-the-shout",
+   "variant": "starter",
+   "mode": "run",
+   "status": "compile_error",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 3,
+   "caseStatuses": [
+    "compile_error",
+    "compile_error",
+    "compile_error"
+   ]
+  },
+  {
+   "pack": "tutorial-island-royal-joust",
+   "challenge": "joust-read-the-shout",
+   "variant": "starter",
+   "mode": "submit",
+   "status": "compile_error",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 13,
+   "caseStatuses": [
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error"
+   ]
+  },
+  {
+   "pack": "tutorial-island-royal-joust",
+   "challenge": "joust-read-the-shout",
+   "variant": "int_as_float",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-royal-joust",
+   "challenge": "joust-read-the-shout",
+   "variant": "int_as_float",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 13,
+   "cases": 13,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-royal-joust",
+   "challenge": "joust-write-it-down",
+   "variant": "reference",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-royal-joust",
+   "challenge": "joust-write-it-down",
+   "variant": "reference",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 8,
+   "cases": 8,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-royal-joust",
+   "challenge": "joust-write-it-down",
+   "variant": "starter",
+   "mode": "run",
+   "status": "wrong_answer",
+   "passed": false,
+   "casesPassed": 1,
+   "cases": 3,
+   "caseStatuses": [
+    "wrong_answer",
+    "passed",
+    "wrong_answer"
+   ]
+  },
+  {
+   "pack": "tutorial-island-royal-joust",
+   "challenge": "joust-write-it-down",
+   "variant": "starter",
+   "mode": "submit",
+   "status": "wrong_answer",
+   "passed": false,
+   "casesPassed": 1,
+   "cases": 8,
+   "caseStatuses": [
+    "wrong_answer",
+    "passed",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer"
+   ]
+  },
+  {
+   "pack": "tutorial-island-royal-joust",
+   "challenge": "joust-write-it-down",
+   "variant": "list_as_tuple",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-royal-joust",
+   "challenge": "joust-write-it-down",
+   "variant": "list_as_tuple",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 8,
+   "cases": 8,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-royal-joust",
+   "challenge": "joust-doesnt-count",
+   "variant": "reference",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-royal-joust",
+   "challenge": "joust-doesnt-count",
+   "variant": "reference",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 9,
+   "cases": 9,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-royal-joust",
+   "challenge": "joust-doesnt-count",
+   "variant": "starter",
+   "mode": "run",
+   "status": "wrong_answer",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 3,
+   "caseStatuses": [
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer"
+   ]
+  },
+  {
+   "pack": "tutorial-island-royal-joust",
+   "challenge": "joust-doesnt-count",
+   "variant": "starter",
+   "mode": "submit",
+   "status": "wrong_answer",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 9,
+   "caseStatuses": [
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer"
+   ]
+  },
+  {
+   "pack": "tutorial-island-royal-joust",
+   "challenge": "joust-doesnt-count",
+   "variant": "list_as_tuple",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-royal-joust",
+   "challenge": "joust-doesnt-count",
+   "variant": "list_as_tuple",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 9,
+   "cases": 9,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-royal-joust",
+   "challenge": "joust-crowd-goes-wild",
+   "variant": "reference",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-royal-joust",
+   "challenge": "joust-crowd-goes-wild",
+   "variant": "reference",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 9,
+   "cases": 9,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-royal-joust",
+   "challenge": "joust-crowd-goes-wild",
+   "variant": "starter",
+   "mode": "run",
+   "status": "wrong_answer",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 3,
+   "caseStatuses": [
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer"
+   ]
+  },
+  {
+   "pack": "tutorial-island-royal-joust",
+   "challenge": "joust-crowd-goes-wild",
+   "variant": "starter",
+   "mode": "submit",
+   "status": "wrong_answer",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 9,
+   "caseStatuses": [
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer"
+   ]
+  },
+  {
+   "pack": "tutorial-island-royal-joust",
+   "challenge": "joust-crowd-goes-wild",
+   "variant": "list_as_tuple",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-royal-joust",
+   "challenge": "joust-crowd-goes-wild",
+   "variant": "list_as_tuple",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 9,
+   "cases": 9,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-royal-joust",
+   "challenge": "joust-combo",
+   "variant": "reference",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-royal-joust",
+   "challenge": "joust-combo",
+   "variant": "reference",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 9,
+   "cases": 9,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-royal-joust",
+   "challenge": "joust-combo",
+   "variant": "starter",
+   "mode": "run",
+   "status": "wrong_answer",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 3,
+   "caseStatuses": [
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer"
+   ]
+  },
+  {
+   "pack": "tutorial-island-royal-joust",
+   "challenge": "joust-combo",
+   "variant": "starter",
+   "mode": "submit",
+   "status": "wrong_answer",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 9,
+   "caseStatuses": [
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer"
+   ]
+  },
+  {
+   "pack": "tutorial-island-royal-joust",
+   "challenge": "joust-combo",
+   "variant": "list_as_tuple",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-royal-joust",
+   "challenge": "joust-combo",
+   "variant": "list_as_tuple",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 9,
+   "cases": 9,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-royal-joust",
+   "challenge": "boss-grand-tournament",
+   "variant": "reference",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 4,
+   "cases": 4,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-royal-joust",
+   "challenge": "boss-grand-tournament",
+   "variant": "reference",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 12,
+   "cases": 12,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-royal-joust",
+   "challenge": "boss-grand-tournament",
+   "variant": "starter",
+   "mode": "run",
+   "status": "compile_error",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 4,
+   "caseStatuses": [
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error"
+   ]
+  },
+  {
+   "pack": "tutorial-island-royal-joust",
+   "challenge": "boss-grand-tournament",
+   "variant": "starter",
+   "mode": "submit",
+   "status": "compile_error",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 12,
+   "caseStatuses": [
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error"
+   ]
+  },
+  {
+   "pack": "tutorial-island-royal-joust",
+   "challenge": "boss-grand-tournament",
+   "variant": "int_as_float",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 4,
+   "cases": 4,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-royal-joust",
+   "challenge": "boss-grand-tournament",
+   "variant": "int_as_float",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 12,
+   "cases": 12,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-wobblesworth",
+   "challenge": "wobble-read-dance-card",
+   "variant": "reference",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-wobblesworth",
+   "challenge": "wobble-read-dance-card",
+   "variant": "reference",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 8,
+   "cases": 8,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-wobblesworth",
+   "challenge": "wobble-read-dance-card",
+   "variant": "starter",
+   "mode": "run",
+   "status": "compile_error",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 3,
+   "caseStatuses": [
+    "compile_error",
+    "compile_error",
+    "compile_error"
+   ]
+  },
+  {
+   "pack": "tutorial-island-wobblesworth",
+   "challenge": "wobble-read-dance-card",
+   "variant": "starter",
+   "mode": "submit",
+   "status": "compile_error",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 8,
+   "caseStatuses": [
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error"
+   ]
+  },
+  {
+   "pack": "tutorial-island-wobblesworth",
+   "challenge": "wobble-read-dance-card",
+   "variant": "int_as_float",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-wobblesworth",
+   "challenge": "wobble-read-dance-card",
+   "variant": "int_as_float",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 8,
+   "cases": 8,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-wobblesworth",
+   "challenge": "wobble-so-many-lefts",
+   "variant": "reference",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-wobblesworth",
+   "challenge": "wobble-so-many-lefts",
+   "variant": "reference",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 9,
+   "cases": 9,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-wobblesworth",
+   "challenge": "wobble-so-many-lefts",
+   "variant": "starter",
+   "mode": "run",
+   "status": "compile_error",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 3,
+   "caseStatuses": [
+    "compile_error",
+    "compile_error",
+    "compile_error"
+   ]
+  },
+  {
+   "pack": "tutorial-island-wobblesworth",
+   "challenge": "wobble-so-many-lefts",
+   "variant": "starter",
+   "mode": "submit",
+   "status": "compile_error",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 9,
+   "caseStatuses": [
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error"
+   ]
+  },
+  {
+   "pack": "tutorial-island-wobblesworth",
+   "challenge": "wobble-so-many-lefts",
+   "variant": "int_as_float",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-wobblesworth",
+   "challenge": "wobble-so-many-lefts",
+   "variant": "int_as_float",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 9,
+   "cases": 9,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-wobblesworth",
+   "challenge": "wobble-one-step",
+   "variant": "reference",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-wobblesworth",
+   "challenge": "wobble-one-step",
+   "variant": "reference",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 10,
+   "cases": 10,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-wobblesworth",
+   "challenge": "wobble-one-step",
+   "variant": "starter",
+   "mode": "run",
+   "status": "wrong_answer",
+   "passed": false,
+   "casesPassed": 1,
+   "cases": 3,
+   "caseStatuses": [
+    "wrong_answer",
+    "passed",
+    "wrong_answer"
+   ]
+  },
+  {
+   "pack": "tutorial-island-wobblesworth",
+   "challenge": "wobble-one-step",
+   "variant": "starter",
+   "mode": "submit",
+   "status": "wrong_answer",
+   "passed": false,
+   "casesPassed": 4,
+   "cases": 10,
+   "caseStatuses": [
+    "wrong_answer",
+    "passed",
+    "wrong_answer",
+    "passed",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "wrong_answer",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-wobblesworth",
+   "challenge": "wobble-one-step",
+   "variant": "tuple_as_list",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-wobblesworth",
+   "challenge": "wobble-one-step",
+   "variant": "tuple_as_list",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 10,
+   "cases": 10,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-wobblesworth",
+   "challenge": "wobble-whole-dance",
+   "variant": "reference",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-wobblesworth",
+   "challenge": "wobble-whole-dance",
+   "variant": "reference",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 9,
+   "cases": 9,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-wobblesworth",
+   "challenge": "wobble-whole-dance",
+   "variant": "starter",
+   "mode": "run",
+   "status": "runtime_error",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 3,
+   "caseStatuses": [
+    "runtime_error",
+    "runtime_error",
+    "runtime_error"
+   ]
+  },
+  {
+   "pack": "tutorial-island-wobblesworth",
+   "challenge": "wobble-whole-dance",
+   "variant": "starter",
+   "mode": "submit",
+   "status": "runtime_error",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 9,
+   "caseStatuses": [
+    "runtime_error",
+    "runtime_error",
+    "runtime_error",
+    "runtime_error",
+    "runtime_error",
+    "runtime_error",
+    "runtime_error",
+    "runtime_error",
+    "runtime_error"
+   ]
+  },
+  {
+   "pack": "tutorial-island-wobblesworth",
+   "challenge": "wobble-whole-dance",
+   "variant": "tuple_as_list",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 3,
+   "cases": 3,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-wobblesworth",
+   "challenge": "wobble-whole-dance",
+   "variant": "tuple_as_list",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 9,
+   "cases": 9,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-wobblesworth",
+   "challenge": "boss-home-yet",
+   "variant": "reference",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 4,
+   "cases": 4,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-wobblesworth",
+   "challenge": "boss-home-yet",
+   "variant": "reference",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 17,
+   "cases": 17,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-wobblesworth",
+   "challenge": "boss-home-yet",
+   "variant": "starter",
+   "mode": "run",
+   "status": "compile_error",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 4,
+   "caseStatuses": [
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error"
+   ]
+  },
+  {
+   "pack": "tutorial-island-wobblesworth",
+   "challenge": "boss-home-yet",
+   "variant": "starter",
+   "mode": "submit",
+   "status": "compile_error",
+   "passed": false,
+   "casesPassed": 0,
+   "cases": 17,
+   "caseStatuses": [
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error",
+    "compile_error"
+   ]
+  },
+  {
+   "pack": "tutorial-island-wobblesworth",
+   "challenge": "boss-home-yet",
+   "variant": "bool_as_int",
+   "mode": "run",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 4,
+   "cases": 4,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  },
+  {
+   "pack": "tutorial-island-wobblesworth",
+   "challenge": "boss-home-yet",
+   "variant": "bool_as_int",
+   "mode": "submit",
+   "status": "passed",
+   "passed": true,
+   "casesPassed": 17,
+   "cases": 17,
+   "caseStatuses": [
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed",
+    "passed"
+   ]
+  }
+ ]
+}

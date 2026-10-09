@@ -1,11 +1,12 @@
 import { activityDay } from "./activity";
 import { getBossStore } from "./party-boss-store";
+import { parseSourceBlocked } from "./grading";
 import { BossService, type GradeResult } from "./party-boss-service";
 import { getPartyStore } from "./party-store";
 import { applyAuthoritativeClear, creditPartyClear, grantPartyReward, readServerProgress, recordRunActivity, type RewardGrant } from "./progress-store";
 import { findChallenge, listPackSlugs, loadQuestPack } from "./quests";
 import { pingTopics } from "./realtime";
-import { submitToRunner } from "./runner-client";
+import { preflightOnRunner, submitToRunner } from "./runner-client";
 
 /** "+210 XP · +70 gold · +1 Shard" */
 function grantLine(grant: RewardGrant) {
@@ -14,6 +15,9 @@ function grantLine(grant: RewardGrant) {
 
 async function grade(source: string, region: string, bossId: string): Promise<GradeResult> {
   const result = await submitToRunner({ source, packSlug: region, challengeId: bossId, mode: "submit" });
+  // The shared code broke the boss's source rule: nothing ran, so there is no run to show and the fight goes on.
+  const blocked = parseSourceBlocked(result);
+  if (blocked) return { passed: false, passedCount: 0, total: 0, blocked: blocked.block };
   const cases = Array.isArray(result.cases) ? result.cases as Array<{ passed?: boolean }> : [];
   const execution = (result.execution ?? {}) as { suiteSize?: number };
   const { passed, status, replay, limits, schemaVersion, questId, language, startedAt } = result as Record<string, unknown>;
@@ -71,6 +75,7 @@ export async function getBossService() {
       grade,
       payout,
       activity: async (userId, localDate) => { await recordRunActivity(userId, activityDay(localDate, new Date())); },
+      preflight: (source, region, bossId) => preflightOnRunner(source, region, bossId),
       notify: pingTopics
     });
   }

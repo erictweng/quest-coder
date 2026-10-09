@@ -1995,6 +1995,7 @@
         {
           "id": "wobble-one-step",
           "entrypoint": "take_step",
+          "signature": "take_step(x: int, y: int, step: str) -> tuple[int, int]",
           "budget": {
             "enabled": false
           },
@@ -2081,6 +2082,7 @@
         {
           "id": "wobble-whole-dance",
           "entrypoint": "walk_path",
+          "signature": "walk_path(path: str) -> tuple[int, int]",
           "budget": {
             "enabled": false
           },

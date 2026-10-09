@@ -8,6 +8,8 @@ import os
 from pathlib import Path
 from typing import Any
 
+from runner.quest_runner import contract_case_problem, grading_contract
+
 PRIVATE_PACK_ENV = "QUEST_CODER_PRIVATE_PACK_PATH"
 # Production: a read-only folder baked into the runner image with one gzipped pack per region (<slug>.json.gz).
 PACK_DIR_ENV = "QUEST_CODER_PACK_DIR"
@@ -223,10 +225,24 @@ def validate_private_pack(pack: Any) -> dict[str, Any]:
             limit = budget.get("absoluteLimit")
             if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= 1_000_000:
                 raise PrivatePackError(f"private pack challenge {challenge_id} call budget needs an absoluteLimit from 1 to 1000000")
+        validate_grading(challenge, f"private pack challenge {challenge_id}", [*tests["run"], *tests["submit"]])
         found[challenge_id] = challenge
     if set(found) != allowed_ids:
         raise PrivatePackError("private pack must define every allowed challenge exactly once")
     return pack
+
+
+def validate_grading(challenge: dict[str, Any], where: str, cases: list[dict[str, Any]]) -> None:
+    """The challenge's `grading` contract is well-formed and every case's expected value can be graded under it
+    (shared with scripts/build_pack_projections.py for content/server). Fails closed: a bad contract never grades."""
+    try:
+        contract = grading_contract(challenge)
+    except ValueError as exc:
+        raise PrivatePackError(f"{where}: {exc}") from exc
+    for case in cases:
+        problem = contract_case_problem(contract, case)
+        if problem is not None:
+            raise PrivatePackError(f"{where} case {case.get('id')}: {problem}")
 
 
 def _validate_cases(challenge_id: str, mode: str, cases: list[Any]) -> None:

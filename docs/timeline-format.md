@@ -225,7 +225,55 @@ type NoteEvent = BaseEvent & {
 };
 ```
 
-Used for replay limitations, truncation, or runner fallback notes.
+Used for replay limitations, truncation, or runner fallback notes. A round-trip replay (`grading.roundTrip`) holds
+encode's events, then `{kind: "note", message: "decode", phase: "decode", value: <the encoded str, first 4,000
+characters>}`, then decode's events, renumbered from 0.
+
+## Case notes from the grading contract
+
+A `wrong_answer` case may carry `mismatch`: why it is wrong beyond the values ("Wrong type: the answer is a tuple.",
+"The same answer appears more than once.", "Person 3 is in more than one group."). The outcome event's `message`
+repeats it. A round-trip case carries `phase: "encode" | "decode"`. Hidden Submit cases are redacted by the runner
+service as before (only the replayed failed case is shown in full).
+
+## Source blocked (not a timeline)
+
+Code that breaks the challenge's source rule (`grading.forbid`) is never run, on Run or Submit, in the browser or on
+the runner. The reply is a separate shape, and the app treats it as **not an attempt**: no history row, no streak day,
+no clear, no reward, no party clear.
+
+```ts
+type SourceBlockedResult = {
+  schemaVersion: "source_blocked.v1";
+  kind: "source_blocked";
+  questId: string;
+  language: "python";
+  status: "source_blocked";
+  passed: false;
+  executed: false;
+  attemptDelta: 0;
+  mode: "run" | "submit" | "check";
+  block: { code: "division_forbidden"; message: string; line: number; col: number; endLine: number; endCol: number };
+  cases: [];
+  replay: null;
+};
+```
+
+`line`/`col` are 1-based and `endCol` is exclusive; they point at the operator itself. Columns count **UTF-16 code
+units**, the editor's JavaScript string positions (`é` is 1, `😀` is 2), converted from the AST's UTF-8 byte offsets,
+so `line.slice(col - 1, endCol - 1)` is the operator. Every no-attempt field is exact: a reply that says
+`source_blocked` but has `executed: true`, a non-zero `attemptDelta`, `passed: true`, cases or a replay is rejected
+(`lib/grading.ts`, `runner/service/app.py`), never repaired.
+
+`mode: "check"` is the runner's server-only rule check (no code runs): the reply is this block or
+`{schemaVersion: "source_check.v1", kind: "source_ok", questId, executed: false}`. The app uses it before a party boss
+Submit is recorded (below). `/api/run` accepts only `run` and `submit`.
+
+**Party boss.** Before a fighter's Submit (and its streak day) is recorded, the app asks the runner to check exactly
+that version of the shared code (`lib/party-boss-service.ts` `submit`, `preflightOnRunner`). Blocked code is never
+recorded as submitted, so it is never graded and dates no fighter's streak; the fighter sees the block. If the check
+can't run, nothing is recorded (fail closed). The check runs for every boss when the runner is configured, so the
+runner's own pack decides even if the app and runner were deployed from different commits.
 
 ## Data references
 

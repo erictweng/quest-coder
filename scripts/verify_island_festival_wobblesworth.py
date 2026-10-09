@@ -10,7 +10,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from runner.quest_runner import run_submission  # noqa: E402
+from runner.quest_runner import grading_contract, run_submission  # noqa: E402
 from runner.quest_runner_cli import budget_limit, budget_unit, case_budget  # noqa: E402
 
 IDS = ['wobble-read-dance-card', 'wobble-so-many-lefts', 'wobble-one-step',
@@ -111,7 +111,8 @@ def main():
                                     quest_id=challenge['id'], entrypoint=challenge['entrypoint'],
                                     budget_limit=budget_limit(challenge, public_tests),
                                     budget_unit=budget_unit(challenge), budget_for=case_budget(challenge),
-                                    timeout_ms=2000, mode='run', replay_test=replay)
+                                    timeout_ms=2000, mode='run', replay_test=replay,
+                                    contract=grading_contract(challenge))
             assert result['passed'], (challenge['id'], result['status'])
             cases += len(result['cases'])
             for example in teaching[lesson['id']]['examples']:

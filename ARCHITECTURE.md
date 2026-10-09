@@ -122,8 +122,17 @@ The UI and runner distinguish:
 - `repeated_work` (a `call` budget ran out: the player's functions were called too often, e.g. recursion without a memo)
 - `internal_error`
 - boundary failures such as `runner_unavailable`, `runner_timeout`, and `queue_full`
+- `source_blocked`: not a timeline and not an attempt. The code broke the challenge's source rule (`grading.forbid`,
+  e.g. no dividing) and nothing ran; the page marks the spot and records no attempt, and `/api/run` returns before the
+  streak day, clear and rewards (`lib/grading.ts`, `docs/timeline-format.md`)
 
 Each visible failure provides a diagnosis and one next action without exposing the full solution.
+
+Answers are compared type-exactly (`True` is not `1`, a tuple is not a list) under the challenge's pack-declared
+grading contract: exact by default, or any-order groups, distinct answers, index pairs, a group partition checked
+against the input, or a Codec round trip graded in two fresh workers. See "Grading contract" in
+`docs/quest-pack-schema.md`; `scripts/audit_runner_verdicts.py` replays every pack under two engines to list verdict
+changes (evidence: `docs/evidence/runner-grading-contract/`).
 
 ## Repository layout
 

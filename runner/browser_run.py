@@ -20,6 +20,11 @@ TOTAL_BUDGET_MS = 5_500
 def run_public(source: str, challenge_json: str, runtime_json: str) -> str:
     challenge: Dict[str, Any] = json.loads(challenge_json)
     runtime: Dict[str, Any] = json.loads(runtime_json)
+    grading = challenge.get("grading")
+    if isinstance(grading, dict) and grading.get("roundTrip") is not None:
+        # A round trip (encode, then decode in a fresh process) can't be graded in one interpreter: nothing runs here,
+        # and the page asks the runner instead (lib/browser-runner.ts never sends one; this is the backstop).
+        return json.dumps({"kind": "server_required", "reason": "round_trip", "executed": False})
     tests = list(challenge["tests"]["run"])
     replay_id = challenge["tests"].get("replayCaseId")
     replay_test = next((test for test in tests if test.get("id") == replay_id), None)

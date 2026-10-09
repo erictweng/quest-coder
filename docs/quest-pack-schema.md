@@ -221,6 +221,49 @@ type RandomTestSpec = {
 
 Fixed edge cases come first. Random large tests catch complexity shortcuts.
 
+## Grading contract
+
+A challenge may declare how its answers are compared and which source rules apply. It lives in the pack
+(`content/server` → `content/public` for Run basic, and the runner's private pack, copied by `scripts/private_pack.py`),
+never in a request. Absent means `exact`. Rules and checks: `runner/quest_runner.py` (`grading_contract`,
+`grade_answer`, `source_block`); app types: `lib/grading.ts`.
+
+```ts
+type GradingContract = {
+  comparator?: "exact" | "unordered_groups" | "unordered_distinct" | "unordered_pair" | "group_partition";
+  sizesInput?: string;            // group_partition only: the input with each person's group size
+  roundTrip?: { encode: string; decode: string; input: string };
+  forbid?: Array<"division">;
+};
+```
+
+- **Exact types everywhere.** The worker checks the raw return value before JSON erases types: `True` is not `1`,
+  `1` is not `1.0`, a tuple is not a list, and sets, objects, `str`/`list` subclasses and non-finite floats are wrong
+  types. The input list the runner handed in (a counted list) counts as a list. A tuple is required exactly where the
+  challenge's `signature` return annotation promises one (`-> tuple[int, int]`); everywhere else it is wrong. A
+  wrong-type case is `wrong_answer` with a `mismatch` note ("Wrong type: the answer is a tuple.").
+- `exact` (default): equal values with equal types, all the way down.
+- `unordered_groups` (LC 49): the same groups, in any order, with any order inside each group. Repeats inside a group
+  count. Compared by sorting canonical keys, never by trying orders.
+- `unordered_distinct` (LC 347): the same answers in any order; an answer given twice is wrong.
+- `unordered_pair` (LC 1 indices): exactly two different int indices, either order.
+- `group_partition` (LC 1282): checked against the input, not one expected grouping: every person `0..n-1` in exactly
+  one non-empty group whose size is the size they asked for. The expected value is one witness.
+- `roundTrip` (LC 271 Codec): `encode(input)` runs in one worker and must return a `str`; `decode(that str)` runs in a
+  **fresh** worker given only the str (not the original list, the expected value or anything encode made), and its
+  result must be a list of `str` equal to the expected list (order and repeats matter). Encode's input must be the
+  case's only input and equal its expected value. `roundTrip.encode` must equal the challenge `entrypoint`, and
+  `comparator` must be left out. Both calls share the submission deadline; a failed or wrongly typed encode never runs
+  decode, and the case's `phase` says which call failed. Any wire format that round-trips passes. Only the runner
+  grades a round trip: Run basic for such a quest goes to the server (see `docs/BROWSER_RUN.md`).
+- `forbid: ["division"]`: code containing the `/`, `//`, `/=` or `//=` operator (anywhere: dead branches, helpers,
+  f-string expressions) is blocked before anything runs, module body included. Slashes in strings, comments and
+  docstrings are fine. The reply is `source_blocked` (see `docs/timeline-format.md`), not a timeline and not an
+  attempt. Code that doesn't parse keeps the normal `compile_error` path.
+
+Pack checks (`npm run test:packs`, `runner/private_pack.py`) reject unknown fields and any case whose expected value
+does not pass its own comparator (a "pair" that repeats an index, duplicate distinct answers, an invalid partition...).
+
 ## Budgets
 
 ```ts
