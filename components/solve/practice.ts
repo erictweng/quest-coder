@@ -75,3 +75,16 @@ export function helpCost(serverPractice: boolean | undefined, locallyLocked: boo
 }
 export const HELP_FREE_LINE = "Free in practice: nothing is recorded, so a later clear for credit still pays in full.";
 export const HELP_UNCONFIRMED_LINE = "While this question is locked on the map, help is free (practice). The game checks when you open it.";
+
+export const SOLUTION_SEEN_FREE_LINE = "Seen free in practice: it stays free and never makes a clear solution-assisted.";
+/**
+ * Round 4: after the unlock, hints already seen in practice stay visible and free; only a NEW hint counts. The next
+ * hint is max(recorded, practice) + 1. Returns null when nothing was seen free beyond what is recorded.
+ */
+export function practiceSeenHintLine(recorded: number, practiceSeen: number, total: number): string | null {
+  if (practiceSeen <= recorded) return null;
+  const from = recorded + 1;
+  const one = from === practiceSeen;
+  const next = practiceSeen + 1;
+  return `${one ? `Hint ${from} was` : `Hints ${from}\u2013${practiceSeen} were`} seen free in practice and ${one ? "stays" : "stay"} free.${next <= total ? ` The next one (hint ${next}) counts.` : ""}`;
+}

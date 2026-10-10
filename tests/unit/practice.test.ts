@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { canPractice, helpCost, HELP_FREE_LINE, practiceClearDetail, practiceClearText, practiceNotice, practiceOf, practiceRowReason, requirementName, requirementPhrase } from "../../components/solve/practice.ts";
+import { canPractice, helpCost, HELP_FREE_LINE, practiceSeenHintLine, practiceClearDetail, practiceClearText, practiceNotice, practiceOf, practiceRowReason, requirementName, requirementPhrase } from "../../components/solve/practice.ts";
 
 const titles: Record<string, string> = { "q-a": "Quest 1: Is It on the Wall?", "q-b": "Quest 2: Pin It Up", "boss-x": "Boss: The Forged Tickets", "q-c": "Third" };
 const titleOf = (id: string) => titles[id] ?? null;
@@ -48,4 +48,13 @@ test("help cost: free only on the server's practice answer; a local lock alone i
   assert.equal(helpCost(undefined, true), "unconfirmed");
   assert.equal(helpCost(undefined, false), "normal");
   assert.match(HELP_FREE_LINE, /^Free in practice: nothing is recorded/);
+});
+
+test("after the unlock: hints seen free in practice stay free; the next one is max(recorded, practice) + 1", () => {
+  assert.equal(practiceSeenHintLine(0, 0, 3), null);
+  assert.equal(practiceSeenHintLine(2, 1, 3), null);
+  assert.equal(practiceSeenHintLine(0, 1, 3), "Hint 1 was seen free in practice and stays free. The next one (hint 2) counts.");
+  assert.equal(practiceSeenHintLine(0, 1, 1), "Hint 1 was seen free in practice and stays free.");
+  assert.equal(practiceSeenHintLine(0, 2, 3), "Hints 1\u20132 were seen free in practice and stay free. The next one (hint 3) counts.");
+  assert.equal(practiceSeenHintLine(1, 3, 3), "Hints 2\u20133 were seen free in practice and stay free.");
 });

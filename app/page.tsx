@@ -117,6 +117,8 @@ type ProgressState = {
   cleared: Record<string, boolean>;
   solutionOpened: Record<string, boolean>;
   hintsOpened: Record<string, number>;
+  /** Round 4: help seen free in practice (server-stored; labels only, text comes from `revealed`). */
+  practiceRevealed?: { hints: Record<string, number>; solutions: Record<string, boolean> };
   attempts: Record<string, Attempt[]>;
   savedCode: Record<string, string>;
   savedCodeVersions: Record<string, number>;
@@ -267,9 +269,8 @@ export default function Home() {
   const [sessionError, setSessionError] = useState<string | null>(null);
   const [progress, setProgress] = useState<ProgressState>(EMPTY_PROGRESS);
   const [revealed, setRevealed] = useState<Revealed>(EMPTY_REVEALED);
-  // Round 3: help opened in practice is answered statelessly (free, nothing stored), so its text lives here, per
-  // challenge, and `helpPractice` keeps the server's own answer (true = practice/free, false = recorded as usual).
-  const [practiceRevealed, setPracticeRevealed] = useState<Revealed>(EMPTY_REVEALED);
+  // Round 4: the server stores practice help too, so every `revealed` it sends already holds it (reload, autosave and
+  // unlock included). `helpPractice` only keeps the server's last answer per question, for the cost wording.
   const [helpPractice, setHelpPractice] = useState<Record<string, boolean>>({});
   const [surface, setSurface] = useState<AppSurface>("hub");
   const [friendsSignal, setFriendsSignal] = useState(0);
@@ -867,14 +868,12 @@ export default function Home() {
   const teachingClear = spunVaultPayoff(result) ?? tutorialClearCaption(result);
   // Practice is the server's verdict on the result (never trusted from the browser); before a result, the local lock.
   const resultPractice = practiceOf(result as (RunResult & PracticeFields) | null);
-  // Practice help text only while the question is still in practice; after it unlocks, help is recorded again.
-  const inPracticeNow = isActiveLocked || resultPractice.practice;
-  function shownHints(id: string): string[] {
-    const stored = revealed.hints[id] ?? [];
-    const free = inPracticeNow && id === activeChallenge.id ? practiceRevealed.hints[id] ?? [] : [];
-    return free.length > stored.length ? free : stored;
-  }
-  const activeHelpCost = helpCost(inPracticeNow ? helpPractice[activeChallenge.id] ?? (resultPractice.practice ? true : undefined) : helpPractice[activeChallenge.id] === false ? false : undefined, isActiveLocked);
+  // Cost wording for NEW help (text always comes from the server's `revealed`): the server's last practice answer for
+  // this question while it is still locked here or the last result said practice; otherwise its last "recorded" answer.
+  const helpContextPractice = isActiveLocked || resultPractice.practice;
+  const activeHelpCost = helpCost(helpContextPractice ? helpPractice[activeChallenge.id] ?? (resultPractice.practice ? true : undefined) : helpPractice[activeChallenge.id] === false ? false : undefined, isActiveLocked);
+  // What the server stored as seen free in practice (labels only): stays free after the unlock.
+  const practiceSeen = { hints: progress.practiceRevealed?.hints?.[activeChallenge.id] ?? 0, solution: Boolean(progress.practiceRevealed?.solutions?.[activeChallenge.id]) };
   const practiceMissing = resultPractice.missing.length ? resultPractice.missing : activeMissing;
   const onwardStory = resultPractice.practice ? undefined : tutorialOnwardStory(result);
   // Hashbury payoff: only the real passing Submit of this quest (keys are read from progress after the clear).
@@ -1311,24 +1310,13 @@ export default function Home() {
     if (!userName || sessionLoading) return;
     const { controller, generation } = beginRequest();
     try {
-      // In practice the server stores no hint count, so ask for the next one explicitly (it clamps to 1..hints).
-      const count = action === "open_hint" && challengeId ? shownHints(challengeId).length + 1 : undefined;
-      const response = await fetch("/api/progress", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action, challengeId, ...(count ? { count } : {}) }), signal: controller.signal });
+      // One hint per call: the server picks the next one (max(recorded, practice) + 1) from its stored counts.
+      const response = await fetch("/api/progress", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action, challengeId }), signal: controller.signal });
       if (handleAuthResponse(response) || !requestIsCurrent(generation)) return;
       const payload = await readApiPayload(response, "The server returned an unreadable response. Retry that action.") as { progress?: unknown; revealed?: Revealed; error?: string; practice?: boolean };
       if (!response.ok) throw new Error(payload.error ?? "Could not save that action.");
       if (!requestIsCurrent(generation)) return;
       if (challengeId && action !== "unlock_shop_preview") setHelpPractice((current) => ({ ...current, [challengeId]: payload.practice === true }));
-      if (payload.practice === true && challengeId) {
-        // Free practice help: progress is unchanged; keep only this question's revealed text.
-        const hints = payload.revealed?.hints?.[challengeId];
-        const solution = payload.revealed?.solutions?.[challengeId];
-        setPracticeRevealed((current) => ({
-          hints: hints ? { ...current.hints, [challengeId]: hints } : current.hints,
-          solutions: solution !== undefined ? { ...current.solutions, [challengeId]: solution } : current.solutions,
-        }));
-        return;
-      }
       const normalized = normalizeProgress(payload.progress);
       adoptServerOwned(normalized, payload.revealed ?? EMPTY_REVEALED);
     } catch (error) {
@@ -1961,8 +1949,8 @@ export default function Home() {
                 {solveTab === "Question" ? <ProblemDetails challenge={activeChallenge} attempts={activeAttempts.length} helpUsed={progress.hintsOpened[activeChallenge.id] ?? 0} /> : null}
                 {solveTab === "Notes" ? <NotesPanel questTitle={activeChallenge.title} value={(userName ? progress.notes : guestNotes)[activeChallenge.id] ?? ""} status={userName ? saveStatus : "local"} onChange={(value) => updateNote(activeChallenge.id, value)} /> : null}
                 {assistHelper && assistRoom && (solveTab === "Hints" || solveTab === "Solution") ? <p className="mq-notice-line" data-testid="assist-locked-tab"><PixelSprite name="lock" scale={2} /> {helperLock(assistRoom.ownerName, solveTab === "Hints" ? "hints" : "the solution")}</p> : null}
-                {solveTab === "Hints" && !assistHelper ? <HintsPanel cost={activeHelpCost} opened={shownHints(activeChallenge.id)} total={activeChallenge.hints?.length ?? 0} signedIn={userName !== null} xpShare={activePack.rewards?.xp?.hintAssistedMultiplier ?? 1} onReveal={() => void progressAction("open_hint", activeChallenge.id)} /> : null}
-                {solveTab === "Solution" && !assistHelper ? <SolutionGate cost={activeHelpCost} solution={revealed.solutions[activeChallenge.id] ?? (inPracticeNow ? practiceRevealed.solutions[activeChallenge.id] : undefined)} signedIn={userName !== null} xpShare={activePack.rewards?.xp?.solutionAssistedMultiplier ?? 0.5} confirming={solutionConfirmOpen} onAskConfirm={() => setSolutionConfirmOpen(true)} onCancel={() => setSolutionConfirmOpen(false)} onReveal={() => { void progressAction("open_solution", activeChallenge.id); setSolutionConfirmOpen(false); }} /> : null}
+                {solveTab === "Hints" && !assistHelper ? <HintsPanel cost={activeHelpCost} practiceSeen={practiceSeen.hints} recordedCount={progress.hintsOpened[activeChallenge.id] ?? 0} opened={revealed.hints[activeChallenge.id] ?? []} total={activeChallenge.hints?.length ?? 0} signedIn={userName !== null} xpShare={activePack.rewards?.xp?.hintAssistedMultiplier ?? 1} onReveal={() => void progressAction("open_hint", activeChallenge.id)} /> : null}
+                {solveTab === "Solution" && !assistHelper ? <SolutionGate cost={activeHelpCost} seenInPractice={practiceSeen.solution && !progress.solutionOpened[activeChallenge.id]} solution={revealed.solutions[activeChallenge.id]} signedIn={userName !== null} xpShare={activePack.rewards?.xp?.solutionAssistedMultiplier ?? 0.5} confirming={solutionConfirmOpen} onAskConfirm={() => setSolutionConfirmOpen(true)} onCancel={() => setSolutionConfirmOpen(false)} onReveal={() => { void progressAction("open_solution", activeChallenge.id); setSolutionConfirmOpen(false); }} /> : null}
                 {solveTab === "Log" ? <StoneTray><div className="space-y-4">{runError ? <p className="mq-notice-line mq-notice-line--sapphire">{runError}</p> : null}{sourceBlock ? <p className="mq-notice-line mq-notice-line--sapphire" data-testid="source-blocked-log">{describeBlock(sourceBlock.block)}</p> : null}<CasesPanel result={result} /><AttemptHistory attempts={activeAttempts} /></div></StoneTray> : null}
               </QuestJournal>
             ) : null}

@@ -226,8 +226,25 @@ test("a locked errand can't be started from the map; opened directly it is pract
   expect(body.missing).toEqual(["boss-hashbury-fixture"]);
 });
 
+/** Round 4: the Notebook shows the help the server stored, without a re-open click. */
+async function expectStoredHelp(page: Page, solutionLine: string) {
+  const notebook = page.getByRole("button", { name: /quest notebook/i });
+  await notebook.click();
+  await page.getByRole("tab", { name: "Hints" }).click();
+  await expect(page.getByText("Compare sizes.")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Reveal (a|another) hint/ })).toHaveCount(0);
+  await page.getByRole("tab", { name: "Solution" }).click();
+  await expect(page.getByRole("heading", { name: "Solution revealed: free in practice" })).toBeVisible();
+  await expect(page.getByTestId("solution-cost")).toHaveText(solutionLine);
+  await expect(page.getByLabel("Reference solution")).toContainText("def has_repeat");
+}
+async function skipStoryIfShown(page: Page) {
+  const skip = page.getByTestId("story-strip").getByRole("button", { name: "Skip", exact: true });
+  if (await skip.isVisible().catch(() => false)) await skip.click();
+}
+
 async function progressNow(page: Page) {
-  return (await (await page.request.get("/api/progress")).json()).progress as { cleared: Record<string, boolean>; rewards: { xp: number; gold: number; shards: number; grants: unknown[] }; attempts: Record<string, unknown[]>; activeDays?: Record<string, number>; hintsOpened: Record<string, number>; solutionOpened: Record<string, boolean> };
+  return (await (await page.request.get("/api/progress")).json()).progress as { cleared: Record<string, boolean>; rewards: { xp: number; gold: number; shards: number; grants: unknown[] }; attempts: Record<string, unknown[]>; activeDays?: Record<string, number>; hintsOpened: Record<string, number>; solutionOpened: Record<string, boolean>; practiceRevealed?: { hints: Record<string, number>; solutions: Record<string, boolean> } };
 }
 
 for (const size of ["1920", "390"] as const) {
@@ -275,6 +292,24 @@ for (const size of ["1920", "390"] as const) {
     await page.getByRole("button", { name: "Close", exact: true }).click();
     const helped = await progressNow(page);
     expect([helped.hintsOpened["boss-hashbury-fixture"] ?? 0, helped.solutionOpened["boss-hashbury-fixture"] ?? false]).toEqual([0, false]);
+    // Round 4: the server stores practice help (labels only; the multipliers never read it).
+    expect(helped.practiceRevealed).toEqual({ hints: { "boss-hashbury-fixture": 1 }, solutions: { "boss-hashbury-fixture": true } });
+
+    // Reload: the help is still there, no re-open click.
+    await page.reload();
+    await expect(page.getByLabel("Python solution editor")).toBeVisible();
+    await skipStoryIfShown(page);
+    // After a reload the browser has no practice answer yet, so the solution line is the server-stored "seen" one.
+    await expectStoredHelp(page, "Seen free in practice: it stays free and never makes a clear solution-assisted.");
+    await page.getByRole("button", { name: "Close", exact: true }).click();
+    // Autosave (PUT /api/progress): the server's answer carries the practice help too.
+    const put = page.waitForResponse((r) => r.url().endsWith("/api/progress") && r.request().method() === "PUT");
+    await page.getByLabel("Python solution editor").fill("def has_repeat(items):\n    return False  # draft\n");
+    const saved = await (await put).json();
+    expect(saved.revealed.hints["boss-hashbury-fixture"]).toEqual(["Compare sizes."]);
+    await expectStoredHelp(page, "Seen free in practice: it stays free and never makes a clear solution-assisted.");
+    await shot(page, "12-practice-help-after-autosave", size);
+    await page.getByRole("button", { name: "Close", exact: true }).click();
 
     await submit(page, "boss-hashbury-fixture");
     const practice = page.getByTestId("practice-result");
@@ -304,6 +339,13 @@ for (const size of ["1920", "390"] as const) {
     await expect(page.getByLabel("Python solution editor")).toBeVisible();
     await page.getByTestId("story-strip").getByRole("button", { name: "Skip", exact: true }).click();
     await expect(page.getByTestId("practice-notice")).toHaveCount(0);
+    // Unlocked: help seen in practice shows without a re-open click and stays free.
+    await expectStoredHelp(page, "Seen free in practice: it stays free and never makes a clear solution-assisted.");
+    await page.getByRole("tab", { name: "Hints" }).click();
+    await expect(page.getByTestId("hint-seen-free")).toHaveText("Hint 1 was seen free in practice and stays free.");
+    await noOverflow(page, "unlocked help");
+    await shot(page, "13-unlocked-help", size);
+    await page.getByRole("button", { name: "Close", exact: true }).click();
     await submit(page, "boss-hashbury-fixture");
     const next = page.getByRole("button", { name: "Next →" });
     await expect(next).toBeVisible({ timeout: 60_000 });
