@@ -4736,6 +4736,252 @@
     },
     {
       "schemaVersion": "quest-private-pack.v1",
+      "slug": "hashbury-coo",
+      "runtime": {
+        "timeLimitMs": 2000,
+        "timelineEventCap": 3000
+      },
+      "challenges": [
+        {
+          "id": "hashbury-coo-1678",
+          "entrypoint": "Solution().interpret",
+          "budget": {
+            "enabled": false
+          },
+          "signature": "class Solution:\n    def interpret(self, command: str) -> str:",
+          "tests": {
+            "run": [
+              {
+                "id": "goal",
+                "input": {
+                  "command": "G()(al)"
+                },
+                "expected": "Goal"
+              },
+              {
+                "id": "just-g",
+                "input": {
+                  "command": "G"
+                },
+                "expected": "G"
+              },
+              {
+                "id": "mixed",
+                "input": {
+                  "command": "(al)G(al)()()G"
+                },
+                "expected": "alGalooG"
+              }
+            ],
+            "submit": [
+              {
+                "id": "goal",
+                "input": {
+                  "command": "G()(al)"
+                },
+                "expected": "Goal"
+              },
+              {
+                "id": "just-g",
+                "input": {
+                  "command": "G"
+                },
+                "expected": "G"
+              },
+              {
+                "id": "mixed",
+                "input": {
+                  "command": "(al)G(al)()()G"
+                },
+                "expected": "alGalooG"
+              }
+            ],
+            "replayCaseId": "goal"
+          }
+        },
+        {
+          "id": "hashbury-coo-1309",
+          "entrypoint": "Solution().freqAlphabets",
+          "budget": {
+            "enabled": false
+          },
+          "signature": "class Solution:\n    def freqAlphabets(self, s: str) -> str:",
+          "tests": {
+            "run": [
+              {
+                "id": "kb",
+                "input": {
+                  "s": "11#2"
+                },
+                "expected": "kb"
+              },
+              {
+                "id": "a",
+                "input": {
+                  "s": "1"
+                },
+                "expected": "a"
+              },
+              {
+                "id": "jzi",
+                "input": {
+                  "s": "10#26#9"
+                },
+                "expected": "jzi"
+              }
+            ],
+            "submit": [
+              {
+                "id": "kb",
+                "input": {
+                  "s": "11#2"
+                },
+                "expected": "kb"
+              },
+              {
+                "id": "a",
+                "input": {
+                  "s": "1"
+                },
+                "expected": "a"
+              },
+              {
+                "id": "jzi",
+                "input": {
+                  "s": "10#26#9"
+                },
+                "expected": "jzi"
+              }
+            ],
+            "replayCaseId": "kb"
+          }
+        },
+        {
+          "id": "boss-coo-271",
+          "entrypoint": "Codec().encode",
+          "budget": {
+            "enabled": false
+          },
+          "grading": {
+            "roundTrip": {
+              "encode": "Codec().encode",
+              "decode": "Codec().decode",
+              "input": "strs"
+            }
+          },
+          "signature": "class Codec:\n    def encode(self, strs: list[str]) -> str:\n\n    def decode(self, s: str) -> list[str]:",
+          "tests": {
+            "run": [
+              {
+                "id": "three-messages",
+                "input": {
+                  "strs": [
+                    "hi",
+                    "",
+                    "a#b"
+                  ]
+                },
+                "expected": [
+                  "hi",
+                  "",
+                  "a#b"
+                ]
+              },
+              {
+                "id": "no-messages",
+                "input": {
+                  "strs": []
+                },
+                "expected": []
+              },
+              {
+                "id": "two-empty",
+                "input": {
+                  "strs": [
+                    "",
+                    ""
+                  ]
+                },
+                "expected": [
+                  "",
+                  ""
+                ]
+              },
+              {
+                "id": "tricky",
+                "input": {
+                  "strs": [
+                    "a,b",
+                    "#",
+                    "12#3"
+                  ]
+                },
+                "expected": [
+                  "a,b",
+                  "#",
+                  "12#3"
+                ]
+              }
+            ],
+            "submit": [
+              {
+                "id": "three-messages",
+                "input": {
+                  "strs": [
+                    "hi",
+                    "",
+                    "a#b"
+                  ]
+                },
+                "expected": [
+                  "hi",
+                  "",
+                  "a#b"
+                ]
+              },
+              {
+                "id": "no-messages",
+                "input": {
+                  "strs": []
+                },
+                "expected": []
+              },
+              {
+                "id": "two-empty",
+                "input": {
+                  "strs": [
+                    "",
+                    ""
+                  ]
+                },
+                "expected": [
+                  "",
+                  ""
+                ]
+              },
+              {
+                "id": "tricky",
+                "input": {
+                  "strs": [
+                    "a,b",
+                    "#",
+                    "12#3"
+                  ]
+                },
+                "expected": [
+                  "a,b",
+                  "#",
+                  "12#3"
+                ]
+              }
+            ],
+            "replayCaseId": "three-messages"
+          }
+        }
+      ]
+    },
+    {
+      "schemaVersion": "quest-private-pack.v1",
       "slug": "hashbury-fixture",
       "runtime": {
         "timeLimitMs": 2000,

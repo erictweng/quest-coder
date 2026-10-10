@@ -45,9 +45,11 @@ class ReplayWatchableTests(unittest.TestCase):
             # n is a staircase only in the stairs scene; elsewhere (the Numerology Goblin's digits) the event cap decides.
             if n is not None and pack["scene"].get("smallInputMode") == "stairs":
                 self.assertLessEqual(n, MAX_STEPS, f"{challenge['id']} replays n={n}")
+            contract = grading_contract(challenge)
             result = run_submission(
                 challenge["solution"]["code"], [case], quest_id=challenge["id"], entrypoint=challenge["entrypoint"],
-                mode="run", replay_test=case, contract=grading_contract(challenge),
+                mode="run", replay_test=case, contract=contract,
+                isolate=contract["roundTrip"] is not None,  # a round trip only grades in the runner's fresh workers
             )
             self.assertTrue(result["replay"]["passed"], challenge["id"])
             events = len(result["replay"]["events"])
