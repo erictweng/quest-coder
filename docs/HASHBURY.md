@@ -127,14 +127,18 @@ graded normally by `/api/run` (real runner, real verdict) and the response carri
 unmet requirement ids, computed on the server from its own `cleared`). A practice Run/Submit writes nothing: no clear,
 no XP / gold / shards / skill XP, no plate or Town Key, no review schedule, no activity or streak day, and so no unlock
 of later questions or errands. Once the question unlocks it is still uncleared and has to be solved again for credit.
-Hints and Show solution stay open in practice (`/api/progress` `open_hint` / `open_solution`) and are FREE (Eric,
-round 3): the server decides practice at the moment of the reveal (`practiceState` in
-`lib/progress-practice-server.ts`, the same answer `/api/run` uses), returns the text with `practice: true` + `missing`,
-and stores nothing. `hintsOpened` / `solutionOpened` are the only inputs to the hint/solution multipliers (local store
-and the Supabase `quest_coder_apply_clear` SQL), so a practice reveal never reduces the reward when the question is later
-solved for credit. No new stored field and no migration; on reload the browser just asks again (still free while
-locked). `open_hint` takes an optional `count` (hints to show, clamped to 1..hints; default one more than recorded).
-Help opened while the question is unlocked is recorded as before and keeps today's multipliers. Saved
+Hints and Show solution stay open in practice (`/api/progress` `open_hint` / `open_solution`), are FREE, and are
+REMEMBERED (Eric, rounds 3 + 4). The server decides at the moment of the reveal from its own stored progress
+(`practiceState` in `lib/progress-practice-server.ts`, the same answer `/api/run` uses, plus `helpAction` in
+`lib/progress-practice.ts`). Practice help is stored in a separate optional `practiceRevealed`
+(`{ hints: {id: n}, solutions: {id: true} }`). It is never a multiplier input: `applyClear`, `applyPartyReward`,
+`nextReview` and the Supabase reward SQL read only `hintsOpened` / `solutionOpened`. `revealedContent` shows both, so
+the text survives reload, autosave and the unlock. After the unlock, help already seen stays free. Only a NEW hint
+(index max(recorded, practice) + 1) or a first-time solution is recorded and keeps today's multipliers. The browser
+never sends a hint count. The party's boss (the region the player's party is running) is never practice for help,
+because the party payout applies the multipliers. Migration `202610170001_quest_coder_practice_revealed.sql` adds
+`quest_coder_record_practice_hint` / `quest_coder_record_practice_solution` and replaces `quest_coder_record_hint`
+(same signature) with the max(recorded, practice) + 1 rule. Saved
 code, notes and the attempt log are the player's own (client-owned) and credit nothing. A party claim is not practice
 (party C3: a member's claimed quest counts in the leader's world). The decision lives in one pure function,
 `creditPlan` in `lib/progress-practice.ts`, which the run route asks before every write; `isPractice(pack, challenge,

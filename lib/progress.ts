@@ -30,6 +30,13 @@ export type ServerOwnedProgress = {
   cleared: Record<string, boolean>;
   solutionOpened: Record<string, boolean>;
   hintsOpened: Record<string, number>;
+  /**
+   * Help seen while the question was in practice (locked on the map): hints 1..n and the solution. Free: it never
+   * feeds the hint/solution multipliers or the review schedule (applyClear, applyPartyReward, nextReview and the
+   * Supabase reward SQL read only `hintsOpened` / `solutionOpened`). Optional and absent until first used, so old saves
+   * and `emptyProgress()` (session pruning compares against it) are unchanged.
+   */
+  practiceRevealed?: PracticeRevealed;
   reviews: Record<string, ReviewRecord>;
   rewards: RewardWallet;
   /** Runs per local day ("YYYY-MM-DD"), recorded by the server on every run: streak + training calendar. */
@@ -39,6 +46,9 @@ export type ServerOwnedProgress = {
 };
 
 export type StartChoice = "island" | "forest";
+
+/** Practice help (see ServerOwnedProgress.practiceRevealed): hints seen per question (1..n) and solutions seen. */
+export type PracticeRevealed = { hints: Record<string, number>; solutions: Record<string, boolean> };
 
 export type ClientOwnedProgress = {
   attempts: Record<string, unknown[]>;
@@ -108,8 +118,43 @@ export function normalizeProgress(value: unknown): StoredProgress {
     },
     activeDays: normalizeActiveDays(raw.activeDays),
     ...(raw.startChoice === "island" || raw.startChoice === "forest" ? { startChoice: raw.startChoice } : {}),
+    ...(isRecord(raw.practiceRevealed) ? { practiceRevealed: normalizePracticeRevealed(raw.practiceRevealed) } : {}),
     ...normalizeClientProgress(raw)
   };
+}
+
+function normalizePracticeRevealed(raw: Record<string, unknown>): PracticeRevealed {
+  return { hints: numberRecord(raw.hints), solutions: Object.fromEntries(Object.entries(booleanRecord(raw.solutions)).filter(([, seen]) => seen)) };
+}
+
+/** Hints already shown for a question: the larger of the recorded (paid) count and the practice (free) count. */
+export function hintsSeen(progress: Pick<ServerOwnedProgress, "hintsOpened" | "practiceRevealed">, challengeId: string): number {
+  return Math.max(progress.hintsOpened[challengeId] ?? 0, progress.practiceRevealed?.hints[challengeId] ?? 0);
+}
+
+/** The solution is already shown: recorded (paid) or seen in practice (free). */
+export function solutionSeen(progress: Pick<ServerOwnedProgress, "solutionOpened" | "practiceRevealed">, challengeId: string): boolean {
+  return Boolean(progress.solutionOpened[challengeId] || progress.practiceRevealed?.solutions[challengeId]);
+}
+
+/**
+ * Practice hint (question in practice): the next hint is one past everything already shown, computed from stored
+ * counts only. Stored in `practiceRevealed`, never in `hintsOpened`. Unchanged (same object) when nothing is new.
+ * Mirrors quest_coder_record_practice_hint (supabase/migrations/202610170001_quest_coder_practice_revealed.sql).
+ */
+export function recordPracticeHint(current: StoredProgress, challengeId: string, hintTotal: number): StoredProgress {
+  const total = Math.max(0, hintTotal);
+  const seen = hintsSeen(current, challengeId);
+  if (seen >= total) return current;
+  const practice = current.practiceRevealed ?? { hints: {}, solutions: {} };
+  return { ...current, version: current.version + 1, practiceRevealed: { ...practice, hints: { ...practice.hints, [challengeId]: seen + 1 } } };
+}
+
+/** Practice solution: shown and stored in `practiceRevealed` only. Unchanged when already shown either way. */
+export function recordPracticeSolution(current: StoredProgress, challengeId: string): StoredProgress {
+  if (solutionSeen(current, challengeId)) return current;
+  const practice = current.practiceRevealed ?? { hints: {}, solutions: {} };
+  return { ...current, version: current.version + 1, practiceRevealed: { ...practice, solutions: { ...practice.solutions, [challengeId]: true } } };
 }
 
 export function normalizeClientProgress(value: unknown): ClientOwnedProgress {
@@ -217,9 +262,17 @@ export function recordActivity(current: StoredProgress, day: string): StoredProg
   return { ...current, version: current.version + 1, activeDays: addActivity(current.activeDays, day) };
 }
 
+/**
+ * Opening a hint on a question that is NOT in practice: the next NEW hint, one past everything already shown (recorded
+ * or seen free in practice), is recorded in `hintsOpened` and counts toward the hint multiplier. Hints already seen in
+ * practice are not re-recorded; when every hint has been shown, nothing changes. Mirrors quest_coder_record_hint
+ * (replaced in 202610170001 with the same signature).
+ */
 export function recordHint(current: StoredProgress, challengeId: string, hintTotal: number): StoredProgress {
-  const opened = Math.min(Math.max(0, hintTotal), (current.hintsOpened[challengeId] ?? 0) + 1);
-  return { ...current, version: current.version + 1, hintsOpened: { ...current.hintsOpened, [challengeId]: opened } };
+  const total = Math.max(0, hintTotal);
+  const seen = hintsSeen(current, challengeId);
+  if (seen >= total) return current;
+  return { ...current, version: current.version + 1, hintsOpened: { ...current.hintsOpened, [challengeId]: seen + 1 } };
 }
 
 /** The first-login choice sticks: a second call (another tab, a replayed request) changes nothing. */
@@ -346,8 +399,8 @@ export function nextReview(
 }
 
 export function serverOwned(progress: StoredProgress): ServerOwnedProgress {
-  const { cleared, solutionOpened, hintsOpened, reviews, rewards, activeDays, startChoice } = progress;
-  return { version: progress.version, cleared, solutionOpened, hintsOpened, reviews, rewards, activeDays, ...(startChoice ? { startChoice } : {}) };
+  const { cleared, solutionOpened, hintsOpened, practiceRevealed, reviews, rewards, activeDays, startChoice } = progress;
+  return { version: progress.version, cleared, solutionOpened, hintsOpened, ...(practiceRevealed ? { practiceRevealed } : {}), reviews, rewards, activeDays, ...(startChoice ? { startChoice } : {}) };
 }
 
 function booleanRecord(value: unknown): Record<string, boolean> {

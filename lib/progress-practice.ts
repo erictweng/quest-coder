@@ -13,6 +13,8 @@
  * A party claim is not practice: a member's claimed quest is played in the leader's world (party C3), unchanged.
  */
 
+import { hintsSeen, solutionSeen, type ServerOwnedProgress } from "./progress.ts";
+
 export type CreditInput = {
   mode: "run" | "submit";
   /** The runner's verdict for this request. */
@@ -49,37 +51,32 @@ export function practiceFields(plan: CreditPlan): { practice: boolean; missing?:
   return plan.practice ? { practice: true, missing: plan.missing } : { practice: false };
 }
 
-// ── help in practice is free (Eric, round 3) ──────────────────────────────────────────────────────────────────────
+// ── help in practice is free and remembered (Eric, rounds 3 + 4) ─────────────────────────────────────────────────
 
 /**
- * Hints and Show solution on a question that is in practice (locked, no party claim) carry NO penalty later. They are
- * answered statelessly: the text is returned in the response and nothing is stored, so `hintsOpened` /
- * `solutionOpened` (the only inputs to the hint/solution multipliers, on the local store AND in the Supabase
- * `quest_coder_apply_clear` SQL) never see a practice reveal. No new stored field, no migration. On reload the browser
- * simply asks again (still free while the question is locked). Help opened while the question is unlocked is recorded
- * exactly as before, so today's multipliers apply.
- *
- * `count` = how many hints the browser wants shown (it shows them one at a time); clamped to 1..hints, default: one
- * more than any already recorded for this question (normally 1).
+ * What a hint / Show solution request does, decided by the server from STORED counts only (never from a client
+ * count). The text itself always comes from `revealedContent` (lib/quests.ts), which shows recorded and practice help
+ * together.
+ * - In practice (locked, no party claim / party boss): the next hint, or the solution, is stored in `practiceRevealed`
+ *   (free: the reward SQL, applyClear, applyPartyReward and nextReview never read it).
+ * - Not in practice: help already seen (recorded, or free in practice before the unlock) is shown again without
+ *   recording anything; only a NEW hint (index max(recorded, practice) + 1) or a first-time solution is recorded in
+ *   `hintsOpened` / `solutionOpened`, so today's multipliers apply to it.
+ * - Nothing new left (every hint shown, or the solution already shown): `already_seen`, nothing is written.
  */
-export type HelpChallenge = { id: string; hints?: ReadonlyArray<{ text: string }>; solution: { code: string } };
-export type Revealed = { hints: Record<string, string[]>; solutions: Record<string, string> };
+export type HelpAction = "practice_hint" | "practice_solution" | "record_hint" | "record_solution" | "already_seen";
 
-export function practiceHintCount(challenge: HelpChallenge, requested: unknown, alreadyRecorded: number): number {
-  const total = challenge.hints?.length ?? 0;
-  if (total === 0) return 0;
-  const wanted = typeof requested === "number" && Number.isInteger(requested) ? requested : alreadyRecorded + 1;
-  return Math.max(1, Math.min(total, wanted));
-}
-
-/** The revealed text with a practice reveal added on top of what is stored (stored reveals are never reduced). */
-export function withPracticeReveal(
-  stored: Revealed,
-  challenge: HelpChallenge,
-  reveal: { kind: "hint"; count: number } | { kind: "solution" }
-): Revealed {
-  if (reveal.kind === "solution") return { hints: stored.hints, solutions: { ...stored.solutions, [challenge.id]: challenge.solution.code } };
-  const have = stored.hints[challenge.id] ?? [];
-  const texts = (challenge.hints ?? []).slice(0, Math.max(have.length, reveal.count)).map((hint) => hint.text);
-  return { hints: { ...stored.hints, [challenge.id]: texts }, solutions: stored.solutions };
+export function helpAction(
+  kind: "hint" | "solution",
+  inPractice: boolean,
+  progress: Pick<ServerOwnedProgress, "hintsOpened" | "solutionOpened" | "practiceRevealed">,
+  challengeId: string,
+  hintTotal: number
+): HelpAction {
+  if (kind === "hint") {
+    if (hintsSeen(progress, challengeId) >= Math.max(0, hintTotal)) return "already_seen";
+    return inPractice ? "practice_hint" : "record_hint";
+  }
+  if (solutionSeen(progress, challengeId)) return "already_seen";
+  return inPractice ? "practice_solution" : "record_solution";
 }

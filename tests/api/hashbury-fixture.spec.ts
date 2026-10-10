@@ -33,15 +33,29 @@ async function signIn(request: APIRequestContext, name: string) {
     run: (challengeId: string, source: string, mode: "run" | "submit" = "submit", packSlug = fixture.slug, extra: Record<string, unknown> = {}) =>
       request.post("/api/run", { headers, data: { source, packSlug, challengeId, mode, ...extra } }),
     progress: (data: Record<string, unknown>) => request.post("/api/progress", { headers, data }),
+    /** A reload: what GET /api/progress returns (the Notebook's source after a refresh). */
+    reload: async () => (await (await request.get("/api/progress", { headers })).json()) as { progress: Record<string, any>; revealed: { hints: Record<string, string[]>; solutions: Record<string, string> } },
+    /** An autosave: the browser's PUT of a draft, and the server's answer (it carries `revealed` too). */
+    autosave: async (challengeId: string) => {
+      const current = await read();
+      const response = await request.put("/api/progress", { headers, data: { progress: { savedCode: { [challengeId]: `# draft ${Date.now()}` }, savedCodeVersions: { [challengeId]: current.savedCodeVersions?.[challengeId] ?? 0 } } } });
+      expect(response.status()).toBe(200);
+      return (await response.json()) as { progress: Record<string, any>; revealed: { hints: Record<string, string[]>; solutions: Record<string, string> } };
+    },
+    party: (data: Record<string, unknown>) => request.post("/api/party", { headers, data }),
+    friends: (data?: Record<string, unknown>) => (data ? request.post("/api/friends", { headers, data }) : request.get("/api/friends", { headers })),
+    partyState: async () => (await (await request.get("/api/party", { headers })).json()),
     /** Server-owned state read back from the store: everything practice must leave untouched. */
     credited: async () => {
       const p = await read();
       return { cleared: p.cleared, rewards: p.rewards, reviews: p.reviews, activeDays: p.activeDays };
     },
+    /** The multiplier inputs (recorded help), and the free practice help kept beside them. */
     help: async () => {
       const p = await read();
       return { hintsOpened: p.hintsOpened, solutionOpened: p.solutionOpened };
-    }
+    },
+    practiceRevealed: async () => (await read()).practiceRevealed as { hints: Record<string, number>; solutions: Record<string, boolean> } | undefined
   };
 }
 
@@ -81,12 +95,14 @@ test("the fixture errand: locked questions are graded as practice and credit not
   expect(claimed.status()).toBe(400);
   expect(await me.credited()).toEqual(fresh);
 
-  // Help is open in practice and FREE (Eric, round 3): the text comes back, nothing is recorded.
+  // Help is open in practice, FREE and REMEMBERED (Eric, rounds 3 + 4): stored in practiceRevealed, never in the
+  // multiplier inputs.
   const helpBefore = await me.help();
-  const hint = await me.progress({ action: "open_hint", challengeId: BOSS });
+  const hint = await me.progress({ action: "open_hint", challengeId: BOSS, count: 99 });
   expect(hint.status()).toBe(200);
   const hintBody = await hint.json();
   expect(hintBody.practice).toBe(true);
+  expect(hintBody.recorded).toBe(false);
   expect(hintBody.missing).toEqual([A, B]);
   expect(hintBody.revealed.hints[BOSS]).toHaveLength(1);
   for (const id of [B, BOSS]) {
@@ -94,10 +110,21 @@ test("the fixture errand: locked questions are graded as practice and credit not
     expect(sol.status()).toBe(200);
     const solBody = await sol.json();
     expect(solBody.practice).toBe(true);
+    expect(solBody.recorded).toBe(false);
     expect(solBody.revealed.solutions[id]).toBe(solution(id));
   }
-  expect(await me.help(), "practice reveals are not stored").toEqual(helpBefore);
+  expect(await me.help(), "practice help is not a multiplier input").toEqual(helpBefore);
+  expect(await me.practiceRevealed()).toEqual({ hints: { [BOSS]: 1 }, solutions: { [B]: true, [BOSS]: true } });
   expect(await me.credited(), "help credits nothing").toEqual(fresh);
+  // It survives a reload and an autosave (both answers carry the text).
+  const reloaded = await me.reload();
+  expect(reloaded.revealed.hints[BOSS]).toHaveLength(1);
+  expect(reloaded.revealed.solutions[B]).toBe(solution(B));
+  expect(reloaded.revealed.solutions[BOSS]).toBe(solution(BOSS));
+  const saved = await me.autosave(BOSS);
+  expect(saved.revealed.solutions[BOSS], "an autosave response keeps the practice text").toBe(solution(BOSS));
+  expect(saved.revealed.hints[BOSS]).toHaveLength(1);
+  expect(saved.progress.practiceRevealed).toEqual({ hints: { [BOSS]: 1 }, solutions: { [B]: true, [BOSS]: true } });
 
   // A is open from the start: a wrong answer is graded and fails; the right one clears A and pays the pack's reward.
   const wrong = await (await me.run(A, "def say_one() -> int:\n    return 2\n")).json();
@@ -125,7 +152,18 @@ test("the fixture errand: locked questions are graded as practice and credit not
   expect(afterB.rewards.xp - afterA.rewards.xp).toBe(25);
   expect(afterB.rewards.gold - afterA.rewards.gold).toBe(8);
 
-  // Now unlocked: the same boss Submit counts, in full despite the practice hint and solution.
+  // Now unlocked: the help seen in practice is still there and still free (re-opening records nothing).
+  const unlockedView = await me.reload();
+  expect(unlockedView.revealed.hints[BOSS]).toHaveLength(1);
+  expect(unlockedView.revealed.solutions[BOSS]).toBe(solution(BOSS));
+  for (const action of ["open_hint", "open_solution"]) {
+    const again = await (await me.progress({ action, challengeId: BOSS })).json();
+    expect(again.practice, action).toBe(false);
+    expect(again.recorded, `${action}: seen in practice, free after the unlock`).toBe(false);
+  }
+  expect(await me.help()).toEqual(helpBefore);
+
+  // The same boss Submit counts, in full despite the practice hint and solution.
   const boss = await (await me.run(BOSS, solution(BOSS))).json();
   expect(boss.passed).toBe(true);
   expect(boss.practice).toBe(false);
@@ -153,14 +191,17 @@ test("existing regions: a Spun Vault quest before Old Bramblehorn is graded but 
   const locked = await expectPractice(await me.run(ledger, solutionIn(vault, ledger), "submit", vault.slug), [forest.boss.id], true);
   expect(locked.cases.length).toBeGreaterThan(0);
   expect(await me.credited(), "no clear, reward, review or streak day from a practice Submit").toEqual(fresh);
-  // Practice help on the locked ledger: free, not stored.
+  // Practice help on the locked ledger (3 hints): free and stored beside, not in, the multiplier inputs. A client
+  // `count` is ignored: one new hint per request, from the stored counts.
   const practiceSol = await (await me.progress({ action: "open_solution", challengeId: ledger })).json();
   expect(practiceSol.practice).toBe(true);
   expect(practiceSol.revealed.solutions[ledger]).toBe(solutionIn(vault, ledger));
-  const practiceHints = await (await me.progress({ action: "open_hint", challengeId: ledger, count: 3 })).json();
-  expect(practiceHints.revealed.hints[ledger]).toHaveLength(3);
+  expect((await (await me.progress({ action: "open_hint", challengeId: ledger, count: 3 })).json()).revealed.hints[ledger]).toHaveLength(1);
+  const practiceHints = await (await me.progress({ action: "open_hint", challengeId: ledger })).json();
+  expect(practiceHints.revealed.hints[ledger]).toHaveLength(2);
   expect((await me.help()).solutionOpened[ledger]).toBeUndefined();
   expect((await me.help()).hintsOpened[ledger]).toBeUndefined();
+  expect(await me.practiceRevealed()).toEqual({ hints: { [ledger]: 2 }, solutions: { [ledger]: true } });
 
   // The Forest's first quest is open from the start (not practice). Clear the Forest for real.
   for (const c of [...forest.quests, forest.boss]) {
@@ -170,7 +211,21 @@ test("existing regions: a Spun Vault quest before Old Bramblehorn is graded but 
   }
   expect((await me.credited()).cleared[ledger]).toBeUndefined();
 
-  // Unlocked now: the same Submit counts, in full despite the practice solution and hints.
+  // Unlocked: the practice help is still shown; the next hint is 3 (one past the 2 seen free) and IS recorded; the
+  // solution seen in practice stays free.
+  const afterUnlock = await me.reload();
+  expect(afterUnlock.revealed.hints[ledger]).toHaveLength(2);
+  expect(afterUnlock.revealed.solutions[ledger]).toBe(solutionIn(vault, ledger));
+  const newHint = await (await me.progress({ action: "open_hint", challengeId: ledger })).json();
+  expect(newHint.practice).toBe(false);
+  expect(newHint.recorded).toBe(true);
+  expect(newHint.revealed.hints[ledger]).toHaveLength(3);
+  expect((await me.help()).hintsOpened[ledger], "max(recorded 0, practice 2) + 1").toBe(3);
+  const seenSol = await (await me.progress({ action: "open_solution", challengeId: ledger })).json();
+  expect(seenSol.recorded).toBe(false);
+  expect((await me.help()).solutionOpened[ledger]).toBeUndefined();
+
+  // The same Submit counts, in full: the solution was seen only in practice (and this pack's hints cost no XP).
   const beforeLedger = await me.credited();
   const counted = await (await me.run(ledger, solutionIn(vault, ledger), "submit", vault.slug)).json();
   expect(counted.passed).toBe(true);
@@ -184,7 +239,8 @@ test("existing regions: a Spun Vault quest before Old Bramblehorn is graded but 
   // Help opened while UNLOCKED keeps today's multiplier: the seam's solution is recorded and halves its reward.
   const seam = vault.quests[1].id;
   const unlockedSol = await (await me.progress({ action: "open_solution", challengeId: seam })).json();
-  expect(unlockedSol.practice).toBeUndefined();
+  expect(unlockedSol.practice).toBe(false);
+  expect(unlockedSol.recorded).toBe(true);
   expect((await me.help()).solutionOpened[seam]).toBe(true);
   const assisted = await (await me.run(seam, solutionIn(vault, seam), "submit", vault.slug)).json();
   expect(assisted.passed).toBe(true);
@@ -214,4 +270,63 @@ test("across errands: errand 2's first quest is practice until errand 1's boss i
   expect(opened.passed).toBe(true);
   expect(opened.practice).toBe(false);
   expect(opened.reward).toMatchObject({ challengeId: first.id });
+});
+
+test("party boss: a member whose own campaign has the boss locked gets RECORDED help (no free help, then full party pay)", async ({ playwright, baseURL }) => {
+  test.setTimeout(120_000);
+  const forest = readPack("content/server/forest-of-patience-climbing-stairs.json");
+  const boss = forest.boss.id;
+  const stamp = Date.now() % 100000;
+  const [annName, benName] = [`Ann${stamp}`, `Ben${stamp}`];
+  // Two players, each with their own cookie jar.
+  const ctxA = await playwright.request.newContext({ baseURL });
+  const ctxB = await playwright.request.newContext({ baseURL });
+  try {
+    const ann = await signIn(ctxA, annName);
+    const ben = await signIn(ctxB, benName);
+
+    // Solo, Ben's Forest boss is locked: help on it is free practice help.
+    const solo = await (await ben.progress({ action: "open_hint", challengeId: boss })).json();
+    expect(solo.practice).toBe(true);
+    expect(solo.recorded).toBe(false);
+    expect((await ben.help()).hintsOpened[boss]).toBeUndefined();
+
+    // Friends, party, Forest questline started and every quest cleared by the party (the party-boss e2e's setup).
+    const code = (await (await ben.friends()).json()).friends.code;
+    await ann.friends({ action: "request", code });
+    const incoming = (await (await ben.friends()).json()).friends.incoming;
+    await ben.friends({ action: "accept", id: incoming[0].id });
+    const friends = (await (await ann.friends()).json()).friends.friends as Array<{ id: string; name: string }>;
+    await ann.party({ action: "invite", friend: friends.find((f) => f.name === benName)!.id });
+    const invite = (await ben.partyState()).party.incoming[0].id;
+    await ben.party({ action: "join", id: invite });
+    await ann.party({ action: "region", region: forest.slug });
+    await ben.party({ action: "ready", ready: true });
+    await ann.party({ action: "start", mode: "pick" });
+    await ann.party({ action: "pick", quest: forest.quests[0].id });
+    await ben.party({ action: "pick", quest: forest.quests[1].id });
+    for (const [p, q] of [[ann, forest.quests[0]], [ben, forest.quests[1]], [ann, forest.quests[2]]] as const) {
+      await p.party({ action: "claim", quest: q.id });
+      const run = await (await p.run(q.id, q.solution.code, "submit", forest.slug)).json();
+      expect(run.passed, q.id).toBe(true);
+    }
+    // A member's clears move the leader's world, not Ben's: the boss is still locked in his own campaign.
+    expect((await ben.credited()).cleared[boss]).toBeUndefined();
+
+    // In the party's region, the boss is the party boss: help is recorded (feeds grant_party_reward's multiplier).
+    const sol = await (await ben.progress({ action: "open_solution", challengeId: boss })).json();
+    expect(sol.practice, "the party boss is not practice for help").toBe(false);
+    expect(sol.recorded).toBe(true);
+    expect(sol.revealed.solutions[boss]).toBe(forest.boss.solution.code);
+    expect((await ben.help()).solutionOpened[boss], "recorded in the multiplier input").toBe(true);
+    expect((await ben.practiceRevealed())?.solutions?.[boss]).toBeUndefined();
+    // Hint 1 was seen free while solo (practice); the next hint, opened as the party boss, is hint 2 and is recorded.
+    const hintAgain = await (await ben.progress({ action: "open_hint", challengeId: boss })).json();
+    expect(hintAgain.recorded).toBe(true);
+    expect(hintAgain.revealed.hints[boss]).toHaveLength(2);
+    expect((await ben.help()).hintsOpened[boss]).toBe(2);
+  } finally {
+    await ctxA.dispose();
+    await ctxB.dispose();
+  }
 });

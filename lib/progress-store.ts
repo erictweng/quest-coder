@@ -14,6 +14,8 @@ import {
   normalizeProgress,
   recordActivity,
   recordHint,
+  recordPracticeHint,
+  recordPracticeSolution,
   recordSolution,
   serverOwned,
   unlockShop,
@@ -35,6 +37,9 @@ export type ProgressStore = {
   writeClient(userId: string, payload: unknown): Promise<StoredProgress>;
   recordHintOpened(userId: string, challengeId: string, hintTotal: number): Promise<StoredProgress>;
   recordSolutionOpened(userId: string, challengeId: string): Promise<StoredProgress>;
+  /** Practice help (question in practice): stored in `practiceRevealed`, never in the multiplier inputs. */
+  recordPracticeHint(userId: string, challengeId: string, hintTotal: number): Promise<StoredProgress>;
+  recordPracticeSolution(userId: string, challengeId: string): Promise<StoredProgress>;
   unlockShopPreview(userId: string): Promise<StoredProgress>;
   /** First-login choice (Tutorial Island or the Forest); only the first call counts. */
   chooseStart(userId: string, choice: StartChoice): Promise<StoredProgress>;
@@ -137,6 +142,14 @@ export class LocalProgressStore implements ProgressStore {
     return this.mutate(userId, (current) => ({ progress: recordSolution(current, challengeId), result: null })).progress;
   }
 
+  async recordPracticeHint(userId: string, challengeId: string, hintTotal: number): Promise<StoredProgress> {
+    return this.mutate(userId, (current) => ({ progress: recordPracticeHint(current, challengeId, hintTotal), result: null })).progress;
+  }
+
+  async recordPracticeSolution(userId: string, challengeId: string): Promise<StoredProgress> {
+    return this.mutate(userId, (current) => ({ progress: recordPracticeSolution(current, challengeId), result: null })).progress;
+  }
+
   async unlockShopPreview(userId: string): Promise<StoredProgress> {
     return this.mutate(userId, (current) => ({ progress: unlockShop(current), result: null })).progress;
   }
@@ -232,6 +245,16 @@ export class SupabaseProgressStore implements ProgressStore {
     return normalizeProgress(await this.rpc("quest_coder_record_solution", { p_user_id: userId, p_challenge_id: challengeId }));
   }
 
+  async recordPracticeHint(userId: string, challengeId: string, hintTotal: number): Promise<StoredProgress> {
+    // Migration 202610170001.
+    return normalizeProgress(await this.rpc("quest_coder_record_practice_hint", { p_user_id: userId, p_challenge_id: challengeId, p_hint_total: hintTotal }));
+  }
+
+  async recordPracticeSolution(userId: string, challengeId: string): Promise<StoredProgress> {
+    // Migration 202610170001.
+    return normalizeProgress(await this.rpc("quest_coder_record_practice_solution", { p_user_id: userId, p_challenge_id: challengeId }));
+  }
+
   async unlockShopPreview(userId: string): Promise<StoredProgress> {
     return normalizeProgress(await this.rpc("quest_coder_unlock_shop_preview", { p_user_id: userId }));
   }
@@ -304,6 +327,8 @@ export async function readServerProgress(userId: string) { return (await getProg
 export async function writeClientProgress(userId: string, payload: unknown) { return (await getProgressStore()).writeClient(userId, payload); }
 export async function recordHintOpened(userId: string, challengeId: string, hintTotal: number) { return (await getProgressStore()).recordHintOpened(userId, challengeId, hintTotal); }
 export async function recordSolutionOpened(userId: string, challengeId: string) { return (await getProgressStore()).recordSolutionOpened(userId, challengeId); }
+export async function recordPracticeHintOpened(userId: string, challengeId: string, hintTotal: number) { return (await getProgressStore()).recordPracticeHint(userId, challengeId, hintTotal); }
+export async function recordPracticeSolutionOpened(userId: string, challengeId: string) { return (await getProgressStore()).recordPracticeSolution(userId, challengeId); }
 export async function unlockShopPreview(userId: string) { return (await getProgressStore()).unlockShopPreview(userId); }
 export async function chooseStartOnce(userId: string, choice: StartChoice) { return (await getProgressStore()).chooseStart(userId, choice); }
 export async function recordRunActivity(userId: string, day: string) { return (await getProgressStore()).recordActivity(userId, day); }

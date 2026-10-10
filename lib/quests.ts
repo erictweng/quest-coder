@@ -9,6 +9,7 @@ import masquerade from "../content/server/tutorial-island-masquerade.json";
 import numerologyGoblin from "../content/server/tutorial-island-numerology-goblin.json";
 import type { GradingContract } from "./grading";
 import { missingRequirements, registryProblems, requiredQuestIds, type HashburyPackLike } from "./hashbury-errands";
+import { hintsSeen, solutionSeen, type ServerOwnedProgress } from "./progress";
 import { PACK_CHALLENGE_IDS } from "./run-contract";
 
 /**
@@ -162,15 +163,19 @@ export function publicTestPack(slug: string): Record<string, unknown> | null {
   return { ...pack, quests: pack.quests.map(project), boss: project(pack.boss) };
 }
 
-/** Hint text and solutions the player has already opened, keyed by challenge id. */
-export function revealedContent(progress: { hintsOpened: Record<string, number>; solutionOpened: Record<string, boolean> }) {
+/**
+ * Hint text and solutions the player has already seen, keyed by challenge id: recorded help (`hintsOpened` /
+ * `solutionOpened`) and practice help (`practiceRevealed`, free) together, so a reload, an autosave response or an
+ * unlock never hides text the player has seen. Hints shown = the larger of the two counts.
+ */
+export function revealedContent(progress: Pick<ServerOwnedProgress, "hintsOpened" | "solutionOpened" | "practiceRevealed">) {
   const hints: Record<string, string[]> = {};
   const solutions: Record<string, string> = {};
   for (const pack of registry().packs) {
     for (const challenge of [...pack.quests, pack.boss]) {
-      const opened = progress.hintsOpened[challenge.id] ?? 0;
+      const opened = hintsSeen(progress, challenge.id);
       if (opened > 0) hints[challenge.id] = (challenge.hints ?? []).slice(0, opened).map((hint) => hint.text);
-      if (progress.solutionOpened[challenge.id]) solutions[challenge.id] = challenge.solution.code;
+      if (solutionSeen(progress, challenge.id)) solutions[challenge.id] = challenge.solution.code;
     }
   }
   return { hints, solutions };
