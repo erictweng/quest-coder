@@ -1206,9 +1206,12 @@ export default function Home() {
               fireworks: regionArt(activePack.slug).fireworks,
               ...(hashburyN(activePack) !== null ? { hashbury: (() => {
                 const keysAfter = hashburyKeys(hbErrands, runResult.progress.cleared);
+                const keysBefore = hashburyKeys(hbErrands, { ...runResult.progress.cleared, [activePack.boss.id]: false });
                 const next = hashburyScene(activePack.boss.id)?.handoff.nextId;
-                const open = next && CHALLENGE_BY_ID[next] && hbVisible(next) ? CHALLENGE_BY_ID[next].title.replace(/^(Quest \d+|Boss):\s*/, "") : null;
-                return { plate: Math.max(1, keysAfter.plates), townKey: keysAfter.townKey, next: open };
+                // Same rule as the handoff button: name the next quest only when this player can actually open it.
+                const open = next && CHALLENGE_BY_ID[next] && hbVisible(next) && isUnlocked(CHALLENGE_BY_ID[next], { ...progress, cleared: runResult.progress.cleared }) ? CHALLENGE_BY_ID[next].title.replace(/^(Quest \d+|Boss):\s*/, "") : null;
+                // The Town Key is named on the clear that earns it (errand 8), like the payoff, not on every later boss.
+                return { plate: Math.max(1, keysAfter.plates), townKey: keysAfter.townKey && !keysBefore.townKey, next: open };
               })() } : {})
             });
           } else {
