@@ -42,3 +42,5 @@
 .mq-practice-result p { margin: 0; }
 .mq-practice-result__kicker { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--mq-gold); }
 .mq-practice-result button { justify-self: start; }
+/* The practice notice above the editor is for phones only (the combat log, with its own notice, is below there). */
+@media (min-width: 640px) { .mq-practice-phone { display: none; } }

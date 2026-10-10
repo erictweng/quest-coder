@@ -1782,7 +1782,7 @@ export default function Home() {
                   } : undefined}
                 />
                 {/* Phones: the combat log (with its notice) is below the editor, so practice is also said up here. */}
-                {userName && (isActiveLocked || resultPractice.practice) ? <p className="mq-notice-line mq-notice-line--gold sm:hidden" role="note" data-testid="practice-notice-phone"><PixelSprite name="lock" scale={2} /> <b>Practice:</b> {practiceNotice(practiceMissing, titleOfId).replace(/^Practice: /, "")}</p> : null}
+                {userName && (isActiveLocked || resultPractice.practice) ? <p className="mq-notice-line mq-notice-line--gold mq-practice-phone" role="note" data-testid="practice-notice-phone"><PixelSprite name="lock" scale={2} /> <b>Practice:</b> {practiceNotice(practiceMissing, titleOfId).replace(/^Practice: /, "")}</p> : null}
                 {activeQuestionCard ? <PhoneQuestionStrip key={activeChallenge.id} card={activeQuestionCard} /> : null}
                 {inPartyFight && party.state?.party ? (
                   <BossTogether partyId={party.state.party.id} myName={userName ?? "You"} onText={setCode} onLeft={() => { void party.refresh(); setSurface("hub"); }}
