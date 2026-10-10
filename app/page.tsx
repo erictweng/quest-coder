@@ -145,8 +145,13 @@ type ProgressState = {
 const E2E_TEST_PACKS: Pack[] = process.env.NEXT_PUBLIC_QUEST_CODER_E2E_FIXTURES === "1" && typeof window !== "undefined"
   ? (((window as unknown as Record<string, unknown>).__QUEST_CODER_TEST_PACKS__ as Pack[] | undefined) ?? []).filter((pack) => pack.status === "preview" && pack.slug.endsWith("-fixture"))
   : [];
-/** Every region, including "preview" ones that can only be opened by a direct link (/?quest=<id>). */
-const ALL_PACKS = [...(PUBLIC_PACKS as unknown as Pack[]), ...E2E_TEST_PACKS];
+/**
+ * Every region, including "preview" ones that can only be opened by a direct link (/?quest=<id>). In a fixture e2e
+ * build a test errand stands in for the registered errand with the same n (the server does the same: lib/quests.ts
+ * shadowedBy), so the fixture errands keep their own chain. Outside those builds E2E_TEST_PACKS is [] and nothing drops.
+ */
+const E2E_ERRAND_NS = new Set<number | undefined>(E2E_TEST_PACKS.map((pack) => (pack as Pack & { hashbury?: { n: number } }).hashbury?.n).filter((n) => n !== undefined));
+const ALL_PACKS = [...(PUBLIC_PACKS as unknown as Pack[]).filter((pack) => !E2E_ERRAND_NS.has((pack as Pack & { hashbury?: { n: number } }).hashbury?.n)), ...E2E_TEST_PACKS];
 /** Campaign regions (the map's region chain) and Tutorial Island's packs, which sit apart from that chain. */
 const { campaign: CAMPAIGN_PACKS, island: ISLAND_PACKS } = splitPacks(ALL_PACKS);
 /** Hashbury errand packs (`hashbury: { n }`) are Region 1 on the town map, never links in the region chain. */
