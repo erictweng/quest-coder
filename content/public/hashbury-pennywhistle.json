@@ -1,0 +1,618 @@
+{
+  "schemaVersion": "quest-pack.v0",
+  "id": "hashbury-pennywhistle",
+  "slug": "hashbury-pennywhistle",
+  "title": "Exact Change",
+  "status": "preview",
+  "hashbury": {
+    "n": 3
+  },
+  "metadata": {
+    "displayName": "Two Sum",
+    "shortDescription": "Help Old Pennywhistle with his price tags: matching pairs, price gaps, nearby repeats, and two items for exact change.",
+    "difficulty": "easy",
+    "sourceInspiredBy": "Two Sum",
+    "originalTextConfirmed": true,
+    "authors": [
+      "Eric Weng",
+      "Hermes"
+    ],
+    "createdAt": "2026-10-10T00:00:00.000Z",
+    "updatedAt": "2026-10-10T00:00:00.000Z",
+    "category": "Arrays & Hashing",
+    "topic": "Arrays & Hashing"
+  },
+  "story": {
+    "worldName": "Hashbury · Old Pennywhistle",
+    "premise": "Old Pennywhistle has kept the shop in Lane 7 since before coins were round. He sleeps with one eye open and insists on exact change, because change is how coins escape. The Saturday Rush is coming.",
+    "playerRole": "Hashbury's new clerk",
+    "dataMetaphor": "price tags on shelves",
+    "guide": "Old Pennywhistle",
+    "victoryText": "Two items, every last coin. Pennywhistle wakes up long enough to hand you his brass plate.",
+    "failureText": "The till doesn't balance. Replay the shelf and check which tags you remembered."
+  },
+  "concepts": [
+    "arrays_hashing",
+    "hash_map",
+    "counting",
+    "pairs",
+    "complement_lookup"
+  ],
+  "runtime": {
+    "language": "python",
+    "signature": "class Solution:\n    def twoSum(self, nums: List[int], target: int) -> List[int]:",
+    "entrypoint": "Solution().twoSum",
+    "importsAllowed": [],
+    "timeLimitMs": 2000,
+    "timelineEventCap": 3000
+  },
+  "scene": {
+    "type": "array",
+    "renderer": "hashbury-scene-v1",
+    "smallInputMode": "hashbury",
+    "visualTokens": {
+      "read": "look",
+      "target": "answer",
+      "node": "cubby"
+    },
+    "trackedVariables": [
+      "seen",
+      "counts",
+      "count",
+      "pairs",
+      "last",
+      "nums",
+      "target",
+      "k"
+    ],
+    "outcomeVisuals": {
+      "passed": "plate_polished",
+      "wrong_answer": "wrong_cubby",
+      "compile_error": "smudged_ledger",
+      "runtime_error": "dropped_parcel",
+      "over_budget": "town_clock_strikes",
+      "loop_guard": "lost_in_the_lanes",
+      "off_end_read": "past_the_town_wall"
+    }
+  },
+  "quests": [
+    {
+      "id": "hashbury-pennywhistle-1512",
+      "order": 1,
+      "title": "Pennywhistle's Matching Price Tags",
+      "brief": "Count every pair of shelves that carry the same price tag.",
+      "learningGoal": "Each new tag pairs with every equal tag already seen: add the running count, then bump it.",
+      "signature": "class Solution:\n    def numIdenticalPairs(self, nums: List[int]) -> int:",
+      "entrypoint": "Solution().numIdenticalPairs",
+      "starterCode": "class Solution:\n    def numIdenticalPairs(self, nums: List[int]) -> int:\n        pass\n",
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "three-twos",
+            "input": {
+              "nums": [
+                2,
+                2,
+                2
+              ]
+            },
+            "expected": 3
+          },
+          {
+            "id": "all-different",
+            "input": {
+              "nums": [
+                1,
+                2,
+                3
+              ]
+            },
+            "expected": 0
+          },
+          {
+            "id": "mixed",
+            "input": {
+              "nums": [
+                1,
+                2,
+                3,
+                1,
+                1,
+                3
+              ]
+            },
+            "expected": 4
+          }
+        ],
+        "replayCaseId": "three-twos"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 12,
+        "gold": 4
+      },
+      "difficulty": 1,
+      "problem": {
+        "statement": "Count all pairs of different positions that hold the same number.\n\nEach position holds one number. Choose two different positions with equal numbers to make a matching pair.\nCount each pair once, with the earlier position first. A position cannot pair with itself.\nYou are counting possibilities, not removing items: the same position may appear in different pairs.\nStop after considering the whole list. Return the total number of matching pairs, or 0 if there are none.\n\nInspired by LeetCode 1512, Number of Good Pairs; the wording here is our own.",
+        "gamifiedStatement": "Pennywhistle opens one eye. “Count the matching pairs; the other eye is resting.”",
+        "inputs": [
+          "`nums` is a list of 1 to 100 integers. Each number is from 1 to 100. In the shop picture, positions are shelves and numbers are prices."
+        ],
+        "output": "Return an `int`: the number of pairs, not a list of positions and not the number of matching items.",
+        "guarantees": [
+          "nums holds 1 to 100 integers, each from 1 to 100."
+        ],
+        "examples": [
+          {
+            "input": "numIdenticalPairs(nums=[2, 2, 2])",
+            "output": "3",
+            "explanation": "For `nums = [2, 2, 2]`, the matching position pairs are 0 with 1, 0 with 2, and 1 with 2. The first item adds 0 pairs, the next adds 1, and the last adds 2. Total: 3 pairs."
+          },
+          {
+            "input": "numIdenticalPairs(nums=[1, 2, 3])",
+            "output": "0",
+            "explanation": "No two shelves share a price."
+          },
+          {
+            "input": "numIdenticalPairs(nums=[1, 2, 3, 1, 1, 3])",
+            "output": "4",
+            "explanation": "Three shelves at 1 make 3 pairs, two shelves at 3 make 1: 4 in all."
+          }
+        ]
+      }
+    },
+    {
+      "id": "hashbury-pennywhistle-2006",
+      "order": 2,
+      "title": "The Price Gap Count",
+      "brief": "Count the pairs of shelves whose prices are exactly k apart.",
+      "learningGoal": "For each tag, the partners it needs are x - k and x + k; a tally of earlier tags counts them at once.",
+      "signature": "class Solution:\n    def countKDifference(self, nums: List[int], k: int) -> int:",
+      "entrypoint": "Solution().countKDifference",
+      "starterCode": "class Solution:\n    def countKDifference(self, nums: List[int], k: int) -> int:\n        pass\n",
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "gap-one",
+            "input": {
+              "nums": [
+                1,
+                2,
+                2
+              ],
+              "k": 1
+            },
+            "expected": 2
+          },
+          {
+            "id": "too-far",
+            "input": {
+              "nums": [
+                1,
+                3
+              ],
+              "k": 3
+            },
+            "expected": 0
+          },
+          {
+            "id": "gap-two",
+            "input": {
+              "nums": [
+                3,
+                2,
+                1,
+                5,
+                4
+              ],
+              "k": 2
+            },
+            "expected": 3
+          }
+        ],
+        "replayCaseId": "gap-one"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [
+          "hashbury-pennywhistle-1512"
+        ],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 15,
+        "gold": 5
+      },
+      "difficulty": 1,
+      "problem": {
+        "statement": "Count pairs of different positions whose numbers are exactly `k` apart.\n\nStart with the numbers in their given positions. Each position is a separate item, even when two numbers are equal.\nA pair counts when the larger number minus the smaller number equals `k`. The order of the two numbers does not matter.\nChoose two different positions. Count each pair once, not once in each order; a position may belong to several different pairs.\nAfter all possible pairs have been accounted for, return the count. Return zero when none qualify.\n\nInspired by LeetCode 2006, Count Number of Pairs With Absolute Difference K; the wording here is our own.",
+        "gamifiedStatement": "Pennywhistle separates two tags. “This price gap, exactly; I’m particular even when asleep.”",
+        "inputs": [
+          "`nums` is a list of 2 to 200 integers, each from 1 to 100. `k` is an integer from 1 to 99: the required difference between two numbers."
+        ],
+        "output": "Return an `int`: the number of qualifying position pairs, not the number of items or distinct price combinations.",
+        "guarantees": [
+          "nums holds 2 to 200 integers from 1 to 100.",
+          "k is from 1 to 99."
+        ],
+        "examples": [
+          {
+            "input": "countKDifference(nums=[1, 2, 2], k=1)",
+            "output": "2",
+            "explanation": "The 1 at position 0 pairs with the 2 at position 1 and with the 2 at position 2. Each gap is 1. The two 2s have gap 0, so they do not count. There are 2 pairs."
+          },
+          {
+            "input": "countKDifference(nums=[1, 3], k=3)",
+            "output": "0",
+            "explanation": "1 and 3 are only 2 apart."
+          },
+          {
+            "input": "countKDifference(nums=[3, 2, 1, 5, 4], k=2)",
+            "output": "3",
+            "explanation": "(3, 1), (3, 5) and (2, 4) are each 2 apart."
+          }
+        ]
+      }
+    },
+    {
+      "id": "hashbury-pennywhistle-219",
+      "order": 3,
+      "title": "The Nearby Repeat",
+      "brief": "Does any price repeat on two shelves at most k steps apart?",
+      "learningGoal": "Remember the latest position of each price; a repeat only needs checking against that one.",
+      "signature": "class Solution:\n    def containsNearbyDuplicate(self, nums: List[int], k: int) -> bool:",
+      "entrypoint": "Solution().containsNearbyDuplicate",
+      "starterCode": "class Solution:\n    def containsNearbyDuplicate(self, nums: List[int], k: int) -> bool:\n        pass\n",
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "near-fours",
+            "input": {
+              "nums": [
+                4,
+                7,
+                4,
+                4
+              ],
+              "k": 1
+            },
+            "expected": true
+          },
+          {
+            "id": "gap-three",
+            "input": {
+              "nums": [
+                1,
+                2,
+                3,
+                1
+              ],
+              "k": 3
+            },
+            "expected": true
+          },
+          {
+            "id": "too-far",
+            "input": {
+              "nums": [
+                1,
+                2,
+                3,
+                1,
+                2,
+                3
+              ],
+              "k": 2
+            },
+            "expected": false
+          }
+        ],
+        "replayCaseId": "near-fours"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [
+          "hashbury-pennywhistle-2006"
+        ],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 18,
+        "gold": 6
+      },
+      "difficulty": 2,
+      "problem": {
+        "statement": "Return whether the same number appears at two different positions no more than `k` steps apart.\n\nPositions start at zero and stay in the given order. Look for two different positions holding equal numbers.\nCount the steps from one position to the other, not the number of items between them. A gap equal to `k` is allowed.\nOne matching pair is enough for `True`; the pair need not be the earliest repeat. The same position cannot be used twice, even when `k` is zero.\nIf the list ends without a close enough pair, return `False`. The list can contain repeats that are too far apart.\n\nInspired by LeetCode 219, Contains Duplicate II; the wording here is our own.",
+        "gamifiedStatement": "Pennywhistle squints at his list. “A nearby repeat, or did I dream that?”",
+        "inputs": [
+          "`nums` is a list of 1 to 100,000 integers, each from -1,000,000,000 to 1,000,000,000. `k` is an integer from 0 to 100,000: the largest allowed distance between positions."
+        ],
+        "output": "Return a `bool`: `True` if a qualifying pair exists, otherwise `False`. Do not return its positions.",
+        "guarantees": [
+          "nums holds 1 to 100,000 integers from -1,000,000,000 to 1,000,000,000.",
+          "k is from 0 to 100,000."
+        ],
+        "examples": [
+          {
+            "input": "containsNearbyDuplicate(nums=[4, 7, 4, 4], k=1)",
+            "output": "True",
+            "explanation": "The 4s at positions 0 and 2 are 2 steps apart, too far for a limit of 1. The 4s at positions 2 and 3 are 1 step apart, so the answer is `True`."
+          },
+          {
+            "input": "containsNearbyDuplicate(nums=[1, 2, 3, 1], k=3)",
+            "output": "True",
+            "explanation": "The two 1s are exactly 3 steps apart, which is allowed."
+          },
+          {
+            "input": "containsNearbyDuplicate(nums=[1, 2, 3, 1, 2, 3], k=2)",
+            "output": "False",
+            "explanation": "Every repeat is 3 steps apart, one more than k."
+          }
+        ]
+      }
+    }
+  ],
+  "boss": {
+    "id": "boss-pennywhistle-1",
+    "order": 4,
+    "title": "Exact Change",
+    "brief": "Find the two shelves whose prices add up to exactly the coins in your purse.",
+    "learningGoal": "For each price, the partner you need is target - price; a dictionary of earlier prices finds it in one step.",
+    "signature": "class Solution:\n    def twoSum(self, nums: List[int], target: int) -> List[int]:",
+    "entrypoint": "Solution().twoSum",
+    "starterCode": "class Solution:\n    def twoSum(self, nums: List[int], target: int) -> List[int]:\n        pass\n",
+    "hints": [
+      {
+        "id": "h1",
+        "cost": "free"
+      },
+      {
+        "id": "h2",
+        "cost": "free"
+      },
+      {
+        "id": "h3",
+        "cost": "free"
+      }
+    ],
+    "tests": {
+      "run": [
+        {
+          "id": "nine-coins",
+          "input": {
+            "nums": [
+              2,
+              7,
+              4
+            ],
+            "target": 9
+          },
+          "expected": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "middle-pair",
+          "input": {
+            "nums": [
+              3,
+              2,
+              4
+            ],
+            "target": 6
+          },
+          "expected": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "same-price",
+          "input": {
+            "nums": [
+              3,
+              3
+            ],
+            "target": 6
+          },
+          "expected": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "credits",
+          "input": {
+            "nums": [
+              -1,
+              -2,
+              -3,
+              -4,
+              -5
+            ],
+            "target": -8
+          },
+          "expected": [
+            2,
+            4
+          ]
+        }
+      ],
+      "replayCaseId": "nine-coins"
+    },
+    "budget": {
+      "enabled": false
+    },
+    "unlock": {
+      "requiresQuestIds": [
+        "hashbury-pennywhistle-1512",
+        "hashbury-pennywhistle-2006",
+        "hashbury-pennywhistle-219"
+      ],
+      "requiresPassed": true
+    },
+    "rewards": {
+      "xp": 105,
+      "gold": 35,
+      "shards": 1
+    },
+    "difficulty": 3,
+    "problem": {
+      "statement": "Return two different positions whose numbers add up to `target`.\n\nPositions start at zero. Choose exactly two different positions; their values must add to `target` exactly.\nEqual values at different positions may be chosen, but the same item cannot be chosen twice. There is exactly one valid pair.\nReturn the two positions, in either order, as soon as you have found the pair. Do not return the prices or their sum.\nThe list can have ten thousand items. Comparing every pair is too slow for Submit; finish within the time limit.\n\nInspired by LeetCode 1, Two Sum; the wording here is our own.",
+      "gamifiedStatement": "Pennywhistle wakes at the till. “Two things, every last coin; change is how coins escape.”",
+      "inputs": [
+        "`nums` is a list of 2 to 10,000 integers, each from -1,000,000,000 to 1,000,000,000. `target` is an integer in the same range: the required sum. Exactly one pair of different positions works. Negative tags represent shop credits; zero is free."
+      ],
+      "output": "Return a list of two `int` positions, counted from zero. Return positions, not values. Either order is valid.",
+      "guarantees": [
+        "nums holds 2 to 10,000 integers from -1,000,000,000 to 1,000,000,000.",
+        "Exactly one pair of different positions works.",
+        "Either order of the two positions is accepted.",
+        "Submit includes 10,000 shelves, so comparing every pair runs out of time."
+      ],
+      "examples": [
+        {
+          "input": "twoSum(nums=[2, 7, 4], target=9)",
+          "output": "[0, 1]",
+          "explanation": "Position 0 holds 2 and position 1 holds 7. Their sum is 9, so return the positions `[0, 1]`. The 4 is not needed."
+        },
+        {
+          "input": "twoSum(nums=[3, 2, 4], target=6)",
+          "output": "[1, 2]",
+          "explanation": "2 + 4 = 6; using the 3 twice is not allowed."
+        },
+        {
+          "input": "twoSum(nums=[3, 3], target=6)",
+          "output": "[0, 1]",
+          "explanation": "Two different shelves with the same price."
+        },
+        {
+          "input": "twoSum(nums=[-1, -2, -3, -4, -5], target=-8)",
+          "output": "[2, 4]",
+          "explanation": "-3 + -5 = -8: negative tags are shop credits."
+        }
+      ]
+    },
+    "grading": {
+      "comparator": "unordered_pair"
+    }
+  },
+  "review": {
+    "enabled": true,
+    "defaultSchedule": [
+      1,
+      3,
+      7,
+      14,
+      30
+    ],
+    "variants": [],
+    "rules": {
+      "failedReviewIntervalDays": 1,
+      "solutionAssistedIntervalDays": 1,
+      "heavyHintMaxIntervalDays": 3,
+      "snoozeAllowed": true
+    }
+  },
+  "rewards": {
+    "questline": {
+      "xp": 150,
+      "gold": 50,
+      "questShare": 0.3
+    },
+    "skill": {
+      "id": "arrays-hashing",
+      "name": "Arrays & Hashing"
+    },
+    "xp": {
+      "solutionAssistedMultiplier": 0.5
+    },
+    "currency": {
+      "gold": {
+        "name": "Gold"
+      },
+      "shards": {
+        "name": "Shards",
+        "bossOnly": true
+      },
+      "shopEnabled": false
+    }
+  },
+  "validation": {
+    "referenceMustPass": true,
+    "linearScanShouldFailBudget": false,
+    "requiredOutcomeFixtures": [
+      "passed",
+      "wrong_answer",
+      "compile_error",
+      "runtime_error",
+      "loop_guard",
+      "off_end_read"
+    ],
+    "maxTimelineEvents": 3000,
+    "originalTextChecklist": {
+      "noCopiedProblemStatement": true,
+      "originalStory": true,
+      "noRealGameCharactersArtLogosMapsOrUi": true
+    },
+    "visualQualityChecklist": {
+      "lineMovementVisible": true,
+      "pointerMovementVisible": true,
+      "sceneMetaphorOriginal": true,
+      "outcomeVisualsDistinct": true
+    }
+  }
+}

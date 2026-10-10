@@ -13,7 +13,8 @@ export const PACK_CHALLENGE_IDS: Readonly<Record<string, readonly string[]>> = {
   "tutorial-island-masquerade": ["masq-mirror-spell", "masq-how-many-dukes", "masq-tally-book", "masq-every-letter", "masq-one-of-a-kind", "boss-prize-originality"],
   "tutorial-island-numerology-goblin": ["goblin-peek-last-coin", "goblin-snip", "goblin-digit-stew", "goblin-tax-form", "goblin-digits-divide", "boss-shrinking-spell"],
   "hashbury-bramble": ["hashbury-bramble-771", "hashbury-bramble-1832", "hashbury-bramble-2351", "boss-bramble-217"],
-  "hashbury-fizzwick": ["hashbury-fizzwick-1941", "hashbury-fizzwick-387", "hashbury-fizzwick-383", "boss-fizzwick-242"]
+  "hashbury-fizzwick": ["hashbury-fizzwick-1941", "hashbury-fizzwick-387", "hashbury-fizzwick-383", "boss-fizzwick-242"],
+  "hashbury-pennywhistle": ["hashbury-pennywhistle-1512", "hashbury-pennywhistle-2006", "hashbury-pennywhistle-219", "boss-pennywhistle-1"]
 };
 
 export type RunMode = "run" | "submit";

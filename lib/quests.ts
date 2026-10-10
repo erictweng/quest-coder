@@ -9,6 +9,7 @@ import masquerade from "../content/server/tutorial-island-masquerade.json";
 import numerologyGoblin from "../content/server/tutorial-island-numerology-goblin.json";
 import hashburyBramble from "../content/server/hashbury-bramble.json";
 import hashburyFizzwick from "../content/server/hashbury-fizzwick.json";
+import hashburyPennywhistle from "../content/server/hashbury-pennywhistle.json";
 import type { GradingContract } from "./grading";
 import { errandNumber, missingRequirements, registryProblems, requiredQuestIds, type HashburyPackLike } from "./hashbury-errands";
 import { hintsSeen, solutionSeen, type ServerOwnedProgress } from "./progress";
@@ -57,8 +58,11 @@ export type QuestChallenge = {
   grading?: GradingContract;
 };
 
-/** Server-side packs, same regions and order as lib/public-packs.ts (Hashbury errand packs go last, in errand order). */
-const SERVER_PACKS: QuestPack[] = [forestOfPatience, spunVault, royalJoust, pickyDragon, wobblesworth, masquerade, numerologyGoblin, hashburyBramble, hashburyFizzwick];
+/**
+ * Server-side packs, same regions and order as lib/public-packs.ts (Hashbury errand packs go last, in errand order).
+ * Errand packs are cast: JSON imports widen a `grading` comparator to `string` (the pack tests check its value).
+ */
+const SERVER_PACKS: QuestPack[] = [forestOfPatience, spunVault, royalJoust, pickyDragon, wobblesworth, masquerade, numerologyGoblin, hashburyBramble as QuestPack, hashburyFizzwick as QuestPack, hashburyPennywhistle as QuestPack];
 
 /**
  * Test-only packs (e2e/API tests): every `*.json` server pack in the absolute folder(s) this variable names (several

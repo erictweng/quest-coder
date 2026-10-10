@@ -3540,6 +3540,429 @@
     },
     {
       "schemaVersion": "quest-private-pack.v1",
+      "slug": "hashbury-pennywhistle",
+      "runtime": {
+        "timeLimitMs": 2000,
+        "timelineEventCap": 3000
+      },
+      "challenges": [
+        {
+          "id": "hashbury-pennywhistle-1512",
+          "entrypoint": "Solution().numIdenticalPairs",
+          "budget": {
+            "enabled": false
+          },
+          "signature": "class Solution:\n    def numIdenticalPairs(self, nums: List[int]) -> int:",
+          "tests": {
+            "run": [
+              {
+                "id": "three-twos",
+                "input": {
+                  "nums": [
+                    2,
+                    2,
+                    2
+                  ]
+                },
+                "expected": 3
+              },
+              {
+                "id": "all-different",
+                "input": {
+                  "nums": [
+                    1,
+                    2,
+                    3
+                  ]
+                },
+                "expected": 0
+              },
+              {
+                "id": "mixed",
+                "input": {
+                  "nums": [
+                    1,
+                    2,
+                    3,
+                    1,
+                    1,
+                    3
+                  ]
+                },
+                "expected": 4
+              }
+            ],
+            "submit": [
+              {
+                "id": "three-twos",
+                "input": {
+                  "nums": [
+                    2,
+                    2,
+                    2
+                  ]
+                },
+                "expected": 3
+              },
+              {
+                "id": "all-different",
+                "input": {
+                  "nums": [
+                    1,
+                    2,
+                    3
+                  ]
+                },
+                "expected": 0
+              },
+              {
+                "id": "mixed",
+                "input": {
+                  "nums": [
+                    1,
+                    2,
+                    3,
+                    1,
+                    1,
+                    3
+                  ]
+                },
+                "expected": 4
+              }
+            ],
+            "replayCaseId": "three-twos"
+          }
+        },
+        {
+          "id": "hashbury-pennywhistle-2006",
+          "entrypoint": "Solution().countKDifference",
+          "budget": {
+            "enabled": false
+          },
+          "signature": "class Solution:\n    def countKDifference(self, nums: List[int], k: int) -> int:",
+          "tests": {
+            "run": [
+              {
+                "id": "gap-one",
+                "input": {
+                  "nums": [
+                    1,
+                    2,
+                    2
+                  ],
+                  "k": 1
+                },
+                "expected": 2
+              },
+              {
+                "id": "too-far",
+                "input": {
+                  "nums": [
+                    1,
+                    3
+                  ],
+                  "k": 3
+                },
+                "expected": 0
+              },
+              {
+                "id": "gap-two",
+                "input": {
+                  "nums": [
+                    3,
+                    2,
+                    1,
+                    5,
+                    4
+                  ],
+                  "k": 2
+                },
+                "expected": 3
+              }
+            ],
+            "submit": [
+              {
+                "id": "gap-one",
+                "input": {
+                  "nums": [
+                    1,
+                    2,
+                    2
+                  ],
+                  "k": 1
+                },
+                "expected": 2
+              },
+              {
+                "id": "too-far",
+                "input": {
+                  "nums": [
+                    1,
+                    3
+                  ],
+                  "k": 3
+                },
+                "expected": 0
+              },
+              {
+                "id": "gap-two",
+                "input": {
+                  "nums": [
+                    3,
+                    2,
+                    1,
+                    5,
+                    4
+                  ],
+                  "k": 2
+                },
+                "expected": 3
+              }
+            ],
+            "replayCaseId": "gap-one"
+          }
+        },
+        {
+          "id": "hashbury-pennywhistle-219",
+          "entrypoint": "Solution().containsNearbyDuplicate",
+          "budget": {
+            "enabled": false
+          },
+          "signature": "class Solution:\n    def containsNearbyDuplicate(self, nums: List[int], k: int) -> bool:",
+          "tests": {
+            "run": [
+              {
+                "id": "near-fours",
+                "input": {
+                  "nums": [
+                    4,
+                    7,
+                    4,
+                    4
+                  ],
+                  "k": 1
+                },
+                "expected": true
+              },
+              {
+                "id": "gap-three",
+                "input": {
+                  "nums": [
+                    1,
+                    2,
+                    3,
+                    1
+                  ],
+                  "k": 3
+                },
+                "expected": true
+              },
+              {
+                "id": "too-far",
+                "input": {
+                  "nums": [
+                    1,
+                    2,
+                    3,
+                    1,
+                    2,
+                    3
+                  ],
+                  "k": 2
+                },
+                "expected": false
+              }
+            ],
+            "submit": [
+              {
+                "id": "near-fours",
+                "input": {
+                  "nums": [
+                    4,
+                    7,
+                    4,
+                    4
+                  ],
+                  "k": 1
+                },
+                "expected": true
+              },
+              {
+                "id": "gap-three",
+                "input": {
+                  "nums": [
+                    1,
+                    2,
+                    3,
+                    1
+                  ],
+                  "k": 3
+                },
+                "expected": true
+              },
+              {
+                "id": "too-far",
+                "input": {
+                  "nums": [
+                    1,
+                    2,
+                    3,
+                    1,
+                    2,
+                    3
+                  ],
+                  "k": 2
+                },
+                "expected": false
+              }
+            ],
+            "replayCaseId": "near-fours"
+          }
+        },
+        {
+          "id": "boss-pennywhistle-1",
+          "entrypoint": "Solution().twoSum",
+          "budget": {
+            "enabled": false
+          },
+          "grading": {
+            "comparator": "unordered_pair"
+          },
+          "signature": "class Solution:\n    def twoSum(self, nums: List[int], target: int) -> List[int]:",
+          "tests": {
+            "run": [
+              {
+                "id": "nine-coins",
+                "input": {
+                  "nums": [
+                    2,
+                    7,
+                    4
+                  ],
+                  "target": 9
+                },
+                "expected": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": "middle-pair",
+                "input": {
+                  "nums": [
+                    3,
+                    2,
+                    4
+                  ],
+                  "target": 6
+                },
+                "expected": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "id": "same-price",
+                "input": {
+                  "nums": [
+                    3,
+                    3
+                  ],
+                  "target": 6
+                },
+                "expected": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": "credits",
+                "input": {
+                  "nums": [
+                    -1,
+                    -2,
+                    -3,
+                    -4,
+                    -5
+                  ],
+                  "target": -8
+                },
+                "expected": [
+                  2,
+                  4
+                ]
+              }
+            ],
+            "submit": [
+              {
+                "id": "nine-coins",
+                "input": {
+                  "nums": [
+                    2,
+                    7,
+                    4
+                  ],
+                  "target": 9
+                },
+                "expected": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": "middle-pair",
+                "input": {
+                  "nums": [
+                    3,
+                    2,
+                    4
+                  ],
+                  "target": 6
+                },
+                "expected": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "id": "same-price",
+                "input": {
+                  "nums": [
+                    3,
+                    3
+                  ],
+                  "target": 6
+                },
+                "expected": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "id": "credits",
+                "input": {
+                  "nums": [
+                    -1,
+                    -2,
+                    -3,
+                    -4,
+                    -5
+                  ],
+                  "target": -8
+                },
+                "expected": [
+                  2,
+                  4
+                ]
+              }
+            ],
+            "replayCaseId": "nine-coins"
+          }
+        }
+      ]
+    },
+    {
+      "schemaVersion": "quest-private-pack.v1",
       "slug": "hashbury-fixture",
       "runtime": {
         "timeLimitMs": 2000,
