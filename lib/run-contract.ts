@@ -18,7 +18,8 @@ export const PACK_CHALLENGE_IDS: Readonly<Record<string, readonly string[]>> = {
   "hashbury-quill": ["hashbury-quill-2273", "hashbury-quill-1282", "boss-quill-49"],
   "hashbury-marta": ["hashbury-marta-169", "hashbury-marta-1051", "hashbury-marta-1207", "boss-marta-347"],
   "hashbury-coo": ["hashbury-coo-1678", "hashbury-coo-1309", "boss-coo-271"],
-  "hashbury-pepperpot": ["hashbury-pepperpot-1822", "hashbury-pepperpot-1480", "hashbury-pepperpot-724", "boss-pepperpot-238"]
+  "hashbury-pepperpot": ["hashbury-pepperpot-1822", "hashbury-pepperpot-1480", "hashbury-pepperpot-724", "boss-pepperpot-238"],
+  "hashbury-rosalind": ["hashbury-rosalind-867", "hashbury-rosalind-566", "hashbury-rosalind-2133", "boss-rosalind-36"]
 };
 
 export type RunMode = "run" | "submit";

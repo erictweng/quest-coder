@@ -1,0 +1,995 @@
+{
+  "schemaVersion": "quest-pack.v0",
+  "id": "hashbury-rosalind",
+  "slug": "hashbury-rosalind",
+  "title": "The Queen's Flower Garden",
+  "status": "preview",
+  "hashbury": {
+    "n": 8
+  },
+  "metadata": {
+    "displayName": "Valid Sudoku",
+    "shortDescription": "Tend Rosalind's grids in the Queen's Garden: turn them, reshape them, check them, and check the Queen's flower plan.",
+    "difficulty": "medium",
+    "sourceInspiredBy": "Valid Sudoku",
+    "originalTextConfirmed": true,
+    "authors": [
+      "Eric Weng",
+      "Hermes"
+    ],
+    "createdAt": "2026-10-10T00:00:00.000Z",
+    "updatedAt": "2026-10-10T00:00:00.000Z",
+    "category": "Arrays & Hashing",
+    "topic": "Arrays & Hashing"
+  },
+  "story": {
+    "worldName": "Hashbury · Rosalind",
+    "premise": "Rosalind is head gardener to the Queen, in Lane 0. The Queen's new flower plan must have no flower type twice in any row, column or 3-by-3 bed, and the plan is only half planted. Both roses blame each other.",
+    "playerRole": "Hashbury's new clerk",
+    "dataMetaphor": "grids of plots and seedlings",
+    "guide": "Rosalind",
+    "victoryText": "The plan passes every rule. Rosalind clips her brass plate to your key, and the Queen endorses your Town Key.",
+    "failureText": "A flower breaks a rule nobody checked. Replay the grid and check every row, column and bed."
+  },
+  "concepts": [
+    "arrays_hashing",
+    "matrices",
+    "hash_set",
+    "row_column_box"
+  ],
+  "runtime": {
+    "language": "python",
+    "signature": "class Solution:\n    def isValidSudoku(self, board: list[list[str]]) -> bool:",
+    "entrypoint": "Solution().isValidSudoku",
+    "importsAllowed": [],
+    "timeLimitMs": 2000,
+    "timelineEventCap": 3000
+  },
+  "scene": {
+    "type": "array",
+    "renderer": "hashbury-scene-v1",
+    "smallInputMode": "hashbury",
+    "visualTokens": {
+      "read": "look",
+      "target": "answer",
+      "node": "cubby"
+    },
+    "trackedVariables": [
+      "out",
+      "rows",
+      "cols",
+      "boxes",
+      "seen",
+      "cells",
+      "matrix",
+      "mat",
+      "board",
+      "r",
+      "c"
+    ],
+    "outcomeVisuals": {
+      "passed": "plate_polished",
+      "wrong_answer": "wrong_cubby",
+      "compile_error": "smudged_ledger",
+      "runtime_error": "dropped_parcel",
+      "over_budget": "town_clock_strikes",
+      "loop_guard": "lost_in_the_lanes",
+      "off_end_read": "past_the_town_wall"
+    }
+  },
+  "quests": [
+    {
+      "id": "hashbury-rosalind-867",
+      "order": 1,
+      "title": "Read Down, Write Across",
+      "brief": "Read the grid down each column and write each column out as a new row.",
+      "learningGoal": "A transpose swaps the indices: new[c][r] = old[r][c], so the new grid is cols × rows.",
+      "signature": "class Solution:\n    def transpose(self, matrix: list[list[int]]) -> list[list[int]]:",
+      "entrypoint": "Solution().transpose",
+      "starterCode": "class Solution:\n    def transpose(self, matrix: list[list[int]]) -> list[list[int]]:\n        pass\n",
+      "hints": [
+        {
+          "id": "h1",
+          "text": "How many rows does the new grid have, and where does old[r][c] end up?",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "Build one new row per old column: walk down that column from the top row to the bottom.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "[[matrix[r][c] for r in range(rows)] for c in range(cols)].",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "class Solution:\n    def transpose(self, matrix: list[list[int]]) -> list[list[int]]:\n        rows, cols = len(matrix), len(matrix[0])\n        out = []\n        for c in range(cols):\n            new_row = []\n            for r in range(rows):\n                new_row.append(matrix[r][c])\n            out.append(new_row)\n        return out\n",
+        "explanation": "Each old column, read top to bottom, becomes one new row, working left to right. That puts old[r][c] at new[c][r], so a rows × cols grid becomes cols × rows and every label is copied once.",
+        "complexity": {
+          "time": "O(rows × cols)",
+          "space": "O(rows × cols) for the answer"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "two-by-three",
+            "input": {
+              "matrix": [
+                [
+                  1,
+                  2,
+                  3
+                ],
+                [
+                  4,
+                  5,
+                  6
+                ]
+              ]
+            },
+            "expected": [
+              [
+                1,
+                4
+              ],
+              [
+                2,
+                5
+              ],
+              [
+                3,
+                6
+              ]
+            ]
+          },
+          {
+            "id": "one-plot",
+            "input": {
+              "matrix": [
+                [
+                  7
+                ]
+              ]
+            },
+            "expected": [
+              [
+                7
+              ]
+            ]
+          },
+          {
+            "id": "one-column",
+            "input": {
+              "matrix": [
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                [
+                  3
+                ]
+              ]
+            },
+            "expected": [
+              [
+                1,
+                2,
+                3
+              ]
+            ]
+          }
+        ],
+        "replayCaseId": "two-by-three"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 25,
+        "gold": 8
+      },
+      "difficulty": 2,
+      "problem": {
+        "statement": "Make a new grid whose rows are the old grid's columns. Keep the top-to-bottom order of each old column as the left-to-right order of its new row.\n\nStart with the leftmost column of the given rectangular grid. Read its numbers from top to bottom, because that order must be kept.\nThose numbers form the first row of the new grid. Each next old column becomes the next new row, working left to right.\nStop after the last old column. Return all the new rows; do not sort, reverse or turn the grid like a wheel.\n\nInspired by LeetCode 867, Transpose Matrix; the wording here is our own.",
+        "gamifiedStatement": "Rosalind straightens her clipboard. “Read down, write across; leave the roses out of it.”",
+        "inputs": [
+          "`matrix` is a nonempty list of equally long lists of integers. It has 1 to 1,000 rows and 1 to 1,000 columns, with at most 100,000 cells altogether. Each cell is from -1,000,000,000 to 1,000,000,000. A cell is a plot label, not a flower count."
+        ],
+        "output": "Return a `list[list[int]]`. Its row count equals the old column count, and its column count equals the old row count. No labels are lost or added.",
+        "guarantees": [
+          "matrix has 1 to 1,000 rows and 1 to 1,000 columns, at most 100,000 cells, all rows equally long.",
+          "Each cell is from -1,000,000,000 to 1,000,000,000.",
+          "Return lists, not tuples."
+        ],
+        "examples": [
+          {
+            "input": "transpose(matrix=[[1, 2, 3], [4, 5, 6]])",
+            "output": "[[1, 4], [2, 5], [3, 6]]",
+            "explanation": "The old columns read 1, 4; then 2, 5; then 3, 6. These become the new rows 1, 4; then 2, 5; then 3, 6. The grid changes from 2 rows and 3 columns to 3 rows and 2 columns."
+          },
+          {
+            "input": "transpose(matrix=[[7]])",
+            "output": "[[7]]",
+            "explanation": "A single plot stays where it is."
+          },
+          {
+            "input": "transpose(matrix=[[1], [2], [3]])",
+            "output": "[[1, 2, 3]]",
+            "explanation": "One column of three becomes one row of three."
+          }
+        ]
+      }
+    },
+    {
+      "id": "hashbury-rosalind-566",
+      "order": 2,
+      "title": "Rosalind’s New Seedling Tray",
+      "brief": "Refill the seedlings into r rows of c, in reading order, or hand back the tray if they don't fit exactly.",
+      "learningGoal": "Index arithmetic: the k-th seedling in reading order goes to row k // c, column k % c.",
+      "signature": "class Solution:\n    def matrixReshape(self, mat: list[list[int]], r: int, c: int) -> list[list[int]]:",
+      "entrypoint": "Solution().matrixReshape",
+      "starterCode": "class Solution:\n    def matrixReshape(self, mat: list[list[int]], r: int, c: int) -> list[list[int]]:\n        pass\n",
+      "hints": [
+        {
+          "id": "h1",
+          "text": "When does the new tray hold exactly the same number of seedlings as the old one?",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "If r × c differs from rows × cols, return mat unchanged. Otherwise read the seedlings left to right, top to bottom.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Flatten into one list, then cut it into rows of c: cells[i * c:(i + 1) * c] for each i in range(r).",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "class Solution:\n    def matrixReshape(self, mat: list[list[int]], r: int, c: int) -> list[list[int]]:\n        rows, cols = len(mat), len(mat[0])\n        if rows * cols != r * c:\n            return mat\n        out = [[0] * c for _ in range(r)]\n        for k in range(rows * cols):\n            out[k // c][k % c] = mat[k // cols][k % cols]\n        return out\n",
+        "explanation": "Numbering the seedlings 0, 1, 2… in reading order, seedling k sits at mat[k // cols][k % cols] and belongs at out[k // c][k % c]. When the space counts differ, the original grid is returned untouched.",
+        "complexity": {
+          "time": "O(rows × cols)",
+          "space": "O(r × c) for the answer"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "one-long-row",
+            "input": {
+              "mat": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  3,
+                  4
+                ]
+              ],
+              "r": 1,
+              "c": 4
+            },
+            "expected": [
+              [
+                1,
+                2,
+                3,
+                4
+              ]
+            ]
+          },
+          {
+            "id": "does-not-fit",
+            "input": {
+              "mat": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  3,
+                  4
+                ]
+              ],
+              "r": 2,
+              "c": 4
+            },
+            "expected": [
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          },
+          {
+            "id": "three-rows",
+            "input": {
+              "mat": [
+                [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6
+                ]
+              ],
+              "r": 3,
+              "c": 2
+            },
+            "expected": [
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                5,
+                6
+              ]
+            ]
+          }
+        ],
+        "replayCaseId": "one-long-row"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [
+          "hashbury-rosalind-867"
+        ],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 30,
+        "gold": 10
+      },
+      "difficulty": 2,
+      "problem": {
+        "statement": "Put the numbers into the requested number of rows and columns, keeping their reading order; if they will not fit exactly, return the original grid.\n\nRead the original grid left to right across each row, starting at the top. Keep every number, including repeats.\nThe new grid must have exactly `r` rows with exactly `c` numbers in each row. Do not add, remove, or reorder numbers.\nIf the old and new grids have different numbers of spaces, return the original grid instead. There would be too many seedlings or empty spaces.\nOtherwise fill the new rows in that same reading order. Stop after the last number and return the whole new grid.\n\nInspired by LeetCode 566, Reshape the Matrix; the wording here is our own.",
+        "gamifiedStatement": "Rosalind taps the tray. “Same seedlings, new rows; no rose gets an extra seat.”",
+        "inputs": [
+          "`mat` is a rectangular list of integer lists, with 1 to 100 rows and 1 to 100 columns; each value is from -1000 to 1000. `r` and `c` are integers from 1 to 300 giving the requested rows and columns."
+        ],
+        "output": "Return a list of integer lists, not a flat list or a success flag. If the requested shape cannot hold exactly the supplied numbers, return the original grid values and shape.",
+        "guarantees": [
+          "mat has 1 to 100 rows and 1 to 100 columns of values from -1000 to 1000.",
+          "r and c are from 1 to 300."
+        ],
+        "examples": [
+          {
+            "input": "matrixReshape(mat=[[1, 2], [3, 4]], r=1, c=4)",
+            "output": "[[1, 2, 3, 4]]",
+            "explanation": "Read 1, 2, then 3, 4. There are 4 numbers and the requested 1 row has 4 spaces. It fits exactly, so return one row containing 1, 2, 3, 4."
+          },
+          {
+            "input": "matrixReshape(mat=[[1, 2], [3, 4]], r=2, c=4)",
+            "output": "[[1, 2], [3, 4]]",
+            "explanation": "8 spaces for 4 seedlings: the original tray comes back."
+          },
+          {
+            "input": "matrixReshape(mat=[[1, 2, 3, 4, 5, 6]], r=3, c=2)",
+            "output": "[[1, 2], [3, 4], [5, 6]]",
+            "explanation": "Six seedlings, read in order, fill three rows of two."
+          }
+        ]
+      }
+    },
+    {
+      "id": "hashbury-rosalind-2133",
+      "order": 3,
+      "title": "Rosalind’s Complete Collection",
+      "brief": "Check that every row and every column of Rosalind's chart holds each number from 1 to n exactly once.",
+      "learningGoal": "A row (or column) is complete when its set of values has n members, since every value is 1..n.",
+      "signature": "class Solution:\n    def checkValid(self, matrix: list[list[int]]) -> bool:",
+      "entrypoint": "Solution().checkValid",
+      "starterCode": "class Solution:\n    def checkValid(self, matrix: list[list[int]]) -> bool:\n        pass\n",
+      "hints": [
+        {
+          "id": "h1",
+          "text": "If every entry is between 1 and n, how can you tell a row holds all n numbers?",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "A set of the row's values has n members exactly when nothing repeats. Do the same for each column, top to bottom.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "For each i: if len(set(matrix[i])) != n or len({matrix[r][i] for r in range(n)}) != n: return False.",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "class Solution:\n    def checkValid(self, matrix: list[list[int]]) -> bool:\n        n = len(matrix)\n        for i in range(n):\n            row = set()\n            col = set()\n            for j in range(n):\n                row.add(matrix[i][j])\n                col.add(matrix[j][i])\n            if len(row) != n or len(col) != n:\n                return False\n        return True\n",
+        "explanation": "Every entry is between 1 and n, so a row or column of n entries holds each number once exactly when its set has n members; a repeat means another number is missing. Each index i checks row i and column i together.",
+        "complexity": {
+          "time": "O(n²)",
+          "space": "O(n)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "two-by-two",
+            "input": {
+              "matrix": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  1
+                ]
+              ]
+            },
+            "expected": true
+          },
+          {
+            "id": "single",
+            "input": {
+              "matrix": [
+                [
+                  1
+                ]
+              ]
+            },
+            "expected": true
+          },
+          {
+            "id": "bad-columns",
+            "input": {
+              "matrix": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  1,
+                  2
+                ]
+              ]
+            },
+            "expected": false
+          }
+        ],
+        "replayCaseId": "two-by-two"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [
+          "hashbury-rosalind-566"
+        ],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 35,
+        "gold": 12
+      },
+      "difficulty": 3,
+      "problem": {
+        "statement": "Return whether every row and every column of a square grid contains each number from one to the grid width exactly once.\n\nThe grid has `n` rows and `n` columns. Its numbers are all from 1 through `n`; there are no empty spaces.\nEach row must contain every number from 1 through `n` once. A repeated number means another number is missing.\nEach column, read from top to bottom, must obey the same rule. A tidy row does not guarantee a tidy column.\nReturn `False` as soon as either rule is broken. Return `True` only after checking every row and column. Do not check smaller square beds in this task.\n\nInspired by LeetCode 2133, Check if Every Row and Column Contains All Numbers; the wording here is our own.",
+        "gamifiedStatement": "Rosalind checks the chart. “The whole collection across and down; no favourites.”",
+        "inputs": [
+          "`matrix` is a square list of integer lists. Its width `n` is from 1 to 100, and every entry is an integer from 1 to `n`."
+        ],
+        "output": "Return a boolean: `True` when all rows and columns meet the rule, otherwise `False`. Return a verdict, not a repaired grid.",
+        "guarantees": [
+          "matrix is n × n with n from 1 to 100, and every entry is from 1 to n."
+        ],
+        "examples": [
+          {
+            "input": "checkValid(matrix=[[1, 2], [2, 1]])",
+            "output": "True",
+            "explanation": "Each row contains 1 and 2 once. The first column reads 1, 2 and the second reads 2, 1, so both columns do too. Return `True`."
+          },
+          {
+            "input": "checkValid(matrix=[[1]])",
+            "output": "True",
+            "explanation": "A 1 × 1 chart holding 1 is complete."
+          },
+          {
+            "input": "checkValid(matrix=[[1, 2], [1, 2]])",
+            "output": "False",
+            "explanation": "Both rows are tidy, but each column repeats a number."
+          }
+        ]
+      }
+    }
+  ],
+  "boss": {
+    "id": "boss-rosalind-36",
+    "order": 4,
+    "title": "The Queen’s Flower Garden",
+    "brief": "Check the Queen's half-planted garden plan: no flower type twice in a row, a column or a 3-by-3 bed.",
+    "learningGoal": "One pass with three families of sets: rows, columns and beds, the bed of (r, c) being (r // 3, c // 3).",
+    "signature": "class Solution:\n    def isValidSudoku(self, board: list[list[str]]) -> bool:",
+    "entrypoint": "Solution().isValidSudoku",
+    "starterCode": "class Solution:\n    def isValidSudoku(self, board: list[list[str]]) -> bool:\n        pass\n",
+    "hints": [
+      {
+        "id": "h1",
+        "text": "Which bed does the plot in row r, column c belong to?",
+        "cost": "free"
+      },
+      {
+        "id": "h2",
+        "text": "Keep a set of flowers per row, per column and per bed. Skip \".\"; a flower already in one of its three sets breaks a rule.",
+        "cost": "free"
+      },
+      {
+        "id": "h3",
+        "text": "bed = (r // 3) * 3 + c // 3; if d in rows[r] or d in cols[c] or d in beds[bed]: return False; then add d to all three.",
+        "cost": "free"
+      }
+    ],
+    "solution": {
+      "code": "class Solution:\n    def isValidSudoku(self, board: list[list[str]]) -> bool:\n        rows = [set() for _ in range(9)]\n        cols = [set() for _ in range(9)]\n        beds = [set() for _ in range(9)]\n        for r in range(9):\n            for c in range(9):\n                flower = board[r][c]\n                if flower == \".\":\n                    continue\n                bed = (r // 3) * 3 + c // 3\n                if flower in rows[r] or flower in cols[c] or flower in beds[bed]:\n                    return False\n                rows[r].add(flower)\n                cols[c].add(flower)\n                beds[bed].add(flower)\n        return True\n",
+      "explanation": "Each flower belongs to exactly one row, one column and one of the nine separate beds, (r // 3, c // 3). Seeing it again in any of its three sets is a broken rule; empty soil is skipped. Nothing is filled in, so a plan can pass even if it could never be completed.",
+      "complexity": {
+        "time": "O(81)",
+        "space": "O(81)"
+      }
+    },
+    "tests": {
+      "run": [
+        {
+          "id": "two-ones",
+          "input": {
+            "board": [
+              [
+                "1",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                "1",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                "."
+              ]
+            ]
+          },
+          "expected": false
+        },
+        {
+          "id": "empty",
+          "input": {
+            "board": [
+              [
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                ".",
+                "."
+              ]
+            ]
+          },
+          "expected": true
+        },
+        {
+          "id": "partial",
+          "input": {
+            "board": [
+              [
+                "5",
+                "3",
+                ".",
+                ".",
+                "7",
+                ".",
+                ".",
+                ".",
+                "."
+              ],
+              [
+                "6",
+                ".",
+                ".",
+                "1",
+                "9",
+                "5",
+                ".",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                "9",
+                "8",
+                ".",
+                ".",
+                ".",
+                ".",
+                "6",
+                "."
+              ],
+              [
+                "8",
+                ".",
+                ".",
+                ".",
+                "6",
+                ".",
+                ".",
+                ".",
+                "3"
+              ],
+              [
+                "4",
+                ".",
+                ".",
+                "8",
+                ".",
+                "3",
+                ".",
+                ".",
+                "1"
+              ],
+              [
+                "7",
+                ".",
+                ".",
+                ".",
+                "2",
+                ".",
+                ".",
+                ".",
+                "6"
+              ],
+              [
+                ".",
+                "6",
+                ".",
+                ".",
+                ".",
+                ".",
+                "2",
+                "8",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                "4",
+                "1",
+                "9",
+                ".",
+                ".",
+                "5"
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                ".",
+                "8",
+                ".",
+                ".",
+                "7",
+                "9"
+              ]
+            ]
+          },
+          "expected": true
+        }
+      ],
+      "replayCaseId": "two-ones"
+    },
+    "budget": {
+      "enabled": false
+    },
+    "unlock": {
+      "requiresQuestIds": [
+        "hashbury-rosalind-867",
+        "hashbury-rosalind-566",
+        "hashbury-rosalind-2133"
+      ],
+      "requiresPassed": true
+    },
+    "rewards": {
+      "xp": 210,
+      "gold": 70,
+      "shards": 1
+    },
+    "difficulty": 3,
+    "problem": {
+      "statement": "Return whether the placed numbers in a garden plan obey all three no-repeat rules; do not fill its empty spaces.\n\nThe plan is a fixed 9-by-9 grid. Each digit string from `\"1\"` through `\"9\"` is a flower type; `\".\"` is empty soil and never counts as a flower.\nNo flower type may appear twice in any row or in any column. Check only the flowers already shown; leave their positions unchanged.\nNo flower type may appear twice in any of the nine separate 3-by-3 beds. Thick borders mark those beds; this is not every overlapping square.\nReturn `False` if any rule is broken, otherwise `True`. Stop at a broken rule or after checking the plan. A plan can return `True` even when its empty spaces could never all be filled.\n\nInspired by LeetCode 36, Valid Sudoku; the wording here is our own.",
+      "gamifiedStatement": "Rosalind clicks her shears. “You’ve reached my garden; both roses blame the other.”",
+      "inputs": [
+        "`board` is a list of 9 lists, each holding 9 one-character strings. Each entry is `\".\"` or a digit string from `\"1\"` through `\"9\"`."
+      ],
+      "output": "Return a boolean, not a completed puzzle: `True` means no existing flower breaks a rule, and `False` means at least one repeat shares a row, column, or bed. An empty plan returns `True`.",
+      "guarantees": [
+        "board is 9 lists of 9 one-character strings, each \".\" or a digit from \"1\" to \"9\"."
+      ],
+      "examples": [
+        {
+          "input": "isValidSudoku(board=[['1', '.', '.', '.', '.', '.', '.', '.', '.'], ['.', '1', '.', '.', '.', '.', '.', '.', '.'], ['.', '.', '.', '.', '.', '.', '.', '.', '.'], ['.', '.', '.', '.', '.', '.', '.', '.', '.'], ['.', '.', '.', '.', '.', '.', '.', '.', '.'], ['.', '.', '.', '.', '.', '.', '.', '.', '.'], ['.', '.', '.', '.', '.', '.', '.', '.', '.'], ['.', '.', '.', '.', '.', '.', '.', '.', '.'], ['.', '.', '.', '.', '.', '.', '.', '.', '.']])",
+          "output": "False",
+          "explanation": "The 1 at row 0, column 0 and the 1 at row 1, column 1 are in different rows and columns, but both are in bed 0. That bed repeats 1, so return `False`. Row, column, and bed labels start at 0."
+        },
+        {
+          "input": "isValidSudoku(board=[['.', '.', '.', '.', '.', '.', '.', '.', '.'], ['.', '.', '.', '.', '.', '.', '.', '.', '.'], ['.', '.', '.', '.', '.', '.', '.', '.', '.'], ['.', '.', '.', '.', '.', '.', '.', '.', '.'], ['.', '.', '.', '.', '.', '.', '.', '.', '.'], ['.', '.', '.', '.', '.', '.', '.', '.', '.'], ['.', '.', '.', '.', '.', '.', '.', '.', '.'], ['.', '.', '.', '.', '.', '.', '.', '.', '.'], ['.', '.', '.', '.', '.', '.', '.', '.', '.']])",
+          "output": "True",
+          "explanation": "An empty plan breaks no rule."
+        },
+        {
+          "input": "isValidSudoku(board=[['5', '3', '.', '.', '7', '.', '.', '.', '.'], ['6', '.', '.', '1', '9', '5', '.', '.', '.'], ['.', '9', '8', '.', '.', '.', '.', '6', '.'], ['8', '.', '.', '.', '6', '.', '.', '.', '3'], ['4', '.', '.', '8', '.', '3', '.', '.', '1'], ['7', '.', '.', '.', '2', '.', '.', '.', '6'], ['.', '6', '.', '.', '.', '.', '2', '8', '.'], ['.', '.', '.', '4', '1', '9', '.', '.', '5'], ['.', '.', '.', '.', '8', '.', '.', '7', '9']])",
+          "output": "True",
+          "explanation": "A half-planted plan where every row, column and bed is still fine."
+        }
+      ]
+    }
+  },
+  "review": {
+    "enabled": true,
+    "defaultSchedule": [
+      1,
+      3,
+      7,
+      14,
+      30
+    ],
+    "variants": [],
+    "rules": {
+      "failedReviewIntervalDays": 1,
+      "solutionAssistedIntervalDays": 1,
+      "heavyHintMaxIntervalDays": 3,
+      "snoozeAllowed": true
+    }
+  },
+  "rewards": {
+    "questline": {
+      "xp": 300,
+      "gold": 100,
+      "questShare": 0.3
+    },
+    "skill": {
+      "id": "arrays-hashing",
+      "name": "Arrays & Hashing"
+    },
+    "xp": {
+      "solutionAssistedMultiplier": 0.5
+    },
+    "currency": {
+      "gold": {
+        "name": "Gold"
+      },
+      "shards": {
+        "name": "Shards",
+        "bossOnly": true
+      },
+      "shopEnabled": false
+    }
+  },
+  "validation": {
+    "referenceMustPass": true,
+    "linearScanShouldFailBudget": false,
+    "requiredOutcomeFixtures": [
+      "passed",
+      "wrong_answer",
+      "compile_error",
+      "runtime_error",
+      "loop_guard",
+      "off_end_read"
+    ],
+    "maxTimelineEvents": 3000,
+    "originalTextChecklist": {
+      "noCopiedProblemStatement": true,
+      "originalStory": true,
+      "noRealGameCharactersArtLogosMapsOrUi": true
+    },
+    "visualQualityChecklist": {
+      "lineMovementVisible": true,
+      "pointerMovementVisible": true,
+      "sceneMetaphorOriginal": true,
+      "outcomeVisualsDistinct": true
+    }
+  }
+}
