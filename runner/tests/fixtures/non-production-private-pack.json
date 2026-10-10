@@ -3017,6 +3017,312 @@
           }
         }
       ]
+    },
+    {
+      "schemaVersion": "quest-private-pack.v1",
+      "slug": "hashbury-fixture",
+      "runtime": {
+        "timeLimitMs": 2000,
+        "timelineEventCap": 3000
+      },
+      "challenges": [
+        {
+          "id": "hashbury-fixture-a",
+          "entrypoint": "say_one",
+          "budget": {
+            "enabled": false
+          },
+          "signature": "def say_one() -> int",
+          "tests": {
+            "run": [
+              {
+                "id": "a-one",
+                "input": {},
+                "expected": 1
+              }
+            ],
+            "submit": [
+              {
+                "id": "a-one",
+                "input": {},
+                "expected": 1
+              }
+            ],
+            "replayCaseId": "a-one"
+          }
+        },
+        {
+          "id": "hashbury-fixture-b",
+          "entrypoint": "on_wall",
+          "budget": {
+            "enabled": false
+          },
+          "signature": "def on_wall(wall: list[int], x: int) -> bool",
+          "tests": {
+            "run": [
+              {
+                "id": "b-yes",
+                "input": {
+                  "wall": [
+                    1,
+                    2,
+                    3
+                  ],
+                  "x": 2
+                },
+                "expected": true
+              },
+              {
+                "id": "b-no",
+                "input": {
+                  "wall": [
+                    4
+                  ],
+                  "x": 5
+                },
+                "expected": false
+              }
+            ],
+            "submit": [
+              {
+                "id": "b-yes",
+                "input": {
+                  "wall": [
+                    1,
+                    2,
+                    3
+                  ],
+                  "x": 2
+                },
+                "expected": true
+              },
+              {
+                "id": "b-no",
+                "input": {
+                  "wall": [
+                    4
+                  ],
+                  "x": 5
+                },
+                "expected": false
+              }
+            ],
+            "replayCaseId": "b-no"
+          }
+        },
+        {
+          "id": "boss-hashbury-fixture",
+          "entrypoint": "has_repeat",
+          "budget": {
+            "enabled": false
+          },
+          "signature": "def has_repeat(nums: list[int]) -> bool",
+          "tests": {
+            "run": [
+              {
+                "id": "boss-yes",
+                "input": {
+                  "nums": [
+                    1,
+                    2,
+                    1
+                  ]
+                },
+                "expected": true
+              },
+              {
+                "id": "boss-no",
+                "input": {
+                  "nums": [
+                    1,
+                    2,
+                    3
+                  ]
+                },
+                "expected": false
+              }
+            ],
+            "submit": [
+              {
+                "id": "boss-yes",
+                "input": {
+                  "nums": [
+                    1,
+                    2,
+                    1
+                  ]
+                },
+                "expected": true
+              },
+              {
+                "id": "boss-no",
+                "input": {
+                  "nums": [
+                    1,
+                    2,
+                    3
+                  ]
+                },
+                "expected": false
+              }
+            ],
+            "replayCaseId": "boss-yes"
+          }
+        }
+      ]
+    },
+    {
+      "schemaVersion": "quest-private-pack.v1",
+      "slug": "hashbury-chain-fixture",
+      "runtime": {
+        "timeLimitMs": 2000,
+        "timelineEventCap": 3000
+      },
+      "challenges": [
+        {
+          "id": "hashbury-chain-fixture-a",
+          "entrypoint": "say_one",
+          "budget": {
+            "enabled": false
+          },
+          "signature": "def say_one() -> int",
+          "tests": {
+            "run": [
+              {
+                "id": "a-one",
+                "input": {},
+                "expected": 1
+              }
+            ],
+            "submit": [
+              {
+                "id": "a-one",
+                "input": {},
+                "expected": 1
+              }
+            ],
+            "replayCaseId": "a-one"
+          }
+        },
+        {
+          "id": "hashbury-chain-fixture-b",
+          "entrypoint": "on_wall",
+          "budget": {
+            "enabled": false
+          },
+          "signature": "def on_wall(wall: list[int], x: int) -> bool",
+          "tests": {
+            "run": [
+              {
+                "id": "b-yes",
+                "input": {
+                  "wall": [
+                    1,
+                    2,
+                    3
+                  ],
+                  "x": 2
+                },
+                "expected": true
+              },
+              {
+                "id": "b-no",
+                "input": {
+                  "wall": [
+                    4
+                  ],
+                  "x": 5
+                },
+                "expected": false
+              }
+            ],
+            "submit": [
+              {
+                "id": "b-yes",
+                "input": {
+                  "wall": [
+                    1,
+                    2,
+                    3
+                  ],
+                  "x": 2
+                },
+                "expected": true
+              },
+              {
+                "id": "b-no",
+                "input": {
+                  "wall": [
+                    4
+                  ],
+                  "x": 5
+                },
+                "expected": false
+              }
+            ],
+            "replayCaseId": "b-no"
+          }
+        },
+        {
+          "id": "boss-hashbury-chain-fixture",
+          "entrypoint": "has_repeat",
+          "budget": {
+            "enabled": false
+          },
+          "signature": "def has_repeat(nums: list[int]) -> bool",
+          "tests": {
+            "run": [
+              {
+                "id": "boss-yes",
+                "input": {
+                  "nums": [
+                    1,
+                    2,
+                    1
+                  ]
+                },
+                "expected": true
+              },
+              {
+                "id": "boss-no",
+                "input": {
+                  "nums": [
+                    1,
+                    2,
+                    3
+                  ]
+                },
+                "expected": false
+              }
+            ],
+            "submit": [
+              {
+                "id": "boss-yes",
+                "input": {
+                  "nums": [
+                    1,
+                    2,
+                    1
+                  ]
+                },
+                "expected": true
+              },
+              {
+                "id": "boss-no",
+                "input": {
+                  "nums": [
+                    1,
+                    2,
+                    3
+                  ]
+                },
+                "expected": false
+              }
+            ],
+            "replayCaseId": "boss-yes"
+          }
+        }
+      ]
     }
   ]
 }

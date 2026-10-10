@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { chooseStartOnce, readServerProgress, recordHintOpened, recordSolutionOpened, unlockShopPreview, writeClientProgress, type StoredProgress } from "../../../lib/progress-store";
-import { findChallengeById, revealedContent } from "../../../lib/quests";
+import { findChallengeById, missingPrerequisites, revealedContent } from "../../../lib/quests";
 import { currentSession } from "../../../lib/session";
 import { JsonRequestError, readCappedJson } from "../../../lib/read-json-request";
 
@@ -43,7 +43,7 @@ export async function POST(request: Request) {
   const found = typeof body?.challengeId === "string" ? findChallengeById(body.challengeId) : null;
   // Help is only available for quests the player has reached.
   const { cleared } = await readServerProgress(session.progressKey);
-  const locked = found ? (found.challenge.unlock?.requiresQuestIds ?? []).some((id) => !cleared[id]) : false;
+  const locked = found ? missingPrerequisites(found.pack, found.challenge, cleared).length > 0 : false;
   const lockedResponse = () => NextResponse.json({ error: "Clear the previous quest with Submit all first.", code: "prerequisite_locked" }, { status: 409 });
 
   switch (body?.action) {

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { findChallenge, loadQuestPack } from "../../../lib/quests";
+import { findChallenge, loadQuestPack, missingPrerequisites, runChallengeIds } from "../../../lib/quests";
 import { applyAuthoritativeClear, creditPartyClear, grantPartyReward, readServerProgress, recordRunActivity, serverOwned, type RewardGrant } from "../../../lib/progress-store";
 import { getPartyStore } from "../../../lib/party-store";
 import { partyLockFor } from "../../../lib/party-lock-server";
@@ -33,11 +33,12 @@ export async function POST(request: Request) {
     // `localDate` (the browser's "YYYY-MM-DD") only dates the streak; it never reaches the runner.
     const body = await readCappedJson(request, MAX_RUN_BODY_BYTES);
     const { localDate, ...runBody } = (body && typeof body === "object" && !Array.isArray(body) ? body : {}) as Record<string, unknown>;
-    const payload = parseRunRequest(body && typeof body === "object" && !Array.isArray(body) ? runBody : body);
+    const payload = parseRunRequest(body && typeof body === "object" && !Array.isArray(body) ? runBody : body, runChallengeIds());
     const pack = loadQuestPack(payload.packSlug);
     const challenge = findChallenge(pack, payload.challengeId);
-    const required = challenge.unlock?.requiresQuestIds ?? [];
     const { cleared } = await readServerProgress(session.progressKey);
+    // Unlocks: the challenge's own requirements, the Hashbury errand chain and the Spun Vault switch (lib/quests.ts).
+    const missing = missingPrerequisites(pack, challenge, cleared);
     // Party questline (C3): a claimed quest is playable even if it's locked in your own campaign (leader's world).
     const isBoss = challenge.id === pack.boss.id;
     const store = await getPartyStore();
@@ -47,7 +48,7 @@ export async function POST(request: Request) {
     // (lib/party-lock.ts). The party boss itself is graded by /api/party/boss.
     const lock = await partyLockFor(store, session.progressKey, session.displayName, challenge.id);
     if (!lock.allowed) return NextResponse.json({ error: lock.reason, code: "party_locked" }, { status: 409 });
-    if (!partyClaim && required.some((id) => !cleared[id])) {
+    if (!partyClaim && missing.length) {
       return NextResponse.json({ error: "Clear the previous quest with Submit all first.", code: "prerequisite_locked" }, { status: 409 });
     }
 

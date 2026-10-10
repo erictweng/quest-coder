@@ -1,14 +1,13 @@
 "use client";
 
 import { memo, type ReactNode } from "react";
-import { HASHBURY, HASHBURY_BOSSES, LANES, addressOf, hashWhy, stopLabel, stopOf, type HashburyBoss, type HashburyBossState } from "../../lib/hashbury";
+import { HASHBURY, HASHBURY_BOSSES, LANES, addressOf, hashWhy, stopLabel, stopOf, type HashburyBoss, type HashburyBossState, type HashburyStates } from "../../lib/hashbury";
 import { gridDims, gridRuns, townSprite } from "../../lib/hashbury-sprites";
 import { REGION_SLOTS } from "../../lib/world-map";
 import { BOSS_SCALE, hashburyTown, routeTo } from "../../lib/hashbury-town";
 import { GridSprite, PixelSprite } from "../medieval/sprites";
 
-/** Per-boss map state (keyed by boss number 1-9). Missing bosses are "soon": no pack has shipped yet. */
-export type HashburyStates = Partial<Record<number, { state: HashburyBossState; done?: number }>>;
+export type { HashburyStates } from "../../lib/hashbury";
 export const hbState = (states: HashburyStates | undefined, n: number) => states?.[n] ?? { state: "soon" as const, done: 0 };
 /** The boss whose door the gold route leads to: the first open one (none while everything is coming soon). */
 export const openBoss = (states: HashburyStates | undefined) => HASHBURY_BOSSES.find((b) => hbState(states, b.n).state === "open") ?? null;

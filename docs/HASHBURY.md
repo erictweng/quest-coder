@@ -58,14 +58,72 @@ The Forged Tickets.
 `lib/region-art.ts` `regionLabel()`: the Forest's sign, map card and Campaigns row say **Side quest**; the Spun Vault
 says **Region 2** (Hashbury is Region 1; numbered packs start at 2).
 
-**Unlocking did not change.** `discoveredRegions()` still opens the Spun Vault only after the Forest's boss (Old
-Bramblehorn). Until Hashbury's finale ships there is no other way to reach the Vault, so it must stay that way. When
-the finale (The Flooded Stepping Stones) is released, switch the Vault's requirement to it and drop the Forest from the
-chain (the Forest stays open from the start).
+**The Spun Vault switch is code, keyed on one fact: is errand 9's pack released?** (`hashburyFinaleBossId` in
+`lib/region-art.ts`). While it isn't, nothing changes: `discoveredRegions()` opens the Vault only after Old
+Bramblehorn, and the server requires Old Bramblehorn for the Vault's first quest. Once it is, the Forest is always open
+(side quest), the Vault is discovered after the finale's boss, and the server (`requiredQuestIds` in
+`lib/hashbury-errands.ts`) swaps the Vault's Bramblehorn requirement for the finale's boss. Content stays as it is. A
+player who already cleared something in the Vault keeps it. The Ned PR needs no logic change.
 
-## Next PRs (one per boss)
+## Next PRs (one per errand)
 
-1. Pack for boss 1 as `status: "preview"` (gradable, hidden), then released: pass
-   `hashbury={{ 1: { state: "open", done } }}` (built from real progress in `app/page.tsx`) and `onStartHashbury`.
-2. Repeat for bosses 2-9; boss n opens when boss n − 1 is cleared.
-3. With the finale released: the Vault's unlock moves to Hashbury's finale.
+Each errand PR only adds data: follow **Add an errand** below. Boss n opens when boss n − 1 is cleared (server-enforced);
+with the finale released the Vault's unlock moves to it (already coded, see above).
+
+## Add an errand (backend checklist)
+
+One errand = one quest pack: its teaching quests (2 or 3, per the manifest) then its boss. Nothing else in the engine,
+progress, unlock or map code changes. Numbers below are the approved split (DECISIONS #4, B12 `rewards.md`).
+
+**1. Server pack** `content/server/hashbury-<npc>.json` (shape of any region pack, e.g. the Forest):
+- `"slug"` / `"id"`: `hashbury-<npc>` (e.g. `hashbury-bramble`). Challenge ids are the manifest's
+  (`hashbury-bramble-771`, …, `boss-bramble-217`) and must be unique across all packs.
+- `"hashbury": { "n": <1-9> }`: exactly this, the errand = boss number in `lib/hashbury.ts` `HASHBURY_BOSSES`. Never
+  together with `"island"`.
+- `"status": "preview"` first (gradable through the API, hidden from players), `"validated"` to release.
+- `unlock.requiresQuestIds`: **in-errand only**. Quest 1 → `[]`; quest k → `[quest k−1]`; boss → all its quests.
+  Never name another errand's boss: the server adds "errand n's quest 1 needs errand n−1's boss" itself, and a
+  cross-pack id fails the registry test.
+- `rewards` per challenge (Shard on the boss only; `registryProblems` checks it):
+
+  | Errand class | Quest 1 | Quest 2 | Quest 3 | Boss |
+  | --- | --- | --- | --- | --- |
+  | Easy, 3 quests (Bramble, Fizzwick, Pennywhistle) | 12 XP / 4 Gold | 15 / 5 | 18 / 6 | 105 / 35 / 1 Shard |
+  | Medium, 3 quests (Marta, Pepperpot, Rosalind) | 25 / 8 | 30 / 10 | 35 / 12 | 210 / 70 / 1 Shard |
+  | Medium, 2 quests (Quill, Sir Coo, Ned) | 40 / 13 | 50 / 17 | — | 210 / 70 / 1 Shard |
+
+- `tests.run` (public, also the replay) and `replayCaseId`; never `submit` (hidden cases live only in the runner).
+- `grading` where the problem needs it (any-order, Codec round trip, source rules): see `docs/quest-pack-schema.md`.
+
+**2. Projection:** `npm run build:packs` writes `content/public/hashbury-<npc>.json`.
+
+**3. Registry lines** (in errand order, after every other region; `tests/unit/pack-registry.test.ts` and
+`runner/tests/test_pack_registry.py` fail until all agree with `content/`):
+- `lib/public-packs.ts`: import the public pack, append to `PUBLIC_PACKS`.
+- `lib/quests.ts`: import the server pack, append to `SERVER_PACKS`.
+- `lib/run-contract.ts`: `PACK_CHALLENGE_IDS["hashbury-<npc>"] = [quest ids…, boss id]`.
+- `runner/private_pack.py`: `ALLOWED_PACKS["hashbury-<npc>"] = frozenset({…same ids…})`.
+
+**4. Hidden cases:** add `scripts/hidden_cases/hashbury_<npc>.py` defining
+`hidden_cases(challenge_id, public_inputs, rng) -> list[(input, expected)]` (independent oracle, edges first, within the
+stated constraints; see `scripts/hidden_cases/README.md`). No edit to `scripts/private_pack.py`. Add the pack's public
+Run cases (run = submit) to `runner/tests/fixtures/non-production-private-pack.json` for CI.
+
+**5. Scenes:** the UI side (see "Scene player").
+
+**6. Verify** (all must pass):
+`npx tsc --noEmit`, `npm run lint`, `npm run test:unit` (registry, `registryProblems`, rewards),
+`npm run test:packs`, `npm run test:runner` (Python 3.11), `npm run build`, `npm run test:privacy`, the pack's own
+grading tests (reference passes, wrong answers fail), and the hashbury/forest/vault e2e.
+
+**What you get for free:** map state (`hashburyStates`), Start/Continue target (`hashburyStartTarget`), plates and the
+Town Key (`hashburyKeys`: plates = cleared errand bosses, Town Key = errand 9's boss), Quests-page rows
+(`hashburyQuestRows`), server-enforced unlocks (`/api/run`, `/api/progress`), rewards from the pack (no DB change),
+and for errand 9 the Spun Vault switch.
+
+**Test-only fixture** (never registered or bundled): `tests/fixtures/hashbury/hashbury-fixture.json` (n = 1, preview,
+`hashbury-fixture-a`, `hashbury-fixture-b`, `boss-hashbury-fixture`) and `tests/fixtures/hashbury-chain/` (n = 2, for
+the errand chain). Their private packs sit in the CI bundle and are ignored unless the runner runs with
+`QUEST_CODER_TEST_PACKS=1`; the app serves them only with `QUEST_CODER_TEST_PACKS_DIR=<abs dir>[:<abs dir>]`
+(read at runtime; refused when `VERCEL_ENV=production`). `tests/api/hashbury-fixture.spec.ts` grades them through the
+real runner.
