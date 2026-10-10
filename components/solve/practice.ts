@@ -60,3 +60,18 @@ export function practiceOf(result: PracticeFields | null | undefined): { practic
  * different rule: during a party questline the party decides; lib/party-lock.ts).
  */
 export const canPractice = (row: { state: string }, partyLocked: boolean) => row.state === "locked" && !partyLocked;
+
+/**
+ * How the Notebook words the hint/solution cost (round 3: help opened in practice is free). Only the SERVER decides:
+ * "free" once the server answered practice for this question (a help response or a Run/Submit with `practice: true`);
+ * "unconfirmed" when only the browser's map lock says practice (the server decides at the moment of the reveal);
+ * "normal" otherwise (today's multipliers).
+ */
+export type HelpCost = "free" | "unconfirmed" | "normal";
+export function helpCost(serverPractice: boolean | undefined, locallyLocked: boolean): HelpCost {
+  if (serverPractice === true) return "free";
+  if (serverPractice === false) return "normal";
+  return locallyLocked ? "unconfirmed" : "normal";
+}
+export const HELP_FREE_LINE = "Free in practice: nothing is recorded, so a later clear for credit still pays in full.";
+export const HELP_UNCONFIRMED_LINE = "While this question is locked on the map, help is free (practice). The game checks when you open it.";

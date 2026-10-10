@@ -563,9 +563,15 @@ test("runner boundary fails closed and hides submit fixtures", async ({ request 
   expect(protectedProgress.cleared[path[0].id]).not.toBe(true);
   expect(protectedProgress.rewards.xp).toBe(0);
 
+  // A quest the player has not reached is practice (Hashbury addendum 1): graded, but nothing is credited.
+  const beforeLocked = (await (await request.get("/api/progress")).json()).progress;
   const locked = await request.post("/api/run", { data: { source: path[1].solution.code, packSlug: pack.slug, challengeId: path[1].id, mode: "submit" } });
-  expect(locked.status()).toBe(409);
-  expect((await locked.json()).code).toBe("prerequisite_locked");
+  expect(locked.status()).toBe(200);
+  const lockedBody = await locked.json();
+  expect(lockedBody).toMatchObject({ passed: true, practice: true, reward: null, missing: [path[0].id] });
+  const afterLocked = (await (await request.get("/api/progress")).json()).progress;
+  expect(afterLocked.cleared).toEqual(beforeLocked.cleared);
+  expect(afterLocked.rewards).toEqual(beforeLocked.rewards);
   const bad = await request.post("/api/run", { data: { ...run, challengeId: "../../etc/passwd", mode: "submit" } });
   expect(bad.status()).toBe(400);
   // The client can no longer tell the server how much help it used.
@@ -581,9 +587,15 @@ test("runner boundary fails closed and hides submit fixtures", async ({ request 
   expect(leakyPayload.cases.length).toBeGreaterThan(1);
   expect(JSON.stringify(leakyPayload.cases.slice(1))).not.toContain("leak-");
 
-  // Help for a quest the player has not reached is refused.
+  // Help for a quest the player has not reached is practice help: shown, free, and nothing is stored (round 3).
   const lockedHelp = await request.post("/api/progress", { data: { action: "open_solution", challengeId: path[1].id } });
-  expect(lockedHelp.status()).toBe(409);
+  expect(lockedHelp.status()).toBe(200);
+  const lockedHelpBody = await lockedHelp.json();
+  expect(lockedHelpBody).toMatchObject({ practice: true, missing: [path[0].id] });
+  expect(lockedHelpBody.revealed.solutions[path[1].id]).toBe(path[1].solution.code);
+  const afterHelp = (await (await request.get("/api/progress")).json()).progress;
+  expect(afterHelp.solutionOpened?.[path[1].id] ?? false).toBeFalsy();
+  expect(afterHelp.cleared).toEqual(beforeLocked.cleared);
 
   // A submission returning a non-finite number is graded, not turned into a gateway error.
   const infinite = await request.post("/api/run", { data: { ...run, source: "class Solution:\n    def fib(self, n):\n        return float('inf')", mode: "run" } });

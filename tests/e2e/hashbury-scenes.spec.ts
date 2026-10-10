@@ -227,7 +227,7 @@ test("a locked errand can't be started from the map; opened directly it is pract
 });
 
 async function progressNow(page: Page) {
-  return (await (await page.request.get("/api/progress")).json()).progress as { cleared: Record<string, boolean>; rewards: { xp: number; gold: number; shards: number; grants: unknown[] }; attempts: Record<string, unknown[]>; activeDays?: Record<string, number> };
+  return (await (await page.request.get("/api/progress")).json()).progress as { cleared: Record<string, boolean>; rewards: { xp: number; gold: number; shards: number; grants: unknown[] }; attempts: Record<string, unknown[]>; activeDays?: Record<string, number>; hintsOpened: Record<string, number>; solutionOpened: Record<string, boolean> };
 }
 
 for (const size of ["1920", "390"] as const) {
@@ -254,6 +254,27 @@ for (const size of ["1920", "390"] as const) {
     await expect(page.getByText("But but")).toHaveCount(0);
     await noOverflow(page, "practice notice");
     await shot(page, "9-practice-notice", size);
+
+    // Practice help is free (round 3): the server answers `practice: true`, shows the text and stores nothing.
+    await page.getByRole("button", { name: /quest notebook/i }).click();
+    await page.getByRole("tab", { name: "Solution" }).click();
+    await page.getByRole("button", { name: "I want to view the solution" }).click();
+    await expect(page.getByTestId("solution-cost")).toContainText("While this question is locked on the map, help is free (practice).");
+    await page.getByRole("tab", { name: "Hints" }).click();
+    await page.getByRole("button", { name: "Reveal a hint" }).click();
+    await expect(page.getByText("Compare sizes.")).toBeVisible();
+    await expect(page.getByTestId("hint-cost")).toHaveText("Opened 1 of 1. Free in practice: nothing is recorded, so a later clear for credit still pays in full.");
+    await page.getByRole("tab", { name: "Solution" }).click();
+    await page.getByRole("button", { name: "I want to view the solution" }).click();
+    await expect(page.getByTestId("solution-cost")).toContainText("This will show the reference solution. Free in practice");
+    await page.getByRole("button", { name: "Reveal solution" }).click();
+    await expect(page.getByRole("heading", { name: "Solution revealed: free in practice" })).toBeVisible();
+    await expect(page.getByLabel("Reference solution")).toContainText("def has_repeat");
+    await noOverflow(page, "practice help");
+    await shot(page, "11-practice-help", size);
+    await page.getByRole("button", { name: "Close", exact: true }).click();
+    const helped = await progressNow(page);
+    expect([helped.hintsOpened["boss-hashbury-fixture"] ?? 0, helped.solutionOpened["boss-hashbury-fixture"] ?? false]).toEqual([0, false]);
 
     await submit(page, "boss-hashbury-fixture");
     const practice = page.getByTestId("practice-result");
@@ -291,7 +312,11 @@ for (const size of ["1920", "390"] as const) {
     await expect(page.getByTestId("hashbury-payoff")).toHaveAttribute("data-kind", "boss");
     await expect(page.getByTestId("hashbury-plate")).toHaveText("1");
     await expect(page.getByTestId("practice-result")).toHaveCount(0);
-    expect((await progressNow(page)).cleared["boss-hashbury-fixture"]).toBe(true);
+    const cleared = await progressNow(page);
+    expect(cleared.cleared["boss-hashbury-fixture"]).toBe(true);
+    // The practice hint and solution cost nothing: the credited clear is unassisted.
+    expect([cleared.hintsOpened["boss-hashbury-fixture"] ?? 0, cleared.solutionOpened["boss-hashbury-fixture"] ?? false]).toEqual([0, false]);
+    await expect(page.getByText(/Solution-assisted clear|Hint-assisted clear/)).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 }

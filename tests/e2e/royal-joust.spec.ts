@@ -45,12 +45,29 @@ async function run(page: Page, challengeId: string, source: string, mode: "run" 
   return { status: response.status(), body: await response.json() };
 }
 
+/**
+ * Locked in the campaign = practice (Hashbury addendum 1): the Submit is graded for real (passes), but the server
+ * answers `practice: true` with the unmet requirements and `reward: null`, and progress reads back unchanged.
+ */
+async function expectPractice(page: Page, item: { id: string; solution: { code: string }; unlock?: { requiresQuestIds?: string[] } }) {
+  const before = (await (await page.request.get("/api/progress")).json()).progress;
+  const result = await run(page, item.id, item.solution.code);
+  expect(result.status, item.id).toBe(200);
+  expect(result.body, item.id).toMatchObject({ passed: true, practice: true, reward: null });
+  const missing = (item.unlock?.requiresQuestIds ?? []).filter((id) => !before.cleared[id]);
+  expect(missing.length, item.id).toBeGreaterThan(0);
+  expect(result.body.missing, item.id).toEqual(missing);
+  const after = (await (await page.request.get("/api/progress")).json()).progress;
+  expect(after.cleared, item.id).toEqual(before.cleared);
+  expect(after.rewards, item.id).toEqual(before.rewards);
+}
+
 test("the Joust questline is graded in order and its boss pays the island's only Shard", async ({ page }) => {
   test.setTimeout(60_000);
   await signIn(page, "Herald Recruit");
-  expect((await run(page, joust.quests[0].id, joust.quests[0].solution.code)).status).toBe(409);
+  await expectPractice(page, joust.quests[0]);
   await clearEarlierQuestlines(page);
-  expect((await run(page, joust.boss.id, joust.boss.solution.code)).status).toBe(409);
+  await expectPractice(page, joust.boss);
   // Fill-in starter code fails until the ✏️ line is written.
   const untouched = await run(page, joust.quests[0].id, joust.quests[0].starterCode, "run");
   expect(untouched.body.passed).toBe(false);

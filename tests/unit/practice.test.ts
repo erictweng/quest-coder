@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { canPractice, practiceClearDetail, practiceClearText, practiceNotice, practiceOf, practiceRowReason, requirementName, requirementPhrase } from "../../components/solve/practice.ts";
+import { canPractice, helpCost, HELP_FREE_LINE, practiceClearDetail, practiceClearText, practiceNotice, practiceOf, practiceRowReason, requirementName, requirementPhrase } from "../../components/solve/practice.ts";
 
 const titles: Record<string, string> = { "q-a": "Quest 1: Is It on the Wall?", "q-b": "Quest 2: Pin It Up", "boss-x": "Boss: The Forged Tickets", "q-c": "Third" };
 const titleOf = (id: string) => titles[id] ?? null;
@@ -39,4 +39,13 @@ test("Quests page: every locked row can be practised except a party lock; open r
   assert.equal(canPractice({ state: "locked" }, false), true);
   assert.equal(canPractice({ state: "locked" }, true), false);
   for (const state of ["available", "cleared", "review"]) assert.equal(canPractice({ state }, false), false);
+});
+
+test("help cost: free only on the server's practice answer; a local lock alone is 'unconfirmed'; else normal", () => {
+  assert.equal(helpCost(true, true), "free");
+  assert.equal(helpCost(true, false), "free");
+  assert.equal(helpCost(false, true), "normal");
+  assert.equal(helpCost(undefined, true), "unconfirmed");
+  assert.equal(helpCost(undefined, false), "normal");
+  assert.match(HELP_FREE_LINE, /^Free in practice: nothing is recorded/);
 });
