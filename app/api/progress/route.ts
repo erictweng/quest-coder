@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
-import { chooseStartOnce, readServerProgress, recordHintOpened, recordSolutionOpened, unlockShopPreview, writeClientProgress, type StoredProgress } from "../../../lib/progress-store";
-import { findChallengeById, missingPrerequisites, revealedContent } from "../../../lib/quests";
+import { chooseStartOnce, readServerProgress, recordHintOpened, recordPracticeHintOpened, recordPracticeSolutionOpened, recordSolutionOpened, unlockShopPreview, writeClientProgress, type StoredProgress } from "../../../lib/progress-store";
+import { findChallengeById, revealedContent } from "../../../lib/quests";
+import { helpAction } from "../../../lib/progress-practice";
+import { practiceState } from "../../../lib/progress-practice-server";
 import { currentSession } from "../../../lib/session";
 import { JsonRequestError, readCappedJson } from "../../../lib/read-json-request";
 
@@ -41,20 +43,41 @@ export async function POST(request: Request) {
   try { body = await readCappedJson(request, MAX_BODY_BYTES) as { action?: unknown; challengeId?: unknown; choice?: unknown }; }
   catch (error) { return jsonBodyError(error); }
   const found = typeof body?.challengeId === "string" ? findChallengeById(body.challengeId) : null;
-  // Help is only available for quests the player has reached.
-  const { cleared } = await readServerProgress(session.progressKey);
-  const locked = found ? missingPrerequisites(found.pack, found.challenge, cleared).length > 0 : false;
-  const lockedResponse = () => NextResponse.json({ error: "Clear the previous quest with Submit all first.", code: "prerequisite_locked" }, { status: 409 });
+  // Help is open for every question (Eric, rounds 3 + 4). The server decides at the moment of the reveal, from its own
+  // stored progress only (lib/progress-practice-server.ts practiceState, the same answer /api/run uses, plus
+  // lib/progress-practice.ts helpAction):
+  // - in practice: free, stored in `practiceRevealed` (never a multiplier input), so it survives reload, autosave and
+  //   the unlock;
+  // - not in practice: help already seen (incl. free in practice) is shown again and NOT recorded; only a new hint
+  //   (max(recorded, practice) + 1) or a first-time solution is recorded and keeps today's multipliers.
+  // The response always carries `revealed` (recorded + practice text), `practice`, `missing` (in practice) and
+  // `recorded` (whether this call counted toward the multipliers).
+  const openHelp = async (kind: "hint" | "solution") => {
+    if (!found) return NextResponse.json({ error: "unknown challenge" }, { status: 400 });
+    const id = found.challenge.id;
+    const hintTotal = found.challenge.hints?.length ?? 0;
+    const stored = await readServerProgress(session.progressKey);
+    const state = await practiceState(session.progressKey, found.pack, found.challenge, stored.cleared);
+    const action = helpAction(kind, state.helpPractice, stored, id, hintTotal);
+    let progress = stored;
+    if (action === "practice_hint") progress = await recordPracticeHintOpened(session.progressKey, id, hintTotal);
+    else if (action === "practice_solution") progress = await recordPracticeSolutionOpened(session.progressKey, id);
+    else if (action === "record_hint") progress = await recordHintOpened(session.progressKey, id, hintTotal);
+    else if (action === "record_solution") progress = await recordSolutionOpened(session.progressKey, id);
+    return NextResponse.json({
+      progress,
+      revealed: revealedContent(progress),
+      practice: state.helpPractice,
+      ...(state.helpPractice ? { missing: state.missing } : {}),
+      recorded: action === "record_hint" || action === "record_solution"
+    });
+  };
 
   switch (body?.action) {
     case "open_hint":
-      if (!found) return NextResponse.json({ error: "unknown challenge" }, { status: 400 });
-      if (locked) return lockedResponse();
-      return progressResponse(await recordHintOpened(session.progressKey, found.challenge.id, found.challenge.hints?.length ?? 0));
+      return openHelp("hint");
     case "open_solution":
-      if (!found) return NextResponse.json({ error: "unknown challenge" }, { status: 400 });
-      if (locked) return lockedResponse();
-      return progressResponse(await recordSolutionOpened(session.progressKey, found.challenge.id));
+      return openHelp("solution");
     case "unlock_shop_preview":
       return progressResponse(await unlockShopPreview(session.progressKey));
     case "choose_start":

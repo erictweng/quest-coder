@@ -465,6 +465,61 @@ begin
   assert not exists (select 1 from quest_coder.party_boss_gate where party_id = pid), 'the ready room goes with the party';
 end
 $$;
+-- Practice help (202610170001): free and remembered in practiceRevealed, never a multiplier input; every other write
+-- keeps it; after the unlock the next recorded hint is one past what practice already showed.
+insert into auth.users(id) values ('00000000-0000-0000-0000-00000000000e') on conflict do nothing;
+do $$
+declare
+  e uuid := '00000000-0000-0000-0000-00000000000e';
+  p jsonb;
+  v bigint;
+  result jsonb;
+begin
+  p := quest_coder.quest_coder_read_progress(e);
+  assert not (p ? 'practiceRevealed'), format('absent until first used (old saves, pruning): %s', p);
+  p := quest_coder.quest_coder_record_practice_hint(e, 'vault-find-the-seam', 3);
+  p := quest_coder.quest_coder_record_practice_hint(e, 'vault-find-the-seam', 3);
+  assert (p->'practiceRevealed'->'hints'->>'vault-find-the-seam')::int = 2, format('two practice hints: %s', p->'practiceRevealed');
+  assert not (p->'hintsOpened' ? 'vault-find-the-seam'), 'practice hints are not a multiplier input';
+  p := quest_coder.quest_coder_record_practice_solution(e, 'vault-find-the-seam');
+  assert (p->'practiceRevealed'->'solutions'->>'vault-find-the-seam')::boolean and not (p->'solutionOpened' ? 'vault-find-the-seam'), format('practice solution: %s', p);
+  v := (p->>'version')::bigint;
+  p := quest_coder.quest_coder_record_practice_solution(e, 'vault-find-the-seam');
+  assert (p->>'version')::bigint = v, 'a repeat practice solution changes nothing';
+
+  -- Other writes keep it; a browser save can't write it.
+  p := quest_coder.quest_coder_merge_client_progress(e, '{"practiceRevealed":{"hints":{"vault-smooth-stretch":3},"solutions":{"boss-mimic-king":true}},"savedCode":{}}');
+  assert (p->'practiceRevealed'->'hints'->>'vault-find-the-seam')::int = 2 and not (p->'practiceRevealed'->'hints' ? 'vault-smooth-stretch')
+     and not (p->'practiceRevealed'->'solutions' ? 'boss-mimic-king'), format('client merge keeps it and cannot write it: %s', p->'practiceRevealed');
+  p := quest_coder.quest_coder_merge_notebook(e, '{"notes":{"vault-find-the-seam":"n"},"notesVersions":{"vault-find-the-seam":0}}');
+  assert p->'practiceRevealed'->'solutions' ? 'vault-find-the-seam', 'notebook merge keeps it';
+  p := quest_coder.quest_coder_record_activity(e, current_date);
+  assert p->'practiceRevealed'->'hints' ? 'vault-find-the-seam', 'activity keeps it';
+
+  -- Unlocked later: the clear pays in full (no hint or solution multiplier) and keeps the practice help.
+  result := quest_coder.quest_coder_apply_clear(e, '{"challengeId":"vault-find-the-seam","baseXp":30,"gold":10,"shards":0,"hintMultiplier":0.8,"solutionMultiplier":0.5}');
+  assert result->'grant'->>'xp' = '30' and result->'grant'->>'gold' = '10', format('full reward after practice help: %s', result->'grant');
+  assert result->'progress'->'practiceRevealed'->'hints' ? 'vault-find-the-seam', 'apply_clear keeps it';
+
+  -- After the unlock, a new hint is one past what practice showed (3, not 1); nothing new left changes nothing.
+  p := quest_coder.quest_coder_record_hint(e, 'vault-find-the-seam', 3);
+  assert (p->'hintsOpened'->>'vault-find-the-seam')::int = 3, format('next recorded hint after 2 practice hints: %s', p->'hintsOpened');
+  v := (p->>'version')::bigint;
+  p := quest_coder.quest_coder_record_hint(e, 'vault-find-the-seam', 3);
+  assert (p->'hintsOpened'->>'vault-find-the-seam')::int = 3 and (p->>'version')::bigint = v, 'every hint shown: no change, no version bump';
+  p := quest_coder.quest_coder_record_practice_hint(e, 'vault-find-the-seam', 3);
+  assert (p->'practiceRevealed'->'hints'->>'vault-find-the-seam')::int = 2 and (p->>'version')::bigint = v, 'practice hint with nothing new left: no change';
+
+  -- A practice solution never lowers a party reward either.
+  perform quest_coder.quest_coder_record_practice_solution(e, 'vault-smooth-stretch');
+  result := quest_coder.quest_coder_grant_party_reward(e, '{"challengeId":"vault-smooth-stretch","baseXp":40,"gold":10,"shards":0,"solutionMultiplier":0.5}');
+  assert result->'grant'->>'xp' = '40', format('party reward ignores practice help: %s', result->'grant');
+  -- A solution opened for real still halves (control).
+  perform quest_coder.quest_coder_record_solution(e, 'vault-keepers-ledger');
+  result := quest_coder.quest_coder_apply_clear(e, '{"challengeId":"vault-keepers-ledger","baseXp":30,"gold":10,"shards":0,"solutionMultiplier":0.5}');
+  assert result->'grant'->>'xp' = '15', format('recorded solution still halves: %s', result->'grant');
+end
+$$;
 
 set role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', false);
@@ -540,6 +595,16 @@ begin
   begin
     perform 1 from quest_coder.party_members;
     raise exception 'authenticated party_members read unexpectedly allowed';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform quest_coder.quest_coder_record_practice_hint('00000000-0000-0000-0000-00000000000b', 'x', 1);
+    raise exception 'authenticated practice hint RPC unexpectedly allowed';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform quest_coder.quest_coder_record_practice_solution('00000000-0000-0000-0000-00000000000b', 'x');
+    raise exception 'authenticated practice solution RPC unexpectedly allowed';
   exception when insufficient_privilege then null;
   end;
   begin

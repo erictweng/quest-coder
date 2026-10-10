@@ -318,11 +318,11 @@ type UnlockSpec = {
 
 Quests unlock in order for MVP.
 
-The server enforces the effective requirements (`requiredQuestIds` in `lib/hashbury-errands.ts`, used by `/api/run` and
-`/api/progress`): the challenge's own `requiresQuestIds`; for a Hashbury errand n > 1, its first quest also needs errand
+The server computes the effective requirements (`requiredQuestIds` in `lib/hashbury-errands.ts`, used by `/api/run`): the challenge's own `requiresQuestIds`; for a Hashbury errand n > 1, its first quest also needs errand
 n−1's boss; once Hashbury's finale is released, a requirement on a side quest's boss (the Vault's Old Bramblehorn)
 becomes the finale's boss. A challenge the player already cleared stays playable. Every referenced id must exist
-(`tests/unit/pack-registry.test.ts`).
+(`tests/unit/pack-registry.test.ts`). A question with unmet requirements is not refused: `/api/run` grades it as
+practice (`practice: true` + `missing`) and credits nothing until it unlocks (`lib/progress-practice.ts`).
 
 ## Boss spec
 

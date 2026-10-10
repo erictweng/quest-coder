@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { findChallenge, loadQuestPack, missingPrerequisites, runChallengeIds } from "../../../lib/quests";
+import { findChallenge, loadQuestPack, runChallengeIds } from "../../../lib/quests";
+import { practiceState } from "../../../lib/progress-practice-server";
 import { applyAuthoritativeClear, creditPartyClear, grantPartyReward, readServerProgress, recordRunActivity, serverOwned, type RewardGrant } from "../../../lib/progress-store";
 import { getPartyStore } from "../../../lib/party-store";
 import { partyLockFor } from "../../../lib/party-lock-server";
@@ -11,6 +12,7 @@ import { parseRunRequest, RunValidationError } from "../../../lib/run-contract";
 import { RunnerBoundaryError, submitToRunner } from "../../../lib/runner-client";
 import { currentSession } from "../../../lib/session";
 import { JsonRequestError, readCappedJson } from "../../../lib/read-json-request";
+import { creditPlan, practiceFields } from "../../../lib/progress-practice";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -37,20 +39,18 @@ export async function POST(request: Request) {
     const pack = loadQuestPack(payload.packSlug);
     const challenge = findChallenge(pack, payload.challengeId);
     const { cleared } = await readServerProgress(session.progressKey);
-    // Unlocks: the challenge's own requirements, the Hashbury errand chain and the Spun Vault switch (lib/quests.ts).
-    const missing = missingPrerequisites(pack, challenge, cleared);
-    // Party questline (C3): a claimed quest is playable even if it's locked in your own campaign (leader's world).
-    const isBoss = challenge.id === pack.boss.id;
+    // Unlocks (the challenge's own requirements, the Hashbury errand chain, the Spun Vault switch) and the party claim
+    // (C3: a claimed quest is played in the leader's world, so it isn't practice): lib/progress-practice-server.ts,
+    // the same answer /api/progress uses for hints and the solution.
+    const { missing, partyClaim } = await practiceState(session.progressKey, pack, challenge, cleared);
     const store = await getPartyStore();
-    const claim = isBoss ? null : await store.claimFor(session.progressKey, challenge.id).catch(() => null);
-    const partyClaim = claim && claim.region === pack.slug ? claim : null;
     // Party lock: a member of a running party questline may grade only what the party rule lets them open
     // (lib/party-lock.ts). The party boss itself is graded by /api/party/boss.
     const lock = await partyLockFor(store, session.progressKey, session.displayName, challenge.id);
     if (!lock.allowed) return NextResponse.json({ error: lock.reason, code: "party_locked" }, { status: 409 });
-    if (!partyClaim && missing.length) {
-      return NextResponse.json({ error: "Clear the previous quest with Submit all first.", code: "prerequisite_locked" }, { status: 409 });
-    }
+    // Practice mode (lib/progress-practice.ts): a question still locked in the campaign is graded like any other, but
+    // nothing below may credit it. `missing` comes from the server's own `cleared`; the request can't claim otherwise.
+    const practice = (mode: "run" | "submit", passed: boolean) => creditPlan({ mode, passed, missing, partyClaim: Boolean(partyClaim) });
 
     const slot = runnerTime.begin(session.rateLimitKey);
     if (!slot.allowed) {
@@ -77,6 +77,7 @@ export async function POST(request: Request) {
     if (blocked) {
       return NextResponse.json({
         ...blocked,
+        ...practiceFields(practice(payload.mode, false)),
         mode: payload.mode,
         pack: { id: pack.id, slug: pack.slug, title: pack.title },
         challenge: { id: challenge.id, title: challenge.title },
@@ -87,7 +88,8 @@ export async function POST(request: Request) {
     // Only Submit counts as training today (streak + training calendar): Run basic normally runs in the
     // player's browser, where the server can't see or verify it. This route only sees Run as the fallback.
     // Never fails the run: e.g. before migration 202610060001 is applied the streak simply doesn't advance.
-    if (payload.mode === "submit") {
+    const plan = practice(payload.mode, result.passed === true);
+    if (plan.activity) {
       try {
         await recordRunActivity(session.progressKey, activityDay(localDate, new Date()));
       } catch (error) {
@@ -97,7 +99,7 @@ export async function POST(request: Request) {
 
     let reward: RewardGrant | null = null;
     let party: { cleared: true; leaderWorld: boolean } | null = null;
-    if (payload.mode === "submit" && result.passed === true) {
+    if (plan.clear) {
       const clear = {
         challengeId: challenge.id,
         baseXp: challenge.rewards?.xp ?? 0,
@@ -106,7 +108,7 @@ export async function POST(request: Request) {
         skill: pack.rewards?.skill?.id,
         hintMultiplier: pack.rewards?.xp?.hintAssistedMultiplier,
         solutionMultiplier: pack.rewards?.xp?.solutionAssistedMultiplier,
-        review: isBoss && pack.review?.enabled ? { packSlug: pack.slug, topic: pack.concepts[0] ?? pack.title, schedule: pack.review.defaultSchedule } : undefined
+        review: challenge.id === pack.boss.id && pack.review?.enabled ? { packSlug: pack.slug, topic: pack.concepts[0] ?? pack.title, schedule: pack.review.defaultSchedule } : undefined
       };
       // Rewards are paid once per player and quest, ever (solo first clear or party reward); clears can repeat.
       const store = await getPartyStore();
@@ -133,6 +135,7 @@ export async function POST(request: Request) {
       pack: { id: pack.id, slug: pack.slug, title: pack.title },
       challenge: { id: challenge.id, title: challenge.title },
       mode: payload.mode,
+      ...practiceFields(plan),
       reward,
       party,
       progress: serverOwned(await readServerProgress(session.progressKey)),

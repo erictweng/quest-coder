@@ -9,6 +9,8 @@ export type VersionedServerProgress = {
   activeDays?: Record<string, number>;
   /** First-login choice (Tutorial Island or the Forest); set once, so a snapshot without it keeps the current one. */
   startChoice?: "island" | "forest";
+  /** Help seen free in practice (server truth, only grows); absent until first used, so a snapshot without it keeps the current one. */
+  practiceRevealed?: { hints: Record<string, number>; solutions: Record<string, boolean> };
 };
 
 /** Server-owned snapshots are monotonic. Late responses may not roll them back. */
@@ -27,7 +29,8 @@ export function mergeServerSnapshot<T extends VersionedServerProgress>(current: 
     reviews: incoming.reviews,
     rewards: incoming.rewards,
     activeDays: incoming.activeDays ?? (current as VersionedServerProgress).activeDays ?? {},
-    ...((incoming.startChoice ?? (current as VersionedServerProgress).startChoice) ? { startChoice: incoming.startChoice ?? (current as VersionedServerProgress).startChoice } : {})
+    ...((incoming.startChoice ?? (current as VersionedServerProgress).startChoice) ? { startChoice: incoming.startChoice ?? (current as VersionedServerProgress).startChoice } : {}),
+    ...((incoming.practiceRevealed ?? (current as VersionedServerProgress).practiceRevealed) ? { practiceRevealed: incoming.practiceRevealed ?? (current as VersionedServerProgress).practiceRevealed } : {})
   } as T;
 }
 

@@ -103,14 +103,17 @@ export function hashburyStartTarget(n: number, errands: readonly HashburyErrand[
   return { packSlug: e.packSlug, challengeId: step.challengeId };
 }
 
-/** Brass plates = cleared errand bosses; the Town Key = the finale's (n = 9) boss is cleared. Derived, never stored. */
+/** Errand whose boss earns the Town Key: the Queen endorses it after errand 8 (B12 spine); Ned's errand 9 adds the 9th plate. */
+export const HASHBURY_TOWN_KEY_N = 8;
+
+/** Brass plates = cleared errand bosses; the Town Key = errand 8's boss is cleared (Eric, 2026-10-09). Derived, never stored. */
 export function hashburyKeys(errands: readonly HashburyErrand[], cleared: Record<string, boolean>): { plates: number; townKey: boolean } {
   const plates = errands.filter((e) => cleared[bossOf(e).challengeId]).length;
-  const finale = errands.find((e) => e.n === HASHBURY_FINALE_N);
-  return { plates, townKey: Boolean(finale && cleared[bossOf(finale).challengeId]) };
+  const keyErrand = errands.find((e) => e.n === HASHBURY_TOWN_KEY_N);
+  return { plates, townKey: Boolean(keyErrand && cleared[bossOf(keyErrand).challengeId]) };
 }
 
-// ── unlocks (the server enforces these; the browser should show the same) ─────────────────────────────────────────
+// ── unlocks (the server computes these from its own progress; locked = practice, see lib/progress-practice.ts) ───
 
 /** A requirement no clear can satisfy: errand n has no registered pack yet, so errand n + 1 stays locked. */
 export const missingErrandBossId = (n: number) => `hashbury-errand-${n}-boss-not-registered`;
@@ -147,6 +150,15 @@ export function requiredQuestIds(pack: HashburyPackLike, challenge: ChallengeLik
 export function missingRequirements(pack: HashburyPackLike, challenge: ChallengeLike, packs: readonly HashburyPackLike[], cleared: Record<string, boolean>): string[] {
   if (cleared[challenge.id]) return [];
   return requiredQuestIds(pack, challenge, packs).filter((id) => !cleared[id]);
+}
+
+/**
+ * Practice mode (addendum 1 §2): the question is still locked in the campaign, so a Run/Submit is graded but earns
+ * nothing (the server returns `practice: true` + `missing`; lib/progress-practice.ts). For browser labels only: the
+ * server recomputes this from its own progress and never trusts the browser's answer.
+ */
+export function isPractice(pack: HashburyPackLike, challenge: ChallengeLike, packs: readonly HashburyPackLike[], cleared: Record<string, boolean>): boolean {
+  return missingRequirements(pack, challenge, packs, cleared).length > 0;
 }
 
 // ── registry checks (tests/unit/pack-registry.test.ts runs these on content/ and the fixture) ─────────────────────

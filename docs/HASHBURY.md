@@ -117,9 +117,34 @@ Run cases (run = submit) to `runner/tests/fixtures/non-production-private-pack.j
 grading tests (reference passes, wrong answers fail), and the hashbury/forest/vault e2e.
 
 **What you get for free:** map state (`hashburyStates`), Start/Continue target (`hashburyStartTarget`), plates and the
-Town Key (`hashburyKeys`: plates = cleared errand bosses, Town Key = errand 9's boss), Quests-page rows
-(`hashburyQuestRows`), server-enforced unlocks (`/api/run`, `/api/progress`), rewards from the pack (no DB change),
-and for errand 9 the Spun Vault switch.
+Town Key (`hashburyKeys`: plates = cleared errand bosses, Town Key = errand 8's boss, per the B12 spine; errand 9 adds the 9th plate), Quests-page rows
+(`hashburyQuestRows`), server-computed locks (`/api/run` grades a locked question as practice, see below), rewards from
+the pack (no DB change), and for errand 9 the Spun Vault switch.
+
+**Practice mode (Eric, 2026-10-09).** The campaign map keeps its locks, but every question in every region (Hashbury,
+Forest, Vault, Tutorial Island) can be opened from the Quests page. A question the player's campaign still has locked is
+graded normally by `/api/run` (real runner, real verdict) and the response carries `practice: true` plus `missing` (the
+unmet requirement ids, computed on the server from its own `cleared`). A practice Run/Submit writes nothing: no clear,
+no XP / gold / shards / skill XP, no plate or Town Key, no review schedule, no activity or streak day, and so no unlock
+of later questions or errands. Once the question unlocks it is still uncleared and has to be solved again for credit.
+Hints and Show solution stay open in practice (`/api/progress` `open_hint` / `open_solution`), are FREE, and are
+REMEMBERED (Eric, rounds 3 + 4). The server decides at the moment of the reveal from its own stored progress
+(`practiceState` in `lib/progress-practice-server.ts`, the same answer `/api/run` uses, plus `helpAction` in
+`lib/progress-practice.ts`). Practice help is stored in a separate optional `practiceRevealed`
+(`{ hints: {id: n}, solutions: {id: true} }`). It is never a multiplier input: `applyClear`, `applyPartyReward`,
+`nextReview` and the Supabase reward SQL read only `hintsOpened` / `solutionOpened`. `revealedContent` shows both, so
+the text survives reload, autosave and the unlock. After the unlock, help already seen stays free. Only a NEW hint
+(index max(recorded, practice) + 1) or a first-time solution is recorded and keeps today's multipliers. The browser
+never sends a hint count. The party's boss (the region the player's party is running) is never practice for help,
+because the party payout applies the multipliers. Migration `202610170001_quest_coder_practice_revealed.sql` adds
+`quest_coder_record_practice_hint` / `quest_coder_record_practice_solution` and replaces `quest_coder_record_hint`
+(same signature) with the max(recorded, practice) + 1 rule. Saved
+code, notes and the attempt log are the player's own (client-owned) and credit nothing. A party claim is not practice
+(party C3: a member's claimed quest counts in the leader's world). The decision lives in one pure function,
+`creditPlan` in `lib/progress-practice.ts`, which the run route asks before every write; `isPractice(pack, challenge,
+packs, cleared)` in `lib/hashbury-progress.ts` gives the browser the same answer for labels. The run contract rejects
+any extra request field, so a browser can't send `practice: false`. The old `409 prerequisite_locked` is gone for
+Run/Submit and for help.
 
 **Test-only fixture** (never registered or bundled): `tests/fixtures/hashbury/hashbury-fixture.json` (n = 1, preview,
 `hashbury-fixture-a`, `hashbury-fixture-b`, `boss-hashbury-fixture`) and `tests/fixtures/hashbury-chain/` (n = 2, for

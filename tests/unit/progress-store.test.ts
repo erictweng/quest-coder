@@ -70,6 +70,30 @@ test("reward is scaled by help the server recorded", async () => {
   assert.equal((await local.applyAuthoritativeClear(customSolution, { ...QUEST, solutionMultiplier: 0.2 })).grant?.xp, 20);
 });
 
+test("practice help (practiceRevealed) persists through every local write and never scales a reward", async () => {
+  const local = store();
+  const user = session(local);
+  await local.recordPracticeHint(user, "quest-1", 3);
+  await local.recordPracticeSolution(user, "quest-1");
+  await local.writeClient(user, { savedCode: { "quest-1": "draft" }, savedCodeVersions: { "quest-1": 0 }, practiceRevealed: { hints: { "quest-1": 3 } } });
+  await local.recordActivity(user, "2026-10-09");
+  const saved = await local.read(user);
+  assert.deepEqual(saved.practiceRevealed, { hints: { "quest-1": 1 }, solutions: { "quest-1": true } }, "kept, and a browser save can't raise it");
+  assert.deepEqual(saved.hintsOpened, {});
+  assert.deepEqual(saved.solutionOpened, {});
+  const clear = await local.applyAuthoritativeClear(user, { ...QUEST, hintMultiplier: 0.75, solutionMultiplier: 0.2 });
+  assert.equal(clear.grant?.xp, 100, "full reward");
+  assert.deepEqual((await local.read(user)).practiceRevealed, saved.practiceRevealed, "a clear keeps it");
+  // After the unlock: the next recorded hint is 2 (hint 1 was seen free).
+  assert.equal((await local.recordHintOpened(user, "quest-1", 3)).hintsOpened["quest-1"], 2);
+});
+
+test("pruning still recognises untouched sessions: emptyProgress has no practiceRevealed", async () => {
+  const local = store();
+  session(local, "Idle");
+  assert.equal(local.pruneUntouchedSessions(0, new Date(Date.now() + 60_000)), 1, "a new, untouched save still equals emptyProgress()");
+});
+
 test("stale multi-tab saves merge attempts and do not overwrite newer drafts", async () => {
   const local = store();
   const user = session(local);
