@@ -1,0 +1,3626 @@
+{
+ "id": "boss-pennywhistle-1",
+ "lc": 1,
+ "title": "Exact Change",
+ "errand": "Pennywhistle · exact-change shop",
+ "card": {
+  "flavour": "Pennywhistle wakes at the till. “Two things, every last coin; change is how coins escape.”",
+  "plain": "Return two different positions whose numbers add up to `target`.",
+  "signature": "class Solution:\n    def twoSum(self, nums: List[int], target: int) -> List[int]:",
+  "steps": [
+   "Positions start at zero. Choose exactly two different positions; their values must add to `target` exactly.",
+   "Equal values at different positions may be chosen, but the same item cannot be chosen twice. There is exactly one valid pair.",
+   "Return the two positions, in either order, as soon as you have found the pair. Do not return the prices or their sum.",
+   "The list can have ten thousand items. Comparing every pair is too slow for Submit; finish within the time limit."
+  ],
+  "inputs": [
+   "`nums` is a list of 2 to 10,000 integers, each from -1,000,000,000 to 1,000,000,000. `target` is an integer in the same range: the required sum. Exactly one pair of different positions works. Negative tags represent shop credits; zero is free."
+  ],
+  "output": "Return a list of two `int` positions, counted from zero. Return positions, not values. Either order is valid.",
+  "example": {
+   "input": {
+    "nums": [
+     2,
+     7,
+     4
+    ],
+    "target": 9
+   },
+   "output": [
+    0,
+    1
+   ]
+  },
+  "why": "Position 0 holds 2 and position 1 holds 7. Their sum is 9, so return the positions `[0, 1]`. The 4 is not needed."
+ },
+ "story": [
+  {
+   "title": "At the till",
+   "caption": "“At last, my till; two things, every last coin.”",
+   "ms": 3000,
+   "drawing": [
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 0,
+      "y": 0,
+      "width": 360,
+      "height": 300,
+      "fill": "#242732"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 8,
+      "y": 8,
+      "width": 344,
+      "height": 6,
+      "fill": "#80613e"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 16,
+      "y": 196,
+      "width": 328,
+      "height": 30,
+      "fill": "#895d37"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 19,
+      "y": 199,
+      "width": 322,
+      "height": 7,
+      "fill": "#956943"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 58,
+      "y": 86,
+      "width": 42,
+      "height": 10,
+      "fill": "#4e7768"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 52,
+      "y": 94,
+      "width": 54,
+      "height": 5,
+      "fill": "#538575"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 62,
+      "y": 99,
+      "width": 34,
+      "height": 24,
+      "fill": "#edba8e"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 69,
+      "y": 107,
+      "width": 4,
+      "height": 4,
+      "fill": "#211d24"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 85,
+      "y": 107,
+      "width": 4,
+      "height": 4,
+      "fill": "#211d24"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 60,
+      "y": 121,
+      "width": 38,
+      "height": 18,
+      "fill": "#ece6cf"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 66,
+      "y": 137,
+      "width": 26,
+      "height": 8,
+      "fill": "#ece6cf"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 54,
+      "y": 144,
+      "width": 50,
+      "height": 34,
+      "fill": "#725034"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 64,
+      "y": 150,
+      "width": 30,
+      "height": 28,
+      "fill": "#ece6cf"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 46,
+      "y": 148,
+      "width": 10,
+      "height": 22,
+      "fill": "#725034"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 102,
+      "y": 148,
+      "width": 10,
+      "height": 22,
+      "fill": "#725034"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 236,
+      "y": 80,
+      "width": 88,
+      "height": 70,
+      "fill": "#895d37"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 243,
+      "y": 87,
+      "width": 74,
+      "height": 56,
+      "fill": "#342a27"
+     }
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 280,
+      "y": 104,
+      "fill": "#f3e9d2",
+      "font-size": 12,
+      "text-anchor": "middle"
+     },
+     "text": "EXACT"
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 280,
+      "y": 128,
+      "fill": "#f3e9d2",
+      "font-size": 12,
+      "text-anchor": "middle"
+     },
+     "text": "CHANGE"
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 170,
+      "y": 40,
+      "width": 24,
+      "height": 10,
+      "fill": "#d7ad52"
+     }
+    },
+    {
+     "tag": "g",
+     "attrs": {},
+     "children": [
+      {
+       "tag": "circle",
+       "attrs": {
+        "cx": 182,
+        "cy": 58,
+        "r": 14,
+        "fill": "#d7ad52"
+       }
+      },
+      {
+       "tag": "circle",
+       "attrs": {
+        "cx": 182,
+        "cy": 58,
+        "r": 7,
+        "fill": "#2a1c10"
+       }
+      }
+     ],
+     "key": "shop-bell",
+     "motion": {
+      "from": [
+       -5,
+       0
+      ],
+      "to": [
+       5,
+       0
+      ]
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 16,
+      "y": 240,
+      "width": 320,
+      "height": 22,
+      "fill": "#2a1c10"
+     }
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 24,
+      "y": 256,
+      "fill": "#f3e9d2",
+      "font-size": 12
+     },
+     "text": "OLD PENNYWHISTLE · exact-change shop"
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 16,
+      "y": 282,
+      "fill": "#cbb79a",
+      "font-size": 11
+     },
+     "text": "a human shopkeeper, and a very old one"
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 236,
+      "y": 162,
+      "width": 100,
+      "height": 32,
+      "fill": "#d7ad52"
+     }
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 286,
+      "y": 184,
+      "fill": "#2a1c10",
+      "font-size": 14,
+      "text-anchor": "middle"
+     },
+     "text": "TILL"
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 120,
+      "y": 164,
+      "width": 100,
+      "height": 24,
+      "fill": "#f1d080"
+     }
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 170,
+      "y": 181,
+      "fill": "#211d24",
+      "font-size": 12,
+      "text-anchor": "middle"
+     },
+     "text": "purse 9"
+    }
+   ]
+  },
+  {
+   "title": "Two shelves, numbered from zero",
+   "caption": "Choose two different shelves, numbered from zero; their prices must total the purse.",
+   "ms": 3500,
+   "drawing": [
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 0,
+      "y": 0,
+      "width": 360,
+      "height": 300,
+      "fill": "#242732"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 8,
+      "y": 8,
+      "width": 344,
+      "height": 6,
+      "fill": "#80613e"
+     }
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 16,
+      "y": 28,
+      "fill": "#f3e9d2",
+      "font-size": 12
+     },
+     "text": "SHELVES · position printed under each price"
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 344,
+      "y": 28,
+      "fill": "#f6ce69",
+      "font-size": 12,
+      "text-anchor": "end"
+     },
+     "text": "PURSE · target 9"
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 24,
+      "y": 46,
+      "width": 96,
+      "height": 56,
+      "fill": "#796756"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 28,
+      "y": 50,
+      "width": 88,
+      "height": 34,
+      "fill": "#a89777"
+     }
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 72.0,
+      "y": 76,
+      "fill": "#211d24",
+      "font-size": 22,
+      "text-anchor": "middle"
+     },
+     "text": "2"
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 28,
+      "y": 86,
+      "width": 88,
+      "height": 12,
+      "fill": "#342a27"
+     }
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 72.0,
+      "y": 96,
+      "fill": "#f3e9d2",
+      "font-size": 11,
+      "text-anchor": "middle"
+     },
+     "text": "pos 0"
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 132,
+      "y": 46,
+      "width": 96,
+      "height": 56,
+      "fill": "#796756"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 136,
+      "y": 50,
+      "width": 88,
+      "height": 34,
+      "fill": "#a89777"
+     }
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 180.0,
+      "y": 76,
+      "fill": "#211d24",
+      "font-size": 22,
+      "text-anchor": "middle"
+     },
+     "text": "7"
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 136,
+      "y": 86,
+      "width": 88,
+      "height": 12,
+      "fill": "#342a27"
+     }
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 180.0,
+      "y": 96,
+      "fill": "#f3e9d2",
+      "font-size": 11,
+      "text-anchor": "middle"
+     },
+     "text": "pos 1"
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 240,
+      "y": 46,
+      "width": 96,
+      "height": 56,
+      "fill": "#796756"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 244,
+      "y": 50,
+      "width": 88,
+      "height": 34,
+      "fill": "#a89777"
+     }
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 288.0,
+      "y": 76,
+      "fill": "#211d24",
+      "font-size": 22,
+      "text-anchor": "middle"
+     },
+     "text": "4"
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 244,
+      "y": 86,
+      "width": 88,
+      "height": 12,
+      "fill": "#342a27"
+     }
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 288.0,
+      "y": 96,
+      "fill": "#f3e9d2",
+      "font-size": 11,
+      "text-anchor": "middle"
+     },
+     "text": "pos 2"
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 16,
+      "y": 150,
+      "fill": "#f3e9d2",
+      "font-size": 12
+     },
+     "text": "choose exactly two different shelves"
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 16,
+      "y": 176,
+      "fill": "#f3e9d2",
+      "font-size": 12
+     },
+     "text": "positions are counted from zero"
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 16,
+      "y": 202,
+      "fill": "#f3e9d2",
+      "font-size": 12
+     },
+     "text": "their two prices must total the purse exactly"
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 16,
+      "y": 228,
+      "fill": "#edba8e",
+      "font-size": 12
+     },
+     "text": "no change, and never the same shelf twice"
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 16,
+      "y": 268,
+      "fill": "#cbb79a",
+      "font-size": 11
+     },
+     "text": "return the positions, not the prices"
+    }
+   ]
+  },
+  {
+   "title": "Two and seven make nine",
+   "caption": "Prices 2 and 7 total 9; return their positions, 0 and 1.",
+   "ms": 2500,
+   "drawing": [
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 0,
+      "y": 0,
+      "width": 360,
+      "height": 300,
+      "fill": "#242732"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 8,
+      "y": 8,
+      "width": 344,
+      "height": 6,
+      "fill": "#80613e"
+     }
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 16,
+      "y": 28,
+      "fill": "#f3e9d2",
+      "font-size": 12
+     },
+     "text": "SHELVES · price above, position below"
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 24,
+      "y": 46,
+      "width": 96,
+      "height": 56,
+      "fill": "#d7ad52"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 28,
+      "y": 50,
+      "width": 88,
+      "height": 34,
+      "fill": "#a89777"
+     }
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 72.0,
+      "y": 76,
+      "fill": "#211d24",
+      "font-size": 22,
+      "text-anchor": "middle"
+     },
+     "text": "2"
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 28,
+      "y": 86,
+      "width": 88,
+      "height": 12,
+      "fill": "#342a27"
+     }
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 72.0,
+      "y": 96,
+      "fill": "#f3e9d2",
+      "font-size": 11,
+      "text-anchor": "middle"
+     },
+     "text": "pos 0"
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 132,
+      "y": 46,
+      "width": 96,
+      "height": 56,
+      "fill": "#d7ad52"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 136,
+      "y": 50,
+      "width": 88,
+      "height": 34,
+      "fill": "#a89777"
+     }
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 180.0,
+      "y": 76,
+      "fill": "#211d24",
+      "font-size": 22,
+      "text-anchor": "middle"
+     },
+     "text": "7"
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 136,
+      "y": 86,
+      "width": 88,
+      "height": 12,
+      "fill": "#342a27"
+     }
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 180.0,
+      "y": 96,
+      "fill": "#f3e9d2",
+      "font-size": 11,
+      "text-anchor": "middle"
+     },
+     "text": "pos 1"
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 240,
+      "y": 46,
+      "width": 96,
+      "height": 56,
+      "fill": "#473e37"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 244,
+      "y": 50,
+      "width": 88,
+      "height": 34,
+      "fill": "#a89777"
+     }
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 288.0,
+      "y": 76,
+      "fill": "#211d24",
+      "font-size": 22,
+      "text-anchor": "middle"
+     },
+     "text": "4"
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 244,
+      "y": 86,
+      "width": 88,
+      "height": 12,
+      "fill": "#342a27"
+     }
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 288.0,
+      "y": 96,
+      "fill": "#f3e9d2",
+      "font-size": 11,
+      "text-anchor": "middle"
+     },
+     "text": "pos 2"
+    },
+    {
+     "tag": "path",
+     "attrs": {
+      "d": "M 72.0 108 Q 126.0 142 180.0 108",
+      "fill": "none",
+      "stroke": "#f6ce69",
+      "stroke-width": 3
+     },
+     "key": "link-0-1"
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 16,
+      "y": 172,
+      "fill": "#efffdf",
+      "font-size": 16
+     },
+     "text": "2 + 7 = 9"
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 16,
+      "y": 202,
+      "fill": "#cbb79a",
+      "font-size": 12
+     },
+     "text": "the 4 is not needed"
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 0,
+      "y": 242,
+      "width": 360,
+      "height": 58,
+      "fill": "#554534"
+     }
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 16,
+      "y": 268,
+      "fill": "#f3e9d2",
+      "font-size": 12
+     },
+     "text": "ANSWER"
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 120,
+      "y": 272,
+      "fill": "#f1d080",
+      "font-size": 22
+     },
+     "text": "[0, 1]",
+     "key": "answer"
+    }
+   ]
+  },
+  {
+   "title": "Before Pennywhistle dozes",
+   "caption": "Find the unique pair before Pennywhistle dozes; comparing every pair is too slow.",
+   "ms": 3000,
+   "drawing": [
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 0,
+      "y": 0,
+      "width": 360,
+      "height": 300,
+      "fill": "#242732"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 8,
+      "y": 8,
+      "width": 344,
+      "height": 6,
+      "fill": "#80613e"
+     }
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 16,
+      "y": 30,
+      "fill": "#f3e9d2",
+      "font-size": 12
+     },
+     "text": "ten thousand shelves, one dozing shopkeeper"
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 24,
+      "y": 44,
+      "width": 136,
+      "height": 86,
+      "fill": "#725034"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 30,
+      "y": 50,
+      "width": 124,
+      "height": 74,
+      "fill": "#342a27"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 38,
+      "y": 58,
+      "width": 20,
+      "height": 10,
+      "fill": "#473e37"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 66,
+      "y": 58,
+      "width": 20,
+      "height": 10,
+      "fill": "#473e37"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 94,
+      "y": 58,
+      "width": 20,
+      "height": 10,
+      "fill": "#473e37"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 122,
+      "y": 58,
+      "width": 20,
+      "height": 10,
+      "fill": "#473e37"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 38,
+      "y": 74,
+      "width": 20,
+      "height": 10,
+      "fill": "#473e37"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 66,
+      "y": 74,
+      "width": 20,
+      "height": 10,
+      "fill": "#473e37"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 94,
+      "y": 74,
+      "width": 20,
+      "height": 10,
+      "fill": "#473e37"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 122,
+      "y": 74,
+      "width": 20,
+      "height": 10,
+      "fill": "#473e37"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 38,
+      "y": 90,
+      "width": 20,
+      "height": 10,
+      "fill": "#473e37"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 66,
+      "y": 90,
+      "width": 20,
+      "height": 10,
+      "fill": "#473e37"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 94,
+      "y": 90,
+      "width": 20,
+      "height": 10,
+      "fill": "#473e37"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 122,
+      "y": 90,
+      "width": 20,
+      "height": 10,
+      "fill": "#473e37"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 38,
+      "y": 106,
+      "width": 20,
+      "height": 10,
+      "fill": "#473e37"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 66,
+      "y": 106,
+      "width": 20,
+      "height": 10,
+      "fill": "#473e37"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 94,
+      "y": 106,
+      "width": 20,
+      "height": 10,
+      "fill": "#473e37"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 122,
+      "y": 106,
+      "width": 20,
+      "height": 10,
+      "fill": "#473e37"
+     }
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 92,
+      "y": 98,
+      "fill": "#edba8e",
+      "font-size": 56,
+      "text-anchor": "middle"
+     },
+     "text": "×",
+     "key": "every-pair-too-slow"
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 24,
+      "y": 150,
+      "fill": "#edba8e",
+      "font-size": 12
+     },
+     "text": "every pair · too slow"
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 200,
+      "y": 44,
+      "width": 136,
+      "height": 86,
+      "fill": "#9e804d"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 206,
+      "y": 50,
+      "width": 124,
+      "height": 74,
+      "fill": "#342a27"
+     }
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 268,
+      "y": 76,
+      "fill": "#f3e9d2",
+      "font-size": 12,
+      "text-anchor": "middle"
+     },
+     "text": "price"
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 242,
+      "y": 84,
+      "width": 52,
+      "height": 22,
+      "fill": "#f1d080"
+     }
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 268,
+      "y": 100,
+      "fill": "#211d24",
+      "font-size": 12,
+      "text-anchor": "middle"
+     },
+     "text": "shelf"
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 200,
+      "y": 150,
+      "fill": "#efffdf",
+      "font-size": 12
+     },
+     "text": "walk to one label"
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 16,
+      "y": 180,
+      "fill": "#cbb79a",
+      "font-size": 11
+     },
+     "text": "ask the Cubby Wall for the partner price"
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 16,
+      "y": 198,
+      "fill": "#cbb79a",
+      "font-size": 11
+     },
+     "text": "you never search the whole shop"
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 164,
+      "y": 204,
+      "width": 42,
+      "height": 10,
+      "fill": "#4e7768"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 158,
+      "y": 212,
+      "width": 54,
+      "height": 5,
+      "fill": "#538575"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 168,
+      "y": 217,
+      "width": 34,
+      "height": 24,
+      "fill": "#edba8e"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 173,
+      "y": 227,
+      "width": 8,
+      "height": 2,
+      "fill": "#211d24"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 189,
+      "y": 227,
+      "width": 8,
+      "height": 2,
+      "fill": "#211d24"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 166,
+      "y": 239,
+      "width": 38,
+      "height": 18,
+      "fill": "#ece6cf"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 172,
+      "y": 255,
+      "width": 26,
+      "height": 8,
+      "fill": "#ece6cf"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 160,
+      "y": 262,
+      "width": 50,
+      "height": 34,
+      "fill": "#725034"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 170,
+      "y": 268,
+      "width": 30,
+      "height": 28,
+      "fill": "#ece6cf"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 152,
+      "y": 266,
+      "width": 10,
+      "height": 22,
+      "fill": "#725034"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 208,
+      "y": 266,
+      "width": 10,
+      "height": 22,
+      "fill": "#725034"
+     }
+    }
+   ]
+  }
+ ],
+ "worked": {
+  "input": {
+   "nums": [
+    2,
+    7,
+    4
+   ],
+   "target": 9
+  },
+  "expected": [
+   0,
+   1
+  ],
+  "frames": [
+   {
+    "title": "Empty price wall",
+    "caption": "The shelves keep their original positions.",
+    "ms": 5200,
+    "drawing": [
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 0,
+       "y": 0,
+       "width": 360,
+       "height": 300,
+       "fill": "#242732"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 8,
+       "y": 8,
+       "width": 344,
+       "height": 6,
+       "fill": "#80613e"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 16,
+       "y": 28,
+       "fill": "#f3e9d2",
+       "font-size": 12
+      },
+      "text": "SHELVES · position below"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 344,
+       "y": 28,
+       "fill": "#f6ce69",
+       "font-size": 12,
+       "text-anchor": "end"
+      },
+      "text": "PURSE · target 9"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 24,
+       "y": 46,
+       "width": 96,
+       "height": 56,
+       "fill": "#796756"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 28,
+       "y": 50,
+       "width": 88,
+       "height": 34,
+       "fill": "#a89777"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 72.0,
+       "y": 76,
+       "fill": "#211d24",
+       "font-size": 22,
+       "text-anchor": "middle"
+      },
+      "text": "2",
+      "key": "price-0"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 28,
+       "y": 86,
+       "width": 88,
+       "height": 12,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 72.0,
+       "y": 96,
+       "fill": "#f3e9d2",
+       "font-size": 11,
+       "text-anchor": "middle"
+      },
+      "text": "pos 0",
+      "key": "pos-0"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 132,
+       "y": 46,
+       "width": 96,
+       "height": 56,
+       "fill": "#796756"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 136,
+       "y": 50,
+       "width": 88,
+       "height": 34,
+       "fill": "#a89777"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 180.0,
+       "y": 76,
+       "fill": "#211d24",
+       "font-size": 22,
+       "text-anchor": "middle"
+      },
+      "text": "7",
+      "key": "price-1"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 136,
+       "y": 86,
+       "width": 88,
+       "height": 12,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 180.0,
+       "y": 96,
+       "fill": "#f3e9d2",
+       "font-size": 11,
+       "text-anchor": "middle"
+      },
+      "text": "pos 1",
+      "key": "pos-1"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 240,
+       "y": 46,
+       "width": 96,
+       "height": 56,
+       "fill": "#796756"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 244,
+       "y": 50,
+       "width": 88,
+       "height": 34,
+       "fill": "#a89777"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 288.0,
+       "y": 76,
+       "fill": "#211d24",
+       "font-size": 22,
+       "text-anchor": "middle"
+      },
+      "text": "4",
+      "key": "price-2"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 244,
+       "y": 86,
+       "width": 88,
+       "height": 12,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 288.0,
+       "y": 96,
+       "fill": "#f3e9d2",
+       "font-size": 11,
+       "text-anchor": "middle"
+      },
+      "text": "pos 2",
+      "key": "pos-2"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 16,
+       "y": 158,
+       "fill": "#f3e9d2",
+       "font-size": 12
+      },
+      "text": "PRICE CUBBIES · shelf position of that price"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 24,
+       "y": 164,
+       "width": 96,
+       "height": 50,
+       "fill": "#725034"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 28,
+       "y": 168,
+       "width": 88,
+       "height": 42,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 72.0,
+       "y": 184,
+       "fill": "#f3e9d2",
+       "font-size": 12,
+       "text-anchor": "middle"
+      },
+      "text": "price 2"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 72.0,
+       "y": 204,
+       "fill": "#8a7a66",
+       "font-size": 12,
+       "text-anchor": "middle"
+      },
+      "text": "empty",
+      "key": "empty-2"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 132,
+       "y": 164,
+       "width": 96,
+       "height": 50,
+       "fill": "#725034"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 136,
+       "y": 168,
+       "width": 88,
+       "height": 42,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 180.0,
+       "y": 184,
+       "fill": "#f3e9d2",
+       "font-size": 12,
+       "text-anchor": "middle"
+      },
+      "text": "price 4"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 180.0,
+       "y": 204,
+       "fill": "#8a7a66",
+       "font-size": 12,
+       "text-anchor": "middle"
+      },
+      "text": "empty",
+      "key": "empty-4"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 240,
+       "y": 164,
+       "width": 96,
+       "height": 50,
+       "fill": "#725034"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 244,
+       "y": 168,
+       "width": 88,
+       "height": 42,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 288.0,
+       "y": 184,
+       "fill": "#f3e9d2",
+       "font-size": 12,
+       "text-anchor": "middle"
+      },
+      "text": "price 7"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 288.0,
+       "y": 204,
+       "fill": "#8a7a66",
+       "font-size": 12,
+       "text-anchor": "middle"
+      },
+      "text": "empty",
+      "key": "empty-7"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 0,
+       "y": 222,
+       "width": 360,
+       "height": 78,
+       "fill": "#554534"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 16,
+       "y": 276,
+       "fill": "#cbb79a",
+       "font-size": 14
+      },
+      "text": "no pair found yet",
+      "key": "answer"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 16,
+       "y": 296,
+       "fill": "#cbb79a",
+       "font-size": 11
+      },
+      "text": "a cubby tag holds a shelf position, not a price"
+     }
+    ]
+   },
+   {
+    "title": "Ask for price 7",
+    "caption": "Price 2 needs a partner costing 7. None has been seen yet.",
+    "ms": 5200,
+    "drawing": [
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 0,
+       "y": 0,
+       "width": 360,
+       "height": 300,
+       "fill": "#242732"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 8,
+       "y": 8,
+       "width": 344,
+       "height": 6,
+       "fill": "#80613e"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 16,
+       "y": 28,
+       "fill": "#f3e9d2",
+       "font-size": 12
+      },
+      "text": "SHELVES · position below"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 344,
+       "y": 28,
+       "fill": "#f6ce69",
+       "font-size": 12,
+       "text-anchor": "end"
+      },
+      "text": "PURSE · target 9"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 24,
+       "y": 46,
+       "width": 96,
+       "height": 56,
+       "fill": "#d7ad52"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 28,
+       "y": 50,
+       "width": 88,
+       "height": 34,
+       "fill": "#a89777"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 72.0,
+       "y": 76,
+       "fill": "#211d24",
+       "font-size": 22,
+       "text-anchor": "middle"
+      },
+      "text": "2",
+      "key": "price-0"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 28,
+       "y": 86,
+       "width": 88,
+       "height": 12,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 72.0,
+       "y": 96,
+       "fill": "#f3e9d2",
+       "font-size": 11,
+       "text-anchor": "middle"
+      },
+      "text": "pos 0",
+      "key": "pos-0"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 132,
+       "y": 46,
+       "width": 96,
+       "height": 56,
+       "fill": "#473e37"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 136,
+       "y": 50,
+       "width": 88,
+       "height": 34,
+       "fill": "#a89777"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 180.0,
+       "y": 76,
+       "fill": "#211d24",
+       "font-size": 22,
+       "text-anchor": "middle"
+      },
+      "text": "7",
+      "key": "price-1"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 136,
+       "y": 86,
+       "width": 88,
+       "height": 12,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 180.0,
+       "y": 96,
+       "fill": "#f3e9d2",
+       "font-size": 11,
+       "text-anchor": "middle"
+      },
+      "text": "pos 1",
+      "key": "pos-1"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 240,
+       "y": 46,
+       "width": 96,
+       "height": 56,
+       "fill": "#473e37"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 244,
+       "y": 50,
+       "width": 88,
+       "height": 34,
+       "fill": "#a89777"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 288.0,
+       "y": 76,
+       "fill": "#211d24",
+       "font-size": 22,
+       "text-anchor": "middle"
+      },
+      "text": "4",
+      "key": "price-2"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 244,
+       "y": 86,
+       "width": 88,
+       "height": 12,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 288.0,
+       "y": 96,
+       "fill": "#f3e9d2",
+       "font-size": 11,
+       "text-anchor": "middle"
+      },
+      "text": "pos 2",
+      "key": "pos-2"
+     },
+     {
+      "tag": "g",
+      "attrs": {},
+      "children": [
+       {
+        "tag": "polygon",
+        "attrs": {
+         "points": "0,0 14,0 7,12",
+         "fill": "#d7ad52"
+        }
+       }
+      ],
+      "key": "pointer",
+      "motion": {
+       "from": [
+        65.0,
+        30
+       ],
+       "to": [
+        65.0,
+        30
+       ]
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 16,
+       "y": 158,
+       "fill": "#f3e9d2",
+       "font-size": 12
+      },
+      "text": "PRICE CUBBIES · shelf position of that price"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 24,
+       "y": 164,
+       "width": 96,
+       "height": 50,
+       "fill": "#725034"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 28,
+       "y": 168,
+       "width": 88,
+       "height": 42,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 72.0,
+       "y": 184,
+       "fill": "#f3e9d2",
+       "font-size": 12,
+       "text-anchor": "middle"
+      },
+      "text": "price 2"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 72.0,
+       "y": 204,
+       "fill": "#8a7a66",
+       "font-size": 12,
+       "text-anchor": "middle"
+      },
+      "text": "empty",
+      "key": "empty-2"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 132,
+       "y": 164,
+       "width": 96,
+       "height": 50,
+       "fill": "#725034"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 136,
+       "y": 168,
+       "width": 88,
+       "height": 42,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 180.0,
+       "y": 184,
+       "fill": "#f3e9d2",
+       "font-size": 12,
+       "text-anchor": "middle"
+      },
+      "text": "price 4"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 180.0,
+       "y": 204,
+       "fill": "#8a7a66",
+       "font-size": 12,
+       "text-anchor": "middle"
+      },
+      "text": "empty",
+      "key": "empty-4"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 240,
+       "y": 164,
+       "width": 96,
+       "height": 50,
+       "fill": "#9e804d"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 244,
+       "y": 168,
+       "width": 88,
+       "height": 42,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 288.0,
+       "y": 184,
+       "fill": "#f3e9d2",
+       "font-size": 12,
+       "text-anchor": "middle"
+      },
+      "text": "price 7"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 288.0,
+       "y": 204,
+       "fill": "#8a7a66",
+       "font-size": 12,
+       "text-anchor": "middle"
+      },
+      "text": "empty",
+      "key": "empty-7"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 0,
+       "y": 222,
+       "width": 360,
+       "height": 78,
+       "fill": "#554534"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 16,
+       "y": 248,
+       "fill": "#f3e9d2",
+       "font-size": 12
+      },
+      "text": "purse 9 − price 2 = partner price"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 300,
+       "y": 250,
+       "fill": "#f6ce69",
+       "font-size": 18
+      },
+      "text": "7",
+      "key": "need"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 16,
+       "y": 276,
+       "fill": "#cbb79a",
+       "font-size": 14
+      },
+      "text": "no pair found yet",
+      "key": "answer"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 16,
+       "y": 296,
+       "fill": "#cbb79a",
+       "font-size": 11
+      },
+      "text": "a cubby tag holds a shelf position, not a price"
+     }
+    ]
+   },
+   {
+    "title": "Remember shelf 0",
+    "caption": "Store the shelf only after asking; it cannot partner with itself.",
+    "ms": 5200,
+    "drawing": [
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 0,
+       "y": 0,
+       "width": 360,
+       "height": 300,
+       "fill": "#242732"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 8,
+       "y": 8,
+       "width": 344,
+       "height": 6,
+       "fill": "#80613e"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 16,
+       "y": 28,
+       "fill": "#f3e9d2",
+       "font-size": 12
+      },
+      "text": "SHELVES · position below"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 344,
+       "y": 28,
+       "fill": "#f6ce69",
+       "font-size": 12,
+       "text-anchor": "end"
+      },
+      "text": "PURSE · target 9"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 24,
+       "y": 46,
+       "width": 96,
+       "height": 56,
+       "fill": "#d7ad52"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 28,
+       "y": 50,
+       "width": 88,
+       "height": 34,
+       "fill": "#a89777"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 72.0,
+       "y": 76,
+       "fill": "#211d24",
+       "font-size": 22,
+       "text-anchor": "middle"
+      },
+      "text": "2",
+      "key": "price-0"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 28,
+       "y": 86,
+       "width": 88,
+       "height": 12,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 72.0,
+       "y": 96,
+       "fill": "#f3e9d2",
+       "font-size": 11,
+       "text-anchor": "middle"
+      },
+      "text": "pos 0",
+      "key": "pos-0"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 132,
+       "y": 46,
+       "width": 96,
+       "height": 56,
+       "fill": "#473e37"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 136,
+       "y": 50,
+       "width": 88,
+       "height": 34,
+       "fill": "#a89777"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 180.0,
+       "y": 76,
+       "fill": "#211d24",
+       "font-size": 22,
+       "text-anchor": "middle"
+      },
+      "text": "7",
+      "key": "price-1"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 136,
+       "y": 86,
+       "width": 88,
+       "height": 12,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 180.0,
+       "y": 96,
+       "fill": "#f3e9d2",
+       "font-size": 11,
+       "text-anchor": "middle"
+      },
+      "text": "pos 1",
+      "key": "pos-1"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 240,
+       "y": 46,
+       "width": 96,
+       "height": 56,
+       "fill": "#473e37"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 244,
+       "y": 50,
+       "width": 88,
+       "height": 34,
+       "fill": "#a89777"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 288.0,
+       "y": 76,
+       "fill": "#211d24",
+       "font-size": 22,
+       "text-anchor": "middle"
+      },
+      "text": "4",
+      "key": "price-2"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 244,
+       "y": 86,
+       "width": 88,
+       "height": 12,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 288.0,
+       "y": 96,
+       "fill": "#f3e9d2",
+       "font-size": 11,
+       "text-anchor": "middle"
+      },
+      "text": "pos 2",
+      "key": "pos-2"
+     },
+     {
+      "tag": "g",
+      "attrs": {},
+      "children": [
+       {
+        "tag": "polygon",
+        "attrs": {
+         "points": "0,0 14,0 7,12",
+         "fill": "#d7ad52"
+        }
+       }
+      ],
+      "key": "pointer",
+      "motion": {
+       "from": [
+        65.0,
+        30
+       ],
+       "to": [
+        65.0,
+        30
+       ]
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 16,
+       "y": 158,
+       "fill": "#f3e9d2",
+       "font-size": 12
+      },
+      "text": "PRICE CUBBIES · shelf position of that price"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 24,
+       "y": 164,
+       "width": 96,
+       "height": 50,
+       "fill": "#d7ad52"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 28,
+       "y": 168,
+       "width": 88,
+       "height": 42,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 72.0,
+       "y": 184,
+       "fill": "#f3e9d2",
+       "font-size": 12,
+       "text-anchor": "middle"
+      },
+      "text": "price 2"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 36.0,
+       "y": 190,
+       "width": 72,
+       "height": 18,
+       "fill": "#f1d080"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 72.0,
+       "y": 204,
+       "fill": "#211d24",
+       "font-size": 14,
+       "text-anchor": "middle"
+      },
+      "text": "shelf 0",
+      "key": "at-2"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 132,
+       "y": 164,
+       "width": 96,
+       "height": 50,
+       "fill": "#725034"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 136,
+       "y": 168,
+       "width": 88,
+       "height": 42,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 180.0,
+       "y": 184,
+       "fill": "#f3e9d2",
+       "font-size": 12,
+       "text-anchor": "middle"
+      },
+      "text": "price 4"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 180.0,
+       "y": 204,
+       "fill": "#8a7a66",
+       "font-size": 12,
+       "text-anchor": "middle"
+      },
+      "text": "empty",
+      "key": "empty-4"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 240,
+       "y": 164,
+       "width": 96,
+       "height": 50,
+       "fill": "#9e804d"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 244,
+       "y": 168,
+       "width": 88,
+       "height": 42,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 288.0,
+       "y": 184,
+       "fill": "#f3e9d2",
+       "font-size": 12,
+       "text-anchor": "middle"
+      },
+      "text": "price 7"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 288.0,
+       "y": 204,
+       "fill": "#8a7a66",
+       "font-size": 12,
+       "text-anchor": "middle"
+      },
+      "text": "empty",
+      "key": "empty-7"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 0,
+       "y": 222,
+       "width": 360,
+       "height": 78,
+       "fill": "#554534"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 16,
+       "y": 248,
+       "fill": "#f3e9d2",
+       "font-size": 12
+      },
+      "text": "purse 9 − price 2 = partner price"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 300,
+       "y": 250,
+       "fill": "#f6ce69",
+       "font-size": 18
+      },
+      "text": "7",
+      "key": "need"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 16,
+       "y": 276,
+       "fill": "#cbb79a",
+       "font-size": 14
+      },
+      "text": "no pair found yet",
+      "key": "answer"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 16,
+       "y": 296,
+       "fill": "#cbb79a",
+       "font-size": 11
+      },
+      "text": "a cubby tag holds a shelf position, not a price"
+     }
+    ]
+   },
+   {
+    "title": "Ask for price 2",
+    "caption": "The earlier price 2 is on shelf 0.",
+    "ms": 5200,
+    "drawing": [
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 0,
+       "y": 0,
+       "width": 360,
+       "height": 300,
+       "fill": "#242732"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 8,
+       "y": 8,
+       "width": 344,
+       "height": 6,
+       "fill": "#80613e"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 16,
+       "y": 28,
+       "fill": "#f3e9d2",
+       "font-size": 12
+      },
+      "text": "SHELVES · position below"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 344,
+       "y": 28,
+       "fill": "#f6ce69",
+       "font-size": 12,
+       "text-anchor": "end"
+      },
+      "text": "PURSE · target 9"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 24,
+       "y": 46,
+       "width": 96,
+       "height": 56,
+       "fill": "#796756"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 28,
+       "y": 50,
+       "width": 88,
+       "height": 34,
+       "fill": "#a89777"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 72.0,
+       "y": 76,
+       "fill": "#211d24",
+       "font-size": 22,
+       "text-anchor": "middle"
+      },
+      "text": "2",
+      "key": "price-0"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 28,
+       "y": 86,
+       "width": 88,
+       "height": 12,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 72.0,
+       "y": 96,
+       "fill": "#f3e9d2",
+       "font-size": 11,
+       "text-anchor": "middle"
+      },
+      "text": "pos 0",
+      "key": "pos-0"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 132,
+       "y": 46,
+       "width": 96,
+       "height": 56,
+       "fill": "#d7ad52"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 136,
+       "y": 50,
+       "width": 88,
+       "height": 34,
+       "fill": "#a89777"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 180.0,
+       "y": 76,
+       "fill": "#211d24",
+       "font-size": 22,
+       "text-anchor": "middle"
+      },
+      "text": "7",
+      "key": "price-1"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 136,
+       "y": 86,
+       "width": 88,
+       "height": 12,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 180.0,
+       "y": 96,
+       "fill": "#f3e9d2",
+       "font-size": 11,
+       "text-anchor": "middle"
+      },
+      "text": "pos 1",
+      "key": "pos-1"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 240,
+       "y": 46,
+       "width": 96,
+       "height": 56,
+       "fill": "#473e37"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 244,
+       "y": 50,
+       "width": 88,
+       "height": 34,
+       "fill": "#a89777"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 288.0,
+       "y": 76,
+       "fill": "#211d24",
+       "font-size": 22,
+       "text-anchor": "middle"
+      },
+      "text": "4",
+      "key": "price-2"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 244,
+       "y": 86,
+       "width": 88,
+       "height": 12,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 288.0,
+       "y": 96,
+       "fill": "#f3e9d2",
+       "font-size": 11,
+       "text-anchor": "middle"
+      },
+      "text": "pos 2",
+      "key": "pos-2"
+     },
+     {
+      "tag": "g",
+      "attrs": {},
+      "children": [
+       {
+        "tag": "polygon",
+        "attrs": {
+         "points": "0,0 14,0 7,12",
+         "fill": "#d7ad52"
+        }
+       }
+      ],
+      "key": "pointer",
+      "motion": {
+       "from": [
+        65.0,
+        30
+       ],
+       "to": [
+        173.0,
+        30
+       ]
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 16,
+       "y": 158,
+       "fill": "#f3e9d2",
+       "font-size": 12
+      },
+      "text": "PRICE CUBBIES · shelf position of that price"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 24,
+       "y": 164,
+       "width": 96,
+       "height": 50,
+       "fill": "#9e804d"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 28,
+       "y": 168,
+       "width": 88,
+       "height": 42,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 72.0,
+       "y": 184,
+       "fill": "#f3e9d2",
+       "font-size": 12,
+       "text-anchor": "middle"
+      },
+      "text": "price 2"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 36.0,
+       "y": 190,
+       "width": 72,
+       "height": 18,
+       "fill": "#f1d080"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 72.0,
+       "y": 204,
+       "fill": "#211d24",
+       "font-size": 14,
+       "text-anchor": "middle"
+      },
+      "text": "shelf 0",
+      "key": "at-2"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 132,
+       "y": 164,
+       "width": 96,
+       "height": 50,
+       "fill": "#725034"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 136,
+       "y": 168,
+       "width": 88,
+       "height": 42,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 180.0,
+       "y": 184,
+       "fill": "#f3e9d2",
+       "font-size": 12,
+       "text-anchor": "middle"
+      },
+      "text": "price 4"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 180.0,
+       "y": 204,
+       "fill": "#8a7a66",
+       "font-size": 12,
+       "text-anchor": "middle"
+      },
+      "text": "empty",
+      "key": "empty-4"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 240,
+       "y": 164,
+       "width": 96,
+       "height": 50,
+       "fill": "#725034"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 244,
+       "y": 168,
+       "width": 88,
+       "height": 42,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 288.0,
+       "y": 184,
+       "fill": "#f3e9d2",
+       "font-size": 12,
+       "text-anchor": "middle"
+      },
+      "text": "price 7"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 288.0,
+       "y": 204,
+       "fill": "#8a7a66",
+       "font-size": 12,
+       "text-anchor": "middle"
+      },
+      "text": "empty",
+      "key": "empty-7"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 0,
+       "y": 222,
+       "width": 360,
+       "height": 78,
+       "fill": "#554534"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 16,
+       "y": 248,
+       "fill": "#f3e9d2",
+       "font-size": 12
+      },
+      "text": "purse 9 − price 7 = partner price"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 300,
+       "y": 250,
+       "fill": "#f6ce69",
+       "font-size": 18
+      },
+      "text": "2",
+      "key": "need"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 16,
+       "y": 276,
+       "fill": "#cbb79a",
+       "font-size": 14
+      },
+      "text": "no pair found yet",
+      "key": "answer"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 16,
+       "y": 296,
+       "fill": "#cbb79a",
+       "font-size": 11
+      },
+      "text": "a cubby tag holds a shelf position, not a price"
+     }
+    ]
+   },
+   {
+    "title": "Return the two shelves",
+    "caption": "Two different shelves total 9. Return their positions, then stop.",
+    "ms": 5200,
+    "drawing": [
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 0,
+       "y": 0,
+       "width": 360,
+       "height": 300,
+       "fill": "#242732"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 8,
+       "y": 8,
+       "width": 344,
+       "height": 6,
+       "fill": "#80613e"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 16,
+       "y": 28,
+       "fill": "#f3e9d2",
+       "font-size": 12
+      },
+      "text": "SHELVES · position below"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 344,
+       "y": 28,
+       "fill": "#f6ce69",
+       "font-size": 12,
+       "text-anchor": "end"
+      },
+      "text": "PURSE · target 9"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 24,
+       "y": 46,
+       "width": 96,
+       "height": 56,
+       "fill": "#d7ad52"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 28,
+       "y": 50,
+       "width": 88,
+       "height": 34,
+       "fill": "#a89777"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 72.0,
+       "y": 76,
+       "fill": "#211d24",
+       "font-size": 22,
+       "text-anchor": "middle"
+      },
+      "text": "2",
+      "key": "price-0"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 28,
+       "y": 86,
+       "width": 88,
+       "height": 12,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 72.0,
+       "y": 96,
+       "fill": "#f3e9d2",
+       "font-size": 11,
+       "text-anchor": "middle"
+      },
+      "text": "pos 0",
+      "key": "pos-0"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 132,
+       "y": 46,
+       "width": 96,
+       "height": 56,
+       "fill": "#d7ad52"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 136,
+       "y": 50,
+       "width": 88,
+       "height": 34,
+       "fill": "#a89777"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 180.0,
+       "y": 76,
+       "fill": "#211d24",
+       "font-size": 22,
+       "text-anchor": "middle"
+      },
+      "text": "7",
+      "key": "price-1"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 136,
+       "y": 86,
+       "width": 88,
+       "height": 12,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 180.0,
+       "y": 96,
+       "fill": "#f3e9d2",
+       "font-size": 11,
+       "text-anchor": "middle"
+      },
+      "text": "pos 1",
+      "key": "pos-1"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 240,
+       "y": 46,
+       "width": 96,
+       "height": 56,
+       "fill": "#473e37"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 244,
+       "y": 50,
+       "width": 88,
+       "height": 34,
+       "fill": "#a89777"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 288.0,
+       "y": 76,
+       "fill": "#211d24",
+       "font-size": 22,
+       "text-anchor": "middle"
+      },
+      "text": "4",
+      "key": "price-2"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 244,
+       "y": 86,
+       "width": 88,
+       "height": 12,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 288.0,
+       "y": 96,
+       "fill": "#f3e9d2",
+       "font-size": 11,
+       "text-anchor": "middle"
+      },
+      "text": "pos 2",
+      "key": "pos-2"
+     },
+     {
+      "tag": "g",
+      "attrs": {},
+      "children": [
+       {
+        "tag": "polygon",
+        "attrs": {
+         "points": "0,0 14,0 7,12",
+         "fill": "#d7ad52"
+        }
+       }
+      ],
+      "key": "pointer",
+      "motion": {
+       "from": [
+        173.0,
+        30
+       ],
+       "to": [
+        173.0,
+        30
+       ]
+      }
+     },
+     {
+      "tag": "path",
+      "attrs": {
+       "d": "M 72.0 108 Q 126.0 142 180.0 108",
+       "fill": "none",
+       "stroke": "#f6ce69",
+       "stroke-width": 3
+      },
+      "key": "link-0-1"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 16,
+       "y": 158,
+       "fill": "#f3e9d2",
+       "font-size": 12
+      },
+      "text": "PRICE CUBBIES · shelf position of that price"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 24,
+       "y": 164,
+       "width": 96,
+       "height": 50,
+       "fill": "#9e804d"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 28,
+       "y": 168,
+       "width": 88,
+       "height": 42,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 72.0,
+       "y": 184,
+       "fill": "#f3e9d2",
+       "font-size": 12,
+       "text-anchor": "middle"
+      },
+      "text": "price 2"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 36.0,
+       "y": 190,
+       "width": 72,
+       "height": 18,
+       "fill": "#f1d080"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 72.0,
+       "y": 204,
+       "fill": "#211d24",
+       "font-size": 14,
+       "text-anchor": "middle"
+      },
+      "text": "shelf 0",
+      "key": "at-2"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 132,
+       "y": 164,
+       "width": 96,
+       "height": 50,
+       "fill": "#725034"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 136,
+       "y": 168,
+       "width": 88,
+       "height": 42,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 180.0,
+       "y": 184,
+       "fill": "#f3e9d2",
+       "font-size": 12,
+       "text-anchor": "middle"
+      },
+      "text": "price 4"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 180.0,
+       "y": 204,
+       "fill": "#8a7a66",
+       "font-size": 12,
+       "text-anchor": "middle"
+      },
+      "text": "empty",
+      "key": "empty-4"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 240,
+       "y": 164,
+       "width": 96,
+       "height": 50,
+       "fill": "#725034"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 244,
+       "y": 168,
+       "width": 88,
+       "height": 42,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 288.0,
+       "y": 184,
+       "fill": "#f3e9d2",
+       "font-size": 12,
+       "text-anchor": "middle"
+      },
+      "text": "price 7"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 288.0,
+       "y": 204,
+       "fill": "#8a7a66",
+       "font-size": 12,
+       "text-anchor": "middle"
+      },
+      "text": "empty",
+      "key": "empty-7"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 0,
+       "y": 222,
+       "width": 360,
+       "height": 78,
+       "fill": "#554534"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 16,
+       "y": 248,
+       "fill": "#f3e9d2",
+       "font-size": 12
+      },
+      "text": "purse 9 − price 7 = partner price"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 300,
+       "y": 250,
+       "fill": "#f6ce69",
+       "font-size": 18
+      },
+      "text": "2",
+      "key": "need"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 16,
+       "y": 276,
+       "fill": "#efffdf",
+       "font-size": 14
+      },
+      "text": "shelves 0 and 1 total 9",
+      "key": "answer"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 16,
+       "y": 296,
+       "fill": "#cbb79a",
+       "font-size": 11
+      },
+      "text": "a cubby tag holds a shelf position, not a price"
+     }
+    ],
+    "result": [
+     0,
+     1
+    ]
+   }
+  ]
+ },
+ "payoff": {
+  "caption": "Public example cleared: shelves [0, 1] take exact payment. Those two items leave the shelves once. “Not a coin escaped.” Pennywhistle stamps the Errand Ledger and adds the coin plate to your brass Cubby Key.",
+  "drawing": [
+   {
+    "tag": "rect",
+    "attrs": {
+     "x": 0,
+     "y": 0,
+     "width": 360,
+     "height": 130,
+     "fill": "#242732"
+    }
+   },
+   {
+    "tag": "rect",
+    "attrs": {
+     "x": 16,
+     "y": 12,
+     "width": 116,
+     "height": 106,
+     "fill": "#895d37"
+    }
+   },
+   {
+    "tag": "rect",
+    "attrs": {
+     "x": 24,
+     "y": 20,
+     "width": 100,
+     "height": 90,
+     "fill": "#ebd5a3"
+    }
+   },
+   {
+    "tag": "text",
+    "attrs": {
+     "x": 34,
+     "y": 38,
+     "fill": "#2a1c10",
+     "font-size": 12
+    },
+    "text": "LEDGER"
+   },
+   {
+    "tag": "circle",
+    "attrs": {
+     "cx": 74,
+     "cy": 72,
+     "r": 24,
+     "fill": "#8b3a3a"
+    },
+    "key": "boss-stamp"
+   },
+   {
+    "tag": "text",
+    "attrs": {
+     "x": 74,
+     "y": 79,
+     "fill": "#ebd5a3",
+     "font-size": 20,
+     "text-anchor": "middle"
+    },
+    "text": "3"
+   },
+   {
+    "tag": "text",
+    "attrs": {
+     "x": 36,
+     "y": 106,
+     "fill": "#2a1c10",
+     "font-size": 11
+    },
+    "text": "STAMPED"
+   },
+   {
+    "tag": "text",
+    "attrs": {
+     "x": 150,
+     "y": 28,
+     "fill": "#f1d080",
+     "font-size": 11
+    },
+    "text": "BOSS STAMP + BRASS PLATE"
+   },
+   {
+    "tag": "rect",
+    "attrs": {
+     "x": 154,
+     "y": 46,
+     "width": 22,
+     "height": 26,
+     "fill": "#d7ad52"
+    }
+   },
+   {
+    "tag": "rect",
+    "attrs": {
+     "x": 160,
+     "y": 53,
+     "width": 10,
+     "height": 12,
+     "fill": "#242732"
+    }
+   },
+   {
+    "tag": "rect",
+    "attrs": {
+     "x": 176,
+     "y": 55,
+     "width": 78,
+     "height": 8,
+     "fill": "#d7ad52"
+    }
+   },
+   {
+    "tag": "rect",
+    "attrs": {
+     "x": 232,
+     "y": 63,
+     "width": 6,
+     "height": 9,
+     "fill": "#d7ad52"
+    }
+   },
+   {
+    "tag": "rect",
+    "attrs": {
+     "x": 244,
+     "y": 63,
+     "width": 6,
+     "height": 9,
+     "fill": "#d7ad52"
+    }
+   },
+   {
+    "tag": "rect",
+    "attrs": {
+     "x": 182,
+     "y": 44,
+     "width": 18,
+     "height": 9,
+     "fill": "#f6ce69"
+    },
+    "key": "plate-1"
+   },
+   {
+    "tag": "rect",
+    "attrs": {
+     "x": 204,
+     "y": 44,
+     "width": 18,
+     "height": 9,
+     "fill": "#f6ce69"
+    },
+    "key": "plate-2"
+   },
+   {
+    "tag": "rect",
+    "attrs": {
+     "x": 226,
+     "y": 44,
+     "width": 18,
+     "height": 9,
+     "fill": "#f6ce69"
+    },
+    "key": "plate-3"
+   },
+   {
+    "tag": "text",
+    "attrs": {
+     "x": 150,
+     "y": 98,
+     "fill": "#f3e9d2",
+     "font-size": 11
+    },
+    "text": "Plate 3 of 9 · the coin plate"
+   },
+   {
+    "tag": "text",
+    "attrs": {
+     "x": 150,
+     "y": 118,
+     "fill": "#efffdf",
+     "font-size": 11
+    },
+    "text": "example result: [0, 1]"
+   }
+  ]
+ },
+ "handoff": {
+  "caption": "“Coins settled, Ledger dry; take shelter before Quill’s sorting room gets its unwanted wash.” The night storm hits as you leave.",
+  "nextId": "hashbury-quill-2273"
+ }
+}

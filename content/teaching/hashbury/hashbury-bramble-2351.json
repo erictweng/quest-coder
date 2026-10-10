@@ -1,0 +1,5035 @@
+{
+  "id": "hashbury-bramble-2351",
+  "lc": 2351,
+  "title": "The First Repeat",
+  "errand": "Bramble · ticket gate",
+  "card": {
+    "flavour": "Bramble unrolls the stamp strip. “First repeat, please; the forgers are getting practice.”",
+    "plain": "Read left to right and return the letter whose second appearance happens first.",
+    "signature": "class Solution:\n    def repeatedCharacter(self, s: str) -> str:",
+    "steps": [
+      "Read the letters in their given order, starting at the left. At least one letter is guaranteed to appear again.",
+      "A repeat needs an earlier copy at a different place. The letter you are reading cannot be its own earlier copy.",
+      "Stop as soon as the current letter has already appeared. Later letters cannot change which repeat happened first.",
+      "Return that one letter, not its position and not the first letter in the text."
+    ],
+    "inputs": [
+      "`s` is a string of 2 to 100 small English letters. At least one letter appears more than once."
+    ],
+    "output": "Return a string containing exactly one letter: the first to reach its second appearance. There is no no-repeat case to handle.",
+    "example": {
+      "input": {
+        "s": "abba"
+      },
+      "output": "b"
+    },
+    "why": "Read a, then b: neither has appeared before. At position 2, counting from zero, b appears again. Return b before reaching the last a."
+  },
+  "story": [
+    {
+      "title": "A practice stamp strip",
+      "caption": "“First, a practice strip; the real queue is less patient.”",
+      "ms": 3000,
+      "drawing": [
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 0,
+            "width": 360,
+            "height": 300,
+            "fill": "#242732"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 250,
+            "width": 360,
+            "height": 50,
+            "fill": "#554534"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 8,
+            "y": 8,
+            "width": 344,
+            "height": 6,
+            "fill": "#80613e"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 20,
+            "y": 30,
+            "width": 230,
+            "height": 12,
+            "fill": "#956943"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 26,
+            "y": 42,
+            "width": 10,
+            "height": 168,
+            "fill": "#69472d"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 224,
+            "y": 42,
+            "width": 10,
+            "height": 168,
+            "fill": "#69472d"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 36,
+            "y": 45,
+            "width": 188,
+            "height": 48,
+            "fill": "#dfbf7f"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 46,
+            "y": 76,
+            "fill": "#2a1c10",
+            "font-size": 15
+          },
+          "text": "TICKET DESK"
+        },
+        {
+          "tag": "g",
+          "attrs": {
+            "transform": "translate(75 156)"
+          },
+          "key": "bramble",
+          "children": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 4,
+                "y": 0,
+                "width": 20,
+                "height": 8,
+                "fill": "#538575"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 8,
+                "width": 28,
+                "height": 5,
+                "fill": "#538575"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 4,
+                "y": 13,
+                "width": 20,
+                "height": 18,
+                "fill": "#edba8e"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 8,
+                "y": 18,
+                "width": 3,
+                "height": 3,
+                "fill": "#26202a"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 20,
+                "y": 18,
+                "width": 3,
+                "height": 3,
+                "fill": "#26202a"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 1,
+                "y": 31,
+                "width": 28,
+                "height": 27,
+                "fill": "#4e7768"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 4,
+                "y": 58,
+                "width": 8,
+                "height": 14,
+                "fill": "#a59275"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 18,
+                "y": 58,
+                "width": 8,
+                "height": 14,
+                "fill": "#a59275"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 30,
+                "y": 35,
+                "width": 8,
+                "height": 16,
+                "fill": "#efcd6f"
+              }
+            }
+          ]
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 55,
+            "y": 244,
+            "fill": "#f3e9d2",
+            "font-size": 12
+          },
+          "text": "Bramble"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 140,
+            "y": 258,
+            "width": 34,
+            "height": 30,
+            "fill": "#855435"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 145,
+            "y": 278,
+            "fill": "#f3e9d2",
+            "font-size": 11
+          },
+          "text": "---"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 192,
+            "y": 268,
+            "width": 32,
+            "height": 6,
+            "fill": "#d7ad52"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 186,
+            "y": 261,
+            "width": 12,
+            "height": 16,
+            "fill": "#d7ad52"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 18,
+            "y": 291,
+            "fill": "#f3e9d2",
+            "font-size": 11
+          },
+          "text": "LEDGER + CUBBY KEY"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 238,
+            "y": 130,
+            "fill": "#f3e9d2",
+            "font-size": 9
+          },
+          "text": "PRACTICE STRIP"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 240,
+            "y": 136,
+            "width": 22,
+            "height": 26,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 244,
+            "y": 140,
+            "width": 14,
+            "height": 18,
+            "fill": "#a89777"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 251,
+            "y": 147,
+            "fill": "#211d24",
+            "font-size": 14,
+            "text-anchor": "middle"
+          },
+          "text": "a"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 266,
+            "y": 136,
+            "width": 22,
+            "height": 26,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 270,
+            "y": 140,
+            "width": 14,
+            "height": 18,
+            "fill": "#a89777"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 277,
+            "y": 147,
+            "fill": "#211d24",
+            "font-size": 14,
+            "text-anchor": "middle"
+          },
+          "text": "b"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 292,
+            "y": 136,
+            "width": 22,
+            "height": 26,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 296,
+            "y": 140,
+            "width": 14,
+            "height": 18,
+            "fill": "#a89777"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 303,
+            "y": 147,
+            "fill": "#211d24",
+            "font-size": 14,
+            "text-anchor": "middle"
+          },
+          "text": "b"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 318,
+            "y": 136,
+            "width": 22,
+            "height": 26,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 322,
+            "y": 140,
+            "width": 14,
+            "height": 18,
+            "fill": "#a89777"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 329,
+            "y": 147,
+            "fill": "#211d24",
+            "font-size": 14,
+            "text-anchor": "middle"
+          },
+          "text": "a"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 238,
+            "y": 186,
+            "fill": "#f3e9d2",
+            "font-size": 9
+          },
+          "text": "ticket queue"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 240,
+            "y": 192,
+            "width": 104,
+            "height": 6,
+            "fill": "#80613e"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 246,
+            "y": 200,
+            "width": 92,
+            "height": 30,
+            "fill": "#5d5146"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 254,
+            "y": 220,
+            "fill": "#f3e9d2",
+            "font-size": 12
+          },
+          "text": "CLOSED",
+          "key": "queue-closed"
+        },
+        {
+          "tag": "g",
+          "attrs": {},
+          "key": "desk-call",
+          "children": [
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 0,
+                "y": 0,
+                "fill": "#f2d48b",
+                "font-size": 14
+              },
+              "text": "PRACTICE"
+            }
+          ],
+          "motion": {
+            "from": [
+              130,
+              150
+            ],
+            "to": [
+              135,
+              139
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "Which letter repeats first",
+      "caption": "Return the letter whose second appearance happens first.",
+      "ms": 3500,
+      "drawing": [
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 0,
+            "width": 360,
+            "height": 300,
+            "fill": "#242732"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 250,
+            "width": 360,
+            "height": 50,
+            "fill": "#554534"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 8,
+            "y": 8,
+            "width": 344,
+            "height": 6,
+            "fill": "#80613e"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 16,
+            "y": 34,
+            "fill": "#f3e9d2",
+            "font-size": 13
+          },
+          "text": "LETTER WALL"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 80,
+            "y": 48,
+            "width": 74,
+            "height": 57,
+            "fill": "#725034"
+          },
+          "key": "cubby-a"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 85,
+            "y": 53,
+            "width": 64,
+            "height": 47,
+            "fill": "#342a27"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 94,
+            "y": 78,
+            "fill": "#f3e9d2",
+            "font-size": 22
+          },
+          "text": "a"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 127,
+            "y": 71,
+            "width": 12,
+            "height": 12,
+            "fill": "#342a27"
+          },
+          "key": "pebble-a"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 80,
+            "y": 120,
+            "fill": "#f3e9d2",
+            "font-size": 12
+          },
+          "text": "empty",
+          "key": "state-a"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 212,
+            "y": 48,
+            "width": 74,
+            "height": 57,
+            "fill": "#725034"
+          },
+          "key": "cubby-b"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 217,
+            "y": 53,
+            "width": 64,
+            "height": 47,
+            "fill": "#342a27"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 226,
+            "y": 78,
+            "fill": "#f3e9d2",
+            "font-size": 22
+          },
+          "text": "b"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 259,
+            "y": 71,
+            "width": 12,
+            "height": 12,
+            "fill": "#342a27"
+          },
+          "key": "pebble-b"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 212,
+            "y": 120,
+            "fill": "#f3e9d2",
+            "font-size": 12
+          },
+          "text": "empty",
+          "key": "state-b"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 16,
+            "y": 152,
+            "fill": "#f3e9d2",
+            "font-size": 12
+          },
+          "text": "STAMP STRIP · read left to right"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 24,
+            "y": 165,
+            "width": 54,
+            "height": 44,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 28,
+            "y": 169,
+            "width": 46,
+            "height": 36,
+            "fill": "#a89777"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 51,
+            "y": 194,
+            "fill": "#211d24",
+            "font-size": 22,
+            "text-anchor": "middle"
+          },
+          "text": "a",
+          "key": "letter-0"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 51,
+            "y": 224,
+            "fill": "#f3e9d2",
+            "font-size": 12,
+            "text-anchor": "middle"
+          },
+          "text": "0"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 106,
+            "y": 165,
+            "width": 54,
+            "height": 44,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 110,
+            "y": 169,
+            "width": 46,
+            "height": 36,
+            "fill": "#a89777"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 133,
+            "y": 194,
+            "fill": "#211d24",
+            "font-size": 22,
+            "text-anchor": "middle"
+          },
+          "text": "b",
+          "key": "letter-1"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 133,
+            "y": 224,
+            "fill": "#f3e9d2",
+            "font-size": 12,
+            "text-anchor": "middle"
+          },
+          "text": "1"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 188,
+            "y": 165,
+            "width": 54,
+            "height": 44,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 192,
+            "y": 169,
+            "width": 46,
+            "height": 36,
+            "fill": "#a89777"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 215,
+            "y": 194,
+            "fill": "#211d24",
+            "font-size": 22,
+            "text-anchor": "middle"
+          },
+          "text": "b",
+          "key": "letter-2"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 215,
+            "y": 224,
+            "fill": "#f3e9d2",
+            "font-size": 12,
+            "text-anchor": "middle"
+          },
+          "text": "2"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 270,
+            "y": 165,
+            "width": 54,
+            "height": 44,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 274,
+            "y": 169,
+            "width": 46,
+            "height": 36,
+            "fill": "#a89777"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 297,
+            "y": 194,
+            "fill": "#211d24",
+            "font-size": 22,
+            "text-anchor": "middle"
+          },
+          "text": "a",
+          "key": "letter-3"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 297,
+            "y": 224,
+            "fill": "#f3e9d2",
+            "font-size": 12,
+            "text-anchor": "middle"
+          },
+          "text": "3"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 14,
+            "y": 277,
+            "fill": "#f3e9d2",
+            "font-size": 11
+          },
+          "text": "PEBBLES"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 71,
+            "y": 280,
+            "fill": "#f1d080",
+            "font-size": 22
+          },
+          "text": "0",
+          "key": "seen-count"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 101,
+            "y": 277,
+            "fill": "#f3e9d2",
+            "font-size": 10
+          },
+          "text": "on the wall · places start at 0"
+        }
+      ]
+    },
+    {
+      "title": "Different places, same letter",
+      "caption": "A repeat is guaranteed; stop when a letter appears in a second place.",
+      "ms": 2500,
+      "drawing": [
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 0,
+            "width": 360,
+            "height": 300,
+            "fill": "#242732"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 250,
+            "width": 360,
+            "height": 50,
+            "fill": "#554534"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 8,
+            "y": 8,
+            "width": 344,
+            "height": 6,
+            "fill": "#80613e"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 16,
+            "y": 34,
+            "fill": "#f3e9d2",
+            "font-size": 13
+          },
+          "text": "LETTER WALL"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 80,
+            "y": 48,
+            "width": 74,
+            "height": 57,
+            "fill": "#725034"
+          },
+          "key": "cubby-a"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 85,
+            "y": 53,
+            "width": 64,
+            "height": 47,
+            "fill": "#342a27"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 94,
+            "y": 78,
+            "fill": "#f3e9d2",
+            "font-size": 22
+          },
+          "text": "a"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 127,
+            "y": 71,
+            "width": 12,
+            "height": 12,
+            "fill": "#342a27"
+          },
+          "key": "pebble-a"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 80,
+            "y": 120,
+            "fill": "#f3e9d2",
+            "font-size": 12
+          },
+          "text": "empty",
+          "key": "state-a"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 212,
+            "y": 48,
+            "width": 74,
+            "height": 57,
+            "fill": "#725034"
+          },
+          "key": "cubby-b"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 217,
+            "y": 53,
+            "width": 64,
+            "height": 47,
+            "fill": "#342a27"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 226,
+            "y": 78,
+            "fill": "#f3e9d2",
+            "font-size": 22
+          },
+          "text": "b"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 259,
+            "y": 71,
+            "width": 12,
+            "height": 12,
+            "fill": "#342a27"
+          },
+          "key": "pebble-b"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 212,
+            "y": 120,
+            "fill": "#f3e9d2",
+            "font-size": 12
+          },
+          "text": "empty",
+          "key": "state-b"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 196,
+            "y": 34,
+            "fill": "#f6ce69",
+            "font-size": 12
+          },
+          "text": "two places",
+          "key": "wall-note"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 16,
+            "y": 152,
+            "fill": "#f3e9d2",
+            "font-size": 12
+          },
+          "text": "STAMP STRIP · read left to right"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 24,
+            "y": 165,
+            "width": 54,
+            "height": 44,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 28,
+            "y": 169,
+            "width": 46,
+            "height": 36,
+            "fill": "#a89777"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 51,
+            "y": 194,
+            "fill": "#211d24",
+            "font-size": 22,
+            "text-anchor": "middle"
+          },
+          "text": "a",
+          "key": "letter-0"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 51,
+            "y": 224,
+            "fill": "#f3e9d2",
+            "font-size": 12,
+            "text-anchor": "middle"
+          },
+          "text": "0"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 106,
+            "y": 165,
+            "width": 54,
+            "height": 44,
+            "fill": "#9e804d"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 110,
+            "y": 169,
+            "width": 46,
+            "height": 36,
+            "fill": "#a89777"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 133,
+            "y": 194,
+            "fill": "#211d24",
+            "font-size": 22,
+            "text-anchor": "middle"
+          },
+          "text": "b",
+          "key": "letter-1"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 133,
+            "y": 224,
+            "fill": "#f3e9d2",
+            "font-size": 12,
+            "text-anchor": "middle"
+          },
+          "text": "1"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 188,
+            "y": 165,
+            "width": 54,
+            "height": 44,
+            "fill": "#9e804d"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 192,
+            "y": 169,
+            "width": 46,
+            "height": 36,
+            "fill": "#a89777"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 215,
+            "y": 194,
+            "fill": "#211d24",
+            "font-size": 22,
+            "text-anchor": "middle"
+          },
+          "text": "b",
+          "key": "letter-2"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 215,
+            "y": 224,
+            "fill": "#f3e9d2",
+            "font-size": 12,
+            "text-anchor": "middle"
+          },
+          "text": "2"
+        },
+        {
+          "tag": "g",
+          "attrs": {
+            "opacity": 0.45
+          },
+          "key": "unread-3",
+          "children": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 270,
+                "y": 165,
+                "width": 54,
+                "height": 44,
+                "fill": "#796756"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 274,
+                "y": 169,
+                "width": 46,
+                "height": 36,
+                "fill": "#a89777"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 297,
+                "y": 194,
+                "fill": "#211d24",
+                "font-size": 22,
+                "text-anchor": "middle"
+              },
+              "text": "a",
+              "key": "letter-3"
+            }
+          ]
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 297,
+            "y": 224,
+            "fill": "#f3e9d2",
+            "font-size": 12,
+            "text-anchor": "middle"
+          },
+          "text": "3"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 14,
+            "y": 277,
+            "fill": "#f3e9d2",
+            "font-size": 11
+          },
+          "text": "PEBBLES"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 71,
+            "y": 280,
+            "fill": "#f1d080",
+            "font-size": 22
+          },
+          "text": "0",
+          "key": "seen-count"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 101,
+            "y": 277,
+            "fill": "#f3e9d2",
+            "font-size": 10
+          },
+          "text": "on the wall · places start at 0"
+        }
+      ]
+    },
+    {
+      "title": "b reaches its second place first",
+      "caption": "`b` repeats before `a`; return `b`, not its position.",
+      "ms": 3000,
+      "drawing": [
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 0,
+            "width": 360,
+            "height": 300,
+            "fill": "#242732"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 250,
+            "width": 360,
+            "height": 50,
+            "fill": "#554534"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 8,
+            "y": 8,
+            "width": 344,
+            "height": 6,
+            "fill": "#80613e"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 16,
+            "y": 34,
+            "fill": "#f3e9d2",
+            "font-size": 13
+          },
+          "text": "LETTER WALL"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 80,
+            "y": 48,
+            "width": 74,
+            "height": 57,
+            "fill": "#725034"
+          },
+          "key": "cubby-a"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 85,
+            "y": 53,
+            "width": 64,
+            "height": 47,
+            "fill": "#342a27"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 94,
+            "y": 78,
+            "fill": "#f3e9d2",
+            "font-size": 22
+          },
+          "text": "a"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 127,
+            "y": 71,
+            "width": 12,
+            "height": 12,
+            "fill": "#c9cfcd"
+          },
+          "key": "pebble-a"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 80,
+            "y": 120,
+            "fill": "#f3e9d2",
+            "font-size": 12
+          },
+          "text": "pebble",
+          "key": "state-a"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 212,
+            "y": 48,
+            "width": 74,
+            "height": 57,
+            "fill": "#9e804d"
+          },
+          "key": "cubby-b"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 217,
+            "y": 53,
+            "width": 64,
+            "height": 47,
+            "fill": "#342a27"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 226,
+            "y": 78,
+            "fill": "#f3e9d2",
+            "font-size": 22
+          },
+          "text": "b"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 259,
+            "y": 71,
+            "width": 12,
+            "height": 12,
+            "fill": "#c9cfcd"
+          },
+          "key": "pebble-b"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 212,
+            "y": 120,
+            "fill": "#f3e9d2",
+            "font-size": 12
+          },
+          "text": "pebble",
+          "key": "state-b"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 256,
+            "y": 68,
+            "width": 18,
+            "height": 18,
+            "fill": "none",
+            "stroke": "#f6ce69",
+            "stroke-width": 2
+          },
+          "key": "ring-b"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 196,
+            "y": 34,
+            "fill": "#f6ce69",
+            "font-size": 12
+          },
+          "text": "b repeats first",
+          "key": "wall-note"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 16,
+            "y": 152,
+            "fill": "#f3e9d2",
+            "font-size": 12
+          },
+          "text": "STAMP STRIP · read left to right"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 24,
+            "y": 165,
+            "width": 54,
+            "height": 44,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 28,
+            "y": 169,
+            "width": 46,
+            "height": 36,
+            "fill": "#a89777"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 51,
+            "y": 194,
+            "fill": "#211d24",
+            "font-size": 22,
+            "text-anchor": "middle"
+          },
+          "text": "a",
+          "key": "letter-0"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 51,
+            "y": 224,
+            "fill": "#f3e9d2",
+            "font-size": 12,
+            "text-anchor": "middle"
+          },
+          "text": "0"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 106,
+            "y": 165,
+            "width": 54,
+            "height": 44,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 110,
+            "y": 169,
+            "width": 46,
+            "height": 36,
+            "fill": "#a89777"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 133,
+            "y": 194,
+            "fill": "#211d24",
+            "font-size": 22,
+            "text-anchor": "middle"
+          },
+          "text": "b",
+          "key": "letter-1"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 133,
+            "y": 224,
+            "fill": "#f3e9d2",
+            "font-size": 12,
+            "text-anchor": "middle"
+          },
+          "text": "1"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 188,
+            "y": 165,
+            "width": 54,
+            "height": 44,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 192,
+            "y": 169,
+            "width": 46,
+            "height": 36,
+            "fill": "#a89777"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 215,
+            "y": 194,
+            "fill": "#211d24",
+            "font-size": 22,
+            "text-anchor": "middle"
+          },
+          "text": "b",
+          "key": "letter-2"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 215,
+            "y": 224,
+            "fill": "#f3e9d2",
+            "font-size": 12,
+            "text-anchor": "middle"
+          },
+          "text": "2"
+        },
+        {
+          "tag": "g",
+          "attrs": {
+            "opacity": 0.45
+          },
+          "key": "unread-3",
+          "children": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 270,
+                "y": 165,
+                "width": 54,
+                "height": 44,
+                "fill": "#796756"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 274,
+                "y": 169,
+                "width": 46,
+                "height": 36,
+                "fill": "#a89777"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 297,
+                "y": 194,
+                "fill": "#211d24",
+                "font-size": 22,
+                "text-anchor": "middle"
+              },
+              "text": "a",
+              "key": "letter-3"
+            }
+          ]
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 297,
+            "y": 224,
+            "fill": "#f3e9d2",
+            "font-size": 12,
+            "text-anchor": "middle"
+          },
+          "text": "3"
+        },
+        {
+          "tag": "g",
+          "attrs": {},
+          "key": "pointer",
+          "children": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M-7 7 L0 0 L7 7",
+                "fill": "none",
+                "stroke": "#f6ce69",
+                "stroke-width": 3
+              }
+            }
+          ],
+          "motion": {
+            "from": [
+              215,
+              235
+            ],
+            "to": [
+              215,
+              235
+            ]
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 14,
+            "y": 277,
+            "fill": "#f3e9d2",
+            "font-size": 11
+          },
+          "text": "PEBBLES"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 71,
+            "y": 280,
+            "fill": "#f1d080",
+            "font-size": 22
+          },
+          "text": "2",
+          "key": "seen-count"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 101,
+            "y": 277,
+            "fill": "#f3e9d2",
+            "font-size": 10
+          },
+          "text": "on the wall · places start at 0"
+        }
+      ],
+      "result": "b"
+    },
+    {
+      "title": "Your turn",
+      "caption": "“Letters first, numbered tickets next; keep that Ledger handy.”",
+      "ms": 3500,
+      "drawing": [
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 0,
+            "width": 360,
+            "height": 300,
+            "fill": "#242732"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 250,
+            "width": 360,
+            "height": 50,
+            "fill": "#554534"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 8,
+            "y": 8,
+            "width": 344,
+            "height": 6,
+            "fill": "#80613e"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 20,
+            "y": 30,
+            "width": 230,
+            "height": 12,
+            "fill": "#956943"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 26,
+            "y": 42,
+            "width": 10,
+            "height": 168,
+            "fill": "#69472d"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 224,
+            "y": 42,
+            "width": 10,
+            "height": 168,
+            "fill": "#69472d"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 36,
+            "y": 45,
+            "width": 188,
+            "height": 48,
+            "fill": "#dfbf7f"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 46,
+            "y": 76,
+            "fill": "#2a1c10",
+            "font-size": 15
+          },
+          "text": "TICKET DESK"
+        },
+        {
+          "tag": "g",
+          "attrs": {
+            "transform": "translate(75 156)"
+          },
+          "key": "bramble",
+          "children": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 4,
+                "y": 0,
+                "width": 20,
+                "height": 8,
+                "fill": "#538575"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 8,
+                "width": 28,
+                "height": 5,
+                "fill": "#538575"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 4,
+                "y": 13,
+                "width": 20,
+                "height": 18,
+                "fill": "#edba8e"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 8,
+                "y": 18,
+                "width": 3,
+                "height": 3,
+                "fill": "#26202a"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 20,
+                "y": 18,
+                "width": 3,
+                "height": 3,
+                "fill": "#26202a"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 1,
+                "y": 31,
+                "width": 28,
+                "height": 27,
+                "fill": "#4e7768"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 4,
+                "y": 58,
+                "width": 8,
+                "height": 14,
+                "fill": "#a59275"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 18,
+                "y": 58,
+                "width": 8,
+                "height": 14,
+                "fill": "#a59275"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 30,
+                "y": 35,
+                "width": 8,
+                "height": 16,
+                "fill": "#efcd6f"
+              }
+            }
+          ]
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 55,
+            "y": 244,
+            "fill": "#f3e9d2",
+            "font-size": 12
+          },
+          "text": "Bramble"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 140,
+            "y": 258,
+            "width": 34,
+            "height": 30,
+            "fill": "#855435"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 145,
+            "y": 278,
+            "fill": "#f3e9d2",
+            "font-size": 11
+          },
+          "text": "---"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 192,
+            "y": 268,
+            "width": 32,
+            "height": 6,
+            "fill": "#d7ad52"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 186,
+            "y": 261,
+            "width": 12,
+            "height": 16,
+            "fill": "#d7ad52"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 18,
+            "y": 291,
+            "fill": "#f3e9d2",
+            "font-size": 11
+          },
+          "text": "LEDGER + CUBBY KEY"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 238,
+            "y": 124,
+            "fill": "#f3e9d2",
+            "font-size": 9
+          },
+          "text": "NUMBERED TICKETS"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 238,
+            "y": 134,
+            "fill": "#f3e9d2",
+            "font-size": 9
+          },
+          "text": "COVERED"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 240,
+            "y": 140,
+            "width": 100,
+            "height": 34,
+            "fill": "#5d5146"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 246,
+            "y": 146,
+            "width": 88,
+            "height": 22,
+            "fill": "#6f6354"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 238,
+            "y": 196,
+            "fill": "#f3e9d2",
+            "font-size": 9
+          },
+          "text": "letter task card"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 240,
+            "y": 202,
+            "width": 100,
+            "height": 40,
+            "fill": "#dfbf7f"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 248,
+            "y": 218,
+            "fill": "#2a1c10",
+            "font-size": 11
+          },
+          "text": "TASK"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 248,
+            "y": 234,
+            "fill": "#2a1c10",
+            "font-size": 11
+          },
+          "text": "first repeat"
+        }
+      ]
+    }
+  ],
+  "worked": {
+    "input": {
+      "s": "abba"
+    },
+    "expected": "b",
+    "frames": [
+      {
+        "title": "Empty wall",
+        "caption": "The wall remembers only letters from earlier places.",
+        "ms": 5200,
+        "drawing": [
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 0,
+              "width": 360,
+              "height": 300,
+              "fill": "#242732"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 250,
+              "width": 360,
+              "height": 50,
+              "fill": "#554534"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 8,
+              "y": 8,
+              "width": 344,
+              "height": 6,
+              "fill": "#80613e"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 34,
+              "fill": "#f3e9d2",
+              "font-size": 13
+            },
+            "text": "LETTER WALL"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 80,
+              "y": 48,
+              "width": 74,
+              "height": 57,
+              "fill": "#725034"
+            },
+            "key": "cubby-a"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 85,
+              "y": 53,
+              "width": 64,
+              "height": 47,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 94,
+              "y": 78,
+              "fill": "#f3e9d2",
+              "font-size": 22
+            },
+            "text": "a"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 127,
+              "y": 71,
+              "width": 12,
+              "height": 12,
+              "fill": "#342a27"
+            },
+            "key": "pebble-a"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 80,
+              "y": 120,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "empty",
+            "key": "state-a"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 212,
+              "y": 48,
+              "width": 74,
+              "height": 57,
+              "fill": "#725034"
+            },
+            "key": "cubby-b"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 217,
+              "y": 53,
+              "width": 64,
+              "height": 47,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 226,
+              "y": 78,
+              "fill": "#f3e9d2",
+              "font-size": 22
+            },
+            "text": "b"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 259,
+              "y": 71,
+              "width": 12,
+              "height": 12,
+              "fill": "#342a27"
+            },
+            "key": "pebble-b"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 212,
+              "y": 120,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "empty",
+            "key": "state-b"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 152,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "STAMP STRIP · read left to right"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 24,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 28,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 51,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22,
+              "text-anchor": "middle"
+            },
+            "text": "a",
+            "key": "letter-0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 51,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12,
+              "text-anchor": "middle"
+            },
+            "text": "0"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 106,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 110,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 133,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22,
+              "text-anchor": "middle"
+            },
+            "text": "b",
+            "key": "letter-1"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 133,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12,
+              "text-anchor": "middle"
+            },
+            "text": "1"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 188,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 192,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 215,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22,
+              "text-anchor": "middle"
+            },
+            "text": "b",
+            "key": "letter-2"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 215,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12,
+              "text-anchor": "middle"
+            },
+            "text": "2"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 270,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 274,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 297,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22,
+              "text-anchor": "middle"
+            },
+            "text": "a",
+            "key": "letter-3"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 297,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12,
+              "text-anchor": "middle"
+            },
+            "text": "3"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 14,
+              "y": 277,
+              "fill": "#f3e9d2",
+              "font-size": 11
+            },
+            "text": "PEBBLES"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 71,
+              "y": 280,
+              "fill": "#f1d080",
+              "font-size": 22
+            },
+            "text": "0",
+            "key": "seen-count"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 101,
+              "y": 277,
+              "fill": "#f3e9d2",
+              "font-size": 10
+            },
+            "text": "on the wall · places start at 0"
+          }
+        ]
+      },
+      {
+        "title": "Look before adding",
+        "caption": "The cubby is empty, so this is not a repeat.",
+        "ms": 5200,
+        "drawing": [
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 0,
+              "width": 360,
+              "height": 300,
+              "fill": "#242732"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 250,
+              "width": 360,
+              "height": 50,
+              "fill": "#554534"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 8,
+              "y": 8,
+              "width": 344,
+              "height": 6,
+              "fill": "#80613e"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 34,
+              "fill": "#f3e9d2",
+              "font-size": 13
+            },
+            "text": "LETTER WALL"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 80,
+              "y": 48,
+              "width": 74,
+              "height": 57,
+              "fill": "#9e804d"
+            },
+            "key": "cubby-a"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 85,
+              "y": 53,
+              "width": 64,
+              "height": 47,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 94,
+              "y": 78,
+              "fill": "#f3e9d2",
+              "font-size": 22
+            },
+            "text": "a"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 127,
+              "y": 71,
+              "width": 12,
+              "height": 12,
+              "fill": "#342a27"
+            },
+            "key": "pebble-a"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 80,
+              "y": 120,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "empty",
+            "key": "state-a"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 124,
+              "y": 68,
+              "width": 18,
+              "height": 18,
+              "fill": "none",
+              "stroke": "#f6ce69",
+              "stroke-width": 2
+            },
+            "key": "ring-a"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 212,
+              "y": 48,
+              "width": 74,
+              "height": 57,
+              "fill": "#725034"
+            },
+            "key": "cubby-b"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 217,
+              "y": 53,
+              "width": 64,
+              "height": 47,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 226,
+              "y": 78,
+              "fill": "#f3e9d2",
+              "font-size": 22
+            },
+            "text": "b"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 259,
+              "y": 71,
+              "width": 12,
+              "height": 12,
+              "fill": "#342a27"
+            },
+            "key": "pebble-b"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 212,
+              "y": 120,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "empty",
+            "key": "state-b"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 196,
+              "y": 34,
+              "fill": "#f6ce69",
+              "font-size": 12
+            },
+            "text": "not a repeat",
+            "key": "wall-note"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 152,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "STAMP STRIP · read left to right"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 24,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 28,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 51,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22,
+              "text-anchor": "middle"
+            },
+            "text": "a",
+            "key": "letter-0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 51,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12,
+              "text-anchor": "middle"
+            },
+            "text": "0"
+          },
+          {
+            "tag": "g",
+            "attrs": {
+              "opacity": 0.45
+            },
+            "key": "unread-1",
+            "children": [
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 106,
+                  "y": 165,
+                  "width": 54,
+                  "height": 44,
+                  "fill": "#796756"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 110,
+                  "y": 169,
+                  "width": 46,
+                  "height": 36,
+                  "fill": "#a89777"
+                }
+              },
+              {
+                "tag": "text",
+                "attrs": {
+                  "x": 133,
+                  "y": 194,
+                  "fill": "#211d24",
+                  "font-size": 22,
+                  "text-anchor": "middle"
+                },
+                "text": "b",
+                "key": "letter-1"
+              }
+            ]
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 133,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12,
+              "text-anchor": "middle"
+            },
+            "text": "1"
+          },
+          {
+            "tag": "g",
+            "attrs": {
+              "opacity": 0.45
+            },
+            "key": "unread-2",
+            "children": [
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 188,
+                  "y": 165,
+                  "width": 54,
+                  "height": 44,
+                  "fill": "#796756"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 192,
+                  "y": 169,
+                  "width": 46,
+                  "height": 36,
+                  "fill": "#a89777"
+                }
+              },
+              {
+                "tag": "text",
+                "attrs": {
+                  "x": 215,
+                  "y": 194,
+                  "fill": "#211d24",
+                  "font-size": 22,
+                  "text-anchor": "middle"
+                },
+                "text": "b",
+                "key": "letter-2"
+              }
+            ]
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 215,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12,
+              "text-anchor": "middle"
+            },
+            "text": "2"
+          },
+          {
+            "tag": "g",
+            "attrs": {
+              "opacity": 0.45
+            },
+            "key": "unread-3",
+            "children": [
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 270,
+                  "y": 165,
+                  "width": 54,
+                  "height": 44,
+                  "fill": "#796756"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 274,
+                  "y": 169,
+                  "width": 46,
+                  "height": 36,
+                  "fill": "#a89777"
+                }
+              },
+              {
+                "tag": "text",
+                "attrs": {
+                  "x": 297,
+                  "y": 194,
+                  "fill": "#211d24",
+                  "font-size": 22,
+                  "text-anchor": "middle"
+                },
+                "text": "a",
+                "key": "letter-3"
+              }
+            ]
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 297,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12,
+              "text-anchor": "middle"
+            },
+            "text": "3"
+          },
+          {
+            "tag": "g",
+            "attrs": {},
+            "key": "pointer",
+            "children": [
+              {
+                "tag": "path",
+                "attrs": {
+                  "d": "M-7 7 L0 0 L7 7",
+                  "fill": "none",
+                  "stroke": "#f6ce69",
+                  "stroke-width": 3
+                }
+              }
+            ],
+            "motion": {
+              "from": [
+                51,
+                235
+              ],
+              "to": [
+                51,
+                235
+              ]
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 14,
+              "y": 277,
+              "fill": "#f3e9d2",
+              "font-size": 11
+            },
+            "text": "PEBBLES"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 71,
+              "y": 280,
+              "fill": "#f1d080",
+              "font-size": 22
+            },
+            "text": "0",
+            "key": "seen-count"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 101,
+              "y": 277,
+              "fill": "#f3e9d2",
+              "font-size": 10
+            },
+            "text": "on the wall · places start at 0"
+          }
+        ]
+      },
+      {
+        "title": "Remember this letter",
+        "caption": "Later letters can now find this earlier copy.",
+        "ms": 5200,
+        "drawing": [
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 0,
+              "width": 360,
+              "height": 300,
+              "fill": "#242732"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 250,
+              "width": 360,
+              "height": 50,
+              "fill": "#554534"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 8,
+              "y": 8,
+              "width": 344,
+              "height": 6,
+              "fill": "#80613e"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 34,
+              "fill": "#f3e9d2",
+              "font-size": 13
+            },
+            "text": "LETTER WALL"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 80,
+              "y": 48,
+              "width": 74,
+              "height": 57,
+              "fill": "#9e804d"
+            },
+            "key": "cubby-a"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 85,
+              "y": 53,
+              "width": 64,
+              "height": 47,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 94,
+              "y": 78,
+              "fill": "#f3e9d2",
+              "font-size": 22
+            },
+            "text": "a"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 127,
+              "y": 71,
+              "width": 12,
+              "height": 12,
+              "fill": "#c9cfcd"
+            },
+            "key": "pebble-a"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 80,
+              "y": 120,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "pebble",
+            "key": "state-a"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 212,
+              "y": 48,
+              "width": 74,
+              "height": 57,
+              "fill": "#725034"
+            },
+            "key": "cubby-b"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 217,
+              "y": 53,
+              "width": 64,
+              "height": 47,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 226,
+              "y": 78,
+              "fill": "#f3e9d2",
+              "font-size": 22
+            },
+            "text": "b"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 259,
+              "y": 71,
+              "width": 12,
+              "height": 12,
+              "fill": "#342a27"
+            },
+            "key": "pebble-b"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 212,
+              "y": 120,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "empty",
+            "key": "state-b"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 196,
+              "y": 34,
+              "fill": "#f6ce69",
+              "font-size": 12
+            },
+            "text": "pebble placed",
+            "key": "wall-note"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 152,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "STAMP STRIP · read left to right"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 24,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 28,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 51,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22,
+              "text-anchor": "middle"
+            },
+            "text": "a",
+            "key": "letter-0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 51,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12,
+              "text-anchor": "middle"
+            },
+            "text": "0"
+          },
+          {
+            "tag": "g",
+            "attrs": {
+              "opacity": 0.45
+            },
+            "key": "unread-1",
+            "children": [
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 106,
+                  "y": 165,
+                  "width": 54,
+                  "height": 44,
+                  "fill": "#796756"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 110,
+                  "y": 169,
+                  "width": 46,
+                  "height": 36,
+                  "fill": "#a89777"
+                }
+              },
+              {
+                "tag": "text",
+                "attrs": {
+                  "x": 133,
+                  "y": 194,
+                  "fill": "#211d24",
+                  "font-size": 22,
+                  "text-anchor": "middle"
+                },
+                "text": "b",
+                "key": "letter-1"
+              }
+            ]
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 133,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12,
+              "text-anchor": "middle"
+            },
+            "text": "1"
+          },
+          {
+            "tag": "g",
+            "attrs": {
+              "opacity": 0.45
+            },
+            "key": "unread-2",
+            "children": [
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 188,
+                  "y": 165,
+                  "width": 54,
+                  "height": 44,
+                  "fill": "#796756"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 192,
+                  "y": 169,
+                  "width": 46,
+                  "height": 36,
+                  "fill": "#a89777"
+                }
+              },
+              {
+                "tag": "text",
+                "attrs": {
+                  "x": 215,
+                  "y": 194,
+                  "fill": "#211d24",
+                  "font-size": 22,
+                  "text-anchor": "middle"
+                },
+                "text": "b",
+                "key": "letter-2"
+              }
+            ]
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 215,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12,
+              "text-anchor": "middle"
+            },
+            "text": "2"
+          },
+          {
+            "tag": "g",
+            "attrs": {
+              "opacity": 0.45
+            },
+            "key": "unread-3",
+            "children": [
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 270,
+                  "y": 165,
+                  "width": 54,
+                  "height": 44,
+                  "fill": "#796756"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 274,
+                  "y": 169,
+                  "width": 46,
+                  "height": 36,
+                  "fill": "#a89777"
+                }
+              },
+              {
+                "tag": "text",
+                "attrs": {
+                  "x": 297,
+                  "y": 194,
+                  "fill": "#211d24",
+                  "font-size": 22,
+                  "text-anchor": "middle"
+                },
+                "text": "a",
+                "key": "letter-3"
+              }
+            ]
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 297,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12,
+              "text-anchor": "middle"
+            },
+            "text": "3"
+          },
+          {
+            "tag": "g",
+            "attrs": {},
+            "key": "pointer",
+            "children": [
+              {
+                "tag": "path",
+                "attrs": {
+                  "d": "M-7 7 L0 0 L7 7",
+                  "fill": "none",
+                  "stroke": "#f6ce69",
+                  "stroke-width": 3
+                }
+              }
+            ],
+            "motion": {
+              "from": [
+                51,
+                235
+              ],
+              "to": [
+                51,
+                235
+              ]
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 14,
+              "y": 277,
+              "fill": "#f3e9d2",
+              "font-size": 11
+            },
+            "text": "PEBBLES"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 71,
+              "y": 280,
+              "fill": "#f1d080",
+              "font-size": 22
+            },
+            "text": "1",
+            "key": "seen-count"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 101,
+              "y": 277,
+              "fill": "#f3e9d2",
+              "font-size": 10
+            },
+            "text": "on the wall · places start at 0"
+          }
+        ]
+      },
+      {
+        "title": "Look before adding",
+        "caption": "The cubby is empty, so this is not a repeat.",
+        "ms": 5200,
+        "drawing": [
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 0,
+              "width": 360,
+              "height": 300,
+              "fill": "#242732"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 250,
+              "width": 360,
+              "height": 50,
+              "fill": "#554534"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 8,
+              "y": 8,
+              "width": 344,
+              "height": 6,
+              "fill": "#80613e"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 34,
+              "fill": "#f3e9d2",
+              "font-size": 13
+            },
+            "text": "LETTER WALL"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 80,
+              "y": 48,
+              "width": 74,
+              "height": 57,
+              "fill": "#725034"
+            },
+            "key": "cubby-a"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 85,
+              "y": 53,
+              "width": 64,
+              "height": 47,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 94,
+              "y": 78,
+              "fill": "#f3e9d2",
+              "font-size": 22
+            },
+            "text": "a"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 127,
+              "y": 71,
+              "width": 12,
+              "height": 12,
+              "fill": "#c9cfcd"
+            },
+            "key": "pebble-a"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 80,
+              "y": 120,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "pebble",
+            "key": "state-a"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 212,
+              "y": 48,
+              "width": 74,
+              "height": 57,
+              "fill": "#9e804d"
+            },
+            "key": "cubby-b"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 217,
+              "y": 53,
+              "width": 64,
+              "height": 47,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 226,
+              "y": 78,
+              "fill": "#f3e9d2",
+              "font-size": 22
+            },
+            "text": "b"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 259,
+              "y": 71,
+              "width": 12,
+              "height": 12,
+              "fill": "#342a27"
+            },
+            "key": "pebble-b"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 212,
+              "y": 120,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "empty",
+            "key": "state-b"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 256,
+              "y": 68,
+              "width": 18,
+              "height": 18,
+              "fill": "none",
+              "stroke": "#f6ce69",
+              "stroke-width": 2
+            },
+            "key": "ring-b"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 196,
+              "y": 34,
+              "fill": "#f6ce69",
+              "font-size": 12
+            },
+            "text": "not a repeat",
+            "key": "wall-note"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 152,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "STAMP STRIP · read left to right"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 24,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 28,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 51,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22,
+              "text-anchor": "middle"
+            },
+            "text": "a",
+            "key": "letter-0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 51,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12,
+              "text-anchor": "middle"
+            },
+            "text": "0"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 106,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 110,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 133,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22,
+              "text-anchor": "middle"
+            },
+            "text": "b",
+            "key": "letter-1"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 133,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12,
+              "text-anchor": "middle"
+            },
+            "text": "1"
+          },
+          {
+            "tag": "g",
+            "attrs": {
+              "opacity": 0.45
+            },
+            "key": "unread-2",
+            "children": [
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 188,
+                  "y": 165,
+                  "width": 54,
+                  "height": 44,
+                  "fill": "#796756"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 192,
+                  "y": 169,
+                  "width": 46,
+                  "height": 36,
+                  "fill": "#a89777"
+                }
+              },
+              {
+                "tag": "text",
+                "attrs": {
+                  "x": 215,
+                  "y": 194,
+                  "fill": "#211d24",
+                  "font-size": 22,
+                  "text-anchor": "middle"
+                },
+                "text": "b",
+                "key": "letter-2"
+              }
+            ]
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 215,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12,
+              "text-anchor": "middle"
+            },
+            "text": "2"
+          },
+          {
+            "tag": "g",
+            "attrs": {
+              "opacity": 0.45
+            },
+            "key": "unread-3",
+            "children": [
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 270,
+                  "y": 165,
+                  "width": 54,
+                  "height": 44,
+                  "fill": "#796756"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 274,
+                  "y": 169,
+                  "width": 46,
+                  "height": 36,
+                  "fill": "#a89777"
+                }
+              },
+              {
+                "tag": "text",
+                "attrs": {
+                  "x": 297,
+                  "y": 194,
+                  "fill": "#211d24",
+                  "font-size": 22,
+                  "text-anchor": "middle"
+                },
+                "text": "a",
+                "key": "letter-3"
+              }
+            ]
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 297,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12,
+              "text-anchor": "middle"
+            },
+            "text": "3"
+          },
+          {
+            "tag": "g",
+            "attrs": {},
+            "key": "pointer",
+            "children": [
+              {
+                "tag": "path",
+                "attrs": {
+                  "d": "M-7 7 L0 0 L7 7",
+                  "fill": "none",
+                  "stroke": "#f6ce69",
+                  "stroke-width": 3
+                }
+              }
+            ],
+            "motion": {
+              "from": [
+                51,
+                235
+              ],
+              "to": [
+                133,
+                235
+              ]
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 14,
+              "y": 277,
+              "fill": "#f3e9d2",
+              "font-size": 11
+            },
+            "text": "PEBBLES"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 71,
+              "y": 280,
+              "fill": "#f1d080",
+              "font-size": 22
+            },
+            "text": "1",
+            "key": "seen-count"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 101,
+              "y": 277,
+              "fill": "#f3e9d2",
+              "font-size": 10
+            },
+            "text": "on the wall · places start at 0"
+          }
+        ]
+      },
+      {
+        "title": "Remember this letter",
+        "caption": "Later letters can now find this earlier copy.",
+        "ms": 5200,
+        "drawing": [
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 0,
+              "width": 360,
+              "height": 300,
+              "fill": "#242732"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 250,
+              "width": 360,
+              "height": 50,
+              "fill": "#554534"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 8,
+              "y": 8,
+              "width": 344,
+              "height": 6,
+              "fill": "#80613e"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 34,
+              "fill": "#f3e9d2",
+              "font-size": 13
+            },
+            "text": "LETTER WALL"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 80,
+              "y": 48,
+              "width": 74,
+              "height": 57,
+              "fill": "#725034"
+            },
+            "key": "cubby-a"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 85,
+              "y": 53,
+              "width": 64,
+              "height": 47,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 94,
+              "y": 78,
+              "fill": "#f3e9d2",
+              "font-size": 22
+            },
+            "text": "a"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 127,
+              "y": 71,
+              "width": 12,
+              "height": 12,
+              "fill": "#c9cfcd"
+            },
+            "key": "pebble-a"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 80,
+              "y": 120,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "pebble",
+            "key": "state-a"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 212,
+              "y": 48,
+              "width": 74,
+              "height": 57,
+              "fill": "#9e804d"
+            },
+            "key": "cubby-b"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 217,
+              "y": 53,
+              "width": 64,
+              "height": 47,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 226,
+              "y": 78,
+              "fill": "#f3e9d2",
+              "font-size": 22
+            },
+            "text": "b"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 259,
+              "y": 71,
+              "width": 12,
+              "height": 12,
+              "fill": "#c9cfcd"
+            },
+            "key": "pebble-b"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 212,
+              "y": 120,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "pebble",
+            "key": "state-b"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 196,
+              "y": 34,
+              "fill": "#f6ce69",
+              "font-size": 12
+            },
+            "text": "pebble placed",
+            "key": "wall-note"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 152,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "STAMP STRIP · read left to right"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 24,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 28,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 51,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22,
+              "text-anchor": "middle"
+            },
+            "text": "a",
+            "key": "letter-0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 51,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12,
+              "text-anchor": "middle"
+            },
+            "text": "0"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 106,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 110,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 133,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22,
+              "text-anchor": "middle"
+            },
+            "text": "b",
+            "key": "letter-1"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 133,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12,
+              "text-anchor": "middle"
+            },
+            "text": "1"
+          },
+          {
+            "tag": "g",
+            "attrs": {
+              "opacity": 0.45
+            },
+            "key": "unread-2",
+            "children": [
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 188,
+                  "y": 165,
+                  "width": 54,
+                  "height": 44,
+                  "fill": "#796756"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 192,
+                  "y": 169,
+                  "width": 46,
+                  "height": 36,
+                  "fill": "#a89777"
+                }
+              },
+              {
+                "tag": "text",
+                "attrs": {
+                  "x": 215,
+                  "y": 194,
+                  "fill": "#211d24",
+                  "font-size": 22,
+                  "text-anchor": "middle"
+                },
+                "text": "b",
+                "key": "letter-2"
+              }
+            ]
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 215,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12,
+              "text-anchor": "middle"
+            },
+            "text": "2"
+          },
+          {
+            "tag": "g",
+            "attrs": {
+              "opacity": 0.45
+            },
+            "key": "unread-3",
+            "children": [
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 270,
+                  "y": 165,
+                  "width": 54,
+                  "height": 44,
+                  "fill": "#796756"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 274,
+                  "y": 169,
+                  "width": 46,
+                  "height": 36,
+                  "fill": "#a89777"
+                }
+              },
+              {
+                "tag": "text",
+                "attrs": {
+                  "x": 297,
+                  "y": 194,
+                  "fill": "#211d24",
+                  "font-size": 22,
+                  "text-anchor": "middle"
+                },
+                "text": "a",
+                "key": "letter-3"
+              }
+            ]
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 297,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12,
+              "text-anchor": "middle"
+            },
+            "text": "3"
+          },
+          {
+            "tag": "g",
+            "attrs": {},
+            "key": "pointer",
+            "children": [
+              {
+                "tag": "path",
+                "attrs": {
+                  "d": "M-7 7 L0 0 L7 7",
+                  "fill": "none",
+                  "stroke": "#f6ce69",
+                  "stroke-width": 3
+                }
+              }
+            ],
+            "motion": {
+              "from": [
+                133,
+                235
+              ],
+              "to": [
+                133,
+                235
+              ]
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 14,
+              "y": 277,
+              "fill": "#f3e9d2",
+              "font-size": 11
+            },
+            "text": "PEBBLES"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 71,
+              "y": 280,
+              "fill": "#f1d080",
+              "font-size": 22
+            },
+            "text": "2",
+            "key": "seen-count"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 101,
+              "y": 277,
+              "fill": "#f3e9d2",
+              "font-size": 10
+            },
+            "text": "on the wall · places start at 0"
+          }
+        ]
+      },
+      {
+        "title": "Look before adding",
+        "caption": "There is already a pebble: an earlier b was here.",
+        "ms": 5200,
+        "drawing": [
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 0,
+              "width": 360,
+              "height": 300,
+              "fill": "#242732"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 250,
+              "width": 360,
+              "height": 50,
+              "fill": "#554534"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 8,
+              "y": 8,
+              "width": 344,
+              "height": 6,
+              "fill": "#80613e"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 34,
+              "fill": "#f3e9d2",
+              "font-size": 13
+            },
+            "text": "LETTER WALL"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 80,
+              "y": 48,
+              "width": 74,
+              "height": 57,
+              "fill": "#725034"
+            },
+            "key": "cubby-a"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 85,
+              "y": 53,
+              "width": 64,
+              "height": 47,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 94,
+              "y": 78,
+              "fill": "#f3e9d2",
+              "font-size": 22
+            },
+            "text": "a"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 127,
+              "y": 71,
+              "width": 12,
+              "height": 12,
+              "fill": "#c9cfcd"
+            },
+            "key": "pebble-a"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 80,
+              "y": 120,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "pebble",
+            "key": "state-a"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 212,
+              "y": 48,
+              "width": 74,
+              "height": 57,
+              "fill": "#9e804d"
+            },
+            "key": "cubby-b"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 217,
+              "y": 53,
+              "width": 64,
+              "height": 47,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 226,
+              "y": 78,
+              "fill": "#f3e9d2",
+              "font-size": 22
+            },
+            "text": "b"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 259,
+              "y": 71,
+              "width": 12,
+              "height": 12,
+              "fill": "#c9cfcd"
+            },
+            "key": "pebble-b"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 212,
+              "y": 120,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "pebble",
+            "key": "state-b"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 256,
+              "y": 68,
+              "width": 18,
+              "height": 18,
+              "fill": "none",
+              "stroke": "#f6ce69",
+              "stroke-width": 2
+            },
+            "key": "ring-b"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 196,
+              "y": 34,
+              "fill": "#f6ce69",
+              "font-size": 12
+            },
+            "text": "repeat found",
+            "key": "wall-note"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 152,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "STAMP STRIP · read left to right"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 24,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 28,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 51,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22,
+              "text-anchor": "middle"
+            },
+            "text": "a",
+            "key": "letter-0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 51,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12,
+              "text-anchor": "middle"
+            },
+            "text": "0"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 106,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 110,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 133,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22,
+              "text-anchor": "middle"
+            },
+            "text": "b",
+            "key": "letter-1"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 133,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12,
+              "text-anchor": "middle"
+            },
+            "text": "1"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 188,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 192,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 215,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22,
+              "text-anchor": "middle"
+            },
+            "text": "b",
+            "key": "letter-2"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 215,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12,
+              "text-anchor": "middle"
+            },
+            "text": "2"
+          },
+          {
+            "tag": "g",
+            "attrs": {
+              "opacity": 0.45
+            },
+            "key": "unread-3",
+            "children": [
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 270,
+                  "y": 165,
+                  "width": 54,
+                  "height": 44,
+                  "fill": "#796756"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 274,
+                  "y": 169,
+                  "width": 46,
+                  "height": 36,
+                  "fill": "#a89777"
+                }
+              },
+              {
+                "tag": "text",
+                "attrs": {
+                  "x": 297,
+                  "y": 194,
+                  "fill": "#211d24",
+                  "font-size": 22,
+                  "text-anchor": "middle"
+                },
+                "text": "a",
+                "key": "letter-3"
+              }
+            ]
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 297,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12,
+              "text-anchor": "middle"
+            },
+            "text": "3"
+          },
+          {
+            "tag": "g",
+            "attrs": {},
+            "key": "pointer",
+            "children": [
+              {
+                "tag": "path",
+                "attrs": {
+                  "d": "M-7 7 L0 0 L7 7",
+                  "fill": "none",
+                  "stroke": "#f6ce69",
+                  "stroke-width": 3
+                }
+              }
+            ],
+            "motion": {
+              "from": [
+                133,
+                235
+              ],
+              "to": [
+                215,
+                235
+              ]
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 14,
+              "y": 277,
+              "fill": "#f3e9d2",
+              "font-size": 11
+            },
+            "text": "PEBBLES"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 71,
+              "y": 280,
+              "fill": "#f1d080",
+              "font-size": 22
+            },
+            "text": "2",
+            "key": "seen-count"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 101,
+              "y": 277,
+              "fill": "#f3e9d2",
+              "font-size": 10
+            },
+            "text": "on the wall · places start at 0"
+          }
+        ]
+      },
+      {
+        "title": "Stop and answer",
+        "caption": "b repeats first. Do not move on to the last a.",
+        "ms": 5200,
+        "drawing": [
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 0,
+              "width": 360,
+              "height": 300,
+              "fill": "#242732"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 250,
+              "width": 360,
+              "height": 50,
+              "fill": "#554534"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 8,
+              "y": 8,
+              "width": 344,
+              "height": 6,
+              "fill": "#80613e"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 34,
+              "fill": "#f3e9d2",
+              "font-size": 13
+            },
+            "text": "LETTER WALL"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 80,
+              "y": 48,
+              "width": 74,
+              "height": 57,
+              "fill": "#725034"
+            },
+            "key": "cubby-a"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 85,
+              "y": 53,
+              "width": 64,
+              "height": 47,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 94,
+              "y": 78,
+              "fill": "#f3e9d2",
+              "font-size": 22
+            },
+            "text": "a"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 127,
+              "y": 71,
+              "width": 12,
+              "height": 12,
+              "fill": "#c9cfcd"
+            },
+            "key": "pebble-a"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 80,
+              "y": 120,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "pebble",
+            "key": "state-a"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 212,
+              "y": 48,
+              "width": 74,
+              "height": 57,
+              "fill": "#9e804d"
+            },
+            "key": "cubby-b"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 217,
+              "y": 53,
+              "width": 64,
+              "height": 47,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 226,
+              "y": 78,
+              "fill": "#f3e9d2",
+              "font-size": 22
+            },
+            "text": "b"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 259,
+              "y": 71,
+              "width": 12,
+              "height": 12,
+              "fill": "#c9cfcd"
+            },
+            "key": "pebble-b"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 212,
+              "y": 120,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "pebble",
+            "key": "state-b"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 256,
+              "y": 68,
+              "width": 18,
+              "height": 18,
+              "fill": "none",
+              "stroke": "#f6ce69",
+              "stroke-width": 2
+            },
+            "key": "ring-b"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 196,
+              "y": 34,
+              "fill": "#f6ce69",
+              "font-size": 12
+            },
+            "text": "stop here",
+            "key": "wall-note"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 152,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "STAMP STRIP · read left to right"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 24,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 28,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 51,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22,
+              "text-anchor": "middle"
+            },
+            "text": "a",
+            "key": "letter-0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 51,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12,
+              "text-anchor": "middle"
+            },
+            "text": "0"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 106,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 110,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 133,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22,
+              "text-anchor": "middle"
+            },
+            "text": "b",
+            "key": "letter-1"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 133,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12,
+              "text-anchor": "middle"
+            },
+            "text": "1"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 188,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 192,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 215,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22,
+              "text-anchor": "middle"
+            },
+            "text": "b",
+            "key": "letter-2"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 215,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12,
+              "text-anchor": "middle"
+            },
+            "text": "2"
+          },
+          {
+            "tag": "g",
+            "attrs": {
+              "opacity": 0.45
+            },
+            "key": "unread-3",
+            "children": [
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 270,
+                  "y": 165,
+                  "width": 54,
+                  "height": 44,
+                  "fill": "#796756"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 274,
+                  "y": 169,
+                  "width": 46,
+                  "height": 36,
+                  "fill": "#a89777"
+                }
+              },
+              {
+                "tag": "text",
+                "attrs": {
+                  "x": 297,
+                  "y": 194,
+                  "fill": "#211d24",
+                  "font-size": 22,
+                  "text-anchor": "middle"
+                },
+                "text": "a",
+                "key": "letter-3"
+              }
+            ]
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 297,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12,
+              "text-anchor": "middle"
+            },
+            "text": "3"
+          },
+          {
+            "tag": "g",
+            "attrs": {},
+            "key": "pointer",
+            "children": [
+              {
+                "tag": "path",
+                "attrs": {
+                  "d": "M-7 7 L0 0 L7 7",
+                  "fill": "none",
+                  "stroke": "#f6ce69",
+                  "stroke-width": 3
+                }
+              }
+            ],
+            "motion": {
+              "from": [
+                215,
+                235
+              ],
+              "to": [
+                215,
+                235
+              ]
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 14,
+              "y": 277,
+              "fill": "#f3e9d2",
+              "font-size": 11
+            },
+            "text": "PEBBLES"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 71,
+              "y": 280,
+              "fill": "#f1d080",
+              "font-size": 22
+            },
+            "text": "2",
+            "key": "seen-count"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 101,
+              "y": 277,
+              "fill": "#f3e9d2",
+              "font-size": 10
+            },
+            "text": "on the wall · places start at 0"
+          }
+        ],
+        "result": "b"
+      }
+    ]
+  },
+  "payoff": {
+    "caption": "Public example cleared: \"b\", the first letter to reach a second place. The practice strip goes away and Bramble ticks this job in your Errand Ledger.",
+    "drawing": [
+      {
+        "tag": "rect",
+        "attrs": {
+          "x": 0,
+          "y": 0,
+          "width": 360,
+          "height": 130,
+          "fill": "#242732"
+        }
+      },
+      {
+        "tag": "rect",
+        "attrs": {
+          "x": 25,
+          "y": 15,
+          "width": 102,
+          "height": 100,
+          "fill": "#895d37"
+        }
+      },
+      {
+        "tag": "rect",
+        "attrs": {
+          "x": 34,
+          "y": 23,
+          "width": 85,
+          "height": 82,
+          "fill": "#ebd5a3"
+        }
+      },
+      {
+        "tag": "text",
+        "attrs": {
+          "x": 45,
+          "y": 42,
+          "fill": "#2a1c10",
+          "font-size": 13
+        },
+        "text": "LEDGER"
+      },
+      {
+        "tag": "text",
+        "attrs": {
+          "x": 45,
+          "y": 77,
+          "fill": "#28513a",
+          "font-size": 25
+        },
+        "text": "✓",
+        "key": "teaching-tick"
+      },
+      {
+        "tag": "text",
+        "attrs": {
+          "x": 70,
+          "y": 77,
+          "fill": "#2a1c10",
+          "font-size": 17
+        },
+        "text": "2351"
+      },
+      {
+        "tag": "rect",
+        "attrs": {
+          "x": 184,
+          "y": 56,
+          "width": 72,
+          "height": 8,
+          "fill": "#d7ad52"
+        }
+      },
+      {
+        "tag": "rect",
+        "attrs": {
+          "x": 173,
+          "y": 45,
+          "width": 19,
+          "height": 30,
+          "fill": "#d7ad52"
+        }
+      },
+      {
+        "tag": "text",
+        "attrs": {
+          "x": 154,
+          "y": 107,
+          "fill": "#f3e9d2",
+          "font-size": 12
+        },
+        "text": "No boss plate yet"
+      }
+    ]
+  },
+  "handoff": {
+    "caption": "Bramble: “You’ve reached my booth; check the ticket numbers, not the moustaches.” He raises his lantern over a fresh numbered queue, Ledger in view.",
+    "nextId": "boss-bramble-217"
+  }
+}

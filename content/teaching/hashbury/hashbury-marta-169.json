@@ -1,0 +1,7303 @@
+{
+  "id": "hashbury-marta-169",
+  "lc": 169,
+  "title": "The Lunch Vote",
+  "errand": "Marta · Hungry Hog",
+  "card": {
+    "flavour": "Marta’s lunch helper holds the votes. “Find the majority dish; no guessing by smell.”",
+    "plain": "Return the number that appears more than half the time in a list.",
+    "steps": [
+      "Each place in the list counts once, even when several places hold the same number.",
+      "One number is promised to fill more than half the places. Exactly half is not enough.",
+      "Use the whole list to find that number. Stop once you know which number meets the rule, and return the number itself."
+    ],
+    "inputs": [
+      "`nums` is a list of 1 to 50,000 integers. Each integer is a dish label from -1,000,000,000 to 1,000,000,000, not a price or a quantity. A majority is guaranteed."
+    ],
+    "output": "Return one `int`: the majority number, not its count and not a place in the list.",
+    "why": "Dish 8 has 3 votes and dish 3 has 2 votes. There are 5 votes altogether. The 3 votes are more than half (more than 2), so return 8.",
+    "signature": "class Solution:\n    def majorityElement(self, nums: list[int]) -> int:",
+    "example": {
+      "input": {
+        "nums": [
+          3,
+          8,
+          8,
+          3,
+          8
+        ]
+      },
+      "output": 8
+    }
+  },
+  "story": [
+    {
+      "title": "At the Hungry Hog",
+      "caption": "Marta’s order slips arrive; the lunch helper brings a separate vote list.",
+      "ms": 3000,
+      "drawing": [
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 0,
+            "width": 360,
+            "height": 300,
+            "fill": "#242732"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 252,
+            "width": 360,
+            "height": 48,
+            "fill": "#554534"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 8,
+            "y": 8,
+            "width": 344,
+            "height": 5,
+            "fill": "#80613e"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 18,
+            "y": 24,
+            "width": 240,
+            "height": 14,
+            "fill": "#6d4a31"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 24,
+            "y": 38,
+            "width": 10,
+            "height": 150,
+            "fill": "#69472d"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 242,
+            "y": 38,
+            "width": 10,
+            "height": 150,
+            "fill": "#69472d"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 34,
+            "y": 42,
+            "width": 208,
+            "height": 42,
+            "fill": "#dfbf7f"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 44,
+            "y": 70,
+            "fill": "#2a1c10",
+            "font-size": 17
+          },
+          "text": "THE HUNGRY HOG"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 96,
+            "y": 150,
+            "width": 56,
+            "height": 70,
+            "fill": "#4a3426"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 100,
+            "y": 154,
+            "width": 48,
+            "height": 62,
+            "fill": "#2f2119"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 272,
+            "y": 60,
+            "fill": "#e5cf9d",
+            "font-size": 12
+          },
+          "text": "Fair"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 272,
+            "y": 76,
+            "fill": "#e5cf9d",
+            "font-size": 12
+          },
+          "text": "Week"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 268,
+            "y": 86,
+            "width": 56,
+            "height": 8,
+            "fill": "#8d5f49"
+          }
+        },
+        {
+          "tag": "g",
+          "attrs": {},
+          "key": "hog-steam",
+          "children": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 10,
+                "width": 9,
+                "height": 7,
+                "fill": "#6b6f7a"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 12,
+                "y": 4,
+                "width": 7,
+                "height": 6,
+                "fill": "#6b6f7a"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 22,
+                "y": 11,
+                "width": 6,
+                "height": 5,
+                "fill": "#595d67"
+              }
+            }
+          ],
+          "motion": {
+            "from": [
+              112,
+              146
+            ],
+            "to": [
+              116,
+              126
+            ]
+          }
+        },
+        {
+          "tag": "g",
+          "attrs": {
+            "transform": "translate(176 150)"
+          },
+          "key": "helper",
+          "children": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 5,
+                "y": 0,
+                "width": 18,
+                "height": 7,
+                "fill": "#538575"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 1,
+                "y": 7,
+                "width": 26,
+                "height": 4,
+                "fill": "#538575"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 5,
+                "y": 11,
+                "width": 18,
+                "height": 16,
+                "fill": "#edba8e"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 9,
+                "y": 16,
+                "width": 3,
+                "height": 3,
+                "fill": "#211d24"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 18,
+                "y": 16,
+                "width": 3,
+                "height": 3,
+                "fill": "#211d24"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 2,
+                "y": 27,
+                "width": 24,
+                "height": 24,
+                "fill": "#4e7768"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 2,
+                "y": 30,
+                "width": 24,
+                "height": 7,
+                "fill": "#cdbba0"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 5,
+                "y": 51,
+                "width": 7,
+                "height": 12,
+                "fill": "#a59275"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 17,
+                "y": 51,
+                "width": 7,
+                "height": 12,
+                "fill": "#a59275"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 27,
+                "y": 31,
+                "width": 7,
+                "height": 14,
+                "fill": "#efcd6f"
+              }
+            }
+          ]
+        },
+        {
+          "tag": "g",
+          "attrs": {
+            "transform": "translate(60 198)"
+          },
+          "key": "tavern-pig",
+          "children": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 4,
+                "width": 22,
+                "height": 12,
+                "fill": "#c98f92"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 20,
+                "y": 1,
+                "width": 9,
+                "height": 9,
+                "fill": "#c98f92"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 27,
+                "y": 4,
+                "width": 4,
+                "height": 3,
+                "fill": "#a8686c"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 2,
+                "y": 16,
+                "width": 4,
+                "height": 6,
+                "fill": "#c98f92"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 15,
+                "y": 16,
+                "width": 4,
+                "height": 6,
+                "fill": "#c98f92"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 23,
+                "y": 3,
+                "width": 2,
+                "height": 2,
+                "fill": "#211d24"
+              }
+            }
+          ]
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 258,
+            "y": 150,
+            "width": 72,
+            "height": 52,
+            "fill": "#8d5f49"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 263,
+            "y": 155,
+            "width": 62,
+            "height": 42,
+            "fill": "#ebd5a3"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 268,
+            "y": 172,
+            "fill": "#2a1c10",
+            "font-size": 12
+          },
+          "text": "VOTE"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 268,
+            "y": 190,
+            "fill": "#2a1c10",
+            "font-size": 12
+          },
+          "text": "SLIPS"
+        },
+        {
+          "tag": "g",
+          "attrs": {
+            "transform": "translate(28 206)"
+          },
+          "key": "ledger-key",
+          "children": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 0,
+                "width": 30,
+                "height": 26,
+                "fill": "#855435"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 3,
+                "y": 3,
+                "width": 24,
+                "height": 20,
+                "fill": "#dfbf7f"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 6,
+                "y": 17,
+                "fill": "#2a1c10",
+                "font-size": 10
+              },
+              "text": "✓ ✓"
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 44,
+                "y": 10,
+                "width": 26,
+                "height": 5,
+                "fill": "#d7ad52"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 36,
+                "y": 3,
+                "width": 10,
+                "height": 14,
+                "fill": "#d7ad52"
+              }
+            }
+          ]
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 26,
+            "y": 244,
+            "fill": "#e5cf9d",
+            "font-size": 10
+          },
+          "text": "LEDGER + CUBBY KEY"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 20,
+            "y": 288,
+            "fill": "#f3e9d2",
+            "font-size": 11
+          },
+          "text": "Marta’s lunch helper · order slips just delivered"
+        }
+      ]
+    },
+    {
+      "title": "The vote slips",
+      "caption": "Return the number appearing more than half the time.",
+      "ms": 3500,
+      "drawing": [
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 0,
+            "width": 360,
+            "height": 300,
+            "fill": "#242732"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 252,
+            "width": 360,
+            "height": 48,
+            "fill": "#554534"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 8,
+            "y": 8,
+            "width": 344,
+            "height": 5,
+            "fill": "#80613e"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 16,
+            "y": 26,
+            "fill": "#f3e9d2",
+            "font-size": 11
+          },
+          "text": "VOTE SLIPS · one vote each"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 32,
+            "width": 56,
+            "height": 44,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 19,
+            "y": 35,
+            "width": 50,
+            "height": 38,
+            "fill": "#ebd5a3"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 44,
+            "y": 61,
+            "fill": "#2a1c10",
+            "font-size": 19,
+            "text-anchor": "middle"
+          },
+          "text": "3",
+          "key": "slip-0"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 44,
+            "y": 88,
+            "fill": "#c4b48f",
+            "font-size": 10,
+            "text-anchor": "middle"
+          },
+          "text": "0"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 82,
+            "y": 32,
+            "width": 56,
+            "height": 44,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 85,
+            "y": 35,
+            "width": 50,
+            "height": 38,
+            "fill": "#ebd5a3"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 110,
+            "y": 61,
+            "fill": "#2a1c10",
+            "font-size": 19,
+            "text-anchor": "middle"
+          },
+          "text": "8",
+          "key": "slip-1"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 110,
+            "y": 88,
+            "fill": "#c4b48f",
+            "font-size": 10,
+            "text-anchor": "middle"
+          },
+          "text": "1"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 148,
+            "y": 32,
+            "width": 56,
+            "height": 44,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 151,
+            "y": 35,
+            "width": 50,
+            "height": 38,
+            "fill": "#ebd5a3"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 176,
+            "y": 61,
+            "fill": "#2a1c10",
+            "font-size": 19,
+            "text-anchor": "middle"
+          },
+          "text": "8",
+          "key": "slip-2"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 176,
+            "y": 88,
+            "fill": "#c4b48f",
+            "font-size": 10,
+            "text-anchor": "middle"
+          },
+          "text": "2"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 214,
+            "y": 32,
+            "width": 56,
+            "height": 44,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 217,
+            "y": 35,
+            "width": 50,
+            "height": 38,
+            "fill": "#ebd5a3"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 242,
+            "y": 61,
+            "fill": "#2a1c10",
+            "font-size": 19,
+            "text-anchor": "middle"
+          },
+          "text": "3",
+          "key": "slip-3"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 242,
+            "y": 88,
+            "fill": "#c4b48f",
+            "font-size": 10,
+            "text-anchor": "middle"
+          },
+          "text": "3"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 280,
+            "y": 32,
+            "width": 56,
+            "height": 44,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 283,
+            "y": 35,
+            "width": 50,
+            "height": 38,
+            "fill": "#ebd5a3"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 308,
+            "y": 61,
+            "fill": "#2a1c10",
+            "font-size": 19,
+            "text-anchor": "middle"
+          },
+          "text": "8",
+          "key": "slip-4"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 308,
+            "y": 88,
+            "fill": "#c4b48f",
+            "font-size": 10,
+            "text-anchor": "middle"
+          },
+          "text": "4"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 16,
+            "y": 118,
+            "fill": "#f3e9d2",
+            "font-size": 12
+          },
+          "text": "Which dish fills more than half the places?"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 16,
+            "y": 140,
+            "fill": "#e5cf9d",
+            "font-size": 11
+          },
+          "text": "Return the dish label, not its count."
+        }
+      ]
+    },
+    {
+      "title": "More than half",
+      "caption": "Count each vote once; negative dish labels are still labels, not negative votes.",
+      "ms": 2500,
+      "drawing": [
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 0,
+            "width": 360,
+            "height": 300,
+            "fill": "#242732"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 252,
+            "width": 360,
+            "height": 48,
+            "fill": "#554534"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 8,
+            "y": 8,
+            "width": 344,
+            "height": 5,
+            "fill": "#80613e"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 16,
+            "y": 26,
+            "fill": "#f3e9d2",
+            "font-size": 11
+          },
+          "text": "VOTE SLIPS · one vote each"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 32,
+            "width": 56,
+            "height": 44,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 19,
+            "y": 35,
+            "width": 50,
+            "height": 38,
+            "fill": "#ebd5a3"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 44,
+            "y": 61,
+            "fill": "#2a1c10",
+            "font-size": 19,
+            "text-anchor": "middle"
+          },
+          "text": "3",
+          "key": "slip-0"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 44,
+            "y": 88,
+            "fill": "#c4b48f",
+            "font-size": 10,
+            "text-anchor": "middle"
+          },
+          "text": "0"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 82,
+            "y": 32,
+            "width": 56,
+            "height": 44,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 85,
+            "y": 35,
+            "width": 50,
+            "height": 38,
+            "fill": "#ebd5a3"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 110,
+            "y": 61,
+            "fill": "#2a1c10",
+            "font-size": 19,
+            "text-anchor": "middle"
+          },
+          "text": "8",
+          "key": "slip-1"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 110,
+            "y": 88,
+            "fill": "#c4b48f",
+            "font-size": 10,
+            "text-anchor": "middle"
+          },
+          "text": "1"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 148,
+            "y": 32,
+            "width": 56,
+            "height": 44,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 151,
+            "y": 35,
+            "width": 50,
+            "height": 38,
+            "fill": "#ebd5a3"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 176,
+            "y": 61,
+            "fill": "#2a1c10",
+            "font-size": 19,
+            "text-anchor": "middle"
+          },
+          "text": "8",
+          "key": "slip-2"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 176,
+            "y": 88,
+            "fill": "#c4b48f",
+            "font-size": 10,
+            "text-anchor": "middle"
+          },
+          "text": "2"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 214,
+            "y": 32,
+            "width": 56,
+            "height": 44,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 217,
+            "y": 35,
+            "width": 50,
+            "height": 38,
+            "fill": "#ebd5a3"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 242,
+            "y": 61,
+            "fill": "#2a1c10",
+            "font-size": 19,
+            "text-anchor": "middle"
+          },
+          "text": "3",
+          "key": "slip-3"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 242,
+            "y": 88,
+            "fill": "#c4b48f",
+            "font-size": 10,
+            "text-anchor": "middle"
+          },
+          "text": "3"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 280,
+            "y": 32,
+            "width": 56,
+            "height": 44,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 283,
+            "y": 35,
+            "width": 50,
+            "height": 38,
+            "fill": "#ebd5a3"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 308,
+            "y": 61,
+            "fill": "#2a1c10",
+            "font-size": 19,
+            "text-anchor": "middle"
+          },
+          "text": "8",
+          "key": "slip-4"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 308,
+            "y": 88,
+            "fill": "#c4b48f",
+            "font-size": 10,
+            "text-anchor": "middle"
+          },
+          "text": "4"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 16,
+            "y": 118,
+            "fill": "#f3e9d2",
+            "font-size": 12
+          },
+          "text": "5 votes · more than 2 wins"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 128,
+            "width": 322,
+            "height": 10,
+            "fill": "#342a27"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 128,
+            "width": 161,
+            "height": 10,
+            "fill": "#d7ad52"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 16,
+            "y": 160,
+            "fill": "#e5cf9d",
+            "font-size": 11
+          },
+          "text": "Exactly half is not enough."
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 16,
+            "y": 182,
+            "fill": "#e5cf9d",
+            "font-size": 10
+          },
+          "text": "A negative label is still a label, not a negative vote."
+        }
+      ]
+    },
+    {
+      "title": "Read to the last slip",
+      "caption": "Read to the end; a dish with more than half the votes exists.",
+      "ms": 3000,
+      "drawing": [
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 0,
+            "width": 360,
+            "height": 300,
+            "fill": "#242732"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 252,
+            "width": 360,
+            "height": 48,
+            "fill": "#554534"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 8,
+            "y": 8,
+            "width": 344,
+            "height": 5,
+            "fill": "#80613e"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 16,
+            "y": 26,
+            "fill": "#f3e9d2",
+            "font-size": 11
+          },
+          "text": "VOTE SLIPS · one vote each"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 32,
+            "width": 56,
+            "height": 44,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 19,
+            "y": 35,
+            "width": 50,
+            "height": 38,
+            "fill": "#ebd5a3"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 44,
+            "y": 61,
+            "fill": "#2a1c10",
+            "font-size": 19,
+            "text-anchor": "middle"
+          },
+          "text": "3",
+          "key": "slip-0"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 44,
+            "y": 88,
+            "fill": "#c4b48f",
+            "font-size": 10,
+            "text-anchor": "middle"
+          },
+          "text": "0"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 82,
+            "y": 32,
+            "width": 56,
+            "height": 44,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 85,
+            "y": 35,
+            "width": 50,
+            "height": 38,
+            "fill": "#ebd5a3"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 110,
+            "y": 61,
+            "fill": "#2a1c10",
+            "font-size": 19,
+            "text-anchor": "middle"
+          },
+          "text": "8",
+          "key": "slip-1"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 110,
+            "y": 88,
+            "fill": "#c4b48f",
+            "font-size": 10,
+            "text-anchor": "middle"
+          },
+          "text": "1"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 148,
+            "y": 32,
+            "width": 56,
+            "height": 44,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 151,
+            "y": 35,
+            "width": 50,
+            "height": 38,
+            "fill": "#ebd5a3"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 176,
+            "y": 61,
+            "fill": "#2a1c10",
+            "font-size": 19,
+            "text-anchor": "middle"
+          },
+          "text": "8",
+          "key": "slip-2"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 176,
+            "y": 88,
+            "fill": "#c4b48f",
+            "font-size": 10,
+            "text-anchor": "middle"
+          },
+          "text": "2"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 214,
+            "y": 32,
+            "width": 56,
+            "height": 44,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 217,
+            "y": 35,
+            "width": 50,
+            "height": 38,
+            "fill": "#ebd5a3"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 242,
+            "y": 61,
+            "fill": "#2a1c10",
+            "font-size": 19,
+            "text-anchor": "middle"
+          },
+          "text": "3",
+          "key": "slip-3"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 242,
+            "y": 88,
+            "fill": "#c4b48f",
+            "font-size": 10,
+            "text-anchor": "middle"
+          },
+          "text": "3"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 280,
+            "y": 32,
+            "width": 56,
+            "height": 44,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 283,
+            "y": 35,
+            "width": 50,
+            "height": 38,
+            "fill": "#ebd5a3"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 308,
+            "y": 61,
+            "fill": "#2a1c10",
+            "font-size": 19,
+            "text-anchor": "middle"
+          },
+          "text": "8",
+          "key": "slip-4"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 308,
+            "y": 88,
+            "fill": "#c4b48f",
+            "font-size": 10,
+            "text-anchor": "middle"
+          },
+          "text": "4"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 308,
+            "y": 102,
+            "fill": "#f6ce69",
+            "font-size": 11,
+            "text-anchor": "middle"
+          },
+          "text": "END",
+          "key": "end-mark"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 16,
+            "y": 118,
+            "fill": "#f3e9d2",
+            "font-size": 11
+          },
+          "text": "TALLY · one cubby tag per dish"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 18,
+            "y": 124,
+            "width": 156,
+            "height": 50,
+            "fill": "#725034"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 22,
+            "y": 128,
+            "width": 148,
+            "height": 42,
+            "fill": "#342a27"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 31,
+            "y": 157,
+            "fill": "#f3e9d2",
+            "font-size": 18
+          },
+          "text": "3"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 162,
+            "y": 155,
+            "fill": "#9a8d7a",
+            "font-size": 10,
+            "text-anchor": "end"
+          },
+          "text": "empty"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 184,
+            "y": 124,
+            "width": 156,
+            "height": 50,
+            "fill": "#725034"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 188,
+            "y": 128,
+            "width": 148,
+            "height": 42,
+            "fill": "#342a27"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 197,
+            "y": 157,
+            "fill": "#f3e9d2",
+            "font-size": 18
+          },
+          "text": "8"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 328,
+            "y": 155,
+            "fill": "#9a8d7a",
+            "font-size": 10,
+            "text-anchor": "end"
+          },
+          "text": "empty"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 18,
+            "y": 188,
+            "width": 156,
+            "height": 44,
+            "fill": "#5a4d6b"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 22,
+            "y": 192,
+            "width": 148,
+            "height": 36,
+            "fill": "#352e42"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 30,
+            "y": 208,
+            "fill": "#d6c7ea",
+            "font-size": 10
+          },
+          "text": "ANSWER MARKER"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 30,
+            "y": 226,
+            "fill": "#f6ce69",
+            "font-size": 15
+          },
+          "text": "—",
+          "key": "best"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 184,
+            "y": 188,
+            "width": 156,
+            "height": 44,
+            "fill": "#4a4435"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 188,
+            "y": 192,
+            "width": 148,
+            "height": 36,
+            "fill": "#2b2a22"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 196,
+            "y": 208,
+            "fill": "#ddd3ac",
+            "font-size": 10
+          },
+          "text": "new tally larger?"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 196,
+            "y": 226,
+            "fill": "#f3e9d2",
+            "font-size": 15
+          },
+          "text": "—",
+          "key": "larger"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 18,
+            "y": 274,
+            "fill": "#e5cf9d",
+            "font-size": 10
+          },
+          "text": "places start at 0 · tags count votes, not places"
+        }
+      ]
+    },
+    {
+      "title": "Dish 8 wins",
+      "caption": "Dish 8 has 3 of 5 votes, more than half; return 8.",
+      "ms": 3500,
+      "drawing": [
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 0,
+            "width": 360,
+            "height": 300,
+            "fill": "#242732"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 252,
+            "width": 360,
+            "height": 48,
+            "fill": "#554534"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 8,
+            "y": 8,
+            "width": 344,
+            "height": 5,
+            "fill": "#80613e"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 16,
+            "y": 26,
+            "fill": "#f3e9d2",
+            "font-size": 11
+          },
+          "text": "VOTE SLIPS · one vote each"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 32,
+            "width": 56,
+            "height": 44,
+            "fill": "#69472d"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 19,
+            "y": 35,
+            "width": 50,
+            "height": 38,
+            "fill": "#ebd5a3"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 44,
+            "y": 61,
+            "fill": "#2a1c10",
+            "font-size": 19,
+            "text-anchor": "middle"
+          },
+          "text": "3",
+          "key": "slip-0"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 44,
+            "y": 88,
+            "fill": "#c4b48f",
+            "font-size": 10,
+            "text-anchor": "middle"
+          },
+          "text": "0"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 62,
+            "y": 46,
+            "fill": "#efffdf",
+            "font-size": 12
+          },
+          "text": "✓",
+          "key": "counted-0"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 82,
+            "y": 32,
+            "width": 56,
+            "height": 44,
+            "fill": "#69472d"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 85,
+            "y": 35,
+            "width": 50,
+            "height": 38,
+            "fill": "#ebd5a3"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 110,
+            "y": 61,
+            "fill": "#2a1c10",
+            "font-size": 19,
+            "text-anchor": "middle"
+          },
+          "text": "8",
+          "key": "slip-1"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 110,
+            "y": 88,
+            "fill": "#c4b48f",
+            "font-size": 10,
+            "text-anchor": "middle"
+          },
+          "text": "1"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 128,
+            "y": 46,
+            "fill": "#efffdf",
+            "font-size": 12
+          },
+          "text": "✓",
+          "key": "counted-1"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 148,
+            "y": 32,
+            "width": 56,
+            "height": 44,
+            "fill": "#69472d"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 151,
+            "y": 35,
+            "width": 50,
+            "height": 38,
+            "fill": "#ebd5a3"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 176,
+            "y": 61,
+            "fill": "#2a1c10",
+            "font-size": 19,
+            "text-anchor": "middle"
+          },
+          "text": "8",
+          "key": "slip-2"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 176,
+            "y": 88,
+            "fill": "#c4b48f",
+            "font-size": 10,
+            "text-anchor": "middle"
+          },
+          "text": "2"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 194,
+            "y": 46,
+            "fill": "#efffdf",
+            "font-size": 12
+          },
+          "text": "✓",
+          "key": "counted-2"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 214,
+            "y": 32,
+            "width": 56,
+            "height": 44,
+            "fill": "#69472d"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 217,
+            "y": 35,
+            "width": 50,
+            "height": 38,
+            "fill": "#ebd5a3"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 242,
+            "y": 61,
+            "fill": "#2a1c10",
+            "font-size": 19,
+            "text-anchor": "middle"
+          },
+          "text": "3",
+          "key": "slip-3"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 242,
+            "y": 88,
+            "fill": "#c4b48f",
+            "font-size": 10,
+            "text-anchor": "middle"
+          },
+          "text": "3"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 260,
+            "y": 46,
+            "fill": "#efffdf",
+            "font-size": 12
+          },
+          "text": "✓",
+          "key": "counted-3"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 280,
+            "y": 32,
+            "width": 56,
+            "height": 44,
+            "fill": "#69472d"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 283,
+            "y": 35,
+            "width": 50,
+            "height": 38,
+            "fill": "#ebd5a3"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 308,
+            "y": 61,
+            "fill": "#2a1c10",
+            "font-size": 19,
+            "text-anchor": "middle"
+          },
+          "text": "8",
+          "key": "slip-4"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 308,
+            "y": 88,
+            "fill": "#c4b48f",
+            "font-size": 10,
+            "text-anchor": "middle"
+          },
+          "text": "4"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 326,
+            "y": 46,
+            "fill": "#efffdf",
+            "font-size": 12
+          },
+          "text": "✓",
+          "key": "counted-4"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 16,
+            "y": 118,
+            "fill": "#f3e9d2",
+            "font-size": 11
+          },
+          "text": "TALLY · one cubby tag per dish"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 18,
+            "y": 124,
+            "width": 156,
+            "height": 50,
+            "fill": "#725034"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 22,
+            "y": 128,
+            "width": 148,
+            "height": 42,
+            "fill": "#342a27"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 31,
+            "y": 157,
+            "fill": "#f3e9d2",
+            "font-size": 18
+          },
+          "text": "3"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 116,
+            "y": 133,
+            "width": 50,
+            "height": 32,
+            "fill": "#ebd5a3"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 122,
+            "y": 144,
+            "fill": "#2a1c10",
+            "font-size": 9
+          },
+          "text": "count"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 141,
+            "y": 162,
+            "fill": "#2a1c10",
+            "font-size": 15,
+            "text-anchor": "middle"
+          },
+          "text": "2",
+          "key": "tally-3"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 184,
+            "y": 124,
+            "width": 156,
+            "height": 50,
+            "fill": "#9e804d"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 188,
+            "y": 128,
+            "width": 148,
+            "height": 42,
+            "fill": "#342a27"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 197,
+            "y": 157,
+            "fill": "#f3e9d2",
+            "font-size": 18
+          },
+          "text": "8"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 282,
+            "y": 133,
+            "width": 50,
+            "height": 32,
+            "fill": "#ebd5a3"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 288,
+            "y": 144,
+            "fill": "#2a1c10",
+            "font-size": 9
+          },
+          "text": "count"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 307,
+            "y": 162,
+            "fill": "#2a1c10",
+            "font-size": 15,
+            "text-anchor": "middle"
+          },
+          "text": "3",
+          "key": "tally-8"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 18,
+            "y": 188,
+            "width": 156,
+            "height": 44,
+            "fill": "#5a4d6b"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 22,
+            "y": 192,
+            "width": 148,
+            "height": 36,
+            "fill": "#352e42"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 30,
+            "y": 208,
+            "fill": "#d6c7ea",
+            "font-size": 10
+          },
+          "text": "ANSWER MARKER"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 30,
+            "y": 226,
+            "fill": "#f6ce69",
+            "font-size": 15
+          },
+          "text": "dish 8",
+          "key": "best"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 184,
+            "y": 188,
+            "width": 156,
+            "height": 44,
+            "fill": "#4a4435"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 188,
+            "y": 192,
+            "width": 148,
+            "height": 36,
+            "fill": "#2b2a22"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 196,
+            "y": 208,
+            "fill": "#ddd3ac",
+            "font-size": 10
+          },
+          "text": "new tally larger?"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 196,
+            "y": 226,
+            "fill": "#efffdf",
+            "font-size": 15
+          },
+          "text": "True",
+          "key": "larger"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 18,
+            "y": 274,
+            "fill": "#f3e9d2",
+            "font-size": 11
+          },
+          "text": "Dish 8 has 3 of 5 votes: more than half."
+        }
+      ]
+    },
+    {
+      "title": "Your turn",
+      "caption": "“Write `majorityElement`; hungry people are not known for waiting.”",
+      "ms": 4000,
+      "drawing": [
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 0,
+            "width": 360,
+            "height": 300,
+            "fill": "#242732"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 252,
+            "width": 360,
+            "height": 48,
+            "fill": "#554534"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 8,
+            "y": 8,
+            "width": 344,
+            "height": 5,
+            "fill": "#80613e"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 26,
+            "width": 200,
+            "height": 118,
+            "fill": "#1c1f27",
+            "stroke": "#4b4f60",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 26,
+            "width": 200,
+            "height": 16,
+            "fill": "#30343f"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 24,
+            "y": 38,
+            "fill": "#b9c0cf",
+            "font-size": 10
+          },
+          "text": "editor · empty body"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 24,
+            "y": 60,
+            "fill": "#9ad0b4",
+            "font-size": 11
+          },
+          "text": "class Solution:"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 24,
+            "y": 76,
+            "fill": "#9ad0b4",
+            "font-size": 10
+          },
+          "text": "    def majorityElement(self, nums):",
+          "key": "editor-mock"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 40,
+            "y": 86,
+            "width": 7,
+            "height": 12,
+            "fill": "#f6ce69"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 24,
+            "y": 132,
+            "fill": "#8d93a4",
+            "font-size": 10
+          },
+          "text": "no solution source here"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 228,
+            "y": 26,
+            "width": 112,
+            "height": 118,
+            "fill": "#dfbf7f"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 236,
+            "y": 44,
+            "fill": "#2a1c10",
+            "font-size": 11
+          },
+          "text": "TASK CARD"
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 236,
+            "y1": 52,
+            "x2": 332,
+            "y2": 52,
+            "stroke": "#9c7c4a",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 236,
+            "y": 70,
+            "fill": "#2a1c10",
+            "font-size": 10
+          },
+          "text": "plain words"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 236,
+            "y": 86,
+            "fill": "#2a1c10",
+            "font-size": 10
+          },
+          "text": "input"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 236,
+            "y": 102,
+            "fill": "#2a1c10",
+            "font-size": 10
+          },
+          "text": "output"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 236,
+            "y": 118,
+            "fill": "#2a1c10",
+            "font-size": 10
+          },
+          "text": "one example"
+        }
+      ]
+    }
+  ],
+  "worked": {
+    "input": {
+      "nums": [
+        3,
+        8,
+        8,
+        3,
+        8
+      ]
+    },
+    "expected": 8,
+    "frames": [
+      {
+        "title": "Add this vote",
+        "caption": "The vote for dish 3 raises its tag to 1. Every slip adds one vote.",
+        "ms": 5200,
+        "drawing": [
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 0,
+              "width": 360,
+              "height": 300,
+              "fill": "#242732"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 252,
+              "width": 360,
+              "height": 48,
+              "fill": "#554534"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 8,
+              "y": 8,
+              "width": 344,
+              "height": 5,
+              "fill": "#80613e"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 26,
+              "fill": "#f3e9d2",
+              "font-size": 11
+            },
+            "text": "VOTE SLIPS · one vote each"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 16,
+              "y": 32,
+              "width": 56,
+              "height": 44,
+              "fill": "#69472d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 19,
+              "y": 35,
+              "width": 50,
+              "height": 38,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 44,
+              "y": 61,
+              "fill": "#2a1c10",
+              "font-size": 19,
+              "text-anchor": "middle"
+            },
+            "text": "3",
+            "key": "slip-0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 44,
+              "y": 88,
+              "fill": "#c4b48f",
+              "font-size": 10,
+              "text-anchor": "middle"
+            },
+            "text": "0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 62,
+              "y": 46,
+              "fill": "#efffdf",
+              "font-size": 12
+            },
+            "text": "✓",
+            "key": "counted-0"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 82,
+              "y": 32,
+              "width": 56,
+              "height": 44,
+              "fill": "#9e804d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 85,
+              "y": 35,
+              "width": 50,
+              "height": 38,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 110,
+              "y": 61,
+              "fill": "#2a1c10",
+              "font-size": 19,
+              "text-anchor": "middle"
+            },
+            "text": "8",
+            "key": "slip-1"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 110,
+              "y": 88,
+              "fill": "#c4b48f",
+              "font-size": 10,
+              "text-anchor": "middle"
+            },
+            "text": "1"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 148,
+              "y": 32,
+              "width": 56,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 151,
+              "y": 35,
+              "width": 50,
+              "height": 38,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 176,
+              "y": 61,
+              "fill": "#2a1c10",
+              "font-size": 19,
+              "text-anchor": "middle"
+            },
+            "text": "8",
+            "key": "slip-2"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 176,
+              "y": 88,
+              "fill": "#c4b48f",
+              "font-size": 10,
+              "text-anchor": "middle"
+            },
+            "text": "2"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 214,
+              "y": 32,
+              "width": 56,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 217,
+              "y": 35,
+              "width": 50,
+              "height": 38,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 242,
+              "y": 61,
+              "fill": "#2a1c10",
+              "font-size": 19,
+              "text-anchor": "middle"
+            },
+            "text": "3",
+            "key": "slip-3"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 242,
+              "y": 88,
+              "fill": "#c4b48f",
+              "font-size": 10,
+              "text-anchor": "middle"
+            },
+            "text": "3"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 280,
+              "y": 32,
+              "width": 56,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 283,
+              "y": 35,
+              "width": 50,
+              "height": 38,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 308,
+              "y": 61,
+              "fill": "#2a1c10",
+              "font-size": 19,
+              "text-anchor": "middle"
+            },
+            "text": "8",
+            "key": "slip-4"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 308,
+              "y": 88,
+              "fill": "#c4b48f",
+              "font-size": 10,
+              "text-anchor": "middle"
+            },
+            "text": "4"
+          },
+          {
+            "tag": "g",
+            "attrs": {},
+            "key": "pointer",
+            "children": [
+              {
+                "tag": "path",
+                "attrs": {
+                  "d": "M-7 8 L0 0 L7 8",
+                  "fill": "none",
+                  "stroke": "#f6ce69",
+                  "stroke-width": 3
+                }
+              }
+            ],
+            "motion": {
+              "from": [
+                44,
+                88
+              ],
+              "to": [
+                44,
+                88
+              ]
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 118,
+              "fill": "#f3e9d2",
+              "font-size": 11
+            },
+            "text": "TALLY · one cubby tag per dish"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 18,
+              "y": 124,
+              "width": 156,
+              "height": 50,
+              "fill": "#9e804d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 22,
+              "y": 128,
+              "width": 148,
+              "height": 42,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 31,
+              "y": 157,
+              "fill": "#f3e9d2",
+              "font-size": 18
+            },
+            "text": "3"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 116,
+              "y": 133,
+              "width": 50,
+              "height": 32,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 122,
+              "y": 144,
+              "fill": "#2a1c10",
+              "font-size": 9
+            },
+            "text": "count"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 141,
+              "y": 162,
+              "fill": "#2a1c10",
+              "font-size": 15,
+              "text-anchor": "middle"
+            },
+            "text": "1",
+            "key": "tally-3"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 184,
+              "y": 124,
+              "width": 156,
+              "height": 50,
+              "fill": "#725034"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 188,
+              "y": 128,
+              "width": 148,
+              "height": 42,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 197,
+              "y": 157,
+              "fill": "#f3e9d2",
+              "font-size": 18
+            },
+            "text": "8"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 328,
+              "y": 155,
+              "fill": "#9a8d7a",
+              "font-size": 10,
+              "text-anchor": "end"
+            },
+            "text": "empty"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 18,
+              "y": 188,
+              "width": 156,
+              "height": 44,
+              "fill": "#5a4d6b"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 22,
+              "y": 192,
+              "width": 148,
+              "height": 36,
+              "fill": "#352e42"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 30,
+              "y": 208,
+              "fill": "#d6c7ea",
+              "font-size": 10
+            },
+            "text": "ANSWER MARKER"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 30,
+              "y": 226,
+              "fill": "#f6ce69",
+              "font-size": 15
+            },
+            "text": "—",
+            "key": "best"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 184,
+              "y": 188,
+              "width": 156,
+              "height": 44,
+              "fill": "#4a4435"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 188,
+              "y": 192,
+              "width": 148,
+              "height": 36,
+              "fill": "#2b2a22"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 196,
+              "y": 208,
+              "fill": "#ddd3ac",
+              "font-size": 10
+            },
+            "text": "new tally larger?"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 196,
+              "y": 226,
+              "fill": "#f3e9d2",
+              "font-size": 15
+            },
+            "text": "—",
+            "key": "larger"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 18,
+              "y": 274,
+              "fill": "#e5cf9d",
+              "font-size": 10
+            },
+            "text": "places start at 0 · tags count votes, not places"
+          }
+        ]
+      },
+      {
+        "title": "Add this vote",
+        "caption": "The vote for dish 8 raises its tag to 1. Every slip adds one vote.",
+        "ms": 5200,
+        "drawing": [
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 0,
+              "width": 360,
+              "height": 300,
+              "fill": "#242732"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 252,
+              "width": 360,
+              "height": 48,
+              "fill": "#554534"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 8,
+              "y": 8,
+              "width": 344,
+              "height": 5,
+              "fill": "#80613e"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 26,
+              "fill": "#f3e9d2",
+              "font-size": 11
+            },
+            "text": "VOTE SLIPS · one vote each"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 16,
+              "y": 32,
+              "width": 56,
+              "height": 44,
+              "fill": "#69472d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 19,
+              "y": 35,
+              "width": 50,
+              "height": 38,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 44,
+              "y": 61,
+              "fill": "#2a1c10",
+              "font-size": 19,
+              "text-anchor": "middle"
+            },
+            "text": "3",
+            "key": "slip-0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 44,
+              "y": 88,
+              "fill": "#c4b48f",
+              "font-size": 10,
+              "text-anchor": "middle"
+            },
+            "text": "0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 62,
+              "y": 46,
+              "fill": "#efffdf",
+              "font-size": 12
+            },
+            "text": "✓",
+            "key": "counted-0"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 82,
+              "y": 32,
+              "width": 56,
+              "height": 44,
+              "fill": "#69472d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 85,
+              "y": 35,
+              "width": 50,
+              "height": 38,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 110,
+              "y": 61,
+              "fill": "#2a1c10",
+              "font-size": 19,
+              "text-anchor": "middle"
+            },
+            "text": "8",
+            "key": "slip-1"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 110,
+              "y": 88,
+              "fill": "#c4b48f",
+              "font-size": 10,
+              "text-anchor": "middle"
+            },
+            "text": "1"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 128,
+              "y": 46,
+              "fill": "#efffdf",
+              "font-size": 12
+            },
+            "text": "✓",
+            "key": "counted-1"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 148,
+              "y": 32,
+              "width": 56,
+              "height": 44,
+              "fill": "#9e804d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 151,
+              "y": 35,
+              "width": 50,
+              "height": 38,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 176,
+              "y": 61,
+              "fill": "#2a1c10",
+              "font-size": 19,
+              "text-anchor": "middle"
+            },
+            "text": "8",
+            "key": "slip-2"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 176,
+              "y": 88,
+              "fill": "#c4b48f",
+              "font-size": 10,
+              "text-anchor": "middle"
+            },
+            "text": "2"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 214,
+              "y": 32,
+              "width": 56,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 217,
+              "y": 35,
+              "width": 50,
+              "height": 38,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 242,
+              "y": 61,
+              "fill": "#2a1c10",
+              "font-size": 19,
+              "text-anchor": "middle"
+            },
+            "text": "3",
+            "key": "slip-3"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 242,
+              "y": 88,
+              "fill": "#c4b48f",
+              "font-size": 10,
+              "text-anchor": "middle"
+            },
+            "text": "3"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 280,
+              "y": 32,
+              "width": 56,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 283,
+              "y": 35,
+              "width": 50,
+              "height": 38,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 308,
+              "y": 61,
+              "fill": "#2a1c10",
+              "font-size": 19,
+              "text-anchor": "middle"
+            },
+            "text": "8",
+            "key": "slip-4"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 308,
+              "y": 88,
+              "fill": "#c4b48f",
+              "font-size": 10,
+              "text-anchor": "middle"
+            },
+            "text": "4"
+          },
+          {
+            "tag": "g",
+            "attrs": {},
+            "key": "pointer",
+            "children": [
+              {
+                "tag": "path",
+                "attrs": {
+                  "d": "M-7 8 L0 0 L7 8",
+                  "fill": "none",
+                  "stroke": "#f6ce69",
+                  "stroke-width": 3
+                }
+              }
+            ],
+            "motion": {
+              "from": [
+                44,
+                88
+              ],
+              "to": [
+                110,
+                88
+              ]
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 118,
+              "fill": "#f3e9d2",
+              "font-size": 11
+            },
+            "text": "TALLY · one cubby tag per dish"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 18,
+              "y": 124,
+              "width": 156,
+              "height": 50,
+              "fill": "#725034"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 22,
+              "y": 128,
+              "width": 148,
+              "height": 42,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 31,
+              "y": 157,
+              "fill": "#f3e9d2",
+              "font-size": 18
+            },
+            "text": "3"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 116,
+              "y": 133,
+              "width": 50,
+              "height": 32,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 122,
+              "y": 144,
+              "fill": "#2a1c10",
+              "font-size": 9
+            },
+            "text": "count"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 141,
+              "y": 162,
+              "fill": "#2a1c10",
+              "font-size": 15,
+              "text-anchor": "middle"
+            },
+            "text": "1",
+            "key": "tally-3"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 184,
+              "y": 124,
+              "width": 156,
+              "height": 50,
+              "fill": "#9e804d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 188,
+              "y": 128,
+              "width": 148,
+              "height": 42,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 197,
+              "y": 157,
+              "fill": "#f3e9d2",
+              "font-size": 18
+            },
+            "text": "8"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 282,
+              "y": 133,
+              "width": 50,
+              "height": 32,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 288,
+              "y": 144,
+              "fill": "#2a1c10",
+              "font-size": 9
+            },
+            "text": "count"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 307,
+              "y": 162,
+              "fill": "#2a1c10",
+              "font-size": 15,
+              "text-anchor": "middle"
+            },
+            "text": "1",
+            "key": "tally-8"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 18,
+              "y": 188,
+              "width": 156,
+              "height": 44,
+              "fill": "#5a4d6b"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 22,
+              "y": 192,
+              "width": 148,
+              "height": 36,
+              "fill": "#352e42"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 30,
+              "y": 208,
+              "fill": "#d6c7ea",
+              "font-size": 10
+            },
+            "text": "ANSWER MARKER"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 30,
+              "y": 226,
+              "fill": "#f6ce69",
+              "font-size": 15
+            },
+            "text": "—",
+            "key": "best"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 184,
+              "y": 188,
+              "width": 156,
+              "height": 44,
+              "fill": "#4a4435"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 188,
+              "y": 192,
+              "width": 148,
+              "height": 36,
+              "fill": "#2b2a22"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 196,
+              "y": 208,
+              "fill": "#ddd3ac",
+              "font-size": 10
+            },
+            "text": "new tally larger?"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 196,
+              "y": 226,
+              "fill": "#f3e9d2",
+              "font-size": 15
+            },
+            "text": "—",
+            "key": "larger"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 18,
+              "y": 274,
+              "fill": "#e5cf9d",
+              "font-size": 10
+            },
+            "text": "places start at 0 · tags count votes, not places"
+          }
+        ]
+      },
+      {
+        "title": "Add this vote",
+        "caption": "The vote for dish 8 raises its tag to 2. Every slip adds one vote.",
+        "ms": 5200,
+        "drawing": [
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 0,
+              "width": 360,
+              "height": 300,
+              "fill": "#242732"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 252,
+              "width": 360,
+              "height": 48,
+              "fill": "#554534"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 8,
+              "y": 8,
+              "width": 344,
+              "height": 5,
+              "fill": "#80613e"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 26,
+              "fill": "#f3e9d2",
+              "font-size": 11
+            },
+            "text": "VOTE SLIPS · one vote each"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 16,
+              "y": 32,
+              "width": 56,
+              "height": 44,
+              "fill": "#69472d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 19,
+              "y": 35,
+              "width": 50,
+              "height": 38,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 44,
+              "y": 61,
+              "fill": "#2a1c10",
+              "font-size": 19,
+              "text-anchor": "middle"
+            },
+            "text": "3",
+            "key": "slip-0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 44,
+              "y": 88,
+              "fill": "#c4b48f",
+              "font-size": 10,
+              "text-anchor": "middle"
+            },
+            "text": "0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 62,
+              "y": 46,
+              "fill": "#efffdf",
+              "font-size": 12
+            },
+            "text": "✓",
+            "key": "counted-0"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 82,
+              "y": 32,
+              "width": 56,
+              "height": 44,
+              "fill": "#69472d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 85,
+              "y": 35,
+              "width": 50,
+              "height": 38,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 110,
+              "y": 61,
+              "fill": "#2a1c10",
+              "font-size": 19,
+              "text-anchor": "middle"
+            },
+            "text": "8",
+            "key": "slip-1"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 110,
+              "y": 88,
+              "fill": "#c4b48f",
+              "font-size": 10,
+              "text-anchor": "middle"
+            },
+            "text": "1"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 128,
+              "y": 46,
+              "fill": "#efffdf",
+              "font-size": 12
+            },
+            "text": "✓",
+            "key": "counted-1"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 148,
+              "y": 32,
+              "width": 56,
+              "height": 44,
+              "fill": "#69472d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 151,
+              "y": 35,
+              "width": 50,
+              "height": 38,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 176,
+              "y": 61,
+              "fill": "#2a1c10",
+              "font-size": 19,
+              "text-anchor": "middle"
+            },
+            "text": "8",
+            "key": "slip-2"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 176,
+              "y": 88,
+              "fill": "#c4b48f",
+              "font-size": 10,
+              "text-anchor": "middle"
+            },
+            "text": "2"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 194,
+              "y": 46,
+              "fill": "#efffdf",
+              "font-size": 12
+            },
+            "text": "✓",
+            "key": "counted-2"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 214,
+              "y": 32,
+              "width": 56,
+              "height": 44,
+              "fill": "#9e804d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 217,
+              "y": 35,
+              "width": 50,
+              "height": 38,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 242,
+              "y": 61,
+              "fill": "#2a1c10",
+              "font-size": 19,
+              "text-anchor": "middle"
+            },
+            "text": "3",
+            "key": "slip-3"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 242,
+              "y": 88,
+              "fill": "#c4b48f",
+              "font-size": 10,
+              "text-anchor": "middle"
+            },
+            "text": "3"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 280,
+              "y": 32,
+              "width": 56,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 283,
+              "y": 35,
+              "width": 50,
+              "height": 38,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 308,
+              "y": 61,
+              "fill": "#2a1c10",
+              "font-size": 19,
+              "text-anchor": "middle"
+            },
+            "text": "8",
+            "key": "slip-4"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 308,
+              "y": 88,
+              "fill": "#c4b48f",
+              "font-size": 10,
+              "text-anchor": "middle"
+            },
+            "text": "4"
+          },
+          {
+            "tag": "g",
+            "attrs": {},
+            "key": "pointer",
+            "children": [
+              {
+                "tag": "path",
+                "attrs": {
+                  "d": "M-7 8 L0 0 L7 8",
+                  "fill": "none",
+                  "stroke": "#f6ce69",
+                  "stroke-width": 3
+                }
+              }
+            ],
+            "motion": {
+              "from": [
+                110,
+                88
+              ],
+              "to": [
+                176,
+                88
+              ]
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 118,
+              "fill": "#f3e9d2",
+              "font-size": 11
+            },
+            "text": "TALLY · one cubby tag per dish"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 18,
+              "y": 124,
+              "width": 156,
+              "height": 50,
+              "fill": "#725034"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 22,
+              "y": 128,
+              "width": 148,
+              "height": 42,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 31,
+              "y": 157,
+              "fill": "#f3e9d2",
+              "font-size": 18
+            },
+            "text": "3"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 116,
+              "y": 133,
+              "width": 50,
+              "height": 32,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 122,
+              "y": 144,
+              "fill": "#2a1c10",
+              "font-size": 9
+            },
+            "text": "count"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 141,
+              "y": 162,
+              "fill": "#2a1c10",
+              "font-size": 15,
+              "text-anchor": "middle"
+            },
+            "text": "1",
+            "key": "tally-3"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 184,
+              "y": 124,
+              "width": 156,
+              "height": 50,
+              "fill": "#9e804d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 188,
+              "y": 128,
+              "width": 148,
+              "height": 42,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 197,
+              "y": 157,
+              "fill": "#f3e9d2",
+              "font-size": 18
+            },
+            "text": "8"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 282,
+              "y": 133,
+              "width": 50,
+              "height": 32,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 288,
+              "y": 144,
+              "fill": "#2a1c10",
+              "font-size": 9
+            },
+            "text": "count"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 307,
+              "y": 162,
+              "fill": "#2a1c10",
+              "font-size": 15,
+              "text-anchor": "middle"
+            },
+            "text": "2",
+            "key": "tally-8"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 18,
+              "y": 188,
+              "width": 156,
+              "height": 44,
+              "fill": "#5a4d6b"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 22,
+              "y": 192,
+              "width": 148,
+              "height": 36,
+              "fill": "#352e42"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 30,
+              "y": 208,
+              "fill": "#d6c7ea",
+              "font-size": 10
+            },
+            "text": "ANSWER MARKER"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 30,
+              "y": 226,
+              "fill": "#f6ce69",
+              "font-size": 15
+            },
+            "text": "—",
+            "key": "best"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 184,
+              "y": 188,
+              "width": 156,
+              "height": 44,
+              "fill": "#4a4435"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 188,
+              "y": 192,
+              "width": 148,
+              "height": 36,
+              "fill": "#2b2a22"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 196,
+              "y": 208,
+              "fill": "#ddd3ac",
+              "font-size": 10
+            },
+            "text": "new tally larger?"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 196,
+              "y": 226,
+              "fill": "#f3e9d2",
+              "font-size": 15
+            },
+            "text": "—",
+            "key": "larger"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 18,
+              "y": 274,
+              "fill": "#e5cf9d",
+              "font-size": 10
+            },
+            "text": "places start at 0 · tags count votes, not places"
+          }
+        ]
+      },
+      {
+        "title": "Add this vote",
+        "caption": "The vote for dish 3 raises its tag to 2. Every slip adds one vote.",
+        "ms": 5200,
+        "drawing": [
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 0,
+              "width": 360,
+              "height": 300,
+              "fill": "#242732"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 252,
+              "width": 360,
+              "height": 48,
+              "fill": "#554534"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 8,
+              "y": 8,
+              "width": 344,
+              "height": 5,
+              "fill": "#80613e"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 26,
+              "fill": "#f3e9d2",
+              "font-size": 11
+            },
+            "text": "VOTE SLIPS · one vote each"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 16,
+              "y": 32,
+              "width": 56,
+              "height": 44,
+              "fill": "#69472d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 19,
+              "y": 35,
+              "width": 50,
+              "height": 38,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 44,
+              "y": 61,
+              "fill": "#2a1c10",
+              "font-size": 19,
+              "text-anchor": "middle"
+            },
+            "text": "3",
+            "key": "slip-0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 44,
+              "y": 88,
+              "fill": "#c4b48f",
+              "font-size": 10,
+              "text-anchor": "middle"
+            },
+            "text": "0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 62,
+              "y": 46,
+              "fill": "#efffdf",
+              "font-size": 12
+            },
+            "text": "✓",
+            "key": "counted-0"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 82,
+              "y": 32,
+              "width": 56,
+              "height": 44,
+              "fill": "#69472d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 85,
+              "y": 35,
+              "width": 50,
+              "height": 38,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 110,
+              "y": 61,
+              "fill": "#2a1c10",
+              "font-size": 19,
+              "text-anchor": "middle"
+            },
+            "text": "8",
+            "key": "slip-1"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 110,
+              "y": 88,
+              "fill": "#c4b48f",
+              "font-size": 10,
+              "text-anchor": "middle"
+            },
+            "text": "1"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 128,
+              "y": 46,
+              "fill": "#efffdf",
+              "font-size": 12
+            },
+            "text": "✓",
+            "key": "counted-1"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 148,
+              "y": 32,
+              "width": 56,
+              "height": 44,
+              "fill": "#69472d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 151,
+              "y": 35,
+              "width": 50,
+              "height": 38,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 176,
+              "y": 61,
+              "fill": "#2a1c10",
+              "font-size": 19,
+              "text-anchor": "middle"
+            },
+            "text": "8",
+            "key": "slip-2"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 176,
+              "y": 88,
+              "fill": "#c4b48f",
+              "font-size": 10,
+              "text-anchor": "middle"
+            },
+            "text": "2"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 194,
+              "y": 46,
+              "fill": "#efffdf",
+              "font-size": 12
+            },
+            "text": "✓",
+            "key": "counted-2"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 214,
+              "y": 32,
+              "width": 56,
+              "height": 44,
+              "fill": "#69472d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 217,
+              "y": 35,
+              "width": 50,
+              "height": 38,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 242,
+              "y": 61,
+              "fill": "#2a1c10",
+              "font-size": 19,
+              "text-anchor": "middle"
+            },
+            "text": "3",
+            "key": "slip-3"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 242,
+              "y": 88,
+              "fill": "#c4b48f",
+              "font-size": 10,
+              "text-anchor": "middle"
+            },
+            "text": "3"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 260,
+              "y": 46,
+              "fill": "#efffdf",
+              "font-size": 12
+            },
+            "text": "✓",
+            "key": "counted-3"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 280,
+              "y": 32,
+              "width": 56,
+              "height": 44,
+              "fill": "#9e804d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 283,
+              "y": 35,
+              "width": 50,
+              "height": 38,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 308,
+              "y": 61,
+              "fill": "#2a1c10",
+              "font-size": 19,
+              "text-anchor": "middle"
+            },
+            "text": "8",
+            "key": "slip-4"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 308,
+              "y": 88,
+              "fill": "#c4b48f",
+              "font-size": 10,
+              "text-anchor": "middle"
+            },
+            "text": "4"
+          },
+          {
+            "tag": "g",
+            "attrs": {},
+            "key": "pointer",
+            "children": [
+              {
+                "tag": "path",
+                "attrs": {
+                  "d": "M-7 8 L0 0 L7 8",
+                  "fill": "none",
+                  "stroke": "#f6ce69",
+                  "stroke-width": 3
+                }
+              }
+            ],
+            "motion": {
+              "from": [
+                176,
+                88
+              ],
+              "to": [
+                242,
+                88
+              ]
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 118,
+              "fill": "#f3e9d2",
+              "font-size": 11
+            },
+            "text": "TALLY · one cubby tag per dish"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 18,
+              "y": 124,
+              "width": 156,
+              "height": 50,
+              "fill": "#9e804d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 22,
+              "y": 128,
+              "width": 148,
+              "height": 42,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 31,
+              "y": 157,
+              "fill": "#f3e9d2",
+              "font-size": 18
+            },
+            "text": "3"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 116,
+              "y": 133,
+              "width": 50,
+              "height": 32,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 122,
+              "y": 144,
+              "fill": "#2a1c10",
+              "font-size": 9
+            },
+            "text": "count"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 141,
+              "y": 162,
+              "fill": "#2a1c10",
+              "font-size": 15,
+              "text-anchor": "middle"
+            },
+            "text": "2",
+            "key": "tally-3"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 184,
+              "y": 124,
+              "width": 156,
+              "height": 50,
+              "fill": "#725034"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 188,
+              "y": 128,
+              "width": 148,
+              "height": 42,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 197,
+              "y": 157,
+              "fill": "#f3e9d2",
+              "font-size": 18
+            },
+            "text": "8"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 282,
+              "y": 133,
+              "width": 50,
+              "height": 32,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 288,
+              "y": 144,
+              "fill": "#2a1c10",
+              "font-size": 9
+            },
+            "text": "count"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 307,
+              "y": 162,
+              "fill": "#2a1c10",
+              "font-size": 15,
+              "text-anchor": "middle"
+            },
+            "text": "2",
+            "key": "tally-8"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 18,
+              "y": 188,
+              "width": 156,
+              "height": 44,
+              "fill": "#5a4d6b"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 22,
+              "y": 192,
+              "width": 148,
+              "height": 36,
+              "fill": "#352e42"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 30,
+              "y": 208,
+              "fill": "#d6c7ea",
+              "font-size": 10
+            },
+            "text": "ANSWER MARKER"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 30,
+              "y": 226,
+              "fill": "#f6ce69",
+              "font-size": 15
+            },
+            "text": "—",
+            "key": "best"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 184,
+              "y": 188,
+              "width": 156,
+              "height": 44,
+              "fill": "#4a4435"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 188,
+              "y": 192,
+              "width": 148,
+              "height": 36,
+              "fill": "#2b2a22"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 196,
+              "y": 208,
+              "fill": "#ddd3ac",
+              "font-size": 10
+            },
+            "text": "new tally larger?"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 196,
+              "y": 226,
+              "fill": "#f3e9d2",
+              "font-size": 15
+            },
+            "text": "—",
+            "key": "larger"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 18,
+              "y": 274,
+              "fill": "#e5cf9d",
+              "font-size": 10
+            },
+            "text": "places start at 0 · tags count votes, not places"
+          }
+        ]
+      },
+      {
+        "title": "Add this vote",
+        "caption": "The vote for dish 8 raises its tag to 3. Every slip adds one vote.",
+        "ms": 5200,
+        "drawing": [
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 0,
+              "width": 360,
+              "height": 300,
+              "fill": "#242732"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 252,
+              "width": 360,
+              "height": 48,
+              "fill": "#554534"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 8,
+              "y": 8,
+              "width": 344,
+              "height": 5,
+              "fill": "#80613e"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 26,
+              "fill": "#f3e9d2",
+              "font-size": 11
+            },
+            "text": "VOTE SLIPS · one vote each"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 16,
+              "y": 32,
+              "width": 56,
+              "height": 44,
+              "fill": "#69472d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 19,
+              "y": 35,
+              "width": 50,
+              "height": 38,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 44,
+              "y": 61,
+              "fill": "#2a1c10",
+              "font-size": 19,
+              "text-anchor": "middle"
+            },
+            "text": "3",
+            "key": "slip-0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 44,
+              "y": 88,
+              "fill": "#c4b48f",
+              "font-size": 10,
+              "text-anchor": "middle"
+            },
+            "text": "0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 62,
+              "y": 46,
+              "fill": "#efffdf",
+              "font-size": 12
+            },
+            "text": "✓",
+            "key": "counted-0"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 82,
+              "y": 32,
+              "width": 56,
+              "height": 44,
+              "fill": "#69472d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 85,
+              "y": 35,
+              "width": 50,
+              "height": 38,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 110,
+              "y": 61,
+              "fill": "#2a1c10",
+              "font-size": 19,
+              "text-anchor": "middle"
+            },
+            "text": "8",
+            "key": "slip-1"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 110,
+              "y": 88,
+              "fill": "#c4b48f",
+              "font-size": 10,
+              "text-anchor": "middle"
+            },
+            "text": "1"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 128,
+              "y": 46,
+              "fill": "#efffdf",
+              "font-size": 12
+            },
+            "text": "✓",
+            "key": "counted-1"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 148,
+              "y": 32,
+              "width": 56,
+              "height": 44,
+              "fill": "#69472d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 151,
+              "y": 35,
+              "width": 50,
+              "height": 38,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 176,
+              "y": 61,
+              "fill": "#2a1c10",
+              "font-size": 19,
+              "text-anchor": "middle"
+            },
+            "text": "8",
+            "key": "slip-2"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 176,
+              "y": 88,
+              "fill": "#c4b48f",
+              "font-size": 10,
+              "text-anchor": "middle"
+            },
+            "text": "2"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 194,
+              "y": 46,
+              "fill": "#efffdf",
+              "font-size": 12
+            },
+            "text": "✓",
+            "key": "counted-2"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 214,
+              "y": 32,
+              "width": 56,
+              "height": 44,
+              "fill": "#69472d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 217,
+              "y": 35,
+              "width": 50,
+              "height": 38,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 242,
+              "y": 61,
+              "fill": "#2a1c10",
+              "font-size": 19,
+              "text-anchor": "middle"
+            },
+            "text": "3",
+            "key": "slip-3"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 242,
+              "y": 88,
+              "fill": "#c4b48f",
+              "font-size": 10,
+              "text-anchor": "middle"
+            },
+            "text": "3"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 260,
+              "y": 46,
+              "fill": "#efffdf",
+              "font-size": 12
+            },
+            "text": "✓",
+            "key": "counted-3"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 280,
+              "y": 32,
+              "width": 56,
+              "height": 44,
+              "fill": "#69472d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 283,
+              "y": 35,
+              "width": 50,
+              "height": 38,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 308,
+              "y": 61,
+              "fill": "#2a1c10",
+              "font-size": 19,
+              "text-anchor": "middle"
+            },
+            "text": "8",
+            "key": "slip-4"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 308,
+              "y": 88,
+              "fill": "#c4b48f",
+              "font-size": 10,
+              "text-anchor": "middle"
+            },
+            "text": "4"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 326,
+              "y": 46,
+              "fill": "#efffdf",
+              "font-size": 12
+            },
+            "text": "✓",
+            "key": "counted-4"
+          },
+          {
+            "tag": "g",
+            "attrs": {},
+            "key": "pointer",
+            "children": [
+              {
+                "tag": "path",
+                "attrs": {
+                  "d": "M-7 8 L0 0 L7 8",
+                  "fill": "none",
+                  "stroke": "#f6ce69",
+                  "stroke-width": 3
+                }
+              }
+            ],
+            "motion": {
+              "from": [
+                242,
+                88
+              ],
+              "to": [
+                308,
+                88
+              ]
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 118,
+              "fill": "#f3e9d2",
+              "font-size": 11
+            },
+            "text": "TALLY · one cubby tag per dish"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 18,
+              "y": 124,
+              "width": 156,
+              "height": 50,
+              "fill": "#725034"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 22,
+              "y": 128,
+              "width": 148,
+              "height": 42,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 31,
+              "y": 157,
+              "fill": "#f3e9d2",
+              "font-size": 18
+            },
+            "text": "3"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 116,
+              "y": 133,
+              "width": 50,
+              "height": 32,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 122,
+              "y": 144,
+              "fill": "#2a1c10",
+              "font-size": 9
+            },
+            "text": "count"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 141,
+              "y": 162,
+              "fill": "#2a1c10",
+              "font-size": 15,
+              "text-anchor": "middle"
+            },
+            "text": "2",
+            "key": "tally-3"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 184,
+              "y": 124,
+              "width": 156,
+              "height": 50,
+              "fill": "#9e804d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 188,
+              "y": 128,
+              "width": 148,
+              "height": 42,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 197,
+              "y": 157,
+              "fill": "#f3e9d2",
+              "font-size": 18
+            },
+            "text": "8"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 282,
+              "y": 133,
+              "width": 50,
+              "height": 32,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 288,
+              "y": 144,
+              "fill": "#2a1c10",
+              "font-size": 9
+            },
+            "text": "count"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 307,
+              "y": 162,
+              "fill": "#2a1c10",
+              "font-size": 15,
+              "text-anchor": "middle"
+            },
+            "text": "3",
+            "key": "tally-8"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 18,
+              "y": 188,
+              "width": 156,
+              "height": 44,
+              "fill": "#5a4d6b"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 22,
+              "y": 192,
+              "width": 148,
+              "height": 36,
+              "fill": "#352e42"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 30,
+              "y": 208,
+              "fill": "#d6c7ea",
+              "font-size": 10
+            },
+            "text": "ANSWER MARKER"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 30,
+              "y": 226,
+              "fill": "#f6ce69",
+              "font-size": 15
+            },
+            "text": "—",
+            "key": "best"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 184,
+              "y": 188,
+              "width": 156,
+              "height": 44,
+              "fill": "#4a4435"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 188,
+              "y": 192,
+              "width": 148,
+              "height": 36,
+              "fill": "#2b2a22"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 196,
+              "y": 208,
+              "fill": "#ddd3ac",
+              "font-size": 10
+            },
+            "text": "new tally larger?"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 196,
+              "y": 226,
+              "fill": "#f3e9d2",
+              "font-size": 15
+            },
+            "text": "—",
+            "key": "larger"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 18,
+              "y": 274,
+              "fill": "#e5cf9d",
+              "font-size": 10
+            },
+            "text": "places start at 0 · tags count votes, not places"
+          }
+        ]
+      },
+      {
+        "title": "Compare two tally tags",
+        "caption": "Dish 3 has 2 votes; the current answer dish 3 has 2. Is the new tally larger? False.",
+        "ms": 5200,
+        "drawing": [
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 0,
+              "width": 360,
+              "height": 300,
+              "fill": "#242732"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 252,
+              "width": 360,
+              "height": 48,
+              "fill": "#554534"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 8,
+              "y": 8,
+              "width": 344,
+              "height": 5,
+              "fill": "#80613e"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 26,
+              "fill": "#f3e9d2",
+              "font-size": 11
+            },
+            "text": "VOTE SLIPS · one vote each"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 16,
+              "y": 32,
+              "width": 56,
+              "height": 44,
+              "fill": "#69472d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 19,
+              "y": 35,
+              "width": 50,
+              "height": 38,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 44,
+              "y": 61,
+              "fill": "#2a1c10",
+              "font-size": 19,
+              "text-anchor": "middle"
+            },
+            "text": "3",
+            "key": "slip-0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 44,
+              "y": 88,
+              "fill": "#c4b48f",
+              "font-size": 10,
+              "text-anchor": "middle"
+            },
+            "text": "0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 62,
+              "y": 46,
+              "fill": "#efffdf",
+              "font-size": 12
+            },
+            "text": "✓",
+            "key": "counted-0"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 82,
+              "y": 32,
+              "width": 56,
+              "height": 44,
+              "fill": "#69472d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 85,
+              "y": 35,
+              "width": 50,
+              "height": 38,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 110,
+              "y": 61,
+              "fill": "#2a1c10",
+              "font-size": 19,
+              "text-anchor": "middle"
+            },
+            "text": "8",
+            "key": "slip-1"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 110,
+              "y": 88,
+              "fill": "#c4b48f",
+              "font-size": 10,
+              "text-anchor": "middle"
+            },
+            "text": "1"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 128,
+              "y": 46,
+              "fill": "#efffdf",
+              "font-size": 12
+            },
+            "text": "✓",
+            "key": "counted-1"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 148,
+              "y": 32,
+              "width": 56,
+              "height": 44,
+              "fill": "#69472d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 151,
+              "y": 35,
+              "width": 50,
+              "height": 38,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 176,
+              "y": 61,
+              "fill": "#2a1c10",
+              "font-size": 19,
+              "text-anchor": "middle"
+            },
+            "text": "8",
+            "key": "slip-2"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 176,
+              "y": 88,
+              "fill": "#c4b48f",
+              "font-size": 10,
+              "text-anchor": "middle"
+            },
+            "text": "2"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 194,
+              "y": 46,
+              "fill": "#efffdf",
+              "font-size": 12
+            },
+            "text": "✓",
+            "key": "counted-2"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 214,
+              "y": 32,
+              "width": 56,
+              "height": 44,
+              "fill": "#69472d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 217,
+              "y": 35,
+              "width": 50,
+              "height": 38,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 242,
+              "y": 61,
+              "fill": "#2a1c10",
+              "font-size": 19,
+              "text-anchor": "middle"
+            },
+            "text": "3",
+            "key": "slip-3"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 242,
+              "y": 88,
+              "fill": "#c4b48f",
+              "font-size": 10,
+              "text-anchor": "middle"
+            },
+            "text": "3"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 260,
+              "y": 46,
+              "fill": "#efffdf",
+              "font-size": 12
+            },
+            "text": "✓",
+            "key": "counted-3"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 280,
+              "y": 32,
+              "width": 56,
+              "height": 44,
+              "fill": "#69472d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 283,
+              "y": 35,
+              "width": 50,
+              "height": 38,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 308,
+              "y": 61,
+              "fill": "#2a1c10",
+              "font-size": 19,
+              "text-anchor": "middle"
+            },
+            "text": "8",
+            "key": "slip-4"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 308,
+              "y": 88,
+              "fill": "#c4b48f",
+              "font-size": 10,
+              "text-anchor": "middle"
+            },
+            "text": "4"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 326,
+              "y": 46,
+              "fill": "#efffdf",
+              "font-size": 12
+            },
+            "text": "✓",
+            "key": "counted-4"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 118,
+              "fill": "#f3e9d2",
+              "font-size": 11
+            },
+            "text": "TALLY · one cubby tag per dish"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 18,
+              "y": 124,
+              "width": 156,
+              "height": 50,
+              "fill": "#9e804d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 22,
+              "y": 128,
+              "width": 148,
+              "height": 42,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 31,
+              "y": 157,
+              "fill": "#f3e9d2",
+              "font-size": 18
+            },
+            "text": "3"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 116,
+              "y": 133,
+              "width": 50,
+              "height": 32,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 122,
+              "y": 144,
+              "fill": "#2a1c10",
+              "font-size": 9
+            },
+            "text": "count"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 141,
+              "y": 162,
+              "fill": "#2a1c10",
+              "font-size": 15,
+              "text-anchor": "middle"
+            },
+            "text": "2",
+            "key": "tally-3"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 184,
+              "y": 124,
+              "width": 156,
+              "height": 50,
+              "fill": "#725034"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 188,
+              "y": 128,
+              "width": 148,
+              "height": 42,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 197,
+              "y": 157,
+              "fill": "#f3e9d2",
+              "font-size": 18
+            },
+            "text": "8"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 282,
+              "y": 133,
+              "width": 50,
+              "height": 32,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 288,
+              "y": 144,
+              "fill": "#2a1c10",
+              "font-size": 9
+            },
+            "text": "count"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 307,
+              "y": 162,
+              "fill": "#2a1c10",
+              "font-size": 15,
+              "text-anchor": "middle"
+            },
+            "text": "3",
+            "key": "tally-8"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 18,
+              "y": 188,
+              "width": 156,
+              "height": 44,
+              "fill": "#5a4d6b"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 22,
+              "y": 192,
+              "width": 148,
+              "height": 36,
+              "fill": "#352e42"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 30,
+              "y": 208,
+              "fill": "#d6c7ea",
+              "font-size": 10
+            },
+            "text": "ANSWER MARKER"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 30,
+              "y": 226,
+              "fill": "#f6ce69",
+              "font-size": 15
+            },
+            "text": "dish 3",
+            "key": "best"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 184,
+              "y": 188,
+              "width": 156,
+              "height": 44,
+              "fill": "#4a4435"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 188,
+              "y": 192,
+              "width": 148,
+              "height": 36,
+              "fill": "#2b2a22"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 196,
+              "y": 208,
+              "fill": "#ddd3ac",
+              "font-size": 10
+            },
+            "text": "new tally larger?"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 196,
+              "y": 226,
+              "fill": "#e8b9a8",
+              "font-size": 15
+            },
+            "text": "False",
+            "key": "larger"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 18,
+              "y": 274,
+              "fill": "#e5cf9d",
+              "font-size": 10
+            },
+            "text": "places start at 0 · tags count votes, not places"
+          }
+        ]
+      },
+      {
+        "title": "Compare two tally tags",
+        "caption": "Dish 8 has 3 votes; the current answer dish 3 has 2. Is the new tally larger? True.",
+        "ms": 5200,
+        "drawing": [
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 0,
+              "width": 360,
+              "height": 300,
+              "fill": "#242732"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 252,
+              "width": 360,
+              "height": 48,
+              "fill": "#554534"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 8,
+              "y": 8,
+              "width": 344,
+              "height": 5,
+              "fill": "#80613e"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 26,
+              "fill": "#f3e9d2",
+              "font-size": 11
+            },
+            "text": "VOTE SLIPS · one vote each"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 16,
+              "y": 32,
+              "width": 56,
+              "height": 44,
+              "fill": "#69472d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 19,
+              "y": 35,
+              "width": 50,
+              "height": 38,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 44,
+              "y": 61,
+              "fill": "#2a1c10",
+              "font-size": 19,
+              "text-anchor": "middle"
+            },
+            "text": "3",
+            "key": "slip-0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 44,
+              "y": 88,
+              "fill": "#c4b48f",
+              "font-size": 10,
+              "text-anchor": "middle"
+            },
+            "text": "0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 62,
+              "y": 46,
+              "fill": "#efffdf",
+              "font-size": 12
+            },
+            "text": "✓",
+            "key": "counted-0"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 82,
+              "y": 32,
+              "width": 56,
+              "height": 44,
+              "fill": "#69472d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 85,
+              "y": 35,
+              "width": 50,
+              "height": 38,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 110,
+              "y": 61,
+              "fill": "#2a1c10",
+              "font-size": 19,
+              "text-anchor": "middle"
+            },
+            "text": "8",
+            "key": "slip-1"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 110,
+              "y": 88,
+              "fill": "#c4b48f",
+              "font-size": 10,
+              "text-anchor": "middle"
+            },
+            "text": "1"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 128,
+              "y": 46,
+              "fill": "#efffdf",
+              "font-size": 12
+            },
+            "text": "✓",
+            "key": "counted-1"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 148,
+              "y": 32,
+              "width": 56,
+              "height": 44,
+              "fill": "#69472d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 151,
+              "y": 35,
+              "width": 50,
+              "height": 38,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 176,
+              "y": 61,
+              "fill": "#2a1c10",
+              "font-size": 19,
+              "text-anchor": "middle"
+            },
+            "text": "8",
+            "key": "slip-2"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 176,
+              "y": 88,
+              "fill": "#c4b48f",
+              "font-size": 10,
+              "text-anchor": "middle"
+            },
+            "text": "2"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 194,
+              "y": 46,
+              "fill": "#efffdf",
+              "font-size": 12
+            },
+            "text": "✓",
+            "key": "counted-2"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 214,
+              "y": 32,
+              "width": 56,
+              "height": 44,
+              "fill": "#69472d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 217,
+              "y": 35,
+              "width": 50,
+              "height": 38,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 242,
+              "y": 61,
+              "fill": "#2a1c10",
+              "font-size": 19,
+              "text-anchor": "middle"
+            },
+            "text": "3",
+            "key": "slip-3"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 242,
+              "y": 88,
+              "fill": "#c4b48f",
+              "font-size": 10,
+              "text-anchor": "middle"
+            },
+            "text": "3"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 260,
+              "y": 46,
+              "fill": "#efffdf",
+              "font-size": 12
+            },
+            "text": "✓",
+            "key": "counted-3"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 280,
+              "y": 32,
+              "width": 56,
+              "height": 44,
+              "fill": "#69472d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 283,
+              "y": 35,
+              "width": 50,
+              "height": 38,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 308,
+              "y": 61,
+              "fill": "#2a1c10",
+              "font-size": 19,
+              "text-anchor": "middle"
+            },
+            "text": "8",
+            "key": "slip-4"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 308,
+              "y": 88,
+              "fill": "#c4b48f",
+              "font-size": 10,
+              "text-anchor": "middle"
+            },
+            "text": "4"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 326,
+              "y": 46,
+              "fill": "#efffdf",
+              "font-size": 12
+            },
+            "text": "✓",
+            "key": "counted-4"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 118,
+              "fill": "#f3e9d2",
+              "font-size": 11
+            },
+            "text": "TALLY · one cubby tag per dish"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 18,
+              "y": 124,
+              "width": 156,
+              "height": 50,
+              "fill": "#725034"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 22,
+              "y": 128,
+              "width": 148,
+              "height": 42,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 31,
+              "y": 157,
+              "fill": "#f3e9d2",
+              "font-size": 18
+            },
+            "text": "3"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 116,
+              "y": 133,
+              "width": 50,
+              "height": 32,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 122,
+              "y": 144,
+              "fill": "#2a1c10",
+              "font-size": 9
+            },
+            "text": "count"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 141,
+              "y": 162,
+              "fill": "#2a1c10",
+              "font-size": 15,
+              "text-anchor": "middle"
+            },
+            "text": "2",
+            "key": "tally-3"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 184,
+              "y": 124,
+              "width": 156,
+              "height": 50,
+              "fill": "#9e804d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 188,
+              "y": 128,
+              "width": 148,
+              "height": 42,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 197,
+              "y": 157,
+              "fill": "#f3e9d2",
+              "font-size": 18
+            },
+            "text": "8"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 282,
+              "y": 133,
+              "width": 50,
+              "height": 32,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 288,
+              "y": 144,
+              "fill": "#2a1c10",
+              "font-size": 9
+            },
+            "text": "count"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 307,
+              "y": 162,
+              "fill": "#2a1c10",
+              "font-size": 15,
+              "text-anchor": "middle"
+            },
+            "text": "3",
+            "key": "tally-8"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 18,
+              "y": 188,
+              "width": 156,
+              "height": 44,
+              "fill": "#5a4d6b"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 22,
+              "y": 192,
+              "width": 148,
+              "height": 36,
+              "fill": "#352e42"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 30,
+              "y": 208,
+              "fill": "#d6c7ea",
+              "font-size": 10
+            },
+            "text": "ANSWER MARKER"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 30,
+              "y": 226,
+              "fill": "#f6ce69",
+              "font-size": 15
+            },
+            "text": "dish 3",
+            "key": "best"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 184,
+              "y": 188,
+              "width": 156,
+              "height": 44,
+              "fill": "#4a4435"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 188,
+              "y": 192,
+              "width": 148,
+              "height": 36,
+              "fill": "#2b2a22"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 196,
+              "y": 208,
+              "fill": "#ddd3ac",
+              "font-size": 10
+            },
+            "text": "new tally larger?"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 196,
+              "y": 226,
+              "fill": "#efffdf",
+              "font-size": 15
+            },
+            "text": "True",
+            "key": "larger"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 18,
+              "y": 274,
+              "fill": "#e5cf9d",
+              "font-size": 10
+            },
+            "text": "places start at 0 · tags count votes, not places"
+          }
+        ]
+      },
+      {
+        "title": "Keep the larger tally",
+        "caption": "Dish 8 now has the larger tally. Move the answer marker to its label, not its count.",
+        "ms": 5200,
+        "drawing": [
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 0,
+              "width": 360,
+              "height": 300,
+              "fill": "#242732"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 252,
+              "width": 360,
+              "height": 48,
+              "fill": "#554534"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 8,
+              "y": 8,
+              "width": 344,
+              "height": 5,
+              "fill": "#80613e"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 26,
+              "fill": "#f3e9d2",
+              "font-size": 11
+            },
+            "text": "VOTE SLIPS · one vote each"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 16,
+              "y": 32,
+              "width": 56,
+              "height": 44,
+              "fill": "#69472d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 19,
+              "y": 35,
+              "width": 50,
+              "height": 38,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 44,
+              "y": 61,
+              "fill": "#2a1c10",
+              "font-size": 19,
+              "text-anchor": "middle"
+            },
+            "text": "3",
+            "key": "slip-0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 44,
+              "y": 88,
+              "fill": "#c4b48f",
+              "font-size": 10,
+              "text-anchor": "middle"
+            },
+            "text": "0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 62,
+              "y": 46,
+              "fill": "#efffdf",
+              "font-size": 12
+            },
+            "text": "✓",
+            "key": "counted-0"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 82,
+              "y": 32,
+              "width": 56,
+              "height": 44,
+              "fill": "#69472d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 85,
+              "y": 35,
+              "width": 50,
+              "height": 38,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 110,
+              "y": 61,
+              "fill": "#2a1c10",
+              "font-size": 19,
+              "text-anchor": "middle"
+            },
+            "text": "8",
+            "key": "slip-1"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 110,
+              "y": 88,
+              "fill": "#c4b48f",
+              "font-size": 10,
+              "text-anchor": "middle"
+            },
+            "text": "1"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 128,
+              "y": 46,
+              "fill": "#efffdf",
+              "font-size": 12
+            },
+            "text": "✓",
+            "key": "counted-1"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 148,
+              "y": 32,
+              "width": 56,
+              "height": 44,
+              "fill": "#69472d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 151,
+              "y": 35,
+              "width": 50,
+              "height": 38,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 176,
+              "y": 61,
+              "fill": "#2a1c10",
+              "font-size": 19,
+              "text-anchor": "middle"
+            },
+            "text": "8",
+            "key": "slip-2"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 176,
+              "y": 88,
+              "fill": "#c4b48f",
+              "font-size": 10,
+              "text-anchor": "middle"
+            },
+            "text": "2"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 194,
+              "y": 46,
+              "fill": "#efffdf",
+              "font-size": 12
+            },
+            "text": "✓",
+            "key": "counted-2"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 214,
+              "y": 32,
+              "width": 56,
+              "height": 44,
+              "fill": "#69472d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 217,
+              "y": 35,
+              "width": 50,
+              "height": 38,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 242,
+              "y": 61,
+              "fill": "#2a1c10",
+              "font-size": 19,
+              "text-anchor": "middle"
+            },
+            "text": "3",
+            "key": "slip-3"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 242,
+              "y": 88,
+              "fill": "#c4b48f",
+              "font-size": 10,
+              "text-anchor": "middle"
+            },
+            "text": "3"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 260,
+              "y": 46,
+              "fill": "#efffdf",
+              "font-size": 12
+            },
+            "text": "✓",
+            "key": "counted-3"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 280,
+              "y": 32,
+              "width": 56,
+              "height": 44,
+              "fill": "#69472d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 283,
+              "y": 35,
+              "width": 50,
+              "height": 38,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 308,
+              "y": 61,
+              "fill": "#2a1c10",
+              "font-size": 19,
+              "text-anchor": "middle"
+            },
+            "text": "8",
+            "key": "slip-4"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 308,
+              "y": 88,
+              "fill": "#c4b48f",
+              "font-size": 10,
+              "text-anchor": "middle"
+            },
+            "text": "4"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 326,
+              "y": 46,
+              "fill": "#efffdf",
+              "font-size": 12
+            },
+            "text": "✓",
+            "key": "counted-4"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 118,
+              "fill": "#f3e9d2",
+              "font-size": 11
+            },
+            "text": "TALLY · one cubby tag per dish"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 18,
+              "y": 124,
+              "width": 156,
+              "height": 50,
+              "fill": "#725034"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 22,
+              "y": 128,
+              "width": 148,
+              "height": 42,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 31,
+              "y": 157,
+              "fill": "#f3e9d2",
+              "font-size": 18
+            },
+            "text": "3"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 116,
+              "y": 133,
+              "width": 50,
+              "height": 32,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 122,
+              "y": 144,
+              "fill": "#2a1c10",
+              "font-size": 9
+            },
+            "text": "count"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 141,
+              "y": 162,
+              "fill": "#2a1c10",
+              "font-size": 15,
+              "text-anchor": "middle"
+            },
+            "text": "2",
+            "key": "tally-3"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 184,
+              "y": 124,
+              "width": 156,
+              "height": 50,
+              "fill": "#9e804d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 188,
+              "y": 128,
+              "width": 148,
+              "height": 42,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 197,
+              "y": 157,
+              "fill": "#f3e9d2",
+              "font-size": 18
+            },
+            "text": "8"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 282,
+              "y": 133,
+              "width": 50,
+              "height": 32,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 288,
+              "y": 144,
+              "fill": "#2a1c10",
+              "font-size": 9
+            },
+            "text": "count"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 307,
+              "y": 162,
+              "fill": "#2a1c10",
+              "font-size": 15,
+              "text-anchor": "middle"
+            },
+            "text": "3",
+            "key": "tally-8"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 18,
+              "y": 188,
+              "width": 156,
+              "height": 44,
+              "fill": "#5a4d6b"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 22,
+              "y": 192,
+              "width": 148,
+              "height": 36,
+              "fill": "#352e42"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 30,
+              "y": 208,
+              "fill": "#d6c7ea",
+              "font-size": 10
+            },
+            "text": "ANSWER MARKER"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 30,
+              "y": 226,
+              "fill": "#f6ce69",
+              "font-size": 15
+            },
+            "text": "dish 8",
+            "key": "best"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 184,
+              "y": 188,
+              "width": 156,
+              "height": 44,
+              "fill": "#4a4435"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 188,
+              "y": 192,
+              "width": 148,
+              "height": 36,
+              "fill": "#2b2a22"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 196,
+              "y": 208,
+              "fill": "#ddd3ac",
+              "font-size": 10
+            },
+            "text": "new tally larger?"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 196,
+              "y": 226,
+              "fill": "#efffdf",
+              "font-size": 15
+            },
+            "text": "True",
+            "key": "larger"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 18,
+              "y": 274,
+              "fill": "#e5cf9d",
+              "font-size": 10
+            },
+            "text": "places start at 0 · tags count votes, not places"
+          }
+        ]
+      },
+      {
+        "title": "Return the answer",
+        "caption": "Return `8` as a `int`. This is the worked example, not your code’s result.",
+        "ms": 5200,
+        "drawing": [
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 0,
+              "width": 360,
+              "height": 300,
+              "fill": "#242732"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 252,
+              "width": 360,
+              "height": 48,
+              "fill": "#554534"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 8,
+              "y": 8,
+              "width": 344,
+              "height": 5,
+              "fill": "#80613e"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 26,
+              "fill": "#f3e9d2",
+              "font-size": 11
+            },
+            "text": "VOTE SLIPS · one vote each"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 16,
+              "y": 32,
+              "width": 56,
+              "height": 44,
+              "fill": "#69472d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 19,
+              "y": 35,
+              "width": 50,
+              "height": 38,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 44,
+              "y": 61,
+              "fill": "#2a1c10",
+              "font-size": 19,
+              "text-anchor": "middle"
+            },
+            "text": "3",
+            "key": "slip-0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 44,
+              "y": 88,
+              "fill": "#c4b48f",
+              "font-size": 10,
+              "text-anchor": "middle"
+            },
+            "text": "0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 62,
+              "y": 46,
+              "fill": "#efffdf",
+              "font-size": 12
+            },
+            "text": "✓",
+            "key": "counted-0"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 82,
+              "y": 32,
+              "width": 56,
+              "height": 44,
+              "fill": "#69472d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 85,
+              "y": 35,
+              "width": 50,
+              "height": 38,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 110,
+              "y": 61,
+              "fill": "#2a1c10",
+              "font-size": 19,
+              "text-anchor": "middle"
+            },
+            "text": "8",
+            "key": "slip-1"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 110,
+              "y": 88,
+              "fill": "#c4b48f",
+              "font-size": 10,
+              "text-anchor": "middle"
+            },
+            "text": "1"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 128,
+              "y": 46,
+              "fill": "#efffdf",
+              "font-size": 12
+            },
+            "text": "✓",
+            "key": "counted-1"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 148,
+              "y": 32,
+              "width": 56,
+              "height": 44,
+              "fill": "#69472d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 151,
+              "y": 35,
+              "width": 50,
+              "height": 38,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 176,
+              "y": 61,
+              "fill": "#2a1c10",
+              "font-size": 19,
+              "text-anchor": "middle"
+            },
+            "text": "8",
+            "key": "slip-2"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 176,
+              "y": 88,
+              "fill": "#c4b48f",
+              "font-size": 10,
+              "text-anchor": "middle"
+            },
+            "text": "2"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 194,
+              "y": 46,
+              "fill": "#efffdf",
+              "font-size": 12
+            },
+            "text": "✓",
+            "key": "counted-2"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 214,
+              "y": 32,
+              "width": 56,
+              "height": 44,
+              "fill": "#69472d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 217,
+              "y": 35,
+              "width": 50,
+              "height": 38,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 242,
+              "y": 61,
+              "fill": "#2a1c10",
+              "font-size": 19,
+              "text-anchor": "middle"
+            },
+            "text": "3",
+            "key": "slip-3"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 242,
+              "y": 88,
+              "fill": "#c4b48f",
+              "font-size": 10,
+              "text-anchor": "middle"
+            },
+            "text": "3"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 260,
+              "y": 46,
+              "fill": "#efffdf",
+              "font-size": 12
+            },
+            "text": "✓",
+            "key": "counted-3"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 280,
+              "y": 32,
+              "width": 56,
+              "height": 44,
+              "fill": "#69472d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 283,
+              "y": 35,
+              "width": 50,
+              "height": 38,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 308,
+              "y": 61,
+              "fill": "#2a1c10",
+              "font-size": 19,
+              "text-anchor": "middle"
+            },
+            "text": "8",
+            "key": "slip-4"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 308,
+              "y": 88,
+              "fill": "#c4b48f",
+              "font-size": 10,
+              "text-anchor": "middle"
+            },
+            "text": "4"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 326,
+              "y": 46,
+              "fill": "#efffdf",
+              "font-size": 12
+            },
+            "text": "✓",
+            "key": "counted-4"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 118,
+              "fill": "#f3e9d2",
+              "font-size": 11
+            },
+            "text": "TALLY · one cubby tag per dish"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 18,
+              "y": 124,
+              "width": 156,
+              "height": 50,
+              "fill": "#725034"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 22,
+              "y": 128,
+              "width": 148,
+              "height": 42,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 31,
+              "y": 157,
+              "fill": "#f3e9d2",
+              "font-size": 18
+            },
+            "text": "3"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 116,
+              "y": 133,
+              "width": 50,
+              "height": 32,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 122,
+              "y": 144,
+              "fill": "#2a1c10",
+              "font-size": 9
+            },
+            "text": "count"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 141,
+              "y": 162,
+              "fill": "#2a1c10",
+              "font-size": 15,
+              "text-anchor": "middle"
+            },
+            "text": "2",
+            "key": "tally-3"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 184,
+              "y": 124,
+              "width": 156,
+              "height": 50,
+              "fill": "#9e804d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 188,
+              "y": 128,
+              "width": 148,
+              "height": 42,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 197,
+              "y": 157,
+              "fill": "#f3e9d2",
+              "font-size": 18
+            },
+            "text": "8"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 282,
+              "y": 133,
+              "width": 50,
+              "height": 32,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 288,
+              "y": 144,
+              "fill": "#2a1c10",
+              "font-size": 9
+            },
+            "text": "count"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 307,
+              "y": 162,
+              "fill": "#2a1c10",
+              "font-size": 15,
+              "text-anchor": "middle"
+            },
+            "text": "3",
+            "key": "tally-8"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 18,
+              "y": 188,
+              "width": 156,
+              "height": 44,
+              "fill": "#5a4d6b"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 22,
+              "y": 192,
+              "width": 148,
+              "height": 36,
+              "fill": "#352e42"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 30,
+              "y": 208,
+              "fill": "#d6c7ea",
+              "font-size": 10
+            },
+            "text": "ANSWER MARKER"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 30,
+              "y": 226,
+              "fill": "#f6ce69",
+              "font-size": 15
+            },
+            "text": "dish 8",
+            "key": "best"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 184,
+              "y": 188,
+              "width": 156,
+              "height": 44,
+              "fill": "#4a4435"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 188,
+              "y": 192,
+              "width": 148,
+              "height": 36,
+              "fill": "#2b2a22"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 196,
+              "y": 208,
+              "fill": "#ddd3ac",
+              "font-size": 10
+            },
+            "text": "new tally larger?"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 196,
+              "y": 226,
+              "fill": "#efffdf",
+              "font-size": 15
+            },
+            "text": "True",
+            "key": "larger"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 18,
+              "y": 274,
+              "fill": "#e5cf9d",
+              "font-size": 10
+            },
+            "text": "places start at 0 · tags count votes, not places"
+          }
+        ],
+        "result": 8
+      }
+    ]
+  },
+  "payoff": {
+    "caption": "Public example cleared: majority dish 8. The lunch helper points to the photo line outside the Hungry Hog. “They need a hand before the camera flashes.”",
+    "drawing": [
+      {
+        "tag": "rect",
+        "attrs": {
+          "x": 0,
+          "y": 0,
+          "width": 360,
+          "height": 130,
+          "fill": "#242732"
+        }
+      },
+      {
+        "tag": "rect",
+        "attrs": {
+          "x": 24,
+          "y": 14,
+          "width": 104,
+          "height": 100,
+          "fill": "#895d37"
+        }
+      },
+      {
+        "tag": "rect",
+        "attrs": {
+          "x": 33,
+          "y": 22,
+          "width": 86,
+          "height": 82,
+          "fill": "#ebd5a3"
+        }
+      },
+      {
+        "tag": "text",
+        "attrs": {
+          "x": 44,
+          "y": 42,
+          "fill": "#2a1c10",
+          "font-size": 13
+        },
+        "text": "LEDGER"
+      },
+      {
+        "tag": "text",
+        "attrs": {
+          "x": 44,
+          "y": 78,
+          "fill": "#28513a",
+          "font-size": 25
+        },
+        "text": "✓",
+        "key": "teaching-tick"
+      },
+      {
+        "tag": "text",
+        "attrs": {
+          "x": 70,
+          "y": 78,
+          "fill": "#2a1c10",
+          "font-size": 16
+        },
+        "text": "169"
+      },
+      {
+        "tag": "rect",
+        "attrs": {
+          "x": 186,
+          "y": 56,
+          "width": 70,
+          "height": 8,
+          "fill": "#d7ad52"
+        }
+      },
+      {
+        "tag": "rect",
+        "attrs": {
+          "x": 175,
+          "y": 45,
+          "width": 19,
+          "height": 30,
+          "fill": "#d7ad52"
+        }
+      },
+      {
+        "tag": "text",
+        "attrs": {
+          "x": 152,
+          "y": 104,
+          "fill": "#e5cf9d",
+          "font-size": 11
+        },
+        "text": "No boss plate yet"
+      },
+      {
+        "tag": "text",
+        "attrs": {
+          "x": 152,
+          "y": 34,
+          "fill": "#f3e9d2",
+          "font-size": 11
+        },
+        "text": "teaching tick only"
+      }
+    ]
+  },
+  "handoff": {
+    "caption": "“Lunch votes counted; the photo queue needs checking before everyone says cheese.” The majority report is filed and fresh height cards wait at the serving hatch.",
+    "nextId": "hashbury-marta-1051"
+  }
+}

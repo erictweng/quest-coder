@@ -1,0 +1,5264 @@
+{
+ "id": "hashbury-ned-268",
+ "lc": 268,
+ "title": "Ned's Missing Peg",
+ "errand": "Old Ned · flooded south landing",
+ "card": {
+  "flavour": "Ned shakes the peg tin. “Name the missing peg; the tin refuses to confess.”",
+  "plain": "Return the one missing number from zero through the length of the list.",
+  "signature": "class Solution:\n    def missingNumber(self, nums: List[int]) -> int:",
+  "steps": [
+   "If the list has n entries, the possible numbers are zero through n, including both ends.",
+   "The entries are all different. Exactly one of those possible numbers is absent; the others are present in any order.",
+   "Find the absent number and return that number, not its position. Check the whole allowed range if needed, including the last number."
+  ],
+  "inputs": [
+   "`nums` is a list of n different integers, where n is from 1 to 10,000.",
+   "Every integer is from 0 through n, and exactly one number in that range is missing."
+  ],
+  "output": "Return one integer: the missing number, not an index or a count. Zero can be the missing number.",
+  "example": {
+   "input": {
+    "nums": [
+     3,
+     0,
+     1
+    ]
+   },
+   "output": 2
+  },
+  "why": "There are 3 entries, so the possible numbers are 0, 1, 2, 3. We have 3, 0, 1. Only 2 is missing, so return 2."
+ },
+ "story": [
+  {
+   "title": "Lamp inspection recorded; Ned tips out a peg tin",
+   "caption": "“A peg has rolled off; the tin is keeping quiet.”",
+   "ms": 3000,
+   "drawing": [
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 0,
+      "y": 0,
+      "width": 360,
+      "height": 300,
+      "fill": "#242732"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 0,
+      "y": 238,
+      "width": 360,
+      "height": 62,
+      "fill": "#4a3a2a"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 8,
+      "y": 8,
+      "width": 344,
+      "height": 5,
+      "fill": "#80613e"
+     }
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 14,
+      "y": 30,
+      "fill": "#f3e9d2",
+      "font-size": 11
+     },
+     "text": "LAMP REPORT FILED · NED TIPS OUT A PEG TIN"
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 24,
+      "y": 48,
+      "width": 150,
+      "height": 58,
+      "fill": "#895d37"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 28,
+      "y": 52,
+      "width": 142,
+      "height": 50,
+      "fill": "#ebd5a3"
+     }
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 36,
+      "y": 72,
+      "fill": "#2a1c10",
+      "font-size": 10
+     },
+     "text": "LC 485 · filed"
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 36,
+      "y": 94,
+      "fill": "#28513a",
+      "font-size": 12
+     },
+     "text": "longest = 2",
+     "key": "filed-485"
+    },
+    {
+     "tag": "g",
+     "attrs": {
+      "transform": "translate(226 54)"
+     },
+     "children": [
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 0,
+        "y": 0,
+        "width": 76,
+        "height": 40,
+        "fill": "#725034"
+       }
+      },
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 4,
+        "y": 4,
+        "width": 68,
+        "height": 32,
+        "fill": "#342a27"
+       }
+      },
+      {
+       "tag": "text",
+       "attrs": {
+        "x": 10,
+        "y": 26,
+        "fill": "#f3e9d2",
+        "font-size": 10
+       },
+       "text": "PEG TIN"
+      }
+     ],
+     "key": "tin"
+    },
+    {
+     "tag": "polyline",
+     "attrs": {
+      "points": "250,96 250,130 266,152",
+      "fill": "none",
+      "stroke": "#efcd6f",
+      "stroke-width": 2
+     }
+    },
+    {
+     "tag": "g",
+     "attrs": {
+      "opacity": 0.26
+     },
+     "children": [
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 0,
+        "y": 0,
+        "width": 96,
+        "height": 7,
+        "fill": "#7e8aa0"
+       }
+      },
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 108,
+        "y": 3,
+        "width": 54,
+        "height": 5,
+        "fill": "#7e8aa0"
+       }
+      }
+     ],
+     "motion": {
+      "from": [
+       -170,
+       126
+      ],
+      "to": [
+       120,
+       126
+      ]
+     },
+     "key": "mist"
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 232,
+      "y": 246,
+      "width": 10,
+      "height": 26,
+      "fill": "#b08d5a"
+     }
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 237,
+      "y": 290,
+      "fill": "#f3e9d2",
+      "font-size": 12,
+      "text-anchor": "middle"
+     },
+     "text": "3"
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 268,
+      "y": 246,
+      "width": 10,
+      "height": 26,
+      "fill": "#b08d5a"
+     }
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 273,
+      "y": 290,
+      "fill": "#f3e9d2",
+      "font-size": 12,
+      "text-anchor": "middle"
+     },
+     "text": "0"
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 304,
+      "y": 246,
+      "width": 10,
+      "height": 26,
+      "fill": "#b08d5a"
+     }
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 309,
+      "y": 290,
+      "fill": "#f3e9d2",
+      "font-size": 12,
+      "text-anchor": "middle"
+     },
+     "text": "1"
+    },
+    {
+     "tag": "g",
+     "attrs": {
+      "transform": "translate(36 172)"
+     },
+     "children": [
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 35,
+        "y": -24,
+        "width": 4,
+        "height": 93,
+        "fill": "#8a6a44"
+       }
+      },
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 6,
+        "y": -7,
+        "width": 20,
+        "height": 7,
+        "fill": "#4a3a2a"
+       }
+      },
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": -3,
+        "y": 0,
+        "width": 38,
+        "height": 5,
+        "fill": "#4a3a2a"
+       }
+      },
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 8,
+        "y": 5,
+        "width": 18,
+        "height": 15,
+        "fill": "#edba8e"
+       }
+      },
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 12,
+        "y": 11,
+        "width": 3,
+        "height": 3,
+        "fill": "#26202a"
+       }
+      },
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 20,
+        "y": 11,
+        "width": 3,
+        "height": 3,
+        "fill": "#26202a"
+       }
+      },
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 8,
+        "y": 20,
+        "width": 18,
+        "height": 6,
+        "fill": "#cfcac2"
+       }
+      },
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 4,
+        "y": 26,
+        "width": 26,
+        "height": 25,
+        "fill": "#49616e"
+       }
+      },
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 4,
+        "y": 38,
+        "width": 26,
+        "height": 3,
+        "fill": "#384d58"
+       }
+      },
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 0,
+        "y": 28,
+        "width": 4,
+        "height": 17,
+        "fill": "#49616e"
+       }
+      },
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 30,
+        "y": 28,
+        "width": 4,
+        "height": 17,
+        "fill": "#49616e"
+       }
+      },
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 8,
+        "y": 51,
+        "width": 7,
+        "height": 13,
+        "fill": "#384d58"
+       }
+      },
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 19,
+        "y": 51,
+        "width": 7,
+        "height": 13,
+        "fill": "#384d58"
+       }
+      },
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 7,
+        "y": 64,
+        "width": 9,
+        "height": 5,
+        "fill": "#26202a"
+       }
+      },
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 18,
+        "y": 64,
+        "width": 9,
+        "height": 5,
+        "fill": "#26202a"
+       }
+      },
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": -2,
+        "y": 71,
+        "width": 36,
+        "height": 11,
+        "fill": "#ebd5a3"
+       }
+      },
+      {
+       "tag": "text",
+       "attrs": {
+        "x": 4,
+        "y": 80,
+        "fill": "#2a1c10",
+        "font-size": 9
+       },
+       "text": "NED"
+      }
+     ],
+     "key": "ned"
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 14,
+      "y": 290,
+      "fill": "#f3e9d2",
+      "font-size": 11
+     },
+     "text": "three pegs land on the bank"
+    }
+   ]
+  },
+  {
+   "title": "Tin holds pegs 3, 0, 1; label says numbers 0 through 3",
+   "caption": "Three pegs should cover zero through three, with one number missing.",
+   "ms": 3500,
+   "drawing": [
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 0,
+      "y": 0,
+      "width": 360,
+      "height": 300,
+      "fill": "#242732"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 8,
+      "y": 8,
+      "width": 344,
+      "height": 5,
+      "fill": "#80613e"
+     }
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 14,
+      "y": 30,
+      "fill": "#f3e9d2",
+      "font-size": 11
+     },
+     "text": "PEG TIN · pegs in their given order"
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 24,
+      "y": 40,
+      "width": 180,
+      "height": 62,
+      "fill": "#725034"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 29,
+      "y": 45,
+      "width": 170,
+      "height": 52,
+      "fill": "#342a27"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 35,
+      "y": 52,
+      "width": 20,
+      "height": 7,
+      "fill": "#b08d5a"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 40,
+      "y": 59,
+      "width": 10,
+      "height": 26,
+      "fill": "#b08d5a"
+     },
+     "key": "peg-0"
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 45,
+      "y": 95,
+      "fill": "#f3e9d2",
+      "font-size": 13,
+      "text-anchor": "middle"
+     },
+     "text": "3",
+     "key": "peg-label-0"
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 87,
+      "y": 52,
+      "width": 20,
+      "height": 7,
+      "fill": "#b08d5a"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 92,
+      "y": 59,
+      "width": 10,
+      "height": 26,
+      "fill": "#b08d5a"
+     },
+     "key": "peg-1"
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 97,
+      "y": 95,
+      "fill": "#f3e9d2",
+      "font-size": 13,
+      "text-anchor": "middle"
+     },
+     "text": "0",
+     "key": "peg-label-1"
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 139,
+      "y": 52,
+      "width": 20,
+      "height": 7,
+      "fill": "#b08d5a"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 144,
+      "y": 59,
+      "width": 10,
+      "height": 26,
+      "fill": "#b08d5a"
+     },
+     "key": "peg-2"
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 149,
+      "y": 95,
+      "fill": "#f3e9d2",
+      "font-size": 13,
+      "text-anchor": "middle"
+     },
+     "text": "1",
+     "key": "peg-label-2"
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 214,
+      "y": 60,
+      "fill": "#f3e9d2",
+      "font-size": 10
+     },
+     "text": "label:"
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 214,
+      "y": 76,
+      "fill": "#f3e9d2",
+      "font-size": 10
+     },
+     "text": "numbers 0"
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 214,
+      "y": 92,
+      "fill": "#f3e9d2",
+      "font-size": 10
+     },
+     "text": "through 3"
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 24,
+      "y": 130,
+      "width": 312,
+      "height": 48,
+      "fill": "#725034"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 28,
+      "y": 134,
+      "width": 304,
+      "height": 40,
+      "fill": "#342a27"
+     }
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 40,
+      "y": 150,
+      "fill": "#f3e9d2",
+      "font-size": 10
+     },
+     "text": "TIN LABEL"
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 40,
+      "y": 168,
+      "fill": "#f3e9d2",
+      "font-size": 11
+     },
+     "text": "numbers 0 through 3 — one of them is missing"
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 14,
+      "y": 206,
+      "fill": "#f3e9d2",
+      "font-size": 11
+     },
+     "text": "three pegs, four possible numbers"
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 14,
+      "y": 230,
+      "fill": "#f3e9d2",
+      "font-size": 11
+     },
+     "text": "the pegs may arrive in any order"
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 14,
+      "y": 276,
+      "fill": "#efcd6f",
+      "font-size": 12
+     },
+     "text": "given: 3, 0, 1"
+    }
+   ]
+  },
+  {
+   "title": "Empty outline labelled 2 beside the tin",
+   "caption": "The missing number is 2, not its position in the tin.",
+   "ms": 2500,
+   "drawing": [
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 0,
+      "y": 0,
+      "width": 360,
+      "height": 300,
+      "fill": "#242732"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 8,
+      "y": 8,
+      "width": 344,
+      "height": 5,
+      "fill": "#80613e"
+     }
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 14,
+      "y": 30,
+      "fill": "#f3e9d2",
+      "font-size": 11
+     },
+     "text": "PEG TIN · pegs in their given order"
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 24,
+      "y": 40,
+      "width": 180,
+      "height": 62,
+      "fill": "#725034"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 29,
+      "y": 45,
+      "width": 170,
+      "height": 52,
+      "fill": "#342a27"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 35,
+      "y": 52,
+      "width": 20,
+      "height": 7,
+      "fill": "#b08d5a"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 40,
+      "y": 59,
+      "width": 10,
+      "height": 26,
+      "fill": "#b08d5a"
+     },
+     "key": "peg-0"
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 45,
+      "y": 95,
+      "fill": "#f3e9d2",
+      "font-size": 13,
+      "text-anchor": "middle"
+     },
+     "text": "3",
+     "key": "peg-label-0"
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 87,
+      "y": 52,
+      "width": 20,
+      "height": 7,
+      "fill": "#b08d5a"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 92,
+      "y": 59,
+      "width": 10,
+      "height": 26,
+      "fill": "#b08d5a"
+     },
+     "key": "peg-1"
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 97,
+      "y": 95,
+      "fill": "#f3e9d2",
+      "font-size": 13,
+      "text-anchor": "middle"
+     },
+     "text": "0",
+     "key": "peg-label-1"
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 139,
+      "y": 52,
+      "width": 20,
+      "height": 7,
+      "fill": "#b08d5a"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 144,
+      "y": 59,
+      "width": 10,
+      "height": 26,
+      "fill": "#b08d5a"
+     },
+     "key": "peg-2"
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 149,
+      "y": 95,
+      "fill": "#f3e9d2",
+      "font-size": 13,
+      "text-anchor": "middle"
+     },
+     "text": "1",
+     "key": "peg-label-2"
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 214,
+      "y": 60,
+      "fill": "#f3e9d2",
+      "font-size": 10
+     },
+     "text": "label:"
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 214,
+      "y": 76,
+      "fill": "#f3e9d2",
+      "font-size": 10
+     },
+     "text": "numbers 0"
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 214,
+      "y": 92,
+      "fill": "#f3e9d2",
+      "font-size": 10
+     },
+     "text": "through 3"
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 234,
+      "y": 130,
+      "width": 102,
+      "height": 76,
+      "fill": "#3f3732",
+      "stroke": "#efcd6f",
+      "stroke-width": 2
+     },
+     "key": "missing-outline"
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 239,
+      "y": 135,
+      "width": 92,
+      "height": 66,
+      "fill": "#342a27"
+     }
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 258,
+      "y": 170,
+      "fill": "#efcd6f",
+      "font-size": 26
+     },
+     "text": "2",
+     "key": "missing-number"
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 246,
+      "y": 194,
+      "fill": "#f3e9d2",
+      "font-size": 10
+     },
+     "text": "empty outline"
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 24,
+      "y": 150,
+      "fill": "#f3e9d2",
+      "font-size": 12
+     },
+     "text": "the answer is the number"
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 24,
+      "y": 172,
+      "fill": "#f3e9d2",
+      "font-size": 12
+     },
+     "text": "that has no peg — not its"
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 24,
+      "y": 194,
+      "fill": "#f3e9d2",
+      "font-size": 12
+     },
+     "text": "place in the tin"
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 14,
+      "y": 236,
+      "fill": "#f3e9d2",
+      "font-size": 11
+     },
+     "text": "pegs present: 0, 1, 3"
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 14,
+      "y": 262,
+      "fill": "#f3e9d2",
+      "font-size": 11
+     },
+     "text": "possible numbers: 0, 1, 2, 3"
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 14,
+      "y": 288,
+      "fill": "#efcd6f",
+      "font-size": 12
+     },
+     "text": "missing number = 2",
+     "key": "missing-label"
+    }
+   ]
+  }
+ ],
+ "worked": {
+  "input": {
+   "nums": [
+    3,
+    0,
+    1
+   ]
+  },
+  "expected": 2,
+  "frames": [
+   {
+    "title": "Empty wall",
+    "caption": "Make a place to remember which pegs are here.",
+    "ms": 5200,
+    "drawing": [
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 0,
+       "y": 0,
+       "width": 360,
+       "height": 300,
+       "fill": "#242732"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 8,
+       "y": 8,
+       "width": 344,
+       "height": 5,
+       "fill": "#80613e"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 14,
+       "y": 30,
+       "fill": "#f3e9d2",
+       "font-size": 11
+      },
+      "text": "PEG TIN · pegs in their given order"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 24,
+       "y": 40,
+       "width": 180,
+       "height": 62,
+       "fill": "#725034"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 29,
+       "y": 45,
+       "width": 170,
+       "height": 52,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 35,
+       "y": 52,
+       "width": 20,
+       "height": 7,
+       "fill": "#b08d5a"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 40,
+       "y": 59,
+       "width": 10,
+       "height": 26,
+       "fill": "#b08d5a"
+      },
+      "key": "peg-0"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 45,
+       "y": 95,
+       "fill": "#f3e9d2",
+       "font-size": 13,
+       "text-anchor": "middle"
+      },
+      "text": "3",
+      "key": "peg-label-0"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 87,
+       "y": 52,
+       "width": 20,
+       "height": 7,
+       "fill": "#b08d5a"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 92,
+       "y": 59,
+       "width": 10,
+       "height": 26,
+       "fill": "#b08d5a"
+      },
+      "key": "peg-1"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 97,
+       "y": 95,
+       "fill": "#f3e9d2",
+       "font-size": 13,
+       "text-anchor": "middle"
+      },
+      "text": "0",
+      "key": "peg-label-1"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 139,
+       "y": 52,
+       "width": 20,
+       "height": 7,
+       "fill": "#b08d5a"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 144,
+       "y": 59,
+       "width": 10,
+       "height": 26,
+       "fill": "#b08d5a"
+      },
+      "key": "peg-2"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 149,
+       "y": 95,
+       "fill": "#f3e9d2",
+       "font-size": 13,
+       "text-anchor": "middle"
+      },
+      "text": "1",
+      "key": "peg-label-2"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 214,
+       "y": 60,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "label:"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 214,
+       "y": 76,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "numbers 0"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 214,
+       "y": 92,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "through 3"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 14,
+       "y": 114,
+       "fill": "#f3e9d2",
+       "font-size": 11
+      },
+      "text": "CUBBY WALL · one cubby per possible number"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 26,
+       "y": 132,
+       "width": 68,
+       "height": 58,
+       "fill": "#3f3732"
+      },
+      "key": "cubby-0"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 31,
+       "y": 137,
+       "width": 58,
+       "height": 48,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 40,
+       "y": 168,
+       "fill": "#f3e9d2",
+       "font-size": 20
+      },
+      "text": "0",
+      "key": "cubby-label-0"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 66,
+       "y": 152,
+       "width": 16,
+       "height": 16,
+       "fill": "#342a27",
+       "stroke": "#5a4a3c",
+       "stroke-width": 1
+      },
+      "key": "pebble-0"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 34,
+       "y": 204,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "empty",
+      "key": "status-0"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 106,
+       "y": 132,
+       "width": 68,
+       "height": 58,
+       "fill": "#3f3732"
+      },
+      "key": "cubby-1"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 111,
+       "y": 137,
+       "width": 58,
+       "height": 48,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 120,
+       "y": 168,
+       "fill": "#f3e9d2",
+       "font-size": 20
+      },
+      "text": "1",
+      "key": "cubby-label-1"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 146,
+       "y": 152,
+       "width": 16,
+       "height": 16,
+       "fill": "#342a27",
+       "stroke": "#5a4a3c",
+       "stroke-width": 1
+      },
+      "key": "pebble-1"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 114,
+       "y": 204,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "empty",
+      "key": "status-1"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 186,
+       "y": 132,
+       "width": 68,
+       "height": 58,
+       "fill": "#3f3732"
+      },
+      "key": "cubby-2"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 191,
+       "y": 137,
+       "width": 58,
+       "height": 48,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 200,
+       "y": 168,
+       "fill": "#f3e9d2",
+       "font-size": 20
+      },
+      "text": "2",
+      "key": "cubby-label-2"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 226,
+       "y": 152,
+       "width": 16,
+       "height": 16,
+       "fill": "#342a27",
+       "stroke": "#5a4a3c",
+       "stroke-width": 1
+      },
+      "key": "pebble-2"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 194,
+       "y": 204,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "empty",
+      "key": "status-2"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 266,
+       "y": 132,
+       "width": 68,
+       "height": 58,
+       "fill": "#3f3732"
+      },
+      "key": "cubby-3"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 271,
+       "y": 137,
+       "width": 58,
+       "height": 48,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 280,
+       "y": 168,
+       "fill": "#f3e9d2",
+       "font-size": 20
+      },
+      "text": "3",
+      "key": "cubby-label-3"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 306,
+       "y": 152,
+       "width": 16,
+       "height": 16,
+       "fill": "#342a27",
+       "stroke": "#5a4a3c",
+       "stroke-width": 1
+      },
+      "key": "pebble-3"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 274,
+       "y": 204,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "empty",
+      "key": "status-3"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 14,
+       "y": 254,
+       "fill": "#efcd6f",
+       "font-size": 12
+      },
+      "text": "wall = {}",
+      "key": "set-label"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 14,
+       "y": 276,
+       "fill": "#f3e9d2",
+       "font-size": 11
+      },
+      "text": "nothing remembered yet"
+     }
+    ]
+   },
+   {
+    "title": "Peg three",
+    "caption": "Put a pebble under this peg number.",
+    "ms": 5200,
+    "drawing": [
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 0,
+       "y": 0,
+       "width": 360,
+       "height": 300,
+       "fill": "#242732"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 8,
+       "y": 8,
+       "width": 344,
+       "height": 5,
+       "fill": "#80613e"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 14,
+       "y": 30,
+       "fill": "#f3e9d2",
+       "font-size": 11
+      },
+      "text": "PEG TIN · pegs in their given order"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 24,
+       "y": 40,
+       "width": 180,
+       "height": 62,
+       "fill": "#725034"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 29,
+       "y": 45,
+       "width": 170,
+       "height": 52,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 35,
+       "y": 52,
+       "width": 20,
+       "height": 7,
+       "fill": "#efcd6f"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 40,
+       "y": 59,
+       "width": 10,
+       "height": 26,
+       "fill": "#efcd6f"
+      },
+      "key": "peg-0"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 45,
+       "y": 95,
+       "fill": "#f3e9d2",
+       "font-size": 13,
+       "text-anchor": "middle"
+      },
+      "text": "3",
+      "key": "peg-label-0"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 87,
+       "y": 52,
+       "width": 20,
+       "height": 7,
+       "fill": "#b08d5a"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 92,
+       "y": 59,
+       "width": 10,
+       "height": 26,
+       "fill": "#b08d5a"
+      },
+      "key": "peg-1"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 97,
+       "y": 95,
+       "fill": "#f3e9d2",
+       "font-size": 13,
+       "text-anchor": "middle"
+      },
+      "text": "0",
+      "key": "peg-label-1"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 139,
+       "y": 52,
+       "width": 20,
+       "height": 7,
+       "fill": "#b08d5a"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 144,
+       "y": 59,
+       "width": 10,
+       "height": 26,
+       "fill": "#b08d5a"
+      },
+      "key": "peg-2"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 149,
+       "y": 95,
+       "fill": "#f3e9d2",
+       "font-size": 13,
+       "text-anchor": "middle"
+      },
+      "text": "1",
+      "key": "peg-label-2"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 214,
+       "y": 60,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "label:"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 214,
+       "y": 76,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "numbers 0"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 214,
+       "y": 92,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "through 3"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 14,
+       "y": 114,
+       "fill": "#f3e9d2",
+       "font-size": 11
+      },
+      "text": "CUBBY WALL · one cubby per possible number"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 26,
+       "y": 132,
+       "width": 68,
+       "height": 58,
+       "fill": "#3f3732"
+      },
+      "key": "cubby-0"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 31,
+       "y": 137,
+       "width": 58,
+       "height": 48,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 40,
+       "y": 168,
+       "fill": "#f3e9d2",
+       "font-size": 20
+      },
+      "text": "0",
+      "key": "cubby-label-0"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 66,
+       "y": 152,
+       "width": 16,
+       "height": 16,
+       "fill": "#342a27",
+       "stroke": "#5a4a3c",
+       "stroke-width": 1
+      },
+      "key": "pebble-0"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 34,
+       "y": 204,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "empty",
+      "key": "status-0"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 106,
+       "y": 132,
+       "width": 68,
+       "height": 58,
+       "fill": "#3f3732"
+      },
+      "key": "cubby-1"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 111,
+       "y": 137,
+       "width": 58,
+       "height": 48,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 120,
+       "y": 168,
+       "fill": "#f3e9d2",
+       "font-size": 20
+      },
+      "text": "1",
+      "key": "cubby-label-1"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 146,
+       "y": 152,
+       "width": 16,
+       "height": 16,
+       "fill": "#342a27",
+       "stroke": "#5a4a3c",
+       "stroke-width": 1
+      },
+      "key": "pebble-1"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 114,
+       "y": 204,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "empty",
+      "key": "status-1"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 186,
+       "y": 132,
+       "width": 68,
+       "height": 58,
+       "fill": "#3f3732"
+      },
+      "key": "cubby-2"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 191,
+       "y": 137,
+       "width": 58,
+       "height": 48,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 200,
+       "y": 168,
+       "fill": "#f3e9d2",
+       "font-size": 20
+      },
+      "text": "2",
+      "key": "cubby-label-2"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 226,
+       "y": 152,
+       "width": 16,
+       "height": 16,
+       "fill": "#342a27",
+       "stroke": "#5a4a3c",
+       "stroke-width": 1
+      },
+      "key": "pebble-2"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 194,
+       "y": 204,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "empty",
+      "key": "status-2"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 266,
+       "y": 132,
+       "width": 68,
+       "height": 58,
+       "fill": "#9e804d",
+       "stroke": "#efcd6f",
+       "stroke-width": 2
+      },
+      "key": "cubby-3"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 271,
+       "y": 137,
+       "width": 58,
+       "height": 48,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 280,
+       "y": 168,
+       "fill": "#f3e9d2",
+       "font-size": 20
+      },
+      "text": "3",
+      "key": "cubby-label-3"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 306,
+       "y": 152,
+       "width": 16,
+       "height": 16,
+       "fill": "#c9cfcd",
+       "stroke": "#5a4a3c",
+       "stroke-width": 1
+      },
+      "key": "pebble-3"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 274,
+       "y": 204,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "pebble",
+      "key": "status-3"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 14,
+       "y": 254,
+       "fill": "#efcd6f",
+       "font-size": 12
+      },
+      "text": "wall = {3}",
+      "key": "set-label"
+     },
+     {
+      "tag": "polygon",
+      "attrs": {
+       "points": "300,130 292,118 308,118",
+       "fill": "#efcd6f"
+      },
+      "key": "place-arrow"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 14,
+       "y": 276,
+       "fill": "#f3e9d2",
+       "font-size": 11
+      },
+      "text": "peg 3 goes under cubby 3"
+     }
+    ]
+   },
+   {
+    "title": "Peg zero",
+    "caption": "Zero is a peg number too.",
+    "ms": 5200,
+    "drawing": [
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 0,
+       "y": 0,
+       "width": 360,
+       "height": 300,
+       "fill": "#242732"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 8,
+       "y": 8,
+       "width": 344,
+       "height": 5,
+       "fill": "#80613e"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 14,
+       "y": 30,
+       "fill": "#f3e9d2",
+       "font-size": 11
+      },
+      "text": "PEG TIN · pegs in their given order"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 24,
+       "y": 40,
+       "width": 180,
+       "height": 62,
+       "fill": "#725034"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 29,
+       "y": 45,
+       "width": 170,
+       "height": 52,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 35,
+       "y": 52,
+       "width": 20,
+       "height": 7,
+       "fill": "#b08d5a"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 40,
+       "y": 59,
+       "width": 10,
+       "height": 26,
+       "fill": "#b08d5a"
+      },
+      "key": "peg-0"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 45,
+       "y": 95,
+       "fill": "#f3e9d2",
+       "font-size": 13,
+       "text-anchor": "middle"
+      },
+      "text": "3",
+      "key": "peg-label-0"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 87,
+       "y": 52,
+       "width": 20,
+       "height": 7,
+       "fill": "#efcd6f"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 92,
+       "y": 59,
+       "width": 10,
+       "height": 26,
+       "fill": "#efcd6f"
+      },
+      "key": "peg-1"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 97,
+       "y": 95,
+       "fill": "#f3e9d2",
+       "font-size": 13,
+       "text-anchor": "middle"
+      },
+      "text": "0",
+      "key": "peg-label-1"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 139,
+       "y": 52,
+       "width": 20,
+       "height": 7,
+       "fill": "#b08d5a"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 144,
+       "y": 59,
+       "width": 10,
+       "height": 26,
+       "fill": "#b08d5a"
+      },
+      "key": "peg-2"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 149,
+       "y": 95,
+       "fill": "#f3e9d2",
+       "font-size": 13,
+       "text-anchor": "middle"
+      },
+      "text": "1",
+      "key": "peg-label-2"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 214,
+       "y": 60,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "label:"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 214,
+       "y": 76,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "numbers 0"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 214,
+       "y": 92,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "through 3"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 14,
+       "y": 114,
+       "fill": "#f3e9d2",
+       "font-size": 11
+      },
+      "text": "CUBBY WALL · one cubby per possible number"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 26,
+       "y": 132,
+       "width": 68,
+       "height": 58,
+       "fill": "#9e804d",
+       "stroke": "#efcd6f",
+       "stroke-width": 2
+      },
+      "key": "cubby-0"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 31,
+       "y": 137,
+       "width": 58,
+       "height": 48,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 40,
+       "y": 168,
+       "fill": "#f3e9d2",
+       "font-size": 20
+      },
+      "text": "0",
+      "key": "cubby-label-0"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 66,
+       "y": 152,
+       "width": 16,
+       "height": 16,
+       "fill": "#c9cfcd",
+       "stroke": "#5a4a3c",
+       "stroke-width": 1
+      },
+      "key": "pebble-0"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 34,
+       "y": 204,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "pebble",
+      "key": "status-0"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 106,
+       "y": 132,
+       "width": 68,
+       "height": 58,
+       "fill": "#3f3732"
+      },
+      "key": "cubby-1"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 111,
+       "y": 137,
+       "width": 58,
+       "height": 48,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 120,
+       "y": 168,
+       "fill": "#f3e9d2",
+       "font-size": 20
+      },
+      "text": "1",
+      "key": "cubby-label-1"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 146,
+       "y": 152,
+       "width": 16,
+       "height": 16,
+       "fill": "#342a27",
+       "stroke": "#5a4a3c",
+       "stroke-width": 1
+      },
+      "key": "pebble-1"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 114,
+       "y": 204,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "empty",
+      "key": "status-1"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 186,
+       "y": 132,
+       "width": 68,
+       "height": 58,
+       "fill": "#3f3732"
+      },
+      "key": "cubby-2"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 191,
+       "y": 137,
+       "width": 58,
+       "height": 48,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 200,
+       "y": 168,
+       "fill": "#f3e9d2",
+       "font-size": 20
+      },
+      "text": "2",
+      "key": "cubby-label-2"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 226,
+       "y": 152,
+       "width": 16,
+       "height": 16,
+       "fill": "#342a27",
+       "stroke": "#5a4a3c",
+       "stroke-width": 1
+      },
+      "key": "pebble-2"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 194,
+       "y": 204,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "empty",
+      "key": "status-2"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 266,
+       "y": 132,
+       "width": 68,
+       "height": 58,
+       "fill": "#725034"
+      },
+      "key": "cubby-3"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 271,
+       "y": 137,
+       "width": 58,
+       "height": 48,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 280,
+       "y": 168,
+       "fill": "#f3e9d2",
+       "font-size": 20
+      },
+      "text": "3",
+      "key": "cubby-label-3"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 306,
+       "y": 152,
+       "width": 16,
+       "height": 16,
+       "fill": "#c9cfcd",
+       "stroke": "#5a4a3c",
+       "stroke-width": 1
+      },
+      "key": "pebble-3"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 274,
+       "y": 204,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "pebble",
+      "key": "status-3"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 14,
+       "y": 254,
+       "fill": "#efcd6f",
+       "font-size": 12
+      },
+      "text": "wall = {0, 3}",
+      "key": "set-label"
+     },
+     {
+      "tag": "polygon",
+      "attrs": {
+       "points": "60,130 52,118 68,118",
+       "fill": "#efcd6f"
+      },
+      "key": "place-arrow"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 14,
+       "y": 276,
+       "fill": "#f3e9d2",
+       "font-size": 11
+      },
+      "text": "peg 0 goes under cubby 0"
+     }
+    ]
+   },
+   {
+    "title": "Peg one",
+    "caption": "All the supplied pegs are now remembered.",
+    "ms": 5200,
+    "drawing": [
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 0,
+       "y": 0,
+       "width": 360,
+       "height": 300,
+       "fill": "#242732"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 8,
+       "y": 8,
+       "width": 344,
+       "height": 5,
+       "fill": "#80613e"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 14,
+       "y": 30,
+       "fill": "#f3e9d2",
+       "font-size": 11
+      },
+      "text": "PEG TIN · pegs in their given order"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 24,
+       "y": 40,
+       "width": 180,
+       "height": 62,
+       "fill": "#725034"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 29,
+       "y": 45,
+       "width": 170,
+       "height": 52,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 35,
+       "y": 52,
+       "width": 20,
+       "height": 7,
+       "fill": "#b08d5a"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 40,
+       "y": 59,
+       "width": 10,
+       "height": 26,
+       "fill": "#b08d5a"
+      },
+      "key": "peg-0"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 45,
+       "y": 95,
+       "fill": "#f3e9d2",
+       "font-size": 13,
+       "text-anchor": "middle"
+      },
+      "text": "3",
+      "key": "peg-label-0"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 87,
+       "y": 52,
+       "width": 20,
+       "height": 7,
+       "fill": "#b08d5a"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 92,
+       "y": 59,
+       "width": 10,
+       "height": 26,
+       "fill": "#b08d5a"
+      },
+      "key": "peg-1"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 97,
+       "y": 95,
+       "fill": "#f3e9d2",
+       "font-size": 13,
+       "text-anchor": "middle"
+      },
+      "text": "0",
+      "key": "peg-label-1"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 139,
+       "y": 52,
+       "width": 20,
+       "height": 7,
+       "fill": "#efcd6f"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 144,
+       "y": 59,
+       "width": 10,
+       "height": 26,
+       "fill": "#efcd6f"
+      },
+      "key": "peg-2"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 149,
+       "y": 95,
+       "fill": "#f3e9d2",
+       "font-size": 13,
+       "text-anchor": "middle"
+      },
+      "text": "1",
+      "key": "peg-label-2"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 214,
+       "y": 60,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "label:"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 214,
+       "y": 76,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "numbers 0"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 214,
+       "y": 92,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "through 3"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 14,
+       "y": 114,
+       "fill": "#f3e9d2",
+       "font-size": 11
+      },
+      "text": "CUBBY WALL · one cubby per possible number"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 26,
+       "y": 132,
+       "width": 68,
+       "height": 58,
+       "fill": "#725034"
+      },
+      "key": "cubby-0"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 31,
+       "y": 137,
+       "width": 58,
+       "height": 48,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 40,
+       "y": 168,
+       "fill": "#f3e9d2",
+       "font-size": 20
+      },
+      "text": "0",
+      "key": "cubby-label-0"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 66,
+       "y": 152,
+       "width": 16,
+       "height": 16,
+       "fill": "#c9cfcd",
+       "stroke": "#5a4a3c",
+       "stroke-width": 1
+      },
+      "key": "pebble-0"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 34,
+       "y": 204,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "pebble",
+      "key": "status-0"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 106,
+       "y": 132,
+       "width": 68,
+       "height": 58,
+       "fill": "#9e804d",
+       "stroke": "#efcd6f",
+       "stroke-width": 2
+      },
+      "key": "cubby-1"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 111,
+       "y": 137,
+       "width": 58,
+       "height": 48,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 120,
+       "y": 168,
+       "fill": "#f3e9d2",
+       "font-size": 20
+      },
+      "text": "1",
+      "key": "cubby-label-1"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 146,
+       "y": 152,
+       "width": 16,
+       "height": 16,
+       "fill": "#c9cfcd",
+       "stroke": "#5a4a3c",
+       "stroke-width": 1
+      },
+      "key": "pebble-1"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 114,
+       "y": 204,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "pebble",
+      "key": "status-1"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 186,
+       "y": 132,
+       "width": 68,
+       "height": 58,
+       "fill": "#3f3732"
+      },
+      "key": "cubby-2"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 191,
+       "y": 137,
+       "width": 58,
+       "height": 48,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 200,
+       "y": 168,
+       "fill": "#f3e9d2",
+       "font-size": 20
+      },
+      "text": "2",
+      "key": "cubby-label-2"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 226,
+       "y": 152,
+       "width": 16,
+       "height": 16,
+       "fill": "#342a27",
+       "stroke": "#5a4a3c",
+       "stroke-width": 1
+      },
+      "key": "pebble-2"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 194,
+       "y": 204,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "empty",
+      "key": "status-2"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 266,
+       "y": 132,
+       "width": 68,
+       "height": 58,
+       "fill": "#725034"
+      },
+      "key": "cubby-3"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 271,
+       "y": 137,
+       "width": 58,
+       "height": 48,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 280,
+       "y": 168,
+       "fill": "#f3e9d2",
+       "font-size": 20
+      },
+      "text": "3",
+      "key": "cubby-label-3"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 306,
+       "y": 152,
+       "width": 16,
+       "height": 16,
+       "fill": "#c9cfcd",
+       "stroke": "#5a4a3c",
+       "stroke-width": 1
+      },
+      "key": "pebble-3"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 274,
+       "y": 204,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "pebble",
+      "key": "status-3"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 14,
+       "y": 254,
+       "fill": "#efcd6f",
+       "font-size": 12
+      },
+      "text": "wall = {0, 1, 3}",
+      "key": "set-label"
+     },
+     {
+      "tag": "polygon",
+      "attrs": {
+       "points": "140,130 132,118 148,118",
+       "fill": "#efcd6f"
+      },
+      "key": "place-arrow"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 14,
+       "y": 276,
+       "fill": "#f3e9d2",
+       "font-size": 11
+      },
+      "text": "peg 1 goes under cubby 1"
+     }
+    ]
+   },
+   {
+    "title": "Ask zero",
+    "caption": "There is a pebble here: this number is present.",
+    "ms": 5200,
+    "drawing": [
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 0,
+       "y": 0,
+       "width": 360,
+       "height": 300,
+       "fill": "#242732"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 8,
+       "y": 8,
+       "width": 344,
+       "height": 5,
+       "fill": "#80613e"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 14,
+       "y": 30,
+       "fill": "#f3e9d2",
+       "font-size": 11
+      },
+      "text": "PEG TIN · pegs in their given order"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 24,
+       "y": 40,
+       "width": 180,
+       "height": 62,
+       "fill": "#725034"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 29,
+       "y": 45,
+       "width": 170,
+       "height": 52,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 35,
+       "y": 52,
+       "width": 20,
+       "height": 7,
+       "fill": "#b08d5a"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 40,
+       "y": 59,
+       "width": 10,
+       "height": 26,
+       "fill": "#b08d5a"
+      },
+      "key": "peg-0"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 45,
+       "y": 95,
+       "fill": "#f3e9d2",
+       "font-size": 13,
+       "text-anchor": "middle"
+      },
+      "text": "3",
+      "key": "peg-label-0"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 87,
+       "y": 52,
+       "width": 20,
+       "height": 7,
+       "fill": "#b08d5a"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 92,
+       "y": 59,
+       "width": 10,
+       "height": 26,
+       "fill": "#b08d5a"
+      },
+      "key": "peg-1"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 97,
+       "y": 95,
+       "fill": "#f3e9d2",
+       "font-size": 13,
+       "text-anchor": "middle"
+      },
+      "text": "0",
+      "key": "peg-label-1"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 139,
+       "y": 52,
+       "width": 20,
+       "height": 7,
+       "fill": "#b08d5a"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 144,
+       "y": 59,
+       "width": 10,
+       "height": 26,
+       "fill": "#b08d5a"
+      },
+      "key": "peg-2"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 149,
+       "y": 95,
+       "fill": "#f3e9d2",
+       "font-size": 13,
+       "text-anchor": "middle"
+      },
+      "text": "1",
+      "key": "peg-label-2"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 214,
+       "y": 60,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "label:"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 214,
+       "y": 76,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "numbers 0"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 214,
+       "y": 92,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "through 3"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 14,
+       "y": 114,
+       "fill": "#f3e9d2",
+       "font-size": 11
+      },
+      "text": "CUBBY WALL · one cubby per possible number"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 26,
+       "y": 132,
+       "width": 68,
+       "height": 58,
+       "fill": "#9e804d",
+       "stroke": "#efcd6f",
+       "stroke-width": 2
+      },
+      "key": "cubby-0"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 31,
+       "y": 137,
+       "width": 58,
+       "height": 48,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 40,
+       "y": 168,
+       "fill": "#f3e9d2",
+       "font-size": 20
+      },
+      "text": "0",
+      "key": "cubby-label-0"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 66,
+       "y": 152,
+       "width": 16,
+       "height": 16,
+       "fill": "#c9cfcd",
+       "stroke": "#5a4a3c",
+       "stroke-width": 1
+      },
+      "key": "pebble-0"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 34,
+       "y": 204,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "pebble",
+      "key": "status-0"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 106,
+       "y": 132,
+       "width": 68,
+       "height": 58,
+       "fill": "#725034"
+      },
+      "key": "cubby-1"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 111,
+       "y": 137,
+       "width": 58,
+       "height": 48,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 120,
+       "y": 168,
+       "fill": "#f3e9d2",
+       "font-size": 20
+      },
+      "text": "1",
+      "key": "cubby-label-1"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 146,
+       "y": 152,
+       "width": 16,
+       "height": 16,
+       "fill": "#c9cfcd",
+       "stroke": "#5a4a3c",
+       "stroke-width": 1
+      },
+      "key": "pebble-1"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 114,
+       "y": 204,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "pebble",
+      "key": "status-1"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 186,
+       "y": 132,
+       "width": 68,
+       "height": 58,
+       "fill": "#3f3732"
+      },
+      "key": "cubby-2"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 191,
+       "y": 137,
+       "width": 58,
+       "height": 48,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 200,
+       "y": 168,
+       "fill": "#f3e9d2",
+       "font-size": 20
+      },
+      "text": "2",
+      "key": "cubby-label-2"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 226,
+       "y": 152,
+       "width": 16,
+       "height": 16,
+       "fill": "#342a27",
+       "stroke": "#5a4a3c",
+       "stroke-width": 1
+      },
+      "key": "pebble-2"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 194,
+       "y": 204,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "empty",
+      "key": "status-2"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 266,
+       "y": 132,
+       "width": 68,
+       "height": 58,
+       "fill": "#725034"
+      },
+      "key": "cubby-3"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 271,
+       "y": 137,
+       "width": 58,
+       "height": 48,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 280,
+       "y": 168,
+       "fill": "#f3e9d2",
+       "font-size": 20
+      },
+      "text": "3",
+      "key": "cubby-label-3"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 306,
+       "y": 152,
+       "width": 16,
+       "height": 16,
+       "fill": "#c9cfcd",
+       "stroke": "#5a4a3c",
+       "stroke-width": 1
+      },
+      "key": "pebble-3"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 274,
+       "y": 204,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "pebble",
+      "key": "status-3"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 14,
+       "y": 254,
+       "fill": "#efcd6f",
+       "font-size": 12
+      },
+      "text": "wall = {0, 1, 3}",
+      "key": "set-label"
+     },
+     {
+      "tag": "g",
+      "attrs": {
+       "transform": "translate(60 210)"
+      },
+      "children": [
+       {
+        "tag": "polygon",
+        "attrs": {
+         "points": "0,0 -8,13 8,13",
+         "fill": "#d7ad52"
+        }
+       },
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": -26,
+         "y": 15,
+         "width": 52,
+         "height": 11,
+         "fill": "#ebd5a3"
+        }
+       },
+       {
+        "tag": "text",
+        "attrs": {
+         "x": -23,
+         "y": 24,
+         "fill": "#2a1c10",
+         "font-size": 8
+        },
+        "text": "asking 0"
+       }
+      ],
+      "key": "pointer"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 14,
+       "y": 276,
+       "fill": "#f3e9d2",
+       "font-size": 11
+      },
+      "text": "is 0 on the wall? yes",
+      "key": "ask-answer"
+     }
+    ]
+   },
+   {
+    "title": "Ask one",
+    "caption": "This number is here too.",
+    "ms": 5200,
+    "drawing": [
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 0,
+       "y": 0,
+       "width": 360,
+       "height": 300,
+       "fill": "#242732"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 8,
+       "y": 8,
+       "width": 344,
+       "height": 5,
+       "fill": "#80613e"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 14,
+       "y": 30,
+       "fill": "#f3e9d2",
+       "font-size": 11
+      },
+      "text": "PEG TIN · pegs in their given order"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 24,
+       "y": 40,
+       "width": 180,
+       "height": 62,
+       "fill": "#725034"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 29,
+       "y": 45,
+       "width": 170,
+       "height": 52,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 35,
+       "y": 52,
+       "width": 20,
+       "height": 7,
+       "fill": "#b08d5a"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 40,
+       "y": 59,
+       "width": 10,
+       "height": 26,
+       "fill": "#b08d5a"
+      },
+      "key": "peg-0"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 45,
+       "y": 95,
+       "fill": "#f3e9d2",
+       "font-size": 13,
+       "text-anchor": "middle"
+      },
+      "text": "3",
+      "key": "peg-label-0"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 87,
+       "y": 52,
+       "width": 20,
+       "height": 7,
+       "fill": "#b08d5a"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 92,
+       "y": 59,
+       "width": 10,
+       "height": 26,
+       "fill": "#b08d5a"
+      },
+      "key": "peg-1"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 97,
+       "y": 95,
+       "fill": "#f3e9d2",
+       "font-size": 13,
+       "text-anchor": "middle"
+      },
+      "text": "0",
+      "key": "peg-label-1"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 139,
+       "y": 52,
+       "width": 20,
+       "height": 7,
+       "fill": "#b08d5a"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 144,
+       "y": 59,
+       "width": 10,
+       "height": 26,
+       "fill": "#b08d5a"
+      },
+      "key": "peg-2"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 149,
+       "y": 95,
+       "fill": "#f3e9d2",
+       "font-size": 13,
+       "text-anchor": "middle"
+      },
+      "text": "1",
+      "key": "peg-label-2"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 214,
+       "y": 60,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "label:"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 214,
+       "y": 76,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "numbers 0"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 214,
+       "y": 92,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "through 3"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 14,
+       "y": 114,
+       "fill": "#f3e9d2",
+       "font-size": 11
+      },
+      "text": "CUBBY WALL · one cubby per possible number"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 26,
+       "y": 132,
+       "width": 68,
+       "height": 58,
+       "fill": "#725034"
+      },
+      "key": "cubby-0"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 31,
+       "y": 137,
+       "width": 58,
+       "height": 48,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 40,
+       "y": 168,
+       "fill": "#f3e9d2",
+       "font-size": 20
+      },
+      "text": "0",
+      "key": "cubby-label-0"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 66,
+       "y": 152,
+       "width": 16,
+       "height": 16,
+       "fill": "#c9cfcd",
+       "stroke": "#5a4a3c",
+       "stroke-width": 1
+      },
+      "key": "pebble-0"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 34,
+       "y": 204,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "pebble",
+      "key": "status-0"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 106,
+       "y": 132,
+       "width": 68,
+       "height": 58,
+       "fill": "#9e804d",
+       "stroke": "#efcd6f",
+       "stroke-width": 2
+      },
+      "key": "cubby-1"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 111,
+       "y": 137,
+       "width": 58,
+       "height": 48,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 120,
+       "y": 168,
+       "fill": "#f3e9d2",
+       "font-size": 20
+      },
+      "text": "1",
+      "key": "cubby-label-1"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 146,
+       "y": 152,
+       "width": 16,
+       "height": 16,
+       "fill": "#c9cfcd",
+       "stroke": "#5a4a3c",
+       "stroke-width": 1
+      },
+      "key": "pebble-1"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 114,
+       "y": 204,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "pebble",
+      "key": "status-1"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 186,
+       "y": 132,
+       "width": 68,
+       "height": 58,
+       "fill": "#3f3732"
+      },
+      "key": "cubby-2"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 191,
+       "y": 137,
+       "width": 58,
+       "height": 48,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 200,
+       "y": 168,
+       "fill": "#f3e9d2",
+       "font-size": 20
+      },
+      "text": "2",
+      "key": "cubby-label-2"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 226,
+       "y": 152,
+       "width": 16,
+       "height": 16,
+       "fill": "#342a27",
+       "stroke": "#5a4a3c",
+       "stroke-width": 1
+      },
+      "key": "pebble-2"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 194,
+       "y": 204,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "empty",
+      "key": "status-2"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 266,
+       "y": 132,
+       "width": 68,
+       "height": 58,
+       "fill": "#725034"
+      },
+      "key": "cubby-3"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 271,
+       "y": 137,
+       "width": 58,
+       "height": 48,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 280,
+       "y": 168,
+       "fill": "#f3e9d2",
+       "font-size": 20
+      },
+      "text": "3",
+      "key": "cubby-label-3"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 306,
+       "y": 152,
+       "width": 16,
+       "height": 16,
+       "fill": "#c9cfcd",
+       "stroke": "#5a4a3c",
+       "stroke-width": 1
+      },
+      "key": "pebble-3"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 274,
+       "y": 204,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "pebble",
+      "key": "status-3"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 14,
+       "y": 254,
+       "fill": "#efcd6f",
+       "font-size": 12
+      },
+      "text": "wall = {0, 1, 3}",
+      "key": "set-label"
+     },
+     {
+      "tag": "g",
+      "attrs": {
+       "transform": "translate(140 210)"
+      },
+      "children": [
+       {
+        "tag": "polygon",
+        "attrs": {
+         "points": "0,0 -8,13 8,13",
+         "fill": "#d7ad52"
+        }
+       },
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": -26,
+         "y": 15,
+         "width": 52,
+         "height": 11,
+         "fill": "#ebd5a3"
+        }
+       },
+       {
+        "tag": "text",
+        "attrs": {
+         "x": -23,
+         "y": 24,
+         "fill": "#2a1c10",
+         "font-size": 8
+        },
+        "text": "asking 1"
+       }
+      ],
+      "key": "pointer"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 14,
+       "y": 276,
+       "fill": "#f3e9d2",
+       "font-size": 11
+      },
+      "text": "is 1 on the wall? yes",
+      "key": "ask-answer"
+     }
+    ]
+   },
+   {
+    "title": "Ask two",
+    "caption": "This cubby is empty. This is the missing number.",
+    "ms": 5200,
+    "drawing": [
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 0,
+       "y": 0,
+       "width": 360,
+       "height": 300,
+       "fill": "#242732"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 8,
+       "y": 8,
+       "width": 344,
+       "height": 5,
+       "fill": "#80613e"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 14,
+       "y": 30,
+       "fill": "#f3e9d2",
+       "font-size": 11
+      },
+      "text": "PEG TIN · pegs in their given order"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 24,
+       "y": 40,
+       "width": 180,
+       "height": 62,
+       "fill": "#725034"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 29,
+       "y": 45,
+       "width": 170,
+       "height": 52,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 35,
+       "y": 52,
+       "width": 20,
+       "height": 7,
+       "fill": "#b08d5a"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 40,
+       "y": 59,
+       "width": 10,
+       "height": 26,
+       "fill": "#b08d5a"
+      },
+      "key": "peg-0"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 45,
+       "y": 95,
+       "fill": "#f3e9d2",
+       "font-size": 13,
+       "text-anchor": "middle"
+      },
+      "text": "3",
+      "key": "peg-label-0"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 87,
+       "y": 52,
+       "width": 20,
+       "height": 7,
+       "fill": "#b08d5a"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 92,
+       "y": 59,
+       "width": 10,
+       "height": 26,
+       "fill": "#b08d5a"
+      },
+      "key": "peg-1"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 97,
+       "y": 95,
+       "fill": "#f3e9d2",
+       "font-size": 13,
+       "text-anchor": "middle"
+      },
+      "text": "0",
+      "key": "peg-label-1"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 139,
+       "y": 52,
+       "width": 20,
+       "height": 7,
+       "fill": "#b08d5a"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 144,
+       "y": 59,
+       "width": 10,
+       "height": 26,
+       "fill": "#b08d5a"
+      },
+      "key": "peg-2"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 149,
+       "y": 95,
+       "fill": "#f3e9d2",
+       "font-size": 13,
+       "text-anchor": "middle"
+      },
+      "text": "1",
+      "key": "peg-label-2"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 214,
+       "y": 60,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "label:"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 214,
+       "y": 76,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "numbers 0"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 214,
+       "y": 92,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "through 3"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 14,
+       "y": 114,
+       "fill": "#f3e9d2",
+       "font-size": 11
+      },
+      "text": "CUBBY WALL · one cubby per possible number"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 26,
+       "y": 132,
+       "width": 68,
+       "height": 58,
+       "fill": "#725034"
+      },
+      "key": "cubby-0"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 31,
+       "y": 137,
+       "width": 58,
+       "height": 48,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 40,
+       "y": 168,
+       "fill": "#f3e9d2",
+       "font-size": 20
+      },
+      "text": "0",
+      "key": "cubby-label-0"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 66,
+       "y": 152,
+       "width": 16,
+       "height": 16,
+       "fill": "#c9cfcd",
+       "stroke": "#5a4a3c",
+       "stroke-width": 1
+      },
+      "key": "pebble-0"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 34,
+       "y": 204,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "pebble",
+      "key": "status-0"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 106,
+       "y": 132,
+       "width": 68,
+       "height": 58,
+       "fill": "#725034"
+      },
+      "key": "cubby-1"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 111,
+       "y": 137,
+       "width": 58,
+       "height": 48,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 120,
+       "y": 168,
+       "fill": "#f3e9d2",
+       "font-size": 20
+      },
+      "text": "1",
+      "key": "cubby-label-1"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 146,
+       "y": 152,
+       "width": 16,
+       "height": 16,
+       "fill": "#c9cfcd",
+       "stroke": "#5a4a3c",
+       "stroke-width": 1
+      },
+      "key": "pebble-1"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 114,
+       "y": 204,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "pebble",
+      "key": "status-1"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 186,
+       "y": 132,
+       "width": 68,
+       "height": 58,
+       "fill": "#9e804d",
+       "stroke": "#efcd6f",
+       "stroke-width": 2
+      },
+      "key": "cubby-2"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 191,
+       "y": 137,
+       "width": 58,
+       "height": 48,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 200,
+       "y": 168,
+       "fill": "#f3e9d2",
+       "font-size": 20
+      },
+      "text": "2",
+      "key": "cubby-label-2"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 226,
+       "y": 152,
+       "width": 16,
+       "height": 16,
+       "fill": "#342a27",
+       "stroke": "#5a4a3c",
+       "stroke-width": 1
+      },
+      "key": "pebble-2"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 194,
+       "y": 204,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "empty",
+      "key": "status-2"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 266,
+       "y": 132,
+       "width": 68,
+       "height": 58,
+       "fill": "#725034"
+      },
+      "key": "cubby-3"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 271,
+       "y": 137,
+       "width": 58,
+       "height": 48,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 280,
+       "y": 168,
+       "fill": "#f3e9d2",
+       "font-size": 20
+      },
+      "text": "3",
+      "key": "cubby-label-3"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 306,
+       "y": 152,
+       "width": 16,
+       "height": 16,
+       "fill": "#c9cfcd",
+       "stroke": "#5a4a3c",
+       "stroke-width": 1
+      },
+      "key": "pebble-3"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 274,
+       "y": 204,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "pebble",
+      "key": "status-3"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 14,
+       "y": 254,
+       "fill": "#efcd6f",
+       "font-size": 12
+      },
+      "text": "wall = {0, 1, 3}",
+      "key": "set-label"
+     },
+     {
+      "tag": "g",
+      "attrs": {
+       "transform": "translate(220 210)"
+      },
+      "children": [
+       {
+        "tag": "polygon",
+        "attrs": {
+         "points": "0,0 -8,13 8,13",
+         "fill": "#d7ad52"
+        }
+       },
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": -26,
+         "y": 15,
+         "width": 52,
+         "height": 11,
+         "fill": "#ebd5a3"
+        }
+       },
+       {
+        "tag": "text",
+        "attrs": {
+         "x": -23,
+         "y": 24,
+         "fill": "#2a1c10",
+         "font-size": 8
+        },
+        "text": "asking 2"
+       }
+      ],
+      "key": "pointer"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 14,
+       "y": 276,
+       "fill": "#f3e9d2",
+       "font-size": 11
+      },
+      "text": "is 2 on the wall? no",
+      "key": "ask-answer"
+     }
+    ]
+   },
+   {
+    "title": "Answer",
+    "caption": "Return the missing number: 2.",
+    "ms": 5200,
+    "drawing": [
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 0,
+       "y": 0,
+       "width": 360,
+       "height": 300,
+       "fill": "#242732"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 8,
+       "y": 8,
+       "width": 344,
+       "height": 5,
+       "fill": "#80613e"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 14,
+       "y": 30,
+       "fill": "#f3e9d2",
+       "font-size": 11
+      },
+      "text": "PEG TIN · pegs in their given order"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 24,
+       "y": 40,
+       "width": 180,
+       "height": 62,
+       "fill": "#725034"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 29,
+       "y": 45,
+       "width": 170,
+       "height": 52,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 35,
+       "y": 52,
+       "width": 20,
+       "height": 7,
+       "fill": "#b08d5a"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 40,
+       "y": 59,
+       "width": 10,
+       "height": 26,
+       "fill": "#b08d5a"
+      },
+      "key": "peg-0"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 45,
+       "y": 95,
+       "fill": "#f3e9d2",
+       "font-size": 13,
+       "text-anchor": "middle"
+      },
+      "text": "3",
+      "key": "peg-label-0"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 87,
+       "y": 52,
+       "width": 20,
+       "height": 7,
+       "fill": "#b08d5a"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 92,
+       "y": 59,
+       "width": 10,
+       "height": 26,
+       "fill": "#b08d5a"
+      },
+      "key": "peg-1"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 97,
+       "y": 95,
+       "fill": "#f3e9d2",
+       "font-size": 13,
+       "text-anchor": "middle"
+      },
+      "text": "0",
+      "key": "peg-label-1"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 139,
+       "y": 52,
+       "width": 20,
+       "height": 7,
+       "fill": "#b08d5a"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 144,
+       "y": 59,
+       "width": 10,
+       "height": 26,
+       "fill": "#b08d5a"
+      },
+      "key": "peg-2"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 149,
+       "y": 95,
+       "fill": "#f3e9d2",
+       "font-size": 13,
+       "text-anchor": "middle"
+      },
+      "text": "1",
+      "key": "peg-label-2"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 214,
+       "y": 60,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "label:"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 214,
+       "y": 76,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "numbers 0"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 214,
+       "y": 92,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "through 3"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 14,
+       "y": 114,
+       "fill": "#f3e9d2",
+       "font-size": 11
+      },
+      "text": "CUBBY WALL · one cubby per possible number"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 26,
+       "y": 132,
+       "width": 68,
+       "height": 58,
+       "fill": "#725034"
+      },
+      "key": "cubby-0"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 31,
+       "y": 137,
+       "width": 58,
+       "height": 48,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 40,
+       "y": 168,
+       "fill": "#f3e9d2",
+       "font-size": 20
+      },
+      "text": "0",
+      "key": "cubby-label-0"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 66,
+       "y": 152,
+       "width": 16,
+       "height": 16,
+       "fill": "#c9cfcd",
+       "stroke": "#5a4a3c",
+       "stroke-width": 1
+      },
+      "key": "pebble-0"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 34,
+       "y": 204,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "pebble",
+      "key": "status-0"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 106,
+       "y": 132,
+       "width": 68,
+       "height": 58,
+       "fill": "#725034"
+      },
+      "key": "cubby-1"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 111,
+       "y": 137,
+       "width": 58,
+       "height": 48,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 120,
+       "y": 168,
+       "fill": "#f3e9d2",
+       "font-size": 20
+      },
+      "text": "1",
+      "key": "cubby-label-1"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 146,
+       "y": 152,
+       "width": 16,
+       "height": 16,
+       "fill": "#c9cfcd",
+       "stroke": "#5a4a3c",
+       "stroke-width": 1
+      },
+      "key": "pebble-1"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 114,
+       "y": 204,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "pebble",
+      "key": "status-1"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 186,
+       "y": 132,
+       "width": 68,
+       "height": 58,
+       "fill": "#3f3732"
+      },
+      "key": "cubby-2"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 191,
+       "y": 137,
+       "width": 58,
+       "height": 48,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 200,
+       "y": 168,
+       "fill": "#f3e9d2",
+       "font-size": 20
+      },
+      "text": "2",
+      "key": "cubby-label-2"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 226,
+       "y": 152,
+       "width": 16,
+       "height": 16,
+       "fill": "#342a27",
+       "stroke": "#5a4a3c",
+       "stroke-width": 1
+      },
+      "key": "pebble-2"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 194,
+       "y": 204,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "empty",
+      "key": "status-2"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 266,
+       "y": 132,
+       "width": 68,
+       "height": 58,
+       "fill": "#725034"
+      },
+      "key": "cubby-3"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 271,
+       "y": 137,
+       "width": 58,
+       "height": 48,
+       "fill": "#342a27"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 280,
+       "y": 168,
+       "fill": "#f3e9d2",
+       "font-size": 20
+      },
+      "text": "3",
+      "key": "cubby-label-3"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 306,
+       "y": 152,
+       "width": 16,
+       "height": 16,
+       "fill": "#c9cfcd",
+       "stroke": "#5a4a3c",
+       "stroke-width": 1
+      },
+      "key": "pebble-3"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 274,
+       "y": 204,
+       "fill": "#f3e9d2",
+       "font-size": 10
+      },
+      "text": "pebble",
+      "key": "status-3"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 14,
+       "y": 254,
+       "fill": "#efcd6f",
+       "font-size": 12
+      },
+      "text": "wall = {0, 1, 3}",
+      "key": "set-label"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 24,
+       "y": 262,
+       "width": 312,
+       "height": 28,
+       "fill": "#895d37"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 28,
+       "y": 266,
+       "width": 304,
+       "height": 20,
+       "fill": "#ebd5a3"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 36,
+       "y": 280,
+       "fill": "#2a1c10",
+       "font-size": 11
+      },
+      "text": "RETURNS"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 104,
+       "y": 280,
+       "fill": "#28513a",
+       "font-size": 12
+      },
+      "text": "int 2 · the missing peg",
+      "key": "answer"
+     }
+    ],
+    "result": 2
+   }
+  ]
+ },
+ "payoff": {
+  "caption": "Public example cleared: the missing peg is 2. Ned circles the returned number, takes a matching spare from his tool chest as a separate story action, and adds a small teaching tick to your Errand Ledger — no boss stamp or key plate.",
+  "drawing": [
+   {
+    "tag": "rect",
+    "attrs": {
+     "x": 0,
+     "y": 0,
+     "width": 360,
+     "height": 130,
+     "fill": "#242732"
+    }
+   },
+   {
+    "tag": "g",
+    "attrs": {
+     "transform": "translate(10 16)"
+    },
+    "children": [
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 0,
+       "y": 0,
+       "width": 112,
+       "height": 96,
+       "fill": "#895d37"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 5,
+       "y": 5,
+       "width": 102,
+       "height": 86,
+       "fill": "#ebd5a3"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 12,
+       "y": 20,
+       "fill": "#2a1c10",
+       "font-size": 9
+      },
+      "text": "ERRAND LEDGER"
+     },
+     {
+      "tag": "circle",
+      "attrs": {
+       "cx": 18,
+       "cy": 36,
+       "r": 7,
+       "fill": "#efcd6f",
+       "stroke": "#2a1c10",
+       "stroke-width": 1
+      },
+      "key": "ledger-stamp-1"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 14,
+       "y": 40,
+       "fill": "#2a1c10",
+       "font-size": 11
+      },
+      "text": "*"
+     },
+     {
+      "tag": "circle",
+      "attrs": {
+       "cx": 38,
+       "cy": 36,
+       "r": 7,
+       "fill": "#efcd6f",
+       "stroke": "#2a1c10",
+       "stroke-width": 1
+      },
+      "key": "ledger-stamp-2"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 34,
+       "y": 40,
+       "fill": "#2a1c10",
+       "font-size": 11
+      },
+      "text": "*"
+     },
+     {
+      "tag": "circle",
+      "attrs": {
+       "cx": 58,
+       "cy": 36,
+       "r": 7,
+       "fill": "#efcd6f",
+       "stroke": "#2a1c10",
+       "stroke-width": 1
+      },
+      "key": "ledger-stamp-3"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 54,
+       "y": 40,
+       "fill": "#2a1c10",
+       "font-size": 11
+      },
+      "text": "*"
+     },
+     {
+      "tag": "circle",
+      "attrs": {
+       "cx": 78,
+       "cy": 36,
+       "r": 7,
+       "fill": "#efcd6f",
+       "stroke": "#2a1c10",
+       "stroke-width": 1
+      },
+      "key": "ledger-stamp-4"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 74,
+       "y": 40,
+       "fill": "#2a1c10",
+       "font-size": 11
+      },
+      "text": "*"
+     },
+     {
+      "tag": "circle",
+      "attrs": {
+       "cx": 98,
+       "cy": 36,
+       "r": 7,
+       "fill": "#efcd6f",
+       "stroke": "#2a1c10",
+       "stroke-width": 1
+      },
+      "key": "ledger-stamp-5"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 94,
+       "y": 40,
+       "fill": "#2a1c10",
+       "font-size": 11
+      },
+      "text": "*"
+     },
+     {
+      "tag": "circle",
+      "attrs": {
+       "cx": 18,
+       "cy": 58,
+       "r": 7,
+       "fill": "#efcd6f",
+       "stroke": "#2a1c10",
+       "stroke-width": 1
+      },
+      "key": "ledger-stamp-6"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 14,
+       "y": 62,
+       "fill": "#2a1c10",
+       "font-size": 11
+      },
+      "text": "*"
+     },
+     {
+      "tag": "circle",
+      "attrs": {
+       "cx": 38,
+       "cy": 58,
+       "r": 7,
+       "fill": "#efcd6f",
+       "stroke": "#2a1c10",
+       "stroke-width": 1
+      },
+      "key": "ledger-stamp-7"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 34,
+       "y": 62,
+       "fill": "#2a1c10",
+       "font-size": 11
+      },
+      "text": "*"
+     },
+     {
+      "tag": "circle",
+      "attrs": {
+       "cx": 58,
+       "cy": 58,
+       "r": 7,
+       "fill": "#efcd6f",
+       "stroke": "#2a1c10",
+       "stroke-width": 1
+      },
+      "key": "ledger-stamp-8"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 54,
+       "y": 62,
+       "fill": "#2a1c10",
+       "font-size": 11
+      },
+      "text": "*"
+     },
+     {
+      "tag": "circle",
+      "attrs": {
+       "cx": 78,
+       "cy": 58,
+       "r": 7,
+       "fill": "#ebd5a3",
+       "stroke": "#2a1c10",
+       "stroke-width": 1
+      },
+      "key": "ledger-stamp-9"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 12,
+       "y": 84,
+       "fill": "#2a1c10",
+       "font-size": 9
+      },
+      "text": "LC 268"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 58,
+       "y": 86,
+       "fill": "#28513a",
+       "font-size": 16
+      },
+      "text": "✓",
+      "key": "teaching-tick"
+     }
+    ],
+    "key": "ledger"
+   },
+   {
+    "tag": "g",
+    "attrs": {
+     "transform": "translate(150 20)"
+    },
+    "children": [
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 0,
+       "y": 10,
+       "width": 72,
+       "height": 7,
+       "fill": "#d7ad52"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": -14,
+       "y": 2,
+       "width": 15,
+       "height": 23,
+       "fill": "#d7ad52"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": -10,
+       "y": 8,
+       "width": 7,
+       "height": 11,
+       "fill": "#242732"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 60,
+       "y": 17,
+       "width": 5,
+       "height": 9,
+       "fill": "#d7ad52"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 48,
+       "y": 17,
+       "width": 5,
+       "height": 9,
+       "fill": "#d7ad52"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": -2,
+       "y": 28,
+       "width": 76,
+       "height": 12,
+       "fill": "#4b3c22"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 1,
+       "y": 30,
+       "width": 6,
+       "height": 8,
+       "fill": "#efcd6f"
+      },
+      "key": "town-key-plate-1"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 9,
+       "y": 30,
+       "width": 6,
+       "height": 8,
+       "fill": "#efcd6f"
+      },
+      "key": "town-key-plate-2"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 17,
+       "y": 30,
+       "width": 6,
+       "height": 8,
+       "fill": "#efcd6f"
+      },
+      "key": "town-key-plate-3"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 25,
+       "y": 30,
+       "width": 6,
+       "height": 8,
+       "fill": "#efcd6f"
+      },
+      "key": "town-key-plate-4"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 33,
+       "y": 30,
+       "width": 6,
+       "height": 8,
+       "fill": "#efcd6f"
+      },
+      "key": "town-key-plate-5"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 41,
+       "y": 30,
+       "width": 6,
+       "height": 8,
+       "fill": "#efcd6f"
+      },
+      "key": "town-key-plate-6"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 49,
+       "y": 30,
+       "width": 6,
+       "height": 8,
+       "fill": "#efcd6f"
+      },
+      "key": "town-key-plate-7"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 57,
+       "y": 30,
+       "width": 6,
+       "height": 8,
+       "fill": "#efcd6f"
+      },
+      "key": "town-key-plate-8"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 65,
+       "y": 30,
+       "width": 6,
+       "height": 8,
+       "fill": "#2f2718"
+      },
+      "key": "town-key-plate-9"
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": -14,
+       "y": 44,
+       "width": 92,
+       "height": 11,
+       "fill": "#ebd5a3"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": -10,
+       "y": 53,
+       "fill": "#2a1c10",
+       "font-size": 9
+      },
+      "text": "TOWN KEY"
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 42,
+       "y": 53,
+       "fill": "#2a1c10",
+       "font-size": 9
+      },
+      "text": "8/9"
+     }
+    ],
+    "key": "town-key"
+   },
+   {
+    "tag": "text",
+    "attrs": {
+     "x": 136,
+     "y": 98,
+     "fill": "#f3e9d2",
+     "font-size": 9
+    },
+    "text": "Town Key unchanged · eight plates"
+   },
+   {
+    "tag": "text",
+    "attrs": {
+     "x": 136,
+     "y": 114,
+     "fill": "#f3e9d2",
+     "font-size": 9
+    },
+    "text": "teaching tick only · no boss plate"
+   },
+   {
+    "tag": "rect",
+    "attrs": {
+     "x": 244,
+     "y": 16,
+     "width": 102,
+     "height": 70,
+     "fill": "#725034"
+    }
+   },
+   {
+    "tag": "rect",
+    "attrs": {
+     "x": 248,
+     "y": 20,
+     "width": 94,
+     "height": 62,
+     "fill": "#342a27"
+    }
+   },
+   {
+    "tag": "text",
+    "attrs": {
+     "x": 254,
+     "y": 36,
+     "fill": "#f3e9d2",
+     "font-size": 9
+    },
+    "text": "configured"
+   },
+   {
+    "tag": "text",
+    "attrs": {
+     "x": 254,
+     "y": 56,
+     "fill": "#efcd6f",
+     "font-size": 12
+    },
+    "text": "50 XP",
+    "key": "reward-xp"
+   },
+   {
+    "tag": "text",
+    "attrs": {
+     "x": 254,
+     "y": 74,
+     "fill": "#efcd6f",
+     "font-size": 12
+    },
+    "text": "17 Gold",
+    "key": "reward-gold"
+   }
+  ]
+ },
+ "handoff": {
+  "caption": "“You’ve reached the river; how long an unbroken counting path fits these scattered stones?” Ned files the inventory answer and stands beside newly scattered numbered stones.",
+  "nextId": "boss-ned-128"
+ }
+}
