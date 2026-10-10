@@ -1,0 +1,532 @@
+{
+  "schemaVersion": "quest-pack.v0",
+  "id": "hashbury-bramble",
+  "slug": "hashbury-bramble",
+  "title": "The Forged Tickets",
+  "status": "preview",
+  "hashbury": {
+    "n": 1
+  },
+  "metadata": {
+    "displayName": "Contains Duplicate",
+    "shortDescription": "Help Bramble run the Midsummer Fair's ticket gate: count, check and remember what you have already seen.",
+    "difficulty": "easy",
+    "sourceInspiredBy": "Contains Duplicate",
+    "originalTextConfirmed": true,
+    "authors": [
+      "Eric Weng",
+      "Hermes"
+    ],
+    "createdAt": "2026-10-10T00:00:00.000Z",
+    "updatedAt": "2026-10-10T00:00:00.000Z",
+    "category": "Arrays & Hashing",
+    "topic": "Arrays & Hashing"
+  },
+  "story": {
+    "worldName": "Hashbury · Bramble",
+    "premise": "Bramble keeps the ticket gate of Hashbury's Midsummer Fair. Forgers have copied real tickets, so the same serial turns up twice, and the goose keeps calling pebbles jewels. Bramble wants a clerk who checks the numbers.",
+    "playerRole": "Hashbury's new clerk",
+    "dataMetaphor": "letters, tickets and serial numbers",
+    "guide": "Bramble",
+    "victoryText": "Bramble stamps your Ledger and fixes his brass plate to your key.",
+    "failureText": "A forged ticket slips through. Replay the queue and check what you remembered."
+  },
+  "concepts": [
+    "arrays_hashing",
+    "hash_set",
+    "membership",
+    "counting"
+  ],
+  "runtime": {
+    "language": "python",
+    "signature": "class Solution:\n    def containsDuplicate(self, nums: List[int]) -> bool:",
+    "entrypoint": "Solution().containsDuplicate",
+    "importsAllowed": [],
+    "timeLimitMs": 2000,
+    "timelineEventCap": 3000
+  },
+  "scene": {
+    "type": "array",
+    "renderer": "hashbury-scene-v1",
+    "smallInputMode": "hashbury",
+    "visualTokens": {
+      "read": "look",
+      "target": "answer",
+      "node": "cubby"
+    },
+    "trackedVariables": [
+      "seen",
+      "kinds",
+      "count",
+      "nums",
+      "s",
+      "stones",
+      "jewels"
+    ],
+    "outcomeVisuals": {
+      "passed": "plate_polished",
+      "wrong_answer": "wrong_cubby",
+      "compile_error": "smudged_ledger",
+      "runtime_error": "dropped_parcel",
+      "over_budget": "town_clock_strikes",
+      "loop_guard": "lost_in_the_lanes",
+      "off_end_read": "past_the_town_wall"
+    }
+  },
+  "quests": [
+    {
+      "id": "hashbury-bramble-771",
+      "order": 1,
+      "title": "The Prize Tray",
+      "brief": "Count the stones on Bramble's prize tray whose letter names a jewel kind.",
+      "learningGoal": "Put the jewel kinds in a set once, then check each stone with a fast `in` lookup.",
+      "signature": "class Solution:\n    def numJewelsInStones(self, jewels: str, stones: str) -> int:",
+      "entrypoint": "Solution().numJewelsInStones",
+      "starterCode": "class Solution:\n    def numJewelsInStones(self, jewels: str, stones: str) -> int:\n        pass\n",
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "prize-tray",
+            "input": {
+              "jewels": "aB",
+              "stones": "aabB"
+            },
+            "expected": 3
+          },
+          {
+            "id": "capitals-differ",
+            "input": {
+              "jewels": "z",
+              "stones": "ZZzz"
+            },
+            "expected": 2
+          },
+          {
+            "id": "no-jewels",
+            "input": {
+              "jewels": "A",
+              "stones": "aaa"
+            },
+            "expected": 0
+          }
+        ],
+        "replayCaseId": "prize-tray"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 12,
+        "gold": 4
+      },
+      "difficulty": 1,
+      "problem": {
+        "statement": "Count the stones whose letters appear in the jewel list.\n\nEach letter in `stones` is a separate stone. The letters in `jewels` name the kinds that count as jewels.\nCount a stone only when its letter exactly matches a letter in `jewels`. A capital letter and a small letter are different kinds.\nRepeated stones still count separately: having the same kind does not make them the same stone.\nAfter checking the whole row of stones, return how many matched. If none matched, return zero.\n\nInspired by LeetCode 771, Jewels and Stones; the wording here is our own.",
+        "gamifiedStatement": "Bramble guards the prize tray. “The goose calls everything a jewel; I want your count.”",
+        "inputs": [
+          "`jewels` is a string of 1 to 50 different English letters, each naming a jewel kind.",
+          "`stones` is a string of 1 to 50 English letters, one letter per stone. Both strings may contain capitals and small letters."
+        ],
+        "output": "Return one integer: the number of matching stones, not the number of different kinds.",
+        "guarantees": [
+          "The letters in jewels are all different.",
+          "Both strings hold 1 to 50 English letters."
+        ],
+        "examples": [
+          {
+            "input": "numJewelsInStones(jewels='aB', stones='aabB')",
+            "output": "3",
+            "explanation": "The 2 small a stones match. The small b does not match capital B. The 1 capital B stone matches, so 2 + 1 = 3 stones count."
+          },
+          {
+            "input": "numJewelsInStones(jewels='z', stones='ZZzz')",
+            "output": "2",
+            "explanation": "Only the two small z stones match; capital Z is a different kind."
+          },
+          {
+            "input": "numJewelsInStones(jewels='A', stones='aaa')",
+            "output": "0",
+            "explanation": "Capital A never appears among the stones, so nothing counts."
+          }
+        ]
+      }
+    },
+    {
+      "id": "hashbury-bramble-1832",
+      "order": 2,
+      "title": "Every Letter on the Sign",
+      "brief": "Check whether the printer's sign uses every small letter from a to z at least once.",
+      "learningGoal": "A set keeps one copy of each letter, so its size tells you how many different letters appeared.",
+      "signature": "class Solution:\n    def checkIfPangram(self, sentence: str) -> bool:",
+      "entrypoint": "Solution().checkIfPangram",
+      "starterCode": "class Solution:\n    def checkIfPangram(self, sentence: str) -> bool:\n        pass\n",
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "short-sign",
+            "input": {
+              "sentence": "aba"
+            },
+            "expected": false
+          },
+          {
+            "id": "fox",
+            "input": {
+              "sentence": "thequickbrownfoxjumpsoverthelazydog"
+            },
+            "expected": true
+          },
+          {
+            "id": "no-z",
+            "input": {
+              "sentence": "abcdefghijklmnopqrstuvwxy"
+            },
+            "expected": false
+          }
+        ],
+        "replayCaseId": "short-sign"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [
+          "hashbury-bramble-771"
+        ],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 15,
+        "gold": 5
+      },
+      "difficulty": 1,
+      "problem": {
+        "statement": "Return whether the text contains every small English letter from a to z.\n\nYou are given text made only of small English letters. A letter counts as present if it appears anywhere in the text.\nSeeing a letter again does not supply a different letter. Lots of copies of a cannot replace a missing b.\nCheck the supplied text for all 26 letters from a to z. You may not add missing letters or change the text.\nReturn `True` if every letter is present; return `False` if even one is missing.\n\nInspired by LeetCode 1832, Check if the Sentence Is Pangram; the wording here is our own.",
+        "gamifiedStatement": "Bramble holds up the sign. “The printer promised every letter; check that promise.”",
+        "inputs": [
+          "`sentence` is a string of 1 to 1000 small English letters, with no spaces or punctuation. Despite its name, it need not be a real sentence."
+        ],
+        "output": "Return one boolean: `True` means all 26 letters occur; `False` means some are missing. Do not return a count or the missing letters.",
+        "guarantees": [
+          "sentence holds 1 to 1000 small English letters and nothing else."
+        ],
+        "examples": [
+          {
+            "input": "checkIfPangram(sentence='aba')",
+            "output": "False",
+            "explanation": "The 3 letters are a, b, a. There are only 2 different letters, a and b, not all 26. The last a adds no new letter, so the answer is False."
+          },
+          {
+            "input": "checkIfPangram(sentence='thequickbrownfoxjumpsoverthelazydog')",
+            "output": "True",
+            "explanation": "Every letter from a to z appears at least once."
+          },
+          {
+            "input": "checkIfPangram(sentence='abcdefghijklmnopqrstuvwxy')",
+            "output": "False",
+            "explanation": "25 different letters: z is missing."
+          }
+        ]
+      }
+    },
+    {
+      "id": "hashbury-bramble-2351",
+      "order": 3,
+      "title": "The First Repeat",
+      "brief": "Read the stamp strip from the left and name the first letter to show up a second time.",
+      "learningGoal": "Remember the letters you have passed in a set and stop at the first one you meet again.",
+      "signature": "class Solution:\n    def repeatedCharacter(self, s: str) -> str:",
+      "entrypoint": "Solution().repeatedCharacter",
+      "starterCode": "class Solution:\n    def repeatedCharacter(self, s: str) -> str:\n        pass\n",
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "abba",
+            "input": {
+              "s": "abba"
+            },
+            "expected": "b"
+          },
+          {
+            "id": "pair",
+            "input": {
+              "s": "aa"
+            },
+            "expected": "a"
+          },
+          {
+            "id": "late-c",
+            "input": {
+              "s": "abccbaacz"
+            },
+            "expected": "c"
+          }
+        ],
+        "replayCaseId": "abba"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [
+          "hashbury-bramble-1832"
+        ],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 18,
+        "gold": 6
+      },
+      "difficulty": 2,
+      "problem": {
+        "statement": "Read left to right and return the letter whose second appearance happens first.\n\nRead the letters in their given order, starting at the left. At least one letter is guaranteed to appear again.\nA repeat needs an earlier copy at a different place. The letter you are reading cannot be its own earlier copy.\nStop as soon as the current letter has already appeared. Later letters cannot change which repeat happened first.\nReturn that one letter, not its position and not the first letter in the text.\n\nInspired by LeetCode 2351, First Letter to Appear Twice; the wording here is our own.",
+        "gamifiedStatement": "Bramble unrolls the stamp strip. “First repeat, please; the forgers are getting practice.”",
+        "inputs": [
+          "`s` is a string of 2 to 100 small English letters. At least one letter appears more than once."
+        ],
+        "output": "Return a string containing exactly one letter: the first to reach its second appearance. There is no no-repeat case to handle.",
+        "guarantees": [
+          "s holds 2 to 100 small English letters.",
+          "At least one letter appears twice."
+        ],
+        "examples": [
+          {
+            "input": "repeatedCharacter(s='abba')",
+            "output": "'b'",
+            "explanation": "Read a, then b: neither has appeared before. At position 2, counting from zero, b appears again. Return b before reaching the last a."
+          },
+          {
+            "input": "repeatedCharacter(s='aa')",
+            "output": "'a'",
+            "explanation": "The second a is the first repeat."
+          },
+          {
+            "input": "repeatedCharacter(s='abccbaacz')",
+            "output": "'c'",
+            "explanation": "c reaches its second copy at position 3, before b or a do."
+          }
+        ]
+      }
+    }
+  ],
+  "boss": {
+    "id": "boss-bramble-217",
+    "order": 4,
+    "title": "The Forged Tickets",
+    "brief": "Has any ticket serial come through Bramble's gate twice?",
+    "learningGoal": "Remember every serial you have seen in a set; a repeat is a serial that is already in it.",
+    "signature": "class Solution:\n    def containsDuplicate(self, nums: List[int]) -> bool:",
+    "entrypoint": "Solution().containsDuplicate",
+    "starterCode": "class Solution:\n    def containsDuplicate(self, nums: List[int]) -> bool:\n        pass\n",
+    "hints": [
+      {
+        "id": "h1",
+        "cost": "free"
+      },
+      {
+        "id": "h2",
+        "cost": "free"
+      },
+      {
+        "id": "h3",
+        "cost": "free"
+      }
+    ],
+    "tests": {
+      "run": [
+        {
+          "id": "forged-four",
+          "input": {
+            "nums": [
+              4,
+              7,
+              4
+            ]
+          },
+          "expected": true
+        },
+        {
+          "id": "all-different",
+          "input": {
+            "nums": [
+              1,
+              2,
+              3
+            ]
+          },
+          "expected": false
+        },
+        {
+          "id": "negative-twins",
+          "input": {
+            "nums": [
+              -5,
+              0,
+              9,
+              -5
+            ]
+          },
+          "expected": true
+        }
+      ],
+      "replayCaseId": "forged-four"
+    },
+    "budget": {
+      "enabled": false
+    },
+    "unlock": {
+      "requiresQuestIds": [
+        "hashbury-bramble-771",
+        "hashbury-bramble-1832",
+        "hashbury-bramble-2351"
+      ],
+      "requiresPassed": true
+    },
+    "rewards": {
+      "xp": 105,
+      "gold": 35,
+      "shards": 1
+    },
+    "difficulty": 3,
+    "problem": {
+      "statement": "Return whether any number appears more than once in the list.\n\nEach place in the list holds one ticket number. Two different tickets may carry the same number.\nA repeat means equal numbers on different tickets. Comparing a ticket with itself does not count.\nStop once you find a repeat and answer `True`. If you reach the end without a repeat, answer `False`.\nThe queue can be very long. Comparing every ticket with every other ticket is too slow for Submit; remember numbers you have already seen instead.\n\nInspired by LeetCode 217, Contains Duplicate; the wording here is our own.",
+      "gamifiedStatement": "Bramble squints at the queue. “Forged tickets, forged moustaches; check the numbers.”",
+      "inputs": [
+        "`nums` is a list of 1 to 100,000 integers. Each integer is from -1,000,000,000 to 1,000,000,000 and labels one ticket."
+      ],
+      "output": "Return a `bool`: `True` means a number repeats; `False` means all numbers are different. Do not return the repeated number or its position.",
+      "guarantees": [
+        "nums holds 1 to 100,000 integers from -1,000,000,000 to 1,000,000,000.",
+        "Submit includes a queue of 10,000 tickets, so comparing every pair runs out of time."
+      ],
+      "examples": [
+        {
+          "input": "containsDuplicate(nums=[4, 7, 4])",
+          "output": "True",
+          "explanation": "The first 4 is new, and 7 is new. The last 4 matches the earlier 4 on a different ticket, so the answer is `True`."
+        },
+        {
+          "input": "containsDuplicate(nums=[1, 2, 3])",
+          "output": "False",
+          "explanation": "No serial repeats."
+        },
+        {
+          "input": "containsDuplicate(nums=[-5, 0, 9, -5])",
+          "output": "True",
+          "explanation": "-5 appears at positions 0 and 3."
+        }
+      ]
+    }
+  },
+  "review": {
+    "enabled": true,
+    "defaultSchedule": [
+      1,
+      3,
+      7,
+      14,
+      30
+    ],
+    "variants": [],
+    "rules": {
+      "failedReviewIntervalDays": 1,
+      "solutionAssistedIntervalDays": 1,
+      "heavyHintMaxIntervalDays": 3,
+      "snoozeAllowed": true
+    }
+  },
+  "rewards": {
+    "questline": {
+      "xp": 150,
+      "gold": 50,
+      "questShare": 0.3
+    },
+    "skill": {
+      "id": "arrays-hashing",
+      "name": "Arrays & Hashing"
+    },
+    "xp": {
+      "solutionAssistedMultiplier": 0.5
+    },
+    "currency": {
+      "gold": {
+        "name": "Gold"
+      },
+      "shards": {
+        "name": "Shards",
+        "bossOnly": true
+      },
+      "shopEnabled": false
+    }
+  },
+  "validation": {
+    "referenceMustPass": true,
+    "linearScanShouldFailBudget": false,
+    "requiredOutcomeFixtures": [
+      "passed",
+      "wrong_answer",
+      "compile_error",
+      "runtime_error",
+      "loop_guard",
+      "off_end_read"
+    ],
+    "maxTimelineEvents": 3000,
+    "originalTextChecklist": {
+      "noCopiedProblemStatement": true,
+      "originalStory": true,
+      "noRealGameCharactersArtLogosMapsOrUi": true
+    },
+    "visualQualityChecklist": {
+      "lineMovementVisible": true,
+      "pointerMovementVisible": true,
+      "sceneMetaphorOriginal": true,
+      "outcomeVisualsDistinct": true
+    }
+  }
+}

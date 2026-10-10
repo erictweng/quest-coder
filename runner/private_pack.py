@@ -76,6 +76,13 @@ ALLOWED_PACKS: dict[str, frozenset[str]] = {
         "goblin-digits-divide",
         "boss-shrinking-spell",
     }),
+    # Hashbury errand 1 (preview until Eric's playtest; docs/HASHBURY.md).
+    "hashbury-bramble": frozenset({
+        "hashbury-bramble-771",
+        "hashbury-bramble-1832",
+        "hashbury-bramble-2351",
+        "boss-bramble-217",
+    }),
 }
 
 

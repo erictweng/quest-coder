@@ -7,8 +7,9 @@ import pickyDragon from "../content/server/tutorial-island-picky-dragon.json";
 import wobblesworth from "../content/server/tutorial-island-wobblesworth.json";
 import masquerade from "../content/server/tutorial-island-masquerade.json";
 import numerologyGoblin from "../content/server/tutorial-island-numerology-goblin.json";
+import hashburyBramble from "../content/server/hashbury-bramble.json";
 import type { GradingContract } from "./grading";
-import { missingRequirements, registryProblems, requiredQuestIds, type HashburyPackLike } from "./hashbury-errands";
+import { errandNumber, missingRequirements, registryProblems, requiredQuestIds, type HashburyPackLike } from "./hashbury-errands";
 import { hintsSeen, solutionSeen, type ServerOwnedProgress } from "./progress";
 import { PACK_CHALLENGE_IDS } from "./run-contract";
 
@@ -56,7 +57,7 @@ export type QuestChallenge = {
 };
 
 /** Server-side packs, same regions and order as lib/public-packs.ts (Hashbury errand packs go last, in errand order). */
-const SERVER_PACKS: QuestPack[] = [forestOfPatience, spunVault, royalJoust, pickyDragon, wobblesworth, masquerade, numerologyGoblin];
+const SERVER_PACKS: QuestPack[] = [forestOfPatience, spunVault, royalJoust, pickyDragon, wobblesworth, masquerade, numerologyGoblin, hashburyBramble];
 
 /**
  * Test-only packs (e2e/API tests): every `*.json` server pack in the absolute folder(s) this variable names (several
@@ -79,9 +80,19 @@ export function loadTestPacks(dirs: string | undefined = process.env[TEST_PACKS_
     }
     if (Object.hasOwn(PACK_CHALLENGE_IDS, pack.slug)) throw new Error(`test pack ${pack.slug} collides with a registered pack`);
   }
-  const problems = registryProblems([...SERVER_PACKS, ...packs] as unknown as HashburyPackLike[]);
+  const problems = registryProblems([...shadowedBy(packs), ...packs] as unknown as HashburyPackLike[]);
   if (problems.length) throw new Error(`test packs: ${problems.join("; ")}`);
   return packs;
+}
+
+/**
+ * The registered packs a test server keeps beside its test packs: a test errand (hashbury n) stands in for the
+ * registered errand with the same n, so the fixture errands (n = 1, 2) keep their own chain on a test server. Without
+ * test packs nothing is dropped.
+ */
+function shadowedBy(test: readonly QuestPack[]): QuestPack[] {
+  const taken = new Set(test.map((pack) => errandNumber(pack)).filter((n) => n !== null));
+  return SERVER_PACKS.filter((pack) => !taken.has(errandNumber(pack) as number));
 }
 
 type Registry = { packs: QuestPack[]; bySlug: Map<string, QuestPack>; test: QuestPack[] };
@@ -90,7 +101,7 @@ let cache: Registry | null = null;
 function registry(): Registry {
   if (!cache) {
     const test = loadTestPacks();
-    const packs = [...SERVER_PACKS, ...test];
+    const packs = [...shadowedBy(test), ...test];
     cache = { packs, bySlug: new Map(packs.map((pack) => [pack.slug, pack])), test };
   }
   return cache;

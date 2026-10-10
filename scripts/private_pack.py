@@ -652,14 +652,17 @@ def generated_pack(slug: str = FOREST_SLUG) -> dict:
         raise SystemExit(f"no hidden-case generator for {slug}; add scripts/hidden_cases/{slug.replace('-', '_')}.py")
     pack = skeleton_pack(public_server)
     public_runs = {challenge["id"]: challenge["tests"]["run"] for challenge in [*public_server["quests"], public_server["boss"]]}
+    public_replay = {challenge["id"]: challenge["tests"].get("replayCaseId") for challenge in [*public_server["quests"], public_server["boss"]]}
     rng = secrets.SystemRandom()
     for challenge in pack["challenges"]:
         run_cases = [{"id": case["id"], "input": case["input"], "expected": case["expected"]} for case in public_runs[challenge["id"]]]
+        replay = public_replay[challenge["id"]]
         challenge["tests"] = {
             "run": run_cases,
             "submit": [*run_cases, *generator(challenge["id"], [case["input"] for case in run_cases], rng)],
-            # Replay details are returned to the browser, so the replay must be a public case.
-            "replayCaseId": run_cases[-1]["id"],
+            # Replay details are returned to the browser, so the replay must be a public case: the server pack's
+            # replayCaseId (the last Run case in the older regions; the card example, the first, in Hashbury errands).
+            "replayCaseId": replay if replay in {case["id"] for case in run_cases} else run_cases[-1]["id"],
         }
     return pack
 

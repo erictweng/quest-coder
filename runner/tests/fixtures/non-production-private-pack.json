@@ -3020,6 +3020,276 @@
     },
     {
       "schemaVersion": "quest-private-pack.v1",
+      "slug": "hashbury-bramble",
+      "runtime": {
+        "timeLimitMs": 2000,
+        "timelineEventCap": 3000
+      },
+      "challenges": [
+        {
+          "id": "hashbury-bramble-771",
+          "entrypoint": "Solution().numJewelsInStones",
+          "budget": {
+            "enabled": false
+          },
+          "signature": "class Solution:\n    def numJewelsInStones(self, jewels: str, stones: str) -> int:",
+          "tests": {
+            "run": [
+              {
+                "id": "prize-tray",
+                "input": {
+                  "jewels": "aB",
+                  "stones": "aabB"
+                },
+                "expected": 3
+              },
+              {
+                "id": "capitals-differ",
+                "input": {
+                  "jewels": "z",
+                  "stones": "ZZzz"
+                },
+                "expected": 2
+              },
+              {
+                "id": "no-jewels",
+                "input": {
+                  "jewels": "A",
+                  "stones": "aaa"
+                },
+                "expected": 0
+              }
+            ],
+            "submit": [
+              {
+                "id": "prize-tray",
+                "input": {
+                  "jewels": "aB",
+                  "stones": "aabB"
+                },
+                "expected": 3
+              },
+              {
+                "id": "capitals-differ",
+                "input": {
+                  "jewels": "z",
+                  "stones": "ZZzz"
+                },
+                "expected": 2
+              },
+              {
+                "id": "no-jewels",
+                "input": {
+                  "jewels": "A",
+                  "stones": "aaa"
+                },
+                "expected": 0
+              }
+            ],
+            "replayCaseId": "prize-tray"
+          }
+        },
+        {
+          "id": "hashbury-bramble-1832",
+          "entrypoint": "Solution().checkIfPangram",
+          "budget": {
+            "enabled": false
+          },
+          "signature": "class Solution:\n    def checkIfPangram(self, sentence: str) -> bool:",
+          "tests": {
+            "run": [
+              {
+                "id": "short-sign",
+                "input": {
+                  "sentence": "aba"
+                },
+                "expected": false
+              },
+              {
+                "id": "fox",
+                "input": {
+                  "sentence": "thequickbrownfoxjumpsoverthelazydog"
+                },
+                "expected": true
+              },
+              {
+                "id": "no-z",
+                "input": {
+                  "sentence": "abcdefghijklmnopqrstuvwxy"
+                },
+                "expected": false
+              }
+            ],
+            "submit": [
+              {
+                "id": "short-sign",
+                "input": {
+                  "sentence": "aba"
+                },
+                "expected": false
+              },
+              {
+                "id": "fox",
+                "input": {
+                  "sentence": "thequickbrownfoxjumpsoverthelazydog"
+                },
+                "expected": true
+              },
+              {
+                "id": "no-z",
+                "input": {
+                  "sentence": "abcdefghijklmnopqrstuvwxy"
+                },
+                "expected": false
+              }
+            ],
+            "replayCaseId": "short-sign"
+          }
+        },
+        {
+          "id": "hashbury-bramble-2351",
+          "entrypoint": "Solution().repeatedCharacter",
+          "budget": {
+            "enabled": false
+          },
+          "signature": "class Solution:\n    def repeatedCharacter(self, s: str) -> str:",
+          "tests": {
+            "run": [
+              {
+                "id": "abba",
+                "input": {
+                  "s": "abba"
+                },
+                "expected": "b"
+              },
+              {
+                "id": "pair",
+                "input": {
+                  "s": "aa"
+                },
+                "expected": "a"
+              },
+              {
+                "id": "late-c",
+                "input": {
+                  "s": "abccbaacz"
+                },
+                "expected": "c"
+              }
+            ],
+            "submit": [
+              {
+                "id": "abba",
+                "input": {
+                  "s": "abba"
+                },
+                "expected": "b"
+              },
+              {
+                "id": "pair",
+                "input": {
+                  "s": "aa"
+                },
+                "expected": "a"
+              },
+              {
+                "id": "late-c",
+                "input": {
+                  "s": "abccbaacz"
+                },
+                "expected": "c"
+              }
+            ],
+            "replayCaseId": "abba"
+          }
+        },
+        {
+          "id": "boss-bramble-217",
+          "entrypoint": "Solution().containsDuplicate",
+          "budget": {
+            "enabled": false
+          },
+          "signature": "class Solution:\n    def containsDuplicate(self, nums: List[int]) -> bool:",
+          "tests": {
+            "run": [
+              {
+                "id": "forged-four",
+                "input": {
+                  "nums": [
+                    4,
+                    7,
+                    4
+                  ]
+                },
+                "expected": true
+              },
+              {
+                "id": "all-different",
+                "input": {
+                  "nums": [
+                    1,
+                    2,
+                    3
+                  ]
+                },
+                "expected": false
+              },
+              {
+                "id": "negative-twins",
+                "input": {
+                  "nums": [
+                    -5,
+                    0,
+                    9,
+                    -5
+                  ]
+                },
+                "expected": true
+              }
+            ],
+            "submit": [
+              {
+                "id": "forged-four",
+                "input": {
+                  "nums": [
+                    4,
+                    7,
+                    4
+                  ]
+                },
+                "expected": true
+              },
+              {
+                "id": "all-different",
+                "input": {
+                  "nums": [
+                    1,
+                    2,
+                    3
+                  ]
+                },
+                "expected": false
+              },
+              {
+                "id": "negative-twins",
+                "input": {
+                  "nums": [
+                    -5,
+                    0,
+                    9,
+                    -5
+                  ]
+                },
+                "expected": true
+              }
+            ],
+            "replayCaseId": "forged-four"
+          }
+        }
+      ]
+    },
+    {
+      "schemaVersion": "quest-private-pack.v1",
       "slug": "hashbury-fixture",
       "runtime": {
         "timeLimitMs": 2000,
