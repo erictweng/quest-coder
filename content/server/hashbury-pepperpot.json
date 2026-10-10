@@ -1,0 +1,634 @@
+{
+  "schemaVersion": "quest-pack.v0",
+  "id": "hashbury-pepperpot",
+  "slug": "hashbury-pepperpot",
+  "title": "The Soup Without One Spice",
+  "status": "preview",
+  "hashbury": {
+    "n": 7
+  },
+  "metadata": {
+    "displayName": "Product of Array Except Self",
+    "shortDescription": "Cook with Chef Pepperpot's numbers: the sign of a product, running totals, a balanced shelf, and a soup without one spice.",
+    "difficulty": "medium",
+    "sourceInspiredBy": "Product of Array Except Self",
+    "originalTextConfirmed": true,
+    "authors": [
+      "Eric Weng",
+      "Hermes"
+    ],
+    "createdAt": "2026-10-10T00:00:00.000Z",
+    "updatedAt": "2026-10-10T00:00:00.000Z",
+    "category": "Arrays & Hashing",
+    "topic": "Arrays & Hashing"
+  },
+  "story": {
+    "worldName": "Hashbury · Chef Pepperpot",
+    "premise": "Chef Pepperpot runs the Gilded Ladle in Lane 3. Every spice jar has a strength, and the chef wants to know how strong the soup would be without each one. You can't un-mix a pot, so no dividing.",
+    "playerRole": "Hashbury's new clerk",
+    "dataMetaphor": "spice strengths in jars",
+    "guide": "Chef Pepperpot",
+    "victoryText": "Every jar has its answer and nothing was divided. Pepperpot ladles his brass plate onto your key.",
+    "failureText": "The soup tastes wrong. Replay the shelf and check what you carried from each side."
+  },
+  "concepts": [
+    "arrays_hashing",
+    "prefix_sums",
+    "prefix_products",
+    "running_totals"
+  ],
+  "runtime": {
+    "language": "python",
+    "signature": "class Solution:\n    def productExceptSelf(self, nums: list[int]) -> list[int]:",
+    "entrypoint": "Solution().productExceptSelf",
+    "importsAllowed": [],
+    "timeLimitMs": 2000,
+    "timelineEventCap": 3000
+  },
+  "scene": {
+    "type": "array",
+    "renderer": "hashbury-scene-v1",
+    "smallInputMode": "hashbury",
+    "visualTokens": {
+      "read": "look",
+      "target": "answer",
+      "node": "cubby"
+    },
+    "trackedVariables": [
+      "out",
+      "totals",
+      "running",
+      "left",
+      "right",
+      "total",
+      "sign",
+      "nums"
+    ],
+    "outcomeVisuals": {
+      "passed": "plate_polished",
+      "wrong_answer": "wrong_cubby",
+      "compile_error": "smudged_ledger",
+      "runtime_error": "dropped_parcel",
+      "over_budget": "town_clock_strikes",
+      "loop_guard": "lost_in_the_lanes",
+      "off_end_read": "past_the_town_wall"
+    }
+  },
+  "quests": [
+    {
+      "id": "hashbury-pepperpot-1822",
+      "order": 1,
+      "title": "Which Way Does the Taste Point?",
+      "brief": "Say whether the product of all the spice strengths is positive, negative or zero, without the product itself.",
+      "learningGoal": "Track only what decides the sign: a zero ends it, and each negative flips it.",
+      "signature": "class Solution:\n    def arraySign(self, nums: list[int]) -> int:",
+      "entrypoint": "Solution().arraySign",
+      "starterCode": "class Solution:\n    def arraySign(self, nums: list[int]) -> int:\n        pass\n",
+      "hints": [
+        {
+          "id": "h1",
+          "text": "Does the size of a factor change the sign of the product, or only whether it is negative or zero?",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "Start with sign = 1. A zero means the answer is 0 straight away; a negative factor flips sign.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "if x == 0: return 0; if x < 0: sign = -sign. Return sign at the end.",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "class Solution:\n    def arraySign(self, nums: list[int]) -> int:\n        sign = 1\n        for strength in nums:\n            if strength == 0:\n                return 0\n            if strength < 0:\n                sign = -sign\n        return sign\n",
+        "explanation": "A product's sign depends only on whether a factor is zero and how many factors are negative. A zero settles the answer at once; otherwise every negative flips the sign and two flips cancel. The huge product is never built.",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(1)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "two-negatives",
+            "input": {
+              "nums": [
+                -2,
+                3,
+                -4
+              ]
+            },
+            "expected": 1
+          },
+          {
+            "id": "zero",
+            "input": {
+              "nums": [
+                0,
+                -1
+              ]
+            },
+            "expected": 0
+          },
+          {
+            "id": "one-negative",
+            "input": {
+              "nums": [
+                -1
+              ]
+            },
+            "expected": -1
+          }
+        ],
+        "replayCaseId": "two-negatives"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 25,
+        "gold": 8
+      },
+      "difficulty": 2,
+      "problem": {
+        "statement": "Say whether multiplying all the given numbers would give a positive number, a negative number, or zero. Return only its sign, not the big product.\n\nUse every number in the given list as a factor: the numbers are multiplied, not added.\nThe answer is 1 for a positive product, -1 for a negative product, and 0 for a zero product. The size of a nonzero product does not matter.\nA zero factor makes the whole product zero. Each negative factor flips the sign; two flips cancel.\nReturn one sign once it is settled: a zero settles it immediately; otherwise finish the list.\n\nInspired by LeetCode 1822, Sign of the Product of an Array; the wording here is our own.",
+        "gamifiedStatement": "Pepperpot taps the sign card. “Positive, negative or zero; spare me the enormous product.”",
+        "inputs": [
+          "`nums` is a list of 1 to 1000 integers, each from -100 to 100. Each number is a spice strength to multiply."
+        ],
+        "output": "One `int`: 1, -1, or 0. This is the sign, not the product and not a `bool`.",
+        "guarantees": [
+          "nums holds 1 to 1000 integers from -100 to 100.",
+          "Return 1, -1 or 0 as an int, not a bool."
+        ],
+        "examples": [
+          {
+            "input": "arraySign(nums=[-2, 3, -4])",
+            "output": "1",
+            "explanation": "Start with sign 1. Reading -2 flips it to -1; reading 3 leaves -1; reading -4 flips it back to 1. Return 1, not the full product."
+          },
+          {
+            "input": "arraySign(nums=[0, -1])",
+            "output": "0",
+            "explanation": "A zero factor makes the product zero."
+          },
+          {
+            "input": "arraySign(nums=[-1])",
+            "output": "-1",
+            "explanation": "One negative factor: the product is negative."
+          }
+        ]
+      }
+    },
+    {
+      "id": "hashbury-pepperpot-1480",
+      "order": 2,
+      "title": "The Ladle Tally",
+      "brief": "Write the kitchen tally after each change: the total from the start through every position.",
+      "learningGoal": "Carry a running total forward: each answer is the previous answer plus the number here.",
+      "signature": "class Solution:\n    def runningSum(self, nums: list[int]) -> list[int]:",
+      "entrypoint": "Solution().runningSum",
+      "starterCode": "class Solution:\n    def runningSum(self, nums: list[int]) -> list[int]:\n        pass\n",
+      "hints": [
+        {
+          "id": "h1",
+          "text": "Once you know the total up to the previous position, how do you get the next one?",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "Keep one running number. Add the current change to it, then record it.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "running += x; out.append(running) for every x.",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "class Solution:\n    def runningSum(self, nums: list[int]) -> list[int]:\n        totals = []\n        running = 0\n        for change in nums:\n            running += change\n            totals.append(running)\n        return totals\n",
+        "explanation": "Each total is the previous total plus the current change, so one pass carries the tally along and records it at every position, including the first.",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(n) for the answer"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "ladle",
+            "input": {
+              "nums": [
+                2,
+                -1,
+                3
+              ]
+            },
+            "expected": [
+              2,
+              1,
+              4
+            ]
+          },
+          {
+            "id": "single",
+            "input": {
+              "nums": [
+                5
+              ]
+            },
+            "expected": [
+              5
+            ]
+          },
+          {
+            "id": "zeros",
+            "input": {
+              "nums": [
+                0,
+                0,
+                -3
+              ]
+            },
+            "expected": [
+              0,
+              0,
+              -3
+            ]
+          }
+        ],
+        "replayCaseId": "ladle"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [
+          "hashbury-pepperpot-1822"
+        ],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 30,
+        "gold": 10
+      },
+      "difficulty": 2,
+      "problem": {
+        "statement": "Make a new list of totals. At each position, add all the numbers from the start through that position, including the number there.\n\nKeep the original order. There is one answer for each input number, so no position is skipped.\nEach answer includes its own number and all numbers before it. A negative number lowers the total; zero leaves it unchanged.\nStop after the last number and return the whole list of totals, not just the last total.\n\nInspired by LeetCode 1480, Running Sum of 1d Array; the wording here is our own.",
+        "gamifiedStatement": "Pepperpot hands over a ladle. “A running total; the ladle can do the running.”",
+        "inputs": [
+          "`nums` is a list of 1 to 1000 integers, each from -1000000 to 1000000. Each number is a change in a kitchen tally: positive adds, negative takes away, zero changes nothing."
+        ],
+        "output": "A `list[int]` with one running total per input number, not one final `int`.",
+        "guarantees": [
+          "nums holds 1 to 1000 integers from -1000000 to 1000000."
+        ],
+        "examples": [
+          {
+            "input": "runningSum(nums=[2, -1, 3])",
+            "output": "[2, 1, 4]",
+            "explanation": "Start at 0. Add 2 to get 2. Add -1 to get 1. Add 3 to get 4. The returned list is `2, 1, 4`, in that order."
+          },
+          {
+            "input": "runningSum(nums=[5])",
+            "output": "[5]",
+            "explanation": "One change: the total is that change."
+          },
+          {
+            "input": "runningSum(nums=[0, 0, -3])",
+            "output": "[0, 0, -3]",
+            "explanation": "Zero changes nothing until the -3."
+          }
+        ]
+      }
+    },
+    {
+      "id": "hashbury-pepperpot-724",
+      "order": 3,
+      "title": "The Balanced Serving Shelf",
+      "brief": "Find the first shelf position where the sum on its left equals the sum on its right.",
+      "learningGoal": "With the total known, the right side is total - left - nums[i]; one running left sum checks every position.",
+      "signature": "class Solution:\n    def pivotIndex(self, nums: list[int]) -> int:",
+      "entrypoint": "Solution().pivotIndex",
+      "starterCode": "class Solution:\n    def pivotIndex(self, nums: list[int]) -> int:\n        pass\n",
+      "hints": [
+        {
+          "id": "h1",
+          "text": "If you know the sum of the whole shelf and the sum to the left of position i, what is the sum to its right?",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "Compute the total once. Walk left to right keeping left = the sum before position i.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "If left == total - left - nums[i], return i; then left += nums[i]. Return -1 after the loop.",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "class Solution:\n    def pivotIndex(self, nums: list[int]) -> int:\n        total = sum(nums)\n        left = 0\n        for i, value in enumerate(nums):\n            if left == total - left - value:\n                return i\n            left += value\n        return -1\n",
+        "explanation": "The sum after position i is the total minus the left sum minus the number at i, so a single running left sum tests each position in O(1). Walking from the left returns the earliest balance; empty sides count as 0.",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(1)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "balanced-shelf",
+            "input": {
+              "nums": [
+                1,
+                2,
+                3,
+                3
+              ]
+            },
+            "expected": 2
+          },
+          {
+            "id": "first-place",
+            "input": {
+              "nums": [
+                2,
+                1,
+                -1
+              ]
+            },
+            "expected": 0
+          },
+          {
+            "id": "none",
+            "input": {
+              "nums": [
+                1,
+                2,
+                3
+              ]
+            },
+            "expected": -1
+          }
+        ],
+        "replayCaseId": "balanced-shelf"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [
+          "hashbury-pepperpot-1480"
+        ],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 35,
+        "gold": 12
+      },
+      "difficulty": 3,
+      "problem": {
+        "statement": "Find the first position in a list where the numbers before it add to the same total as the numbers after it. Leave out the number at that position.\n\nPositions start at 0. Keep the numbers in their given order, because moving them changes which side they are on.\nFor each possible position, compare the sum strictly before it with the sum strictly after it. The chosen number belongs to neither side. A side with no numbers totals 0.\nReturn the earliest position that balances. If you reach the end without a balance, return -1, meaning no such position.\n\nInspired by LeetCode 724, Find Pivot Index; the wording here is our own.",
+        "gamifiedStatement": "Pepperpot taps the shelf. “Equal totals on either side; the middle gets no vote.”",
+        "inputs": [
+          "`nums` is a list of 1 to 10,000 integers. Each integer is from -1,000 to 1,000. These are signed number labels, not physical weights."
+        ],
+        "output": "Return one `int`: a position starting at zero, or -1 if none works. Do not return the number written at that position.",
+        "guarantees": [
+          "nums holds 1 to 10,000 integers from -1,000 to 1,000."
+        ],
+        "examples": [
+          {
+            "input": "pivotIndex(nums=[1, 2, 3, 3])",
+            "output": "2",
+            "explanation": "At position 0 the totals are 0 and 8. At position 1 they are 1 and 6. At position 2 they are 3 and 3: the left is 1 + 2, and the right is the last 3. Return 2, the first match."
+          },
+          {
+            "input": "pivotIndex(nums=[2, 1, -1])",
+            "output": "0",
+            "explanation": "Left of position 0 is empty (0); right is 1 + -1 = 0."
+          },
+          {
+            "input": "pivotIndex(nums=[1, 2, 3])",
+            "output": "-1",
+            "explanation": "No position balances, so -1."
+          }
+        ]
+      }
+    }
+  ],
+  "boss": {
+    "id": "boss-pepperpot-238",
+    "order": 4,
+    "title": "The Soup Without One Spice",
+    "brief": "For every jar, give the strength of the soup made from all the other jars, without dividing.",
+    "learningGoal": "Each answer is (product of everything to the left) × (product of everything to the right): two passes.",
+    "signature": "class Solution:\n    def productExceptSelf(self, nums: list[int]) -> list[int]:",
+    "entrypoint": "Solution().productExceptSelf",
+    "starterCode": "class Solution:\n    def productExceptSelf(self, nums: list[int]) -> list[int]:\n        pass\n",
+    "hints": [
+      {
+        "id": "h1",
+        "text": "Without division, what two products together make \"everything except jar i\"?",
+        "cost": "free"
+      },
+      {
+        "id": "h2",
+        "text": "Make one pass from the left storing the product before each jar, then one pass from the right multiplying in the product after it.",
+        "cost": "free"
+      },
+      {
+        "id": "h3",
+        "text": "out[i] = left before i; then walk back with right = 1: out[i] *= right; right *= nums[i].",
+        "cost": "free"
+      }
+    ],
+    "solution": {
+      "code": "class Solution:\n    def productExceptSelf(self, nums: list[int]) -> list[int]:\n        out = [1] * len(nums)\n        left = 1\n        for i in range(len(nums)):\n            out[i] = left\n            left *= nums[i]\n        right = 1\n        for i in range(len(nums) - 1, -1, -1):\n            out[i] *= right\n            right *= nums[i]\n        return out\n",
+      "explanation": "Everything except jar i is the jars before it times the jars after it. The first pass stores each prefix product, the second multiplies in each suffix product, so no jar is ever divided out and zeros need no special case. Two passes instead of one multiplication per jar.",
+      "complexity": {
+        "time": "O(n)",
+        "space": "O(1) besides the answer"
+      }
+    },
+    "tests": {
+      "run": [
+        {
+          "id": "three-jars",
+          "input": {
+            "nums": [
+              2,
+              3,
+              4
+            ]
+          },
+          "expected": [
+            12,
+            8,
+            6
+          ]
+        },
+        {
+          "id": "zero-and-five",
+          "input": {
+            "nums": [
+              0,
+              5
+            ]
+          },
+          "expected": [
+            5,
+            0
+          ]
+        },
+        {
+          "id": "one-zero",
+          "input": {
+            "nums": [
+              -1,
+              1,
+              0,
+              -3,
+              3
+            ]
+          },
+          "expected": [
+            0,
+            0,
+            9,
+            0,
+            0
+          ]
+        }
+      ],
+      "replayCaseId": "three-jars"
+    },
+    "budget": {
+      "enabled": false
+    },
+    "unlock": {
+      "requiresQuestIds": [
+        "hashbury-pepperpot-1822",
+        "hashbury-pepperpot-1480",
+        "hashbury-pepperpot-724"
+      ],
+      "requiresPassed": true
+    },
+    "rewards": {
+      "xp": 210,
+      "gold": 70,
+      "shards": 1
+    },
+    "difficulty": 3,
+    "problem": {
+      "statement": "For every position, multiply all the numbers except the one at that position. Return those answers in the same position order.\n\nMake one answer for each jar. Leave out only that jar, not every jar with the same number, because each position is a separate spice.\nMultiply the remaining numbers. Zero makes a product zero; a negative number changes its sign. Keep each answer at the position of the jar you left out.\nDo not divide: `/`, `//`, `/=` and `//=` are blocked before Run or Submit. A slash in a comment or string is fine. A blocked request uses no attempt.\nStop when every position has an answer. There can be 100,000 jars: starting a fresh full multiplication for every jar is too slow. Reuse work instead.\n\nInspired by LeetCode 238, Product of Array Except Self; the wording here is our own.",
+      "gamifiedStatement": "Pepperpot waves an apron. “You’ve made it; no dividing, I’ve only just repaired the ceiling.”",
+      "inputs": [
+        "`nums` is a list of 2 to 100,000 integers, each from -30 to 30. One number is the pretend strength of one spice jar. All prefix products, suffix products and required answers fit in a signed 32-bit integer."
+      ],
+      "output": "Return a `list[int]` with one product per input position, in the same order. Return strengths, not jar positions. Extra helper lists are allowed.",
+      "guarantees": [
+        "nums holds 2 to 100,000 integers from -30 to 30.",
+        "Every prefix product, suffix product and answer fits in a signed 32-bit integer.",
+        "Code with /, //, /= or //= is blocked before it runs.",
+        "Submit includes 100,000 jars, so a fresh multiplication for every jar runs out of time."
+      ],
+      "examples": [
+        {
+          "input": "productExceptSelf(nums=[2, 3, 4])",
+          "output": "[12, 8, 6]",
+          "explanation": "Leave out 2: 3 × 4 = 12. Leave out 3: 2 × 4 = 8. Leave out 4: 2 × 3 = 6. Return the strengths 12, 8, 6 in that order."
+        },
+        {
+          "input": "productExceptSelf(nums=[0, 5])",
+          "output": "[5, 0]",
+          "explanation": "Leaving out the zero gives 5; leaving out the 5 gives 0."
+        },
+        {
+          "input": "productExceptSelf(nums=[-1, 1, 0, -3, 3])",
+          "output": "[0, 0, 9, 0, 0]",
+          "explanation": "Only the zero's own answer avoids the zero: -1 × 1 × -3 × 3 = 9."
+        }
+      ]
+    },
+    "grading": {
+      "forbid": [
+        "division"
+      ]
+    }
+  },
+  "review": {
+    "enabled": true,
+    "defaultSchedule": [
+      1,
+      3,
+      7,
+      14,
+      30
+    ],
+    "variants": [],
+    "rules": {
+      "failedReviewIntervalDays": 1,
+      "solutionAssistedIntervalDays": 1,
+      "heavyHintMaxIntervalDays": 3,
+      "snoozeAllowed": true
+    }
+  },
+  "rewards": {
+    "questline": {
+      "xp": 300,
+      "gold": 100,
+      "questShare": 0.3
+    },
+    "skill": {
+      "id": "arrays-hashing",
+      "name": "Arrays & Hashing"
+    },
+    "xp": {
+      "solutionAssistedMultiplier": 0.5
+    },
+    "currency": {
+      "gold": {
+        "name": "Gold"
+      },
+      "shards": {
+        "name": "Shards",
+        "bossOnly": true
+      },
+      "shopEnabled": false
+    }
+  },
+  "validation": {
+    "referenceMustPass": true,
+    "linearScanShouldFailBudget": false,
+    "requiredOutcomeFixtures": [
+      "passed",
+      "wrong_answer",
+      "compile_error",
+      "runtime_error",
+      "loop_guard",
+      "off_end_read"
+    ],
+    "maxTimelineEvents": 3000,
+    "originalTextChecklist": {
+      "noCopiedProblemStatement": true,
+      "originalStory": true,
+      "noRealGameCharactersArtLogosMapsOrUi": true
+    },
+    "visualQualityChecklist": {
+      "lineMovementVisible": true,
+      "pointerMovementVisible": true,
+      "sceneMetaphorOriginal": true,
+      "outcomeVisualsDistinct": true
+    }
+  }
+}

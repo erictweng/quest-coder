@@ -116,6 +116,13 @@ ALLOWED_PACKS: dict[str, frozenset[str]] = {
         "hashbury-coo-1309",
         "boss-coo-271",
     }),
+    # Hashbury errand 7 (preview until Eric's playtest; docs/HASHBURY.md).
+    "hashbury-pepperpot": frozenset({
+        "hashbury-pepperpot-1822",
+        "hashbury-pepperpot-1480",
+        "hashbury-pepperpot-724",
+        "boss-pepperpot-238",
+    }),
 }
 
 

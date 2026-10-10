@@ -18,8 +18,9 @@ import hashburyPennywhistle from "../content/public/hashbury-pennywhistle.json";
 import hashburyQuill from "../content/public/hashbury-quill.json";
 import hashburyMarta from "../content/public/hashbury-marta.json";
 import hashburyCoo from "../content/public/hashbury-coo.json";
+import hashburyPepperpot from "../content/public/hashbury-pepperpot.json";
 
-export const PUBLIC_PACKS = [forestOfPatience, spunVault, royalJoust, pickyDragon, wobblesworth, masquerade, numerologyGoblin, hashburyBramble, hashburyFizzwick, hashburyPennywhistle, hashburyQuill, hashburyMarta, hashburyCoo] as const;
+export const PUBLIC_PACKS = [forestOfPatience, spunVault, royalJoust, pickyDragon, wobblesworth, masquerade, numerologyGoblin, hashburyBramble, hashburyFizzwick, hashburyPennywhistle, hashburyQuill, hashburyMarta, hashburyCoo, hashburyPepperpot] as const;
 
 /** Regions players can see. A pack with status "preview" can be run through the API (for tests) but isn't shown yet. */
 export const RELEASED_PACKS = PUBLIC_PACKS.filter((pack) => pack.status !== "preview");
