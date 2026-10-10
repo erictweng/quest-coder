@@ -6463,6 +6463,251 @@
     },
     {
       "schemaVersion": "quest-private-pack.v1",
+      "slug": "hashbury-ned",
+      "runtime": {
+        "timeLimitMs": 2000,
+        "timelineEventCap": 3000
+      },
+      "challenges": [
+        {
+          "id": "hashbury-ned-485",
+          "entrypoint": "Solution().findMaxConsecutiveOnes",
+          "budget": {
+            "enabled": false
+          },
+          "signature": "class Solution:\n    def findMaxConsecutiveOnes(self, nums: List[int]) -> int:",
+          "tests": {
+            "run": [
+              {
+                "id": "landing-lights",
+                "input": {
+                  "nums": [
+                    1,
+                    1,
+                    0,
+                    1
+                  ]
+                },
+                "expected": 2
+              },
+              {
+                "id": "all-dark",
+                "input": {
+                  "nums": [
+                    0
+                  ]
+                },
+                "expected": 0
+              },
+              {
+                "id": "bright-end",
+                "input": {
+                  "nums": [
+                    0,
+                    1,
+                    1,
+                    1
+                  ]
+                },
+                "expected": 3
+              }
+            ],
+            "submit": [
+              {
+                "id": "landing-lights",
+                "input": {
+                  "nums": [
+                    1,
+                    1,
+                    0,
+                    1
+                  ]
+                },
+                "expected": 2
+              },
+              {
+                "id": "all-dark",
+                "input": {
+                  "nums": [
+                    0
+                  ]
+                },
+                "expected": 0
+              },
+              {
+                "id": "bright-end",
+                "input": {
+                  "nums": [
+                    0,
+                    1,
+                    1,
+                    1
+                  ]
+                },
+                "expected": 3
+              }
+            ],
+            "replayCaseId": "landing-lights"
+          }
+        },
+        {
+          "id": "hashbury-ned-268",
+          "entrypoint": "Solution().missingNumber",
+          "budget": {
+            "enabled": false
+          },
+          "signature": "class Solution:\n    def missingNumber(self, nums: List[int]) -> int:",
+          "tests": {
+            "run": [
+              {
+                "id": "peg-tin",
+                "input": {
+                  "nums": [
+                    3,
+                    0,
+                    1
+                  ]
+                },
+                "expected": 2
+              },
+              {
+                "id": "one-peg",
+                "input": {
+                  "nums": [
+                    0
+                  ]
+                },
+                "expected": 1
+              },
+              {
+                "id": "zero-missing",
+                "input": {
+                  "nums": [
+                    1
+                  ]
+                },
+                "expected": 0
+              }
+            ],
+            "submit": [
+              {
+                "id": "peg-tin",
+                "input": {
+                  "nums": [
+                    3,
+                    0,
+                    1
+                  ]
+                },
+                "expected": 2
+              },
+              {
+                "id": "one-peg",
+                "input": {
+                  "nums": [
+                    0
+                  ]
+                },
+                "expected": 1
+              },
+              {
+                "id": "zero-missing",
+                "input": {
+                  "nums": [
+                    1
+                  ]
+                },
+                "expected": 0
+              }
+            ],
+            "replayCaseId": "peg-tin"
+          }
+        },
+        {
+          "id": "boss-ned-128",
+          "entrypoint": "Solution().longestConsecutive",
+          "budget": {
+            "enabled": false
+          },
+          "signature": "class Solution:\n    def longestConsecutive(self, nums: List[int]) -> int:",
+          "tests": {
+            "run": [
+              {
+                "id": "flooded-stones",
+                "input": {
+                  "nums": [
+                    4,
+                    2,
+                    3,
+                    2,
+                    8
+                  ]
+                },
+                "expected": 3
+              },
+              {
+                "id": "empty-bank",
+                "input": {
+                  "nums": []
+                },
+                "expected": 0
+              },
+              {
+                "id": "below-zero",
+                "input": {
+                  "nums": [
+                    0,
+                    -1,
+                    1,
+                    1,
+                    5
+                  ]
+                },
+                "expected": 3
+              }
+            ],
+            "submit": [
+              {
+                "id": "flooded-stones",
+                "input": {
+                  "nums": [
+                    4,
+                    2,
+                    3,
+                    2,
+                    8
+                  ]
+                },
+                "expected": 3
+              },
+              {
+                "id": "empty-bank",
+                "input": {
+                  "nums": []
+                },
+                "expected": 0
+              },
+              {
+                "id": "below-zero",
+                "input": {
+                  "nums": [
+                    0,
+                    -1,
+                    1,
+                    1,
+                    5
+                  ]
+                },
+                "expected": 3
+              }
+            ],
+            "replayCaseId": "flooded-stones"
+          }
+        }
+      ]
+    },
+    {
+      "schemaVersion": "quest-private-pack.v1",
       "slug": "hashbury-fixture",
       "runtime": {
         "timeLimitMs": 2000,
