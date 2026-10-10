@@ -4359,6 +4359,383 @@
     },
     {
       "schemaVersion": "quest-private-pack.v1",
+      "slug": "hashbury-marta",
+      "runtime": {
+        "timeLimitMs": 2000,
+        "timelineEventCap": 3000
+      },
+      "challenges": [
+        {
+          "id": "hashbury-marta-169",
+          "entrypoint": "Solution().majorityElement",
+          "budget": {
+            "enabled": false
+          },
+          "signature": "class Solution:\n    def majorityElement(self, nums: list[int]) -> int:",
+          "tests": {
+            "run": [
+              {
+                "id": "lunch-vote",
+                "input": {
+                  "nums": [
+                    3,
+                    8,
+                    8,
+                    3,
+                    8
+                  ]
+                },
+                "expected": 8
+              },
+              {
+                "id": "one-vote",
+                "input": {
+                  "nums": [
+                    7
+                  ]
+                },
+                "expected": 7
+              },
+              {
+                "id": "negative-dish",
+                "input": {
+                  "nums": [
+                    -5,
+                    -5,
+                    2
+                  ]
+                },
+                "expected": -5
+              }
+            ],
+            "submit": [
+              {
+                "id": "lunch-vote",
+                "input": {
+                  "nums": [
+                    3,
+                    8,
+                    8,
+                    3,
+                    8
+                  ]
+                },
+                "expected": 8
+              },
+              {
+                "id": "one-vote",
+                "input": {
+                  "nums": [
+                    7
+                  ]
+                },
+                "expected": 7
+              },
+              {
+                "id": "negative-dish",
+                "input": {
+                  "nums": [
+                    -5,
+                    -5,
+                    2
+                  ]
+                },
+                "expected": -5
+              }
+            ],
+            "replayCaseId": "lunch-vote"
+          }
+        },
+        {
+          "id": "hashbury-marta-1051",
+          "entrypoint": "Solution().heightChecker",
+          "budget": {
+            "enabled": false
+          },
+          "signature": "class Solution:\n    def heightChecker(self, heights: list[int]) -> int:",
+          "tests": {
+            "run": [
+              {
+                "id": "photo-line",
+                "input": {
+                  "heights": [
+                    2,
+                    1,
+                    1,
+                    3
+                  ]
+                },
+                "expected": 2
+              },
+              {
+                "id": "in-order",
+                "input": {
+                  "heights": [
+                    1,
+                    2,
+                    3
+                  ]
+                },
+                "expected": 0
+              },
+              {
+                "id": "tall-first",
+                "input": {
+                  "heights": [
+                    5,
+                    1,
+                    2,
+                    3,
+                    4
+                  ]
+                },
+                "expected": 5
+              }
+            ],
+            "submit": [
+              {
+                "id": "photo-line",
+                "input": {
+                  "heights": [
+                    2,
+                    1,
+                    1,
+                    3
+                  ]
+                },
+                "expected": 2
+              },
+              {
+                "id": "in-order",
+                "input": {
+                  "heights": [
+                    1,
+                    2,
+                    3
+                  ]
+                },
+                "expected": 0
+              },
+              {
+                "id": "tall-first",
+                "input": {
+                  "heights": [
+                    5,
+                    1,
+                    2,
+                    3,
+                    4
+                  ]
+                },
+                "expected": 5
+              }
+            ],
+            "replayCaseId": "photo-line"
+          }
+        },
+        {
+          "id": "hashbury-marta-1207",
+          "entrypoint": "Solution().uniqueOccurrences",
+          "budget": {
+            "enabled": false
+          },
+          "signature": "class Solution:\n    def uniqueOccurrences(self, arr: list[int]) -> bool:",
+          "tests": {
+            "run": [
+              {
+                "id": "spike",
+                "input": {
+                  "arr": [
+                    6,
+                    6,
+                    1,
+                    8
+                  ]
+                },
+                "expected": false
+              },
+              {
+                "id": "all-different",
+                "input": {
+                  "arr": [
+                    1,
+                    2,
+                    2,
+                    1,
+                    1,
+                    3
+                  ]
+                },
+                "expected": true
+              },
+              {
+                "id": "one-dish",
+                "input": {
+                  "arr": [
+                    -1000
+                  ]
+                },
+                "expected": true
+              }
+            ],
+            "submit": [
+              {
+                "id": "spike",
+                "input": {
+                  "arr": [
+                    6,
+                    6,
+                    1,
+                    8
+                  ]
+                },
+                "expected": false
+              },
+              {
+                "id": "all-different",
+                "input": {
+                  "arr": [
+                    1,
+                    2,
+                    2,
+                    1,
+                    1,
+                    3
+                  ]
+                },
+                "expected": true
+              },
+              {
+                "id": "one-dish",
+                "input": {
+                  "arr": [
+                    -1000
+                  ]
+                },
+                "expected": true
+              }
+            ],
+            "replayCaseId": "spike"
+          }
+        },
+        {
+          "id": "boss-marta-347",
+          "entrypoint": "Solution().topKFrequent",
+          "budget": {
+            "enabled": false
+          },
+          "grading": {
+            "comparator": "unordered_distinct"
+          },
+          "signature": "class Solution:\n    def topKFrequent(self, nums: list[int], k: int) -> list[int]:",
+          "tests": {
+            "run": [
+              {
+                "id": "menu-board",
+                "input": {
+                  "nums": [
+                    4,
+                    4,
+                    2,
+                    4,
+                    2,
+                    9
+                  ],
+                  "k": 2
+                },
+                "expected": [
+                  4,
+                  2
+                ]
+              },
+              {
+                "id": "single",
+                "input": {
+                  "nums": [
+                    1
+                  ],
+                  "k": 1
+                },
+                "expected": [
+                  1
+                ]
+              },
+              {
+                "id": "three-dishes",
+                "input": {
+                  "nums": [
+                    -3,
+                    -3,
+                    0,
+                    0,
+                    0,
+                    10000
+                  ],
+                  "k": 2
+                },
+                "expected": [
+                  0,
+                  -3
+                ]
+              }
+            ],
+            "submit": [
+              {
+                "id": "menu-board",
+                "input": {
+                  "nums": [
+                    4,
+                    4,
+                    2,
+                    4,
+                    2,
+                    9
+                  ],
+                  "k": 2
+                },
+                "expected": [
+                  4,
+                  2
+                ]
+              },
+              {
+                "id": "single",
+                "input": {
+                  "nums": [
+                    1
+                  ],
+                  "k": 1
+                },
+                "expected": [
+                  1
+                ]
+              },
+              {
+                "id": "three-dishes",
+                "input": {
+                  "nums": [
+                    -3,
+                    -3,
+                    0,
+                    0,
+                    0,
+                    10000
+                  ],
+                  "k": 2
+                },
+                "expected": [
+                  0,
+                  -3
+                ]
+              }
+            ],
+            "replayCaseId": "menu-board"
+          }
+        }
+      ]
+    },
+    {
+      "schemaVersion": "quest-private-pack.v1",
       "slug": "hashbury-fixture",
       "runtime": {
         "timeLimitMs": 2000,
