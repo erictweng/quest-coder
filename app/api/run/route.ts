@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { findChallenge, loadQuestPack, missingPrerequisites, runChallengeIds } from "../../../lib/quests";
+import { findChallenge, loadQuestPack, runChallengeIds } from "../../../lib/quests";
+import { practiceState } from "../../../lib/progress-practice-server";
 import { applyAuthoritativeClear, creditPartyClear, grantPartyReward, readServerProgress, recordRunActivity, serverOwned, type RewardGrant } from "../../../lib/progress-store";
 import { getPartyStore } from "../../../lib/party-store";
 import { partyLockFor } from "../../../lib/party-lock-server";
@@ -38,13 +39,11 @@ export async function POST(request: Request) {
     const pack = loadQuestPack(payload.packSlug);
     const challenge = findChallenge(pack, payload.challengeId);
     const { cleared } = await readServerProgress(session.progressKey);
-    // Unlocks: the challenge's own requirements, the Hashbury errand chain and the Spun Vault switch (lib/quests.ts).
-    const missing = missingPrerequisites(pack, challenge, cleared);
-    // Party questline (C3): a claimed quest is playable even if it's locked in your own campaign (leader's world).
-    const isBoss = challenge.id === pack.boss.id;
+    // Unlocks (the challenge's own requirements, the Hashbury errand chain, the Spun Vault switch) and the party claim
+    // (C3: a claimed quest is played in the leader's world, so it isn't practice): lib/progress-practice-server.ts,
+    // the same answer /api/progress uses for hints and the solution.
+    const { missing, partyClaim } = await practiceState(session.progressKey, pack, challenge, cleared);
     const store = await getPartyStore();
-    const claim = isBoss ? null : await store.claimFor(session.progressKey, challenge.id).catch(() => null);
-    const partyClaim = claim && claim.region === pack.slug ? claim : null;
     // Party lock: a member of a running party questline may grade only what the party rule lets them open
     // (lib/party-lock.ts). The party boss itself is graded by /api/party/boss.
     const lock = await partyLockFor(store, session.progressKey, session.displayName, challenge.id);
@@ -109,7 +108,7 @@ export async function POST(request: Request) {
         skill: pack.rewards?.skill?.id,
         hintMultiplier: pack.rewards?.xp?.hintAssistedMultiplier,
         solutionMultiplier: pack.rewards?.xp?.solutionAssistedMultiplier,
-        review: isBoss && pack.review?.enabled ? { packSlug: pack.slug, topic: pack.concepts[0] ?? pack.title, schedule: pack.review.defaultSchedule } : undefined
+        review: challenge.id === pack.boss.id && pack.review?.enabled ? { packSlug: pack.slug, topic: pack.concepts[0] ?? pack.title, schedule: pack.review.defaultSchedule } : undefined
       };
       // Rewards are paid once per player and quest, ever (solo first clear or party reward); clears can repeat.
       const store = await getPartyStore();

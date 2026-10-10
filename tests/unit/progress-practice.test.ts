@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { creditPlan, practiceFields } from "../../lib/progress-practice.ts";
-import { emptyProgress, mergeClientProgress, recordHint, recordSolution } from "../../lib/progress.ts";
+import { creditPlan, practiceFields, practiceHintCount, withPracticeReveal, type HelpChallenge } from "../../lib/progress-practice.ts";
+import { applyClear, emptyProgress, mergeClientProgress, normalizeProgress, recordHint, recordSolution } from "../../lib/progress.ts";
 import { isPractice, missingRequirements, type HashburyPackLike } from "../../lib/hashbury-errands.ts";
 
 /**
@@ -87,4 +87,65 @@ test("/api/progress: help is open for locked questions and only reveals text; sa
   assert.deepEqual(merged.reviews, {});
   assert.deepEqual(merged.activeDays, {});
   assert.equal(merged.attempts["vault-keepers-ledger"].length, 1, "the attempt log is the player's own (client-owned, credits nothing)");
+});
+
+// ── round 3: help opened in practice is free ──────────────────────────────────────────────────────────────────────
+
+const ledger: HelpChallenge = { id: "vault-keepers-ledger", hints: [{ text: "h1" }, { text: "h2" }, { text: "h3" }], solution: { code: "SOLUTION" } };
+const ledgerClear = { challengeId: ledger.id, baseXp: 30, gold: 10, shards: 0, hintMultiplier: 0.8, solutionMultiplier: 0.5 };
+
+test("practice reveal → unlock → credited solve pays the FULL reward (the reveal is never stored)", () => {
+  const before = emptyProgress();
+  const stored = { hints: {}, solutions: {} };
+  const hints = withPracticeReveal(stored, ledger, { kind: "hint", count: 3 });
+  const sol = withPracticeReveal(stored, ledger, { kind: "solution" });
+  assert.deepEqual(hints.hints[ledger.id], ["h1", "h2", "h3"], "the text is shown");
+  assert.equal(sol.solutions[ledger.id], "SOLUTION");
+  // Nothing about the reveal is in progress: the multipliers' only inputs are untouched.
+  assert.deepEqual(before.hintsOpened, {});
+  assert.deepEqual(before.solutionOpened, {});
+  const { grant } = applyClear(before, ledgerClear);
+  assert.deepEqual({ xp: grant?.xp, gold: grant?.gold }, { xp: 30, gold: 10 }, "full reward after unlocking");
+});
+
+test("help opened while unlocked keeps today's multipliers", () => {
+  const withSolution = applyClear(recordSolution(emptyProgress(), ledger.id), ledgerClear).grant;
+  assert.deepEqual({ xp: withSolution?.xp, gold: withSolution?.gold }, { xp: 15, gold: 5 }, "solution-assisted: × 0.5");
+  const withHint = applyClear(recordHint(emptyProgress(), ledger.id, 3), ledgerClear).grant;
+  assert.deepEqual({ xp: withHint?.xp, gold: withHint?.gold }, { xp: 24, gold: 8 }, "hint-assisted: × 0.8");
+});
+
+test("practiceHintCount: one more than recorded by default, the browser's count when given, clamped to the hints", () => {
+  assert.equal(practiceHintCount(ledger, undefined, 0), 1);
+  assert.equal(practiceHintCount(ledger, undefined, 1), 2);
+  assert.equal(practiceHintCount(ledger, 2, 0), 2);
+  assert.equal(practiceHintCount(ledger, 99, 0), 3);
+  assert.equal(practiceHintCount(ledger, 0, 0), 1);
+  assert.equal(practiceHintCount(ledger, 1.5, 0), 1, "non-integers fall back to the default");
+  assert.equal(practiceHintCount({ id: "x", solution: { code: "" } }, 2, 0), 0, "no hints, nothing to reveal");
+  // A practice reveal never hides hints already recorded while the question was unlocked.
+  assert.deepEqual(withPracticeReveal({ hints: { [ledger.id]: ["h1", "h2"] }, solutions: {} }, ledger, { kind: "hint", count: 1 }).hints[ledger.id], ["h1", "h2"]);
+});
+
+test("stored progress is unchanged in shape: an old save (no practice data anywhere) still loads and pays in full", () => {
+  const old = normalizeProgress({ version: 7, cleared: { "patience-pip-nests": true }, hintsOpened: {}, solutionOpened: {}, rewards: { xp: 15, gold: 5, shards: 0, grants: [] }, savedCode: {} });
+  assert.equal(old.version, 7);
+  assert.deepEqual(old.cleared, { "patience-pip-nests": true });
+  assert.equal(old.rewards.xp, 15);
+  assert.ok(!Object.keys(old).some((key) => /practice/i.test(key)), "no new stored field (and no migration)");
+  assert.equal(applyClear(old, ledgerClear).grant?.xp, 30);
+});
+
+test("/api/progress decides practice at the moment of the reveal, before anything is recorded", () => {
+  const route = readFileSync("app/api/progress/route.ts", "utf8");
+  const decide = route.indexOf("practiceState(session.progressKey, found.pack, found.challenge, stored.cleared)");
+  assert.ok(decide > 0, "server truth from the stored progress");
+  for (const [action, record] of [["case \"open_hint\"", "recordHintOpened("], ["case \"open_solution\"", "recordSolutionOpened("]]) {
+    const at = route.indexOf(action);
+    const free = route.indexOf("if (free) return free;", at);
+    const write = route.indexOf(record, at);
+    assert.ok(at > 0 && free > at && write > free, `${action}: a practice reveal returns before ${record}`);
+  }
+  const run = readFileSync("app/api/run/route.ts", "utf8");
+  assert.match(run, /practiceState\(session\.progressKey, pack, challenge, cleared\)/, "the run route uses the same decision");
 });

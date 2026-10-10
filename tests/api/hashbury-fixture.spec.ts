@@ -81,15 +81,22 @@ test("the fixture errand: locked questions are graded as practice and credit not
   expect(claimed.status()).toBe(400);
   expect(await me.credited()).toEqual(fresh);
 
-  // Help is open in practice: hints and the solution reveal text only (default: allowed, addendum 1 §2).
+  // Help is open in practice and FREE (Eric, round 3): the text comes back, nothing is recorded.
   const helpBefore = await me.help();
   const hint = await me.progress({ action: "open_hint", challengeId: BOSS });
   expect(hint.status()).toBe(200);
-  expect((await hint.json()).revealed.hints[BOSS]).toHaveLength(1);
-  const sol = await me.progress({ action: "open_solution", challengeId: B });
-  expect(sol.status()).toBe(200);
-  expect((await sol.json()).revealed.solutions[B]).toBe(solution(B));
-  expect(await me.help()).toEqual({ hintsOpened: { ...helpBefore.hintsOpened, [BOSS]: 1 }, solutionOpened: { ...helpBefore.solutionOpened, [B]: true } });
+  const hintBody = await hint.json();
+  expect(hintBody.practice).toBe(true);
+  expect(hintBody.missing).toEqual([A, B]);
+  expect(hintBody.revealed.hints[BOSS]).toHaveLength(1);
+  for (const id of [B, BOSS]) {
+    const sol = await me.progress({ action: "open_solution", challengeId: id });
+    expect(sol.status()).toBe(200);
+    const solBody = await sol.json();
+    expect(solBody.practice).toBe(true);
+    expect(solBody.revealed.solutions[id]).toBe(solution(id));
+  }
+  expect(await me.help(), "practice reveals are not stored").toEqual(helpBefore);
   expect(await me.credited(), "help credits nothing").toEqual(fresh);
 
   // A is open from the start: a wrong answer is graded and fails; the right one clears A and pays the pack's reward.
@@ -107,18 +114,26 @@ test("the fixture errand: locked questions are graded as practice and credit not
   await expectPractice(await me.run(BOSS, solution(BOSS)), [B], true);
   expect(await me.credited()).toEqual(afterA);
 
-  // B passed in practice earlier but is still uncleared: it must be solved again for credit.
+  // B passed in practice earlier but is still uncleared: it must be solved again for credit. Its solution was opened
+  // in practice, so the credited Submit pays the FULL reward (read back from the wallet too).
   expect(afterA.cleared[B]).toBeUndefined();
   const b = await (await me.run(B, solution(B))).json();
   expect(b.passed).toBe(true);
   expect(b.practice).toBe(false);
-  expect(b.reward).toMatchObject({ challengeId: B });
+  expect(b.reward).toMatchObject({ challengeId: B, xp: 25, gold: 8 });
+  const afterB = await me.credited();
+  expect(afterB.rewards.xp - afterA.rewards.xp).toBe(25);
+  expect(afterB.rewards.gold - afterA.rewards.gold).toBe(8);
 
-  // Now unlocked: the same boss Submit counts.
+  // Now unlocked: the same boss Submit counts, in full despite the practice hint and solution.
   const boss = await (await me.run(BOSS, solution(BOSS))).json();
   expect(boss.passed).toBe(true);
   expect(boss.practice).toBe(false);
-  expect(boss.reward).toMatchObject({ challengeId: BOSS, shards: 1 });
+  expect(boss.reward).toMatchObject({ challengeId: BOSS, xp: 105, gold: 35, shards: 1 });
+  const afterBoss = await me.credited();
+  expect(afterBoss.rewards.xp - afterB.rewards.xp).toBe(105);
+  expect(afterBoss.rewards.gold - afterB.rewards.gold).toBe(35);
+  expect(afterBoss.rewards.shards - afterB.rewards.shards).toBe(1);
   expect(boss.progress.cleared).toMatchObject({ [A]: true, [B]: true, [BOSS]: true });
 
   // A replay still grades but never pays twice.
@@ -138,6 +153,14 @@ test("existing regions: a Spun Vault quest before Old Bramblehorn is graded but 
   const locked = await expectPractice(await me.run(ledger, solutionIn(vault, ledger), "submit", vault.slug), [forest.boss.id], true);
   expect(locked.cases.length).toBeGreaterThan(0);
   expect(await me.credited(), "no clear, reward, review or streak day from a practice Submit").toEqual(fresh);
+  // Practice help on the locked ledger: free, not stored.
+  const practiceSol = await (await me.progress({ action: "open_solution", challengeId: ledger })).json();
+  expect(practiceSol.practice).toBe(true);
+  expect(practiceSol.revealed.solutions[ledger]).toBe(solutionIn(vault, ledger));
+  const practiceHints = await (await me.progress({ action: "open_hint", challengeId: ledger, count: 3 })).json();
+  expect(practiceHints.revealed.hints[ledger]).toHaveLength(3);
+  expect((await me.help()).solutionOpened[ledger]).toBeUndefined();
+  expect((await me.help()).hintsOpened[ledger]).toBeUndefined();
 
   // The Forest's first quest is open from the start (not practice). Clear the Forest for real.
   for (const c of [...forest.quests, forest.boss]) {
@@ -147,12 +170,26 @@ test("existing regions: a Spun Vault quest before Old Bramblehorn is graded but 
   }
   expect((await me.credited()).cleared[ledger]).toBeUndefined();
 
-  // Unlocked now: the same Submit counts.
+  // Unlocked now: the same Submit counts, in full despite the practice solution and hints.
+  const beforeLedger = await me.credited();
   const counted = await (await me.run(ledger, solutionIn(vault, ledger), "submit", vault.slug)).json();
   expect(counted.passed).toBe(true);
   expect(counted.practice).toBe(false);
   expect(counted.reward).toMatchObject({ challengeId: ledger, xp: 15, gold: 5 });
-  expect((await me.credited()).cleared[ledger]).toBe(true);
+  const afterLedger = await me.credited();
+  expect(afterLedger.cleared[ledger]).toBe(true);
+  expect(afterLedger.rewards.xp - beforeLedger.rewards.xp).toBe(15);
+  expect(afterLedger.rewards.gold - beforeLedger.rewards.gold).toBe(5);
+
+  // Help opened while UNLOCKED keeps today's multiplier: the seam's solution is recorded and halves its reward.
+  const seam = vault.quests[1].id;
+  const unlockedSol = await (await me.progress({ action: "open_solution", challengeId: seam })).json();
+  expect(unlockedSol.practice).toBeUndefined();
+  expect((await me.help()).solutionOpened[seam]).toBe(true);
+  const assisted = await (await me.run(seam, solutionIn(vault, seam), "submit", vault.slug)).json();
+  expect(assisted.passed).toBe(true);
+  expect(assisted.reward).toMatchObject({ challengeId: seam, xp: 15, gold: 5 });
+  expect((await me.credited()).rewards.xp - afterLedger.rewards.xp).toBe(15);
 });
 
 test("across errands: errand 2's first quest is practice until errand 1's boss is cleared", async ({ request }) => {
@@ -165,7 +202,9 @@ test("across errands: errand 2's first quest is practice until errand 1's boss i
   const fresh = await me.credited();
   await expectPractice(await tryFirst(), [BOSS], true);
   expect(await me.credited()).toEqual(fresh);
-  expect((await me.progress({ action: "open_hint", challengeId: first.id })).status(), "hints are open in practice").toBe(200);
+  const practiceHint = await me.progress({ action: "open_hint", challengeId: first.id });
+  expect(practiceHint.status(), "hints are open in practice").toBe(200);
+  expect((await practiceHint.json()).practice).toBe(true);
   for (const id of [A, B]) expect((await (await me.run(id, solution(id))).json()).passed).toBe(true);
   const quests = await me.credited();
   await expectPractice(await tryFirst(), [BOSS], true);
