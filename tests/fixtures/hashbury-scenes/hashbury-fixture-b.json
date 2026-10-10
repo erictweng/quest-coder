@@ -1,0 +1,1076 @@
+{
+ "id": "hashbury-fixture-b",
+ "lc": 2,
+ "title": "Fixture B: On the Wall?",
+ "errand": "Fixture · test-only errand",
+ "card": {
+  "flavour": "A test-only keeper checks the plumbing. This is fixture data, never a real quest.",
+  "plain": "Return whether `x` appears in `wall`.",
+  "signature": "def on_wall(wall: list[int], x: int) -> bool:",
+  "steps": [
+   "Look at each slot of the row once, left to right.",
+   "Keep only what you need to remember as you go.",
+   "When the row is done (or you already know), return the answer."
+  ],
+  "inputs": [
+   "`wall` is a list of 1 to 10 small whole numbers. `x` is one whole number."
+  ],
+  "output": "Return `True` or `False`.",
+  "example": {
+   "input": {
+    "wall": [
+     4
+    ],
+    "x": 5
+   },
+   "output": false
+  },
+  "why": "5 is not 4, so the answer is False."
+ },
+ "story": [
+  {
+   "title": "The fixture booth",
+   "caption": "A test-only keeper waits at a plain booth. Nothing here is a real Hashbury errand.",
+   "ms": 3000,
+   "drawing": [
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 0,
+      "y": 0,
+      "width": 360,
+      "height": 300,
+      "fill": "#242732"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 0,
+      "y": 250,
+      "width": 360,
+      "height": 50,
+      "fill": "#554534"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 20,
+      "y": 24,
+      "width": 200,
+      "height": 34,
+      "fill": "#dfbf7f"
+     }
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 30,
+      "y": 47,
+      "fill": "#2a1c10",
+      "font-size": 15,
+      "text-anchor": "start"
+     },
+     "text": "FIXTURE BOOTH"
+    },
+    {
+     "tag": "g",
+     "attrs": {
+      "transform": "translate(300 180)"
+     },
+     "children": [
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 4,
+        "y": 0,
+        "width": 20,
+        "height": 8,
+        "fill": "#538575"
+       }
+      },
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 0,
+        "y": 8,
+        "width": 28,
+        "height": 5,
+        "fill": "#538575"
+       }
+      },
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 6,
+        "y": 13,
+        "width": 16,
+        "height": 14,
+        "fill": "#e6b482"
+       }
+      },
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 4,
+        "y": 27,
+        "width": 20,
+        "height": 26,
+        "fill": "#7a4b8c"
+       }
+      },
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 6,
+        "y": 53,
+        "width": 6,
+        "height": 14,
+        "fill": "#d8cbaa"
+       }
+      },
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 16,
+        "y": 53,
+        "width": 6,
+        "height": 14,
+        "fill": "#d8cbaa"
+       }
+      }
+     ],
+     "key": "fixture-keeper"
+    }
+   ]
+  },
+  {
+   "title": "The row",
+   "caption": "The keeper lays out `wall` in a row; each slot has a position.",
+   "ms": 3500,
+   "drawing": [
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 0,
+      "y": 0,
+      "width": 360,
+      "height": 300,
+      "fill": "#242732"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 0,
+      "y": 250,
+      "width": 360,
+      "height": 50,
+      "fill": "#554534"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 20,
+      "y": 24,
+      "width": 200,
+      "height": 34,
+      "fill": "#dfbf7f"
+     }
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 30,
+      "y": 47,
+      "fill": "#2a1c10",
+      "font-size": 15,
+      "text-anchor": "start"
+     },
+     "text": "FIXTURE BOOTH"
+    },
+    {
+     "tag": "g",
+     "attrs": {
+      "transform": "translate(300 180)"
+     },
+     "children": [
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 4,
+        "y": 0,
+        "width": 20,
+        "height": 8,
+        "fill": "#538575"
+       }
+      },
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 0,
+        "y": 8,
+        "width": 28,
+        "height": 5,
+        "fill": "#538575"
+       }
+      },
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 6,
+        "y": 13,
+        "width": 16,
+        "height": 14,
+        "fill": "#e6b482"
+       }
+      },
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 4,
+        "y": 27,
+        "width": 20,
+        "height": 26,
+        "fill": "#7a4b8c"
+       }
+      },
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 6,
+        "y": 53,
+        "width": 6,
+        "height": 14,
+        "fill": "#d8cbaa"
+       }
+      },
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 16,
+        "y": 53,
+        "width": 6,
+        "height": 14,
+        "fill": "#d8cbaa"
+       }
+      }
+     ],
+     "key": "fixture-keeper"
+    },
+    {
+     "tag": "g",
+     "attrs": {
+      "transform": "translate(30 150)"
+     },
+     "children": [
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 0,
+        "y": 0,
+        "width": 50,
+        "height": 40,
+        "fill": "#875a35"
+       }
+      },
+      {
+       "tag": "text",
+       "attrs": {
+        "x": 25,
+        "y": 26,
+        "fill": "#2a1c10",
+        "font-size": 16,
+        "text-anchor": "middle"
+       },
+       "text": "4"
+      },
+      {
+       "tag": "text",
+       "attrs": {
+        "x": 25,
+        "y": 58,
+        "fill": "#eee1c7",
+        "font-size": 12,
+        "text-anchor": "middle"
+       },
+       "text": "0"
+      }
+     ],
+     "key": "slot-0"
+    }
+   ]
+  },
+  {
+   "title": "The ask",
+   "caption": "“Walk the row once and tell me the answer.”",
+   "ms": 3500,
+   "drawing": [
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 0,
+      "y": 0,
+      "width": 360,
+      "height": 300,
+      "fill": "#242732"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 0,
+      "y": 250,
+      "width": 360,
+      "height": 50,
+      "fill": "#554534"
+     }
+    },
+    {
+     "tag": "rect",
+     "attrs": {
+      "x": 20,
+      "y": 24,
+      "width": 200,
+      "height": 34,
+      "fill": "#dfbf7f"
+     }
+    },
+    {
+     "tag": "text",
+     "attrs": {
+      "x": 30,
+      "y": 47,
+      "fill": "#2a1c10",
+      "font-size": 15,
+      "text-anchor": "start"
+     },
+     "text": "FIXTURE BOOTH"
+    },
+    {
+     "tag": "g",
+     "attrs": {
+      "transform": "translate(300 180)"
+     },
+     "children": [
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 4,
+        "y": 0,
+        "width": 20,
+        "height": 8,
+        "fill": "#538575"
+       }
+      },
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 0,
+        "y": 8,
+        "width": 28,
+        "height": 5,
+        "fill": "#538575"
+       }
+      },
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 6,
+        "y": 13,
+        "width": 16,
+        "height": 14,
+        "fill": "#e6b482"
+       }
+      },
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 4,
+        "y": 27,
+        "width": 20,
+        "height": 26,
+        "fill": "#7a4b8c"
+       }
+      },
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 6,
+        "y": 53,
+        "width": 6,
+        "height": 14,
+        "fill": "#d8cbaa"
+       }
+      },
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 16,
+        "y": 53,
+        "width": 6,
+        "height": 14,
+        "fill": "#d8cbaa"
+       }
+      }
+     ],
+     "key": "fixture-keeper"
+    },
+    {
+     "tag": "g",
+     "attrs": {
+      "transform": "translate(30 150)"
+     },
+     "children": [
+      {
+       "tag": "rect",
+       "attrs": {
+        "x": 0,
+        "y": 0,
+        "width": 50,
+        "height": 40,
+        "fill": "#875a35"
+       }
+      },
+      {
+       "tag": "text",
+       "attrs": {
+        "x": 25,
+        "y": 26,
+        "fill": "#2a1c10",
+        "font-size": 16,
+        "text-anchor": "middle"
+       },
+       "text": "4"
+      },
+      {
+       "tag": "text",
+       "attrs": {
+        "x": 25,
+        "y": 58,
+        "fill": "#eee1c7",
+        "font-size": 12,
+        "text-anchor": "middle"
+       },
+       "text": "0"
+      }
+     ],
+     "key": "slot-0"
+    },
+    {
+     "tag": "g",
+     "attrs": {},
+     "children": [
+      {
+       "tag": "path",
+       "attrs": {
+        "d": "M-8 -10L0 0 8-10",
+        "fill": "none",
+        "stroke": "#ffe59a",
+        "stroke-width": 4
+       }
+      }
+     ],
+     "key": "pointer",
+     "motion": {
+      "from": [
+       55,
+       128
+      ],
+      "to": [
+       55,
+       128
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "worked": {
+  "input": {
+   "wall": [
+    4
+   ],
+   "x": 5
+  },
+  "expected": false,
+  "frames": [
+   {
+    "title": "Ready",
+    "caption": "Start before the first slot.",
+    "ms": 5200,
+    "drawing": [
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 0,
+       "y": 0,
+       "width": 360,
+       "height": 300,
+       "fill": "#242732"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 0,
+       "y": 250,
+       "width": 360,
+       "height": 50,
+       "fill": "#554534"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 20,
+       "y": 24,
+       "width": 200,
+       "height": 34,
+       "fill": "#dfbf7f"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 30,
+       "y": 47,
+       "fill": "#2a1c10",
+       "font-size": 15,
+       "text-anchor": "start"
+      },
+      "text": "WORKED"
+     },
+     {
+      "tag": "g",
+      "attrs": {
+       "transform": "translate(300 180)"
+      },
+      "children": [
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 4,
+         "y": 0,
+         "width": 20,
+         "height": 8,
+         "fill": "#538575"
+        }
+       },
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 0,
+         "y": 8,
+         "width": 28,
+         "height": 5,
+         "fill": "#538575"
+        }
+       },
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 6,
+         "y": 13,
+         "width": 16,
+         "height": 14,
+         "fill": "#e6b482"
+        }
+       },
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 4,
+         "y": 27,
+         "width": 20,
+         "height": 26,
+         "fill": "#7a4b8c"
+        }
+       },
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 6,
+         "y": 53,
+         "width": 6,
+         "height": 14,
+         "fill": "#d8cbaa"
+        }
+       },
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 16,
+         "y": 53,
+         "width": 6,
+         "height": 14,
+         "fill": "#d8cbaa"
+        }
+       }
+      ],
+      "key": "fixture-keeper"
+     },
+     {
+      "tag": "g",
+      "attrs": {
+       "transform": "translate(30 150)"
+      },
+      "children": [
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 0,
+         "y": 0,
+         "width": 50,
+         "height": 40,
+         "fill": "#875a35"
+        }
+       },
+       {
+        "tag": "text",
+        "attrs": {
+         "x": 25,
+         "y": 26,
+         "fill": "#2a1c10",
+         "font-size": 16,
+         "text-anchor": "middle"
+        },
+        "text": "4"
+       },
+       {
+        "tag": "text",
+        "attrs": {
+         "x": 25,
+         "y": 58,
+         "fill": "#eee1c7",
+         "font-size": 12,
+         "text-anchor": "middle"
+        },
+        "text": "0"
+       }
+      ],
+      "key": "slot-0"
+     }
+    ]
+   },
+   {
+    "title": "Look at slot 0",
+    "caption": "Slot 0 holds 4; is it 5? No.",
+    "ms": 5200,
+    "drawing": [
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 0,
+       "y": 0,
+       "width": 360,
+       "height": 300,
+       "fill": "#242732"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 0,
+       "y": 250,
+       "width": 360,
+       "height": 50,
+       "fill": "#554534"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 20,
+       "y": 24,
+       "width": 200,
+       "height": 34,
+       "fill": "#dfbf7f"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 30,
+       "y": 47,
+       "fill": "#2a1c10",
+       "font-size": 15,
+       "text-anchor": "start"
+      },
+      "text": "WORKED"
+     },
+     {
+      "tag": "g",
+      "attrs": {
+       "transform": "translate(300 180)"
+      },
+      "children": [
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 4,
+         "y": 0,
+         "width": 20,
+         "height": 8,
+         "fill": "#538575"
+        }
+       },
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 0,
+         "y": 8,
+         "width": 28,
+         "height": 5,
+         "fill": "#538575"
+        }
+       },
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 6,
+         "y": 13,
+         "width": 16,
+         "height": 14,
+         "fill": "#e6b482"
+        }
+       },
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 4,
+         "y": 27,
+         "width": 20,
+         "height": 26,
+         "fill": "#7a4b8c"
+        }
+       },
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 6,
+         "y": 53,
+         "width": 6,
+         "height": 14,
+         "fill": "#d8cbaa"
+        }
+       },
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 16,
+         "y": 53,
+         "width": 6,
+         "height": 14,
+         "fill": "#d8cbaa"
+        }
+       }
+      ],
+      "key": "fixture-keeper"
+     },
+     {
+      "tag": "g",
+      "attrs": {
+       "transform": "translate(30 150)"
+      },
+      "children": [
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 0,
+         "y": 0,
+         "width": 50,
+         "height": 40,
+         "fill": "#f2c14e"
+        }
+       },
+       {
+        "tag": "text",
+        "attrs": {
+         "x": 25,
+         "y": 26,
+         "fill": "#2a1c10",
+         "font-size": 16,
+         "text-anchor": "middle"
+        },
+        "text": "4"
+       },
+       {
+        "tag": "text",
+        "attrs": {
+         "x": 25,
+         "y": 58,
+         "fill": "#eee1c7",
+         "font-size": 12,
+         "text-anchor": "middle"
+        },
+        "text": "0"
+       }
+      ],
+      "key": "slot-0"
+     },
+     {
+      "tag": "g",
+      "attrs": {},
+      "children": [
+       {
+        "tag": "path",
+        "attrs": {
+         "d": "M-8 -10L0 0 8-10",
+         "fill": "none",
+         "stroke": "#ffe59a",
+         "stroke-width": 4
+        }
+       }
+      ],
+      "key": "pointer",
+      "motion": {
+       "from": [
+        55,
+        128
+       ],
+       "to": [
+        55,
+        128
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "title": "Answer",
+    "caption": "That is the whole answer for this public example.",
+    "ms": 5200,
+    "drawing": [
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 0,
+       "y": 0,
+       "width": 360,
+       "height": 300,
+       "fill": "#242732"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 0,
+       "y": 250,
+       "width": 360,
+       "height": 50,
+       "fill": "#554534"
+      }
+     },
+     {
+      "tag": "rect",
+      "attrs": {
+       "x": 20,
+       "y": 24,
+       "width": 200,
+       "height": 34,
+       "fill": "#dfbf7f"
+      }
+     },
+     {
+      "tag": "text",
+      "attrs": {
+       "x": 30,
+       "y": 47,
+       "fill": "#2a1c10",
+       "font-size": 15,
+       "text-anchor": "start"
+      },
+      "text": "WORKED"
+     },
+     {
+      "tag": "g",
+      "attrs": {
+       "transform": "translate(300 180)"
+      },
+      "children": [
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 4,
+         "y": 0,
+         "width": 20,
+         "height": 8,
+         "fill": "#538575"
+        }
+       },
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 0,
+         "y": 8,
+         "width": 28,
+         "height": 5,
+         "fill": "#538575"
+        }
+       },
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 6,
+         "y": 13,
+         "width": 16,
+         "height": 14,
+         "fill": "#e6b482"
+        }
+       },
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 4,
+         "y": 27,
+         "width": 20,
+         "height": 26,
+         "fill": "#7a4b8c"
+        }
+       },
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 6,
+         "y": 53,
+         "width": 6,
+         "height": 14,
+         "fill": "#d8cbaa"
+        }
+       },
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 16,
+         "y": 53,
+         "width": 6,
+         "height": 14,
+         "fill": "#d8cbaa"
+        }
+       }
+      ],
+      "key": "fixture-keeper"
+     },
+     {
+      "tag": "g",
+      "attrs": {
+       "transform": "translate(30 150)"
+      },
+      "children": [
+       {
+        "tag": "rect",
+        "attrs": {
+         "x": 0,
+         "y": 0,
+         "width": 50,
+         "height": 40,
+         "fill": "#8fe0af"
+        }
+       },
+       {
+        "tag": "text",
+        "attrs": {
+         "x": 25,
+         "y": 26,
+         "fill": "#2a1c10",
+         "font-size": 16,
+         "text-anchor": "middle"
+        },
+        "text": "4"
+       },
+       {
+        "tag": "text",
+        "attrs": {
+         "x": 25,
+         "y": 58,
+         "fill": "#eee1c7",
+         "font-size": 12,
+         "text-anchor": "middle"
+        },
+        "text": "0"
+       }
+      ],
+      "key": "slot-0"
+     }
+    ],
+    "result": false
+   }
+  ]
+ },
+ "payoff": {
+  "caption": "Fixture payoff for Fixture B: On the Wall?: the real Submit passed.",
+  "drawing": [
+   {
+    "tag": "rect",
+    "attrs": {
+     "x": 0,
+     "y": 0,
+     "width": 360,
+     "height": 130,
+     "fill": "#242732"
+    }
+   },
+   {
+    "tag": "rect",
+    "attrs": {
+     "x": 25,
+     "y": 15,
+     "width": 102,
+     "height": 100,
+     "fill": "#895d37"
+    }
+   },
+   {
+    "tag": "rect",
+    "attrs": {
+     "x": 34,
+     "y": 23,
+     "width": 85,
+     "height": 82,
+     "fill": "#ebd5a3"
+    }
+   },
+   {
+    "tag": "text",
+    "attrs": {
+     "x": 45,
+     "y": 42,
+     "fill": "#2a1c10",
+     "font-size": 13,
+     "text-anchor": "start"
+    },
+    "text": "LEDGER"
+   },
+   {
+    "tag": "text",
+    "attrs": {
+     "x": 45,
+     "y": 80,
+     "fill": "#28513a",
+     "font-size": 25,
+     "text-anchor": "start"
+    },
+    "text": "✓",
+    "key": "teaching-tick"
+   },
+   {
+    "tag": "text",
+    "attrs": {
+     "x": 150,
+     "y": 70,
+     "fill": "#f1e2bf",
+     "font-size": 15,
+     "text-anchor": "start"
+    },
+    "text": "FIXTURE ✓"
+   }
+  ]
+ },
+ "handoff": {
+  "caption": "Fixture handoff: on to the next fixture step.",
+  "nextId": "boss-hashbury-fixture"
+ }
+}
