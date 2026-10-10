@@ -93,6 +93,8 @@ export type Finale = {
   alreadyEarned?: boolean;
   /** Party member: the clear counts in the leader's world, so card 3 says that instead of a new region. */
   leaderWorld?: string;
+  /** Hashbury errand boss: card 3 is the town (brass plate, next errand), and the last button continues to the payoff. */
+  hashbury?: { plate: number; townKey: boolean; next: string | null };
 };
 
 export type PartySpoil = { name: string; color: string; you: boolean; leader: boolean; label: string; amounts: string };
@@ -163,6 +165,12 @@ export function BossFinale({ finale, onDone }: { finale: Finale; onDone: () => v
             <p><b>The clear counts in {finale.leaderWorld}&apos;s world.</b></p>
             <p>Your own map doesn&apos;t change. Beat this boss in your own campaign (or lead a party) to move it.</p>
           </div>
+        ) : finale.hashbury ? (
+          <div className="mq-finale__body" data-testid="finale-hashbury">
+            <PixelSprite name="house" scale={5} />
+            <p><b>Brass plate {finale.hashbury.plate} of 9 on the Cubby Wall{finale.hashbury.townKey ? " · the Town Key" : ""}.</b></p>
+            <p>{finale.hashbury.next ? `Next in Hashbury: ${finale.hashbury.next}.` : "The next errand isn't open yet. Hashbury will be waiting."}</p>
+          </div>
         ) : (
           finale.nextRegion ? (
             <div className="mq-finale__body" data-testid="finale-next-region">
@@ -182,7 +190,7 @@ export function BossFinale({ finale, onDone }: { finale: Finale; onDone: () => v
           {step < 2 ? (
             <button ref={buttonRef} type="button" className="mq-btn mq-btn--primary mq-notch" onClick={() => setStep(step + 1)}>Next →</button>
           ) : (
-            <button ref={buttonRef} type="button" className="mq-btn mq-btn--primary mq-notch" onClick={onDone}>Return to campaign</button>
+            <button ref={buttonRef} type="button" className="mq-btn mq-btn--primary mq-notch" onClick={onDone}>{finale.hashbury ? "Continue" : "Return to campaign"}</button>
           )}
         </div>
       </div>

@@ -24,8 +24,11 @@ test("the vault is locked until Old Bramblehorn falls, then each quest is graded
   await signIn(page, "Vault Ranger");
   const [ledger, seam, stretch] = vault.quests;
 
+  // Locked in the campaign = practice (addendum 1): graded for real, nothing credited.
   const locked = await run(page, VAULT, ledger.id, ledger.solution.code);
-  expect(locked.status).toBe(409);
+  expect(locked.status).toBe(200);
+  expect([locked.body.passed, locked.body.practice]).toEqual([true, true]);
+  expect((await (await page.request.get("/api/progress")).json()).progress.cleared[ledger.id]).toBeFalsy();
 
   for (const item of [...forest.quests, forest.boss]) {
     expect((await run(page, forest.slug, item.id, item.solution.code)).body.passed).toBe(true);
@@ -57,15 +60,16 @@ test("the Mimic King's two-chest trap catches a strict comparison", async ({ pag
   expect(result.body.cases.find((c: { caseId: string }) => c.caseId === "boss-two-trap").status).toBe("wrong_answer");
 });
 
-test("the vault stays under the fog until Old Bramblehorn falls, then appears on the map, Campaigns and Quests", async ({ page }) => {
+test("the vault stays under the fog on the map and Campaigns until Old Bramblehorn falls; Quests lists it as practice meanwhile", async ({ page }) => {
   test.setTimeout(60_000);
   await signIn(page, "Fog Ranger");
   await page.getByRole("button", { name: "Campaigns" }).first().click();
   await expect(page.getByTestId("campaign-detail")).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Regions" })).not.toContainText("Spun Vault");
   await expect(page.getByRole("navigation", { name: "Regions" })).toContainText("??? Peaks");
+  // Quests lists every question (practice mode, addendum 1): the Vault's are there, locked, practice only.
   await page.getByRole("button", { name: "Quests" }).first().click();
-  await expect(page.getByText("keeper's ledger")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Practice: Quest 1: The keeper's ledger" })).toBeVisible();
 
   for (const item of [...forest.quests, forest.boss]) await run(page, forest.slug, item.id, item.solution.code);
   await page.reload();

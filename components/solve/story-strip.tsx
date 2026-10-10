@@ -122,7 +122,7 @@ export function useStoryOverlay() {
 }
 
 // ---------- intro player ----------
-export function StoryStrip({ title, beats, onDone, testId = "story-strip", renderPicture, sceneControls = false, forceOverlay = false }: { title: string; beats: StoryBeat[]; onDone: () => void; testId?: string; renderPicture?: (index: number, u: number) => ReactNode; sceneControls?: boolean; forceOverlay?: boolean }) {
+export function StoryStrip({ title, beats, onDone, testId = "story-strip", renderPicture, sceneControls = false, forceOverlay = false, formatCaption }: { title: string; beats: StoryBeat[]; onDone: () => void; testId?: string; renderPicture?: (index: number, u: number) => ReactNode; sceneControls?: boolean; forceOverlay?: boolean; /** e.g. `code` spans (Hashbury captions); default: the caption as plain text. */ formatCaption?: (caption: string) => ReactNode }) {
   const reduced = useMedia("(prefers-reduced-motion: reduce)");
   const phoneOverlay = useStoryOverlay();
   const overlay = forceOverlay || phoneOverlay;
@@ -198,7 +198,7 @@ export function StoryStrip({ title, beats, onDone, testId = "story-strip", rende
         {renderPicture ? renderPicture(at.index, u) : <StoryPicture picture={beat.picture} u={u} caption={beat.kind ? beat.caption : undefined} kind={beat.kind} />}
       </div>
       <p className={`mq-story__caption ${beat.kind ? `is-${beat.kind}` : ""}`} aria-live="polite" data-testid="story-caption">
-        {beat.kind ? <q>{beat.caption}</q> : beat.caption}
+        {beat.kind ? <q>{beat.caption}</q> : formatCaption ? formatCaption(beat.caption) : beat.caption}
       </p>
       <div className="mq-story__beats" aria-hidden="true">{beats.map((_, k) => <i key={k} className={k < at.index ? "is-done" : k === at.index ? "is-on" : ""} />)}</div>
       <div className="mq-story__foot">

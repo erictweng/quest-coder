@@ -22,12 +22,29 @@ async function run(page: Page, packSlug: string, challengeId: string, source: st
   return { status: response.status(), body: await response.json() };
 }
 
+/**
+ * Locked in the campaign = practice (Hashbury addendum 1): the Submit is graded for real (passes), but the server
+ * answers `practice: true` with the unmet requirements and `reward: null`, and progress reads back unchanged.
+ */
+async function expectPractice(page: Page, packSlug: string, item: { id: string; solution: { code: string }; unlock?: { requiresQuestIds?: string[] } }) {
+  const before = (await (await page.request.get("/api/progress")).json()).progress;
+  const result = await run(page, packSlug, item.id, item.solution.code);
+  expect(result.status, item.id).toBe(200);
+  expect(result.body, item.id).toMatchObject({ passed: true, practice: true, reward: null });
+  const missing = (item.unlock?.requiresQuestIds ?? []).filter((id) => !before.cleared[id]);
+  expect(missing.length, item.id).toBeGreaterThan(0);
+  expect(result.body.missing, item.id).toEqual(missing);
+  const after = (await (await page.request.get("/api/progress")).json()).progress;
+  expect(after.cleared, item.id).toEqual(before.cleared);
+  expect(after.rewards, item.id).toEqual(before.rewards);
+}
+
 test("the Dragon questline is graded in order, pays 60 XP / 20 Gold and no Shard, then opens Questline 2", async ({ page }) => {
   test.setTimeout(60_000);
   await signIn(page, "Dragon Counter");
-  // Questline 1 is open from the start; its boss and Questline 4 are not.
-  expect((await run(page, dragon.slug, dragon.boss.id, dragon.boss.solution.code)).status).toBe(409);
-  expect((await run(page, joust.slug, joust.quests[0].id, joust.quests[0].solution.code)).status).toBe(409);
+  // Questline 1 is open from the start; its boss and Questline 4 are not (locked = practice: graded, nothing earned).
+  await expectPractice(page, dragon.slug, dragon.boss);
+  await expectPractice(page, joust.slug, joust.quests[0]);
   const untouched = await run(page, dragon.slug, dragon.quests[0].id, dragon.quests[0].starterCode, "run");
   expect(untouched.body.passed).toBe(false);
   for (const item of [...dragon.quests, dragon.boss]) {
@@ -38,7 +55,7 @@ test("the Dragon questline is graded in order, pays 60 XP / 20 Gold and no Shard
   expect(progress.cleared[dragon.boss.id]).toBe(true);
   expect(progress.rewards).toMatchObject({ xp: 60, gold: 20, shards: 0 });
   expect((await run(page, wobble.slug, wobble.quests[0].id, wobble.quests[0].solution.code)).body.passed).toBe(true);
-  expect((await run(page, joust.slug, joust.quests[0].id, joust.quests[0].solution.code)).status).toBe(409);
+  await expectPractice(page, joust.slug, joust.quests[0]);
 });
 
 test("a count that never restarts per chest fails The Big Pick", async ({ page }) => {

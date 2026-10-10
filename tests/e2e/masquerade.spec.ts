@@ -23,6 +23,23 @@ async function run(page: Page, packSlug: string, challengeId: string, source: st
   return { status: response.status(), body: await response.json() };
 }
 
+/**
+ * Locked in the campaign = practice (Hashbury addendum 1): the Submit is graded for real (passes), but the server
+ * answers `practice: true` with the unmet requirements and `reward: null`, and progress reads back unchanged.
+ */
+async function expectPractice(page: Page, packSlug: string, item: { id: string; solution: { code: string }; unlock?: { requiresQuestIds?: string[] } }) {
+  const before = (await (await page.request.get("/api/progress")).json()).progress;
+  const result = await run(page, packSlug, item.id, item.solution.code);
+  expect(result.status, item.id).toBe(200);
+  expect(result.body, item.id).toMatchObject({ passed: true, practice: true, reward: null });
+  const missing = (item.unlock?.requiresQuestIds ?? []).filter((id) => !before.cleared[id]);
+  expect(missing.length, item.id).toBeGreaterThan(0);
+  expect(result.body.missing, item.id).toEqual(missing);
+  const after = (await (await page.request.get("/api/progress")).json()).progress;
+  expect(after.cleared, item.id).toEqual(before.cleared);
+  expect(after.rewards, item.id).toEqual(before.rewards);
+}
+
 type Pack = { slug: string; quests: Array<{ id: string; solution: { code: string } }>; boss: { id: string; solution: { code: string } } };
 async function clear(page: Page, pack: Pack) {
   for (const item of [...pack.quests, pack.boss]) expect((await run(page, pack.slug, item.id, item.solution.code)).body.passed, item.id).toBe(true);
@@ -32,9 +49,9 @@ test("the Masquerade opens after Wobblesworth's boss, is graded in order, pays 1
   test.setTimeout(90_000);
   await signIn(page, "Featherwhistle Herald");
   await clear(page, dragon);
-  expect((await run(page, masq.slug, masq.quests[0].id, masq.quests[0].solution.code)).status).toBe(409);
+  await expectPractice(page, masq.slug, masq.quests[0]);
   await clear(page, wobble);
-  expect((await run(page, masq.slug, masq.boss.id, masq.boss.solution.code)).status).toBe(409);
+  await expectPractice(page, masq.slug, masq.boss);
   expect((await run(page, masq.slug, masq.quests[0].id, masq.quests[0].starterCode, "run")).body.passed).toBe(false);
   await clear(page, masq);
   const progress = (await (await page.request.get("/api/progress")).json()).progress;

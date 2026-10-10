@@ -1,0 +1,46 @@
+/* Hashbury scene player (components/solve/hashbury-scene.tsx). Drawings are 360×300 data SVG; they scale to the
+   column and never overflow it (phones: 390px). The return badge sits outside the picture. */
+.mq-story__stage:has(.mq-hb-stage) { aspect-ratio: auto; height: auto; overflow: visible; background: transparent; border: 0; }
+.mq-hb-stage { display: grid; gap: 6px; margin: 0; min-width: 0; }
+.mq-hb-stage__title { margin: 0; color: var(--mq-gold); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
+.mq-hb-svg, .mq-story__stage .mq-hb-stage .mq-hb-svg { position: static; inset: auto; display: block; width: 100%; height: auto; max-height: min(52vh, 420px); background: #0B0A10; border: 2px solid #2A2231; image-rendering: pixelated; }
+.mq-hb-svg text { font-family: var(--mq-digits), var(--mq-font), ui-monospace, monospace; font-variant-ligatures: no-common-ligatures; }
+.mq-hb-return { margin: 0; padding: 6px 10px; justify-self: start; background: #18251E; border: 2px solid #3D6B52; color: var(--mq-text); font-size: 15px; }
+.mq-hb-return code { font-family: ui-monospace, "JetBrains Mono", monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; overflow-wrap: anywhere; }
+.mq-hb-input { margin: 0; color: var(--mq-textMuted); font-size: 13px; overflow-wrap: anywhere; }
+.mq-hb-input code { font-family: ui-monospace, "JetBrains Mono", monospace; font-variant-ligatures: none; }
+.mq-hb-worked { min-width: 0; max-width: 100%; overflow-x: hidden; }
+.mq-hb-worked .mq-worked__controls span { flex-basis: 100%; }
+@media (max-width: 639px) {
+  .mq-hb-worked.mq-story--card { max-height: calc(100dvh - 24px); overflow-y: auto; }
+  .mq-hb-svg, .mq-story__stage .mq-hb-stage .mq-hb-svg { max-height: 40vh; }
+}
+/* Multi-line signatures (class Solution: …) keep their indentation. */
+.mq-question-card__block { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Payoff: inside the post-clear card, after a real passing Submit only. */
+.mq-hb-payoff { display: grid; gap: 8px; }
+.mq-hb-payoff .mq-hb-svg { width: min(100%, 415px); max-height: 150px; }
+.mq-hb-payoff__caption, .mq-hb-payoff__earned, .mq-hb-payoff__handoff { margin: 0; }
+.mq-hb-payoff__handoff { color: var(--mq-parchment, #F3E9D2); font-style: italic; }
+.mq-hb-tick { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: 4px; background: #CDEBC9; color: #1C3A28; font-weight: 900; }
+.mq-hb-stamp { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: 4px; background: #B8323C; color: #FFF2CC; }
+.mq-hb-plates { display: inline-flex; align-items: center; gap: 8px; }
+.mq-hb-plates__row { display: inline-grid; grid-template-columns: repeat(9, 12px); gap: 3px; }
+.mq-hb-plates__row i { display: block; height: 10px; background: #3C3A47; box-shadow: inset 0 0 0 1px #6A6577; }
+.mq-hb-plates__row i.is-on { background: #C9A24E; box-shadow: inset 0 0 0 1px #FFE7A3; }
+.mq-hb-key { width: 32px; height: 16px; }
+
+/* The Cubby Wall on the map: one brass plate per cleared boss, and the Town Key after the finale. */
+.hb-plates { position: absolute; transform: translate(-50%, 30px); display: flex; gap: 4px; align-items: center; pointer-events: none; z-index: 1; }
+.hb-plates i { display: block; width: 10px; height: 6px; background: #3C3A47; }
+.hb-plates i.is-on { background: #F2C14E; box-shadow: 0 0 0 1px #6B4E14; }
+.hb-plates__key { margin-left: 6px; padding: 1px 4px; font-size: 11px; line-height: 1.3; background: #F2C14E; color: #2A1C10; }
+
+/* Practice mode (Quests page opens locked questions): the result after a passing practice Submit. */
+.mq-practice-result { display: grid; gap: 8px; padding: 14px 16px; background: #221C10; border: 3px solid var(--mq-gold); box-shadow: inset 0 0 0 2px #5A4416; color: var(--mq-text); }
+.mq-practice-result p { margin: 0; }
+.mq-practice-result__kicker { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--mq-gold); }
+.mq-practice-result button { justify-self: start; }
+/* The practice notice above the editor is for phones only (the combat log, with its own notice, is below there). */
+@media (min-width: 640px) { .mq-practice-phone { display: none; } }

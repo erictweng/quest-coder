@@ -9,8 +9,13 @@ const EMPTY: QuestFilters = { query: "", status: "all", region: "all", difficult
 
 /** Quests: every quest from every region you've found, pinned to the cork board as one searchable table. */
 /** Filters live in the page (and the /quests address), so Refresh and Back keep them. */
-export function QuestsView({ rows, regions, onOpenQuest, filters, onFilters }: {
+export function QuestsView({ rows, regions, onOpenQuest, filters, onFilters, practice = {} }: {
   rows: QuestRow[];
+  /**
+   * Practice mode (addendum 1): locked rows that open anyway, with why they are locked (words, not colour). Graded for
+   * real; nothing is earned until the question unlocks on the map. A locked row missing here (a party lock) stays shut.
+   */
+  practice?: Record<string, string>;
   regions: { slug: string; title: string }[];
   onOpenQuest: (id: string) => void;
   filters: QuestFilters;
@@ -28,7 +33,7 @@ export function QuestsView({ rows, regions, onOpenQuest, filters, onFilters }: {
         <div>
           <p className="mq-kicker">Quest board</p>
           <h1 id="quests-title">All quests</h1>
-          <p>Every quest from every region you&apos;ve found. Pick one and the code editor opens.</p>
+          <p>Every quest from every region. Pick one and the code editor opens. Locked ones open as practice: graded for real, but nothing is earned until the map unlocks them.</p>
         </div>
       </div>
 
@@ -85,15 +90,15 @@ export function QuestsView({ rows, regions, onOpenQuest, filters, onFilters }: {
             <tbody>
               {shown.map((row) => (
                 <tr key={row.id} className={row.state === "locked" ? "is-locked" : undefined}>
-                  <th scope="row">{row.title}{row.state === "locked" && row.lockedReason ? <small>{row.lockedReason}</small> : null}</th>
-                  <td className="mq-hide-sm">{row.regionTitle}</td>
+                  <th scope="row">{row.title}{row.state === "locked" && (practice[row.id] ?? row.lockedReason) ? <small data-testid={practice[row.id] ? "practice-reason" : undefined}>{practice[row.id] ?? row.lockedReason}</small> : null}</th>
+                  <td className="mq-hide-sm">{row.regionLabel ? `${row.regionLabel} · ` : ""}{row.regionTitle}</td>
                   <td className="mq-hide-sm">{row.topic}</td>
                   <td className="mq-hide-sm"><DifficultyPips level={row.difficulty} /></td>
                   <td className="mq-hide-sm">{row.xp} XP · {row.gold} Gold{row.shards ? ` · ${row.shards} Shard` : ""}</td>
                   <td className="mq-hide-sm">{row.tries}</td>
                   <td><StatusWord row={row} /></td>
                   <td className="mq-qtable__act">
-                    {row.state === "locked" ? null : (
+                    {row.state === "locked" ? (practice[row.id] ? <button type="button" className="mq-btn mq-btn--secondary mq-btn--sm" aria-label={`Practice: ${row.title}`} data-testid="practice-open" onClick={() => onOpenQuest(row.id)}>Practice</button> : null) : (
                       <button type="button" className={`mq-btn ${row.state === "cleared" ? "mq-btn--wood" : "mq-btn--primary"} mq-btn--sm`} aria-label={`${actionWord(row)}: ${row.title}`} onClick={() => onOpenQuest(row.id)}>{actionWord(row)}</button>
                     )}
                   </td>
