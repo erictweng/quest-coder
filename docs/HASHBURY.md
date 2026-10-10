@@ -5,9 +5,21 @@ Approved map mockup (v2): `~/.hermes/cache/scratch/qc-hashbury/map/mockup.html`.
 
 ## Status
 
-The map PR (`feat/hashbury-map`) draws the town and its nine bosses. **No quest packs exist yet**: every boss shows as
-locked, "coming soon". Each boss ships later as its own PR (pack as `preview`, then released), starting with
-The Forged Tickets.
+All nine errand packs ship as **preview** (`content/server/hashbury-<npc>.json`, n = 1-9: 24 teaching quests + 9
+bosses, challenge ids and order as in the approved scene files). Preview means gradable through `/api/run` and shown
+with `/?preview=hashbury`, hidden from players everywhere else. Releasing them (`"validated"`, which also moves the
+Spun Vault's unlock behind errand 9) is a separate PR after Eric's playtest.
+
+- Each challenge's first public Run case is the scene card's example (= the worked example) and is the replay
+  (`replayCaseId`); `scripts/private_pack.py` copies the pack's replay choice into the private pack.
+- Grading proof per errand: `runner/tests/test_hashbury_<npc>.py` on the shared harness
+  `runner/tests/hashbury_grading.py` (fresh hidden cases, isolated workers: the reference passes Run and Submit,
+  plausible wrong answers fail, every case stays within the card's `inputs`).
+- Any-order answers use the grading comparators (Teams for the Mail Run `group_partition`, The Scrambled Mail
+  `unordered_groups`, The Tavern Menu Board `unordered_distinct`, Exact Change `unordered_pair`); Sir Coo's boss is a
+  Codec round trip; Chef Pepperpot's boss forbids division.
+- On a test server (`QUEST_CODER_TEST_PACKS_DIR`), a test errand stands in for the registered errand with the same n
+  (`lib/quests.ts`), so the fixture errands (n = 1, 2) keep their own chain.
 
 ## The map
 
