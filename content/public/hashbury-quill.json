@@ -1,0 +1,534 @@
+{
+  "schemaVersion": "quest-pack.v0",
+  "id": "hashbury-quill",
+  "slug": "hashbury-quill",
+  "title": "The Scrambled Mail",
+  "status": "preview",
+  "hashbury": {
+    "n": 4
+  },
+  "metadata": {
+    "displayName": "Group Anagrams",
+    "shortDescription": "Sort Postmaster Quill's storm-scrambled mail: drop repeated labels, form proper teams, one sack per letter family.",
+    "difficulty": "medium",
+    "sourceInspiredBy": "Group Anagrams",
+    "originalTextConfirmed": true,
+    "authors": [
+      "Eric Weng",
+      "Hermes"
+    ],
+    "createdAt": "2026-10-10T00:00:00.000Z",
+    "updatedAt": "2026-10-10T00:00:00.000Z",
+    "category": "Arrays & Hashing",
+    "topic": "Arrays & Hashing"
+  },
+  "story": {
+    "worldName": "Hashbury · Postmaster Quill",
+    "premise": "A storm blew through the Hashbury Post in Lane 8 and scrambled every label. Postmaster Quill wants the mail sorted before the morning round: one sack per family of letters, and no storm-style filing.",
+    "playerRole": "Hashbury's new clerk",
+    "dataMetaphor": "words on mail labels",
+    "guide": "Postmaster Quill",
+    "victoryText": "Every sack is sealed by family. Quill files his brass plate under your name.",
+    "failureText": "A letter is in the wrong sack. Replay the sorting table and check your keys."
+  },
+  "concepts": [
+    "arrays_hashing",
+    "hash_map",
+    "grouping",
+    "canonical_key",
+    "anagrams"
+  ],
+  "runtime": {
+    "language": "python",
+    "signature": "class Solution:\n    def groupAnagrams(self, strs: List[str]) -> List[List[str]]:",
+    "entrypoint": "Solution().groupAnagrams",
+    "importsAllowed": [],
+    "timeLimitMs": 2000,
+    "timelineEventCap": 3000
+  },
+  "scene": {
+    "type": "array",
+    "renderer": "hashbury-scene-v1",
+    "smallInputMode": "hashbury",
+    "visualTokens": {
+      "read": "look",
+      "target": "answer",
+      "node": "cubby"
+    },
+    "trackedVariables": [
+      "kept",
+      "groups",
+      "key",
+      "buckets",
+      "words",
+      "strs",
+      "groupSizes"
+    ],
+    "outcomeVisuals": {
+      "passed": "plate_polished",
+      "wrong_answer": "wrong_cubby",
+      "compile_error": "smudged_ledger",
+      "runtime_error": "dropped_parcel",
+      "over_budget": "town_clock_strikes",
+      "loop_guard": "lost_in_the_lanes",
+      "off_end_read": "past_the_town_wall"
+    }
+  },
+  "quests": [
+    {
+      "id": "hashbury-quill-2273",
+      "order": 1,
+      "title": "The Repeated Label Line",
+      "brief": "Walk the label line and drop each word that is an anagram of the last word you kept.",
+      "learningGoal": "Two words are anagrams when their sorted letters are equal; compare each word with the last one kept.",
+      "signature": "class Solution:\n    def removeAnagrams(self, words: List[str]) -> List[str]:",
+      "entrypoint": "Solution().removeAnagrams",
+      "starterCode": "class Solution:\n    def removeAnagrams(self, words: List[str]) -> List[str]:\n        pass\n",
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "tea-line",
+            "input": {
+              "words": [
+                "tea",
+                "eat",
+                "hat",
+                "ate"
+              ]
+            },
+            "expected": [
+              "tea",
+              "hat",
+              "ate"
+            ]
+          },
+          {
+            "id": "one-word",
+            "input": {
+              "words": [
+                "a"
+              ]
+            },
+            "expected": [
+              "a"
+            ]
+          },
+          {
+            "id": "runs",
+            "input": {
+              "words": [
+                "abba",
+                "baba",
+                "bbaa",
+                "cd",
+                "cd"
+              ]
+            },
+            "expected": [
+              "abba",
+              "cd"
+            ]
+          }
+        ],
+        "replayCaseId": "tea-line"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 13
+      },
+      "difficulty": 2,
+      "problem": {
+        "statement": "Walk through the words from left to right. Keep the first word. After that, throw away a word only when it has exactly the same letters, in the same amounts, as the last word you kept. Return the words left in order.\n\nKeep the first word because there is no earlier word to compare with.\nFor each next word, compare it with the last word kept. Rearranging letters is allowed when comparing; adding or losing letters is not. Matching words are called anagrams.\nDiscard the new word if they match. Otherwise keep it. Do not remove a match that is separated from it by a different kept word.\nStop at the end of the list. Return the kept words in their original order and spelling.\n\nInspired by LeetCode 2273, Find Resultant Array After Removing Anagrams; the wording here is our own.",
+        "gamifiedStatement": "Quill straightens the wet labels. “The storm sorted nothing; let’s not copy it.”",
+        "inputs": [
+          "`words` is a list of 1 to 100 words. Each word has 1 to 10 lowercase English letters. The order is part of the task."
+        ],
+        "output": "A list of strings: the words left after these removals, not their alphabetized letters or a count.",
+        "guarantees": [
+          "words holds 1 to 100 words of 1 to 10 lowercase English letters."
+        ],
+        "examples": [
+          {
+            "input": "removeAnagrams(words=['tea', 'eat', 'hat', 'ate'])",
+            "output": "['tea', 'hat', 'ate']",
+            "explanation": "Keep `tea`. Drop `eat` because it has the same letters as `tea`. Keep `hat` because its letters differ. Keep `ate` because the last kept word is now `hat`, not `tea`. The 4 words leave 3 kept words."
+          },
+          {
+            "input": "removeAnagrams(words=['a'])",
+            "output": "['a']",
+            "explanation": "The first word is always kept."
+          },
+          {
+            "input": "removeAnagrams(words=['abba', 'baba', 'bbaa', 'cd', 'cd'])",
+            "output": "['abba', 'cd']",
+            "explanation": "baba and bbaa match abba; the second cd matches the first."
+          }
+        ]
+      }
+    },
+    {
+      "id": "hashbury-quill-1282",
+      "order": 2,
+      "title": "Teams for the Mail Run",
+      "brief": "Put every helper into a team whose size is the size that helper asked for.",
+      "learningGoal": "Collect people by requested size in a dictionary of buckets and close a team the moment its bucket is full.",
+      "signature": "class Solution:\n    def groupThePeople(self, groupSizes: List[int]) -> List[List[int]]:",
+      "entrypoint": "Solution().groupThePeople",
+      "starterCode": "class Solution:\n    def groupThePeople(self, groupSizes: List[int]) -> List[List[int]]:\n        pass\n",
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "five-helpers",
+            "input": {
+              "groupSizes": [
+                2,
+                1,
+                2,
+                2,
+                2
+              ]
+            },
+            "expected": [
+              [
+                1
+              ],
+              [
+                0,
+                2
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          },
+          {
+            "id": "alone",
+            "input": {
+              "groupSizes": [
+                1
+              ]
+            },
+            "expected": [
+              [
+                0
+              ]
+            ]
+          },
+          {
+            "id": "threes",
+            "input": {
+              "groupSizes": [
+                3,
+                3,
+                3,
+                3,
+                3,
+                1,
+                3
+              ]
+            },
+            "expected": [
+              [
+                5
+              ],
+              [
+                0,
+                1,
+                2
+              ],
+              [
+                3,
+                4,
+                6
+              ]
+            ]
+          }
+        ],
+        "replayCaseId": "five-helpers"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [
+          "hashbury-quill-2273"
+        ],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 50,
+        "gold": 17
+      },
+      "difficulty": 3,
+      "problem": {
+        "statement": "Put every person into a group. Each person tells you how many people their whole group must have, including them. Return groups of person numbers that meet every request.\n\nPerson numbers are positions in the list, starting at zero. The number at a position is that person’s required total group size, not their name.\nPut each person in exactly one group. Every person in a group must request exactly that group’s size, because all of them share that same group.\nPeople asking for the same size may need several separate groups. No group may be too small or too large. The input promises that a complete grouping is possible.\nFinish when everyone has a group. Return lists of person numbers; any valid grouping and any order are accepted.\n\nInspired by LeetCode 1282, Group the People Given the Group Size They Belong To; the wording here is our own.",
+        "gamifiedStatement": "Quill checks the helpers’ badges. “Proper teams, please; the storm already tried a jumble.”",
+        "inputs": [
+          "`groupSizes` is a list of 1 to 500 integers, one per person. Each integer is from 1 to the number of people and includes that person in the requested size. A valid grouping always exists."
+        ],
+        "output": "A list of lists of integer person numbers, not the requested sizes. Include every person exactly once. Group order and order inside a group do not matter.",
+        "guarantees": [
+          "groupSizes holds 1 to 500 integers, each from 1 to the number of people.",
+          "A valid grouping always exists.",
+          "Any valid grouping is accepted, in any order."
+        ],
+        "examples": [
+          {
+            "input": "groupThePeople(groupSizes=[2, 1, 2, 2, 2])",
+            "output": "[[1], [0, 2], [3, 4]]",
+            "explanation": "Person 1 needs a group of 1, so goes alone. People 0 and 2 need groups of 2, so go together. People 3 and 4 also need groups of 2. These 3 groups use everyone once."
+          },
+          {
+            "input": "groupThePeople(groupSizes=[1])",
+            "output": "[[0]]",
+            "explanation": "One person asking for a team of 1."
+          },
+          {
+            "input": "groupThePeople(groupSizes=[3, 3, 3, 3, 3, 1, 3])",
+            "output": "[[5], [0, 1, 2], [3, 4, 6]]",
+            "explanation": "Person 5 is alone; the six who asked for 3 make two teams."
+          }
+        ]
+      },
+      "grading": {
+        "comparator": "group_partition",
+        "sizesInput": "groupSizes"
+      }
+    }
+  ],
+  "boss": {
+    "id": "boss-quill-49",
+    "order": 3,
+    "title": "The Scrambled Mail",
+    "brief": "Sort the storm's mail into one sack per family of words with exactly the same letters.",
+    "learningGoal": "Give every word a canonical key (its sorted letters) and file it in a dictionary under that key.",
+    "signature": "class Solution:\n    def groupAnagrams(self, strs: List[str]) -> List[List[str]]:",
+    "entrypoint": "Solution().groupAnagrams",
+    "starterCode": "class Solution:\n    def groupAnagrams(self, strs: List[str]) -> List[List[str]]:\n        pass\n",
+    "hints": [
+      {
+        "id": "h1",
+        "cost": "free"
+      },
+      {
+        "id": "h2",
+        "cost": "free"
+      },
+      {
+        "id": "h3",
+        "cost": "free"
+      }
+    ],
+    "tests": {
+      "run": [
+        {
+          "id": "tea-sacks",
+          "input": {
+            "strs": [
+              "tea",
+              "hat",
+              "eat"
+            ]
+          },
+          "expected": [
+            [
+              "tea",
+              "eat"
+            ],
+            [
+              "hat"
+            ]
+          ]
+        },
+        {
+          "id": "blank",
+          "input": {
+            "strs": [
+              ""
+            ]
+          },
+          "expected": [
+            [
+              ""
+            ]
+          ]
+        },
+        {
+          "id": "families",
+          "input": {
+            "strs": [
+              "ab",
+              "ba",
+              "abb",
+              "bab",
+              ""
+            ]
+          },
+          "expected": [
+            [
+              "ab",
+              "ba"
+            ],
+            [
+              "abb",
+              "bab"
+            ],
+            [
+              ""
+            ]
+          ]
+        }
+      ],
+      "replayCaseId": "tea-sacks"
+    },
+    "budget": {
+      "enabled": false
+    },
+    "unlock": {
+      "requiresQuestIds": [
+        "hashbury-quill-2273",
+        "hashbury-quill-1282"
+      ],
+      "requiresPassed": true
+    },
+    "rewards": {
+      "xp": 210,
+      "gold": 70,
+      "shards": 1
+    },
+    "difficulty": 3,
+    "problem": {
+      "statement": "Put words together when they contain exactly the same letters in exactly the same amounts. Return one group for each kind, keeping every original word.\n\nWords belong together if their letters can be rearranged to match. Repeated letters count: an extra copy makes a different kind.\nGive every input word a place, including identical copies and empty words. A blank word matches another blank word.\nPut all matching words together in one group even when they were far apart in the input. Do not change the spelling of the returned words.\nStop when every word has a group. Return the groups in any order; words inside them may also be in any order. Large piles must finish within the time limit; comparing every word against every existing sack is too slow.\n\nInspired by LeetCode 49, Group Anagrams; the wording here is our own.",
+      "gamifiedStatement": "Quill guards his sorting table. “One sack per letter family; no storm-style filing.”",
+      "inputs": [
+        "`strs` is a list of 1 to 10,000 strings. Each has 0 to 100 lowercase English letters. Empty strings and repeated strings are allowed."
+      ],
+      "output": "A list of lists of strings: all the original words, grouped by their letters. Return the sacks’ contents, not the seal labels.",
+      "guarantees": [
+        "strs holds 1 to 10,000 strings of 0 to 100 lowercase English letters.",
+        "Groups, and the words inside them, may come in any order."
+      ],
+      "examples": [
+        {
+          "input": "groupAnagrams(strs=['tea', 'hat', 'eat'])",
+          "output": "[['tea', 'eat'], ['hat']]",
+          "explanation": "The 3 words make 2 sacks. `tea` and `eat` share the letters a, e, t. `hat` has h instead of e, so it goes in another sack."
+        },
+        {
+          "input": "groupAnagrams(strs=[''])",
+          "output": "[['']]",
+          "explanation": "A single blank word is its own sack."
+        },
+        {
+          "input": "groupAnagrams(strs=['ab', 'ba', 'abb', 'bab', ''])",
+          "output": "[['ab', 'ba'], ['abb', 'bab'], ['']]",
+          "explanation": "ab/ba and abb/bab are different families: amounts matter."
+        }
+      ]
+    },
+    "grading": {
+      "comparator": "unordered_groups"
+    }
+  },
+  "review": {
+    "enabled": true,
+    "defaultSchedule": [
+      1,
+      3,
+      7,
+      14,
+      30
+    ],
+    "variants": [],
+    "rules": {
+      "failedReviewIntervalDays": 1,
+      "solutionAssistedIntervalDays": 1,
+      "heavyHintMaxIntervalDays": 3,
+      "snoozeAllowed": true
+    }
+  },
+  "rewards": {
+    "questline": {
+      "xp": 300,
+      "gold": 100,
+      "questShare": 0.3
+    },
+    "skill": {
+      "id": "arrays-hashing",
+      "name": "Arrays & Hashing"
+    },
+    "xp": {
+      "solutionAssistedMultiplier": 0.5
+    },
+    "currency": {
+      "gold": {
+        "name": "Gold"
+      },
+      "shards": {
+        "name": "Shards",
+        "bossOnly": true
+      },
+      "shopEnabled": false
+    }
+  },
+  "validation": {
+    "referenceMustPass": true,
+    "linearScanShouldFailBudget": false,
+    "requiredOutcomeFixtures": [
+      "passed",
+      "wrong_answer",
+      "compile_error",
+      "runtime_error",
+      "loop_guard",
+      "off_end_read"
+    ],
+    "maxTimelineEvents": 3000,
+    "originalTextChecklist": {
+      "noCopiedProblemStatement": true,
+      "originalStory": true,
+      "noRealGameCharactersArtLogosMapsOrUi": true
+    },
+    "visualQualityChecklist": {
+      "lineMovementVisible": true,
+      "pointerMovementVisible": true,
+      "sceneMetaphorOriginal": true,
+      "outcomeVisualsDistinct": true
+    }
+  }
+}

@@ -14,7 +14,8 @@ export const PACK_CHALLENGE_IDS: Readonly<Record<string, readonly string[]>> = {
   "tutorial-island-numerology-goblin": ["goblin-peek-last-coin", "goblin-snip", "goblin-digit-stew", "goblin-tax-form", "goblin-digits-divide", "boss-shrinking-spell"],
   "hashbury-bramble": ["hashbury-bramble-771", "hashbury-bramble-1832", "hashbury-bramble-2351", "boss-bramble-217"],
   "hashbury-fizzwick": ["hashbury-fizzwick-1941", "hashbury-fizzwick-387", "hashbury-fizzwick-383", "boss-fizzwick-242"],
-  "hashbury-pennywhistle": ["hashbury-pennywhistle-1512", "hashbury-pennywhistle-2006", "hashbury-pennywhistle-219", "boss-pennywhistle-1"]
+  "hashbury-pennywhistle": ["hashbury-pennywhistle-1512", "hashbury-pennywhistle-2006", "hashbury-pennywhistle-219", "boss-pennywhistle-1"],
+  "hashbury-quill": ["hashbury-quill-2273", "hashbury-quill-1282", "boss-quill-49"]
 };
 
 export type RunMode = "run" | "submit";

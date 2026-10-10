@@ -3963,6 +3963,402 @@
     },
     {
       "schemaVersion": "quest-private-pack.v1",
+      "slug": "hashbury-quill",
+      "runtime": {
+        "timeLimitMs": 2000,
+        "timelineEventCap": 3000
+      },
+      "challenges": [
+        {
+          "id": "hashbury-quill-2273",
+          "entrypoint": "Solution().removeAnagrams",
+          "budget": {
+            "enabled": false
+          },
+          "signature": "class Solution:\n    def removeAnagrams(self, words: List[str]) -> List[str]:",
+          "tests": {
+            "run": [
+              {
+                "id": "tea-line",
+                "input": {
+                  "words": [
+                    "tea",
+                    "eat",
+                    "hat",
+                    "ate"
+                  ]
+                },
+                "expected": [
+                  "tea",
+                  "hat",
+                  "ate"
+                ]
+              },
+              {
+                "id": "one-word",
+                "input": {
+                  "words": [
+                    "a"
+                  ]
+                },
+                "expected": [
+                  "a"
+                ]
+              },
+              {
+                "id": "runs",
+                "input": {
+                  "words": [
+                    "abba",
+                    "baba",
+                    "bbaa",
+                    "cd",
+                    "cd"
+                  ]
+                },
+                "expected": [
+                  "abba",
+                  "cd"
+                ]
+              }
+            ],
+            "submit": [
+              {
+                "id": "tea-line",
+                "input": {
+                  "words": [
+                    "tea",
+                    "eat",
+                    "hat",
+                    "ate"
+                  ]
+                },
+                "expected": [
+                  "tea",
+                  "hat",
+                  "ate"
+                ]
+              },
+              {
+                "id": "one-word",
+                "input": {
+                  "words": [
+                    "a"
+                  ]
+                },
+                "expected": [
+                  "a"
+                ]
+              },
+              {
+                "id": "runs",
+                "input": {
+                  "words": [
+                    "abba",
+                    "baba",
+                    "bbaa",
+                    "cd",
+                    "cd"
+                  ]
+                },
+                "expected": [
+                  "abba",
+                  "cd"
+                ]
+              }
+            ],
+            "replayCaseId": "tea-line"
+          }
+        },
+        {
+          "id": "hashbury-quill-1282",
+          "entrypoint": "Solution().groupThePeople",
+          "budget": {
+            "enabled": false
+          },
+          "grading": {
+            "comparator": "group_partition",
+            "sizesInput": "groupSizes"
+          },
+          "signature": "class Solution:\n    def groupThePeople(self, groupSizes: List[int]) -> List[List[int]]:",
+          "tests": {
+            "run": [
+              {
+                "id": "five-helpers",
+                "input": {
+                  "groupSizes": [
+                    2,
+                    1,
+                    2,
+                    2,
+                    2
+                  ]
+                },
+                "expected": [
+                  [
+                    1
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    3,
+                    4
+                  ]
+                ]
+              },
+              {
+                "id": "alone",
+                "input": {
+                  "groupSizes": [
+                    1
+                  ]
+                },
+                "expected": [
+                  [
+                    0
+                  ]
+                ]
+              },
+              {
+                "id": "threes",
+                "input": {
+                  "groupSizes": [
+                    3,
+                    3,
+                    3,
+                    3,
+                    3,
+                    1,
+                    3
+                  ]
+                },
+                "expected": [
+                  [
+                    5
+                  ],
+                  [
+                    0,
+                    1,
+                    2
+                  ],
+                  [
+                    3,
+                    4,
+                    6
+                  ]
+                ]
+              }
+            ],
+            "submit": [
+              {
+                "id": "five-helpers",
+                "input": {
+                  "groupSizes": [
+                    2,
+                    1,
+                    2,
+                    2,
+                    2
+                  ]
+                },
+                "expected": [
+                  [
+                    1
+                  ],
+                  [
+                    0,
+                    2
+                  ],
+                  [
+                    3,
+                    4
+                  ]
+                ]
+              },
+              {
+                "id": "alone",
+                "input": {
+                  "groupSizes": [
+                    1
+                  ]
+                },
+                "expected": [
+                  [
+                    0
+                  ]
+                ]
+              },
+              {
+                "id": "threes",
+                "input": {
+                  "groupSizes": [
+                    3,
+                    3,
+                    3,
+                    3,
+                    3,
+                    1,
+                    3
+                  ]
+                },
+                "expected": [
+                  [
+                    5
+                  ],
+                  [
+                    0,
+                    1,
+                    2
+                  ],
+                  [
+                    3,
+                    4,
+                    6
+                  ]
+                ]
+              }
+            ],
+            "replayCaseId": "five-helpers"
+          }
+        },
+        {
+          "id": "boss-quill-49",
+          "entrypoint": "Solution().groupAnagrams",
+          "budget": {
+            "enabled": false
+          },
+          "grading": {
+            "comparator": "unordered_groups"
+          },
+          "signature": "class Solution:\n    def groupAnagrams(self, strs: List[str]) -> List[List[str]]:",
+          "tests": {
+            "run": [
+              {
+                "id": "tea-sacks",
+                "input": {
+                  "strs": [
+                    "tea",
+                    "hat",
+                    "eat"
+                  ]
+                },
+                "expected": [
+                  [
+                    "tea",
+                    "eat"
+                  ],
+                  [
+                    "hat"
+                  ]
+                ]
+              },
+              {
+                "id": "blank",
+                "input": {
+                  "strs": [
+                    ""
+                  ]
+                },
+                "expected": [
+                  [
+                    ""
+                  ]
+                ]
+              },
+              {
+                "id": "families",
+                "input": {
+                  "strs": [
+                    "ab",
+                    "ba",
+                    "abb",
+                    "bab",
+                    ""
+                  ]
+                },
+                "expected": [
+                  [
+                    "ab",
+                    "ba"
+                  ],
+                  [
+                    "abb",
+                    "bab"
+                  ],
+                  [
+                    ""
+                  ]
+                ]
+              }
+            ],
+            "submit": [
+              {
+                "id": "tea-sacks",
+                "input": {
+                  "strs": [
+                    "tea",
+                    "hat",
+                    "eat"
+                  ]
+                },
+                "expected": [
+                  [
+                    "tea",
+                    "eat"
+                  ],
+                  [
+                    "hat"
+                  ]
+                ]
+              },
+              {
+                "id": "blank",
+                "input": {
+                  "strs": [
+                    ""
+                  ]
+                },
+                "expected": [
+                  [
+                    ""
+                  ]
+                ]
+              },
+              {
+                "id": "families",
+                "input": {
+                  "strs": [
+                    "ab",
+                    "ba",
+                    "abb",
+                    "bab",
+                    ""
+                  ]
+                },
+                "expected": [
+                  [
+                    "ab",
+                    "ba"
+                  ],
+                  [
+                    "abb",
+                    "bab"
+                  ],
+                  [
+                    ""
+                  ]
+                ]
+              }
+            ],
+            "replayCaseId": "tea-sacks"
+          }
+        }
+      ]
+    },
+    {
+      "schemaVersion": "quest-private-pack.v1",
       "slug": "hashbury-fixture",
       "runtime": {
         "timeLimitMs": 2000,
