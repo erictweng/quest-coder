@@ -366,8 +366,7 @@
       ],
       "output": "Return one integer: the number of distinct stones in the longest gap-free sequence, not a route. Return zero for an empty bank.",
       "guarantees": [
-        "nums holds 0 to 100,000 integers from -1,000,000,000 to 1,000,000,000; numbers can repeat.",
-        "Submit includes a 20,000-stone path, so walking it again from every stone runs out of time."
+        "nums holds 0 to 100,000 integers from -1,000,000,000 to 1,000,000,000; numbers can repeat."
       ],
       "examples": [
         {

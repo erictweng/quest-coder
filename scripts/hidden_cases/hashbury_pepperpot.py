@@ -117,7 +117,7 @@ def _spices(rng) -> list[dict]:
         {"nums": [-1, 1, 0, -3, 3]},                          # one zero: only its own answer is non-zero
         {"nums": [2] * 30},                                   # products up to 2^30
         {"nums": [-2] * 31},                                  # the prefix reaches -2^31, still 32-bit
-        {"nums": [1] * 99998 + [2, -3]},                      # 100,000 jars: a fresh multiplication per jar is too slow
+        {"nums": [1] * 11998 + [2, -3]},                      # 12,000 jars (under the runner's 1 MB result cap): a fresh multiplication per jar is too slow
         {"nums": [-1, 1] * 500},
     ]
     for _ in range(3):

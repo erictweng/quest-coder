@@ -15,6 +15,7 @@ processes under the CLI's whole-submission deadline (runner/quest_runner_cli.py)
 from __future__ import annotations
 
 import json
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -34,6 +35,22 @@ REWARDS = {  # docs/HASHBURY.md "Add an errand": (xp, gold) per quest, then the 
     ("Medium", 3): ([(25, 8), (30, 10), (35, 12)], (210, 70, 1)),
     ("Medium", 2): ([(40, 13), (50, 17)], (210, 70, 1)),
 }
+SERVICE_MAX_OUTPUT = 1_000_000  # runner/service/app.py MAX_OUTPUT (worker stdout cap -> 502 response_too_large)
+REFERENCE_OUTPUT_BUDGET = 500_000  # reference Submit result must stay under half the cap
+WORST_OUTPUT_BUDGET = 900_000  # a wrong answer on the biggest case: 10% margin under the cap
+WORST_WRONG = {bool: "not r", int: "r + 1", str: "r + 'x'", list: "(r[1:] if r else [0])"}
+# The runner's builtins have no isinstance/type, so the wrapper is generated with the argument shapes baked in.
+WORST_WRAP = """
+class Solution:
+    def {method}(self, *args):
+        big = {sized} >= {threshold}
+        counts = {{}}
+        for i in {lists}:
+            for x in args[i]:
+                counts[0] = counts.get(0, 0) + 1
+        r = _Reference().{method}(*args)
+        return ({wrong}) if big else r
+"""
 CLASS = {1: "Easy", 2: "Easy", 3: "Easy", 4: "Medium", 5: "Medium", 6: "Medium", 7: "Medium", 8: "Medium", 9: "Medium"}
 
 
@@ -116,6 +133,39 @@ class ErrandGradingTests(unittest.TestCase):
                     self.assertTrue(result["passed"], [(c.get("caseId"), c["status"], c.get("mismatch")) for c in result["cases"] if not c["passed"]])
                     self.assertEqual(len(result["cases"]), len(self.private[challenge_id]["tests"][mode]))
 
+    def test_reference_submit_result_leaves_room_under_the_service_output_cap(self):
+        # The runner service caps the CLI worker's stdout (the unredacted result JSON) at MAX_OUTPUT bytes and turns
+        # anything bigger into a 502 (runner/service/app.py MAX_OUTPUT; lib/runner-client.ts MAX_RESPONSE_BYTES).
+        # Keeping the reference under half the cap leaves room for wrong answers that echo big inputs back.
+        for challenge_id, challenge in self.by_id.items():
+            with self.subTest(challenge=challenge_id):
+                result = self.grade(challenge["solution"]["code"], challenge_id, "submit")
+                self.assertLess(len(json.dumps(result, allow_nan=False)), REFERENCE_OUTPUT_BUDGET, challenge_id)
+
+    def test_a_wrong_answer_on_the_biggest_case_still_grades_under_the_output_cap(self):
+        # Worst plausible failure: the reference's answer, wrong only on the biggest Submit case, after touching every
+        # list element. Submit then replays that big case traced (input, arguments and up to timelineEventCap events),
+        # which is the largest result a pack's cases can produce. It must stay under the cap with a margin, or the
+        # player gets a 502 instead of their failing case.
+        for challenge_id, challenge in self.by_id.items():
+            with self.subTest(challenge=challenge_id):
+                submit = self.private[challenge_id]["tests"]["submit"]
+                sizes = [sum(len(v) for v in t["input"].values() if isinstance(v, (list, str))) for t in submit]
+                big = submit[sizes.index(max(sizes))]
+                values = list(big["input"].values())
+                sized = " + ".join(f"len(args[{i}])" for i, v in enumerate(values) if isinstance(v, (list, str))) or "0"
+                lists = [i for i, v in enumerate(values) if isinstance(v, list)]
+                wrong = WORST_WRONG.get(type(big["expected"]))
+                if wrong is None or "roundTrip" in (challenge.get("grading") or {}):
+                    continue  # Coo's codec boss grades a round trip, not a returned value: its WRONG list covers it
+                method = re.search(r"def (\w+)\(self", challenge["solution"]["code"]).group(1)
+                source = challenge["solution"]["code"].replace("class Solution", "class _Reference", 1) + WORST_WRAP.format(
+                    method=method, sized=sized, threshold=max(sizes), lists=lists, wrong=wrong)
+                result = self.grade(source, challenge_id, "submit")
+                self.assertFalse(result["passed"], challenge_id)
+                self.assertNotEqual(result["status"], "runtime_error", [c.get("error") for c in result["cases"] if c.get("error")][:1])
+                self.assertLess(len(json.dumps(result, allow_nan=False)), WORST_OUTPUT_BUDGET, challenge_id)
+
     def test_plausible_wrong_answers_fail_submit(self):
         self.assertEqual(set(self.WRONG), set(self.by_id), "wrong answers for every challenge")
         for challenge_id, wrongs in self.WRONG.items():
@@ -123,6 +173,7 @@ class ErrandGradingTests(unittest.TestCase):
             for name, (source, statuses) in wrongs.items():
                 with self.subTest(challenge=challenge_id, wrong=name):
                     result = self.grade(source, challenge_id, "submit")
+                    self.assertLess(len(json.dumps(result, allow_nan=False)), SERVICE_MAX_OUTPUT, f"{challenge_id} / {name} would 502")
                     self.assertFalse(result["passed"], f"{challenge_id} / {name} passed Submit")
                     seen = {c["status"] for c in result["cases"] if not c["passed"]} | {result["status"]}
                     self.assertTrue(seen & statuses, f"{challenge_id} / {name}: {seen}, want one of {statuses}")

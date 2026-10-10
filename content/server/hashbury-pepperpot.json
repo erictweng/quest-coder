@@ -540,7 +540,7 @@
         "nums holds 2 to 100,000 integers from -30 to 30.",
         "Every prefix product, suffix product and answer fits in a signed 32-bit integer.",
         "Code with /, //, /= or //= is blocked before it runs.",
-        "Submit includes 100,000 jars, so a fresh multiplication for every jar runs out of time."
+        "Submit includes 12,000 jars, so a fresh multiplication for every jar runs out of time."
       ],
       "examples": [
         {

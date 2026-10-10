@@ -63,7 +63,7 @@ def _grids(rng) -> list[dict]:
         {"matrix": [[BIG, -BIG, 0], [0, BIG, -BIG]]},
         {"matrix": [list(range(1000))]},                      # 1,000 columns
         {"matrix": [[i] for i in range(1000)]},               # 1,000 rows
-        {"matrix": [[(r + c) % 10 for c in range(500)] for r in range(200)]},   # 100,000 cells
+        {"matrix": [[(r + c) % 10 for c in range(50)] for r in range(200)]},    # 10,000 cells (kept under the runner's 1 MB result cap)
     ]
     for _ in range(3):
         rows, cols = rng.randint(1, 8), rng.randint(1, 8)
@@ -72,7 +72,7 @@ def _grids(rng) -> list[dict]:
 
 
 def _trays(rng) -> list[dict]:
-    hundred = [[(r * 100 + c) % 2001 - 1000 for c in range(100)] for r in range(100)]
+    forty = [[(r * 40 + c) % 2001 - 1000 for c in range(40)] for r in range(40)]   # short rows: a traced replay records each row read
     cases = [
         {"mat": [[5]], "r": 1, "c": 1},
         {"mat": [[5]], "r": 1, "c": 2},                       # too many spaces: the original comes back
@@ -80,7 +80,7 @@ def _trays(rng) -> list[dict]:
         {"mat": [[1, 2], [3, 4], [5, 6]], "r": 1, "c": 5},    # too few spaces
         {"mat": [[1, 2], [3, 4], [5, 6]], "r": 6, "c": 1},
         {"mat": [[-1000, 1000]], "r": 2, "c": 1},
-        {"mat": hundred, "r": 40, "c": 250},                  # 10,000 seedlings in new rows
+        {"mat": forty, "r": 8, "c": 200},                     # 1,600 seedlings in new rows
         {"mat": [[1, 2], [3, 4]], "r": 300, "c": 300},         # the largest request: does not fit
     ]
     for _ in range(3):
@@ -104,8 +104,8 @@ def _collections(rng) -> list[dict]:
         {"matrix": [[1, 1], [2, 2]]},                         # tidy columns, untidy rows
         {"matrix": [[1, 4, 1, 4], [4, 1, 4, 1], [1, 4, 1, 4], [4, 1, 4, 1]]},   # every row and column sums to 10
         {"matrix": [[2, 2], [2, 2]]},
-        {"matrix": _latin(100)},                              # 100 × 100, valid
-        {"matrix": _latin(100)[:-1] + [[1] * 100]},           # the last row breaks it
+        {"matrix": _latin(40)},                               # 40 × 40, valid (short rows: a traced replay records each row read)
+        {"matrix": _latin(40)[:-1] + [[1] * 40]},             # the last row breaks it
         {"matrix": _latin(9, 3)},                             # columns repeat: shift 3 shares a factor with 9
     ]
     for _ in range(3):

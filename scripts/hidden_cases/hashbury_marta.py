@@ -66,7 +66,7 @@ def _votes(rng) -> list[dict]:
         {"nums": [1, 2, 1]},
         {"nums": [2, 2, 1, 1, 2]},                            # the majority is not the first label
         {"nums": [0, 5, 0, 5, 0, 5, 0]},
-        {"nums": [-7, 0] * 24999 + [-7, -7]},                 # 50,000 votes, -7 has 25,001
+        {"nums": [-7, 0] * 4999 + [-7, -7]},                  # 10,000 votes, -7 has 5,001 (kept under the runner's 1 MB result cap)
         {"nums": [BIG, -BIG, BIG]},
     ]
     for _ in range(3):
@@ -117,7 +117,7 @@ def _menu(rng) -> list[dict]:
         {"nums": [5, 6, 6, 7, 7, 7, 8, 8, 8, 8], "k": 3},
         {"nums": [4, 1, 4, 2, 4, 2], "k": 2},
         {"nums": [5, -5, 5, 9999] * 2500, "k": 1},            # 10,000 slips
-        {"nums": [i % 100 - 50 for i in range(100000)], "k": 100},   # 100,000 slips, 100 labels tied, all chosen
+        {"nums": [i % 100 - 50 for i in range(10000)], "k": 100},    # 10,000 slips, 100 labels tied, all chosen (kept under the runner's 1 MB result cap)
     ]
     for _ in range(3):
         m = rng.randint(1, 12)

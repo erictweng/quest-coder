@@ -75,6 +75,7 @@ class MartaErrandTests(H.ErrandGradingTests):
             "biggest_labels": (M + "        return sorted(set(nums), reverse=True)[:k]\n", WRONG_ANSWER),
             "counts_not_labels": (M + TALLY + "        return sorted(counts.values(), reverse=True)[:k]\n", WRONG_ANSWER),
             "repeats_a_label": (M + TALLY + "        return sorted(nums, key=lambda x: -counts[x])[:k]\n", WRONG_ANSWER),
+            "echoes_every_slip": (M + "        return nums\n", WRONG_ANSWER),   # the biggest result: must still grade, not 502
         },
     }
 
