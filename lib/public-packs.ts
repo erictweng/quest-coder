@@ -13,8 +13,9 @@ import masquerade from "../content/public/tutorial-island-masquerade.json";
 import numerologyGoblin from "../content/public/tutorial-island-numerology-goblin.json";
 // Hashbury errands (Region 1, off the region chain; lib/hashbury-errands.ts), in errand order.
 import hashburyBramble from "../content/public/hashbury-bramble.json";
+import hashburyFizzwick from "../content/public/hashbury-fizzwick.json";
 
-export const PUBLIC_PACKS = [forestOfPatience, spunVault, royalJoust, pickyDragon, wobblesworth, masquerade, numerologyGoblin, hashburyBramble] as const;
+export const PUBLIC_PACKS = [forestOfPatience, spunVault, royalJoust, pickyDragon, wobblesworth, masquerade, numerologyGoblin, hashburyBramble, hashburyFizzwick] as const;
 
 /** Regions players can see. A pack with status "preview" can be run through the API (for tests) but isn't shown yet. */
 export const RELEASED_PACKS = PUBLIC_PACKS.filter((pack) => pack.status !== "preview");

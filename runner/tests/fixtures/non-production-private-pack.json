@@ -3290,6 +3290,256 @@
     },
     {
       "schemaVersion": "quest-private-pack.v1",
+      "slug": "hashbury-fizzwick",
+      "runtime": {
+        "timeLimitMs": 2000,
+        "timelineEventCap": 3000
+      },
+      "challenges": [
+        {
+          "id": "hashbury-fizzwick-1941",
+          "entrypoint": "Solution().areOccurrencesEqual",
+          "budget": {
+            "enabled": false
+          },
+          "signature": "class Solution:\n    def areOccurrencesEqual(self, s: str) -> bool:",
+          "tests": {
+            "run": [
+              {
+                "id": "equal-scoops",
+                "input": {
+                  "s": "abab"
+                },
+                "expected": true
+              },
+              {
+                "id": "one-kind",
+                "input": {
+                  "s": "a"
+                },
+                "expected": true
+              },
+              {
+                "id": "short-c",
+                "input": {
+                  "s": "aabbc"
+                },
+                "expected": false
+              }
+            ],
+            "submit": [
+              {
+                "id": "equal-scoops",
+                "input": {
+                  "s": "abab"
+                },
+                "expected": true
+              },
+              {
+                "id": "one-kind",
+                "input": {
+                  "s": "a"
+                },
+                "expected": true
+              },
+              {
+                "id": "short-c",
+                "input": {
+                  "s": "aabbc"
+                },
+                "expected": false
+              }
+            ],
+            "replayCaseId": "equal-scoops"
+          }
+        },
+        {
+          "id": "hashbury-fizzwick-387",
+          "entrypoint": "Solution().firstUniqChar",
+          "budget": {
+            "enabled": false
+          },
+          "signature": "class Solution:\n    def firstUniqChar(self, s: str) -> int:",
+          "tests": {
+            "run": [
+              {
+                "id": "no-twin",
+                "input": {
+                  "s": "aab"
+                },
+                "expected": 2
+              },
+              {
+                "id": "all-twins",
+                "input": {
+                  "s": "aabb"
+                },
+                "expected": -1
+              },
+              {
+                "id": "first-place",
+                "input": {
+                  "s": "z"
+                },
+                "expected": 0
+              }
+            ],
+            "submit": [
+              {
+                "id": "no-twin",
+                "input": {
+                  "s": "aab"
+                },
+                "expected": 2
+              },
+              {
+                "id": "all-twins",
+                "input": {
+                  "s": "aabb"
+                },
+                "expected": -1
+              },
+              {
+                "id": "first-place",
+                "input": {
+                  "s": "z"
+                },
+                "expected": 0
+              }
+            ],
+            "replayCaseId": "no-twin"
+          }
+        },
+        {
+          "id": "hashbury-fizzwick-383",
+          "entrypoint": "Solution().canConstruct",
+          "budget": {
+            "enabled": false
+          },
+          "signature": "class Solution:\n    def canConstruct(self, ransomNote: str, magazine: str) -> bool:",
+          "tests": {
+            "run": [
+              {
+                "id": "two-a",
+                "input": {
+                  "ransomNote": "aa",
+                  "magazine": "aba"
+                },
+                "expected": true
+              },
+              {
+                "id": "missing-letter",
+                "input": {
+                  "ransomNote": "a",
+                  "magazine": "b"
+                },
+                "expected": false
+              },
+              {
+                "id": "one-short",
+                "input": {
+                  "ransomNote": "aa",
+                  "magazine": "ab"
+                },
+                "expected": false
+              }
+            ],
+            "submit": [
+              {
+                "id": "two-a",
+                "input": {
+                  "ransomNote": "aa",
+                  "magazine": "aba"
+                },
+                "expected": true
+              },
+              {
+                "id": "missing-letter",
+                "input": {
+                  "ransomNote": "a",
+                  "magazine": "b"
+                },
+                "expected": false
+              },
+              {
+                "id": "one-short",
+                "input": {
+                  "ransomNote": "aa",
+                  "magazine": "ab"
+                },
+                "expected": false
+              }
+            ],
+            "replayCaseId": "two-a"
+          }
+        },
+        {
+          "id": "boss-fizzwick-242",
+          "entrypoint": "Solution().isAnagram",
+          "budget": {
+            "enabled": false
+          },
+          "signature": "class Solution:\n    def isAnagram(self, s: str, t: str) -> bool:",
+          "tests": {
+            "run": [
+              {
+                "id": "recipe-pot",
+                "input": {
+                  "s": "aab",
+                  "t": "aba"
+                },
+                "expected": true
+              },
+              {
+                "id": "extra-b",
+                "input": {
+                  "s": "ab",
+                  "t": "abb"
+                },
+                "expected": false
+              },
+              {
+                "id": "rat-car",
+                "input": {
+                  "s": "rat",
+                  "t": "car"
+                },
+                "expected": false
+              }
+            ],
+            "submit": [
+              {
+                "id": "recipe-pot",
+                "input": {
+                  "s": "aab",
+                  "t": "aba"
+                },
+                "expected": true
+              },
+              {
+                "id": "extra-b",
+                "input": {
+                  "s": "ab",
+                  "t": "abb"
+                },
+                "expected": false
+              },
+              {
+                "id": "rat-car",
+                "input": {
+                  "s": "rat",
+                  "t": "car"
+                },
+                "expected": false
+              }
+            ],
+            "replayCaseId": "recipe-pot"
+          }
+        }
+      ]
+    },
+    {
+      "schemaVersion": "quest-private-pack.v1",
       "slug": "hashbury-fixture",
       "runtime": {
         "timeLimitMs": 2000,

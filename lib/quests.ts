@@ -8,6 +8,7 @@ import wobblesworth from "../content/server/tutorial-island-wobblesworth.json";
 import masquerade from "../content/server/tutorial-island-masquerade.json";
 import numerologyGoblin from "../content/server/tutorial-island-numerology-goblin.json";
 import hashburyBramble from "../content/server/hashbury-bramble.json";
+import hashburyFizzwick from "../content/server/hashbury-fizzwick.json";
 import type { GradingContract } from "./grading";
 import { errandNumber, missingRequirements, registryProblems, requiredQuestIds, type HashburyPackLike } from "./hashbury-errands";
 import { hintsSeen, solutionSeen, type ServerOwnedProgress } from "./progress";
@@ -57,7 +58,7 @@ export type QuestChallenge = {
 };
 
 /** Server-side packs, same regions and order as lib/public-packs.ts (Hashbury errand packs go last, in errand order). */
-const SERVER_PACKS: QuestPack[] = [forestOfPatience, spunVault, royalJoust, pickyDragon, wobblesworth, masquerade, numerologyGoblin, hashburyBramble];
+const SERVER_PACKS: QuestPack[] = [forestOfPatience, spunVault, royalJoust, pickyDragon, wobblesworth, masquerade, numerologyGoblin, hashburyBramble, hashburyFizzwick];
 
 /**
  * Test-only packs (e2e/API tests): every `*.json` server pack in the absolute folder(s) this variable names (several
