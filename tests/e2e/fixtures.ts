@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { test as base, type Browser, type BrowserContext } from "@playwright/test";
 
 /**
@@ -60,3 +61,26 @@ export async function openCrew(page: import("@playwright/test").Page) {
 
 export { expect, request } from "@playwright/test";
 export type { Browser, BrowserContext, Locator, Page } from "@playwright/test";
+
+/**
+ * Hashbury is released: errand 9's boss (Old Ned) now opens the Spun Vault, not Old Bramblehorn. Specs that need the
+ * Vault open clear all nine errands (24 quests + 9 bosses) through the API with each pack's reference solution.
+ * Retries on 429 (the run route is rate limited per player).
+ */
+const HASHBURY_NPCS = ["bramble", "fizzwick", "pennywhistle", "quill", "marta", "coo", "pepperpot", "rosalind", "ned"] as const;
+type ServerChallenge = { id: string; solution: { code: string } };
+export const HASHBURY_PACKS: { slug: string; quests: ServerChallenge[]; boss: ServerChallenge }[] = HASHBURY_NPCS.map((npc) =>
+  JSON.parse(readFileSync(`content/server/hashbury-${npc}.json`, "utf8")));
+export async function clearHashbury(page: import("@playwright/test").Page) {
+  for (const pack of HASHBURY_PACKS) {
+    for (const item of [...pack.quests, pack.boss]) {
+      for (let attempt = 0; ; attempt++) {
+        const r = await page.request.post("/api/run", { data: { source: item.solution.code, packSlug: pack.slug, challengeId: item.id, mode: "submit" } });
+        if (r.status() === 429 && attempt < 8) { await page.waitForTimeout(Math.min(60, Number(r.headers()["retry-after"] ?? 5)) * 1000); continue; }
+        const body = await r.json();
+        if (!body.passed) throw new Error(`clearHashbury: ${item.id} did not pass (${r.status()}): ${JSON.stringify(body).slice(0, 300)}`);
+        break;
+      }
+    }
+  }
+}

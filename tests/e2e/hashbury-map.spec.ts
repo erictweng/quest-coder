@@ -20,19 +20,18 @@ const BOSSES: [string, string][] = [
   ["The Gilded Ladle", "The Soup Without One Spice"], ["Queen's Garden", "The Queen's Flower Garden"], ["Old Ned's Ferry", "The Flooded Stepping Stones"]
 ];
 
-test("Hashbury is Region 1 with nine locked coming-soon bosses; the Forest is a side quest", async ({ page }) => {
+test("Hashbury is Region 1, released: Boss 1 open, Bosses 2–9 locked; the Forest is a side quest", async ({ page }) => {
   await signIn(page, "Hash Ranger");
   await expect(page.getByRole("button", { name: "Hashbury Region 1 · Arrays & Hashing", exact: true })).toBeVisible();
   await expect(page.getByTestId("hashbury-stop")).toHaveCount(9);
   for (const [i, [building, title]] of BOSSES.entries()) {
     const n = i + 1;
-    await expect(page.getByRole("button", { name: `Hashbury, Boss ${n}${n === 9 ? " (finale)" : ""}, ${building}: ${title}, coming soon`, exact: true })).toHaveCount(1);
+    await expect(page.getByRole("button", { name: `Hashbury, Boss ${n}${n === 9 ? " (finale)" : ""}, ${building}: ${title}, ${n === 1 ? "open" : "locked"}`, exact: true })).toHaveCount(1);
   }
-  // Locked by colour and a padlock, never by fading; no gold route while nothing is open.
+  // Locked by colour and a padlock, never by fading; Boss 1 is the only open stop.
   const opacities = await page.locator(".hb-node").evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity));
   expect(new Set(opacities)).toEqual(new Set(["1"]));
-  await expect(page.locator(".hb-node--locked")).toHaveCount(9);
-  await expect(page.getByTestId("hashbury-route")).toHaveCount(0);
+  await expect(page.locator(".hb-node--locked")).toHaveCount(8);
   // The Forest of Patience: a side quest sign (not a region number), its first quest open.
   const forest = page.locator(".mq-hm-sign", { hasText: "Forest of Patience" });
   await expect(forest).toContainText("Side quest");
@@ -52,13 +51,13 @@ test("a boss card opens from its building, and Escape closes it and gives focus 
   expect(await page.getByRole("application", { name: /^Map\./ }).evaluate((el) => el.scrollLeft + el.scrollTop)).toBe(0);
   await expect(hog).toBeInViewport();
   await expect(card).toContainText("Big Marta");
-  await expect(card).toContainText("The Hungry Hog · Lane 4, No. 2 · Medium · Coming soon");
-  await expect(card).toContainText("Quest 1 · Tally the Slips");
+  await expect(card).toContainText("The Hungry Hog · Lane 4, No. 2 · Medium · 0/4 cleared");
+  await expect(card).toContainText("Quest 1 · The Lunch Vote");
   await expect(card).toContainText("Boss · The Tavern Menu Board");
   await expect(card).toContainText("300 XP");
   await expect(card).toContainText("100 Gold");
   await expect(card).toContainText("1 Shard");
-  await expect(card.getByRole("button", { name: "Coming soon" })).toBeDisabled();
+  await expect(card.getByRole("button", { name: "Locked: clear Boss 4 first" })).toBeDisabled();
   await expect(card.getByRole("button", { name: "Close map card" })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(card).toHaveCount(0);

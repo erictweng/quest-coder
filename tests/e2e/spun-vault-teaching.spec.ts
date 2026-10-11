@@ -1,10 +1,9 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
-import { test, expect, type Page, type Locator } from "./fixtures";
+import { test, expect, clearHashbury, type Page, type Locator } from "./fixtures";
 import type { VaultLesson, VaultFrame } from "../../lib/spun-vault-teaching";
 
 test.setTimeout(600_000);
-const forest = JSON.parse(readFileSync("content/server/forest-of-patience-climbing-stairs.json", "utf8"));
 const vault = JSON.parse(readFileSync("content/server/spun-vault-binary-search.json", "utf8"));
 const quests = [...vault.quests, vault.boss] as { id: string; title: string; starterCode: string; solution: { code: string } }[];
 const lessons: VaultLesson[] = quests.map(q => JSON.parse(readFileSync(`content/teaching/spun-vault/${q.id}.json`, "utf8")));
@@ -26,7 +25,7 @@ async function signIn(page: Page) {
   await page.getByLabel("User name").fill(`Vault${Date.now() % 100000000}`);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page.getByText("Signed in as").first()).toBeVisible();
-  for (const q of [...forest.quests, forest.boss]) await seed(page, q, forest.slug);
+  await clearHashbury(page); // the Hashbury finale opens the Vault
 }
 async function open(page: Page, id: string, visitStory = false) {
   const seen = await page.evaluate(id => Boolean(localStorage.getItem(`quest-coder:story-seen:${id}`)), id);

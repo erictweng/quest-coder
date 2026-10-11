@@ -5,10 +5,10 @@ Approved map mockup (v2): `~/.hermes/cache/scratch/qc-hashbury/map/mockup.html`.
 
 ## Status
 
-All nine errand packs ship as **preview** (`content/server/hashbury-<npc>.json`, n = 1-9: 24 teaching quests + 9
-bosses, challenge ids and order as in the approved scene files). Preview means gradable through `/api/run` and shown
-with `/?preview=hashbury`, hidden from players everywhere else. Releasing them (`"validated"`, which also moves the
-Spun Vault's unlock behind errand 9) is a separate PR after Eric's playtest.
+All nine errand packs are **released** (`"validated"`, `content/server/hashbury-<npc>.json`, n = 1-9: 24 teaching
+quests + 9 bosses, challenge ids and order as in the approved scene files). Releasing errand 9 switched the Spun Vault:
+it now opens from the Hashbury finale (Old Ned's boss), and the Forest of Patience is a side quest. Errand 9's boss card
+reads "Next in Hashbury: The keeper's ledger." (Eric's call, 2026-10-11).
 
 - Each challenge's first public Run case is the scene card's example (= the worked example) and is the replay
   (`replayCaseId`); `scripts/private_pack.py` copies the pack's replay choice into the private pack.
