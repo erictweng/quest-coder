@@ -11,7 +11,7 @@
    "Choose numbers from anywhere in the list and put them in counting order. The next number must be exactly one larger; a missing number ends that sequence.",
    "Use each number only once in a sequence, even if several copies appear. You may start at any number, including a negative number.",
    "Return the length of the longest such sequence, not the stones or their starting number. An empty list returns zero.",
-   "There can be a hundred thousand stones. Walking the same long path again from every stone is too slow for Submit. Sorting and counting the runs is also accepted."
+   "There can be a hundred thousand stones, so try not to walk the same long path again from every stone. Sorting and counting the runs is also accepted."
   ],
   "inputs": [
    "`nums` is a list of 0 to 100,000 integers, each from -1,000,000,000 through 1,000,000,000.",

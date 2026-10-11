@@ -10,6 +10,7 @@ import type { FireworkTheme } from "../lib/fireworks";
 import { Fireworks } from "./fireworks";
 import { BRAMBLEHORN_ID, BRAMBLEHORN_EXAMPLE, FOREST_CLEAR_CAPTIONS } from "../lib/bramblehorn-example";
 import { BramblehornExampleScene } from "./solve/bramblehorn-example";
+import { endSentence } from "../lib/hashbury";
 
 const LEVEL_HOLD_MS = 4000;
 const LEVEL_FADE_MS = 600;
@@ -169,7 +170,7 @@ export function BossFinale({ finale, onDone }: { finale: Finale; onDone: () => v
           <div className="mq-finale__body" data-testid="finale-hashbury">
             <PixelSprite name="house" scale={5} />
             <p><b>Brass plate {finale.hashbury.plate} of 9 on the Cubby Wall{finale.hashbury.townKey ? " · the Town Key" : ""}.</b></p>
-            <p>{finale.hashbury.next ? `Next in Hashbury: ${finale.hashbury.next}.` : "The next errand isn't open yet. Hashbury will be waiting."}</p>
+            <p>{finale.hashbury.next ? `Next in Hashbury: ${endSentence(finale.hashbury.next)}` : "The next errand isn't open yet. Hashbury will be waiting."}</p>
           </div>
         ) : (
           finale.nextRegion ? (

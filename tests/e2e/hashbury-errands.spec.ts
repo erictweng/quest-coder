@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import { expect, openMap, test, type Page } from "./fixtures";
+import { endSentence } from "../../lib/hashbury";
 
 /**
  * Hashbury errands 1–9 end to end on the REAL preview packs (no fixture build, no test packs): the production build
@@ -133,7 +134,7 @@ test("errands 1–9 at 1920px: map card → story → worked example → Submit 
     await expect(page.getByTestId("finale-hashbury")).toContainText(`Brass plate ${n} of 9 on the Cubby Wall${n === 8 ? " · the Town Key" : ""}.`);
     if (n !== 8) await expect(page.getByTestId("finale-hashbury")).not.toContainText("Town Key");
     // Card 3 names the next errand's first quest; after errand 9 (preview) the Vault is still locked, so nothing is named.
-    await expect(page.getByTestId("finale-hashbury")).toContainText(n < 9 ? `Next in Hashbury: ${PACKS[n].quests[0].title}.` : "The next errand isn't open yet.");
+    await expect(page.getByTestId("finale-hashbury")).toContainText(n < 9 ? `Next in Hashbury: ${endSentence(PACKS[n].quests[0].title)}` : "The next errand isn't open yet.");
     await page.getByRole("button", { name: "Continue", exact: true }).click();
     const payoff = page.getByTestId("hashbury-payoff");
     await expect(payoff).toHaveAttribute("data-kind", n === 9 ? "finale" : n === 8 ? "key" : "boss");

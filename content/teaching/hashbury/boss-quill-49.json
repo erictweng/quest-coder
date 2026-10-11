@@ -11,7 +11,7 @@
       "Words belong together if their letters can be rearranged to match. Repeated letters count: an extra copy makes a different kind.",
       "Give every input word a place, including identical copies and empty words. A blank word matches another blank word.",
       "Put all matching words together in one group even when they were far apart in the input. Do not change the spelling of the returned words.",
-      "Stop when every word has a group. Return the groups in any order; words inside them may also be in any order. Large piles must finish within the time limit; comparing every word against every existing sack is too slow."
+      "Stop when every word has a group. Return the groups in any order; words inside them may also be in any order. Piles can be large, so aim to give each word a seal label you can look up, rather than comparing it against every sack."
     ],
     "inputs": [
       "`strs` is a list of 1 to 10,000 strings. Each has 0 to 100 lowercase English letters. Empty strings and repeated strings are allowed."
