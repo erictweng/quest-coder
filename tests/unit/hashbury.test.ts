@@ -115,3 +115,22 @@ test("region labels: the Forest is a side quest, the Spun Vault is Region 2 (Has
   assert.equal(regionLabel(slugs, 1), "Region 2");
   assert.equal(regionLabel(slugs, 2), "Region 3");
 });
+
+test("map quest and boss titles match each errand's pack, in order", async () => {
+  const { readFileSync } = await import("node:fs");
+  const packOf: Record<string, string> = { "Sir Coo": "coo", "Chef Pepperpot": "pepperpot" };
+  for (const b of HASHBURY_BOSSES) {
+    const slug = packOf[b.key] ?? b.key.toLowerCase();
+    const pack = JSON.parse(readFileSync(new URL(`../../content/public/hashbury-${slug}.json`, import.meta.url), "utf8"));
+    assert.deepEqual(b.quests.map((q) => q.title), pack.quests.map((q: { title: string }) => q.title), `errand ${b.n} quests`);
+    assert.equal(b.boss.title, pack.boss.title, `errand ${b.n} boss`);
+  }
+});
+
+test("endSentence: one full stop, never after ? or !", async () => {
+  const { endSentence } = await import("../../lib/hashbury.ts");
+  assert.equal(endSentence("The keeper's ledger"), "The keeper's ledger.");
+  assert.equal(endSentence("Which Way Does the Taste Point?"), "Which Way Does the Taste Point?");
+  assert.equal(endSentence("Stop!"), "Stop!");
+  assert.equal(endSentence("Done."), "Done.");
+});

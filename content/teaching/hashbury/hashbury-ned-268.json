@@ -13,7 +13,7 @@
    "Find the absent number and return that number, not its position. Check the whole allowed range if needed, including the last number."
   ],
   "inputs": [
-   "`nums` is a list of n different integers, where n is from 1 to 10,000.",
+   "`nums` is a list of n different integers, where n is from 1 to 1,000.",
    "Every integer is from 0 through n, and exactly one number in that range is missing."
   ],
   "output": "Return one integer: the missing number, not an index or a count. Zero can be the missing number.",

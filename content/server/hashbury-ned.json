@@ -274,12 +274,12 @@
         "statement": "Return the one missing number from zero through the length of the list.\n\nIf the list has n entries, the possible numbers are zero through n, including both ends.\nThe entries are all different. Exactly one of those possible numbers is absent; the others are present in any order.\nFind the absent number and return that number, not its position. Check the whole allowed range if needed, including the last number.\n\nInspired by LeetCode 268, Missing Number; the wording here is our own.",
         "gamifiedStatement": "Ned shakes the peg tin. “Name the missing peg; the tin refuses to confess.”",
         "inputs": [
-          "`nums` is a list of n different integers, where n is from 1 to 10,000.",
+          "`nums` is a list of n different integers, where n is from 1 to 1,000.",
           "Every integer is from 0 through n, and exactly one number in that range is missing."
         ],
         "output": "Return one integer: the missing number, not an index or a count. Zero can be the missing number.",
         "guarantees": [
-          "nums holds n different integers, n from 1 to 10,000, each from 0 through n.",
+          "nums holds n different integers, n from 1 to 1,000, each from 0 through n.",
           "Exactly one number from 0 through n is missing."
         ],
         "examples": [
@@ -391,7 +391,7 @@
     },
     "difficulty": 3,
     "problem": {
-      "statement": "Return how many different numbers fit in the longest counting sequence with no gaps, using the numbers in the list.\n\nChoose numbers from anywhere in the list and put them in counting order. The next number must be exactly one larger; a missing number ends that sequence.\nUse each number only once in a sequence, even if several copies appear. You may start at any number, including a negative number.\nReturn the length of the longest such sequence, not the stones or their starting number. An empty list returns zero.\nThere can be a hundred thousand stones. Walking the same long path again from every stone is too slow for Submit. Sorting and counting the runs is also accepted.\n\nInspired by LeetCode 128, Longest Consecutive Sequence; the wording here is our own.",
+      "statement": "Return how many different numbers fit in the longest counting sequence with no gaps, using the numbers in the list.\n\nChoose numbers from anywhere in the list and put them in counting order. The next number must be exactly one larger; a missing number ends that sequence.\nUse each number only once in a sequence, even if several copies appear. You may start at any number, including a negative number.\nReturn the length of the longest such sequence, not the stones or their starting number. An empty list returns zero.\nThere can be a hundred thousand stones, so try not to walk the same long path again from every stone. Sorting and counting the runs is also accepted.\n\nInspired by LeetCode 128, Longest Consecutive Sequence; the wording here is our own.",
       "gamifiedStatement": "Old Ned eyes the stones. “Dropped biscuits, with numbers; tell me the longest unbroken run.”",
       "inputs": [
         "`nums` is a list of 0 to 100,000 integers, each from -1,000,000,000 through 1,000,000,000.",
