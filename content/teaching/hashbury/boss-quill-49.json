@@ -1,0 +1,4604 @@
+{
+  "id": "boss-quill-49",
+  "lc": 49,
+  "title": "Boss: The Scrambled Mail",
+  "errand": "Quill · storm mail",
+  "card": {
+    "flavour": "Quill guards his sorting table. “One sack per letter family; no storm-style filing.”",
+    "plain": "Put words together when they contain exactly the same letters in exactly the same amounts. Return one group for each kind, keeping every original word.",
+    "signature": "class Solution:\n    def groupAnagrams(self, strs: List[str]) -> List[List[str]]:",
+    "steps": [
+      "Words belong together if their letters can be rearranged to match. Repeated letters count: an extra copy makes a different kind.",
+      "Give every input word a place, including identical copies and empty words. A blank word matches another blank word.",
+      "Put all matching words together in one group even when they were far apart in the input. Do not change the spelling of the returned words.",
+      "Stop when every word has a group. Return the groups in any order; words inside them may also be in any order. Large piles must finish within the time limit; comparing every word against every existing sack is too slow."
+    ],
+    "inputs": [
+      "`strs` is a list of 1 to 10,000 strings. Each has 0 to 100 lowercase English letters. Empty strings and repeated strings are allowed."
+    ],
+    "output": "A list of lists of strings: all the original words, grouped by their letters. Return the sacks’ contents, not the seal labels.",
+    "example": {
+      "input": {
+        "strs": [
+          "tea",
+          "hat",
+          "eat"
+        ]
+      },
+      "output": [
+        [
+          "tea",
+          "eat"
+        ],
+        [
+          "hat"
+        ]
+      ]
+    },
+    "why": "The 3 words make 2 sacks. `tea` and `eat` share the letters a, e, t. `hat` has h instead of e, so it goes in another sack."
+  },
+  "story": [
+    {
+      "title": "Quill’s sorting table",
+      "caption": "“You’ve reached my table; matching letters belong together, unlike this morning’s post.”",
+      "ms": 3000,
+      "drawing": [
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 0,
+            "width": 360,
+            "height": 300,
+            "fill": "#242732"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 250,
+            "width": 360,
+            "height": 50,
+            "fill": "#554534"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 8,
+            "y": 8,
+            "width": 344,
+            "height": 6,
+            "fill": "#80613e"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 14,
+            "y": 26,
+            "fill": "#cdbfa6",
+            "font-size": 10
+          },
+          "text": "CUBBY WALL  ·  brass seal labels, empty sacks waiting"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 20,
+            "y": 32,
+            "width": 74,
+            "height": 66,
+            "fill": "#725034"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 25,
+            "y": 54,
+            "width": 64,
+            "height": 40,
+            "fill": "#342a27"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 25,
+            "y": 36,
+            "width": 64,
+            "height": 15,
+            "fill": "none",
+            "stroke": "#8a7a5c",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 33,
+            "y": 60,
+            "width": 48,
+            "height": 28,
+            "fill": "#7d6744"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 33,
+            "y": 60,
+            "width": 48,
+            "height": 28,
+            "fill": "none",
+            "stroke": "#5f4f33",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 102,
+            "y": 32,
+            "width": 74,
+            "height": 66,
+            "fill": "#725034"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 107,
+            "y": 54,
+            "width": 64,
+            "height": 40,
+            "fill": "#342a27"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 107,
+            "y": 36,
+            "width": 64,
+            "height": 15,
+            "fill": "none",
+            "stroke": "#8a7a5c",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 115,
+            "y": 60,
+            "width": 48,
+            "height": 28,
+            "fill": "#7d6744"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 115,
+            "y": 60,
+            "width": 48,
+            "height": 28,
+            "fill": "none",
+            "stroke": "#5f4f33",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 184,
+            "y": 32,
+            "width": 74,
+            "height": 66,
+            "fill": "#725034"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 189,
+            "y": 54,
+            "width": 64,
+            "height": 40,
+            "fill": "#342a27"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 189,
+            "y": 36,
+            "width": 64,
+            "height": 15,
+            "fill": "none",
+            "stroke": "#8a7a5c",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 197,
+            "y": 60,
+            "width": 48,
+            "height": 28,
+            "fill": "#7d6744"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 197,
+            "y": 60,
+            "width": 48,
+            "height": 28,
+            "fill": "none",
+            "stroke": "#5f4f33",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 266,
+            "y": 32,
+            "width": 74,
+            "height": 66,
+            "fill": "#725034"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 271,
+            "y": 54,
+            "width": 64,
+            "height": 40,
+            "fill": "#342a27"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 271,
+            "y": 36,
+            "width": 64,
+            "height": 15,
+            "fill": "none",
+            "stroke": "#8a7a5c",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 279,
+            "y": 60,
+            "width": 48,
+            "height": 28,
+            "fill": "#7d6744"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 279,
+            "y": 60,
+            "width": 48,
+            "height": 28,
+            "fill": "none",
+            "stroke": "#5f4f33",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 16,
+            "y": 116,
+            "fill": "#cdbfa6",
+            "font-size": 9
+          },
+          "text": "no seal labels written yet"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 14,
+            "y": 196,
+            "width": 332,
+            "height": 14,
+            "fill": "#8a6038"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 14,
+            "y": 210,
+            "width": 332,
+            "height": 30,
+            "fill": "#6b4b2e"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 16,
+            "y": 158,
+            "fill": "#cdbfa6",
+            "font-size": 10
+          },
+          "text": "this morning’s post, straight off the storm"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 28,
+            "y": 166,
+            "width": 62,
+            "height": 28,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 31,
+            "y": 169,
+            "width": 56,
+            "height": 22,
+            "fill": "#b3a384"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M31 169 L59 180 L87 169",
+            "fill": "none",
+            "stroke": "#796756",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 59,
+            "y": 186,
+            "fill": "#211d24",
+            "font-size": 15,
+            "text-anchor": "middle"
+          },
+          "text": "tea",
+          "key": "pile-0"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 98,
+            "y": 166,
+            "width": 62,
+            "height": 28,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 101,
+            "y": 169,
+            "width": 56,
+            "height": 22,
+            "fill": "#b3a384"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M101 169 L129 180 L157 169",
+            "fill": "none",
+            "stroke": "#796756",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 129,
+            "y": 186,
+            "fill": "#211d24",
+            "font-size": 15,
+            "text-anchor": "middle"
+          },
+          "text": "hat",
+          "key": "pile-1"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 168,
+            "y": 166,
+            "width": 62,
+            "height": 28,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 171,
+            "y": 169,
+            "width": 56,
+            "height": 22,
+            "fill": "#b3a384"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M171 169 L199 180 L227 169",
+            "fill": "none",
+            "stroke": "#796756",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 199,
+            "y": 186,
+            "fill": "#211d24",
+            "font-size": 15,
+            "text-anchor": "middle"
+          },
+          "text": "eat",
+          "key": "pile-2"
+        },
+        {
+          "tag": "g",
+          "attrs": {
+            "transform": "translate(282 128)"
+          },
+          "key": "quill",
+          "children": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 3,
+                "y": 0,
+                "width": 22,
+                "height": 5,
+                "fill": "#30405c"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 5,
+                "width": 28,
+                "height": 5,
+                "fill": "#3f4f6b"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 4,
+                "y": 10,
+                "width": 20,
+                "height": 18,
+                "fill": "#edba8e"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 5,
+                "y": 15,
+                "width": 8,
+                "height": 2,
+                "fill": "#d8d8e2"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 16,
+                "y": 15,
+                "width": 8,
+                "height": 2,
+                "fill": "#d8d8e2"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 13,
+                "y": 15,
+                "width": 3,
+                "height": 1,
+                "fill": "#d8d8e2"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 7,
+                "y": 17,
+                "width": 3,
+                "height": 3,
+                "fill": "#26202a"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 18,
+                "y": 17,
+                "width": 3,
+                "height": 3,
+                "fill": "#26202a"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 1,
+                "y": 28,
+                "width": 28,
+                "height": 24,
+                "fill": "#3a5272"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 1,
+                "y": 46,
+                "width": 28,
+                "height": 4,
+                "fill": "#1f2a3d"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 4,
+                "y": 52,
+                "width": 8,
+                "height": 16,
+                "fill": "#5c4a35"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 18,
+                "y": 52,
+                "width": 8,
+                "height": 16,
+                "fill": "#5c4a35"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 29,
+                "y": 30,
+                "width": 13,
+                "height": 10,
+                "fill": "#f0e9d6"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M29 30 L35 36 L42 30",
+                "fill": "none",
+                "stroke": "#9a8c6e",
+                "stroke-width": 1
+              }
+            }
+          ]
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 280,
+            "y": 234,
+            "fill": "#f3e9d2",
+            "font-size": 11
+          },
+          "text": "Quill"
+        },
+        {
+          "tag": "g",
+          "attrs": {},
+          "key": "glint",
+          "children": [
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 0,
+                "y": 0,
+                "fill": "#f6ce69",
+                "font-size": 15
+              },
+              "text": "*"
+            }
+          ],
+          "motion": {
+            "from": [
+              300,
+              150
+            ],
+            "to": [
+              306,
+              142
+            ]
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 14,
+            "y": 274,
+            "fill": "#cdbfa6",
+            "font-size": 10
+          },
+          "text": "One sack per letter family."
+        }
+      ]
+    },
+    {
+      "title": "Your task",
+      "caption": "Group words with exactly the same letters and amounts; keep every word.",
+      "ms": 3500,
+      "drawing": [
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 0,
+            "width": 360,
+            "height": 300,
+            "fill": "#242732"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 250,
+            "width": 360,
+            "height": 50,
+            "fill": "#554534"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 8,
+            "y": 8,
+            "width": 344,
+            "height": 6,
+            "fill": "#80613e"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 14,
+            "y": 26,
+            "fill": "#cdbfa6",
+            "font-size": 10
+          },
+          "text": "MAIL PILE  ·  every word gets a place"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 34,
+            "width": 80,
+            "height": 44,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 19,
+            "y": 37,
+            "width": 74,
+            "height": 38,
+            "fill": "#b3a384"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M19 37 L56 56 L93 37",
+            "fill": "none",
+            "stroke": "#796756",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 56,
+            "y": 70,
+            "fill": "#211d24",
+            "font-size": 18,
+            "text-anchor": "middle"
+          },
+          "text": "tea",
+          "key": "word-0"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 56,
+            "y": 94,
+            "fill": "#cdbfa6",
+            "font-size": 11,
+            "text-anchor": "middle"
+          },
+          "text": "0"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 108,
+            "y": 34,
+            "width": 80,
+            "height": 44,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 111,
+            "y": 37,
+            "width": 74,
+            "height": 38,
+            "fill": "#b3a384"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M111 37 L148 56 L185 37",
+            "fill": "none",
+            "stroke": "#796756",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 148,
+            "y": 70,
+            "fill": "#211d24",
+            "font-size": 18,
+            "text-anchor": "middle"
+          },
+          "text": "hat",
+          "key": "word-1"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 148,
+            "y": 94,
+            "fill": "#cdbfa6",
+            "font-size": 11,
+            "text-anchor": "middle"
+          },
+          "text": "1"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 200,
+            "y": 34,
+            "width": 80,
+            "height": 44,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 203,
+            "y": 37,
+            "width": 74,
+            "height": 38,
+            "fill": "#b3a384"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M203 37 L240 56 L277 37",
+            "fill": "none",
+            "stroke": "#796756",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 240,
+            "y": 70,
+            "fill": "#211d24",
+            "font-size": 18,
+            "text-anchor": "middle"
+          },
+          "text": "eat",
+          "key": "word-2"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 240,
+            "y": 94,
+            "fill": "#cdbfa6",
+            "font-size": 11,
+            "text-anchor": "middle"
+          },
+          "text": "2"
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M180 108 L180 138",
+            "fill": "none",
+            "stroke": "#f1d080",
+            "stroke-width": 3
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M172 128 L180 138 L188 128",
+            "fill": "none",
+            "stroke": "#f1d080",
+            "stroke-width": 3
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 14,
+            "y": 156,
+            "fill": "#cdbfa6",
+            "font-size": 11
+          },
+          "text": "OUTPUT MAT  ·  empty"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 14,
+            "y": 164,
+            "width": 332,
+            "height": 54,
+            "fill": "#2c2f3a"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 14,
+            "y": 164,
+            "width": 332,
+            "height": 54,
+            "fill": "none",
+            "stroke": "#736349",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 180,
+            "y": 198,
+            "fill": "#cdbfa6",
+            "font-size": 12,
+            "text-anchor": "middle"
+          },
+          "text": "(no sacks yet)"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 14,
+            "y": 274,
+            "fill": "#cdbfa6",
+            "font-size": 10
+          },
+          "text": "Same letters in the same amounts share a sack."
+        }
+      ]
+    },
+    {
+      "title": "What is allowed",
+      "caption": "Rearrange letters to compare, not to rewrite; even blank words need a group.",
+      "ms": 2500,
+      "drawing": [
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 0,
+            "width": 360,
+            "height": 300,
+            "fill": "#242732"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 250,
+            "width": 360,
+            "height": 50,
+            "fill": "#554534"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 8,
+            "y": 8,
+            "width": 344,
+            "height": 6,
+            "fill": "#80613e"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 14,
+            "y": 24,
+            "fill": "#cdbfa6",
+            "font-size": 10
+          },
+          "text": "ENVELOPE"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 146,
+            "y": 24,
+            "fill": "#cdbfa6",
+            "font-size": 10
+          },
+          "text": "TILES  ·  comparing only"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 284,
+            "y": 24,
+            "fill": "#cdbfa6",
+            "font-size": 10
+          },
+          "text": "SEAL"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 14,
+            "y": 30,
+            "width": 118,
+            "height": 42,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 17,
+            "y": 33,
+            "width": 112,
+            "height": 36,
+            "fill": "#b3a384"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M17 33 L73 51 L129 33",
+            "fill": "none",
+            "stroke": "#796756",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 73,
+            "y": 64,
+            "fill": "#211d24",
+            "font-size": 19,
+            "text-anchor": "middle"
+          },
+          "text": "tea",
+          "key": "orig-0"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 146,
+            "y": 38,
+            "width": 26,
+            "height": 26,
+            "fill": "#cdc2a6"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 159,
+            "y": 56,
+            "fill": "#2a1c10",
+            "font-size": 16,
+            "text-anchor": "middle"
+          },
+          "text": "a"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 174,
+            "y": 38,
+            "width": 26,
+            "height": 26,
+            "fill": "#cdc2a6"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 187,
+            "y": 56,
+            "fill": "#2a1c10",
+            "font-size": 16,
+            "text-anchor": "middle"
+          },
+          "text": "e"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 202,
+            "y": 38,
+            "width": 26,
+            "height": 26,
+            "fill": "#cdc2a6"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 215,
+            "y": 56,
+            "fill": "#2a1c10",
+            "font-size": 16,
+            "text-anchor": "middle"
+          },
+          "text": "t"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 272,
+            "y": 38,
+            "width": 60,
+            "height": 26,
+            "fill": "#dcc9a0"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 302,
+            "y": 58,
+            "fill": "#2a1c10",
+            "font-size": 15,
+            "text-anchor": "middle"
+          },
+          "text": "aet",
+          "key": "seal-0"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 14,
+            "y": 84,
+            "width": 118,
+            "height": 42,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 17,
+            "y": 87,
+            "width": 112,
+            "height": 36,
+            "fill": "#b3a384"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M17 87 L73 105 L129 87",
+            "fill": "none",
+            "stroke": "#796756",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 73,
+            "y": 118,
+            "fill": "#211d24",
+            "font-size": 19,
+            "text-anchor": "middle"
+          },
+          "text": "eat",
+          "key": "orig-1"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 146,
+            "y": 92,
+            "width": 26,
+            "height": 26,
+            "fill": "#cdc2a6"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 159,
+            "y": 110,
+            "fill": "#2a1c10",
+            "font-size": 16,
+            "text-anchor": "middle"
+          },
+          "text": "a"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 174,
+            "y": 92,
+            "width": 26,
+            "height": 26,
+            "fill": "#cdc2a6"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 187,
+            "y": 110,
+            "fill": "#2a1c10",
+            "font-size": 16,
+            "text-anchor": "middle"
+          },
+          "text": "e"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 202,
+            "y": 92,
+            "width": 26,
+            "height": 26,
+            "fill": "#cdc2a6"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 215,
+            "y": 110,
+            "fill": "#2a1c10",
+            "font-size": 16,
+            "text-anchor": "middle"
+          },
+          "text": "t"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 272,
+            "y": 92,
+            "width": 60,
+            "height": 26,
+            "fill": "#dcc9a0"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 302,
+            "y": 112,
+            "fill": "#2a1c10",
+            "font-size": 15,
+            "text-anchor": "middle"
+          },
+          "text": "aet",
+          "key": "seal-1"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 14,
+            "y": 138,
+            "width": 118,
+            "height": 42,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 17,
+            "y": 141,
+            "width": 112,
+            "height": 36,
+            "fill": "#b3a384"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M17 141 L73 159 L129 141",
+            "fill": "none",
+            "stroke": "#796756",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 73,
+            "y": 172,
+            "fill": "#6b6256",
+            "font-size": 13,
+            "text-anchor": "middle"
+          },
+          "text": "blank",
+          "key": "orig-2"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 146,
+            "y": 164,
+            "fill": "#cdbfa6",
+            "font-size": 10
+          },
+          "text": "no letters at all"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 272,
+            "y": 146,
+            "width": 60,
+            "height": 26,
+            "fill": "none",
+            "stroke": "#8a7a5c",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 302,
+            "y": 166,
+            "fill": "#cdbfa6",
+            "font-size": 10,
+            "text-anchor": "middle"
+          },
+          "text": "empty",
+          "key": "seal-blank"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 14,
+            "y": 202,
+            "fill": "#f3e9d2",
+            "font-size": 11
+          },
+          "text": "tea and eat share the seal aet: one sack."
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 14,
+            "y": 222,
+            "fill": "#f3e9d2",
+            "font-size": 11
+          },
+          "text": "A blank word still keeps its envelope"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 14,
+            "y": 240,
+            "fill": "#f3e9d2",
+            "font-size": 11
+          },
+          "text": "and gets an empty seal of its own."
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 14,
+            "y": 274,
+            "fill": "#cdbfa6",
+            "font-size": 10
+          },
+          "text": "An extra copy of a letter makes a different kind."
+        }
+      ]
+    },
+    {
+      "title": "When to stop",
+      "caption": "Group every match, near or far; any order, but finish before time runs out.",
+      "ms": 3000,
+      "drawing": [
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 0,
+            "width": 360,
+            "height": 300,
+            "fill": "#242732"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 250,
+            "width": 360,
+            "height": 50,
+            "fill": "#554534"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 8,
+            "y": 8,
+            "width": 344,
+            "height": 6,
+            "fill": "#80613e"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 14,
+            "y": 26,
+            "fill": "#cdbfa6",
+            "font-size": 10
+          },
+          "text": "MATCHES MAY SIT FAR APART"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 44,
+            "width": 80,
+            "height": 42,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 19,
+            "y": 47,
+            "width": 74,
+            "height": 36,
+            "fill": "#b3a384"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M19 47 L56 65 L93 47",
+            "fill": "none",
+            "stroke": "#796756",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 56,
+            "y": 78,
+            "fill": "#211d24",
+            "font-size": 18,
+            "text-anchor": "middle"
+          },
+          "text": "tea",
+          "key": "word-0"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 108,
+            "y": 44,
+            "width": 80,
+            "height": 42,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 111,
+            "y": 47,
+            "width": 74,
+            "height": 36,
+            "fill": "#b3a384"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M111 47 L148 65 L185 47",
+            "fill": "none",
+            "stroke": "#796756",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 148,
+            "y": 78,
+            "fill": "#211d24",
+            "font-size": 18,
+            "text-anchor": "middle"
+          },
+          "text": "hat",
+          "key": "word-1"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 200,
+            "y": 44,
+            "width": 80,
+            "height": 42,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 203,
+            "y": 47,
+            "width": 74,
+            "height": 36,
+            "fill": "#b3a384"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M203 47 L240 65 L277 47",
+            "fill": "none",
+            "stroke": "#796756",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 240,
+            "y": 78,
+            "fill": "#211d24",
+            "font-size": 18,
+            "text-anchor": "middle"
+          },
+          "text": "eat",
+          "key": "word-2"
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M56 42 L56 34 L240 34 L240 42",
+            "fill": "none",
+            "stroke": "#f1d080",
+            "stroke-width": 3
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 14,
+            "y": 110,
+            "fill": "#cdbfa6",
+            "font-size": 10
+          },
+          "text": "ANY ORDER OF SACKS AND WORDS IS ACCEPTED"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 14,
+            "y": 118,
+            "width": 332,
+            "height": 30,
+            "fill": "#2c2f3a"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 14,
+            "y": 118,
+            "width": 332,
+            "height": 30,
+            "fill": "none",
+            "stroke": "#736349",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 22,
+            "y": 139,
+            "fill": "#cfe3c9",
+            "font-size": 12
+          },
+          "text": "[[\"tea\",\"eat\"],[\"hat\"]]",
+          "key": "variant-0"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 312,
+            "y": 139,
+            "fill": "#8fd6a0",
+            "font-size": 12
+          },
+          "text": "ok"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 14,
+            "y": 154,
+            "width": 332,
+            "height": 30,
+            "fill": "#2c2f3a"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 14,
+            "y": 154,
+            "width": 332,
+            "height": 30,
+            "fill": "none",
+            "stroke": "#736349",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 22,
+            "y": 175,
+            "fill": "#cfe3c9",
+            "font-size": 12
+          },
+          "text": "[[\"hat\"],[\"eat\",\"tea\"]]",
+          "key": "variant-1"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 312,
+            "y": 175,
+            "fill": "#8fd6a0",
+            "font-size": 12
+          },
+          "text": "ok"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 14,
+            "y": 208,
+            "fill": "#f3e9d2",
+            "font-size": 11
+          },
+          "text": "A big pile must still finish inside the time limit:"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 14,
+            "y": 228,
+            "fill": "#f3e9d2",
+            "font-size": 11
+          },
+          "text": "walk straight to a seal label instead of comparing"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 14,
+            "y": 246,
+            "fill": "#f3e9d2",
+            "font-size": 11
+          },
+          "text": "each word against every sack already hanging."
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 14,
+            "y": 274,
+            "fill": "#cdbfa6",
+            "font-size": 10
+          },
+          "text": "Group every match, near or far."
+        }
+      ]
+    },
+    {
+      "title": "A tiny example",
+      "caption": "`tea` and `eat` share one sack; `hat` needs another: 2 sacks.",
+      "ms": 3500,
+      "drawing": [
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 0,
+            "width": 360,
+            "height": 300,
+            "fill": "#242732"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 250,
+            "width": 360,
+            "height": 50,
+            "fill": "#554534"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 8,
+            "y": 8,
+            "width": 344,
+            "height": 6,
+            "fill": "#80613e"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 14,
+            "y": 26,
+            "fill": "#cdbfa6",
+            "font-size": 10
+          },
+          "text": "INPUT  ·  3 words"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 16,
+            "y": 32,
+            "width": 80,
+            "height": 42,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 19,
+            "y": 35,
+            "width": 74,
+            "height": 36,
+            "fill": "#b3a384"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M19 35 L56 53 L93 35",
+            "fill": "none",
+            "stroke": "#796756",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 56,
+            "y": 66,
+            "fill": "#211d24",
+            "font-size": 18,
+            "text-anchor": "middle"
+          },
+          "text": "tea",
+          "key": "word-0"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 56,
+            "y": 90,
+            "fill": "#f1d080",
+            "font-size": 12,
+            "text-anchor": "middle"
+          },
+          "text": "aet"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 56,
+            "y": 106,
+            "fill": "#cdbfa6",
+            "font-size": 10,
+            "text-anchor": "middle"
+          },
+          "text": "0"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 108,
+            "y": 32,
+            "width": 80,
+            "height": 42,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 111,
+            "y": 35,
+            "width": 74,
+            "height": 36,
+            "fill": "#b3a384"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M111 35 L148 53 L185 35",
+            "fill": "none",
+            "stroke": "#796756",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 148,
+            "y": 66,
+            "fill": "#211d24",
+            "font-size": 18,
+            "text-anchor": "middle"
+          },
+          "text": "hat",
+          "key": "word-1"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 148,
+            "y": 90,
+            "fill": "#f1d080",
+            "font-size": 12,
+            "text-anchor": "middle"
+          },
+          "text": "aht"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 148,
+            "y": 106,
+            "fill": "#cdbfa6",
+            "font-size": 10,
+            "text-anchor": "middle"
+          },
+          "text": "1"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 200,
+            "y": 32,
+            "width": 80,
+            "height": 42,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 203,
+            "y": 35,
+            "width": 74,
+            "height": 36,
+            "fill": "#b3a384"
+          }
+        },
+        {
+          "tag": "path",
+          "attrs": {
+            "d": "M203 35 L240 53 L277 35",
+            "fill": "none",
+            "stroke": "#796756",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 240,
+            "y": 66,
+            "fill": "#211d24",
+            "font-size": 18,
+            "text-anchor": "middle"
+          },
+          "text": "eat",
+          "key": "word-2"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 240,
+            "y": 90,
+            "fill": "#f1d080",
+            "font-size": 12,
+            "text-anchor": "middle"
+          },
+          "text": "aet"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 240,
+            "y": 106,
+            "fill": "#cdbfa6",
+            "font-size": 10,
+            "text-anchor": "middle"
+          },
+          "text": "2"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 14,
+            "y": 130,
+            "fill": "#cdbfa6",
+            "font-size": 11
+          },
+          "text": "OUTPUT  ·  2 sacks"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 14,
+            "y": 138,
+            "width": 160,
+            "height": 62,
+            "fill": "#725034"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 20,
+            "y": 162,
+            "width": 148,
+            "height": 32,
+            "fill": "#342a27"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 20,
+            "y": 142,
+            "width": 148,
+            "height": 17,
+            "fill": "#cf9c4f"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 94,
+            "y": 156,
+            "fill": "#2a1c10",
+            "font-size": 13,
+            "text-anchor": "middle"
+          },
+          "text": "aet",
+          "key": "label-0"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 94,
+            "y": 184,
+            "fill": "#ebd5a3",
+            "font-size": 14,
+            "text-anchor": "middle"
+          },
+          "text": "tea  eat",
+          "key": "sack-0"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 184,
+            "y": 138,
+            "width": 160,
+            "height": 62,
+            "fill": "#725034"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 190,
+            "y": 162,
+            "width": 148,
+            "height": 32,
+            "fill": "#342a27"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 190,
+            "y": 142,
+            "width": 148,
+            "height": 17,
+            "fill": "#cf9c4f"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 264,
+            "y": 156,
+            "fill": "#2a1c10",
+            "font-size": 13,
+            "text-anchor": "middle"
+          },
+          "text": "aht",
+          "key": "label-1"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 264,
+            "y": 184,
+            "fill": "#ebd5a3",
+            "font-size": 14,
+            "text-anchor": "middle"
+          },
+          "text": "hat",
+          "key": "sack-1"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 14,
+            "y": 222,
+            "fill": "#f3e9d2",
+            "font-size": 11
+          },
+          "text": "tea and eat share a, e and t. hat has h instead of e,"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 14,
+            "y": 242,
+            "fill": "#f3e9d2",
+            "font-size": 11
+          },
+          "text": "so it needs a sack of its own."
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 14,
+            "y": 274,
+            "fill": "#f1d080",
+            "font-size": 11
+          },
+          "text": "3 words in, 2 sacks out."
+        }
+      ]
+    },
+    {
+      "title": "Your turn",
+      "caption": "“Your turn; I’d like to deliver this before the next storm.”",
+      "ms": 4000,
+      "drawing": [
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 0,
+            "width": 360,
+            "height": 300,
+            "fill": "#242732"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 250,
+            "width": 360,
+            "height": 50,
+            "fill": "#554534"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 8,
+            "y": 8,
+            "width": 344,
+            "height": 6,
+            "fill": "#80613e"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 14,
+            "y": 26,
+            "fill": "#cdbfa6",
+            "font-size": 10
+          },
+          "text": "EDITOR  ·  empty"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 14,
+            "y": 34,
+            "width": 190,
+            "height": 150,
+            "fill": "#191922"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 14,
+            "y": 34,
+            "width": 190,
+            "height": 150,
+            "fill": "none",
+            "stroke": "#5d5140",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 24,
+            "y": 44,
+            "width": 2,
+            "height": 16,
+            "fill": "#f3e9d2"
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 30,
+            "y1": 62,
+            "x2": 194,
+            "y2": 62,
+            "stroke": "#32323f",
+            "stroke-width": 1
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 30,
+            "y1": 84,
+            "x2": 194,
+            "y2": 84,
+            "stroke": "#32323f",
+            "stroke-width": 1
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 30,
+            "y1": 106,
+            "x2": 194,
+            "y2": 106,
+            "stroke": "#32323f",
+            "stroke-width": 1
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 30,
+            "y1": 128,
+            "x2": 194,
+            "y2": 128,
+            "stroke": "#32323f",
+            "stroke-width": 1
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 30,
+            "y1": 150,
+            "x2": 194,
+            "y2": 150,
+            "stroke": "#32323f",
+            "stroke-width": 1
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 216,
+            "y": 26,
+            "fill": "#cdbfa6",
+            "font-size": 10
+          },
+          "text": "QUESTION CARD  ·  stays open"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 214,
+            "y": 34,
+            "width": 132,
+            "height": 150,
+            "fill": "#ebd5a3"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 214,
+            "y": 34,
+            "width": 132,
+            "height": 150,
+            "fill": "none",
+            "stroke": "#67442c",
+            "stroke-width": 3
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 224,
+            "y1": 52,
+            "x2": 336,
+            "y2": 52,
+            "stroke": "#b9a57c",
+            "stroke-width": 1
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 224,
+            "y1": 70,
+            "x2": 336,
+            "y2": 70,
+            "stroke": "#b9a57c",
+            "stroke-width": 1
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 224,
+            "y1": 88,
+            "x2": 336,
+            "y2": 88,
+            "stroke": "#b9a57c",
+            "stroke-width": 1
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 224,
+            "y1": 106,
+            "x2": 336,
+            "y2": 106,
+            "stroke": "#b9a57c",
+            "stroke-width": 1
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 224,
+            "y1": 124,
+            "x2": 336,
+            "y2": 124,
+            "stroke": "#b9a57c",
+            "stroke-width": 1
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 224,
+            "y1": 142,
+            "x2": 336,
+            "y2": 142,
+            "stroke": "#b9a57c",
+            "stroke-width": 1
+          }
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 224,
+            "y1": 160,
+            "x2": 336,
+            "y2": 160,
+            "stroke": "#b9a57c",
+            "stroke-width": 1
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 14,
+            "y": 206,
+            "fill": "#f3e9d2",
+            "font-size": 11
+          },
+          "text": "The Worked example stays available."
+        },
+        {
+          "tag": "g",
+          "attrs": {
+            "transform": "translate(300 188)"
+          },
+          "key": "quill",
+          "children": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 3,
+                "y": 0,
+                "width": 22,
+                "height": 5,
+                "fill": "#30405c"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 5,
+                "width": 28,
+                "height": 5,
+                "fill": "#3f4f6b"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 4,
+                "y": 10,
+                "width": 20,
+                "height": 18,
+                "fill": "#edba8e"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 5,
+                "y": 15,
+                "width": 8,
+                "height": 2,
+                "fill": "#d8d8e2"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 16,
+                "y": 15,
+                "width": 8,
+                "height": 2,
+                "fill": "#d8d8e2"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 13,
+                "y": 15,
+                "width": 3,
+                "height": 1,
+                "fill": "#d8d8e2"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 7,
+                "y": 17,
+                "width": 3,
+                "height": 3,
+                "fill": "#26202a"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 18,
+                "y": 17,
+                "width": 3,
+                "height": 3,
+                "fill": "#26202a"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 1,
+                "y": 28,
+                "width": 28,
+                "height": 24,
+                "fill": "#3a5272"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 1,
+                "y": 46,
+                "width": 28,
+                "height": 4,
+                "fill": "#1f2a3d"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 4,
+                "y": 52,
+                "width": 8,
+                "height": 16,
+                "fill": "#5c4a35"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 18,
+                "y": 52,
+                "width": 8,
+                "height": 16,
+                "fill": "#5c4a35"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 29,
+                "y": 30,
+                "width": 13,
+                "height": 10,
+                "fill": "#f0e9d6"
+              }
+            },
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M29 30 L35 36 L42 30",
+                "fill": "none",
+                "stroke": "#9a8c6e",
+                "stroke-width": 1
+              }
+            }
+          ]
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 296,
+            "y": 276,
+            "fill": "#f3e9d2",
+            "font-size": 11
+          },
+          "text": "Quill"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 14,
+            "y": 274,
+            "fill": "#cdbfa6",
+            "font-size": 10
+          },
+          "text": "Nothing is graded in this mockup."
+        }
+      ]
+    }
+  ],
+  "worked": {
+    "input": {
+      "strs": [
+        "tea",
+        "hat",
+        "eat"
+      ]
+    },
+    "expected": [
+      [
+        "tea",
+        "eat"
+      ],
+      [
+        "hat"
+      ]
+    ],
+    "frames": [
+      {
+        "title": "Hang a sack at a new seal",
+        "caption": "A seal names a cubby; the cubby holds a sack of original words.",
+        "ms": 5200,
+        "drawing": [
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 0,
+              "width": 360,
+              "height": 300,
+              "fill": "#242732"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 250,
+              "width": 360,
+              "height": 50,
+              "fill": "#554534"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 8,
+              "y": 8,
+              "width": 344,
+              "height": 6,
+              "fill": "#80613e"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 14,
+              "y": 26,
+              "fill": "#cdbfa6",
+              "font-size": 10
+            },
+            "text": "MAIL PILE  ·  original spelling kept"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 16,
+              "y": 32,
+              "width": 80,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 19,
+              "y": 35,
+              "width": 74,
+              "height": 38,
+              "fill": "#d8c79c"
+            }
+          },
+          {
+            "tag": "path",
+            "attrs": {
+              "d": "M19 35 L56 54 L93 35",
+              "fill": "none",
+              "stroke": "#796756",
+              "stroke-width": 2
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 56,
+              "y": 68,
+              "fill": "#211d24",
+              "font-size": 18,
+              "text-anchor": "middle"
+            },
+            "text": "tea",
+            "key": "word-0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 56,
+              "y": 90,
+              "fill": "#cdbfa6",
+              "font-size": 11,
+              "text-anchor": "middle"
+            },
+            "text": "0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 76,
+              "y": 52,
+              "fill": "#1d3a28",
+              "font-size": 15
+            },
+            "text": "✓",
+            "key": "mark-0"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 108,
+              "y": 32,
+              "width": 80,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 111,
+              "y": 35,
+              "width": 74,
+              "height": 38,
+              "fill": "#b3a384"
+            }
+          },
+          {
+            "tag": "path",
+            "attrs": {
+              "d": "M111 35 L148 54 L185 35",
+              "fill": "none",
+              "stroke": "#796756",
+              "stroke-width": 2
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 148,
+              "y": 68,
+              "fill": "#211d24",
+              "font-size": 18,
+              "text-anchor": "middle"
+            },
+            "text": "hat",
+            "key": "word-1"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 148,
+              "y": 90,
+              "fill": "#cdbfa6",
+              "font-size": 11,
+              "text-anchor": "middle"
+            },
+            "text": "1"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 200,
+              "y": 32,
+              "width": 80,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 203,
+              "y": 35,
+              "width": 74,
+              "height": 38,
+              "fill": "#b3a384"
+            }
+          },
+          {
+            "tag": "path",
+            "attrs": {
+              "d": "M203 35 L240 54 L277 35",
+              "fill": "none",
+              "stroke": "#796756",
+              "stroke-width": 2
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 240,
+              "y": 68,
+              "fill": "#211d24",
+              "font-size": 18,
+              "text-anchor": "middle"
+            },
+            "text": "eat",
+            "key": "word-2"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 240,
+              "y": 90,
+              "fill": "#cdbfa6",
+              "font-size": 11,
+              "text-anchor": "middle"
+            },
+            "text": "2"
+          },
+          {
+            "tag": "g",
+            "attrs": {},
+            "key": "pointer",
+            "children": [
+              {
+                "tag": "path",
+                "attrs": {
+                  "d": "M-7 7 L0 0 L7 7",
+                  "fill": "none",
+                  "stroke": "#f6ce69",
+                  "stroke-width": 3
+                }
+              }
+            ],
+            "motion": {
+              "from": [
+                56,
+                98
+              ],
+              "to": [
+                56,
+                98
+              ]
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 14,
+              "y": 120,
+              "fill": "#cdbfa6",
+              "font-size": 10
+            },
+            "text": "SEAL  ·  letters sorted for comparison only"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 16,
+              "y": 124,
+              "width": 24,
+              "height": 24,
+              "fill": "#cdc2a6"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 28,
+              "y": 140,
+              "fill": "#2a1c10",
+              "font-size": 14,
+              "text-anchor": "middle"
+            },
+            "text": "a"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 42,
+              "y": 124,
+              "width": 24,
+              "height": 24,
+              "fill": "#cdc2a6"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 54,
+              "y": 140,
+              "fill": "#2a1c10",
+              "font-size": 14,
+              "text-anchor": "middle"
+            },
+            "text": "e"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 68,
+              "y": 124,
+              "width": 24,
+              "height": 24,
+              "fill": "#cdc2a6"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 80,
+              "y": 140,
+              "fill": "#2a1c10",
+              "font-size": 14,
+              "text-anchor": "middle"
+            },
+            "text": "t"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 118,
+              "y": 124,
+              "width": 56,
+              "height": 24,
+              "fill": "#f0d78a"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 146,
+              "y": 142,
+              "fill": "#2a1c10",
+              "font-size": 15,
+              "text-anchor": "middle"
+            },
+            "text": "aet",
+            "key": "current-seal"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 182,
+              "y": 142,
+              "fill": "#f1d080",
+              "font-size": 10
+            },
+            "text": "new sack",
+            "key": "reuse"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 14,
+              "y": 162,
+              "fill": "#cdbfa6",
+              "font-size": 10
+            },
+            "text": "CUBBY WALL  ·  brass seal label, one sack inside"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 14,
+              "y": 168,
+              "width": 106,
+              "height": 70,
+              "fill": "#9e804d"
+            },
+            "key": "cubby-aet"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 19,
+              "y": 192,
+              "width": 96,
+              "height": 42,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 19,
+              "y": 172,
+              "width": 96,
+              "height": 17,
+              "fill": "#cf9c4f"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 67,
+              "y": 186,
+              "fill": "#2a1c10",
+              "font-size": 13,
+              "text-anchor": "middle"
+            },
+            "text": "aet",
+            "key": "seal-aet"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 25,
+              "y": 196,
+              "width": 84,
+              "height": 34,
+              "fill": "#8a7148"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 25,
+              "y": 196,
+              "width": 84,
+              "height": 34,
+              "fill": "none",
+              "stroke": "#6b5736",
+              "stroke-width": 2
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 67,
+              "y": 210,
+              "fill": "#2a1c10",
+              "font-size": 12,
+              "text-anchor": "middle"
+            },
+            "text": "tea",
+            "key": "sack-aet-0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 246,
+              "y": 186,
+              "fill": "#cdbfa6",
+              "font-size": 10
+            },
+            "text": "Walk straight"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 246,
+              "y": 202,
+              "fill": "#cdbfa6",
+              "font-size": 10
+            },
+            "text": "to a label;"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 246,
+              "y": 218,
+              "fill": "#cdbfa6",
+              "font-size": 10
+            },
+            "text": "never sweep"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 246,
+              "y": 234,
+              "fill": "#cdbfa6",
+              "font-size": 10
+            },
+            "text": "the wall."
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 14,
+              "y": 272,
+              "fill": "#cdbfa6",
+              "font-size": 10
+            },
+            "text": "SACKS"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 70,
+              "y": 279,
+              "fill": "#f1d080",
+              "font-size": 22
+            },
+            "text": "1",
+            "key": "sack-count"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 96,
+              "y": 272,
+              "fill": "#cdbfa6",
+              "font-size": 10
+            },
+            "text": "return sack contents, not the labels"
+          }
+        ]
+      },
+      {
+        "title": "Another seal, another sack",
+        "caption": "Different letters need a different sack.",
+        "ms": 5200,
+        "drawing": [
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 0,
+              "width": 360,
+              "height": 300,
+              "fill": "#242732"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 250,
+              "width": 360,
+              "height": 50,
+              "fill": "#554534"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 8,
+              "y": 8,
+              "width": 344,
+              "height": 6,
+              "fill": "#80613e"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 14,
+              "y": 26,
+              "fill": "#cdbfa6",
+              "font-size": 10
+            },
+            "text": "MAIL PILE  ·  original spelling kept"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 16,
+              "y": 32,
+              "width": 80,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 19,
+              "y": 35,
+              "width": 74,
+              "height": 38,
+              "fill": "#b3a384"
+            }
+          },
+          {
+            "tag": "path",
+            "attrs": {
+              "d": "M19 35 L56 54 L93 35",
+              "fill": "none",
+              "stroke": "#796756",
+              "stroke-width": 2
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 56,
+              "y": 68,
+              "fill": "#211d24",
+              "font-size": 18,
+              "text-anchor": "middle"
+            },
+            "text": "tea",
+            "key": "word-0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 56,
+              "y": 90,
+              "fill": "#cdbfa6",
+              "font-size": 11,
+              "text-anchor": "middle"
+            },
+            "text": "0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 76,
+              "y": 52,
+              "fill": "#1d3a28",
+              "font-size": 15
+            },
+            "text": "✓",
+            "key": "mark-0"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 108,
+              "y": 32,
+              "width": 80,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 111,
+              "y": 35,
+              "width": 74,
+              "height": 38,
+              "fill": "#d8c79c"
+            }
+          },
+          {
+            "tag": "path",
+            "attrs": {
+              "d": "M111 35 L148 54 L185 35",
+              "fill": "none",
+              "stroke": "#796756",
+              "stroke-width": 2
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 148,
+              "y": 68,
+              "fill": "#211d24",
+              "font-size": 18,
+              "text-anchor": "middle"
+            },
+            "text": "hat",
+            "key": "word-1"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 148,
+              "y": 90,
+              "fill": "#cdbfa6",
+              "font-size": 11,
+              "text-anchor": "middle"
+            },
+            "text": "1"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 168,
+              "y": 52,
+              "fill": "#1d3a28",
+              "font-size": 15
+            },
+            "text": "✓",
+            "key": "mark-1"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 200,
+              "y": 32,
+              "width": 80,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 203,
+              "y": 35,
+              "width": 74,
+              "height": 38,
+              "fill": "#b3a384"
+            }
+          },
+          {
+            "tag": "path",
+            "attrs": {
+              "d": "M203 35 L240 54 L277 35",
+              "fill": "none",
+              "stroke": "#796756",
+              "stroke-width": 2
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 240,
+              "y": 68,
+              "fill": "#211d24",
+              "font-size": 18,
+              "text-anchor": "middle"
+            },
+            "text": "eat",
+            "key": "word-2"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 240,
+              "y": 90,
+              "fill": "#cdbfa6",
+              "font-size": 11,
+              "text-anchor": "middle"
+            },
+            "text": "2"
+          },
+          {
+            "tag": "g",
+            "attrs": {},
+            "key": "pointer",
+            "children": [
+              {
+                "tag": "path",
+                "attrs": {
+                  "d": "M-7 7 L0 0 L7 7",
+                  "fill": "none",
+                  "stroke": "#f6ce69",
+                  "stroke-width": 3
+                }
+              }
+            ],
+            "motion": {
+              "from": [
+                56,
+                98
+              ],
+              "to": [
+                148,
+                98
+              ]
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 14,
+              "y": 120,
+              "fill": "#cdbfa6",
+              "font-size": 10
+            },
+            "text": "SEAL  ·  letters sorted for comparison only"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 16,
+              "y": 124,
+              "width": 24,
+              "height": 24,
+              "fill": "#cdc2a6"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 28,
+              "y": 140,
+              "fill": "#2a1c10",
+              "font-size": 14,
+              "text-anchor": "middle"
+            },
+            "text": "a"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 42,
+              "y": 124,
+              "width": 24,
+              "height": 24,
+              "fill": "#cdc2a6"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 54,
+              "y": 140,
+              "fill": "#2a1c10",
+              "font-size": 14,
+              "text-anchor": "middle"
+            },
+            "text": "h"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 68,
+              "y": 124,
+              "width": 24,
+              "height": 24,
+              "fill": "#cdc2a6"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 80,
+              "y": 140,
+              "fill": "#2a1c10",
+              "font-size": 14,
+              "text-anchor": "middle"
+            },
+            "text": "t"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 118,
+              "y": 124,
+              "width": 56,
+              "height": 24,
+              "fill": "#f0d78a"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 146,
+              "y": 142,
+              "fill": "#2a1c10",
+              "font-size": 15,
+              "text-anchor": "middle"
+            },
+            "text": "aht",
+            "key": "current-seal"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 182,
+              "y": 142,
+              "fill": "#f1d080",
+              "font-size": 10
+            },
+            "text": "new sack",
+            "key": "reuse"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 14,
+              "y": 162,
+              "fill": "#cdbfa6",
+              "font-size": 10
+            },
+            "text": "CUBBY WALL  ·  brass seal label, one sack inside"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 14,
+              "y": 168,
+              "width": 106,
+              "height": 70,
+              "fill": "#725034"
+            },
+            "key": "cubby-aet"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 19,
+              "y": 192,
+              "width": 96,
+              "height": 42,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 19,
+              "y": 172,
+              "width": 96,
+              "height": 17,
+              "fill": "#cf9c4f"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 67,
+              "y": 186,
+              "fill": "#2a1c10",
+              "font-size": 13,
+              "text-anchor": "middle"
+            },
+            "text": "aet",
+            "key": "seal-aet"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 25,
+              "y": 196,
+              "width": 84,
+              "height": 34,
+              "fill": "#8a7148"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 25,
+              "y": 196,
+              "width": 84,
+              "height": 34,
+              "fill": "none",
+              "stroke": "#6b5736",
+              "stroke-width": 2
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 67,
+              "y": 210,
+              "fill": "#2a1c10",
+              "font-size": 12,
+              "text-anchor": "middle"
+            },
+            "text": "tea",
+            "key": "sack-aet-0"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 128,
+              "y": 168,
+              "width": 106,
+              "height": 70,
+              "fill": "#9e804d"
+            },
+            "key": "cubby-aht"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 133,
+              "y": 192,
+              "width": 96,
+              "height": 42,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 133,
+              "y": 172,
+              "width": 96,
+              "height": 17,
+              "fill": "#cf9c4f"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 181,
+              "y": 186,
+              "fill": "#2a1c10",
+              "font-size": 13,
+              "text-anchor": "middle"
+            },
+            "text": "aht",
+            "key": "seal-aht"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 139,
+              "y": 196,
+              "width": 84,
+              "height": 34,
+              "fill": "#8a7148"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 139,
+              "y": 196,
+              "width": 84,
+              "height": 34,
+              "fill": "none",
+              "stroke": "#6b5736",
+              "stroke-width": 2
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 181,
+              "y": 210,
+              "fill": "#2a1c10",
+              "font-size": 12,
+              "text-anchor": "middle"
+            },
+            "text": "hat",
+            "key": "sack-aht-0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 246,
+              "y": 186,
+              "fill": "#cdbfa6",
+              "font-size": 10
+            },
+            "text": "Walk straight"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 246,
+              "y": 202,
+              "fill": "#cdbfa6",
+              "font-size": 10
+            },
+            "text": "to a label;"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 246,
+              "y": 218,
+              "fill": "#cdbfa6",
+              "font-size": 10
+            },
+            "text": "never sweep"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 246,
+              "y": 234,
+              "fill": "#cdbfa6",
+              "font-size": 10
+            },
+            "text": "the wall."
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 14,
+              "y": 272,
+              "fill": "#cdbfa6",
+              "font-size": 10
+            },
+            "text": "SACKS"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 70,
+              "y": 279,
+              "fill": "#f1d080",
+              "font-size": 22
+            },
+            "text": "2",
+            "key": "sack-count"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 96,
+              "y": 272,
+              "fill": "#cdbfa6",
+              "font-size": 10
+            },
+            "text": "return sack contents, not the labels"
+          }
+        ]
+      },
+      {
+        "title": "Reuse the first sack",
+        "caption": "Unlike the first quest, this job gathers matches from anywhere in the pile. Return sack contents, not labels.",
+        "ms": 5200,
+        "drawing": [
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 0,
+              "width": 360,
+              "height": 300,
+              "fill": "#242732"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 250,
+              "width": 360,
+              "height": 50,
+              "fill": "#554534"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 8,
+              "y": 8,
+              "width": 344,
+              "height": 6,
+              "fill": "#80613e"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 14,
+              "y": 26,
+              "fill": "#cdbfa6",
+              "font-size": 10
+            },
+            "text": "MAIL PILE  ·  original spelling kept"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 16,
+              "y": 32,
+              "width": 80,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 19,
+              "y": 35,
+              "width": 74,
+              "height": 38,
+              "fill": "#b3a384"
+            }
+          },
+          {
+            "tag": "path",
+            "attrs": {
+              "d": "M19 35 L56 54 L93 35",
+              "fill": "none",
+              "stroke": "#796756",
+              "stroke-width": 2
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 56,
+              "y": 68,
+              "fill": "#211d24",
+              "font-size": 18,
+              "text-anchor": "middle"
+            },
+            "text": "tea",
+            "key": "word-0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 56,
+              "y": 90,
+              "fill": "#cdbfa6",
+              "font-size": 11,
+              "text-anchor": "middle"
+            },
+            "text": "0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 76,
+              "y": 52,
+              "fill": "#1d3a28",
+              "font-size": 15
+            },
+            "text": "✓",
+            "key": "mark-0"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 108,
+              "y": 32,
+              "width": 80,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 111,
+              "y": 35,
+              "width": 74,
+              "height": 38,
+              "fill": "#b3a384"
+            }
+          },
+          {
+            "tag": "path",
+            "attrs": {
+              "d": "M111 35 L148 54 L185 35",
+              "fill": "none",
+              "stroke": "#796756",
+              "stroke-width": 2
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 148,
+              "y": 68,
+              "fill": "#211d24",
+              "font-size": 18,
+              "text-anchor": "middle"
+            },
+            "text": "hat",
+            "key": "word-1"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 148,
+              "y": 90,
+              "fill": "#cdbfa6",
+              "font-size": 11,
+              "text-anchor": "middle"
+            },
+            "text": "1"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 168,
+              "y": 52,
+              "fill": "#1d3a28",
+              "font-size": 15
+            },
+            "text": "✓",
+            "key": "mark-1"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 200,
+              "y": 32,
+              "width": 80,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 203,
+              "y": 35,
+              "width": 74,
+              "height": 38,
+              "fill": "#d8c79c"
+            }
+          },
+          {
+            "tag": "path",
+            "attrs": {
+              "d": "M203 35 L240 54 L277 35",
+              "fill": "none",
+              "stroke": "#796756",
+              "stroke-width": 2
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 240,
+              "y": 68,
+              "fill": "#211d24",
+              "font-size": 18,
+              "text-anchor": "middle"
+            },
+            "text": "eat",
+            "key": "word-2"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 240,
+              "y": 90,
+              "fill": "#cdbfa6",
+              "font-size": 11,
+              "text-anchor": "middle"
+            },
+            "text": "2"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 260,
+              "y": 52,
+              "fill": "#1d3a28",
+              "font-size": 15
+            },
+            "text": "✓",
+            "key": "mark-2"
+          },
+          {
+            "tag": "g",
+            "attrs": {},
+            "key": "pointer",
+            "children": [
+              {
+                "tag": "path",
+                "attrs": {
+                  "d": "M-7 7 L0 0 L7 7",
+                  "fill": "none",
+                  "stroke": "#f6ce69",
+                  "stroke-width": 3
+                }
+              }
+            ],
+            "motion": {
+              "from": [
+                148,
+                98
+              ],
+              "to": [
+                240,
+                98
+              ]
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 14,
+              "y": 120,
+              "fill": "#cdbfa6",
+              "font-size": 10
+            },
+            "text": "SEAL  ·  letters sorted for comparison only"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 16,
+              "y": 124,
+              "width": 24,
+              "height": 24,
+              "fill": "#cdc2a6"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 28,
+              "y": 140,
+              "fill": "#2a1c10",
+              "font-size": 14,
+              "text-anchor": "middle"
+            },
+            "text": "a"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 42,
+              "y": 124,
+              "width": 24,
+              "height": 24,
+              "fill": "#cdc2a6"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 54,
+              "y": 140,
+              "fill": "#2a1c10",
+              "font-size": 14,
+              "text-anchor": "middle"
+            },
+            "text": "e"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 68,
+              "y": 124,
+              "width": 24,
+              "height": 24,
+              "fill": "#cdc2a6"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 80,
+              "y": 140,
+              "fill": "#2a1c10",
+              "font-size": 14,
+              "text-anchor": "middle"
+            },
+            "text": "t"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 118,
+              "y": 124,
+              "width": 56,
+              "height": 24,
+              "fill": "#f0d78a"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 146,
+              "y": 142,
+              "fill": "#2a1c10",
+              "font-size": 15,
+              "text-anchor": "middle"
+            },
+            "text": "aet",
+            "key": "current-seal"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 182,
+              "y": 142,
+              "fill": "#8fd6a0",
+              "font-size": 10
+            },
+            "text": "sack already hangs here",
+            "key": "reuse"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 14,
+              "y": 162,
+              "fill": "#cdbfa6",
+              "font-size": 10
+            },
+            "text": "CUBBY WALL  ·  brass seal label, one sack inside"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 14,
+              "y": 168,
+              "width": 106,
+              "height": 70,
+              "fill": "#9e804d"
+            },
+            "key": "cubby-aet"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 19,
+              "y": 192,
+              "width": 96,
+              "height": 42,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 19,
+              "y": 172,
+              "width": 96,
+              "height": 17,
+              "fill": "#cf9c4f"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 67,
+              "y": 186,
+              "fill": "#2a1c10",
+              "font-size": 13,
+              "text-anchor": "middle"
+            },
+            "text": "aet",
+            "key": "seal-aet"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 25,
+              "y": 196,
+              "width": 84,
+              "height": 34,
+              "fill": "#8a7148"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 25,
+              "y": 196,
+              "width": 84,
+              "height": 34,
+              "fill": "none",
+              "stroke": "#6b5736",
+              "stroke-width": 2
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 67,
+              "y": 210,
+              "fill": "#2a1c10",
+              "font-size": 12,
+              "text-anchor": "middle"
+            },
+            "text": "tea",
+            "key": "sack-aet-0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 67,
+              "y": 225,
+              "fill": "#2a1c10",
+              "font-size": 12,
+              "text-anchor": "middle"
+            },
+            "text": "eat",
+            "key": "sack-aet-1"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 128,
+              "y": 168,
+              "width": 106,
+              "height": 70,
+              "fill": "#725034"
+            },
+            "key": "cubby-aht"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 133,
+              "y": 192,
+              "width": 96,
+              "height": 42,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 133,
+              "y": 172,
+              "width": 96,
+              "height": 17,
+              "fill": "#cf9c4f"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 181,
+              "y": 186,
+              "fill": "#2a1c10",
+              "font-size": 13,
+              "text-anchor": "middle"
+            },
+            "text": "aht",
+            "key": "seal-aht"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 139,
+              "y": 196,
+              "width": 84,
+              "height": 34,
+              "fill": "#8a7148"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 139,
+              "y": 196,
+              "width": 84,
+              "height": 34,
+              "fill": "none",
+              "stroke": "#6b5736",
+              "stroke-width": 2
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 181,
+              "y": 210,
+              "fill": "#2a1c10",
+              "font-size": 12,
+              "text-anchor": "middle"
+            },
+            "text": "hat",
+            "key": "sack-aht-0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 246,
+              "y": 186,
+              "fill": "#cdbfa6",
+              "font-size": 10
+            },
+            "text": "Walk straight"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 246,
+              "y": 202,
+              "fill": "#cdbfa6",
+              "font-size": 10
+            },
+            "text": "to a label;"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 246,
+              "y": 218,
+              "fill": "#cdbfa6",
+              "font-size": 10
+            },
+            "text": "never sweep"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 246,
+              "y": 234,
+              "fill": "#cdbfa6",
+              "font-size": 10
+            },
+            "text": "the wall."
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 14,
+              "y": 272,
+              "fill": "#cdbfa6",
+              "font-size": 10
+            },
+            "text": "SACKS"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 70,
+              "y": 279,
+              "fill": "#f1d080",
+              "font-size": 22
+            },
+            "text": "2",
+            "key": "sack-count"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 96,
+              "y": 272,
+              "fill": "#cdbfa6",
+              "font-size": 10
+            },
+            "text": "return sack contents, not the labels"
+          }
+        ],
+        "result": [
+          [
+            "tea",
+            "eat"
+          ],
+          [
+            "hat"
+          ]
+        ]
+      }
+    ]
+  },
+  "payoff": {
+    "caption": "Public example cleared: 2 sacks, with every one of the 3 words kept. Quill stamps errand 4 in your Errand Ledger and adds the envelope plate to the brass Cubby Key.",
+    "drawing": [
+      {
+        "tag": "rect",
+        "attrs": {
+          "x": 0,
+          "y": 0,
+          "width": 360,
+          "height": 130,
+          "fill": "#242732"
+        }
+      },
+      {
+        "tag": "rect",
+        "attrs": {
+          "x": 14,
+          "y": 8,
+          "width": 108,
+          "height": 114,
+          "fill": "#895d37"
+        }
+      },
+      {
+        "tag": "rect",
+        "attrs": {
+          "x": 22,
+          "y": 16,
+          "width": 92,
+          "height": 98,
+          "fill": "#ebd5a3"
+        }
+      },
+      {
+        "tag": "text",
+        "attrs": {
+          "x": 28,
+          "y": 32,
+          "fill": "#2a1c10",
+          "font-size": 9
+        },
+        "text": "ERRAND LEDGER"
+      },
+      {
+        "tag": "circle",
+        "attrs": {
+          "cx": 44,
+          "cy": 62,
+          "r": 15,
+          "fill": "#8a2f2f"
+        },
+        "key": "boss-stamp"
+      },
+      {
+        "tag": "circle",
+        "attrs": {
+          "cx": 44,
+          "cy": 62,
+          "r": 15,
+          "fill": "none",
+          "stroke": "#5e1f1f",
+          "stroke-width": 2
+        }
+      },
+      {
+        "tag": "text",
+        "attrs": {
+          "x": 44,
+          "y": 68,
+          "fill": "#f4e3d2",
+          "font-size": 14,
+          "text-anchor": "middle"
+        },
+        "text": "4"
+      },
+      {
+        "tag": "text",
+        "attrs": {
+          "x": 66,
+          "y": 56,
+          "fill": "#28513a",
+          "font-size": 17
+        },
+        "text": "✓",
+        "key": "teaching-tick-0"
+      },
+      {
+        "tag": "text",
+        "attrs": {
+          "x": 82,
+          "y": 56,
+          "fill": "#2a1c10",
+          "font-size": 11
+        },
+        "text": "2273"
+      },
+      {
+        "tag": "text",
+        "attrs": {
+          "x": 66,
+          "y": 78,
+          "fill": "#28513a",
+          "font-size": 17
+        },
+        "text": "✓",
+        "key": "teaching-tick-1"
+      },
+      {
+        "tag": "text",
+        "attrs": {
+          "x": 82,
+          "y": 78,
+          "fill": "#2a1c10",
+          "font-size": 11
+        },
+        "text": "1282"
+      },
+      {
+        "tag": "text",
+        "attrs": {
+          "x": 28,
+          "y": 106,
+          "fill": "#2a1c10",
+          "font-size": 8
+        },
+        "text": "boss stamp set"
+      },
+      {
+        "tag": "text",
+        "attrs": {
+          "x": 134,
+          "y": 24,
+          "fill": "#cdbfa6",
+          "font-size": 9
+        },
+        "text": "RETURNED"
+      },
+      {
+        "tag": "rect",
+        "attrs": {
+          "x": 134,
+          "y": 30,
+          "width": 212,
+          "height": 28,
+          "fill": "#2c2f3a"
+        }
+      },
+      {
+        "tag": "rect",
+        "attrs": {
+          "x": 134,
+          "y": 30,
+          "width": 212,
+          "height": 28,
+          "fill": "none",
+          "stroke": "#736349",
+          "stroke-width": 2
+        }
+      },
+      {
+        "tag": "text",
+        "attrs": {
+          "x": 140,
+          "y": 49,
+          "fill": "#e8d3a6",
+          "font-size": 11
+        },
+        "text": "[[\"tea\", \"eat\"], [\"hat\"]]",
+        "key": "returned"
+      },
+      {
+        "tag": "text",
+        "attrs": {
+          "x": 134,
+          "y": 74,
+          "fill": "#cdbfa6",
+          "font-size": 9
+        },
+        "text": "CUBBY KEY"
+      },
+      {
+        "tag": "rect",
+        "attrs": {
+          "x": 170,
+          "y": 98,
+          "width": 150,
+          "height": 7,
+          "fill": "#d7ad52"
+        }
+      },
+      {
+        "tag": "rect",
+        "attrs": {
+          "x": 154,
+          "y": 90,
+          "width": 14,
+          "height": 24,
+          "fill": "#d7ad52"
+        }
+      },
+      {
+        "tag": "rect",
+        "attrs": {
+          "x": 174,
+          "y": 78,
+          "width": 13,
+          "height": 18,
+          "fill": "#d7ad52"
+        },
+        "key": "plate-1"
+      },
+      {
+        "tag": "rect",
+        "attrs": {
+          "x": 174,
+          "y": 78,
+          "width": 13,
+          "height": 18,
+          "fill": "none",
+          "stroke": "#8a6b28",
+          "stroke-width": 1
+        }
+      },
+      {
+        "tag": "rect",
+        "attrs": {
+          "x": 190,
+          "y": 78,
+          "width": 13,
+          "height": 18,
+          "fill": "#d7ad52"
+        },
+        "key": "plate-2"
+      },
+      {
+        "tag": "rect",
+        "attrs": {
+          "x": 190,
+          "y": 78,
+          "width": 13,
+          "height": 18,
+          "fill": "none",
+          "stroke": "#8a6b28",
+          "stroke-width": 1
+        }
+      },
+      {
+        "tag": "rect",
+        "attrs": {
+          "x": 206,
+          "y": 78,
+          "width": 13,
+          "height": 18,
+          "fill": "#d7ad52"
+        },
+        "key": "plate-3"
+      },
+      {
+        "tag": "rect",
+        "attrs": {
+          "x": 206,
+          "y": 78,
+          "width": 13,
+          "height": 18,
+          "fill": "none",
+          "stroke": "#8a6b28",
+          "stroke-width": 1
+        }
+      },
+      {
+        "tag": "rect",
+        "attrs": {
+          "x": 222,
+          "y": 78,
+          "width": 13,
+          "height": 18,
+          "fill": "#d7ad52"
+        },
+        "key": "plate-4"
+      },
+      {
+        "tag": "rect",
+        "attrs": {
+          "x": 222,
+          "y": 78,
+          "width": 13,
+          "height": 18,
+          "fill": "none",
+          "stroke": "#8a6b28",
+          "stroke-width": 1
+        }
+      },
+      {
+        "tag": "rect",
+        "attrs": {
+          "x": 238,
+          "y": 78,
+          "width": 13,
+          "height": 18,
+          "fill": "none",
+          "stroke": "#8a7a5c",
+          "stroke-width": 1
+        },
+        "key": "plate-5"
+      },
+      {
+        "tag": "rect",
+        "attrs": {
+          "x": 254,
+          "y": 78,
+          "width": 13,
+          "height": 18,
+          "fill": "none",
+          "stroke": "#8a7a5c",
+          "stroke-width": 1
+        },
+        "key": "plate-6"
+      },
+      {
+        "tag": "rect",
+        "attrs": {
+          "x": 270,
+          "y": 78,
+          "width": 13,
+          "height": 18,
+          "fill": "none",
+          "stroke": "#8a7a5c",
+          "stroke-width": 1
+        },
+        "key": "plate-7"
+      },
+      {
+        "tag": "rect",
+        "attrs": {
+          "x": 286,
+          "y": 78,
+          "width": 13,
+          "height": 18,
+          "fill": "none",
+          "stroke": "#8a7a5c",
+          "stroke-width": 1
+        },
+        "key": "plate-8"
+      },
+      {
+        "tag": "rect",
+        "attrs": {
+          "x": 302,
+          "y": 78,
+          "width": 13,
+          "height": 18,
+          "fill": "none",
+          "stroke": "#8a7a5c",
+          "stroke-width": 1
+        },
+        "key": "plate-9"
+      },
+      {
+        "tag": "text",
+        "attrs": {
+          "x": 134,
+          "y": 122,
+          "fill": "#f1d080",
+          "font-size": 10
+        },
+        "text": "Plate 4 of 9 added: the envelope seal"
+      }
+    ]
+  },
+  "handoff": {
+    "caption": "“Take this separate delivery to Marta; the Hungry Hog is hungry for order slips.” The Hungry Hog sack is labelled separately and is not one of the sacks you returned.",
+    "nextId": "hashbury-marta-169"
+  }
+}

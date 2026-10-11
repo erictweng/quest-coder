@@ -1,0 +1,563 @@
+{
+  "schemaVersion": "quest-pack.v0",
+  "id": "hashbury-fizzwick",
+  "slug": "hashbury-fizzwick",
+  "title": "The Alchemist's Recipe",
+  "status": "preview",
+  "hashbury": {
+    "n": 2
+  },
+  "metadata": {
+    "displayName": "Valid Anagram",
+    "shortDescription": "Check Madame Fizzwick's potions with letter tallies: equal scoops, a label without a twin, enough letters, the same recipe.",
+    "difficulty": "easy",
+    "sourceInspiredBy": "Valid Anagram",
+    "originalTextConfirmed": true,
+    "authors": [
+      "Eric Weng",
+      "Hermes"
+    ],
+    "createdAt": "2026-10-10T00:00:00.000Z",
+    "updatedAt": "2026-10-10T00:00:00.000Z",
+    "category": "Arrays & Hashing",
+    "topic": "Arrays & Hashing"
+  },
+  "story": {
+    "worldName": "Hashbury · Madame Fizzwick",
+    "premise": "Madame Fizzwick (licence self-issued) runs the alchemy shop in Lane 6. Her apprentice Nib swears every scoop is equal and every label is right. The Midnight Inspection is tonight, and the inspector counts everything.",
+    "playerRole": "Hashbury's new clerk",
+    "dataMetaphor": "letters as ingredient scoops",
+    "guide": "Madame Fizzwick",
+    "victoryText": "The inspector finds the right amount of everything. Fizzwick hands you her brass plate, still warm.",
+    "failureText": "The tally is off by a scoop. Replay the pot and recount."
+  },
+  "concepts": [
+    "arrays_hashing",
+    "hash_map",
+    "counting",
+    "frequency"
+  ],
+  "runtime": {
+    "language": "python",
+    "signature": "class Solution:\n    def isAnagram(self, s: str, t: str) -> bool:",
+    "entrypoint": "Solution().isAnagram",
+    "importsAllowed": [],
+    "timeLimitMs": 2000,
+    "timelineEventCap": 3000
+  },
+  "scene": {
+    "type": "array",
+    "renderer": "hashbury-scene-v1",
+    "smallInputMode": "hashbury",
+    "visualTokens": {
+      "read": "look",
+      "target": "answer",
+      "node": "cubby"
+    },
+    "trackedVariables": [
+      "counts",
+      "count",
+      "s",
+      "t",
+      "seen",
+      "need",
+      "have"
+    ],
+    "outcomeVisuals": {
+      "passed": "plate_polished",
+      "wrong_answer": "wrong_cubby",
+      "compile_error": "smudged_ledger",
+      "runtime_error": "dropped_parcel",
+      "over_budget": "town_clock_strikes",
+      "loop_guard": "lost_in_the_lanes",
+      "off_end_read": "past_the_town_wall"
+    }
+  },
+  "quests": [
+    {
+      "id": "hashbury-fizzwick-1941",
+      "order": 1,
+      "title": "Nib’s Equal Scoops",
+      "brief": "Did Nib use the same number of scoops for every ingredient that went in?",
+      "learningGoal": "Tally each letter in a dictionary, then compare only the tallies of letters that appear.",
+      "signature": "class Solution:\n    def areOccurrencesEqual(self, s: str) -> bool:",
+      "entrypoint": "Solution().areOccurrencesEqual",
+      "starterCode": "class Solution:\n    def areOccurrencesEqual(self, s: str) -> bool:\n        pass\n",
+      "hints": [
+        {
+          "id": "h1",
+          "text": "Which numbers do you need to compare: the letters themselves, or how many of each there are?",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "A dictionary from letter to tally gives one number per ingredient used; missing letters never get an entry.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Count into counts, then return len(set(counts.values())) == 1.",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "class Solution:\n    def areOccurrencesEqual(self, s: str) -> bool:\n        counts = {}\n        for letter in s:\n            counts[letter] = counts.get(letter, 0) + 1\n        return len(set(counts.values())) == 1\n",
+        "explanation": "The dictionary holds one tally per letter that appears. Putting the tallies in a set keeps one copy of each different amount, so a single member means every ingredient had the same number of scoops.",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(1), at most 26 letters"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "equal-scoops",
+            "input": {
+              "s": "abab"
+            },
+            "expected": true
+          },
+          {
+            "id": "one-kind",
+            "input": {
+              "s": "a"
+            },
+            "expected": true
+          },
+          {
+            "id": "short-c",
+            "input": {
+              "s": "aabbc"
+            },
+            "expected": false
+          }
+        ],
+        "replayCaseId": "equal-scoops"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 12,
+        "gold": 4
+      },
+      "difficulty": 1,
+      "problem": {
+        "statement": "Return whether every letter that appears in the string appears the same number of times.\n\nEach letter is one item. Count every appearance, even when the same letter appears again later.\nCompare the amounts for the letters that actually appear. Ignore letters that are missing entirely.\nAnswer `True` only when all those amounts match. If any amount is different, answer `False`.\nCheck the whole string before deciding the amounts. A string with only one kind of letter is equal by itself.\n\nInspired by LeetCode 1941, Check if All Characters Have Equal Number of Occurrences; the wording here is our own.",
+        "gamifiedStatement": "Nib presents his sample. “Equal scoops!” Fizzwick sighs. “He said that about the frogs.”",
+        "inputs": [
+          "`s` is a string of 1 to 1,000 lowercase English letters. Each letter stands for one scoop of its ingredient."
+        ],
+        "output": "Return a `bool`, not a count: `True` for matching amounts and `False` for different amounts.",
+        "guarantees": [
+          "s holds 1 to 1,000 lowercase English letters."
+        ],
+        "examples": [
+          {
+            "input": "areOccurrencesEqual(s='abab')",
+            "output": "True",
+            "explanation": "In `abab`, `a` appears 2 times and `b` appears 2 times. Both amounts are 2, so the answer is `True`."
+          },
+          {
+            "input": "areOccurrencesEqual(s='a')",
+            "output": "True",
+            "explanation": "Only one ingredient: equal by itself."
+          },
+          {
+            "input": "areOccurrencesEqual(s='aabbc')",
+            "output": "False",
+            "explanation": "a and b have 2 scoops each, c has 1."
+          }
+        ]
+      }
+    },
+    {
+      "id": "hashbury-fizzwick-387",
+      "order": 2,
+      "title": "The Label Without a Twin",
+      "brief": "Find the position of Nib's first label whose letter appears nowhere else.",
+      "learningGoal": "Two passes: tally every letter first, then walk the positions and stop at the first tally of 1.",
+      "signature": "class Solution:\n    def firstUniqChar(self, s: str) -> int:",
+      "entrypoint": "Solution().firstUniqChar",
+      "starterCode": "class Solution:\n    def firstUniqChar(self, s: str) -> int:\n        pass\n",
+      "hints": [
+        {
+          "id": "h1",
+          "text": "Can you tell a label has no twin before you have seen the whole string?",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "Count every letter in one pass. A second pass in the original order can then look each tally up instantly.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Tally into counts, then for i, letter in enumerate(s): if counts[letter] == 1, return i. Return -1 after the loop.",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "class Solution:\n    def firstUniqChar(self, s: str) -> int:\n        counts = {}\n        for letter in s:\n            counts[letter] = counts.get(letter, 0) + 1\n        for i, letter in enumerate(s):\n            if counts[letter] == 1:\n                return i\n        return -1\n",
+        "explanation": "A twin can sit anywhere later in the string, so the full tally comes first. The second pass keeps the left-to-right order, so the first tally of 1 it meets is the leftmost label without a twin. Two linear passes instead of recounting for each position.",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(1), at most 26 letters"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "no-twin",
+            "input": {
+              "s": "aab"
+            },
+            "expected": 2
+          },
+          {
+            "id": "all-twins",
+            "input": {
+              "s": "aabb"
+            },
+            "expected": -1
+          },
+          {
+            "id": "first-place",
+            "input": {
+              "s": "z"
+            },
+            "expected": 0
+          }
+        ],
+        "replayCaseId": "no-twin"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [
+          "hashbury-fizzwick-1941"
+        ],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 15,
+        "gold": 5
+      },
+      "difficulty": 1,
+      "problem": {
+        "statement": "Return the position of the first letter that appears only once in the whole string, or -1 if there is none.\n\nKeep the letters in their given order. Count positions from zero at the left.\nA letter qualifies only if it appears once in the whole string. A matching letter later in the string rules it out too.\nIf several letters qualify, choose the leftmost one. Return its position, not the letter.\nIf every letter repeats, return -1. Stop at the end; do not change the letters or their order. Long strings must finish within the time limit: recounting the whole string for each position can be too slow.\n\nInspired by LeetCode 387, First Unique Character in a String; the wording here is our own.",
+        "gamifiedStatement": "Fizzwick inspects Nib’s labels. “Find the first without a twin; give its position.”",
+        "inputs": [
+          "`s` is a string of 1 to 100,000 lowercase English letters. Its order is the order of the labels."
+        ],
+        "output": "Return an `int` position counted from zero, or -1 if no letter appears exactly once. Position 0 is a valid answer; do not return the letter itself.",
+        "guarantees": [
+          "s holds 1 to 100,000 lowercase English letters.",
+          "Submit includes a 99,976-letter string, so recounting the string for every position runs out of time."
+        ],
+        "examples": [
+          {
+            "input": "firstUniqChar(s='aab')",
+            "output": "2",
+            "explanation": "In `aab`, `a` appears 2 times, so positions 0 and 1 do not qualify. `b` appears 1 time at position 2. The answer is 2."
+          },
+          {
+            "input": "firstUniqChar(s='aabb')",
+            "output": "-1",
+            "explanation": "Every letter has a twin, so the answer is -1."
+          },
+          {
+            "input": "firstUniqChar(s='z')",
+            "output": "0",
+            "explanation": "Position 0 is a valid answer."
+          }
+        ]
+      }
+    },
+    {
+      "id": "hashbury-fizzwick-383",
+      "order": 3,
+      "title": "Nib's Cut-Out Label",
+      "brief": "Can Nib cut the label's letters out of the old word, using each piece once?",
+      "learningGoal": "Tally the pieces you have, then spend one piece for every letter the label needs.",
+      "signature": "class Solution:\n    def canConstruct(self, ransomNote: str, magazine: str) -> bool:",
+      "entrypoint": "Solution().canConstruct",
+      "starterCode": "class Solution:\n    def canConstruct(self, ransomNote: str, magazine: str) -> bool:\n        pass\n",
+      "hints": [
+        {
+          "id": "h1",
+          "text": "Is it enough that the old word contains the letter, or does the number of copies matter?",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "Tally the magazine's letters. Each letter of the note uses up one piece from its tally.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "If a needed letter's tally is already 0, return False; otherwise subtract 1. Return True at the end.",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "class Solution:\n    def canConstruct(self, ransomNote: str, magazine: str) -> bool:\n        pieces = {}\n        for letter in magazine:\n            pieces[letter] = pieces.get(letter, 0) + 1\n        for letter in ransomNote:\n            if pieces.get(letter, 0) == 0:\n                return False\n            pieces[letter] -= 1\n        return True\n",
+        "explanation": "The tally is the pile of cut-out pieces. Every letter of the label takes one piece away; running out of a letter means the label can't be made. Spare pieces are fine.",
+        "complexity": {
+          "time": "O(len(ransomNote) + len(magazine))",
+          "space": "O(1), at most 26 letters"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "two-a",
+            "input": {
+              "ransomNote": "aa",
+              "magazine": "aba"
+            },
+            "expected": true
+          },
+          {
+            "id": "missing-letter",
+            "input": {
+              "ransomNote": "a",
+              "magazine": "b"
+            },
+            "expected": false
+          },
+          {
+            "id": "one-short",
+            "input": {
+              "ransomNote": "aa",
+              "magazine": "ab"
+            },
+            "expected": false
+          }
+        ],
+        "replayCaseId": "two-a"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [
+          "hashbury-fizzwick-387"
+        ],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 18,
+        "gold": 6
+      },
+      "difficulty": 2,
+      "problem": {
+        "statement": "Can you make the first word using letters cut from the second word, without using any letter piece twice?\n\nEach letter in the second word is a separate piece you may use once; repeated letters are separate pieces.\nYou may put the pieces in any order, and leave spare pieces unused.\nReturn `True` if every letter needed by the first word has a piece. Return `False` as soon as any kind of letter is short. Stop once all needed letters have been checked.\n\nInspired by LeetCode 383, Ransom Note; the wording here is our own.",
+        "gamifiedStatement": "Nib has glue on his nose. “Enough letters for the label? Ignore my nose.”",
+        "inputs": [
+          "`ransomNote` is the word to make, and `magazine` is the word supplying the cut-out pieces. Both are strings of 1 to 100,000 lowercase English letters."
+        ],
+        "output": "Return a `bool`: `True` means enough pieces exist; `False` means at least one letter is short. Do not return the finished word.",
+        "guarantees": [
+          "Both strings hold 1 to 100,000 lowercase English letters."
+        ],
+        "examples": [
+          {
+            "input": "canConstruct(ransomNote='aa', magazine='aba')",
+            "output": "True",
+            "explanation": "The label `\"aa\"` needs 2 a pieces. The sheet `\"aba\"` supplies 2 a pieces and 1 b piece. Use the 2 a pieces and leave the 1 b piece: `True`."
+          },
+          {
+            "input": "canConstruct(ransomNote='a', magazine='b')",
+            "output": "False",
+            "explanation": "There is no a piece at all."
+          },
+          {
+            "input": "canConstruct(ransomNote='aa', magazine='ab')",
+            "output": "False",
+            "explanation": "The label needs two a pieces; the word has one."
+          }
+        ]
+      }
+    }
+  ],
+  "boss": {
+    "id": "boss-fizzwick-242",
+    "order": 4,
+    "title": "Madame Fizzwick: The Alchemist's Recipe",
+    "brief": "Is the pot's mixture exactly the recipe: the same letters in the same amounts, in any order?",
+    "learningGoal": "Two words match when their letter tallies are equal; order never enters the tally.",
+    "signature": "class Solution:\n    def isAnagram(self, s: str, t: str) -> bool:",
+    "entrypoint": "Solution().isAnagram",
+    "starterCode": "class Solution:\n    def isAnagram(self, s: str, t: str) -> bool:\n        pass\n",
+    "hints": [
+      {
+        "id": "h1",
+        "text": "If the pot had a different number of portions in total, could it still match the recipe?",
+        "cost": "free"
+      },
+      {
+        "id": "h2",
+        "text": "Tally the recipe and the pot separately, or add for one word and subtract for the other.",
+        "cost": "free"
+      },
+      {
+        "id": "h3",
+        "text": "Return False when the lengths differ; otherwise build both tallies and return whether the dictionaries are equal.",
+        "cost": "free"
+      }
+    ],
+    "solution": {
+      "code": "class Solution:\n    def isAnagram(self, s: str, t: str) -> bool:\n        if len(s) != len(t):\n            return False\n        recipe = {}\n        for letter in s:\n            recipe[letter] = recipe.get(letter, 0) + 1\n        pot = {}\n        for letter in t:\n            pot[letter] = pot.get(letter, 0) + 1\n        return recipe == pot\n",
+      "explanation": "A tally forgets the order of the portions and keeps only how many of each letter there are, which is exactly what the recipe fixes. Equal dictionaries mean every letter has the same amount on both sides.",
+      "complexity": {
+        "time": "O(len(s) + len(t))",
+        "space": "O(1), at most 26 letters"
+      }
+    },
+    "tests": {
+      "run": [
+        {
+          "id": "recipe-pot",
+          "input": {
+            "s": "aab",
+            "t": "aba"
+          },
+          "expected": true
+        },
+        {
+          "id": "extra-b",
+          "input": {
+            "s": "ab",
+            "t": "abb"
+          },
+          "expected": false
+        },
+        {
+          "id": "rat-car",
+          "input": {
+            "s": "rat",
+            "t": "car"
+          },
+          "expected": false
+        }
+      ],
+      "replayCaseId": "recipe-pot"
+    },
+    "budget": {
+      "enabled": false
+    },
+    "unlock": {
+      "requiresQuestIds": [
+        "hashbury-fizzwick-1941",
+        "hashbury-fizzwick-387",
+        "hashbury-fizzwick-383"
+      ],
+      "requiresPassed": true
+    },
+    "rewards": {
+      "xp": 105,
+      "gold": 35,
+      "shards": 1
+    },
+    "difficulty": 3,
+    "problem": {
+      "statement": "Do the two words contain exactly the same letters in exactly the same amounts, even if their order differs?\n\nTreat each letter as one ingredient portion. The first word is the recipe; the second is what went into the pot.\nYou may ignore order, but may not add or remove a letter: every amount must match.\nReturn `False` if any letter has a different amount. Return `True` only when all amounts match; then the check is finished.\n\nInspired by LeetCode 242, Valid Anagram; the wording here is our own.",
+      "gamifiedStatement": "Madame Fizzwick, licence self-issued, checks the pot. “My licence allows no extra frogs.”",
+      "inputs": [
+        "`s` and `t` are strings of 1 to 50,000 lowercase English letters. `s` lists the recipe portions and `t` lists the pot portions."
+      ],
+      "output": "Return a `bool`: `True` for the same letters and amounts, or `False` for any mismatch. Do not return a rearranged word.",
+      "guarantees": [
+        "s and t each hold 1 to 50,000 lowercase English letters."
+      ],
+      "examples": [
+        {
+          "input": "isAnagram(s='aab', t='aba')",
+          "output": "True",
+          "explanation": "Recipe `\"aab\"` has 2 a portions and 1 b portion. Pot `\"aba\"` also has 2 a portions and 1 b portion. Every amount matches, so the answer is `True`."
+        },
+        {
+          "input": "isAnagram(s='ab', t='abb')",
+          "output": "False",
+          "explanation": "The pot has one b too many."
+        },
+        {
+          "input": "isAnagram(s='rat', t='car')",
+          "output": "False",
+          "explanation": "The pot has a c instead of a t."
+        }
+      ]
+    }
+  },
+  "review": {
+    "enabled": true,
+    "defaultSchedule": [
+      1,
+      3,
+      7,
+      14,
+      30
+    ],
+    "variants": [],
+    "rules": {
+      "failedReviewIntervalDays": 1,
+      "solutionAssistedIntervalDays": 1,
+      "heavyHintMaxIntervalDays": 3,
+      "snoozeAllowed": true
+    }
+  },
+  "rewards": {
+    "questline": {
+      "xp": 150,
+      "gold": 50,
+      "questShare": 0.3
+    },
+    "skill": {
+      "id": "arrays-hashing",
+      "name": "Arrays & Hashing"
+    },
+    "xp": {
+      "solutionAssistedMultiplier": 0.5
+    },
+    "currency": {
+      "gold": {
+        "name": "Gold"
+      },
+      "shards": {
+        "name": "Shards",
+        "bossOnly": true
+      },
+      "shopEnabled": false
+    }
+  },
+  "validation": {
+    "referenceMustPass": true,
+    "linearScanShouldFailBudget": false,
+    "requiredOutcomeFixtures": [
+      "passed",
+      "wrong_answer",
+      "compile_error",
+      "runtime_error",
+      "loop_guard",
+      "off_end_read"
+    ],
+    "maxTimelineEvents": 3000,
+    "originalTextChecklist": {
+      "noCopiedProblemStatement": true,
+      "originalStory": true,
+      "noRealGameCharactersArtLogosMapsOrUi": true
+    },
+    "visualQualityChecklist": {
+      "lineMovementVisible": true,
+      "pointerMovementVisible": true,
+      "sceneMetaphorOriginal": true,
+      "outcomeVisualsDistinct": true
+    }
+  }
+}

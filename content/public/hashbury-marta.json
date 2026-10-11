@@ -1,0 +1,590 @@
+{
+  "schemaVersion": "quest-pack.v0",
+  "id": "hashbury-marta",
+  "slug": "hashbury-marta",
+  "title": "The Tavern Menu Board",
+  "status": "preview",
+  "hashbury": {
+    "n": 5
+  },
+  "metadata": {
+    "displayName": "Top K Frequent Elements",
+    "shortDescription": "Count orders at Big Marta's Hungry Hog: the lunch vote, the photo line, the order spike and the k most-ordered dishes.",
+    "difficulty": "medium",
+    "sourceInspiredBy": "Top K Frequent Elements",
+    "originalTextConfirmed": true,
+    "authors": [
+      "Eric Weng",
+      "Hermes"
+    ],
+    "createdAt": "2026-10-10T00:00:00.000Z",
+    "updatedAt": "2026-10-10T00:00:00.000Z",
+    "category": "Arrays & Hashing",
+    "topic": "Arrays & Hashing"
+  },
+  "story": {
+    "worldName": "Hashbury · Big Marta",
+    "premise": "Big Marta runs the Hungry Hog in Lane 4. Her menu board has room for k dishes, and it should show this week's most-ordered ones, not boiled boot, which was a chalk mistake. Her helpers bring tallies to check first.",
+    "playerRole": "Hashbury's new clerk",
+    "dataMetaphor": "order slips with dish labels",
+    "guide": "Big Marta",
+    "victoryText": "The menu board shows the right dishes. Marta hangs her brass plate on your key, next to the ladle hook.",
+    "failureText": "The board shows the wrong dish. Replay the slips and recount."
+  },
+  "concepts": [
+    "arrays_hashing",
+    "hash_map",
+    "counting",
+    "frequency",
+    "bucket_sort"
+  ],
+  "runtime": {
+    "language": "python",
+    "signature": "class Solution:\n    def topKFrequent(self, nums: list[int], k: int) -> list[int]:",
+    "entrypoint": "Solution().topKFrequent",
+    "importsAllowed": [],
+    "timeLimitMs": 2000,
+    "timelineEventCap": 3000
+  },
+  "scene": {
+    "type": "array",
+    "renderer": "hashbury-scene-v1",
+    "smallInputMode": "hashbury",
+    "visualTokens": {
+      "read": "look",
+      "target": "answer",
+      "node": "cubby"
+    },
+    "trackedVariables": [
+      "counts",
+      "count",
+      "candidate",
+      "ordered",
+      "buckets",
+      "nums",
+      "arr",
+      "heights",
+      "k"
+    ],
+    "outcomeVisuals": {
+      "passed": "plate_polished",
+      "wrong_answer": "wrong_cubby",
+      "compile_error": "smudged_ledger",
+      "runtime_error": "dropped_parcel",
+      "over_budget": "town_clock_strikes",
+      "loop_guard": "lost_in_the_lanes",
+      "off_end_read": "past_the_town_wall"
+    }
+  },
+  "quests": [
+    {
+      "id": "hashbury-marta-169",
+      "order": 1,
+      "title": "The Lunch Vote",
+      "brief": "Find the dish that got more than half of the lunch votes.",
+      "learningGoal": "Tally the votes in a dictionary and return the dish whose tally passes half the list.",
+      "signature": "class Solution:\n    def majorityElement(self, nums: list[int]) -> int:",
+      "entrypoint": "Solution().majorityElement",
+      "starterCode": "class Solution:\n    def majorityElement(self, nums: list[int]) -> int:\n        pass\n",
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "lunch-vote",
+            "input": {
+              "nums": [
+                3,
+                8,
+                8,
+                3,
+                8
+              ]
+            },
+            "expected": 8
+          },
+          {
+            "id": "one-vote",
+            "input": {
+              "nums": [
+                7
+              ]
+            },
+            "expected": 7
+          },
+          {
+            "id": "negative-dish",
+            "input": {
+              "nums": [
+                -5,
+                -5,
+                2
+              ]
+            },
+            "expected": -5
+          }
+        ],
+        "replayCaseId": "lunch-vote"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 25,
+        "gold": 8
+      },
+      "difficulty": 2,
+      "problem": {
+        "statement": "Return the number that appears more than half the time in a list.\n\nEach place in the list counts once, even when several places hold the same number.\nOne number is promised to fill more than half the places. Exactly half is not enough.\nUse the whole list to find that number. Stop once you know which number meets the rule, and return the number itself.\n\nInspired by LeetCode 169, Majority Element; the wording here is our own.",
+        "gamifiedStatement": "Marta’s lunch helper holds the votes. “Find the majority dish; no guessing by smell.”",
+        "inputs": [
+          "`nums` is a list of 1 to 50,000 integers. Each integer is a dish label from -1,000,000,000 to 1,000,000,000, not a price or a quantity. A majority is guaranteed."
+        ],
+        "output": "Return one `int`: the majority number, not its count and not a place in the list.",
+        "guarantees": [
+          "nums holds 1 to 50,000 integers from -1,000,000,000 to 1,000,000,000.",
+          "One dish has more than half the votes."
+        ],
+        "examples": [
+          {
+            "input": "majorityElement(nums=[3, 8, 8, 3, 8])",
+            "output": "8",
+            "explanation": "Dish 8 has 3 votes and dish 3 has 2 votes. There are 5 votes altogether. The 3 votes are more than half (more than 2), so return 8."
+          },
+          {
+            "input": "majorityElement(nums=[7])",
+            "output": "7",
+            "explanation": "One vote is more than half of one."
+          },
+          {
+            "input": "majorityElement(nums=[-5, -5, 2])",
+            "output": "-5",
+            "explanation": "-5 has 2 of the 3 votes."
+          }
+        ]
+      }
+    },
+    {
+      "id": "hashbury-marta-1051",
+      "order": 2,
+      "title": "The Fair Photo Line",
+      "brief": "Count the places in the photo line where the height differs from the short-to-tall order.",
+      "learningGoal": "Build the ordered line with sorted(), then compare the two lines place by place.",
+      "signature": "class Solution:\n    def heightChecker(self, heights: list[int]) -> int:",
+      "entrypoint": "Solution().heightChecker",
+      "starterCode": "class Solution:\n    def heightChecker(self, heights: list[int]) -> int:\n        pass\n",
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "photo-line",
+            "input": {
+              "heights": [
+                2,
+                1,
+                1,
+                3
+              ]
+            },
+            "expected": 2
+          },
+          {
+            "id": "in-order",
+            "input": {
+              "heights": [
+                1,
+                2,
+                3
+              ]
+            },
+            "expected": 0
+          },
+          {
+            "id": "tall-first",
+            "input": {
+              "heights": [
+                5,
+                1,
+                2,
+                3,
+                4
+              ]
+            },
+            "expected": 5
+          }
+        ],
+        "replayCaseId": "photo-line"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [
+          "hashbury-marta-169"
+        ],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 30,
+        "gold": 10
+      },
+      "difficulty": 2,
+      "problem": {
+        "statement": "Compare a list of heights with those same heights arranged from smallest to largest. Return how many places do not match.\n\nImagine a second line using exactly the same heights, from smallest to largest. Equal heights may stand together.\nCompare each place in the original line with that place in the second line. Count a place only when the heights differ.\nStop after the last place. Return the number of mismatched places, not the number of swaps or the new line.\n\nInspired by LeetCode 1051, Height Checker; the wording here is our own.",
+        "gamifiedStatement": "The photo helper eyes the queue. “Short to tall; this is a photo, not soup.”",
+        "inputs": [
+          "`heights` is a list of 1 to 100 integer height marks. Each mark is from 1 to 100. The list gives the original order; repeats are allowed."
+        ],
+        "output": "Return one `int`: the number of places with a different height from the ordered line. An already ordered line returns 0.",
+        "guarantees": [
+          "heights holds 1 to 100 integers from 1 to 100."
+        ],
+        "examples": [
+          {
+            "input": "heightChecker(heights=[2, 1, 1, 3])",
+            "output": "2",
+            "explanation": "The ordered heights are 1, 1, 2, 3. Places 0 and 2 differ from the original line (places start at zero). There are 2 mismatched places."
+          },
+          {
+            "input": "heightChecker(heights=[1, 2, 3])",
+            "output": "0",
+            "explanation": "Already short to tall: 0 places differ."
+          },
+          {
+            "input": "heightChecker(heights=[5, 1, 2, 3, 4])",
+            "output": "5",
+            "explanation": "Every place is off by one: all 5 differ."
+          }
+        ]
+      }
+    },
+    {
+      "id": "hashbury-marta-1207",
+      "order": 3,
+      "title": "The Order Spike",
+      "brief": "Count each dish's order slips, then check that no two dishes share the same count.",
+      "learningGoal": "Tally into a dictionary, then put the tallies in a set: repeats in the tallies shrink it.",
+      "signature": "class Solution:\n    def uniqueOccurrences(self, arr: list[int]) -> bool:",
+      "entrypoint": "Solution().uniqueOccurrences",
+      "starterCode": "class Solution:\n    def uniqueOccurrences(self, arr: list[int]) -> bool:\n        pass\n",
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "spike",
+            "input": {
+              "arr": [
+                6,
+                6,
+                1,
+                8
+              ]
+            },
+            "expected": false
+          },
+          {
+            "id": "all-different",
+            "input": {
+              "arr": [
+                1,
+                2,
+                2,
+                1,
+                1,
+                3
+              ]
+            },
+            "expected": true
+          },
+          {
+            "id": "one-dish",
+            "input": {
+              "arr": [
+                -1000
+              ]
+            },
+            "expected": true
+          }
+        ],
+        "replayCaseId": "spike"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [
+          "hashbury-marta-1051"
+        ],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 35,
+        "gold": 12
+      },
+      "difficulty": 3,
+      "problem": {
+        "statement": "Count how many times each number appears, then say whether every one of those counts is different.\n\nEach entry is one order slip. Equal numbers name the same dish, so every repeat adds another order for that dish.\nWhen every slip is counted, set the dish numbers aside and compare only the counts.\nA count may belong to one dish only. If two different dishes have the same count, the answer is `False`.\nStop once the last slip is counted. Return `True` or `False`, not the counts and not a dish number.\n\nInspired by LeetCode 1207, Unique Number of Occurrences; the wording here is our own.",
+        "gamifiedStatement": "The stocktake helper empties the order spike. “Two dishes tied on orders, and I recount by hand.”",
+        "inputs": [
+          "`arr` is a list of 1 to 1,000 integers. Each integer is a dish label from -1,000 to 1,000, not a price or a quantity. The same label may appear many times."
+        ],
+        "output": "Return one `bool`: `True` when no two different dishes share an order count, and `False` when any two share one. A list naming only one dish returns `True`.",
+        "guarantees": [
+          "arr holds 1 to 1,000 integers from -1,000 to 1,000."
+        ],
+        "examples": [
+          {
+            "input": "uniqueOccurrences(arr=[6, 6, 1, 8])",
+            "output": "False",
+            "explanation": "Dish 6 has 2 orders, dish 1 has 1 order and dish 8 has 1 order. Dishes 1 and 8 both have 1 order, so two counts match and the answer is `False`."
+          },
+          {
+            "input": "uniqueOccurrences(arr=[1, 2, 2, 1, 1, 3])",
+            "output": "True",
+            "explanation": "Counts 3, 2 and 1: no two dishes share one."
+          },
+          {
+            "input": "uniqueOccurrences(arr=[-1000])",
+            "output": "True",
+            "explanation": "One dish: nothing to tie with."
+          }
+        ]
+      }
+    }
+  ],
+  "boss": {
+    "id": "boss-marta-347",
+    "order": 4,
+    "title": "The Tavern Menu Board",
+    "brief": "Put the k most-ordered dishes on Marta's menu board.",
+    "learningGoal": "Tally the orders, then rank the dishes by tally (sorting, or buckets indexed by count) and take k.",
+    "signature": "class Solution:\n    def topKFrequent(self, nums: list[int], k: int) -> list[int]:",
+    "entrypoint": "Solution().topKFrequent",
+    "starterCode": "class Solution:\n    def topKFrequent(self, nums: list[int], k: int) -> list[int]:\n        pass\n",
+    "hints": [
+      {
+        "id": "h1",
+        "cost": "free"
+      },
+      {
+        "id": "h2",
+        "cost": "free"
+      },
+      {
+        "id": "h3",
+        "cost": "free"
+      }
+    ],
+    "tests": {
+      "run": [
+        {
+          "id": "menu-board",
+          "input": {
+            "nums": [
+              4,
+              4,
+              2,
+              4,
+              2,
+              9
+            ],
+            "k": 2
+          },
+          "expected": [
+            4,
+            2
+          ]
+        },
+        {
+          "id": "single",
+          "input": {
+            "nums": [
+              1
+            ],
+            "k": 1
+          },
+          "expected": [
+            1
+          ]
+        },
+        {
+          "id": "three-dishes",
+          "input": {
+            "nums": [
+              -3,
+              -3,
+              0,
+              0,
+              0,
+              10000
+            ],
+            "k": 2
+          },
+          "expected": [
+            0,
+            -3
+          ]
+        }
+      ],
+      "replayCaseId": "menu-board"
+    },
+    "budget": {
+      "enabled": false
+    },
+    "unlock": {
+      "requiresQuestIds": [
+        "hashbury-marta-169",
+        "hashbury-marta-1051",
+        "hashbury-marta-1207"
+      ],
+      "requiresPassed": true
+    },
+    "rewards": {
+      "xp": 210,
+      "gold": 70,
+      "shards": 1
+    },
+    "difficulty": 3,
+    "problem": {
+      "statement": "Return the different numbers that appear most often, stopping when you have exactly `k` numbers.\n\nEach entry is one order. Equal numbers name the same dish, so every repeat adds another order for that dish.\nChoose exactly `k` different dish numbers with the largest order counts. A bigger dish number does not mean more orders.\nThere is no tie across the last chosen place: every chosen dish has more orders than every unchosen dish. Ties inside the chosen group are fine.\nOnce all orders have been considered, return those dish numbers once each, in any order. Return the labels, not their counts.\n\nInspired by LeetCode 347, Top K Frequent Elements; the wording here is our own.",
+      "gamifiedStatement": "Marta taps the menu board. “Most-ordered dishes; boiled boot was a chalk mistake.”",
+      "inputs": [
+        "`nums` is a nonempty list of 1 to 100,000 integers, each from -10,000 to 10,000. Each integer is a dish label on one order slip.",
+        "`k` is an integer from 1 through the number of different labels. The winning group is unambiguous."
+      ],
+      "output": "Return a list of exactly `k` distinct integers: the most frequent labels. Any order is correct; repeating a winning label is not.",
+      "guarantees": [
+        "nums holds 1 to 100,000 integers from -10,000 to 10,000.",
+        "k is from 1 to the number of different labels.",
+        "The winning group is unambiguous; any order is accepted, but each label only once."
+      ],
+      "examples": [
+        {
+          "input": "topKFrequent(nums=[4, 4, 2, 4, 2, 9], k=2)",
+          "output": "[4, 2]",
+          "explanation": "Dish 4 has 3 orders, dish 2 has 2, and dish 9 has 1. The board has 2 spaces, so return 4 and 2. Dish 9 stays off because 1 order is fewer than 2."
+        },
+        {
+          "input": "topKFrequent(nums=[1], k=1)",
+          "output": "[1]",
+          "explanation": "One dish, one place on the board."
+        },
+        {
+          "input": "topKFrequent(nums=[-3, -3, 0, 0, 0, 10000], k=2)",
+          "output": "[0, -3]",
+          "explanation": "0 has 3 orders and -3 has 2; 10000 has only 1."
+        }
+      ]
+    },
+    "grading": {
+      "comparator": "unordered_distinct"
+    }
+  },
+  "review": {
+    "enabled": true,
+    "defaultSchedule": [
+      1,
+      3,
+      7,
+      14,
+      30
+    ],
+    "variants": [],
+    "rules": {
+      "failedReviewIntervalDays": 1,
+      "solutionAssistedIntervalDays": 1,
+      "heavyHintMaxIntervalDays": 3,
+      "snoozeAllowed": true
+    }
+  },
+  "rewards": {
+    "questline": {
+      "xp": 300,
+      "gold": 100,
+      "questShare": 0.3
+    },
+    "skill": {
+      "id": "arrays-hashing",
+      "name": "Arrays & Hashing"
+    },
+    "xp": {
+      "solutionAssistedMultiplier": 0.5
+    },
+    "currency": {
+      "gold": {
+        "name": "Gold"
+      },
+      "shards": {
+        "name": "Shards",
+        "bossOnly": true
+      },
+      "shopEnabled": false
+    }
+  },
+  "validation": {
+    "referenceMustPass": true,
+    "linearScanShouldFailBudget": false,
+    "requiredOutcomeFixtures": [
+      "passed",
+      "wrong_answer",
+      "compile_error",
+      "runtime_error",
+      "loop_guard",
+      "off_end_read"
+    ],
+    "maxTimelineEvents": 3000,
+    "originalTextChecklist": {
+      "noCopiedProblemStatement": true,
+      "originalStory": true,
+      "noRealGameCharactersArtLogosMapsOrUi": true
+    },
+    "visualQualityChecklist": {
+      "lineMovementVisible": true,
+      "pointerMovementVisible": true,
+      "sceneMetaphorOriginal": true,
+      "outcomeVisualsDistinct": true
+    }
+  }
+}

@@ -11,7 +11,16 @@ export const PACK_CHALLENGE_IDS: Readonly<Record<string, readonly string[]>> = {
   "tutorial-island-picky-dragon": ["dragon-chests-wanted", "dragon-count-one-chest", "dragon-ooh-shiny", "dragon-whole-queue", "boss-big-pick"],
   "tutorial-island-wobblesworth": ["wobble-read-dance-card", "wobble-so-many-lefts", "wobble-one-step", "wobble-whole-dance", "boss-home-yet"],
   "tutorial-island-masquerade": ["masq-mirror-spell", "masq-how-many-dukes", "masq-tally-book", "masq-every-letter", "masq-one-of-a-kind", "boss-prize-originality"],
-  "tutorial-island-numerology-goblin": ["goblin-peek-last-coin", "goblin-snip", "goblin-digit-stew", "goblin-tax-form", "goblin-digits-divide", "boss-shrinking-spell"]
+  "tutorial-island-numerology-goblin": ["goblin-peek-last-coin", "goblin-snip", "goblin-digit-stew", "goblin-tax-form", "goblin-digits-divide", "boss-shrinking-spell"],
+  "hashbury-bramble": ["hashbury-bramble-771", "hashbury-bramble-1832", "hashbury-bramble-2351", "boss-bramble-217"],
+  "hashbury-fizzwick": ["hashbury-fizzwick-1941", "hashbury-fizzwick-387", "hashbury-fizzwick-383", "boss-fizzwick-242"],
+  "hashbury-pennywhistle": ["hashbury-pennywhistle-1512", "hashbury-pennywhistle-2006", "hashbury-pennywhistle-219", "boss-pennywhistle-1"],
+  "hashbury-quill": ["hashbury-quill-2273", "hashbury-quill-1282", "boss-quill-49"],
+  "hashbury-marta": ["hashbury-marta-169", "hashbury-marta-1051", "hashbury-marta-1207", "boss-marta-347"],
+  "hashbury-coo": ["hashbury-coo-1678", "hashbury-coo-1309", "boss-coo-271"],
+  "hashbury-pepperpot": ["hashbury-pepperpot-1822", "hashbury-pepperpot-1480", "hashbury-pepperpot-724", "boss-pepperpot-238"],
+  "hashbury-rosalind": ["hashbury-rosalind-867", "hashbury-rosalind-566", "hashbury-rosalind-2133", "boss-rosalind-36"],
+  "hashbury-ned": ["hashbury-ned-485", "hashbury-ned-268", "boss-ned-128"]
 };
 
 export type RunMode = "run" | "submit";

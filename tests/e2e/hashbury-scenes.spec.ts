@@ -100,10 +100,10 @@ for (const size of ["1920", "390"] as const) {
     await signIn(page, `HbUi${size}${Date.now() % 100000}`);
     await openMap(page);
 
-    // Map: errand 1 is open with the pack's title; errand 2 (no pack) is still "coming soon"; the gold route is drawn.
+    // Map: errand 1 is open with the pack's title; errand 2 (the real preview pack in this tab) is locked behind it; the gold route is drawn.
     const booth = page.getByRole("button", { name: "Hashbury, Boss 1, Bramble's Ticket Booth: Fixture Errand (test only), open", exact: true });
     await expect(booth).toHaveCount(1);
-    await expect(page.getByRole("button", { name: /^Hashbury, Boss 2, Fizzwick's Alchemy: .*, coming soon$/ })).toHaveCount(1);
+    await expect(page.getByRole("button", { name: /^Hashbury, Boss 2, Fizzwick's Alchemy: .*, locked$/ })).toHaveCount(1);
     await expect(page.getByTestId("hashbury-route")).toHaveCount(1);
     await booth.press("Enter");
     const card = page.getByRole("dialog", { name: "Fixture Errand (test only)" });
@@ -180,7 +180,9 @@ for (const size of ["1920", "390"] as const) {
     await openMap(page);
     await expect(page.getByRole("button", { name: "Hashbury, Boss 1, Bramble's Ticket Booth: Fixture Errand (test only), cleared", exact: true })).toHaveCount(1);
     await expect(page.getByTestId("hashbury-cubby-plates")).toHaveAttribute("data-plates", "1");
-    await expect(page.getByTestId("hashbury-route")).toHaveCount(0);
+    // Errand 2 (the real preview pack) opens behind it, so the route now leads there.
+    await expect(page.getByRole("button", { name: /^Hashbury, Boss 2, Fizzwick's Alchemy: .*, open$/ })).toHaveCount(1);
+    await expect(page.getByTestId("hashbury-route")).toHaveCount(1);
     await shot(page, "7-handoff-map", size);
 
     // Quests page: Hashbury rows first (Region 1), in campaign order.
@@ -258,7 +260,8 @@ for (const size of ["1920", "390"] as const) {
     const before = await progressNow(page);
 
     await page.goto("/quests");
-    const row = page.locator(".mq-qtable tbody tr", { hasText: "Fixture Boss: Any Repeat?" });
+    // Match the row by its own Practice button: errand 2's locked rows name the fixture boss in their reason.
+    const row = page.locator(".mq-qtable tbody tr").filter({ has: page.getByRole("button", { name: "Practice: Fixture Boss: Any Repeat?", exact: true }) });
     await expect(row).toHaveClass(/is-locked/);
     await expect(row).toContainText("Locked");
     await expect(row.getByTestId("practice-reason")).toHaveText("Locked on the map until Fixture A: Say One and Fixture B: On the Wall? are cleared · practice only, no rewards");

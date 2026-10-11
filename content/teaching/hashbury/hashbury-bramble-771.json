@@ -1,0 +1,6778 @@
+{
+  "id": "hashbury-bramble-771",
+  "lc": 771,
+  "title": "The Prize Tray",
+  "errand": "Bramble · ticket gate",
+  "card": {
+    "flavour": "Bramble guards the prize tray. “The goose calls everything a jewel; I want your count.”",
+    "plain": "Count the stones whose letters appear in the jewel list.",
+    "signature": "class Solution:\n    def numJewelsInStones(self, jewels: str, stones: str) -> int:",
+    "steps": [
+      "Each letter in `stones` is a separate stone. The letters in `jewels` name the kinds that count as jewels.",
+      "Count a stone only when its letter exactly matches a letter in `jewels`. A capital letter and a small letter are different kinds.",
+      "Repeated stones still count separately: having the same kind does not make them the same stone.",
+      "After checking the whole row of stones, return how many matched. If none matched, return zero."
+    ],
+    "inputs": [
+      "`jewels` is a string of 1 to 50 different English letters, each naming a jewel kind.",
+      "`stones` is a string of 1 to 50 English letters, one letter per stone. Both strings may contain capitals and small letters."
+    ],
+    "output": "Return one integer: the number of matching stones, not the number of different kinds.",
+    "example": {
+      "input": {
+        "jewels": "aB",
+        "stones": "aabB"
+      },
+      "output": 3
+    },
+    "why": "The 2 small a stones match. The small b does not match capital B. The 1 capital B stone matches, so 2 + 1 = 3 stones count."
+  },
+  "story": [
+    {
+      "title": "Bramble’s prize booth",
+      "caption": "“The goose says everything is a jewel; I need a second opinion.”",
+      "ms": 3000,
+      "drawing": [
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 0,
+            "width": 360,
+            "height": 300,
+            "fill": "#242732"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 250,
+            "width": 360,
+            "height": 50,
+            "fill": "#554534"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 8,
+            "y": 8,
+            "width": 344,
+            "height": 6,
+            "fill": "#80613e"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 20,
+            "y": 30,
+            "width": 230,
+            "height": 12,
+            "fill": "#956943"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 26,
+            "y": 42,
+            "width": 10,
+            "height": 168,
+            "fill": "#69472d"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 224,
+            "y": 42,
+            "width": 10,
+            "height": 168,
+            "fill": "#69472d"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 36,
+            "y": 45,
+            "width": 188,
+            "height": 48,
+            "fill": "#dfbf7f"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 50,
+            "y": 76,
+            "fill": "#2a1c10",
+            "font-size": 16
+          },
+          "text": "FAIR PRIZE BOOTH"
+        },
+        {
+          "tag": "g",
+          "attrs": {
+            "transform": "translate(75 156)"
+          },
+          "key": "bramble",
+          "children": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 4,
+                "y": 0,
+                "width": 20,
+                "height": 8,
+                "fill": "#538575"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 8,
+                "width": 28,
+                "height": 5,
+                "fill": "#538575"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 4,
+                "y": 13,
+                "width": 20,
+                "height": 18,
+                "fill": "#edba8e"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 8,
+                "y": 18,
+                "width": 3,
+                "height": 3,
+                "fill": "#26202a"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 20,
+                "y": 18,
+                "width": 3,
+                "height": 3,
+                "fill": "#26202a"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 1,
+                "y": 31,
+                "width": 28,
+                "height": 27,
+                "fill": "#4e7768"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 4,
+                "y": 58,
+                "width": 8,
+                "height": 14,
+                "fill": "#a59275"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 18,
+                "y": 58,
+                "width": 8,
+                "height": 14,
+                "fill": "#a59275"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 30,
+                "y": 35,
+                "width": 8,
+                "height": 16,
+                "fill": "#efcd6f"
+              }
+            }
+          ]
+        },
+        {
+          "tag": "g",
+          "attrs": {
+            "transform": "translate(18 145)"
+          },
+          "key": "mayor",
+          "children": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 4,
+                "y": 0,
+                "width": 20,
+                "height": 8,
+                "fill": "#ceab62"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 8,
+                "width": 28,
+                "height": 5,
+                "fill": "#ceab62"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 4,
+                "y": 13,
+                "width": 20,
+                "height": 18,
+                "fill": "#edba8e"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 8,
+                "y": 18,
+                "width": 3,
+                "height": 3,
+                "fill": "#26202a"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 20,
+                "y": 18,
+                "width": 3,
+                "height": 3,
+                "fill": "#26202a"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 1,
+                "y": 31,
+                "width": 28,
+                "height": 27,
+                "fill": "#765283"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 4,
+                "y": 58,
+                "width": 8,
+                "height": 14,
+                "fill": "#a59275"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 18,
+                "y": 58,
+                "width": 8,
+                "height": 14,
+                "fill": "#a59275"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 30,
+                "y": 35,
+                "width": 8,
+                "height": 16,
+                "fill": "#efcd6f"
+              }
+            }
+          ]
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 55,
+            "y": 244,
+            "fill": "#f3e9d2",
+            "font-size": 12
+          },
+          "text": "Bramble"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 126,
+            "y": 188,
+            "width": 98,
+            "height": 28,
+            "fill": "#91613c"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 130,
+            "y": 184,
+            "fill": "#f3e9d2",
+            "font-size": 13
+          },
+          "text": "a  a  b  B"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 286,
+            "y": 206,
+            "width": 30,
+            "height": 20,
+            "fill": "#ece6cf"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 311,
+            "y": 183,
+            "width": 12,
+            "height": 29,
+            "fill": "#ece6cf"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 320,
+            "y": 187,
+            "width": 17,
+            "height": 6,
+            "fill": "#d59c4b"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 316,
+            "y": 186,
+            "width": 3,
+            "height": 3,
+            "fill": "#20202a"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 289,
+            "y": 229,
+            "width": 4,
+            "height": 15,
+            "fill": "#d59c4b"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 307,
+            "y": 229,
+            "width": 4,
+            "height": 15,
+            "fill": "#d59c4b"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 140,
+            "y": 258,
+            "width": 34,
+            "height": 30,
+            "fill": "#855435"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 145,
+            "y": 278,
+            "fill": "#f3e9d2",
+            "font-size": 11
+          },
+          "text": "---"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 192,
+            "y": 268,
+            "width": 32,
+            "height": 6,
+            "fill": "#d7ad52"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 186,
+            "y": 261,
+            "width": 12,
+            "height": 16,
+            "fill": "#d7ad52"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 18,
+            "y": 291,
+            "fill": "#f3e9d2",
+            "font-size": 11
+          },
+          "text": "LEDGER + CUBBY KEY"
+        },
+        {
+          "tag": "g",
+          "attrs": {},
+          "key": "goose-honk",
+          "children": [
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 0,
+                "y": 0,
+                "fill": "#f2d48b",
+                "font-size": 16
+              },
+              "text": "HONK!"
+            }
+          ],
+          "motion": {
+            "from": [
+              256,
+              160
+            ],
+            "to": [
+              261,
+              149
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "title": "A row of prize stones",
+      "caption": "Count stones whose letters match the jewel list.",
+      "ms": 3500,
+      "drawing": [
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 0,
+            "width": 360,
+            "height": 300,
+            "fill": "#242732"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 250,
+            "width": 360,
+            "height": 50,
+            "fill": "#554534"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 8,
+            "y": 8,
+            "width": 344,
+            "height": 6,
+            "fill": "#80613e"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 16,
+            "y": 34,
+            "fill": "#f3e9d2",
+            "font-size": 13
+          },
+          "text": "JEWEL KINDS"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 16,
+            "y": 146,
+            "fill": "#f3e9d2",
+            "font-size": 13
+          },
+          "text": "STONES · each place counts"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 24,
+            "y": 48,
+            "width": 74,
+            "height": 57,
+            "fill": "#725034"
+          },
+          "key": "cubby-a"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 29,
+            "y": 53,
+            "width": 64,
+            "height": 47,
+            "fill": "#342a27"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 36,
+            "y": 76,
+            "fill": "#f3e9d2",
+            "font-size": 22
+          },
+          "text": "a"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 71,
+            "y": 71,
+            "width": 12,
+            "height": 12,
+            "fill": "#c9cfcd"
+          },
+          "key": "pebble-a"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 24,
+            "y": 120,
+            "fill": "#f3e9d2",
+            "font-size": 12
+          },
+          "text": "marked"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 132,
+            "y": 48,
+            "width": 74,
+            "height": 57,
+            "fill": "#725034"
+          },
+          "key": "cubby-B"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 137,
+            "y": 53,
+            "width": 64,
+            "height": 47,
+            "fill": "#342a27"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 144,
+            "y": 76,
+            "fill": "#f3e9d2",
+            "font-size": 22
+          },
+          "text": "B"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 179,
+            "y": 71,
+            "width": 12,
+            "height": 12,
+            "fill": "#c9cfcd"
+          },
+          "key": "pebble-B"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 132,
+            "y": 120,
+            "fill": "#f3e9d2",
+            "font-size": 12
+          },
+          "text": "marked"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 240,
+            "y": 48,
+            "width": 74,
+            "height": 57,
+            "fill": "#725034"
+          },
+          "key": "cubby-b"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 245,
+            "y": 53,
+            "width": 64,
+            "height": 47,
+            "fill": "#342a27"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 252,
+            "y": 76,
+            "fill": "#f3e9d2",
+            "font-size": 22
+          },
+          "text": "b"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 287,
+            "y": 71,
+            "width": 12,
+            "height": 12,
+            "fill": "#342a27"
+          },
+          "key": "pebble-b"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 240,
+            "y": 120,
+            "fill": "#f3e9d2",
+            "font-size": 12
+          },
+          "text": "empty"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 24,
+            "y": 165,
+            "width": 54,
+            "height": 44,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 28,
+            "y": 169,
+            "width": 46,
+            "height": 36,
+            "fill": "#a89777"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 44,
+            "y": 194,
+            "fill": "#211d24",
+            "font-size": 22
+          },
+          "text": "a",
+          "key": "stone-0"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 44,
+            "y": 224,
+            "fill": "#f3e9d2",
+            "font-size": 12
+          },
+          "text": "0"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 106,
+            "y": 165,
+            "width": 54,
+            "height": 44,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 110,
+            "y": 169,
+            "width": 46,
+            "height": 36,
+            "fill": "#a89777"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 126,
+            "y": 194,
+            "fill": "#211d24",
+            "font-size": 22
+          },
+          "text": "a",
+          "key": "stone-1"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 126,
+            "y": 224,
+            "fill": "#f3e9d2",
+            "font-size": 12
+          },
+          "text": "1"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 188,
+            "y": 165,
+            "width": 54,
+            "height": 44,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 192,
+            "y": 169,
+            "width": 46,
+            "height": 36,
+            "fill": "#a89777"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 208,
+            "y": 194,
+            "fill": "#211d24",
+            "font-size": 22
+          },
+          "text": "b",
+          "key": "stone-2"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 208,
+            "y": 224,
+            "fill": "#f3e9d2",
+            "font-size": 12
+          },
+          "text": "2"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 270,
+            "y": 165,
+            "width": 54,
+            "height": 44,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 274,
+            "y": 169,
+            "width": 46,
+            "height": 36,
+            "fill": "#a89777"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 290,
+            "y": 194,
+            "fill": "#211d24",
+            "font-size": 22
+          },
+          "text": "B",
+          "key": "stone-3"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 290,
+            "y": 224,
+            "fill": "#f3e9d2",
+            "font-size": 12
+          },
+          "text": "3"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 15,
+            "y": 277,
+            "fill": "#f3e9d2",
+            "font-size": 14
+          },
+          "text": "COUNT"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 86,
+            "y": 279,
+            "fill": "#f1d080",
+            "font-size": 24
+          },
+          "text": "0",
+          "key": "total"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 146,
+            "y": 277,
+            "fill": "#f3e9d2",
+            "font-size": 11
+          },
+          "text": "indices start at 0"
+        }
+      ]
+    },
+    {
+      "title": "Small b is not capital B",
+      "caption": "Match letter and case; count repeated stones separately, through the whole row.",
+      "ms": 2500,
+      "drawing": [
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 0,
+            "width": 360,
+            "height": 300,
+            "fill": "#242732"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 250,
+            "width": 360,
+            "height": 50,
+            "fill": "#554534"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 8,
+            "y": 8,
+            "width": 344,
+            "height": 6,
+            "fill": "#80613e"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 16,
+            "y": 34,
+            "fill": "#f3e9d2",
+            "font-size": 13
+          },
+          "text": "JEWEL KINDS"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 16,
+            "y": 146,
+            "fill": "#f3e9d2",
+            "font-size": 13
+          },
+          "text": "STONES · each place counts"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 24,
+            "y": 48,
+            "width": 74,
+            "height": 57,
+            "fill": "#725034"
+          },
+          "key": "cubby-a"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 29,
+            "y": 53,
+            "width": 64,
+            "height": 47,
+            "fill": "#342a27"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 36,
+            "y": 76,
+            "fill": "#f3e9d2",
+            "font-size": 22
+          },
+          "text": "a"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 71,
+            "y": 71,
+            "width": 12,
+            "height": 12,
+            "fill": "#c9cfcd"
+          },
+          "key": "pebble-a"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 24,
+            "y": 120,
+            "fill": "#f3e9d2",
+            "font-size": 12
+          },
+          "text": "marked"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 132,
+            "y": 48,
+            "width": 74,
+            "height": 57,
+            "fill": "#725034"
+          },
+          "key": "cubby-B"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 137,
+            "y": 53,
+            "width": 64,
+            "height": 47,
+            "fill": "#342a27"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 144,
+            "y": 76,
+            "fill": "#f3e9d2",
+            "font-size": 22
+          },
+          "text": "B"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 179,
+            "y": 71,
+            "width": 12,
+            "height": 12,
+            "fill": "#c9cfcd"
+          },
+          "key": "pebble-B"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 132,
+            "y": 120,
+            "fill": "#f3e9d2",
+            "font-size": 12
+          },
+          "text": "marked"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 240,
+            "y": 48,
+            "width": 74,
+            "height": 57,
+            "fill": "#725034"
+          },
+          "key": "cubby-b"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 245,
+            "y": 53,
+            "width": 64,
+            "height": 47,
+            "fill": "#342a27"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 252,
+            "y": 76,
+            "fill": "#f3e9d2",
+            "font-size": 22
+          },
+          "text": "b"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 287,
+            "y": 71,
+            "width": 12,
+            "height": 12,
+            "fill": "#342a27"
+          },
+          "key": "pebble-b"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 240,
+            "y": 120,
+            "fill": "#f3e9d2",
+            "font-size": 12
+          },
+          "text": "empty"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 24,
+            "y": 165,
+            "width": 54,
+            "height": 44,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 28,
+            "y": 169,
+            "width": 46,
+            "height": 36,
+            "fill": "#a89777"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 44,
+            "y": 194,
+            "fill": "#211d24",
+            "font-size": 22
+          },
+          "text": "a",
+          "key": "stone-0"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 44,
+            "y": 224,
+            "fill": "#f3e9d2",
+            "font-size": 12
+          },
+          "text": "0"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 106,
+            "y": 165,
+            "width": 54,
+            "height": 44,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 110,
+            "y": 169,
+            "width": 46,
+            "height": 36,
+            "fill": "#a89777"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 126,
+            "y": 194,
+            "fill": "#211d24",
+            "font-size": 22
+          },
+          "text": "a",
+          "key": "stone-1"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 126,
+            "y": 224,
+            "fill": "#f3e9d2",
+            "font-size": 12
+          },
+          "text": "1"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 188,
+            "y": 165,
+            "width": 54,
+            "height": 44,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 192,
+            "y": 169,
+            "width": 46,
+            "height": 36,
+            "fill": "#a89777"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 208,
+            "y": 194,
+            "fill": "#211d24",
+            "font-size": 22
+          },
+          "text": "b",
+          "key": "stone-2"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 208,
+            "y": 224,
+            "fill": "#f3e9d2",
+            "font-size": 12
+          },
+          "text": "2"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 270,
+            "y": 165,
+            "width": 54,
+            "height": 44,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 274,
+            "y": 169,
+            "width": 46,
+            "height": 36,
+            "fill": "#a89777"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 290,
+            "y": 194,
+            "fill": "#211d24",
+            "font-size": 22
+          },
+          "text": "B",
+          "key": "stone-3"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 290,
+            "y": 224,
+            "fill": "#f3e9d2",
+            "font-size": 12
+          },
+          "text": "3"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 15,
+            "y": 277,
+            "fill": "#f3e9d2",
+            "font-size": 14
+          },
+          "text": "COUNT"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 86,
+            "y": 279,
+            "fill": "#f1d080",
+            "font-size": 24
+          },
+          "text": "0",
+          "key": "total"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 146,
+            "y": 277,
+            "fill": "#f3e9d2",
+            "font-size": 11
+          },
+          "text": "indices start at 0"
+        }
+      ]
+    },
+    {
+      "title": "Count stones, not kinds",
+      "caption": "Three stones match: return 3, not the tray.",
+      "ms": 3000,
+      "drawing": [
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 0,
+            "width": 360,
+            "height": 300,
+            "fill": "#242732"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 250,
+            "width": 360,
+            "height": 50,
+            "fill": "#554534"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 8,
+            "y": 8,
+            "width": 344,
+            "height": 6,
+            "fill": "#80613e"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 16,
+            "y": 34,
+            "fill": "#f3e9d2",
+            "font-size": 13
+          },
+          "text": "JEWEL KINDS"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 16,
+            "y": 146,
+            "fill": "#f3e9d2",
+            "font-size": 13
+          },
+          "text": "STONES · each place counts"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 24,
+            "y": 48,
+            "width": 74,
+            "height": 57,
+            "fill": "#725034"
+          },
+          "key": "cubby-a"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 29,
+            "y": 53,
+            "width": 64,
+            "height": 47,
+            "fill": "#342a27"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 36,
+            "y": 76,
+            "fill": "#f3e9d2",
+            "font-size": 22
+          },
+          "text": "a"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 71,
+            "y": 71,
+            "width": 12,
+            "height": 12,
+            "fill": "#c9cfcd"
+          },
+          "key": "pebble-a"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 24,
+            "y": 120,
+            "fill": "#f3e9d2",
+            "font-size": 12
+          },
+          "text": "marked"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 132,
+            "y": 48,
+            "width": 74,
+            "height": 57,
+            "fill": "#725034"
+          },
+          "key": "cubby-B"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 137,
+            "y": 53,
+            "width": 64,
+            "height": 47,
+            "fill": "#342a27"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 144,
+            "y": 76,
+            "fill": "#f3e9d2",
+            "font-size": 22
+          },
+          "text": "B"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 179,
+            "y": 71,
+            "width": 12,
+            "height": 12,
+            "fill": "#c9cfcd"
+          },
+          "key": "pebble-B"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 132,
+            "y": 120,
+            "fill": "#f3e9d2",
+            "font-size": 12
+          },
+          "text": "marked"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 240,
+            "y": 48,
+            "width": 74,
+            "height": 57,
+            "fill": "#725034"
+          },
+          "key": "cubby-b"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 245,
+            "y": 53,
+            "width": 64,
+            "height": 47,
+            "fill": "#342a27"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 252,
+            "y": 76,
+            "fill": "#f3e9d2",
+            "font-size": 22
+          },
+          "text": "b"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 287,
+            "y": 71,
+            "width": 12,
+            "height": 12,
+            "fill": "#342a27"
+          },
+          "key": "pebble-b"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 240,
+            "y": 120,
+            "fill": "#f3e9d2",
+            "font-size": 12
+          },
+          "text": "empty"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 24,
+            "y": 165,
+            "width": 54,
+            "height": 44,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 28,
+            "y": 169,
+            "width": 46,
+            "height": 36,
+            "fill": "#a89777"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 44,
+            "y": 194,
+            "fill": "#211d24",
+            "font-size": 22
+          },
+          "text": "a",
+          "key": "stone-0"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 44,
+            "y": 224,
+            "fill": "#f3e9d2",
+            "font-size": 12
+          },
+          "text": "0"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 63,
+            "y": 177,
+            "fill": "#efffdf",
+            "font-size": 15
+          },
+          "text": "✓",
+          "key": "mark-0"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 106,
+            "y": 165,
+            "width": 54,
+            "height": 44,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 110,
+            "y": 169,
+            "width": 46,
+            "height": 36,
+            "fill": "#a89777"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 126,
+            "y": 194,
+            "fill": "#211d24",
+            "font-size": 22
+          },
+          "text": "a",
+          "key": "stone-1"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 126,
+            "y": 224,
+            "fill": "#f3e9d2",
+            "font-size": 12
+          },
+          "text": "1"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 145,
+            "y": 177,
+            "fill": "#efffdf",
+            "font-size": 15
+          },
+          "text": "✓",
+          "key": "mark-1"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 188,
+            "y": 165,
+            "width": 54,
+            "height": 44,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 192,
+            "y": 169,
+            "width": 46,
+            "height": 36,
+            "fill": "#a89777"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 208,
+            "y": 194,
+            "fill": "#211d24",
+            "font-size": 22
+          },
+          "text": "b",
+          "key": "stone-2"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 208,
+            "y": 224,
+            "fill": "#f3e9d2",
+            "font-size": 12
+          },
+          "text": "2"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 227,
+            "y": 177,
+            "fill": "#efffdf",
+            "font-size": 15
+          },
+          "text": "×",
+          "key": "mark-2"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 270,
+            "y": 165,
+            "width": 54,
+            "height": 44,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 274,
+            "y": 169,
+            "width": 46,
+            "height": 36,
+            "fill": "#a89777"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 290,
+            "y": 194,
+            "fill": "#211d24",
+            "font-size": 22
+          },
+          "text": "B",
+          "key": "stone-3"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 290,
+            "y": 224,
+            "fill": "#f3e9d2",
+            "font-size": 12
+          },
+          "text": "3"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 309,
+            "y": 177,
+            "fill": "#efffdf",
+            "font-size": 15
+          },
+          "text": "✓",
+          "key": "mark-3"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 15,
+            "y": 277,
+            "fill": "#f3e9d2",
+            "font-size": 14
+          },
+          "text": "COUNT"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 86,
+            "y": 279,
+            "fill": "#f1d080",
+            "font-size": 24
+          },
+          "text": "3",
+          "key": "total"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 146,
+            "y": 277,
+            "fill": "#f3e9d2",
+            "font-size": 11
+          },
+          "text": "indices start at 0"
+        }
+      ]
+    },
+    {
+      "title": "Your turn",
+      "caption": "“Check the stones before the goose claims the tray.”",
+      "ms": 3500,
+      "drawing": [
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 0,
+            "width": 360,
+            "height": 300,
+            "fill": "#242732"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 250,
+            "width": 360,
+            "height": 50,
+            "fill": "#554534"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 8,
+            "y": 8,
+            "width": 344,
+            "height": 6,
+            "fill": "#80613e"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 16,
+            "y": 34,
+            "fill": "#f3e9d2",
+            "font-size": 13
+          },
+          "text": "JEWEL KINDS"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 16,
+            "y": 146,
+            "fill": "#f3e9d2",
+            "font-size": 13
+          },
+          "text": "STONES · each place counts"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 24,
+            "y": 48,
+            "width": 74,
+            "height": 57,
+            "fill": "#725034"
+          },
+          "key": "cubby-a"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 29,
+            "y": 53,
+            "width": 64,
+            "height": 47,
+            "fill": "#342a27"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 36,
+            "y": 76,
+            "fill": "#f3e9d2",
+            "font-size": 22
+          },
+          "text": "a"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 71,
+            "y": 71,
+            "width": 12,
+            "height": 12,
+            "fill": "#c9cfcd"
+          },
+          "key": "pebble-a"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 24,
+            "y": 120,
+            "fill": "#f3e9d2",
+            "font-size": 12
+          },
+          "text": "marked"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 132,
+            "y": 48,
+            "width": 74,
+            "height": 57,
+            "fill": "#725034"
+          },
+          "key": "cubby-B"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 137,
+            "y": 53,
+            "width": 64,
+            "height": 47,
+            "fill": "#342a27"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 144,
+            "y": 76,
+            "fill": "#f3e9d2",
+            "font-size": 22
+          },
+          "text": "B"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 179,
+            "y": 71,
+            "width": 12,
+            "height": 12,
+            "fill": "#c9cfcd"
+          },
+          "key": "pebble-B"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 132,
+            "y": 120,
+            "fill": "#f3e9d2",
+            "font-size": 12
+          },
+          "text": "marked"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 240,
+            "y": 48,
+            "width": 74,
+            "height": 57,
+            "fill": "#725034"
+          },
+          "key": "cubby-b"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 245,
+            "y": 53,
+            "width": 64,
+            "height": 47,
+            "fill": "#342a27"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 252,
+            "y": 76,
+            "fill": "#f3e9d2",
+            "font-size": 22
+          },
+          "text": "b"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 287,
+            "y": 71,
+            "width": 12,
+            "height": 12,
+            "fill": "#342a27"
+          },
+          "key": "pebble-b"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 240,
+            "y": 120,
+            "fill": "#f3e9d2",
+            "font-size": 12
+          },
+          "text": "empty"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 24,
+            "y": 165,
+            "width": 54,
+            "height": 44,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 28,
+            "y": 169,
+            "width": 46,
+            "height": 36,
+            "fill": "#a89777"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 44,
+            "y": 194,
+            "fill": "#211d24",
+            "font-size": 22
+          },
+          "text": "a",
+          "key": "stone-0"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 44,
+            "y": 224,
+            "fill": "#f3e9d2",
+            "font-size": 12
+          },
+          "text": "0"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 106,
+            "y": 165,
+            "width": 54,
+            "height": 44,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 110,
+            "y": 169,
+            "width": 46,
+            "height": 36,
+            "fill": "#a89777"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 126,
+            "y": 194,
+            "fill": "#211d24",
+            "font-size": 22
+          },
+          "text": "a",
+          "key": "stone-1"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 126,
+            "y": 224,
+            "fill": "#f3e9d2",
+            "font-size": 12
+          },
+          "text": "1"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 188,
+            "y": 165,
+            "width": 54,
+            "height": 44,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 192,
+            "y": 169,
+            "width": 46,
+            "height": 36,
+            "fill": "#a89777"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 208,
+            "y": 194,
+            "fill": "#211d24",
+            "font-size": 22
+          },
+          "text": "b",
+          "key": "stone-2"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 208,
+            "y": 224,
+            "fill": "#f3e9d2",
+            "font-size": 12
+          },
+          "text": "2"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 270,
+            "y": 165,
+            "width": 54,
+            "height": 44,
+            "fill": "#796756"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 274,
+            "y": 169,
+            "width": 46,
+            "height": 36,
+            "fill": "#a89777"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 290,
+            "y": 194,
+            "fill": "#211d24",
+            "font-size": 22
+          },
+          "text": "B",
+          "key": "stone-3"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 290,
+            "y": 224,
+            "fill": "#f3e9d2",
+            "font-size": 12
+          },
+          "text": "3"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 15,
+            "y": 277,
+            "fill": "#f3e9d2",
+            "font-size": 14
+          },
+          "text": "COUNT"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 86,
+            "y": 279,
+            "fill": "#f1d080",
+            "font-size": 24
+          },
+          "text": "0",
+          "key": "total"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 146,
+            "y": 277,
+            "fill": "#f3e9d2",
+            "font-size": 11
+          },
+          "text": "indices start at 0"
+        }
+      ]
+    }
+  ],
+  "worked": {
+    "input": {
+      "jewels": "aB",
+      "stones": "aabB"
+    },
+    "expected": 3,
+    "frames": [
+      {
+        "title": "Ready",
+        "caption": "The jewel list marks which kinds count. Start with no counted stones.",
+        "ms": 5200,
+        "drawing": [
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 0,
+              "width": 360,
+              "height": 300,
+              "fill": "#242732"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 250,
+              "width": 360,
+              "height": 50,
+              "fill": "#554534"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 8,
+              "y": 8,
+              "width": 344,
+              "height": 6,
+              "fill": "#80613e"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 34,
+              "fill": "#f3e9d2",
+              "font-size": 13
+            },
+            "text": "JEWEL KINDS"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 146,
+              "fill": "#f3e9d2",
+              "font-size": 13
+            },
+            "text": "STONES · each place counts"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 24,
+              "y": 48,
+              "width": 74,
+              "height": 57,
+              "fill": "#725034"
+            },
+            "key": "cubby-a"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 29,
+              "y": 53,
+              "width": 64,
+              "height": 47,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 36,
+              "y": 76,
+              "fill": "#f3e9d2",
+              "font-size": 22
+            },
+            "text": "a"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 71,
+              "y": 71,
+              "width": 12,
+              "height": 12,
+              "fill": "#c9cfcd"
+            },
+            "key": "pebble-a"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 24,
+              "y": 120,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "marked"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 132,
+              "y": 48,
+              "width": 74,
+              "height": 57,
+              "fill": "#725034"
+            },
+            "key": "cubby-B"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 137,
+              "y": 53,
+              "width": 64,
+              "height": 47,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 144,
+              "y": 76,
+              "fill": "#f3e9d2",
+              "font-size": 22
+            },
+            "text": "B"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 179,
+              "y": 71,
+              "width": 12,
+              "height": 12,
+              "fill": "#c9cfcd"
+            },
+            "key": "pebble-B"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 132,
+              "y": 120,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "marked"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 240,
+              "y": 48,
+              "width": 74,
+              "height": 57,
+              "fill": "#725034"
+            },
+            "key": "cubby-b"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 245,
+              "y": 53,
+              "width": 64,
+              "height": 47,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 252,
+              "y": 76,
+              "fill": "#f3e9d2",
+              "font-size": 22
+            },
+            "text": "b"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 287,
+              "y": 71,
+              "width": 12,
+              "height": 12,
+              "fill": "#342a27"
+            },
+            "key": "pebble-b"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 240,
+              "y": 120,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "empty"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 24,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 28,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 44,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22
+            },
+            "text": "a",
+            "key": "stone-0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 44,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "0"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 106,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 110,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 126,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22
+            },
+            "text": "a",
+            "key": "stone-1"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 126,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "1"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 188,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 192,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 208,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22
+            },
+            "text": "b",
+            "key": "stone-2"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 208,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "2"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 270,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 274,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 290,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22
+            },
+            "text": "B",
+            "key": "stone-3"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 290,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "3"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 15,
+              "y": 277,
+              "fill": "#f3e9d2",
+              "font-size": 14
+            },
+            "text": "COUNT"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 86,
+              "y": 279,
+              "fill": "#f1d080",
+              "font-size": 24
+            },
+            "text": "0",
+            "key": "total"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 146,
+              "y": 277,
+              "fill": "#f3e9d2",
+              "font-size": 11
+            },
+            "text": "indices start at 0"
+          }
+        ]
+      },
+      {
+        "title": "Look at a",
+        "caption": "This stone has a marked cubby.",
+        "ms": 5200,
+        "drawing": [
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 0,
+              "width": 360,
+              "height": 300,
+              "fill": "#242732"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 250,
+              "width": 360,
+              "height": 50,
+              "fill": "#554534"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 8,
+              "y": 8,
+              "width": 344,
+              "height": 6,
+              "fill": "#80613e"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 34,
+              "fill": "#f3e9d2",
+              "font-size": 13
+            },
+            "text": "JEWEL KINDS"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 146,
+              "fill": "#f3e9d2",
+              "font-size": 13
+            },
+            "text": "STONES · each place counts"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 24,
+              "y": 48,
+              "width": 74,
+              "height": 57,
+              "fill": "#9e804d"
+            },
+            "key": "cubby-a"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 29,
+              "y": 53,
+              "width": 64,
+              "height": 47,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 36,
+              "y": 76,
+              "fill": "#f3e9d2",
+              "font-size": 22
+            },
+            "text": "a"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 71,
+              "y": 71,
+              "width": 12,
+              "height": 12,
+              "fill": "#c9cfcd"
+            },
+            "key": "pebble-a"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 24,
+              "y": 120,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "marked"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 132,
+              "y": 48,
+              "width": 74,
+              "height": 57,
+              "fill": "#725034"
+            },
+            "key": "cubby-B"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 137,
+              "y": 53,
+              "width": 64,
+              "height": 47,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 144,
+              "y": 76,
+              "fill": "#f3e9d2",
+              "font-size": 22
+            },
+            "text": "B"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 179,
+              "y": 71,
+              "width": 12,
+              "height": 12,
+              "fill": "#c9cfcd"
+            },
+            "key": "pebble-B"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 132,
+              "y": 120,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "marked"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 240,
+              "y": 48,
+              "width": 74,
+              "height": 57,
+              "fill": "#725034"
+            },
+            "key": "cubby-b"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 245,
+              "y": 53,
+              "width": 64,
+              "height": 47,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 252,
+              "y": 76,
+              "fill": "#f3e9d2",
+              "font-size": 22
+            },
+            "text": "b"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 287,
+              "y": 71,
+              "width": 12,
+              "height": 12,
+              "fill": "#342a27"
+            },
+            "key": "pebble-b"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 240,
+              "y": 120,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "empty"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 24,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 28,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 44,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22
+            },
+            "text": "a",
+            "key": "stone-0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 44,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "0"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 106,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 110,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 126,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22
+            },
+            "text": "a",
+            "key": "stone-1"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 126,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "1"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 188,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 192,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 208,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22
+            },
+            "text": "b",
+            "key": "stone-2"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 208,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "2"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 270,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 274,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 290,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22
+            },
+            "text": "B",
+            "key": "stone-3"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 290,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "3"
+          },
+          {
+            "tag": "g",
+            "attrs": {},
+            "key": "pointer",
+            "children": [
+              {
+                "tag": "path",
+                "attrs": {
+                  "d": "M-7 7 L0 0 L7 7",
+                  "fill": "none",
+                  "stroke": "#f6ce69",
+                  "stroke-width": 3
+                }
+              }
+            ],
+            "motion": {
+              "from": [
+                51,
+                235
+              ],
+              "to": [
+                51,
+                235
+              ]
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 15,
+              "y": 277,
+              "fill": "#f3e9d2",
+              "font-size": 14
+            },
+            "text": "COUNT"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 86,
+              "y": 279,
+              "fill": "#f1d080",
+              "font-size": 24
+            },
+            "text": "0",
+            "key": "total"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 146,
+              "y": 277,
+              "fill": "#f3e9d2",
+              "font-size": 11
+            },
+            "text": "indices start at 0"
+          }
+        ]
+      },
+      {
+        "title": "Count",
+        "caption": "Count this separate stone.",
+        "ms": 5200,
+        "drawing": [
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 0,
+              "width": 360,
+              "height": 300,
+              "fill": "#242732"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 250,
+              "width": 360,
+              "height": 50,
+              "fill": "#554534"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 8,
+              "y": 8,
+              "width": 344,
+              "height": 6,
+              "fill": "#80613e"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 34,
+              "fill": "#f3e9d2",
+              "font-size": 13
+            },
+            "text": "JEWEL KINDS"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 146,
+              "fill": "#f3e9d2",
+              "font-size": 13
+            },
+            "text": "STONES · each place counts"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 24,
+              "y": 48,
+              "width": 74,
+              "height": 57,
+              "fill": "#9e804d"
+            },
+            "key": "cubby-a"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 29,
+              "y": 53,
+              "width": 64,
+              "height": 47,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 36,
+              "y": 76,
+              "fill": "#f3e9d2",
+              "font-size": 22
+            },
+            "text": "a"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 71,
+              "y": 71,
+              "width": 12,
+              "height": 12,
+              "fill": "#c9cfcd"
+            },
+            "key": "pebble-a"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 24,
+              "y": 120,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "marked"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 132,
+              "y": 48,
+              "width": 74,
+              "height": 57,
+              "fill": "#725034"
+            },
+            "key": "cubby-B"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 137,
+              "y": 53,
+              "width": 64,
+              "height": 47,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 144,
+              "y": 76,
+              "fill": "#f3e9d2",
+              "font-size": 22
+            },
+            "text": "B"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 179,
+              "y": 71,
+              "width": 12,
+              "height": 12,
+              "fill": "#c9cfcd"
+            },
+            "key": "pebble-B"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 132,
+              "y": 120,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "marked"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 240,
+              "y": 48,
+              "width": 74,
+              "height": 57,
+              "fill": "#725034"
+            },
+            "key": "cubby-b"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 245,
+              "y": 53,
+              "width": 64,
+              "height": 47,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 252,
+              "y": 76,
+              "fill": "#f3e9d2",
+              "font-size": 22
+            },
+            "text": "b"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 287,
+              "y": 71,
+              "width": 12,
+              "height": 12,
+              "fill": "#342a27"
+            },
+            "key": "pebble-b"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 240,
+              "y": 120,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "empty"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 24,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 28,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 44,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22
+            },
+            "text": "a",
+            "key": "stone-0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 44,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 63,
+              "y": 177,
+              "fill": "#efffdf",
+              "font-size": 15
+            },
+            "text": "✓",
+            "key": "mark-0"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 106,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 110,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 126,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22
+            },
+            "text": "a",
+            "key": "stone-1"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 126,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "1"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 188,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 192,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 208,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22
+            },
+            "text": "b",
+            "key": "stone-2"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 208,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "2"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 270,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 274,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 290,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22
+            },
+            "text": "B",
+            "key": "stone-3"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 290,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "3"
+          },
+          {
+            "tag": "g",
+            "attrs": {},
+            "key": "pointer",
+            "children": [
+              {
+                "tag": "path",
+                "attrs": {
+                  "d": "M-7 7 L0 0 L7 7",
+                  "fill": "none",
+                  "stroke": "#f6ce69",
+                  "stroke-width": 3
+                }
+              }
+            ],
+            "motion": {
+              "from": [
+                51,
+                235
+              ],
+              "to": [
+                51,
+                235
+              ]
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 15,
+              "y": 277,
+              "fill": "#f3e9d2",
+              "font-size": 14
+            },
+            "text": "COUNT"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 86,
+              "y": 279,
+              "fill": "#f1d080",
+              "font-size": 24
+            },
+            "text": "1",
+            "key": "total"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 146,
+              "y": 277,
+              "fill": "#f3e9d2",
+              "font-size": 11
+            },
+            "text": "indices start at 0"
+          }
+        ]
+      },
+      {
+        "title": "Look at a",
+        "caption": "This stone has a marked cubby.",
+        "ms": 5200,
+        "drawing": [
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 0,
+              "width": 360,
+              "height": 300,
+              "fill": "#242732"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 250,
+              "width": 360,
+              "height": 50,
+              "fill": "#554534"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 8,
+              "y": 8,
+              "width": 344,
+              "height": 6,
+              "fill": "#80613e"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 34,
+              "fill": "#f3e9d2",
+              "font-size": 13
+            },
+            "text": "JEWEL KINDS"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 146,
+              "fill": "#f3e9d2",
+              "font-size": 13
+            },
+            "text": "STONES · each place counts"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 24,
+              "y": 48,
+              "width": 74,
+              "height": 57,
+              "fill": "#9e804d"
+            },
+            "key": "cubby-a"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 29,
+              "y": 53,
+              "width": 64,
+              "height": 47,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 36,
+              "y": 76,
+              "fill": "#f3e9d2",
+              "font-size": 22
+            },
+            "text": "a"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 71,
+              "y": 71,
+              "width": 12,
+              "height": 12,
+              "fill": "#c9cfcd"
+            },
+            "key": "pebble-a"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 24,
+              "y": 120,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "marked"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 132,
+              "y": 48,
+              "width": 74,
+              "height": 57,
+              "fill": "#725034"
+            },
+            "key": "cubby-B"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 137,
+              "y": 53,
+              "width": 64,
+              "height": 47,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 144,
+              "y": 76,
+              "fill": "#f3e9d2",
+              "font-size": 22
+            },
+            "text": "B"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 179,
+              "y": 71,
+              "width": 12,
+              "height": 12,
+              "fill": "#c9cfcd"
+            },
+            "key": "pebble-B"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 132,
+              "y": 120,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "marked"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 240,
+              "y": 48,
+              "width": 74,
+              "height": 57,
+              "fill": "#725034"
+            },
+            "key": "cubby-b"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 245,
+              "y": 53,
+              "width": 64,
+              "height": 47,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 252,
+              "y": 76,
+              "fill": "#f3e9d2",
+              "font-size": 22
+            },
+            "text": "b"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 287,
+              "y": 71,
+              "width": 12,
+              "height": 12,
+              "fill": "#342a27"
+            },
+            "key": "pebble-b"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 240,
+              "y": 120,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "empty"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 24,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 28,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 44,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22
+            },
+            "text": "a",
+            "key": "stone-0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 44,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 63,
+              "y": 177,
+              "fill": "#efffdf",
+              "font-size": 15
+            },
+            "text": "✓",
+            "key": "mark-0"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 106,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 110,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 126,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22
+            },
+            "text": "a",
+            "key": "stone-1"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 126,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "1"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 188,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 192,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 208,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22
+            },
+            "text": "b",
+            "key": "stone-2"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 208,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "2"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 270,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 274,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 290,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22
+            },
+            "text": "B",
+            "key": "stone-3"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 290,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "3"
+          },
+          {
+            "tag": "g",
+            "attrs": {},
+            "key": "pointer",
+            "children": [
+              {
+                "tag": "path",
+                "attrs": {
+                  "d": "M-7 7 L0 0 L7 7",
+                  "fill": "none",
+                  "stroke": "#f6ce69",
+                  "stroke-width": 3
+                }
+              }
+            ],
+            "motion": {
+              "from": [
+                51,
+                235
+              ],
+              "to": [
+                133,
+                235
+              ]
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 15,
+              "y": 277,
+              "fill": "#f3e9d2",
+              "font-size": 14
+            },
+            "text": "COUNT"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 86,
+              "y": 279,
+              "fill": "#f1d080",
+              "font-size": 24
+            },
+            "text": "1",
+            "key": "total"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 146,
+              "y": 277,
+              "fill": "#f3e9d2",
+              "font-size": 11
+            },
+            "text": "indices start at 0"
+          }
+        ]
+      },
+      {
+        "title": "Count",
+        "caption": "Count this separate stone.",
+        "ms": 5200,
+        "drawing": [
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 0,
+              "width": 360,
+              "height": 300,
+              "fill": "#242732"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 250,
+              "width": 360,
+              "height": 50,
+              "fill": "#554534"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 8,
+              "y": 8,
+              "width": 344,
+              "height": 6,
+              "fill": "#80613e"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 34,
+              "fill": "#f3e9d2",
+              "font-size": 13
+            },
+            "text": "JEWEL KINDS"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 146,
+              "fill": "#f3e9d2",
+              "font-size": 13
+            },
+            "text": "STONES · each place counts"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 24,
+              "y": 48,
+              "width": 74,
+              "height": 57,
+              "fill": "#9e804d"
+            },
+            "key": "cubby-a"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 29,
+              "y": 53,
+              "width": 64,
+              "height": 47,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 36,
+              "y": 76,
+              "fill": "#f3e9d2",
+              "font-size": 22
+            },
+            "text": "a"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 71,
+              "y": 71,
+              "width": 12,
+              "height": 12,
+              "fill": "#c9cfcd"
+            },
+            "key": "pebble-a"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 24,
+              "y": 120,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "marked"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 132,
+              "y": 48,
+              "width": 74,
+              "height": 57,
+              "fill": "#725034"
+            },
+            "key": "cubby-B"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 137,
+              "y": 53,
+              "width": 64,
+              "height": 47,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 144,
+              "y": 76,
+              "fill": "#f3e9d2",
+              "font-size": 22
+            },
+            "text": "B"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 179,
+              "y": 71,
+              "width": 12,
+              "height": 12,
+              "fill": "#c9cfcd"
+            },
+            "key": "pebble-B"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 132,
+              "y": 120,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "marked"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 240,
+              "y": 48,
+              "width": 74,
+              "height": 57,
+              "fill": "#725034"
+            },
+            "key": "cubby-b"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 245,
+              "y": 53,
+              "width": 64,
+              "height": 47,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 252,
+              "y": 76,
+              "fill": "#f3e9d2",
+              "font-size": 22
+            },
+            "text": "b"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 287,
+              "y": 71,
+              "width": 12,
+              "height": 12,
+              "fill": "#342a27"
+            },
+            "key": "pebble-b"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 240,
+              "y": 120,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "empty"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 24,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 28,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 44,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22
+            },
+            "text": "a",
+            "key": "stone-0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 44,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 63,
+              "y": 177,
+              "fill": "#efffdf",
+              "font-size": 15
+            },
+            "text": "✓",
+            "key": "mark-0"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 106,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 110,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 126,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22
+            },
+            "text": "a",
+            "key": "stone-1"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 126,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "1"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 145,
+              "y": 177,
+              "fill": "#efffdf",
+              "font-size": 15
+            },
+            "text": "✓",
+            "key": "mark-1"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 188,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 192,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 208,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22
+            },
+            "text": "b",
+            "key": "stone-2"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 208,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "2"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 270,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 274,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 290,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22
+            },
+            "text": "B",
+            "key": "stone-3"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 290,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "3"
+          },
+          {
+            "tag": "g",
+            "attrs": {},
+            "key": "pointer",
+            "children": [
+              {
+                "tag": "path",
+                "attrs": {
+                  "d": "M-7 7 L0 0 L7 7",
+                  "fill": "none",
+                  "stroke": "#f6ce69",
+                  "stroke-width": 3
+                }
+              }
+            ],
+            "motion": {
+              "from": [
+                133,
+                235
+              ],
+              "to": [
+                133,
+                235
+              ]
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 15,
+              "y": 277,
+              "fill": "#f3e9d2",
+              "font-size": 14
+            },
+            "text": "COUNT"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 86,
+              "y": 279,
+              "fill": "#f1d080",
+              "font-size": 24
+            },
+            "text": "2",
+            "key": "total"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 146,
+              "y": 277,
+              "fill": "#f3e9d2",
+              "font-size": 11
+            },
+            "text": "indices start at 0"
+          }
+        ]
+      },
+      {
+        "title": "Look at b",
+        "caption": "This stone has no marked cubby: small b is not capital B.",
+        "ms": 5200,
+        "drawing": [
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 0,
+              "width": 360,
+              "height": 300,
+              "fill": "#242732"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 250,
+              "width": 360,
+              "height": 50,
+              "fill": "#554534"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 8,
+              "y": 8,
+              "width": 344,
+              "height": 6,
+              "fill": "#80613e"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 34,
+              "fill": "#f3e9d2",
+              "font-size": 13
+            },
+            "text": "JEWEL KINDS"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 146,
+              "fill": "#f3e9d2",
+              "font-size": 13
+            },
+            "text": "STONES · each place counts"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 24,
+              "y": 48,
+              "width": 74,
+              "height": 57,
+              "fill": "#725034"
+            },
+            "key": "cubby-a"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 29,
+              "y": 53,
+              "width": 64,
+              "height": 47,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 36,
+              "y": 76,
+              "fill": "#f3e9d2",
+              "font-size": 22
+            },
+            "text": "a"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 71,
+              "y": 71,
+              "width": 12,
+              "height": 12,
+              "fill": "#c9cfcd"
+            },
+            "key": "pebble-a"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 24,
+              "y": 120,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "marked"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 132,
+              "y": 48,
+              "width": 74,
+              "height": 57,
+              "fill": "#725034"
+            },
+            "key": "cubby-B"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 137,
+              "y": 53,
+              "width": 64,
+              "height": 47,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 144,
+              "y": 76,
+              "fill": "#f3e9d2",
+              "font-size": 22
+            },
+            "text": "B"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 179,
+              "y": 71,
+              "width": 12,
+              "height": 12,
+              "fill": "#c9cfcd"
+            },
+            "key": "pebble-B"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 132,
+              "y": 120,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "marked"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 240,
+              "y": 48,
+              "width": 74,
+              "height": 57,
+              "fill": "#9e804d"
+            },
+            "key": "cubby-b"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 245,
+              "y": 53,
+              "width": 64,
+              "height": 47,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 252,
+              "y": 76,
+              "fill": "#f3e9d2",
+              "font-size": 22
+            },
+            "text": "b"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 287,
+              "y": 71,
+              "width": 12,
+              "height": 12,
+              "fill": "#342a27"
+            },
+            "key": "pebble-b"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 240,
+              "y": 120,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "empty"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 24,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 28,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 44,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22
+            },
+            "text": "a",
+            "key": "stone-0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 44,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 63,
+              "y": 177,
+              "fill": "#efffdf",
+              "font-size": 15
+            },
+            "text": "✓",
+            "key": "mark-0"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 106,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 110,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 126,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22
+            },
+            "text": "a",
+            "key": "stone-1"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 126,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "1"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 145,
+              "y": 177,
+              "fill": "#efffdf",
+              "font-size": 15
+            },
+            "text": "✓",
+            "key": "mark-1"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 188,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 192,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 208,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22
+            },
+            "text": "b",
+            "key": "stone-2"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 208,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "2"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 270,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 274,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 290,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22
+            },
+            "text": "B",
+            "key": "stone-3"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 290,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "3"
+          },
+          {
+            "tag": "g",
+            "attrs": {},
+            "key": "pointer",
+            "children": [
+              {
+                "tag": "path",
+                "attrs": {
+                  "d": "M-7 7 L0 0 L7 7",
+                  "fill": "none",
+                  "stroke": "#f6ce69",
+                  "stroke-width": 3
+                }
+              }
+            ],
+            "motion": {
+              "from": [
+                133,
+                235
+              ],
+              "to": [
+                215,
+                235
+              ]
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 15,
+              "y": 277,
+              "fill": "#f3e9d2",
+              "font-size": 14
+            },
+            "text": "COUNT"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 86,
+              "y": 279,
+              "fill": "#f1d080",
+              "font-size": 24
+            },
+            "text": "2",
+            "key": "total"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 146,
+              "y": 277,
+              "fill": "#f3e9d2",
+              "font-size": 11
+            },
+            "text": "indices start at 0"
+          }
+        ]
+      },
+      {
+        "title": "Leave the count",
+        "caption": "This kind does not count as a jewel.",
+        "ms": 5200,
+        "drawing": [
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 0,
+              "width": 360,
+              "height": 300,
+              "fill": "#242732"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 250,
+              "width": 360,
+              "height": 50,
+              "fill": "#554534"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 8,
+              "y": 8,
+              "width": 344,
+              "height": 6,
+              "fill": "#80613e"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 34,
+              "fill": "#f3e9d2",
+              "font-size": 13
+            },
+            "text": "JEWEL KINDS"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 146,
+              "fill": "#f3e9d2",
+              "font-size": 13
+            },
+            "text": "STONES · each place counts"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 24,
+              "y": 48,
+              "width": 74,
+              "height": 57,
+              "fill": "#725034"
+            },
+            "key": "cubby-a"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 29,
+              "y": 53,
+              "width": 64,
+              "height": 47,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 36,
+              "y": 76,
+              "fill": "#f3e9d2",
+              "font-size": 22
+            },
+            "text": "a"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 71,
+              "y": 71,
+              "width": 12,
+              "height": 12,
+              "fill": "#c9cfcd"
+            },
+            "key": "pebble-a"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 24,
+              "y": 120,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "marked"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 132,
+              "y": 48,
+              "width": 74,
+              "height": 57,
+              "fill": "#725034"
+            },
+            "key": "cubby-B"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 137,
+              "y": 53,
+              "width": 64,
+              "height": 47,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 144,
+              "y": 76,
+              "fill": "#f3e9d2",
+              "font-size": 22
+            },
+            "text": "B"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 179,
+              "y": 71,
+              "width": 12,
+              "height": 12,
+              "fill": "#c9cfcd"
+            },
+            "key": "pebble-B"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 132,
+              "y": 120,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "marked"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 240,
+              "y": 48,
+              "width": 74,
+              "height": 57,
+              "fill": "#9e804d"
+            },
+            "key": "cubby-b"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 245,
+              "y": 53,
+              "width": 64,
+              "height": 47,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 252,
+              "y": 76,
+              "fill": "#f3e9d2",
+              "font-size": 22
+            },
+            "text": "b"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 287,
+              "y": 71,
+              "width": 12,
+              "height": 12,
+              "fill": "#342a27"
+            },
+            "key": "pebble-b"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 240,
+              "y": 120,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "empty"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 24,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 28,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 44,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22
+            },
+            "text": "a",
+            "key": "stone-0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 44,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 63,
+              "y": 177,
+              "fill": "#efffdf",
+              "font-size": 15
+            },
+            "text": "✓",
+            "key": "mark-0"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 106,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 110,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 126,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22
+            },
+            "text": "a",
+            "key": "stone-1"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 126,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "1"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 145,
+              "y": 177,
+              "fill": "#efffdf",
+              "font-size": 15
+            },
+            "text": "✓",
+            "key": "mark-1"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 188,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 192,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 208,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22
+            },
+            "text": "b",
+            "key": "stone-2"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 208,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "2"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 227,
+              "y": 177,
+              "fill": "#efffdf",
+              "font-size": 15
+            },
+            "text": "×",
+            "key": "mark-2"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 270,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 274,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 290,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22
+            },
+            "text": "B",
+            "key": "stone-3"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 290,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "3"
+          },
+          {
+            "tag": "g",
+            "attrs": {},
+            "key": "pointer",
+            "children": [
+              {
+                "tag": "path",
+                "attrs": {
+                  "d": "M-7 7 L0 0 L7 7",
+                  "fill": "none",
+                  "stroke": "#f6ce69",
+                  "stroke-width": 3
+                }
+              }
+            ],
+            "motion": {
+              "from": [
+                215,
+                235
+              ],
+              "to": [
+                215,
+                235
+              ]
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 15,
+              "y": 277,
+              "fill": "#f3e9d2",
+              "font-size": 14
+            },
+            "text": "COUNT"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 86,
+              "y": 279,
+              "fill": "#f1d080",
+              "font-size": 24
+            },
+            "text": "2",
+            "key": "total"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 146,
+              "y": 277,
+              "fill": "#f3e9d2",
+              "font-size": 11
+            },
+            "text": "indices start at 0"
+          }
+        ]
+      },
+      {
+        "title": "Look at B",
+        "caption": "This stone has a marked cubby.",
+        "ms": 5200,
+        "drawing": [
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 0,
+              "width": 360,
+              "height": 300,
+              "fill": "#242732"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 250,
+              "width": 360,
+              "height": 50,
+              "fill": "#554534"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 8,
+              "y": 8,
+              "width": 344,
+              "height": 6,
+              "fill": "#80613e"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 34,
+              "fill": "#f3e9d2",
+              "font-size": 13
+            },
+            "text": "JEWEL KINDS"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 146,
+              "fill": "#f3e9d2",
+              "font-size": 13
+            },
+            "text": "STONES · each place counts"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 24,
+              "y": 48,
+              "width": 74,
+              "height": 57,
+              "fill": "#725034"
+            },
+            "key": "cubby-a"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 29,
+              "y": 53,
+              "width": 64,
+              "height": 47,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 36,
+              "y": 76,
+              "fill": "#f3e9d2",
+              "font-size": 22
+            },
+            "text": "a"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 71,
+              "y": 71,
+              "width": 12,
+              "height": 12,
+              "fill": "#c9cfcd"
+            },
+            "key": "pebble-a"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 24,
+              "y": 120,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "marked"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 132,
+              "y": 48,
+              "width": 74,
+              "height": 57,
+              "fill": "#9e804d"
+            },
+            "key": "cubby-B"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 137,
+              "y": 53,
+              "width": 64,
+              "height": 47,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 144,
+              "y": 76,
+              "fill": "#f3e9d2",
+              "font-size": 22
+            },
+            "text": "B"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 179,
+              "y": 71,
+              "width": 12,
+              "height": 12,
+              "fill": "#c9cfcd"
+            },
+            "key": "pebble-B"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 132,
+              "y": 120,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "marked"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 240,
+              "y": 48,
+              "width": 74,
+              "height": 57,
+              "fill": "#725034"
+            },
+            "key": "cubby-b"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 245,
+              "y": 53,
+              "width": 64,
+              "height": 47,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 252,
+              "y": 76,
+              "fill": "#f3e9d2",
+              "font-size": 22
+            },
+            "text": "b"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 287,
+              "y": 71,
+              "width": 12,
+              "height": 12,
+              "fill": "#342a27"
+            },
+            "key": "pebble-b"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 240,
+              "y": 120,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "empty"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 24,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 28,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 44,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22
+            },
+            "text": "a",
+            "key": "stone-0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 44,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 63,
+              "y": 177,
+              "fill": "#efffdf",
+              "font-size": 15
+            },
+            "text": "✓",
+            "key": "mark-0"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 106,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 110,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 126,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22
+            },
+            "text": "a",
+            "key": "stone-1"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 126,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "1"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 145,
+              "y": 177,
+              "fill": "#efffdf",
+              "font-size": 15
+            },
+            "text": "✓",
+            "key": "mark-1"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 188,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 192,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 208,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22
+            },
+            "text": "b",
+            "key": "stone-2"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 208,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "2"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 227,
+              "y": 177,
+              "fill": "#efffdf",
+              "font-size": 15
+            },
+            "text": "×",
+            "key": "mark-2"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 270,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 274,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 290,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22
+            },
+            "text": "B",
+            "key": "stone-3"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 290,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "3"
+          },
+          {
+            "tag": "g",
+            "attrs": {},
+            "key": "pointer",
+            "children": [
+              {
+                "tag": "path",
+                "attrs": {
+                  "d": "M-7 7 L0 0 L7 7",
+                  "fill": "none",
+                  "stroke": "#f6ce69",
+                  "stroke-width": 3
+                }
+              }
+            ],
+            "motion": {
+              "from": [
+                215,
+                235
+              ],
+              "to": [
+                297,
+                235
+              ]
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 15,
+              "y": 277,
+              "fill": "#f3e9d2",
+              "font-size": 14
+            },
+            "text": "COUNT"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 86,
+              "y": 279,
+              "fill": "#f1d080",
+              "font-size": 24
+            },
+            "text": "2",
+            "key": "total"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 146,
+              "y": 277,
+              "fill": "#f3e9d2",
+              "font-size": 11
+            },
+            "text": "indices start at 0"
+          }
+        ]
+      },
+      {
+        "title": "Count",
+        "caption": "Count this separate stone.",
+        "ms": 5200,
+        "drawing": [
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 0,
+              "width": 360,
+              "height": 300,
+              "fill": "#242732"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 250,
+              "width": 360,
+              "height": 50,
+              "fill": "#554534"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 8,
+              "y": 8,
+              "width": 344,
+              "height": 6,
+              "fill": "#80613e"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 34,
+              "fill": "#f3e9d2",
+              "font-size": 13
+            },
+            "text": "JEWEL KINDS"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 146,
+              "fill": "#f3e9d2",
+              "font-size": 13
+            },
+            "text": "STONES · each place counts"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 24,
+              "y": 48,
+              "width": 74,
+              "height": 57,
+              "fill": "#725034"
+            },
+            "key": "cubby-a"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 29,
+              "y": 53,
+              "width": 64,
+              "height": 47,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 36,
+              "y": 76,
+              "fill": "#f3e9d2",
+              "font-size": 22
+            },
+            "text": "a"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 71,
+              "y": 71,
+              "width": 12,
+              "height": 12,
+              "fill": "#c9cfcd"
+            },
+            "key": "pebble-a"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 24,
+              "y": 120,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "marked"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 132,
+              "y": 48,
+              "width": 74,
+              "height": 57,
+              "fill": "#9e804d"
+            },
+            "key": "cubby-B"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 137,
+              "y": 53,
+              "width": 64,
+              "height": 47,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 144,
+              "y": 76,
+              "fill": "#f3e9d2",
+              "font-size": 22
+            },
+            "text": "B"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 179,
+              "y": 71,
+              "width": 12,
+              "height": 12,
+              "fill": "#c9cfcd"
+            },
+            "key": "pebble-B"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 132,
+              "y": 120,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "marked"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 240,
+              "y": 48,
+              "width": 74,
+              "height": 57,
+              "fill": "#725034"
+            },
+            "key": "cubby-b"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 245,
+              "y": 53,
+              "width": 64,
+              "height": 47,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 252,
+              "y": 76,
+              "fill": "#f3e9d2",
+              "font-size": 22
+            },
+            "text": "b"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 287,
+              "y": 71,
+              "width": 12,
+              "height": 12,
+              "fill": "#342a27"
+            },
+            "key": "pebble-b"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 240,
+              "y": 120,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "empty"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 24,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 28,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 44,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22
+            },
+            "text": "a",
+            "key": "stone-0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 44,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 63,
+              "y": 177,
+              "fill": "#efffdf",
+              "font-size": 15
+            },
+            "text": "✓",
+            "key": "mark-0"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 106,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 110,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 126,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22
+            },
+            "text": "a",
+            "key": "stone-1"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 126,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "1"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 145,
+              "y": 177,
+              "fill": "#efffdf",
+              "font-size": 15
+            },
+            "text": "✓",
+            "key": "mark-1"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 188,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 192,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 208,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22
+            },
+            "text": "b",
+            "key": "stone-2"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 208,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "2"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 227,
+              "y": 177,
+              "fill": "#efffdf",
+              "font-size": 15
+            },
+            "text": "×",
+            "key": "mark-2"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 270,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 274,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 290,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22
+            },
+            "text": "B",
+            "key": "stone-3"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 290,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "3"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 309,
+              "y": 177,
+              "fill": "#efffdf",
+              "font-size": 15
+            },
+            "text": "✓",
+            "key": "mark-3"
+          },
+          {
+            "tag": "g",
+            "attrs": {},
+            "key": "pointer",
+            "children": [
+              {
+                "tag": "path",
+                "attrs": {
+                  "d": "M-7 7 L0 0 L7 7",
+                  "fill": "none",
+                  "stroke": "#f6ce69",
+                  "stroke-width": 3
+                }
+              }
+            ],
+            "motion": {
+              "from": [
+                297,
+                235
+              ],
+              "to": [
+                297,
+                235
+              ]
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 15,
+              "y": 277,
+              "fill": "#f3e9d2",
+              "font-size": 14
+            },
+            "text": "COUNT"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 86,
+              "y": 279,
+              "fill": "#f1d080",
+              "font-size": 24
+            },
+            "text": "3",
+            "key": "total"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 146,
+              "y": 277,
+              "fill": "#f3e9d2",
+              "font-size": 11
+            },
+            "text": "indices start at 0"
+          }
+        ]
+      },
+      {
+        "title": "Answer",
+        "caption": "Three stones match; two have the same kind, but they are separate stones.",
+        "ms": 5200,
+        "drawing": [
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 0,
+              "width": 360,
+              "height": 300,
+              "fill": "#242732"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 250,
+              "width": 360,
+              "height": 50,
+              "fill": "#554534"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 8,
+              "y": 8,
+              "width": 344,
+              "height": 6,
+              "fill": "#80613e"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 34,
+              "fill": "#f3e9d2",
+              "font-size": 13
+            },
+            "text": "JEWEL KINDS"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 16,
+              "y": 146,
+              "fill": "#f3e9d2",
+              "font-size": 13
+            },
+            "text": "STONES · each place counts"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 24,
+              "y": 48,
+              "width": 74,
+              "height": 57,
+              "fill": "#725034"
+            },
+            "key": "cubby-a"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 29,
+              "y": 53,
+              "width": 64,
+              "height": 47,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 36,
+              "y": 76,
+              "fill": "#f3e9d2",
+              "font-size": 22
+            },
+            "text": "a"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 71,
+              "y": 71,
+              "width": 12,
+              "height": 12,
+              "fill": "#c9cfcd"
+            },
+            "key": "pebble-a"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 24,
+              "y": 120,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "marked"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 132,
+              "y": 48,
+              "width": 74,
+              "height": 57,
+              "fill": "#725034"
+            },
+            "key": "cubby-B"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 137,
+              "y": 53,
+              "width": 64,
+              "height": 47,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 144,
+              "y": 76,
+              "fill": "#f3e9d2",
+              "font-size": 22
+            },
+            "text": "B"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 179,
+              "y": 71,
+              "width": 12,
+              "height": 12,
+              "fill": "#c9cfcd"
+            },
+            "key": "pebble-B"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 132,
+              "y": 120,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "marked"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 240,
+              "y": 48,
+              "width": 74,
+              "height": 57,
+              "fill": "#725034"
+            },
+            "key": "cubby-b"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 245,
+              "y": 53,
+              "width": 64,
+              "height": 47,
+              "fill": "#342a27"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 252,
+              "y": 76,
+              "fill": "#f3e9d2",
+              "font-size": 22
+            },
+            "text": "b"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 287,
+              "y": 71,
+              "width": 12,
+              "height": 12,
+              "fill": "#342a27"
+            },
+            "key": "pebble-b"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 240,
+              "y": 120,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "empty"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 24,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 28,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 44,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22
+            },
+            "text": "a",
+            "key": "stone-0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 44,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 63,
+              "y": 177,
+              "fill": "#efffdf",
+              "font-size": 15
+            },
+            "text": "✓",
+            "key": "mark-0"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 106,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 110,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 126,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22
+            },
+            "text": "a",
+            "key": "stone-1"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 126,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "1"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 145,
+              "y": 177,
+              "fill": "#efffdf",
+              "font-size": 15
+            },
+            "text": "✓",
+            "key": "mark-1"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 188,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 192,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 208,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22
+            },
+            "text": "b",
+            "key": "stone-2"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 208,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "2"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 227,
+              "y": 177,
+              "fill": "#efffdf",
+              "font-size": 15
+            },
+            "text": "×",
+            "key": "mark-2"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 270,
+              "y": 165,
+              "width": 54,
+              "height": 44,
+              "fill": "#796756"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 274,
+              "y": 169,
+              "width": 46,
+              "height": 36,
+              "fill": "#a89777"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 290,
+              "y": 194,
+              "fill": "#211d24",
+              "font-size": 22
+            },
+            "text": "B",
+            "key": "stone-3"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 290,
+              "y": 224,
+              "fill": "#f3e9d2",
+              "font-size": 12
+            },
+            "text": "3"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 309,
+              "y": 177,
+              "fill": "#efffdf",
+              "font-size": 15
+            },
+            "text": "✓",
+            "key": "mark-3"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 15,
+              "y": 277,
+              "fill": "#f3e9d2",
+              "font-size": 14
+            },
+            "text": "COUNT"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 86,
+              "y": 279,
+              "fill": "#f1d080",
+              "font-size": 24
+            },
+            "text": "3",
+            "key": "total"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 146,
+              "y": 277,
+              "fill": "#f3e9d2",
+              "font-size": 11
+            },
+            "text": "indices start at 0"
+          }
+        ],
+        "result": 3
+      }
+    ]
+  },
+  "payoff": {
+    "caption": "Public example cleared: 3 matching stones. Bramble ticks this job in your Errand Ledger.",
+    "drawing": [
+      {
+        "tag": "rect",
+        "attrs": {
+          "x": 0,
+          "y": 0,
+          "width": 360,
+          "height": 130,
+          "fill": "#242732"
+        }
+      },
+      {
+        "tag": "rect",
+        "attrs": {
+          "x": 25,
+          "y": 15,
+          "width": 102,
+          "height": 100,
+          "fill": "#895d37"
+        }
+      },
+      {
+        "tag": "rect",
+        "attrs": {
+          "x": 34,
+          "y": 23,
+          "width": 85,
+          "height": 82,
+          "fill": "#ebd5a3"
+        }
+      },
+      {
+        "tag": "text",
+        "attrs": {
+          "x": 45,
+          "y": 42,
+          "fill": "#2a1c10",
+          "font-size": 13
+        },
+        "text": "LEDGER"
+      },
+      {
+        "tag": "text",
+        "attrs": {
+          "x": 45,
+          "y": 77,
+          "fill": "#28513a",
+          "font-size": 25
+        },
+        "text": "✓",
+        "key": "teaching-tick"
+      },
+      {
+        "tag": "text",
+        "attrs": {
+          "x": 70,
+          "y": 77,
+          "fill": "#2a1c10",
+          "font-size": 17
+        },
+        "text": "771"
+      },
+      {
+        "tag": "rect",
+        "attrs": {
+          "x": 184,
+          "y": 56,
+          "width": 72,
+          "height": 8,
+          "fill": "#d7ad52"
+        }
+      },
+      {
+        "tag": "rect",
+        "attrs": {
+          "x": 173,
+          "y": 45,
+          "width": 19,
+          "height": 30,
+          "fill": "#d7ad52"
+        }
+      },
+      {
+        "tag": "text",
+        "attrs": {
+          "x": 154,
+          "y": 107,
+          "fill": "#f3e9d2",
+          "font-size": 12
+        },
+        "text": "No boss plate yet"
+      }
+    ]
+  },
+  "handoff": {
+    "caption": "“A tick in your Ledger; now let’s see what the printer calls a banner.” Bramble puts away the stones and holds up a fresh printer sample.",
+    "nextId": "hashbury-bramble-1832"
+  }
+}

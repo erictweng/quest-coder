@@ -1,0 +1,488 @@
+{
+  "schemaVersion": "quest-pack.v0",
+  "id": "hashbury-ned",
+  "slug": "hashbury-ned",
+  "title": "The Flooded Stepping Stones",
+  "status": "preview",
+  "hashbury": {
+    "n": 9
+  },
+  "metadata": {
+    "displayName": "Longest Consecutive Sequence",
+    "shortDescription": "Help Old Ned at the flooded ferry landing: the longest lit stretch, the missing peg, and the longest stepping-stone path.",
+    "difficulty": "medium",
+    "sourceInspiredBy": "Longest Consecutive Sequence",
+    "originalTextConfirmed": true,
+    "authors": [
+      "Eric Weng",
+      "Hermes"
+    ],
+    "createdAt": "2026-10-10T00:00:00.000Z",
+    "updatedAt": "2026-10-10T00:00:00.000Z",
+    "category": "Arrays & Hashing",
+    "topic": "Arrays & Hashing"
+  },
+  "story": {
+    "worldName": "Hashbury · Old Ned",
+    "premise": "Old Ned runs the ferry outside Hashbury's south gate, by the flood pool. The flood scattered his numbered stepping stones, and the far bank is waiting. Ned wants the longest unbroken path rebuilt before dark.",
+    "playerRole": "Hashbury's new clerk",
+    "dataMetaphor": "numbered stones, lamps and pegs",
+    "guide": "Old Ned",
+    "victoryText": "The path is rebuilt and the ferry runs. Ned adds the ninth brass plate to your key.",
+    "failureText": "The path breaks halfway across. Replay the stones and check where each run starts."
+  },
+  "concepts": [
+    "arrays_hashing",
+    "hash_set",
+    "consecutive_runs",
+    "sums"
+  ],
+  "runtime": {
+    "language": "python",
+    "signature": "class Solution:\n    def longestConsecutive(self, nums: List[int]) -> int:",
+    "entrypoint": "Solution().longestConsecutive",
+    "importsAllowed": [],
+    "timeLimitMs": 2000,
+    "timelineEventCap": 3000
+  },
+  "scene": {
+    "type": "array",
+    "renderer": "hashbury-scene-v1",
+    "smallInputMode": "hashbury",
+    "visualTokens": {
+      "read": "look",
+      "target": "answer",
+      "node": "cubby"
+    },
+    "trackedVariables": [
+      "stones",
+      "best",
+      "run",
+      "length",
+      "start",
+      "total",
+      "nums"
+    ],
+    "outcomeVisuals": {
+      "passed": "plate_polished",
+      "wrong_answer": "wrong_cubby",
+      "compile_error": "smudged_ledger",
+      "runtime_error": "dropped_parcel",
+      "over_budget": "town_clock_strikes",
+      "loop_guard": "lost_in_the_lanes",
+      "off_end_read": "past_the_town_wall"
+    }
+  },
+  "quests": [
+    {
+      "id": "hashbury-ned-485",
+      "order": 1,
+      "title": "Ned's Landing Lights",
+      "brief": "Find the longest stretch of lit lamps standing next to each other on Ned's landing.",
+      "learningGoal": "Carry the length of the current block of ones, reset it at a zero, and keep the best length seen.",
+      "signature": "class Solution:\n    def findMaxConsecutiveOnes(self, nums: List[int]) -> int:",
+      "entrypoint": "Solution().findMaxConsecutiveOnes",
+      "starterCode": "class Solution:\n    def findMaxConsecutiveOnes(self, nums: List[int]) -> int:\n        pass\n",
+      "hints": [
+        {
+          "id": "h1",
+          "text": "What should happen to the current stretch when you reach a dark lamp?",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "Keep two numbers: the current block's length and the best so far. A 1 extends the block; a 0 resets it to 0.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Update best = max(best, run) after every lamp, so a block at the very end still counts.",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "class Solution:\n    def findMaxConsecutiveOnes(self, nums: List[int]) -> int:\n        best = 0\n        run = 0\n        for lamp in nums:\n            if lamp == 1:\n                run += 1\n                if run > best:\n                    best = run\n            else:\n                run = 0\n        return best\n",
+        "explanation": "The current block grows with each lit lamp and drops to zero at a dark one. The best length is updated as the block grows, so the last block is counted even when the list ends on lit lamps.",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(1)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "landing-lights",
+            "input": {
+              "nums": [
+                1,
+                1,
+                0,
+                1
+              ]
+            },
+            "expected": 2
+          },
+          {
+            "id": "all-dark",
+            "input": {
+              "nums": [
+                0
+              ]
+            },
+            "expected": 0
+          },
+          {
+            "id": "bright-end",
+            "input": {
+              "nums": [
+                0,
+                1,
+                1,
+                1
+              ]
+            },
+            "expected": 3
+          }
+        ],
+        "replayCaseId": "landing-lights"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 13
+      },
+      "difficulty": 2,
+      "problem": {
+        "statement": "Return the length of the longest block of ones next to each other in the list.\n\nRead the list in its given order. A one belongs to a block of ones; a zero breaks that block.\nOnly ones right next to each other count together. Do not move the numbers or turn a zero into a one.\nStop at the end of the list and return the size of its longest block of ones. If there are no ones, return zero.\n\nInspired by LeetCode 485, Max Consecutive Ones; the wording here is our own.",
+        "gamifiedStatement": "Old Ned taps a dark lamp. “That breaks the bright bit; unlike my biscuits.”",
+        "inputs": [
+          "`nums` is a list of 1 to 100,000 integers.",
+          "Each is 0 or 1; 1 means a lit lamp and 0 means a dark lamp."
+        ],
+        "output": "Return one integer: the largest number of adjacent ones, not the total number of ones. Zero is a valid answer.",
+        "guarantees": [
+          "nums holds 1 to 100,000 integers, each 0 or 1."
+        ],
+        "examples": [
+          {
+            "input": "findMaxConsecutiveOnes(nums=[1, 1, 0, 1])",
+            "output": "2",
+            "explanation": "The first 1 and the next 1 make a block of 2. The 0 breaks it. The last 1 makes a block of 1, so the longest has length 2."
+          },
+          {
+            "input": "findMaxConsecutiveOnes(nums=[0])",
+            "output": "0",
+            "explanation": "No lit lamps: the answer is 0."
+          },
+          {
+            "input": "findMaxConsecutiveOnes(nums=[0, 1, 1, 1])",
+            "output": "3",
+            "explanation": "The longest block is the last three lamps."
+          }
+        ]
+      }
+    },
+    {
+      "id": "hashbury-ned-268",
+      "order": 2,
+      "title": "Ned's Missing Peg",
+      "brief": "One peg from 0 through n is missing from Ned's tin of n pegs. Which one?",
+      "learningGoal": "The pegs 0..n add up to n(n + 1) / 2; subtracting the pegs you have leaves the missing one.",
+      "signature": "class Solution:\n    def missingNumber(self, nums: List[int]) -> int:",
+      "entrypoint": "Solution().missingNumber",
+      "starterCode": "class Solution:\n    def missingNumber(self, nums: List[int]) -> int:\n        pass\n",
+      "hints": [
+        {
+          "id": "h1",
+          "text": "If no peg were missing, what would all the pegs from 0 to n add up to?",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "The full total is n * (n + 1) // 2 with n = len(nums). The pegs in the tin add up to sum(nums).",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Return n * (n + 1) // 2 - sum(nums). (A set of the pegs, checked for 0..n, works too.)",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "class Solution:\n    def missingNumber(self, nums: List[int]) -> int:\n        n = len(nums)\n        return n * (n + 1) // 2 - sum(nums)\n",
+        "explanation": "All pegs 0 through n would add up to n(n + 1) / 2. The tin holds every peg but one, so the difference between that total and the tin's sum is exactly the missing peg, whether it is 0, n or anything between.",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(1)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "peg-tin",
+            "input": {
+              "nums": [
+                3,
+                0,
+                1
+              ]
+            },
+            "expected": 2
+          },
+          {
+            "id": "one-peg",
+            "input": {
+              "nums": [
+                0
+              ]
+            },
+            "expected": 1
+          },
+          {
+            "id": "zero-missing",
+            "input": {
+              "nums": [
+                1
+              ]
+            },
+            "expected": 0
+          }
+        ],
+        "replayCaseId": "peg-tin"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [
+          "hashbury-ned-485"
+        ],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 50,
+        "gold": 17
+      },
+      "difficulty": 3,
+      "problem": {
+        "statement": "Return the one missing number from zero through the length of the list.\n\nIf the list has n entries, the possible numbers are zero through n, including both ends.\nThe entries are all different. Exactly one of those possible numbers is absent; the others are present in any order.\nFind the absent number and return that number, not its position. Check the whole allowed range if needed, including the last number.\n\nInspired by LeetCode 268, Missing Number; the wording here is our own.",
+        "gamifiedStatement": "Ned shakes the peg tin. “Name the missing peg; the tin refuses to confess.”",
+        "inputs": [
+          "`nums` is a list of n different integers, where n is from 1 to 10,000.",
+          "Every integer is from 0 through n, and exactly one number in that range is missing."
+        ],
+        "output": "Return one integer: the missing number, not an index or a count. Zero can be the missing number.",
+        "guarantees": [
+          "nums holds n different integers, n from 1 to 10,000, each from 0 through n.",
+          "Exactly one number from 0 through n is missing."
+        ],
+        "examples": [
+          {
+            "input": "missingNumber(nums=[3, 0, 1])",
+            "output": "2",
+            "explanation": "There are 3 entries, so the possible numbers are 0, 1, 2, 3. We have 3, 0, 1. Only 2 is missing, so return 2."
+          },
+          {
+            "input": "missingNumber(nums=[0])",
+            "output": "1",
+            "explanation": "n = 1: pegs 0 and 1 are possible, so 1 is missing."
+          },
+          {
+            "input": "missingNumber(nums=[1])",
+            "output": "0",
+            "explanation": "Zero can be the missing peg."
+          }
+        ]
+      }
+    }
+  ],
+  "boss": {
+    "id": "boss-ned-128",
+    "order": 3,
+    "title": "The Flooded Stepping Stones",
+    "brief": "Rebuild the longest unbroken path of stepping stones numbered one after another.",
+    "learningGoal": "Put the stones in a set and only start walking from a stone with no stone numbered one lower.",
+    "signature": "class Solution:\n    def longestConsecutive(self, nums: List[int]) -> int:",
+    "entrypoint": "Solution().longestConsecutive",
+    "starterCode": "class Solution:\n    def longestConsecutive(self, nums: List[int]) -> int:\n        pass\n",
+    "hints": [
+      {
+        "id": "h1",
+        "text": "Walking upward from every stone repeats the same long path many times. Which stones are worth starting from?",
+        "cost": "free"
+      },
+      {
+        "id": "h2",
+        "text": "A path can only start at a stone x whose x - 1 is missing. Put the stones in a set to check that in one step.",
+        "cost": "free"
+      },
+      {
+        "id": "h3",
+        "text": "For each such start, walk x + 1, x + 2, … while they are in the set; keep the longest length. An empty list gives 0.",
+        "cost": "free"
+      }
+    ],
+    "solution": {
+      "code": "class Solution:\n    def longestConsecutive(self, nums: List[int]) -> int:\n        stones = set(nums)\n        best = 0\n        for start in stones:\n            if start - 1 in stones:\n                continue\n            length = 1\n            while start + length in stones:\n                length += 1\n            if length > best:\n                best = length\n        return best\n",
+      "explanation": "The set removes copies and answers \"is this stone here?\" in one step. Walking only from stones with no lower neighbour means each path is walked once, from its start, so the whole bank is O(n) even with a hundred thousand stones. (Sorting the stones and counting runs also works.)",
+      "complexity": {
+        "time": "O(n)",
+        "space": "O(n)"
+      }
+    },
+    "tests": {
+      "run": [
+        {
+          "id": "flooded-stones",
+          "input": {
+            "nums": [
+              4,
+              2,
+              3,
+              2,
+              8
+            ]
+          },
+          "expected": 3
+        },
+        {
+          "id": "empty-bank",
+          "input": {
+            "nums": []
+          },
+          "expected": 0
+        },
+        {
+          "id": "below-zero",
+          "input": {
+            "nums": [
+              0,
+              -1,
+              1,
+              1,
+              5
+            ]
+          },
+          "expected": 3
+        }
+      ],
+      "replayCaseId": "flooded-stones"
+    },
+    "budget": {
+      "enabled": false
+    },
+    "unlock": {
+      "requiresQuestIds": [
+        "hashbury-ned-485",
+        "hashbury-ned-268"
+      ],
+      "requiresPassed": true
+    },
+    "rewards": {
+      "xp": 210,
+      "gold": 70,
+      "shards": 1
+    },
+    "difficulty": 3,
+    "problem": {
+      "statement": "Return how many different numbers fit in the longest counting sequence with no gaps, using the numbers in the list.\n\nChoose numbers from anywhere in the list and put them in counting order. The next number must be exactly one larger; a missing number ends that sequence.\nUse each number only once in a sequence, even if several copies appear. You may start at any number, including a negative number.\nReturn the length of the longest such sequence, not the stones or their starting number. An empty list returns zero.\nThere can be a hundred thousand stones. Walking the same long path again from every stone is too slow for Submit. Sorting and counting the runs is also accepted.\n\nInspired by LeetCode 128, Longest Consecutive Sequence; the wording here is our own.",
+      "gamifiedStatement": "Old Ned eyes the stones. “Dropped biscuits, with numbers; tell me the longest unbroken run.”",
+      "inputs": [
+        "`nums` is a list of 0 to 100,000 integers, each from -1,000,000,000 through 1,000,000,000.",
+        "Numbers can repeat and arrive in any order."
+      ],
+      "output": "Return one integer: the number of distinct stones in the longest gap-free sequence, not a route. Return zero for an empty bank.",
+      "guarantees": [
+        "nums holds 0 to 100,000 integers from -1,000,000,000 to 1,000,000,000; numbers can repeat."
+      ],
+      "examples": [
+        {
+          "input": "longestConsecutive(nums=[4, 2, 3, 2, 8])",
+          "output": "3",
+          "explanation": "The stones 2, 3, 4 fit together, for a length of 3. The extra 2 does not add a step. The 8 stands alone, so return 3."
+        },
+        {
+          "input": "longestConsecutive(nums=[])",
+          "output": "0",
+          "explanation": "No stones: the answer is 0."
+        },
+        {
+          "input": "longestConsecutive(nums=[0, -1, 1, 1, 5])",
+          "output": "3",
+          "explanation": "-1, 0, 1 is a path of 3; the copy of 1 counts once."
+        }
+      ]
+    }
+  },
+  "review": {
+    "enabled": true,
+    "defaultSchedule": [
+      1,
+      3,
+      7,
+      14,
+      30
+    ],
+    "variants": [],
+    "rules": {
+      "failedReviewIntervalDays": 1,
+      "solutionAssistedIntervalDays": 1,
+      "heavyHintMaxIntervalDays": 3,
+      "snoozeAllowed": true
+    }
+  },
+  "rewards": {
+    "questline": {
+      "xp": 300,
+      "gold": 100,
+      "questShare": 0.3
+    },
+    "skill": {
+      "id": "arrays-hashing",
+      "name": "Arrays & Hashing"
+    },
+    "xp": {
+      "solutionAssistedMultiplier": 0.5
+    },
+    "currency": {
+      "gold": {
+        "name": "Gold"
+      },
+      "shards": {
+        "name": "Shards",
+        "bossOnly": true
+      },
+      "shopEnabled": false
+    }
+  },
+  "validation": {
+    "referenceMustPass": true,
+    "linearScanShouldFailBudget": false,
+    "requiredOutcomeFixtures": [
+      "passed",
+      "wrong_answer",
+      "compile_error",
+      "runtime_error",
+      "loop_guard",
+      "off_end_read"
+    ],
+    "maxTimelineEvents": 3000,
+    "originalTextChecklist": {
+      "noCopiedProblemStatement": true,
+      "originalStory": true,
+      "noRealGameCharactersArtLogosMapsOrUi": true
+    },
+    "visualQualityChecklist": {
+      "lineMovementVisible": true,
+      "pointerMovementVisible": true,
+      "sceneMetaphorOriginal": true,
+      "outcomeVisualsDistinct": true
+    }
+  }
+}

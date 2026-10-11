@@ -145,8 +145,13 @@ type ProgressState = {
 const E2E_TEST_PACKS: Pack[] = process.env.NEXT_PUBLIC_QUEST_CODER_E2E_FIXTURES === "1" && typeof window !== "undefined"
   ? (((window as unknown as Record<string, unknown>).__QUEST_CODER_TEST_PACKS__ as Pack[] | undefined) ?? []).filter((pack) => pack.status === "preview" && pack.slug.endsWith("-fixture"))
   : [];
-/** Every region, including "preview" ones that can only be opened by a direct link (/?quest=<id>). */
-const ALL_PACKS = [...(PUBLIC_PACKS as unknown as Pack[]), ...E2E_TEST_PACKS];
+/**
+ * Every region, including "preview" ones that can only be opened by a direct link (/?quest=<id>). In a fixture e2e
+ * build a test errand stands in for the registered errand with the same n (the server does the same: lib/quests.ts
+ * shadowedBy), so the fixture errands keep their own chain. Outside those builds E2E_TEST_PACKS is [] and nothing drops.
+ */
+const E2E_ERRAND_NS = new Set<number | undefined>(E2E_TEST_PACKS.map((pack) => (pack as Pack & { hashbury?: { n: number } }).hashbury?.n).filter((n) => n !== undefined));
+const ALL_PACKS = [...(PUBLIC_PACKS as unknown as Pack[]).filter((pack) => !E2E_ERRAND_NS.has((pack as Pack & { hashbury?: { n: number } }).hashbury?.n)), ...E2E_TEST_PACKS];
 /** Campaign regions (the map's region chain) and Tutorial Island's packs, which sit apart from that chain. */
 const { campaign: CAMPAIGN_PACKS, island: ISLAND_PACKS } = splitPacks(ALL_PACKS);
 /** Hashbury errand packs (`hashbury: { n }`) are Region 1 on the town map, never links in the region chain. */
@@ -1206,9 +1211,12 @@ export default function Home() {
               fireworks: regionArt(activePack.slug).fireworks,
               ...(hashburyN(activePack) !== null ? { hashbury: (() => {
                 const keysAfter = hashburyKeys(hbErrands, runResult.progress.cleared);
+                const keysBefore = hashburyKeys(hbErrands, { ...runResult.progress.cleared, [activePack.boss.id]: false });
                 const next = hashburyScene(activePack.boss.id)?.handoff.nextId;
-                const open = next && CHALLENGE_BY_ID[next] && hbVisible(next) ? CHALLENGE_BY_ID[next].title.replace(/^(Quest \d+|Boss):\s*/, "") : null;
-                return { plate: Math.max(1, keysAfter.plates), townKey: keysAfter.townKey, next: open };
+                // Same rule as the handoff button: name the next quest only when this player can actually open it.
+                const open = next && CHALLENGE_BY_ID[next] && hbVisible(next) && isUnlocked(CHALLENGE_BY_ID[next], { ...progress, cleared: runResult.progress.cleared }) ? CHALLENGE_BY_ID[next].title.replace(/^(Quest \d+|Boss):\s*/, "") : null;
+                // The Town Key is named on the clear that earns it (errand 8), like the payoff, not on every later boss.
+                return { plate: Math.max(1, keysAfter.plates), townKey: keysAfter.townKey && !keysBefore.townKey, next: open };
               })() } : {})
             });
           } else {

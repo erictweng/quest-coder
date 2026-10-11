@@ -558,8 +558,11 @@ class ExistingPacksUnchanged(unittest.TestCase):
             for challenge in [*pack["quests"], pack["boss"]]:
                 with self.subTest(challenge=challenge["id"]):
                     contract = grading_contract(challenge)
-                    self.assertEqual(contract["comparator"], "exact")
-                    self.assertEqual(contract["forbid"], ())
+                    if "grading" not in challenge:  # Hashbury errands declare theirs (any order, Codec, no division)
+                        self.assertEqual(contract["comparator"], "exact")
+                        self.assertEqual(contract["forbid"], ())
+                    if contract["roundTrip"] is not None:
+                        continue  # a round trip grades only in the runner's fresh workers (test_hashbury_coo)
                     tests = copy.deepcopy(challenge["tests"]["run"])
                     result = run_challenge(challenge["solution"]["code"], challenge, pack["runtime"], tests, replay_test=tests[-1], mode="run", isolate=False, total_budget_ms=5_500)
                     self.assertTrue(result["passed"], [(case["status"], case.get("mismatch")) for case in result["cases"]])

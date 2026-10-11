@@ -1,0 +1,465 @@
+{
+  "schemaVersion": "quest-pack.v0",
+  "id": "hashbury-coo",
+  "slug": "hashbury-coo",
+  "title": "The One-Strip Pigeon",
+  "status": "preview",
+  "hashbury": {
+    "n": 6
+  },
+  "metadata": {
+    "displayName": "Encode and Decode Strings",
+    "shortDescription": "Read and write Sir Coo's castle strips: tokens, tiny hash marks, and one strip that carries every message home.",
+    "difficulty": "medium",
+    "sourceInspiredBy": "Encode and Decode Strings",
+    "originalTextConfirmed": true,
+    "authors": [
+      "Eric Weng",
+      "Hermes"
+    ],
+    "createdAt": "2026-10-10T00:00:00.000Z",
+    "updatedAt": "2026-10-10T00:00:00.000Z",
+    "category": "Arrays & Hashing",
+    "topic": "Arrays & Hashing"
+  },
+  "story": {
+    "worldName": "Hashbury · Sir Coo",
+    "premise": "Sir Coo, royal courier pigeon of the Pigeon Loft in Lane 1, can carry exactly one strip of parchment. The castle sends many messages with any characters in them, and the far tower must unpack them exactly.",
+    "playerRole": "Hashbury's new clerk",
+    "dataMetaphor": "strings on a courier strip",
+    "guide": "Sir Coo",
+    "victoryText": "The far tower reads every message back exactly. Sir Coo drops his brass plate into your hands.",
+    "failureText": "The far tower unpacked a different list. Replay the strip and check where one message ends."
+  },
+  "concepts": [
+    "arrays_hashing",
+    "strings",
+    "parsing",
+    "encoding",
+    "length_prefix"
+  ],
+  "runtime": {
+    "language": "python",
+    "signature": "class Codec:\n    def encode(self, strs: list[str]) -> str:\n\n    def decode(self, s: str) -> list[str]:",
+    "entrypoint": "Codec().encode",
+    "importsAllowed": [],
+    "timeLimitMs": 2000,
+    "timelineEventCap": 3000
+  },
+  "scene": {
+    "type": "array",
+    "renderer": "hashbury-scene-v1",
+    "smallInputMode": "hashbury",
+    "visualTokens": {
+      "read": "look",
+      "target": "answer",
+      "node": "cubby"
+    },
+    "trackedVariables": [
+      "out",
+      "parts",
+      "messages",
+      "i",
+      "j",
+      "length",
+      "command",
+      "s",
+      "strs"
+    ],
+    "outcomeVisuals": {
+      "passed": "plate_polished",
+      "wrong_answer": "wrong_cubby",
+      "compile_error": "smudged_ledger",
+      "runtime_error": "dropped_parcel",
+      "over_budget": "town_clock_strikes",
+      "loop_guard": "lost_in_the_lanes",
+      "off_end_read": "past_the_town_wall"
+    }
+  },
+  "quests": [
+    {
+      "id": "hashbury-coo-1678",
+      "order": 1,
+      "title": "Sir Coo’s Practice Strip",
+      "brief": "Translate Sir Coo's practice strip of G, () and (al) tokens into text.",
+      "learningGoal": "Read a string token by token: look at the current character to decide how long the token is.",
+      "signature": "class Solution:\n    def interpret(self, command: str) -> str:",
+      "entrypoint": "Solution().interpret",
+      "starterCode": "class Solution:\n    def interpret(self, command: str) -> str:\n        pass\n",
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "goal",
+            "input": {
+              "command": "G()(al)"
+            },
+            "expected": "Goal"
+          },
+          {
+            "id": "just-g",
+            "input": {
+              "command": "G"
+            },
+            "expected": "G"
+          },
+          {
+            "id": "mixed",
+            "input": {
+              "command": "(al)G(al)()()G"
+            },
+            "expected": "alGalooG"
+          }
+        ],
+        "replayCaseId": "goal"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 13
+      },
+      "difficulty": 2,
+      "problem": {
+        "statement": "Read a string made from three kinds of token and return the text those tokens stand for.\n\nThe input is made only by joining the tokens `G`, `()`, and `(al)`. A token is one complete chunk, not one character.\nA `G` means `G`; `()` means the lowercase letter `o`; `(al)` means the two lowercase letters `al`.\nKeep the chunks in their original order and use each chunk once. Parentheses are part of a token, not letters in the answer.\nStop at the end of the input and return all the translated text as one string.\n\nInspired by LeetCode 1678, Goal Parser Interpretation; the wording here is our own.",
+        "gamifiedStatement": "Sir Coo inspects the practice strip. “Read the chunks; parentheses are not crumbs.”",
+        "inputs": [
+          "`command` is a string of 1 to 100 characters, made only of complete `G`, `()`, and `(al)` tokens. There are no broken tokens or extra spaces."
+        ],
+        "output": "Return one string containing the translated text in order, not a list of tokens and not the number of letters.",
+        "guarantees": [
+          "command holds 1 to 100 characters made only of whole G, () and (al) tokens."
+        ],
+        "examples": [
+          {
+            "input": "interpret(command='G()(al)')",
+            "output": "'Goal'",
+            "explanation": "`G` gives `G`, then `()` gives `o`, then `(al)` gives `al`. Put those pieces together in that order to get `Goal`."
+          },
+          {
+            "input": "interpret(command='G')",
+            "output": "'G'",
+            "explanation": "A single G token."
+          },
+          {
+            "input": "interpret(command='(al)G(al)()()G')",
+            "output": "'alGalooG'",
+            "explanation": "al, G, al, o, o, G in order."
+          }
+        ]
+      }
+    },
+    {
+      "id": "hashbury-coo-1309",
+      "order": 2,
+      "title": "Sir Coo’s Tiny Hash Marks",
+      "brief": "Decode Sir Coo's digit-and-hash strip back into lowercase letters.",
+      "learningGoal": "Look ahead two characters: a # there means the next three characters are one code.",
+      "signature": "class Solution:\n    def freqAlphabets(self, s: str) -> str:",
+      "entrypoint": "Solution().freqAlphabets",
+      "starterCode": "class Solution:\n    def freqAlphabets(self, s: str) -> str:\n        pass\n",
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "kb",
+            "input": {
+              "s": "11#2"
+            },
+            "expected": "kb"
+          },
+          {
+            "id": "a",
+            "input": {
+              "s": "1"
+            },
+            "expected": "a"
+          },
+          {
+            "id": "jzi",
+            "input": {
+              "s": "10#26#9"
+            },
+            "expected": "jzi"
+          }
+        ],
+        "replayCaseId": "kb"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [
+          "hashbury-coo-1678"
+        ],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 50,
+        "gold": 17
+      },
+      "difficulty": 3,
+      "problem": {
+        "statement": "Turn a string of letter codes back into lowercase letters, keeping them in order.\n\nThe letters `a` through `i` use the single digits `1` through `9`, in alphabet order.\nThe letters `j` through `z` use `10#` through `26#`. The hash mark belongs to the two digits immediately before it; those three characters make one code.\nUse each complete code once and keep its place in the message. For example, `11#` is one code, not two separate `1` codes.\nStop after the last code and return one string of decoded letters. The input is guaranteed to be valid.\n\nInspired by LeetCode 1309, Decrypt String from Alphabet to Integer Mapping; the wording here is our own.",
+        "gamifiedStatement": "Sir Coo points at `#`. “Small mark, important job; rather like my legs.”",
+        "inputs": [
+          "`s` is a string of 1 to 1,000 characters containing digits and `#`. It is a valid joining of the letter codes above; no code is broken."
+        ],
+        "output": "Return the decoded lowercase string, not the code numbers, not a count, and without any hash marks.",
+        "guarantees": [
+          "s holds 1 to 1,000 digits and # marks, and is a valid joining of the letter codes."
+        ],
+        "examples": [
+          {
+            "input": "freqAlphabets(s='11#2')",
+            "output": "'kb'",
+            "explanation": "`11#` means the 11th letter, `k`. The remaining `2` means the 2nd letter, `b`. Keep that order and return `kb`."
+          },
+          {
+            "input": "freqAlphabets(s='1')",
+            "output": "'a'",
+            "explanation": "A single 1 is a."
+          },
+          {
+            "input": "freqAlphabets(s='10#26#9')",
+            "output": "'jzi'",
+            "explanation": "10# is j, 26# is z and 9 is i."
+          }
+        ]
+      }
+    }
+  ],
+  "boss": {
+    "id": "boss-coo-271",
+    "order": 3,
+    "title": "The One-Strip Pigeon",
+    "brief": "Pack a list of messages into one strip and unpack it, in a fresh run, into exactly the same list.",
+    "learningGoal": "Length-prefix each message so the decoder always knows where a message ends, whatever it contains.",
+    "signature": "class Codec:\n    def encode(self, strs: list[str]) -> str:\n\n    def decode(self, s: str) -> list[str]:",
+    "entrypoint": "Codec().encode",
+    "starterCode": "class Codec:\n    def encode(self, strs: list[str]) -> str:\n        pass\n\n    def decode(self, s: str) -> list[str]:\n        pass\n",
+    "hints": [
+      {
+        "id": "h1",
+        "cost": "free"
+      },
+      {
+        "id": "h2",
+        "cost": "free"
+      },
+      {
+        "id": "h3",
+        "cost": "free"
+      }
+    ],
+    "tests": {
+      "run": [
+        {
+          "id": "three-messages",
+          "input": {
+            "strs": [
+              "hi",
+              "",
+              "a#b"
+            ]
+          },
+          "expected": [
+            "hi",
+            "",
+            "a#b"
+          ]
+        },
+        {
+          "id": "no-messages",
+          "input": {
+            "strs": []
+          },
+          "expected": []
+        },
+        {
+          "id": "two-empty",
+          "input": {
+            "strs": [
+              "",
+              ""
+            ]
+          },
+          "expected": [
+            "",
+            ""
+          ]
+        },
+        {
+          "id": "tricky",
+          "input": {
+            "strs": [
+              "a,b",
+              "#",
+              "12#3"
+            ]
+          },
+          "expected": [
+            "a,b",
+            "#",
+            "12#3"
+          ]
+        }
+      ],
+      "replayCaseId": "three-messages"
+    },
+    "budget": {
+      "enabled": false
+    },
+    "unlock": {
+      "requiresQuestIds": [
+        "hashbury-coo-1678",
+        "hashbury-coo-1309"
+      ],
+      "requiresPassed": true
+    },
+    "rewards": {
+      "xp": 210,
+      "gold": 70,
+      "shards": 1
+    },
+    "difficulty": 3,
+    "problem": {
+      "statement": "Pack a list of messages into one string, then unpack that string to get the same messages in the same order. Keep empty messages too.\n\n`encode` gets the message list and returns one string: the strip the pigeon can carry.\n`decode` gets only that strip in a fresh run. No saved list, object, or global memory comes with it.\nKeep every character and the message order, including commas, `#`, digits, spaces, and empty messages. An empty list is different from a list containing an empty message.\nStop once the whole strip has been unpacked. Return the original list exactly. You choose the packing rule; no particular strip spelling is required.\n\nInspired by LeetCode 271, Encode and Decode Strings; the wording here is our own.",
+      "gamifiedStatement": "Sir Coo adjusts his strap. “One strip; have you seen my legs?”",
+      "inputs": [
+        "`strs` is a list of 0 to 200 strings, each 0 to 200 Python characters long. Any characters are allowed, including `#`, digits, commas and empty strings. `s` is a string made by your own encoder, not a broken strip."
+      ],
+      "output": "`encode` returns a `str`. `decode` returns a `list[str]` equal to the original messages, not a count or a joined sentence.",
+      "guarantees": [
+        "strs holds 0 to 200 strings of 0 to 200 characters; any characters are allowed.",
+        "decode runs in a fresh run and gets only the strip encode returned.",
+        "Any packing rule that round-trips is accepted."
+      ],
+      "examples": [
+        {
+          "input": "encode(strs=['hi', '', 'a#b'])",
+          "output": "['hi', '', 'a#b']",
+          "explanation": "In the worked packing rule, hi has length 2, the empty message has length 0, and a#b has length 3. The tower takes exactly 2, then 0, then 3 characters. The # inside a#b stays in that message, so the original messages come back unchanged."
+        },
+        {
+          "input": "encode(strs=[])",
+          "output": "[]",
+          "explanation": "An empty list must come back empty, not as one empty message."
+        },
+        {
+          "input": "encode(strs=['', ''])",
+          "output": "['', '']",
+          "explanation": "Two empty messages stay two."
+        },
+        {
+          "input": "encode(strs=['a,b', '#', '12#3'])",
+          "output": "['a,b', '#', '12#3']",
+          "explanation": "Commas, # marks and digits inside messages."
+        }
+      ]
+    },
+    "grading": {
+      "roundTrip": {
+        "encode": "Codec().encode",
+        "decode": "Codec().decode",
+        "input": "strs"
+      }
+    }
+  },
+  "review": {
+    "enabled": true,
+    "defaultSchedule": [
+      1,
+      3,
+      7,
+      14,
+      30
+    ],
+    "variants": [],
+    "rules": {
+      "failedReviewIntervalDays": 1,
+      "solutionAssistedIntervalDays": 1,
+      "heavyHintMaxIntervalDays": 3,
+      "snoozeAllowed": true
+    }
+  },
+  "rewards": {
+    "questline": {
+      "xp": 300,
+      "gold": 100,
+      "questShare": 0.3
+    },
+    "skill": {
+      "id": "arrays-hashing",
+      "name": "Arrays & Hashing"
+    },
+    "xp": {
+      "solutionAssistedMultiplier": 0.5
+    },
+    "currency": {
+      "gold": {
+        "name": "Gold"
+      },
+      "shards": {
+        "name": "Shards",
+        "bossOnly": true
+      },
+      "shopEnabled": false
+    }
+  },
+  "validation": {
+    "referenceMustPass": true,
+    "linearScanShouldFailBudget": false,
+    "requiredOutcomeFixtures": [
+      "passed",
+      "wrong_answer",
+      "compile_error",
+      "runtime_error",
+      "loop_guard",
+      "off_end_read"
+    ],
+    "maxTimelineEvents": 3000,
+    "originalTextChecklist": {
+      "noCopiedProblemStatement": true,
+      "originalStory": true,
+      "noRealGameCharactersArtLogosMapsOrUi": true
+    },
+    "visualQualityChecklist": {
+      "lineMovementVisible": true,
+      "pointerMovementVisible": true,
+      "sceneMetaphorOriginal": true,
+      "outcomeVisualsDistinct": true
+    }
+  }
+}

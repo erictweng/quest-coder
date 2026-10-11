@@ -46,7 +46,7 @@ test("registry checks pass on content/: every required id exists, markers and er
   assert.deepEqual(registryProblems(packs as HashburyPackLike[]), []);
 });
 
-test("Hashbury errands in content/ (none yet) are registered in errand order, after every other region", () => {
+test("Hashbury errands in content/ are registered in errand order, after every other region", () => {
   const errands = packs.filter((p) => p.hashbury !== undefined);
   for (const [file, kind] of [["lib/public-packs.ts", "public"], ["lib/quests.ts", "server"]]) {
     const text = readFileSync(file, "utf8");
@@ -60,10 +60,12 @@ test("Hashbury errands in content/ (none yet) are registered in errand order, af
 test("one errand registered (the test fixture): checks pass, and it grades only through an explicit allowlist", () => {
   assert.equal(fixture.status, "preview");
   assert.deepEqual(fixture.hashbury, { n: 1 });
-  assert.deepEqual(registryProblems([...packs, fixture] as HashburyPackLike[]), []);
-  const [errand] = errandsFromPacks([...packs, fixture], { includePreview: true });
+  // On a test server the fixture stands in for the registered errand 1 (lib/quests.ts shadowedBy).
+  const others = packs.filter((p) => p.hashbury?.n !== 1);
+  assert.deepEqual(registryProblems([...others, fixture] as HashburyPackLike[]), []);
+  const [errand] = errandsFromPacks([...others, fixture], { includePreview: true });
   assert.deepEqual(errand.steps.map((s) => s.challengeId), ["hashbury-fixture-a", "hashbury-fixture-b", "boss-hashbury-fixture"]);
-  assert.deepEqual(errandsFromPacks([...packs, fixture]), [], "preview: hidden from players");
+  assert.deepEqual(errandsFromPacks([...others, fixture]).filter((e) => e.packSlug === fixture.slug), [], "preview: hidden from players");
   const base = { source: "def f():\n    return 1\n", mode: "submit", packSlug: fixture.slug, challengeId: fixture.boss.id };
   assert.throws(() => parseRunRequest(base), /unknown pack/, "not in the production run contract");
   const withTest = { ...PACK_CHALLENGE_IDS, [fixture.slug]: challengeIds(fixture) };

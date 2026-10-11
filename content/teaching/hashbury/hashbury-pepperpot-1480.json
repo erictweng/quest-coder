@@ -1,0 +1,6147 @@
+{
+  "id": "hashbury-pepperpot-1480",
+  "lc": 1480,
+  "title": "Quest 2: The Ladle Tally",
+  "errand": "Pepperpot · Gilded Ladle",
+  "card": {
+    "flavour": "Pepperpot hands over a ladle. “A running total; the ladle can do the running.”",
+    "plain": "Make a new list of totals. At each position, add all the numbers from the start through that position, including the number there.",
+    "signature": "class Solution:\n    def runningSum(self, nums: list[int]) -> list[int]:",
+    "steps": [
+      "Keep the original order. There is one answer for each input number, so no position is skipped.",
+      "Each answer includes its own number and all numbers before it. A negative number lowers the total; zero leaves it unchanged.",
+      "Stop after the last number and return the whole list of totals, not just the last total."
+    ],
+    "inputs": [
+      "`nums` is a list of 1 to 1000 integers, each from -1000000 to 1000000. Each number is a change in a kitchen tally: positive adds, negative takes away, zero changes nothing."
+    ],
+    "output": "A `list[int]` with one running total per input number, not one final `int`.",
+    "example": {
+      "input": {
+        "nums": [
+          2,
+          -1,
+          3
+        ]
+      },
+      "output": [
+        2,
+        1,
+        4
+      ]
+    },
+    "why": "Start at 0. Add 2 to get 2. Add -1 to get 1. Add 3 to get 4. The returned list is `2, 1, 4`, in that order."
+  },
+  "story": [
+    {
+      "title": "Spices aside, ladle out",
+      "caption": "“Put the spices aside; this tally needs adding, not multiplying.”",
+      "ms": 3000,
+      "drawing": [
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 0,
+            "width": 360,
+            "height": 300,
+            "fill": "#242732"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 0,
+            "width": 360,
+            "height": 14,
+            "fill": "#80613e"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 252,
+            "width": 360,
+            "height": 48,
+            "fill": "#554534"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 248,
+            "width": 360,
+            "height": 4,
+            "fill": "#69472d"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 320,
+            "y": 274,
+            "width": 32,
+            "height": 18,
+            "fill": "#3f3b48"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 316,
+            "y": 270,
+            "width": 40,
+            "height": 5,
+            "fill": "#565263"
+          }
+        },
+        {
+          "tag": "g",
+          "attrs": {},
+          "key": "steam",
+          "children": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 0,
+                "width": 4,
+                "height": 4,
+                "fill": "#7c8595"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 7,
+                "y": -5,
+                "width": 4,
+                "height": 4,
+                "fill": "#646c7c"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 14,
+                "y": 1,
+                "width": 4,
+                "height": 4,
+                "fill": "#7c8595"
+              }
+            }
+          ],
+          "motion": {
+            "from": [
+              324,
+              266
+            ],
+            "to": [
+              324,
+              254
+            ]
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 20,
+            "y": 46,
+            "width": 150,
+            "height": 12,
+            "fill": "#b1824f"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 20,
+            "y": 58,
+            "width": 150,
+            "height": 44,
+            "fill": "#4b3a2b"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 28,
+            "y": 86,
+            "fill": "#a79274",
+            "font-size": 12
+          },
+          "text": "spice jars"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 104,
+            "y": 86,
+            "fill": "#a79274",
+            "font-size": 12
+          },
+          "text": "set aside"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 20,
+            "y": 110,
+            "width": 150,
+            "height": 2,
+            "fill": "#69472d"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 20,
+            "y": 128,
+            "fill": "#b6aec6",
+            "font-size": 10
+          },
+          "text": "this tally is added, not multiplied"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 252,
+            "y": 60,
+            "width": 16,
+            "height": 56,
+            "fill": "#d59c4b"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 242,
+            "y": 112,
+            "width": 36,
+            "height": 14,
+            "fill": "#d59c4b"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 238,
+            "y": 146,
+            "fill": "#f6ce69",
+            "font-size": 10
+          },
+          "text": "tally ladle"
+        },
+        {
+          "tag": "g",
+          "attrs": {
+            "transform": "translate(290 170)"
+          },
+          "key": "pepperpot",
+          "children": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 3,
+                "y": 0,
+                "width": 22,
+                "height": 9,
+                "fill": "#f0ead8"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 9,
+                "width": 28,
+                "height": 5,
+                "fill": "#f0ead8"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 4,
+                "y": 14,
+                "width": 20,
+                "height": 18,
+                "fill": "#edba8e"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 8,
+                "y": 19,
+                "width": 3,
+                "height": 3,
+                "fill": "#26202a"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 20,
+                "y": 19,
+                "width": 3,
+                "height": 3,
+                "fill": "#26202a"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 9,
+                "y": 27,
+                "width": 10,
+                "height": 2,
+                "fill": "#b4785c"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 1,
+                "y": 32,
+                "width": 28,
+                "height": 28,
+                "fill": "#8d4b3f"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 7,
+                "y": 36,
+                "width": 16,
+                "height": 24,
+                "fill": "#efe7d2"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 4,
+                "y": 60,
+                "width": 8,
+                "height": 14,
+                "fill": "#a59275"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 18,
+                "y": 60,
+                "width": 8,
+                "height": 14,
+                "fill": "#a59275"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 29,
+                "y": 38,
+                "width": 9,
+                "height": 4,
+                "fill": "#edba8e"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 36,
+                "y": 30,
+                "width": 4,
+                "height": 14,
+                "fill": "#d59c4b"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 33,
+                "y": 26,
+                "width": 11,
+                "height": 6,
+                "fill": "#d7ad52"
+              }
+            }
+          ]
+        },
+        {
+          "tag": "g",
+          "attrs": {
+            "transform": "translate(240 176)"
+          },
+          "key": "helper",
+          "children": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 4,
+                "y": 0,
+                "width": 20,
+                "height": 7,
+                "fill": "#8f9aa8"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 1,
+                "y": 7,
+                "width": 26,
+                "height": 4,
+                "fill": "#8f9aa8"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 4,
+                "y": 11,
+                "width": 20,
+                "height": 18,
+                "fill": "#edba8e"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 8,
+                "y": 16,
+                "width": 3,
+                "height": 3,
+                "fill": "#26202a"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 20,
+                "y": 16,
+                "width": 3,
+                "height": 3,
+                "fill": "#26202a"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 1,
+                "y": 29,
+                "width": 28,
+                "height": 27,
+                "fill": "#3f5d78"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 4,
+                "y": 56,
+                "width": 8,
+                "height": 14,
+                "fill": "#a59275"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 18,
+                "y": 56,
+                "width": 8,
+                "height": 14,
+                "fill": "#a59275"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 29,
+                "y": 34,
+                "width": 12,
+                "height": 14,
+                "fill": "#895d37"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 31,
+                "y": 36,
+                "width": 8,
+                "height": 10,
+                "fill": "#ebd5a3"
+              }
+            }
+          ]
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 20,
+            "y": 168,
+            "fill": "#f3e9d2",
+            "font-size": 10
+          },
+          "text": "LADLE TALLY · sum"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 18,
+            "y": 176,
+            "width": 150,
+            "height": 54,
+            "fill": "#ebd5a3"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 93,
+            "y": 214,
+            "fill": "#2a1c10",
+            "font-size": 26,
+            "text-anchor": "middle"
+          },
+          "text": "0",
+          "key": "tally"
+        },
+        {
+          "tag": "g",
+          "attrs": {
+            "transform": "translate(0 0)"
+          },
+          "key": "carried-props",
+          "children": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 14,
+                "y": 262,
+                "width": 30,
+                "height": 28,
+                "fill": "#855435"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 18,
+                "y": 266,
+                "width": 22,
+                "height": 20,
+                "fill": "#ebd5a3"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 20,
+                "y": 281,
+                "fill": "#2a1c10",
+                "font-size": 9
+              },
+              "text": "LGR"
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 58,
+                "y": 272,
+                "width": 28,
+                "height": 6,
+                "fill": "#d7ad52"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 50,
+                "y": 264,
+                "width": 11,
+                "height": 18,
+                "fill": "#d7ad52"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 60,
+                "y": 274,
+                "width": 3,
+                "height": 7,
+                "fill": "#d59c4b"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 65,
+                "y": 274,
+                "width": 3,
+                "height": 7,
+                "fill": "#d59c4b"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 70,
+                "y": 274,
+                "width": 3,
+                "height": 7,
+                "fill": "#d59c4b"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 75,
+                "y": 274,
+                "width": 3,
+                "height": 7,
+                "fill": "#d59c4b"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 80,
+                "y": 274,
+                "width": 3,
+                "height": 7,
+                "fill": "#d59c4b"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 85,
+                "y": 274,
+                "width": 3,
+                "height": 7,
+                "fill": "#d59c4b"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 94,
+                "y": 281,
+                "fill": "#f3e9d2",
+                "font-size": 9
+              },
+              "text": "LEDGER + CUBBY KEY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Change cards, empty row",
+      "caption": "Write the total after each change, not only the final total.",
+      "ms": 3500,
+      "drawing": [
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 0,
+            "width": 360,
+            "height": 300,
+            "fill": "#242732"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 0,
+            "width": 360,
+            "height": 14,
+            "fill": "#80613e"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 252,
+            "width": 360,
+            "height": 48,
+            "fill": "#554534"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 248,
+            "width": 360,
+            "height": 4,
+            "fill": "#69472d"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 320,
+            "y": 274,
+            "width": 32,
+            "height": 18,
+            "fill": "#3f3b48"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 316,
+            "y": 270,
+            "width": 40,
+            "height": 5,
+            "fill": "#565263"
+          }
+        },
+        {
+          "tag": "g",
+          "attrs": {},
+          "key": "steam",
+          "children": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 0,
+                "width": 4,
+                "height": 4,
+                "fill": "#7c8595"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 7,
+                "y": -5,
+                "width": 4,
+                "height": 4,
+                "fill": "#646c7c"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 14,
+                "y": 1,
+                "width": 4,
+                "height": 4,
+                "fill": "#7c8595"
+              }
+            }
+          ],
+          "motion": {
+            "from": [
+              324,
+              266
+            ],
+            "to": [
+              324,
+              254
+            ]
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 14,
+            "y": 30,
+            "fill": "#f3e9d2",
+            "font-size": 11
+          },
+          "text": "CHANGE CARDS · add in given order"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 20,
+            "y": 38,
+            "width": 84,
+            "height": 46,
+            "fill": "#dfbf7f"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 62.0,
+            "y": 70,
+            "fill": "#2a1c10",
+            "font-size": 22,
+            "text-anchor": "middle"
+          },
+          "text": "2",
+          "key": "card-0"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 25,
+            "y": 96,
+            "fill": "#d8c7a8",
+            "font-size": 9
+          },
+          "text": "place 0"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 112,
+            "y": 38,
+            "width": 84,
+            "height": 46,
+            "fill": "#dfbf7f"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 154.0,
+            "y": 70,
+            "fill": "#2a1c10",
+            "font-size": 22,
+            "text-anchor": "middle"
+          },
+          "text": "-1",
+          "key": "card-1"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 117,
+            "y": 96,
+            "fill": "#d8c7a8",
+            "font-size": 9
+          },
+          "text": "place 1"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 204,
+            "y": 38,
+            "width": 84,
+            "height": 46,
+            "fill": "#dfbf7f"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 246.0,
+            "y": 70,
+            "fill": "#2a1c10",
+            "font-size": 22,
+            "text-anchor": "middle"
+          },
+          "text": "3",
+          "key": "card-2"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 209,
+            "y": 96,
+            "fill": "#d8c7a8",
+            "font-size": 9
+          },
+          "text": "place 2"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 18,
+            "y": 118,
+            "width": 176,
+            "height": 58,
+            "fill": "#ebd5a3"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 26,
+            "y": 136,
+            "fill": "#2a1c10",
+            "font-size": 10
+          },
+          "text": "LADLE TALLY · sum"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 106,
+            "y": 170,
+            "fill": "#2a1c10",
+            "font-size": 26,
+            "text-anchor": "middle"
+          },
+          "text": "0",
+          "key": "tally"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 214,
+            "y": 128,
+            "width": 14,
+            "height": 38,
+            "fill": "#d59c4b"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 206,
+            "y": 162,
+            "width": 30,
+            "height": 12,
+            "fill": "#d59c4b"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 246,
+            "y": 140,
+            "fill": "#f3e9d2",
+            "font-size": 9
+          },
+          "text": "one ladle,"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 246,
+            "y": 154,
+            "fill": "#f3e9d2",
+            "font-size": 9
+          },
+          "text": "running total"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 14,
+            "y": 196,
+            "fill": "#f3e9d2",
+            "font-size": 11
+          },
+          "text": "ANSWER ROW · one total per card"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 20,
+            "y": 202,
+            "width": 84,
+            "height": 42,
+            "fill": "#3a3542"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 20,
+            "y": 202,
+            "width": 84,
+            "height": 42,
+            "fill": "none",
+            "stroke": "#5d5768",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 28,
+            "y": 230,
+            "fill": "#8d86a0",
+            "font-size": 10
+          },
+          "text": "not yet",
+          "key": "answer-0-empty"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 112,
+            "y": 202,
+            "width": 84,
+            "height": 42,
+            "fill": "#3a3542"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 112,
+            "y": 202,
+            "width": 84,
+            "height": 42,
+            "fill": "none",
+            "stroke": "#5d5768",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 120,
+            "y": 230,
+            "fill": "#8d86a0",
+            "font-size": 10
+          },
+          "text": "not yet",
+          "key": "answer-1-empty"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 204,
+            "y": 202,
+            "width": 84,
+            "height": 42,
+            "fill": "#3a3542"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 204,
+            "y": 202,
+            "width": 84,
+            "height": 42,
+            "fill": "none",
+            "stroke": "#5d5768",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 212,
+            "y": 230,
+            "fill": "#8d86a0",
+            "font-size": 10
+          },
+          "text": "not yet",
+          "key": "answer-2-empty"
+        },
+        {
+          "tag": "g",
+          "attrs": {
+            "transform": "translate(0 0)"
+          },
+          "key": "carried-props",
+          "children": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 14,
+                "y": 262,
+                "width": 30,
+                "height": 28,
+                "fill": "#855435"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 18,
+                "y": 266,
+                "width": 22,
+                "height": 20,
+                "fill": "#ebd5a3"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 20,
+                "y": 281,
+                "fill": "#2a1c10",
+                "font-size": 9
+              },
+              "text": "LGR"
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 58,
+                "y": 272,
+                "width": 28,
+                "height": 6,
+                "fill": "#d7ad52"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 50,
+                "y": 264,
+                "width": 11,
+                "height": 18,
+                "fill": "#d7ad52"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 60,
+                "y": 274,
+                "width": 3,
+                "height": 7,
+                "fill": "#d59c4b"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 65,
+                "y": 274,
+                "width": 3,
+                "height": 7,
+                "fill": "#d59c4b"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 70,
+                "y": 274,
+                "width": 3,
+                "height": 7,
+                "fill": "#d59c4b"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 75,
+                "y": 274,
+                "width": 3,
+                "height": 7,
+                "fill": "#d59c4b"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 80,
+                "y": 274,
+                "width": 3,
+                "height": 7,
+                "fill": "#d59c4b"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 85,
+                "y": 274,
+                "width": 3,
+                "height": 7,
+                "fill": "#d59c4b"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 94,
+                "y": 281,
+                "fill": "#f3e9d2",
+                "font-size": 9
+              },
+              "text": "LEDGER + CUBBY KEY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "This card counts too",
+      "caption": "Include the current number and everything before it, in order.",
+      "ms": 2500,
+      "drawing": [
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 0,
+            "width": 360,
+            "height": 300,
+            "fill": "#242732"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 0,
+            "width": 360,
+            "height": 14,
+            "fill": "#80613e"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 252,
+            "width": 360,
+            "height": 48,
+            "fill": "#554534"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 248,
+            "width": 360,
+            "height": 4,
+            "fill": "#69472d"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 320,
+            "y": 274,
+            "width": 32,
+            "height": 18,
+            "fill": "#3f3b48"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 316,
+            "y": 270,
+            "width": 40,
+            "height": 5,
+            "fill": "#565263"
+          }
+        },
+        {
+          "tag": "g",
+          "attrs": {},
+          "key": "steam",
+          "children": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 0,
+                "width": 4,
+                "height": 4,
+                "fill": "#7c8595"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 7,
+                "y": -5,
+                "width": 4,
+                "height": 4,
+                "fill": "#646c7c"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 14,
+                "y": 1,
+                "width": 4,
+                "height": 4,
+                "fill": "#7c8595"
+              }
+            }
+          ],
+          "motion": {
+            "from": [
+              324,
+              266
+            ],
+            "to": [
+              324,
+              254
+            ]
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 14,
+            "y": 30,
+            "fill": "#f3e9d2",
+            "font-size": 11
+          },
+          "text": "CHANGE CARDS · add in given order"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 20,
+            "y": 38,
+            "width": 84,
+            "height": 46,
+            "fill": "#dfbf7f"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 62.0,
+            "y": 70,
+            "fill": "#2a1c10",
+            "font-size": 22,
+            "text-anchor": "middle"
+          },
+          "text": "2",
+          "key": "card-0"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 25,
+            "y": 96,
+            "fill": "#d8c7a8",
+            "font-size": 9
+          },
+          "text": "place 0"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 18,
+            "y": 36,
+            "width": 88,
+            "height": 50,
+            "fill": "none",
+            "stroke": "#f6ce69",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 112,
+            "y": 38,
+            "width": 84,
+            "height": 46,
+            "fill": "#dfbf7f"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 154.0,
+            "y": 70,
+            "fill": "#2a1c10",
+            "font-size": 22,
+            "text-anchor": "middle"
+          },
+          "text": "-1",
+          "key": "card-1"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 117,
+            "y": 96,
+            "fill": "#d8c7a8",
+            "font-size": 9
+          },
+          "text": "place 1"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 204,
+            "y": 38,
+            "width": 84,
+            "height": 46,
+            "fill": "#dfbf7f"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 246.0,
+            "y": 70,
+            "fill": "#2a1c10",
+            "font-size": 22,
+            "text-anchor": "middle"
+          },
+          "text": "3",
+          "key": "card-2"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 209,
+            "y": 96,
+            "fill": "#d8c7a8",
+            "font-size": 9
+          },
+          "text": "place 2"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 18,
+            "y": 118,
+            "width": 176,
+            "height": 58,
+            "fill": "#ebd5a3"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 26,
+            "y": 136,
+            "fill": "#2a1c10",
+            "font-size": 10
+          },
+          "text": "LADLE TALLY · sum"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 106,
+            "y": 170,
+            "fill": "#2a1c10",
+            "font-size": 26,
+            "text-anchor": "middle"
+          },
+          "text": "0",
+          "key": "tally"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 214,
+            "y": 128,
+            "width": 14,
+            "height": 38,
+            "fill": "#d59c4b"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 206,
+            "y": 162,
+            "width": 30,
+            "height": 12,
+            "fill": "#d59c4b"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 246,
+            "y": 140,
+            "fill": "#f3e9d2",
+            "font-size": 9
+          },
+          "text": "one ladle,"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 246,
+            "y": 154,
+            "fill": "#f3e9d2",
+            "font-size": 9
+          },
+          "text": "running total"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 14,
+            "y": 196,
+            "fill": "#f3e9d2",
+            "font-size": 11
+          },
+          "text": "ANSWER ROW · one total per card"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 20,
+            "y": 202,
+            "width": 84,
+            "height": 42,
+            "fill": "#3a3542"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 20,
+            "y": 202,
+            "width": 84,
+            "height": 42,
+            "fill": "none",
+            "stroke": "#5d5768",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 28,
+            "y": 230,
+            "fill": "#8d86a0",
+            "font-size": 10
+          },
+          "text": "not yet",
+          "key": "answer-0-empty"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 112,
+            "y": 202,
+            "width": 84,
+            "height": 42,
+            "fill": "#3a3542"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 112,
+            "y": 202,
+            "width": 84,
+            "height": 42,
+            "fill": "none",
+            "stroke": "#5d5768",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 120,
+            "y": 230,
+            "fill": "#8d86a0",
+            "font-size": 10
+          },
+          "text": "not yet",
+          "key": "answer-1-empty"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 204,
+            "y": 202,
+            "width": 84,
+            "height": 42,
+            "fill": "#3a3542"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 204,
+            "y": 202,
+            "width": 84,
+            "height": 42,
+            "fill": "none",
+            "stroke": "#5d5768",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 212,
+            "y": 230,
+            "fill": "#8d86a0",
+            "font-size": 10
+          },
+          "text": "not yet",
+          "key": "answer-2-empty"
+        },
+        {
+          "tag": "g",
+          "attrs": {
+            "transform": "translate(0 0)"
+          },
+          "key": "carried-props",
+          "children": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 14,
+                "y": 262,
+                "width": 30,
+                "height": 28,
+                "fill": "#855435"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 18,
+                "y": 266,
+                "width": 22,
+                "height": 20,
+                "fill": "#ebd5a3"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 20,
+                "y": 281,
+                "fill": "#2a1c10",
+                "font-size": 9
+              },
+              "text": "LGR"
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 58,
+                "y": 272,
+                "width": 28,
+                "height": 6,
+                "fill": "#d7ad52"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 50,
+                "y": 264,
+                "width": 11,
+                "height": 18,
+                "fill": "#d7ad52"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 60,
+                "y": 274,
+                "width": 3,
+                "height": 7,
+                "fill": "#d59c4b"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 65,
+                "y": 274,
+                "width": 3,
+                "height": 7,
+                "fill": "#d59c4b"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 70,
+                "y": 274,
+                "width": 3,
+                "height": 7,
+                "fill": "#d59c4b"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 75,
+                "y": 274,
+                "width": 3,
+                "height": 7,
+                "fill": "#d59c4b"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 80,
+                "y": 274,
+                "width": 3,
+                "height": 7,
+                "fill": "#d59c4b"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 85,
+                "y": 274,
+                "width": 3,
+                "height": 7,
+                "fill": "#d59c4b"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 94,
+                "y": 281,
+                "fill": "#f3e9d2",
+                "font-size": 9
+              },
+              "text": "LEDGER + CUBBY KEY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The end of the row",
+      "caption": "Stop after the last change; return one total per card.",
+      "ms": 3000,
+      "drawing": [
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 0,
+            "width": 360,
+            "height": 300,
+            "fill": "#242732"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 0,
+            "width": 360,
+            "height": 14,
+            "fill": "#80613e"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 252,
+            "width": 360,
+            "height": 48,
+            "fill": "#554534"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 248,
+            "width": 360,
+            "height": 4,
+            "fill": "#69472d"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 320,
+            "y": 274,
+            "width": 32,
+            "height": 18,
+            "fill": "#3f3b48"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 316,
+            "y": 270,
+            "width": 40,
+            "height": 5,
+            "fill": "#565263"
+          }
+        },
+        {
+          "tag": "g",
+          "attrs": {},
+          "key": "steam",
+          "children": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 0,
+                "width": 4,
+                "height": 4,
+                "fill": "#7c8595"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 7,
+                "y": -5,
+                "width": 4,
+                "height": 4,
+                "fill": "#646c7c"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 14,
+                "y": 1,
+                "width": 4,
+                "height": 4,
+                "fill": "#7c8595"
+              }
+            }
+          ],
+          "motion": {
+            "from": [
+              324,
+              266
+            ],
+            "to": [
+              324,
+              254
+            ]
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 14,
+            "y": 30,
+            "fill": "#f3e9d2",
+            "font-size": 11
+          },
+          "text": "CHANGE CARDS · add in given order"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 20,
+            "y": 38,
+            "width": 84,
+            "height": 46,
+            "fill": "#dfbf7f"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 62.0,
+            "y": 70,
+            "fill": "#2a1c10",
+            "font-size": 22,
+            "text-anchor": "middle"
+          },
+          "text": "2",
+          "key": "card-0"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 25,
+            "y": 96,
+            "fill": "#d8c7a8",
+            "font-size": 9
+          },
+          "text": "place 0"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 112,
+            "y": 38,
+            "width": 84,
+            "height": 46,
+            "fill": "#dfbf7f"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 154.0,
+            "y": 70,
+            "fill": "#2a1c10",
+            "font-size": 22,
+            "text-anchor": "middle"
+          },
+          "text": "-1",
+          "key": "card-1"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 117,
+            "y": 96,
+            "fill": "#d8c7a8",
+            "font-size": 9
+          },
+          "text": "place 1"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 204,
+            "y": 38,
+            "width": 84,
+            "height": 46,
+            "fill": "#dfbf7f"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 246.0,
+            "y": 70,
+            "fill": "#2a1c10",
+            "font-size": 22,
+            "text-anchor": "middle"
+          },
+          "text": "3",
+          "key": "card-2"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 209,
+            "y": 96,
+            "fill": "#d8c7a8",
+            "font-size": 9
+          },
+          "text": "place 2"
+        },
+        {
+          "tag": "g",
+          "attrs": {},
+          "key": "pointer",
+          "children": [
+            {
+              "tag": "path",
+              "attrs": {
+                "d": "M-7 8 L0 0 L7 8",
+                "fill": "none",
+                "stroke": "#f6ce69",
+                "stroke-width": 3
+              }
+            }
+          ],
+          "motion": {
+            "from": [
+              246.0,
+              104
+            ],
+            "to": [
+              246.0,
+              104
+            ]
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 18,
+            "y": 118,
+            "width": 176,
+            "height": 58,
+            "fill": "#ebd5a3"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 26,
+            "y": 136,
+            "fill": "#2a1c10",
+            "font-size": 10
+          },
+          "text": "LADLE TALLY · sum"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 106,
+            "y": 170,
+            "fill": "#2a1c10",
+            "font-size": 26,
+            "text-anchor": "middle"
+          },
+          "text": "4",
+          "key": "tally"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 214,
+            "y": 128,
+            "width": 14,
+            "height": 38,
+            "fill": "#d59c4b"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 206,
+            "y": 162,
+            "width": 30,
+            "height": 12,
+            "fill": "#d59c4b"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 242,
+            "y": 118,
+            "width": 100,
+            "height": 44,
+            "fill": "#1c1f28"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 242,
+            "y": 118,
+            "width": 100,
+            "height": 44,
+            "fill": "none",
+            "stroke": "#4b5566",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 246,
+            "y": 140,
+            "fill": "#9aa3b4",
+            "font-size": 9
+          },
+          "text": "last card,"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 246,
+            "y": 154,
+            "fill": "#9aa3b4",
+            "font-size": 9
+          },
+          "text": "then stop"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 14,
+            "y": 196,
+            "fill": "#f3e9d2",
+            "font-size": 11
+          },
+          "text": "ANSWER ROW · one total per card"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 20,
+            "y": 202,
+            "width": 84,
+            "height": 42,
+            "fill": "#3a3542"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 20,
+            "y": 202,
+            "width": 84,
+            "height": 42,
+            "fill": "none",
+            "stroke": "#5d5768",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 28,
+            "y": 230,
+            "fill": "#8d86a0",
+            "font-size": 10
+          },
+          "text": "not yet",
+          "key": "answer-0-empty"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 112,
+            "y": 202,
+            "width": 84,
+            "height": 42,
+            "fill": "#3a3542"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 112,
+            "y": 202,
+            "width": 84,
+            "height": 42,
+            "fill": "none",
+            "stroke": "#5d5768",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 120,
+            "y": 230,
+            "fill": "#8d86a0",
+            "font-size": 10
+          },
+          "text": "not yet",
+          "key": "answer-1-empty"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 204,
+            "y": 202,
+            "width": 84,
+            "height": 42,
+            "fill": "#3a3542"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 204,
+            "y": 202,
+            "width": 84,
+            "height": 42,
+            "fill": "none",
+            "stroke": "#5d5768",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 212,
+            "y": 230,
+            "fill": "#8d86a0",
+            "font-size": 10
+          },
+          "text": "not yet",
+          "key": "answer-2-empty"
+        },
+        {
+          "tag": "g",
+          "attrs": {
+            "transform": "translate(0 0)"
+          },
+          "key": "carried-props",
+          "children": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 14,
+                "y": 262,
+                "width": 30,
+                "height": 28,
+                "fill": "#855435"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 18,
+                "y": 266,
+                "width": 22,
+                "height": 20,
+                "fill": "#ebd5a3"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 20,
+                "y": 281,
+                "fill": "#2a1c10",
+                "font-size": 9
+              },
+              "text": "LGR"
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 58,
+                "y": 272,
+                "width": 28,
+                "height": 6,
+                "fill": "#d7ad52"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 50,
+                "y": 264,
+                "width": 11,
+                "height": 18,
+                "fill": "#d7ad52"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 60,
+                "y": 274,
+                "width": 3,
+                "height": 7,
+                "fill": "#d59c4b"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 65,
+                "y": 274,
+                "width": 3,
+                "height": 7,
+                "fill": "#d59c4b"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 70,
+                "y": 274,
+                "width": 3,
+                "height": 7,
+                "fill": "#d59c4b"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 75,
+                "y": 274,
+                "width": 3,
+                "height": 7,
+                "fill": "#d59c4b"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 80,
+                "y": 274,
+                "width": 3,
+                "height": 7,
+                "fill": "#d59c4b"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 85,
+                "y": 274,
+                "width": 3,
+                "height": 7,
+                "fill": "#d59c4b"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 94,
+                "y": 281,
+                "fill": "#f3e9d2",
+                "font-size": 9
+              },
+              "text": "LEDGER + CUBBY KEY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Totals 2, 1, 4",
+      "caption": "The returned totals are 2, 1, 4.",
+      "ms": 3500,
+      "drawing": [
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 0,
+            "width": 360,
+            "height": 300,
+            "fill": "#242732"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 0,
+            "width": 360,
+            "height": 14,
+            "fill": "#80613e"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 252,
+            "width": 360,
+            "height": 48,
+            "fill": "#554534"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 248,
+            "width": 360,
+            "height": 4,
+            "fill": "#69472d"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 320,
+            "y": 274,
+            "width": 32,
+            "height": 18,
+            "fill": "#3f3b48"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 316,
+            "y": 270,
+            "width": 40,
+            "height": 5,
+            "fill": "#565263"
+          }
+        },
+        {
+          "tag": "g",
+          "attrs": {},
+          "key": "steam",
+          "children": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 0,
+                "width": 4,
+                "height": 4,
+                "fill": "#7c8595"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 7,
+                "y": -5,
+                "width": 4,
+                "height": 4,
+                "fill": "#646c7c"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 14,
+                "y": 1,
+                "width": 4,
+                "height": 4,
+                "fill": "#7c8595"
+              }
+            }
+          ],
+          "motion": {
+            "from": [
+              324,
+              266
+            ],
+            "to": [
+              324,
+              254
+            ]
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 14,
+            "y": 30,
+            "fill": "#f3e9d2",
+            "font-size": 11
+          },
+          "text": "CHANGE CARDS · add in given order"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 20,
+            "y": 38,
+            "width": 84,
+            "height": 46,
+            "fill": "#dfbf7f"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 62.0,
+            "y": 70,
+            "fill": "#2a1c10",
+            "font-size": 22,
+            "text-anchor": "middle"
+          },
+          "text": "2",
+          "key": "card-0"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 25,
+            "y": 96,
+            "fill": "#d8c7a8",
+            "font-size": 9
+          },
+          "text": "place 0"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 112,
+            "y": 38,
+            "width": 84,
+            "height": 46,
+            "fill": "#dfbf7f"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 154.0,
+            "y": 70,
+            "fill": "#2a1c10",
+            "font-size": 22,
+            "text-anchor": "middle"
+          },
+          "text": "-1",
+          "key": "card-1"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 117,
+            "y": 96,
+            "fill": "#d8c7a8",
+            "font-size": 9
+          },
+          "text": "place 1"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 204,
+            "y": 38,
+            "width": 84,
+            "height": 46,
+            "fill": "#dfbf7f"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 246.0,
+            "y": 70,
+            "fill": "#2a1c10",
+            "font-size": 22,
+            "text-anchor": "middle"
+          },
+          "text": "3",
+          "key": "card-2"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 209,
+            "y": 96,
+            "fill": "#d8c7a8",
+            "font-size": 9
+          },
+          "text": "place 2"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 18,
+            "y": 118,
+            "width": 176,
+            "height": 58,
+            "fill": "#ebd5a3"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 26,
+            "y": 136,
+            "fill": "#2a1c10",
+            "font-size": 10
+          },
+          "text": "LADLE TALLY · sum"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 106,
+            "y": 170,
+            "fill": "#2a1c10",
+            "font-size": 26,
+            "text-anchor": "middle"
+          },
+          "text": "4",
+          "key": "tally"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 214,
+            "y": 128,
+            "width": 14,
+            "height": 38,
+            "fill": "#d59c4b"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 206,
+            "y": 162,
+            "width": 30,
+            "height": 12,
+            "fill": "#d59c4b"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 246,
+            "y": 140,
+            "fill": "#f3e9d2",
+            "font-size": 9
+          },
+          "text": "one ladle,"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 246,
+            "y": 154,
+            "fill": "#f3e9d2",
+            "font-size": 9
+          },
+          "text": "running total"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 14,
+            "y": 196,
+            "fill": "#f3e9d2",
+            "font-size": 11
+          },
+          "text": "ANSWER ROW · one total per card"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 20,
+            "y": 202,
+            "width": 84,
+            "height": 42,
+            "fill": "#ebd5a3"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 62.0,
+            "y": 232,
+            "fill": "#2a1c10",
+            "font-size": 22,
+            "text-anchor": "middle"
+          },
+          "text": "2",
+          "key": "answer-0"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 112,
+            "y": 202,
+            "width": 84,
+            "height": 42,
+            "fill": "#ebd5a3"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 154.0,
+            "y": 232,
+            "fill": "#2a1c10",
+            "font-size": 22,
+            "text-anchor": "middle"
+          },
+          "text": "1",
+          "key": "answer-1"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 204,
+            "y": 202,
+            "width": 84,
+            "height": 42,
+            "fill": "#ebd5a3"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 246.0,
+            "y": 232,
+            "fill": "#2a1c10",
+            "font-size": 22,
+            "text-anchor": "middle"
+          },
+          "text": "4",
+          "key": "answer-2"
+        },
+        {
+          "tag": "g",
+          "attrs": {
+            "transform": "translate(0 0)"
+          },
+          "key": "carried-props",
+          "children": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 14,
+                "y": 262,
+                "width": 30,
+                "height": 28,
+                "fill": "#855435"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 18,
+                "y": 266,
+                "width": 22,
+                "height": 20,
+                "fill": "#ebd5a3"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 20,
+                "y": 281,
+                "fill": "#2a1c10",
+                "font-size": 9
+              },
+              "text": "LGR"
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 58,
+                "y": 272,
+                "width": 28,
+                "height": 6,
+                "fill": "#d7ad52"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 50,
+                "y": 264,
+                "width": 11,
+                "height": 18,
+                "fill": "#d7ad52"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 60,
+                "y": 274,
+                "width": 3,
+                "height": 7,
+                "fill": "#d59c4b"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 65,
+                "y": 274,
+                "width": 3,
+                "height": 7,
+                "fill": "#d59c4b"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 70,
+                "y": 274,
+                "width": 3,
+                "height": 7,
+                "fill": "#d59c4b"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 75,
+                "y": 274,
+                "width": 3,
+                "height": 7,
+                "fill": "#d59c4b"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 80,
+                "y": 274,
+                "width": 3,
+                "height": 7,
+                "fill": "#d59c4b"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 85,
+                "y": 274,
+                "width": 3,
+                "height": 7,
+                "fill": "#d59c4b"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 94,
+                "y": 281,
+                "fill": "#f3e9d2",
+                "font-size": 9
+              },
+              "text": "LEDGER + CUBBY KEY"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Your turn",
+      "caption": "“Write `runningSum`; keep every total, not just the one you fancy.”",
+      "ms": 4000,
+      "drawing": [
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 0,
+            "width": 360,
+            "height": 300,
+            "fill": "#242732"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 0,
+            "width": 360,
+            "height": 14,
+            "fill": "#80613e"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 252,
+            "width": 360,
+            "height": 48,
+            "fill": "#554534"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 0,
+            "y": 248,
+            "width": 360,
+            "height": 4,
+            "fill": "#69472d"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 320,
+            "y": 274,
+            "width": 32,
+            "height": 18,
+            "fill": "#3f3b48"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 316,
+            "y": 270,
+            "width": 40,
+            "height": 5,
+            "fill": "#565263"
+          }
+        },
+        {
+          "tag": "g",
+          "attrs": {},
+          "key": "steam",
+          "children": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 0,
+                "y": 0,
+                "width": 4,
+                "height": 4,
+                "fill": "#7c8595"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 7,
+                "y": -5,
+                "width": 4,
+                "height": 4,
+                "fill": "#646c7c"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 14,
+                "y": 1,
+                "width": 4,
+                "height": 4,
+                "fill": "#7c8595"
+              }
+            }
+          ],
+          "motion": {
+            "from": [
+              324,
+              266
+            ],
+            "to": [
+              324,
+              254
+            ]
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 14,
+            "y": 30,
+            "fill": "#f3e9d2",
+            "font-size": 11
+          },
+          "text": "CHANGE CARDS · add in given order"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 20,
+            "y": 38,
+            "width": 84,
+            "height": 46,
+            "fill": "#dfbf7f"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 62.0,
+            "y": 70,
+            "fill": "#2a1c10",
+            "font-size": 22,
+            "text-anchor": "middle"
+          },
+          "text": "2",
+          "key": "card-0"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 25,
+            "y": 96,
+            "fill": "#d8c7a8",
+            "font-size": 9
+          },
+          "text": "place 0"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 112,
+            "y": 38,
+            "width": 84,
+            "height": 46,
+            "fill": "#dfbf7f"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 154.0,
+            "y": 70,
+            "fill": "#2a1c10",
+            "font-size": 22,
+            "text-anchor": "middle"
+          },
+          "text": "-1",
+          "key": "card-1"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 117,
+            "y": 96,
+            "fill": "#d8c7a8",
+            "font-size": 9
+          },
+          "text": "place 1"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 204,
+            "y": 38,
+            "width": 84,
+            "height": 46,
+            "fill": "#dfbf7f"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 246.0,
+            "y": 70,
+            "fill": "#2a1c10",
+            "font-size": 22,
+            "text-anchor": "middle"
+          },
+          "text": "3",
+          "key": "card-2"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 209,
+            "y": 96,
+            "fill": "#d8c7a8",
+            "font-size": 9
+          },
+          "text": "place 2"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 18,
+            "y": 118,
+            "width": 176,
+            "height": 58,
+            "fill": "#ebd5a3"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 26,
+            "y": 136,
+            "fill": "#2a1c10",
+            "font-size": 10
+          },
+          "text": "LADLE TALLY · sum"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 106,
+            "y": 170,
+            "fill": "#2a1c10",
+            "font-size": 26,
+            "text-anchor": "middle"
+          },
+          "text": "4",
+          "key": "tally"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 214,
+            "y": 128,
+            "width": 14,
+            "height": 38,
+            "fill": "#d59c4b"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 206,
+            "y": 162,
+            "width": 30,
+            "height": 12,
+            "fill": "#d59c4b"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 242,
+            "y": 118,
+            "width": 100,
+            "height": 44,
+            "fill": "#1c1f28"
+          }
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 242,
+            "y": 118,
+            "width": 100,
+            "height": 44,
+            "fill": "none",
+            "stroke": "#4b5566",
+            "stroke-width": 2
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 246,
+            "y": 140,
+            "fill": "#9aa3b4",
+            "font-size": 9
+          },
+          "text": "editor: empty"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 246,
+            "y": 154,
+            "fill": "#9aa3b4",
+            "font-size": 9
+          },
+          "text": "write runningSum"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 14,
+            "y": 196,
+            "fill": "#f3e9d2",
+            "font-size": 11
+          },
+          "text": "ANSWER ROW · one total per card"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 20,
+            "y": 202,
+            "width": 84,
+            "height": 42,
+            "fill": "#ebd5a3"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 62.0,
+            "y": 232,
+            "fill": "#2a1c10",
+            "font-size": 22,
+            "text-anchor": "middle"
+          },
+          "text": "2",
+          "key": "answer-0"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 112,
+            "y": 202,
+            "width": 84,
+            "height": 42,
+            "fill": "#ebd5a3"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 154.0,
+            "y": 232,
+            "fill": "#2a1c10",
+            "font-size": 22,
+            "text-anchor": "middle"
+          },
+          "text": "1",
+          "key": "answer-1"
+        },
+        {
+          "tag": "rect",
+          "attrs": {
+            "x": 204,
+            "y": 202,
+            "width": 84,
+            "height": 42,
+            "fill": "#ebd5a3"
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 246.0,
+            "y": 232,
+            "fill": "#2a1c10",
+            "font-size": 22,
+            "text-anchor": "middle"
+          },
+          "text": "4",
+          "key": "answer-2"
+        },
+        {
+          "tag": "g",
+          "attrs": {
+            "transform": "translate(0 0)"
+          },
+          "key": "carried-props",
+          "children": [
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 14,
+                "y": 262,
+                "width": 30,
+                "height": 28,
+                "fill": "#855435"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 18,
+                "y": 266,
+                "width": 22,
+                "height": 20,
+                "fill": "#ebd5a3"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 20,
+                "y": 281,
+                "fill": "#2a1c10",
+                "font-size": 9
+              },
+              "text": "LGR"
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 58,
+                "y": 272,
+                "width": 28,
+                "height": 6,
+                "fill": "#d7ad52"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 50,
+                "y": 264,
+                "width": 11,
+                "height": 18,
+                "fill": "#d7ad52"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 60,
+                "y": 274,
+                "width": 3,
+                "height": 7,
+                "fill": "#d59c4b"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 65,
+                "y": 274,
+                "width": 3,
+                "height": 7,
+                "fill": "#d59c4b"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 70,
+                "y": 274,
+                "width": 3,
+                "height": 7,
+                "fill": "#d59c4b"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 75,
+                "y": 274,
+                "width": 3,
+                "height": 7,
+                "fill": "#d59c4b"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 80,
+                "y": 274,
+                "width": 3,
+                "height": 7,
+                "fill": "#d59c4b"
+              }
+            },
+            {
+              "tag": "rect",
+              "attrs": {
+                "x": 85,
+                "y": 274,
+                "width": 3,
+                "height": 7,
+                "fill": "#d59c4b"
+              }
+            },
+            {
+              "tag": "text",
+              "attrs": {
+                "x": 94,
+                "y": 281,
+                "fill": "#f3e9d2",
+                "font-size": 9
+              },
+              "text": "LEDGER + CUBBY KEY"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "worked": {
+    "input": {
+      "nums": [
+        2,
+        -1,
+        3
+      ]
+    },
+    "expected": [
+      2,
+      1,
+      4
+    ],
+    "frames": [
+      {
+        "title": "Empty tally",
+        "caption": "Start with no counted change.",
+        "ms": 5200,
+        "drawing": [
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 0,
+              "width": 360,
+              "height": 300,
+              "fill": "#242732"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 0,
+              "width": 360,
+              "height": 14,
+              "fill": "#80613e"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 252,
+              "width": 360,
+              "height": 48,
+              "fill": "#554534"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 248,
+              "width": 360,
+              "height": 4,
+              "fill": "#69472d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 320,
+              "y": 274,
+              "width": 32,
+              "height": 18,
+              "fill": "#3f3b48"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 316,
+              "y": 270,
+              "width": 40,
+              "height": 5,
+              "fill": "#565263"
+            }
+          },
+          {
+            "tag": "g",
+            "attrs": {},
+            "key": "steam",
+            "children": [
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 0,
+                  "y": 0,
+                  "width": 4,
+                  "height": 4,
+                  "fill": "#7c8595"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 7,
+                  "y": -5,
+                  "width": 4,
+                  "height": 4,
+                  "fill": "#646c7c"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 14,
+                  "y": 1,
+                  "width": 4,
+                  "height": 4,
+                  "fill": "#7c8595"
+                }
+              }
+            ],
+            "motion": {
+              "from": [
+                324,
+                266
+              ],
+              "to": [
+                324,
+                254
+              ]
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 14,
+              "y": 30,
+              "fill": "#f3e9d2",
+              "font-size": 11
+            },
+            "text": "CHANGE CARDS · add in given order"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 20,
+              "y": 38,
+              "width": 84,
+              "height": 46,
+              "fill": "#dfbf7f"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 62.0,
+              "y": 70,
+              "fill": "#2a1c10",
+              "font-size": 22,
+              "text-anchor": "middle"
+            },
+            "text": "2",
+            "key": "card-0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 25,
+              "y": 96,
+              "fill": "#d8c7a8",
+              "font-size": 9
+            },
+            "text": "place 0"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 112,
+              "y": 38,
+              "width": 84,
+              "height": 46,
+              "fill": "#dfbf7f"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 154.0,
+              "y": 70,
+              "fill": "#2a1c10",
+              "font-size": 22,
+              "text-anchor": "middle"
+            },
+            "text": "-1",
+            "key": "card-1"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 117,
+              "y": 96,
+              "fill": "#d8c7a8",
+              "font-size": 9
+            },
+            "text": "place 1"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 204,
+              "y": 38,
+              "width": 84,
+              "height": 46,
+              "fill": "#dfbf7f"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 246.0,
+              "y": 70,
+              "fill": "#2a1c10",
+              "font-size": 22,
+              "text-anchor": "middle"
+            },
+            "text": "3",
+            "key": "card-2"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 209,
+              "y": 96,
+              "fill": "#d8c7a8",
+              "font-size": 9
+            },
+            "text": "place 2"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 18,
+              "y": 118,
+              "width": 176,
+              "height": 58,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 26,
+              "y": 136,
+              "fill": "#2a1c10",
+              "font-size": 10
+            },
+            "text": "LADLE TALLY · sum"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 106,
+              "y": 170,
+              "fill": "#2a1c10",
+              "font-size": 26,
+              "text-anchor": "middle"
+            },
+            "text": "0",
+            "key": "tally"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 214,
+              "y": 128,
+              "width": 14,
+              "height": 38,
+              "fill": "#d59c4b"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 206,
+              "y": 162,
+              "width": 30,
+              "height": 12,
+              "fill": "#d59c4b"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 246,
+              "y": 140,
+              "fill": "#f3e9d2",
+              "font-size": 9
+            },
+            "text": "one ladle,"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 246,
+              "y": 154,
+              "fill": "#f3e9d2",
+              "font-size": 9
+            },
+            "text": "running total"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 14,
+              "y": 196,
+              "fill": "#f3e9d2",
+              "font-size": 11
+            },
+            "text": "ANSWER ROW · one total per card"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 20,
+              "y": 202,
+              "width": 84,
+              "height": 42,
+              "fill": "#3a3542"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 20,
+              "y": 202,
+              "width": 84,
+              "height": 42,
+              "fill": "none",
+              "stroke": "#5d5768",
+              "stroke-width": 2
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 28,
+              "y": 230,
+              "fill": "#8d86a0",
+              "font-size": 10
+            },
+            "text": "not yet",
+            "key": "answer-0-empty"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 112,
+              "y": 202,
+              "width": 84,
+              "height": 42,
+              "fill": "#3a3542"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 112,
+              "y": 202,
+              "width": 84,
+              "height": 42,
+              "fill": "none",
+              "stroke": "#5d5768",
+              "stroke-width": 2
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 120,
+              "y": 230,
+              "fill": "#8d86a0",
+              "font-size": 10
+            },
+            "text": "not yet",
+            "key": "answer-1-empty"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 204,
+              "y": 202,
+              "width": 84,
+              "height": 42,
+              "fill": "#3a3542"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 204,
+              "y": 202,
+              "width": 84,
+              "height": 42,
+              "fill": "none",
+              "stroke": "#5d5768",
+              "stroke-width": 2
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 212,
+              "y": 230,
+              "fill": "#8d86a0",
+              "font-size": 10
+            },
+            "text": "not yet",
+            "key": "answer-2-empty"
+          },
+          {
+            "tag": "g",
+            "attrs": {
+              "transform": "translate(0 0)"
+            },
+            "key": "carried-props",
+            "children": [
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 14,
+                  "y": 262,
+                  "width": 30,
+                  "height": 28,
+                  "fill": "#855435"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 18,
+                  "y": 266,
+                  "width": 22,
+                  "height": 20,
+                  "fill": "#ebd5a3"
+                }
+              },
+              {
+                "tag": "text",
+                "attrs": {
+                  "x": 20,
+                  "y": 281,
+                  "fill": "#2a1c10",
+                  "font-size": 9
+                },
+                "text": "LGR"
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 58,
+                  "y": 272,
+                  "width": 28,
+                  "height": 6,
+                  "fill": "#d7ad52"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 50,
+                  "y": 264,
+                  "width": 11,
+                  "height": 18,
+                  "fill": "#d7ad52"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 60,
+                  "y": 274,
+                  "width": 3,
+                  "height": 7,
+                  "fill": "#d59c4b"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 65,
+                  "y": 274,
+                  "width": 3,
+                  "height": 7,
+                  "fill": "#d59c4b"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 70,
+                  "y": 274,
+                  "width": 3,
+                  "height": 7,
+                  "fill": "#d59c4b"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 75,
+                  "y": 274,
+                  "width": 3,
+                  "height": 7,
+                  "fill": "#d59c4b"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 80,
+                  "y": 274,
+                  "width": 3,
+                  "height": 7,
+                  "fill": "#d59c4b"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 85,
+                  "y": 274,
+                  "width": 3,
+                  "height": 7,
+                  "fill": "#d59c4b"
+                }
+              },
+              {
+                "tag": "text",
+                "attrs": {
+                  "x": 94,
+                  "y": 281,
+                  "fill": "#f3e9d2",
+                  "font-size": 9
+                },
+                "text": "LEDGER + CUBBY KEY"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Add the first change",
+        "caption": "Include this number before writing its total.",
+        "ms": 5200,
+        "drawing": [
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 0,
+              "width": 360,
+              "height": 300,
+              "fill": "#242732"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 0,
+              "width": 360,
+              "height": 14,
+              "fill": "#80613e"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 252,
+              "width": 360,
+              "height": 48,
+              "fill": "#554534"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 248,
+              "width": 360,
+              "height": 4,
+              "fill": "#69472d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 320,
+              "y": 274,
+              "width": 32,
+              "height": 18,
+              "fill": "#3f3b48"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 316,
+              "y": 270,
+              "width": 40,
+              "height": 5,
+              "fill": "#565263"
+            }
+          },
+          {
+            "tag": "g",
+            "attrs": {},
+            "key": "steam",
+            "children": [
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 0,
+                  "y": 0,
+                  "width": 4,
+                  "height": 4,
+                  "fill": "#7c8595"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 7,
+                  "y": -5,
+                  "width": 4,
+                  "height": 4,
+                  "fill": "#646c7c"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 14,
+                  "y": 1,
+                  "width": 4,
+                  "height": 4,
+                  "fill": "#7c8595"
+                }
+              }
+            ],
+            "motion": {
+              "from": [
+                324,
+                266
+              ],
+              "to": [
+                324,
+                254
+              ]
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 14,
+              "y": 30,
+              "fill": "#f3e9d2",
+              "font-size": 11
+            },
+            "text": "CHANGE CARDS · add in given order"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 20,
+              "y": 38,
+              "width": 84,
+              "height": 46,
+              "fill": "#dfbf7f"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 62.0,
+              "y": 70,
+              "fill": "#2a1c10",
+              "font-size": 22,
+              "text-anchor": "middle"
+            },
+            "text": "2",
+            "key": "card-0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 25,
+              "y": 96,
+              "fill": "#d8c7a8",
+              "font-size": 9
+            },
+            "text": "place 0"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 112,
+              "y": 38,
+              "width": 84,
+              "height": 46,
+              "fill": "#dfbf7f"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 154.0,
+              "y": 70,
+              "fill": "#2a1c10",
+              "font-size": 22,
+              "text-anchor": "middle"
+            },
+            "text": "-1",
+            "key": "card-1"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 117,
+              "y": 96,
+              "fill": "#d8c7a8",
+              "font-size": 9
+            },
+            "text": "place 1"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 204,
+              "y": 38,
+              "width": 84,
+              "height": 46,
+              "fill": "#dfbf7f"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 246.0,
+              "y": 70,
+              "fill": "#2a1c10",
+              "font-size": 22,
+              "text-anchor": "middle"
+            },
+            "text": "3",
+            "key": "card-2"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 209,
+              "y": 96,
+              "fill": "#d8c7a8",
+              "font-size": 9
+            },
+            "text": "place 2"
+          },
+          {
+            "tag": "g",
+            "attrs": {},
+            "key": "pointer",
+            "children": [
+              {
+                "tag": "path",
+                "attrs": {
+                  "d": "M-7 8 L0 0 L7 8",
+                  "fill": "none",
+                  "stroke": "#f6ce69",
+                  "stroke-width": 3
+                }
+              }
+            ],
+            "motion": {
+              "from": [
+                62.0,
+                104
+              ],
+              "to": [
+                62.0,
+                104
+              ]
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 18,
+              "y": 118,
+              "width": 176,
+              "height": 58,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 26,
+              "y": 136,
+              "fill": "#2a1c10",
+              "font-size": 10
+            },
+            "text": "LADLE TALLY · sum"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 106,
+              "y": 170,
+              "fill": "#2a1c10",
+              "font-size": 26,
+              "text-anchor": "middle"
+            },
+            "text": "2",
+            "key": "tally"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 214,
+              "y": 128,
+              "width": 14,
+              "height": 38,
+              "fill": "#d59c4b"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 206,
+              "y": 162,
+              "width": 30,
+              "height": 12,
+              "fill": "#d59c4b"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 246,
+              "y": 140,
+              "fill": "#f3e9d2",
+              "font-size": 9
+            },
+            "text": "one ladle,"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 246,
+              "y": 154,
+              "fill": "#f3e9d2",
+              "font-size": 9
+            },
+            "text": "running total"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 14,
+              "y": 196,
+              "fill": "#f3e9d2",
+              "font-size": 11
+            },
+            "text": "ANSWER ROW · one total per card"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 20,
+              "y": 202,
+              "width": 84,
+              "height": 42,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 62.0,
+              "y": 232,
+              "fill": "#2a1c10",
+              "font-size": 22,
+              "text-anchor": "middle"
+            },
+            "text": "2",
+            "key": "answer-0"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 112,
+              "y": 202,
+              "width": 84,
+              "height": 42,
+              "fill": "#3a3542"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 112,
+              "y": 202,
+              "width": 84,
+              "height": 42,
+              "fill": "none",
+              "stroke": "#5d5768",
+              "stroke-width": 2
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 120,
+              "y": 230,
+              "fill": "#8d86a0",
+              "font-size": 10
+            },
+            "text": "not yet",
+            "key": "answer-1-empty"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 204,
+              "y": 202,
+              "width": 84,
+              "height": 42,
+              "fill": "#3a3542"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 204,
+              "y": 202,
+              "width": 84,
+              "height": 42,
+              "fill": "none",
+              "stroke": "#5d5768",
+              "stroke-width": 2
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 212,
+              "y": 230,
+              "fill": "#8d86a0",
+              "font-size": 10
+            },
+            "text": "not yet",
+            "key": "answer-2-empty"
+          },
+          {
+            "tag": "g",
+            "attrs": {
+              "transform": "translate(0 0)"
+            },
+            "key": "carried-props",
+            "children": [
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 14,
+                  "y": 262,
+                  "width": 30,
+                  "height": 28,
+                  "fill": "#855435"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 18,
+                  "y": 266,
+                  "width": 22,
+                  "height": 20,
+                  "fill": "#ebd5a3"
+                }
+              },
+              {
+                "tag": "text",
+                "attrs": {
+                  "x": 20,
+                  "y": 281,
+                  "fill": "#2a1c10",
+                  "font-size": 9
+                },
+                "text": "LGR"
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 58,
+                  "y": 272,
+                  "width": 28,
+                  "height": 6,
+                  "fill": "#d7ad52"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 50,
+                  "y": 264,
+                  "width": 11,
+                  "height": 18,
+                  "fill": "#d7ad52"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 60,
+                  "y": 274,
+                  "width": 3,
+                  "height": 7,
+                  "fill": "#d59c4b"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 65,
+                  "y": 274,
+                  "width": 3,
+                  "height": 7,
+                  "fill": "#d59c4b"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 70,
+                  "y": 274,
+                  "width": 3,
+                  "height": 7,
+                  "fill": "#d59c4b"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 75,
+                  "y": 274,
+                  "width": 3,
+                  "height": 7,
+                  "fill": "#d59c4b"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 80,
+                  "y": 274,
+                  "width": 3,
+                  "height": 7,
+                  "fill": "#d59c4b"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 85,
+                  "y": 274,
+                  "width": 3,
+                  "height": 7,
+                  "fill": "#d59c4b"
+                }
+              },
+              {
+                "tag": "text",
+                "attrs": {
+                  "x": 94,
+                  "y": 281,
+                  "fill": "#f3e9d2",
+                  "font-size": 9
+                },
+                "text": "LEDGER + CUBBY KEY"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Take one away",
+        "caption": "A negative change lowers the tally.",
+        "ms": 5200,
+        "drawing": [
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 0,
+              "width": 360,
+              "height": 300,
+              "fill": "#242732"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 0,
+              "width": 360,
+              "height": 14,
+              "fill": "#80613e"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 252,
+              "width": 360,
+              "height": 48,
+              "fill": "#554534"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 248,
+              "width": 360,
+              "height": 4,
+              "fill": "#69472d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 320,
+              "y": 274,
+              "width": 32,
+              "height": 18,
+              "fill": "#3f3b48"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 316,
+              "y": 270,
+              "width": 40,
+              "height": 5,
+              "fill": "#565263"
+            }
+          },
+          {
+            "tag": "g",
+            "attrs": {},
+            "key": "steam",
+            "children": [
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 0,
+                  "y": 0,
+                  "width": 4,
+                  "height": 4,
+                  "fill": "#7c8595"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 7,
+                  "y": -5,
+                  "width": 4,
+                  "height": 4,
+                  "fill": "#646c7c"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 14,
+                  "y": 1,
+                  "width": 4,
+                  "height": 4,
+                  "fill": "#7c8595"
+                }
+              }
+            ],
+            "motion": {
+              "from": [
+                324,
+                266
+              ],
+              "to": [
+                324,
+                254
+              ]
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 14,
+              "y": 30,
+              "fill": "#f3e9d2",
+              "font-size": 11
+            },
+            "text": "CHANGE CARDS · add in given order"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 20,
+              "y": 38,
+              "width": 84,
+              "height": 46,
+              "fill": "#dfbf7f"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 62.0,
+              "y": 70,
+              "fill": "#2a1c10",
+              "font-size": 22,
+              "text-anchor": "middle"
+            },
+            "text": "2",
+            "key": "card-0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 25,
+              "y": 96,
+              "fill": "#d8c7a8",
+              "font-size": 9
+            },
+            "text": "place 0"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 112,
+              "y": 38,
+              "width": 84,
+              "height": 46,
+              "fill": "#dfbf7f"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 154.0,
+              "y": 70,
+              "fill": "#2a1c10",
+              "font-size": 22,
+              "text-anchor": "middle"
+            },
+            "text": "-1",
+            "key": "card-1"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 117,
+              "y": 96,
+              "fill": "#d8c7a8",
+              "font-size": 9
+            },
+            "text": "place 1"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 204,
+              "y": 38,
+              "width": 84,
+              "height": 46,
+              "fill": "#dfbf7f"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 246.0,
+              "y": 70,
+              "fill": "#2a1c10",
+              "font-size": 22,
+              "text-anchor": "middle"
+            },
+            "text": "3",
+            "key": "card-2"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 209,
+              "y": 96,
+              "fill": "#d8c7a8",
+              "font-size": 9
+            },
+            "text": "place 2"
+          },
+          {
+            "tag": "g",
+            "attrs": {},
+            "key": "pointer",
+            "children": [
+              {
+                "tag": "path",
+                "attrs": {
+                  "d": "M-7 8 L0 0 L7 8",
+                  "fill": "none",
+                  "stroke": "#f6ce69",
+                  "stroke-width": 3
+                }
+              }
+            ],
+            "motion": {
+              "from": [
+                62.0,
+                104
+              ],
+              "to": [
+                154.0,
+                104
+              ]
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 18,
+              "y": 118,
+              "width": 176,
+              "height": 58,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 26,
+              "y": 136,
+              "fill": "#2a1c10",
+              "font-size": 10
+            },
+            "text": "LADLE TALLY · sum"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 106,
+              "y": 170,
+              "fill": "#2a1c10",
+              "font-size": 26,
+              "text-anchor": "middle"
+            },
+            "text": "1",
+            "key": "tally"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 214,
+              "y": 128,
+              "width": 14,
+              "height": 38,
+              "fill": "#d59c4b"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 206,
+              "y": 162,
+              "width": 30,
+              "height": 12,
+              "fill": "#d59c4b"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 246,
+              "y": 140,
+              "fill": "#f3e9d2",
+              "font-size": 9
+            },
+            "text": "one ladle,"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 246,
+              "y": 154,
+              "fill": "#f3e9d2",
+              "font-size": 9
+            },
+            "text": "running total"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 14,
+              "y": 196,
+              "fill": "#f3e9d2",
+              "font-size": 11
+            },
+            "text": "ANSWER ROW · one total per card"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 20,
+              "y": 202,
+              "width": 84,
+              "height": 42,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 62.0,
+              "y": 232,
+              "fill": "#2a1c10",
+              "font-size": 22,
+              "text-anchor": "middle"
+            },
+            "text": "2",
+            "key": "answer-0"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 112,
+              "y": 202,
+              "width": 84,
+              "height": 42,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 154.0,
+              "y": 232,
+              "fill": "#2a1c10",
+              "font-size": 22,
+              "text-anchor": "middle"
+            },
+            "text": "1",
+            "key": "answer-1"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 204,
+              "y": 202,
+              "width": 84,
+              "height": 42,
+              "fill": "#3a3542"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 204,
+              "y": 202,
+              "width": 84,
+              "height": 42,
+              "fill": "none",
+              "stroke": "#5d5768",
+              "stroke-width": 2
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 212,
+              "y": 230,
+              "fill": "#8d86a0",
+              "font-size": 10
+            },
+            "text": "not yet",
+            "key": "answer-2-empty"
+          },
+          {
+            "tag": "g",
+            "attrs": {
+              "transform": "translate(0 0)"
+            },
+            "key": "carried-props",
+            "children": [
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 14,
+                  "y": 262,
+                  "width": 30,
+                  "height": 28,
+                  "fill": "#855435"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 18,
+                  "y": 266,
+                  "width": 22,
+                  "height": 20,
+                  "fill": "#ebd5a3"
+                }
+              },
+              {
+                "tag": "text",
+                "attrs": {
+                  "x": 20,
+                  "y": 281,
+                  "fill": "#2a1c10",
+                  "font-size": 9
+                },
+                "text": "LGR"
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 58,
+                  "y": 272,
+                  "width": 28,
+                  "height": 6,
+                  "fill": "#d7ad52"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 50,
+                  "y": 264,
+                  "width": 11,
+                  "height": 18,
+                  "fill": "#d7ad52"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 60,
+                  "y": 274,
+                  "width": 3,
+                  "height": 7,
+                  "fill": "#d59c4b"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 65,
+                  "y": 274,
+                  "width": 3,
+                  "height": 7,
+                  "fill": "#d59c4b"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 70,
+                  "y": 274,
+                  "width": 3,
+                  "height": 7,
+                  "fill": "#d59c4b"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 75,
+                  "y": 274,
+                  "width": 3,
+                  "height": 7,
+                  "fill": "#d59c4b"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 80,
+                  "y": 274,
+                  "width": 3,
+                  "height": 7,
+                  "fill": "#d59c4b"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 85,
+                  "y": 274,
+                  "width": 3,
+                  "height": 7,
+                  "fill": "#d59c4b"
+                }
+              },
+              {
+                "tag": "text",
+                "attrs": {
+                  "x": 94,
+                  "y": 281,
+                  "fill": "#f3e9d2",
+                  "font-size": 9
+                },
+                "text": "LEDGER + CUBBY KEY"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Add the last change",
+        "caption": "Keep earlier cards: we need every total, not only the newest one.",
+        "ms": 5200,
+        "drawing": [
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 0,
+              "width": 360,
+              "height": 300,
+              "fill": "#242732"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 0,
+              "width": 360,
+              "height": 14,
+              "fill": "#80613e"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 252,
+              "width": 360,
+              "height": 48,
+              "fill": "#554534"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 248,
+              "width": 360,
+              "height": 4,
+              "fill": "#69472d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 320,
+              "y": 274,
+              "width": 32,
+              "height": 18,
+              "fill": "#3f3b48"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 316,
+              "y": 270,
+              "width": 40,
+              "height": 5,
+              "fill": "#565263"
+            }
+          },
+          {
+            "tag": "g",
+            "attrs": {},
+            "key": "steam",
+            "children": [
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 0,
+                  "y": 0,
+                  "width": 4,
+                  "height": 4,
+                  "fill": "#7c8595"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 7,
+                  "y": -5,
+                  "width": 4,
+                  "height": 4,
+                  "fill": "#646c7c"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 14,
+                  "y": 1,
+                  "width": 4,
+                  "height": 4,
+                  "fill": "#7c8595"
+                }
+              }
+            ],
+            "motion": {
+              "from": [
+                324,
+                266
+              ],
+              "to": [
+                324,
+                254
+              ]
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 14,
+              "y": 30,
+              "fill": "#f3e9d2",
+              "font-size": 11
+            },
+            "text": "CHANGE CARDS · add in given order"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 20,
+              "y": 38,
+              "width": 84,
+              "height": 46,
+              "fill": "#dfbf7f"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 62.0,
+              "y": 70,
+              "fill": "#2a1c10",
+              "font-size": 22,
+              "text-anchor": "middle"
+            },
+            "text": "2",
+            "key": "card-0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 25,
+              "y": 96,
+              "fill": "#d8c7a8",
+              "font-size": 9
+            },
+            "text": "place 0"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 112,
+              "y": 38,
+              "width": 84,
+              "height": 46,
+              "fill": "#dfbf7f"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 154.0,
+              "y": 70,
+              "fill": "#2a1c10",
+              "font-size": 22,
+              "text-anchor": "middle"
+            },
+            "text": "-1",
+            "key": "card-1"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 117,
+              "y": 96,
+              "fill": "#d8c7a8",
+              "font-size": 9
+            },
+            "text": "place 1"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 204,
+              "y": 38,
+              "width": 84,
+              "height": 46,
+              "fill": "#dfbf7f"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 246.0,
+              "y": 70,
+              "fill": "#2a1c10",
+              "font-size": 22,
+              "text-anchor": "middle"
+            },
+            "text": "3",
+            "key": "card-2"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 209,
+              "y": 96,
+              "fill": "#d8c7a8",
+              "font-size": 9
+            },
+            "text": "place 2"
+          },
+          {
+            "tag": "g",
+            "attrs": {},
+            "key": "pointer",
+            "children": [
+              {
+                "tag": "path",
+                "attrs": {
+                  "d": "M-7 8 L0 0 L7 8",
+                  "fill": "none",
+                  "stroke": "#f6ce69",
+                  "stroke-width": 3
+                }
+              }
+            ],
+            "motion": {
+              "from": [
+                154.0,
+                104
+              ],
+              "to": [
+                246.0,
+                104
+              ]
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 18,
+              "y": 118,
+              "width": 176,
+              "height": 58,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 26,
+              "y": 136,
+              "fill": "#2a1c10",
+              "font-size": 10
+            },
+            "text": "LADLE TALLY · sum"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 106,
+              "y": 170,
+              "fill": "#2a1c10",
+              "font-size": 26,
+              "text-anchor": "middle"
+            },
+            "text": "4",
+            "key": "tally"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 214,
+              "y": 128,
+              "width": 14,
+              "height": 38,
+              "fill": "#d59c4b"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 206,
+              "y": 162,
+              "width": 30,
+              "height": 12,
+              "fill": "#d59c4b"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 246,
+              "y": 140,
+              "fill": "#f3e9d2",
+              "font-size": 9
+            },
+            "text": "one ladle,"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 246,
+              "y": 154,
+              "fill": "#f3e9d2",
+              "font-size": 9
+            },
+            "text": "running total"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 14,
+              "y": 196,
+              "fill": "#f3e9d2",
+              "font-size": 11
+            },
+            "text": "ANSWER ROW · one total per card"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 20,
+              "y": 202,
+              "width": 84,
+              "height": 42,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 62.0,
+              "y": 232,
+              "fill": "#2a1c10",
+              "font-size": 22,
+              "text-anchor": "middle"
+            },
+            "text": "2",
+            "key": "answer-0"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 112,
+              "y": 202,
+              "width": 84,
+              "height": 42,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 154.0,
+              "y": 232,
+              "fill": "#2a1c10",
+              "font-size": 22,
+              "text-anchor": "middle"
+            },
+            "text": "1",
+            "key": "answer-1"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 204,
+              "y": 202,
+              "width": 84,
+              "height": 42,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 246.0,
+              "y": 232,
+              "fill": "#2a1c10",
+              "font-size": 22,
+              "text-anchor": "middle"
+            },
+            "text": "4",
+            "key": "answer-2"
+          },
+          {
+            "tag": "g",
+            "attrs": {
+              "transform": "translate(0 0)"
+            },
+            "key": "carried-props",
+            "children": [
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 14,
+                  "y": 262,
+                  "width": 30,
+                  "height": 28,
+                  "fill": "#855435"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 18,
+                  "y": 266,
+                  "width": 22,
+                  "height": 20,
+                  "fill": "#ebd5a3"
+                }
+              },
+              {
+                "tag": "text",
+                "attrs": {
+                  "x": 20,
+                  "y": 281,
+                  "fill": "#2a1c10",
+                  "font-size": 9
+                },
+                "text": "LGR"
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 58,
+                  "y": 272,
+                  "width": 28,
+                  "height": 6,
+                  "fill": "#d7ad52"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 50,
+                  "y": 264,
+                  "width": 11,
+                  "height": 18,
+                  "fill": "#d7ad52"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 60,
+                  "y": 274,
+                  "width": 3,
+                  "height": 7,
+                  "fill": "#d59c4b"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 65,
+                  "y": 274,
+                  "width": 3,
+                  "height": 7,
+                  "fill": "#d59c4b"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 70,
+                  "y": 274,
+                  "width": 3,
+                  "height": 7,
+                  "fill": "#d59c4b"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 75,
+                  "y": 274,
+                  "width": 3,
+                  "height": 7,
+                  "fill": "#d59c4b"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 80,
+                  "y": 274,
+                  "width": 3,
+                  "height": 7,
+                  "fill": "#d59c4b"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 85,
+                  "y": 274,
+                  "width": 3,
+                  "height": 7,
+                  "fill": "#d59c4b"
+                }
+              },
+              {
+                "tag": "text",
+                "attrs": {
+                  "x": 94,
+                  "y": 281,
+                  "fill": "#f3e9d2",
+                  "font-size": 9
+                },
+                "text": "LEDGER + CUBBY KEY"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Return the whole row",
+        "caption": "All changes have been counted. Return the list in order.",
+        "ms": 5200,
+        "drawing": [
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 0,
+              "width": 360,
+              "height": 300,
+              "fill": "#242732"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 0,
+              "width": 360,
+              "height": 14,
+              "fill": "#80613e"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 252,
+              "width": 360,
+              "height": 48,
+              "fill": "#554534"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 0,
+              "y": 248,
+              "width": 360,
+              "height": 4,
+              "fill": "#69472d"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 320,
+              "y": 274,
+              "width": 32,
+              "height": 18,
+              "fill": "#3f3b48"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 316,
+              "y": 270,
+              "width": 40,
+              "height": 5,
+              "fill": "#565263"
+            }
+          },
+          {
+            "tag": "g",
+            "attrs": {},
+            "key": "steam",
+            "children": [
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 0,
+                  "y": 0,
+                  "width": 4,
+                  "height": 4,
+                  "fill": "#7c8595"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 7,
+                  "y": -5,
+                  "width": 4,
+                  "height": 4,
+                  "fill": "#646c7c"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 14,
+                  "y": 1,
+                  "width": 4,
+                  "height": 4,
+                  "fill": "#7c8595"
+                }
+              }
+            ],
+            "motion": {
+              "from": [
+                324,
+                266
+              ],
+              "to": [
+                324,
+                254
+              ]
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 14,
+              "y": 30,
+              "fill": "#f3e9d2",
+              "font-size": 11
+            },
+            "text": "CHANGE CARDS · add in given order"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 20,
+              "y": 38,
+              "width": 84,
+              "height": 46,
+              "fill": "#dfbf7f"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 62.0,
+              "y": 70,
+              "fill": "#2a1c10",
+              "font-size": 22,
+              "text-anchor": "middle"
+            },
+            "text": "2",
+            "key": "card-0"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 25,
+              "y": 96,
+              "fill": "#d8c7a8",
+              "font-size": 9
+            },
+            "text": "place 0"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 112,
+              "y": 38,
+              "width": 84,
+              "height": 46,
+              "fill": "#dfbf7f"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 154.0,
+              "y": 70,
+              "fill": "#2a1c10",
+              "font-size": 22,
+              "text-anchor": "middle"
+            },
+            "text": "-1",
+            "key": "card-1"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 117,
+              "y": 96,
+              "fill": "#d8c7a8",
+              "font-size": 9
+            },
+            "text": "place 1"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 204,
+              "y": 38,
+              "width": 84,
+              "height": 46,
+              "fill": "#dfbf7f"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 246.0,
+              "y": 70,
+              "fill": "#2a1c10",
+              "font-size": 22,
+              "text-anchor": "middle"
+            },
+            "text": "3",
+            "key": "card-2"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 209,
+              "y": 96,
+              "fill": "#d8c7a8",
+              "font-size": 9
+            },
+            "text": "place 2"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 18,
+              "y": 118,
+              "width": 176,
+              "height": 58,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 26,
+              "y": 136,
+              "fill": "#2a1c10",
+              "font-size": 10
+            },
+            "text": "LADLE TALLY · sum"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 106,
+              "y": 170,
+              "fill": "#2a1c10",
+              "font-size": 26,
+              "text-anchor": "middle"
+            },
+            "text": "4",
+            "key": "tally"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 214,
+              "y": 128,
+              "width": 14,
+              "height": 38,
+              "fill": "#d59c4b"
+            }
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 206,
+              "y": 162,
+              "width": 30,
+              "height": 12,
+              "fill": "#d59c4b"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 246,
+              "y": 140,
+              "fill": "#f3e9d2",
+              "font-size": 9
+            },
+            "text": "one ladle,"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 246,
+              "y": 154,
+              "fill": "#f3e9d2",
+              "font-size": 9
+            },
+            "text": "running total"
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 14,
+              "y": 196,
+              "fill": "#f3e9d2",
+              "font-size": 11
+            },
+            "text": "ANSWER ROW · one total per card"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 20,
+              "y": 202,
+              "width": 84,
+              "height": 42,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 62.0,
+              "y": 232,
+              "fill": "#2a1c10",
+              "font-size": 22,
+              "text-anchor": "middle"
+            },
+            "text": "2",
+            "key": "answer-0"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 112,
+              "y": 202,
+              "width": 84,
+              "height": 42,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 154.0,
+              "y": 232,
+              "fill": "#2a1c10",
+              "font-size": 22,
+              "text-anchor": "middle"
+            },
+            "text": "1",
+            "key": "answer-1"
+          },
+          {
+            "tag": "rect",
+            "attrs": {
+              "x": 204,
+              "y": 202,
+              "width": 84,
+              "height": 42,
+              "fill": "#ebd5a3"
+            }
+          },
+          {
+            "tag": "text",
+            "attrs": {
+              "x": 246.0,
+              "y": 232,
+              "fill": "#2a1c10",
+              "font-size": 22,
+              "text-anchor": "middle"
+            },
+            "text": "4",
+            "key": "answer-2"
+          },
+          {
+            "tag": "g",
+            "attrs": {
+              "transform": "translate(0 0)"
+            },
+            "key": "carried-props",
+            "children": [
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 14,
+                  "y": 262,
+                  "width": 30,
+                  "height": 28,
+                  "fill": "#855435"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 18,
+                  "y": 266,
+                  "width": 22,
+                  "height": 20,
+                  "fill": "#ebd5a3"
+                }
+              },
+              {
+                "tag": "text",
+                "attrs": {
+                  "x": 20,
+                  "y": 281,
+                  "fill": "#2a1c10",
+                  "font-size": 9
+                },
+                "text": "LGR"
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 58,
+                  "y": 272,
+                  "width": 28,
+                  "height": 6,
+                  "fill": "#d7ad52"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 50,
+                  "y": 264,
+                  "width": 11,
+                  "height": 18,
+                  "fill": "#d7ad52"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 60,
+                  "y": 274,
+                  "width": 3,
+                  "height": 7,
+                  "fill": "#d59c4b"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 65,
+                  "y": 274,
+                  "width": 3,
+                  "height": 7,
+                  "fill": "#d59c4b"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 70,
+                  "y": 274,
+                  "width": 3,
+                  "height": 7,
+                  "fill": "#d59c4b"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 75,
+                  "y": 274,
+                  "width": 3,
+                  "height": 7,
+                  "fill": "#d59c4b"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 80,
+                  "y": 274,
+                  "width": 3,
+                  "height": 7,
+                  "fill": "#d59c4b"
+                }
+              },
+              {
+                "tag": "rect",
+                "attrs": {
+                  "x": 85,
+                  "y": 274,
+                  "width": 3,
+                  "height": 7,
+                  "fill": "#d59c4b"
+                }
+              },
+              {
+                "tag": "text",
+                "attrs": {
+                  "x": 94,
+                  "y": 281,
+                  "fill": "#f3e9d2",
+                  "font-size": 9
+                },
+                "text": "LEDGER + CUBBY KEY"
+              }
+            ]
+          }
+        ],
+        "result": [
+          2,
+          1,
+          4
+        ]
+      }
+    ]
+  },
+  "payoff": {
+    "caption": "Public example cleared: the answer row reads 2, 1, 4. Pepperpot ticks this teaching task in your Errand Ledger.",
+    "drawing": [
+      {
+        "tag": "rect",
+        "attrs": {
+          "x": 0,
+          "y": 0,
+          "width": 360,
+          "height": 130,
+          "fill": "#242732"
+        }
+      },
+      {
+        "tag": "rect",
+        "attrs": {
+          "x": 22,
+          "y": 14,
+          "width": 104,
+          "height": 102,
+          "fill": "#895d37"
+        }
+      },
+      {
+        "tag": "rect",
+        "attrs": {
+          "x": 31,
+          "y": 22,
+          "width": 86,
+          "height": 84,
+          "fill": "#ebd5a3"
+        }
+      },
+      {
+        "tag": "text",
+        "attrs": {
+          "x": 42,
+          "y": 42,
+          "fill": "#2a1c10",
+          "font-size": 12
+        },
+        "text": "LEDGER"
+      },
+      {
+        "tag": "text",
+        "attrs": {
+          "x": 42,
+          "y": 80,
+          "fill": "#28513a",
+          "font-size": 24
+        },
+        "text": "✓",
+        "key": "teaching-tick"
+      },
+      {
+        "tag": "text",
+        "attrs": {
+          "x": 68,
+          "y": 80,
+          "fill": "#2a1c10",
+          "font-size": 16
+        },
+        "text": "1480"
+      },
+      {
+        "tag": "rect",
+        "attrs": {
+          "x": 184,
+          "y": 54,
+          "width": 72,
+          "height": 8,
+          "fill": "#d7ad52"
+        }
+      },
+      {
+        "tag": "rect",
+        "attrs": {
+          "x": 171,
+          "y": 42,
+          "width": 19,
+          "height": 32,
+          "fill": "#d7ad52"
+        }
+      },
+      {
+        "tag": "rect",
+        "attrs": {
+          "x": 187,
+          "y": 56,
+          "width": 7,
+          "height": 9,
+          "fill": "#d59c4b"
+        }
+      },
+      {
+        "tag": "rect",
+        "attrs": {
+          "x": 198,
+          "y": 56,
+          "width": 7,
+          "height": 9,
+          "fill": "#d59c4b"
+        }
+      },
+      {
+        "tag": "rect",
+        "attrs": {
+          "x": 209,
+          "y": 56,
+          "width": 7,
+          "height": 9,
+          "fill": "#d59c4b"
+        }
+      },
+      {
+        "tag": "rect",
+        "attrs": {
+          "x": 220,
+          "y": 56,
+          "width": 7,
+          "height": 9,
+          "fill": "#d59c4b"
+        }
+      },
+      {
+        "tag": "rect",
+        "attrs": {
+          "x": 231,
+          "y": 56,
+          "width": 7,
+          "height": 9,
+          "fill": "#d59c4b"
+        }
+      },
+      {
+        "tag": "rect",
+        "attrs": {
+          "x": 242,
+          "y": 56,
+          "width": 7,
+          "height": 9,
+          "fill": "#d59c4b"
+        }
+      },
+      {
+        "tag": "text",
+        "attrs": {
+          "x": 150,
+          "y": 90,
+          "fill": "#f3e9d2",
+          "font-size": 10
+        },
+        "text": "teaching tick only"
+      },
+      {
+        "tag": "text",
+        "attrs": {
+          "x": 150,
+          "y": 106,
+          "fill": "#f3e9d2",
+          "font-size": 10
+        },
+        "text": "no boss stamp or key plate"
+      },
+      {
+        "tag": "text",
+        "attrs": {
+          "x": 150,
+          "y": 124,
+          "fill": "#b6aec6",
+          "font-size": 9
+        },
+        "text": "30 XP / 10 GOLD configured",
+        "key": "reward-note"
+      }
+    ]
+  },
+  "handoff": {
+    "caption": "Pepperpot: “Totals filed; find where this new row balances, leaving the chosen number out.”",
+    "nextId": "hashbury-pepperpot-724"
+  }
+}

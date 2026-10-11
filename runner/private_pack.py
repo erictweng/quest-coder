@@ -76,6 +76,66 @@ ALLOWED_PACKS: dict[str, frozenset[str]] = {
         "goblin-digits-divide",
         "boss-shrinking-spell",
     }),
+    # Hashbury errand 1 (preview until Eric's playtest; docs/HASHBURY.md).
+    "hashbury-bramble": frozenset({
+        "hashbury-bramble-771",
+        "hashbury-bramble-1832",
+        "hashbury-bramble-2351",
+        "boss-bramble-217",
+    }),
+    # Hashbury errand 2 (preview until Eric's playtest; docs/HASHBURY.md).
+    "hashbury-fizzwick": frozenset({
+        "hashbury-fizzwick-1941",
+        "hashbury-fizzwick-387",
+        "hashbury-fizzwick-383",
+        "boss-fizzwick-242",
+    }),
+    # Hashbury errand 3 (preview until Eric's playtest; docs/HASHBURY.md).
+    "hashbury-pennywhistle": frozenset({
+        "hashbury-pennywhistle-1512",
+        "hashbury-pennywhistle-2006",
+        "hashbury-pennywhistle-219",
+        "boss-pennywhistle-1",
+    }),
+    # Hashbury errand 4 (preview until Eric's playtest; docs/HASHBURY.md).
+    "hashbury-quill": frozenset({
+        "hashbury-quill-2273",
+        "hashbury-quill-1282",
+        "boss-quill-49",
+    }),
+    # Hashbury errand 5 (preview until Eric's playtest; docs/HASHBURY.md).
+    "hashbury-marta": frozenset({
+        "hashbury-marta-169",
+        "hashbury-marta-1051",
+        "hashbury-marta-1207",
+        "boss-marta-347",
+    }),
+    # Hashbury errand 6 (preview until Eric's playtest; docs/HASHBURY.md).
+    "hashbury-coo": frozenset({
+        "hashbury-coo-1678",
+        "hashbury-coo-1309",
+        "boss-coo-271",
+    }),
+    # Hashbury errand 7 (preview until Eric's playtest; docs/HASHBURY.md).
+    "hashbury-pepperpot": frozenset({
+        "hashbury-pepperpot-1822",
+        "hashbury-pepperpot-1480",
+        "hashbury-pepperpot-724",
+        "boss-pepperpot-238",
+    }),
+    # Hashbury errand 8 (preview until Eric's playtest; docs/HASHBURY.md).
+    "hashbury-rosalind": frozenset({
+        "hashbury-rosalind-867",
+        "hashbury-rosalind-566",
+        "hashbury-rosalind-2133",
+        "boss-rosalind-36",
+    }),
+    # Hashbury errand 9 (preview until Eric's playtest; docs/HASHBURY.md).
+    "hashbury-ned": frozenset({
+        "hashbury-ned-485",
+        "hashbury-ned-268",
+        "boss-ned-128",
+    }),
 }
 
 
