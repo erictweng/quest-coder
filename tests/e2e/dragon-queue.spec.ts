@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "./fixtures";
+import { expect, test, type Page, expectWorkedExampleBeforeRun, skipIntroAndStory, submitPassing } from "./fixtures";
 import { readFileSync } from "node:fs";
 
 /** Marigold's Queue (the Picky Dragon's replay scene): preview before the first Run, then the real replay pouch by pouch. */
@@ -14,15 +14,13 @@ async function signIn(page: Page, name: string) {
 }
 
 async function closeIntro(page: Page) {
-  const close = page.getByRole("button", { name: "Close boss intro" });
-  if (await close.isVisible({ timeout: 2_000 }).catch(() => false)) await close.click();
+  await skipIntroAndStory(page);
 }
 
 async function clearQuests(page: Page) {
   // The Picky Dragon is questline 1: open from the start; the boss needs its four quests.
   for (const item of dragon.quests) {
-    const response = await page.request.post("/api/run", { data: { source: item.solution.code, packSlug: dragon.slug, challengeId: item.id, mode: "submit" } });
-    expect((await response.json()).passed, item.id).toBe(true);
+    await submitPassing(page, dragon.slug, item);
   }
 }
 
@@ -43,12 +41,8 @@ test("the boss previews the example queue, then counts it pouch by pouch; her ey
   await page.goto(`/?quest=${dragon.boss.id}`);
   await closeIntro(page);
 
-  // Preview: the example's 4 chests, nothing counted, no answer given away.
-  const preview = page.getByTestId("dragon-queue");
-  await expect(preview).toHaveAttribute("data-kind", "preview");
-  await expect(preview).toHaveAttribute("aria-label", /Example queue: 4 chests.*none counted yet/);
-  await expect(preview.getByTestId("dq-row")).toHaveCount(4);
-  await expect(preview).not.toContainText("9");
+  // Before the first Run the combat log shows the question with its worked example; the scene appears in the replay.
+  await expectWorkedExampleBeforeRun(page, "dragon-queue");
   await noSidewaysScroll(page);
 
   await runAndWatch(page, dragon.boss.solution.code);
@@ -112,13 +106,16 @@ test("mini quests reuse the scene: one chest, the eye over given totals, the who
   const [q1, q2, q3, q4] = dragon.quests;
 
   await page.goto(`/?quest=${q2.id}`);
-  await expect(page.getByTestId("dragon-queue")).toHaveAttribute("data-mode", "count");
+  await skipIntroAndStory(page);
+  await expectWorkedExampleBeforeRun(page, "dragon-queue");
   await runAndWatch(page, q2.solution.code);
+  await expect(page.getByTestId("dragon-queue")).toHaveAttribute("data-mode", "count");
   await page.getByTestId("replay-view").getByRole("button", { name: /End/ }).first().click();
   await expect(page.getByTestId("dragon-queue")).toContainText("The chest holds 9 coins.");
   await expect(page.getByTestId("dq-row")).toHaveCount(1);
 
   await page.goto(`/?quest=${q3.id}`);
+  await skipIntroAndStory(page);
   await runAndWatch(page, q3.solution.code);
   const shiny = page.getByTestId("dragon-queue");
   await expect(shiny).toHaveAttribute("data-mode", "shiny");
@@ -128,6 +125,7 @@ test("mini quests reuse the scene: one chest, the eye over given totals, the who
   await expect(shiny.getByTestId("dq-row").nth(1).getByTestId("dq-eye")).toBeVisible();
 
   await page.goto(`/?quest=${q4.id}`);
+  await skipIntroAndStory(page);
   await runAndWatch(page, q4.solution.code);
   const whole = page.getByTestId("dragon-queue");
   await expect(whole).toHaveAttribute("data-mode", "list");
@@ -137,6 +135,7 @@ test("mini quests reuse the scene: one chest, the eye over given totals, the who
   await noSidewaysScroll(page);
 
   await page.goto(`/?quest=${q1.id}`);
+  await skipIntroAndStory(page);
   await runAndWatch(page, q1.solution.code);
   await expect(page.getByTestId("replay-view")).toBeVisible();
   await expect(page.getByTestId("dragon-queue")).toHaveCount(0);

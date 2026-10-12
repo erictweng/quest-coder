@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "./fixtures";
+import { expect, test, type Page, expectWorkedExampleBeforeRun, skipIntroAndStory, submitPassing } from "./fixtures";
 import { readFileSync } from "node:fs";
 
 /** The Masquerade Line in the combat log: a preview before the first Run, then the real replay, guest by guest. */
@@ -16,20 +16,14 @@ async function signIn(page: Page, name: string) {
 }
 
 async function closeIntro(page: Page) {
-  const close = page.getByRole("button", { name: "Close boss intro" });
-  if (await close.isVisible({ timeout: 2_000 }).catch(() => false)) await close.click();
+  await skipIntroAndStory(page);
 }
 
 type Pack = { slug: string; quests: Array<{ id: string; solution: { code: string } }>; boss: { id: string; solution: { code: string } } };
 async function clear(page: Page, pack: Pack, withBoss = true) {
   for (const item of withBoss ? [...pack.quests, pack.boss] : pack.quests) {
-    let response = await page.request.post("/api/run", { data: { source: item.solution.code, packSlug: pack.slug, challengeId: item.id, mode: "submit" } });
-    // Seeding three questlines can use up the per-session runner-time share on a busy machine: wait it out.
-    for (let tries = 0; response.status() === 429 && tries < 3; tries += 1) {
-      await page.waitForTimeout(1_000 * Number(response.headers()["retry-after"] ?? 5));
-      response = await page.request.post("/api/run", { data: { source: item.solution.code, packSlug: pack.slug, challengeId: item.id, mode: "submit" } });
-    }
-    expect((await response.json()).passed, `${item.id} (${response.status()})`).toBe(true);
+    // Seeding three questlines can hit the run limit on a busy machine: submitPassing waits it out.
+    await submitPassing(page, pack.slug, item);
   }
 }
 
@@ -46,11 +40,8 @@ test("the boss previews the example line, then fills the tally book guest by gue
   await page.goto(`/?quest=${masq.boss.id}`);
   await closeIntro(page);
 
-  // Preview: the example's 12 guests and an empty book, no answer given away.
-  const preview = page.getByTestId("masq-line");
-  await expect(preview).toHaveAttribute("data-kind", "preview");
-  await expect(preview).toHaveAttribute("aria-label", /Example line: 12 guests.*L O V E L E E T C O D E.*empty/);
-  await expect(preview).not.toContainText("wins");
+  // Before the first Run the combat log shows the question with its worked example; the scene appears in the replay.
+  await expectWorkedExampleBeforeRun(page, "masq-line");
   await noSideScroll(page);
 
   await page.getByLabel("Python solution editor").fill(masq.boss.solution.code);
@@ -115,7 +106,8 @@ test("mini quests reuse the scene: the tally book quest fills its book, one-of-a
   const kind = masq.quests.find((q: { id: string }) => q.id === "masq-one-of-a-kind");
 
   await page.goto(`/?quest=${tally.id}`);
-  await expect(page.getByTestId("masq-line")).toHaveAttribute("data-kind", "preview");
+  await skipIntroAndStory(page);
+  await expectWorkedExampleBeforeRun(page, "masq-line");
   await page.getByLabel("Python solution editor").fill(tally.solution.code);
   await page.getByRole("button", { name: "Run basic" }).click();
   await page.getByRole("button", { name: "View Animation" }).click({ timeout: 60_000 });
@@ -125,6 +117,7 @@ test("mini quests reuse the scene: the tally book quest fills its book, one-of-a
   await expect(scene).toContainText("The tally book is full");
 
   await page.goto(`/?quest=${kind.id}`);
+  await skipIntroAndStory(page);
   await page.getByLabel("Python solution editor").fill(kind.solution.code);
   await page.getByRole("button", { name: "Run basic" }).click();
   await page.getByRole("button", { name: "View Animation" }).click({ timeout: 60_000 });

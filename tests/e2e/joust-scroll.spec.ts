@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "./fixtures";
+import { expect, test, type Page, expectWorkedExampleBeforeRun, skipIntroAndStory, submitPassing } from "./fixtures";
 import { readdirSync, readFileSync } from "node:fs";
 
 /** T3: the Royal Scroll in the combat log: a preview before the first Run, then the real replay, call by call. */
@@ -13,8 +13,7 @@ async function signIn(page: Page, name: string) {
 }
 
 async function closeIntro(page: Page) {
-  const close = page.getByRole("button", { name: "Close boss intro" });
-  if (await close.isVisible({ timeout: 2_000 }).catch(() => false)) await close.click();
+  await skipIntroAndStory(page);
 }
 
 const earlier = readdirSync("content/server").filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(`content/server/${f}`, "utf8")))
@@ -24,13 +23,11 @@ async function clearQuests(page: Page) {
   // Questline 4 opens after the island's earlier questlines.
   for (const pack of earlier) {
     for (const item of [...pack.quests, pack.boss]) {
-      const response = await page.request.post("/api/run", { data: { source: item.solution.code, packSlug: pack.slug, challengeId: item.id, mode: "submit" } });
-      expect((await response.json()).passed, item.id).toBe(true);
+      await submitPassing(page, pack.slug, item);
     }
   }
   for (const item of joust.quests) {
-    const response = await page.request.post("/api/run", { data: { source: item.solution.code, packSlug: joust.slug, challengeId: item.id, mode: "submit" } });
-    expect((await response.json()).passed, item.id).toBe(true);
+    await submitPassing(page, joust.slug, item);
   }
 }
 
@@ -41,11 +38,8 @@ test("the boss previews the example day, then replays the scroll call by call to
   await page.goto(`/?quest=${joust.boss.id}`);
   await closeIntro(page);
 
-  // Preview: the example day's 8 calls and a blank scroll, no answer given away.
-  const preview = page.getByTestId("joust-scroll");
-  await expect(preview).toHaveAttribute("data-kind", "preview");
-  await expect(preview).toHaveAttribute("aria-label", /Example day: 8 calls.*blank/);
-  await expect(preview).not.toContainText("27");
+  // Before the first Run the combat log shows the question with its worked example; the scene appears in the replay.
+  await expectWorkedExampleBeforeRun(page, "joust-scroll");
 
   await page.getByLabel("Python solution editor").fill(joust.boss.solution.code);
   await page.getByRole("button", { name: "Run basic" }).click();
