@@ -36,9 +36,11 @@ test("a passing Submit plays the animation first; the rewards come after it ends
   await expect(page.getByTestId("submit-moment")).toContainText("Every test passed", { timeout: 60_000 });
   await expect(page.getByTestId("completion-floating-panel")).toContainText("+", { timeout: 5_000 });
   await expect(page.getByRole("button", { name: "Skip", exact: true })).toHaveCount(0);
-  // The case list is one click away, and back.
+  // The case list is one click away, and back. The panel sits over the combat log, so ✕ closes it first.
   await page.getByRole("button", { name: "View test cases" }).click();
   await expect(log(page).getByTestId("cases-panel")).toBeVisible();
+  await page.getByTestId("completion-close").click();
+  await expect(page.getByTestId("completion-floating-panel")).toHaveCount(0);
   await page.getByRole("button", { name: "View Animation" }).click();
   await expect(log(page).getByTestId("replay-view")).toBeVisible();
 });
