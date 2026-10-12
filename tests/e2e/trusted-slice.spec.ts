@@ -1,4 +1,4 @@
-import { expect, openCrew, openMap, request as playwrightRequest, test, type Page } from "./fixtures";
+import { expect, openCrew, openMap, request as playwrightRequest, skipIntroAndStory, test, type Page } from "./fixtures";
 import { readFileSync } from "node:fs";
 
 /** Submit opens on its animation and the rewards wait for it: skip straight to them. */
@@ -523,6 +523,8 @@ test("on a phone the notebook fills the screen and keeps focus until it is close
   const page = await context.newPage();
   await signIn(page, "Phone Ranger");
   await page.getByRole("button", { name: "Continue Last Quest" }).click();
+  // Pip's story opens first; on a phone it covers the page until it is skipped or done.
+  await skipIntroAndStory(page);
   await page.getByRole("button", { name: "Open quest notebook" }).click();
   const dialog = page.getByRole("dialog", { name: path[0].title });
   await expect(dialog).toHaveAttribute("aria-modal", "true");
