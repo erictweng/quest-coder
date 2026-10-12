@@ -7,6 +7,7 @@ import unittest
 from runner.tests import hashbury_grading as H
 
 WRONG_ANSWER = {"wrong_answer"}
+TOO_SLOW = {"loop_guard", "over_budget"}
 BIG = 10**9
 
 
@@ -48,8 +49,10 @@ class NedErrandTests(H.ErrandGradingTests):
             "never_the_last_peg": (P + "        seen = set(nums)\n        for x in range(len(nums)):\n            if x not in seen:\n                return x\n        return 0\n", WRONG_ANSWER),
         },
         "boss-ned-128": {
-            # No time-limit wrong answer: a path big enough to time out walking-from-every-stone makes its failed traced
-            # replay exceed the runner's 1 MB result cap (see scripts/hidden_cases/hashbury_ned.py, REQUESTS.md).
+            # The slow way fails (Eric, 2026-10-07 and 2026-10-12): the 10,000-stone hidden path makes walking it again
+            # from every stone ~50M steps (about 9 s locally against the 2 s case limit), and its failed result stays
+            # about 265 KB, far under the 1 MB cap.
+            "walks_from_every_stone": (S + "        stones = set(nums)\n        best = 0\n        for x in nums:\n            n = 1\n            while x + n in stones:\n                n += 1\n            best = max(best, n)\n        return best\n", TOO_SLOW),
             "counts_different_stones": (S + "        return len(set(nums))\n", WRONG_ANSWER),
             "copies_break_the_run": (S + "        if not nums:\n            return 0\n        s = sorted(nums)\n        best = run = 1\n        for i in range(1, len(s)):\n            run = run + 1 if s[i] == s[i - 1] + 1 else 1\n            best = max(best, run)\n        return best\n", WRONG_ANSWER),
             "crashes_on_an_empty_bank": (S + "        s = sorted(set(nums))\n        best = run = 1\n        for i in range(1, len(s)):\n            run = run + 1 if s[i] == s[i - 1] + 1 else 1\n            best = max(best, run)\n        return best if s[0] is not None else 0\n", WRONG_ANSWER | {"runtime_error", "off_end_read"}),

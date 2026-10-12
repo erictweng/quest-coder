@@ -441,7 +441,6 @@ export default function Home() {
   // Regions beyond the next undefeated boss stay under the fog: off the map, Campaigns, Quests and every count.
   // PACKS holds no errand packs, so the finale (the Spun Vault switch) is looked up in every pack.
   const discovered = useMemo(() => discoveredRegions(PACKS, progress.cleared, HASHBURY_FINALE_BOSS), [progress.cleared]);
-  const statBar = useMemo(() => buildStatBar(progress, discovered), [progress, discovered]);
   // Tutorial Island: hidden until an island questline is released (or previewed with /?preview=island).
   const [previewIsland, setPreviewIsland] = useState(false);
   useEffect(() => {
@@ -470,6 +469,8 @@ export default function Home() {
     try { if (window.sessionStorage.getItem(PREVIEW_HASHBURY_KEY) === "1") setPreviewHashbury(true); } catch { /* storage blocked */ }
   }, []);
   const hbErrands = previewHashbury ? ALL_HB_ERRANDS : RELEASED_HB_ERRANDS;
+  // Hashbury's bosses count too (Eric, 2026-10-12): one per errand on show, beside the discovered regions' bosses.
+  const statBar = useMemo(() => buildStatBar(progress, [...hbErrands.map((e) => e.steps[e.steps.length - 1].challengeId), ...discovered.map((pack) => pack.boss.id)]), [progress, discovered, hbErrands]);
   const hbStates = useMemo(() => hashburyStates(hbErrands, progress.cleared), [hbErrands, progress.cleared]);
   const hbKeys = useMemo(() => hashburyKeys(hbErrands, progress.cleared), [hbErrands, progress.cleared]);
   const hbLockStates = useMemo(() => hashburyStates(ALL_HB_ERRANDS, progress.cleared), [progress.cleared]);
@@ -2058,9 +2059,10 @@ function buildReviewItems(progress: ProgressState): ReviewItem[] {
     return { pack, record, isDue: new Date(record.nextDueAt).getTime() <= now, isSnoozed: snoozedUntil > now };
   }).filter((item): item is ReviewItem => item.pack !== undefined);
 }
-function buildStatBar(progress: ProgressState, regions: Pack[]): StatBarData {
-  const totalBosses = regions.length;
-  const defeated = regions.filter((pack) => progress.cleared[pack.boss.id]).length;
+/** Boss ids: every Hashbury errand's boss and every discovered region's boss. */
+function buildStatBar(progress: ProgressState, bossIds: string[]): StatBarData {
+  const totalBosses = bossIds.length;
+  const defeated = bossIds.filter((id) => progress.cleared[id]).length;
   const percent = Math.round((defeated / Math.max(1, totalBosses)) * 100);
   return { label: `${defeated}/${totalBosses} bosses defeated`, percent, detail: `${progress.rewards.xp} XP · ${progress.rewards.shards} Shards · ${Object.values(progress.attempts).flat().length} attempts logged` };
 }

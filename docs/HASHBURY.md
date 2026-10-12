@@ -10,6 +10,10 @@ quests + 9 bosses, challenge ids and order as in the approved scene files). Rele
 it now opens from the Hashbury finale (Old Ned's boss), and the Forest of Patience is a side quest. Errand 9's boss card
 reads "Next in Hashbury: The keeper's ledger." (Eric's call, 2026-10-11).
 
+- Editors open blank (the def line only). Fill-in lines (`# ✏️ your line here`) are Tutorial Island only: Hashbury has
+  no fill-in help (DECISIONS.md, 2026-10-12).
+- The player card's "bosses defeated" counts Hashbury's 9 bosses with the discovered regions' bosses.
+
 - Each challenge's first public Run case is the scene card's example (= the worked example) and is the replay
   (`replayCaseId`); `scripts/private_pack.py` copies the pack's replay choice into the private pack.
 - Grading proof per errand: `runner/tests/test_hashbury_<npc>.py` on the shared harness

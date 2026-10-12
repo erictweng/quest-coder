@@ -423,7 +423,7 @@
     },
     "difficulty": 3,
     "problem": {
-      "statement": "Do the two words contain exactly the same letters in exactly the same amounts, even if their order differs?\n\nTreat each letter as one ingredient portion. The first word is the recipe; the second is what went into the pot.\nYou may ignore order, but may not add or remove a letter: every amount must match.\nReturn `False` if any letter has a different amount. Return `True` only when all amounts match; then the check is finished.\n\nInspired by LeetCode 242, Valid Anagram; the wording here is our own.",
+      "statement": "Do the two words contain exactly the same letters in exactly the same amounts, even if their order differs?\n\nTreat each letter as one ingredient portion. The first word is the recipe; the second is what went into the pot.\nYou may ignore order, but may not add or remove a letter: every amount must match.\nReturn `False` if any letter has a different amount. Return `True` only when all amounts match; then the check is finished.\nWords can be 50,000 letters long. Recounting each letter by scanning the whole word again is too slow for Submit; tally each word once instead.\n\nInspired by LeetCode 242, Valid Anagram; the wording here is our own.",
       "gamifiedStatement": "Madame Fizzwick, licence self-issued, checks the pot. “My licence allows no extra frogs.”",
       "inputs": [
         "`s` and `t` are strings of 1 to 50,000 lowercase English letters. `s` lists the recipe portions and `t` lists the pot portions."

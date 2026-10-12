@@ -10,7 +10,8 @@
   "steps": [
    "Treat each letter as one ingredient portion. The first word is the recipe; the second is what went into the pot.",
    "You may ignore order, but may not add or remove a letter: every amount must match.",
-   "Return `False` if any letter has a different amount. Return `True` only when all amounts match; then the check is finished."
+   "Return `False` if any letter has a different amount. Return `True` only when all amounts match; then the check is finished.",
+   "Words can be 50,000 letters long. Recounting each letter by scanning the whole word again is too slow for Submit; tally each word once instead."
   ],
   "inputs": [
    "`s` and `t` are strings of 1 to 50,000 lowercase English letters. `s` lists the recipe portions and `t` lists the pot portions."

@@ -81,10 +81,10 @@ class ErrandGradingTests(unittest.TestCase):
 
     # ── pack shape (CONTRACT §3, §5, §6) ──────────────────────────────────────────────────────────────────────
 
-    def test_pack_is_a_preview_errand_with_in_errand_unlocks_and_table_rewards(self):
+    def test_pack_is_a_released_errand_with_in_errand_unlocks_and_table_rewards(self):
         pack = self.server
         n = pack["hashbury"]["n"]
-        self.assertEqual(pack["status"], "preview")
+        self.assertEqual(pack["status"], "validated")  # released 2026-10-12 (#118)
         self.assertEqual(set(pack["hashbury"]), {"n"})
         self.assertIn(self.SLUG, ALLOWED_PACKS)
         quests, boss = pack["quests"], pack["boss"]

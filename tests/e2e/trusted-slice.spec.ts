@@ -112,8 +112,8 @@ test("trusted Climbing Stairs journey is submit-gated and durable", async ({ pag
   await expect(page.getByText("Signed in as")).toContainText("E2E Ranger");
   await openCrew(page);
   await page.getByRole("button", { name: "Player card" }).click();
-  // Hashbury is released: the Forest is a side quest and its boss no longer reveals the Spun Vault, so one boss counts.
-  await expect(page.getByText("1/1 bosses defeated").first()).toBeVisible();
+  // The Forest boss plus Hashbury's 9 (the Vault stays hidden until Hashbury's finale): 1 of 10.
+  await expect(page.getByText("1/10 bosses defeated").first()).toBeVisible();
   const reloaded = (await (await context.request.get("/api/progress")).json()).progress;
   expect(reloaded.rewards.xp).toBe(300);
   expect(reloaded.reviews[pack.slug].bossId).toBe(pack.boss.id);
@@ -680,7 +680,7 @@ test("town hub: notices open quests, locks are explained, and the character shee
   await page.getByRole("button", { name: "Player card" }).click();
   const sheet = page.getByTestId("character-sheet");
   await expect(sheet).toContainText("Level 1 · Squire");
-  await expect(sheet).toContainText("0/1 bosses defeated");
+  await expect(sheet).toContainText("0/10 bosses defeated");
   await page.keyboard.press("Escape");
   await openMap(page);
 

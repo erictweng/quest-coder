@@ -75,10 +75,10 @@ def _pegs(rng) -> list[dict]:
 
 
 def _stones(rng) -> list[dict]:
-    # One 10,000-stone path (0..9,999), listed by reversed digits so the region file stays small. A failed Submit
-    # replays its biggest failing case traced; a bigger path pushes that replay past the runner's 1 MB result cap
-    # (502), and below that size walking again from every stone is not reliably over the time limit, so this boss
-    # does not enforce O(n) until the runner bounds replay size (see REQUESTS.md).
+    # One 10,000-stone path (0..9,999), listed by reversed digits so the region file stays small. Walking it again from
+    # every stone is ~50M steps (about 9 s locally, against the 2 s case limit), so the slow way fails Submit
+    # (runner/tests/test_hashbury_ned.py walks_from_every_stone). A much bigger path would push a failed Submit's traced
+    # replay past the runner's 1 MB result cap (502).
     path = sorted(range(10000), key=lambda x: str(x).zfill(5)[::-1])
     echoes = list(range(300)) + [0] * 3000                    # 3,300 stones: 3,000 copies of the first stone of a 300 path
     cases = [

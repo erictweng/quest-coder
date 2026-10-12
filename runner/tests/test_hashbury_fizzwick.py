@@ -68,6 +68,9 @@ class FizzwickErrandTests(H.ErrandGradingTests):
         "boss-fizzwick-242": {
             "same_letter_set": (A + "        return set(s) == set(t)\n", WRONG_ANSWER),
             "same_length": (A + "        return len(s) == len(t)\n", WRONG_ANSWER),
+            # The card's speed line (Eric, 2026-10-12): recounting each letter over the whole word times out on the
+            # 50,000-letter hidden case.
+            "recounts_every_letter": (A + "        if len(s) != len(t):\n            return False\n        for i in range(len(s)):\n            if s.count(s[i]) != t.count(s[i]):\n                return False\n        return True\n", TOO_SLOW),
         },
     }
 
