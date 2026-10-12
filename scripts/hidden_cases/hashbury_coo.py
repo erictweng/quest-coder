@@ -91,20 +91,20 @@ def _marks(rng) -> list[dict]:
 
 
 def _pigeon(rng) -> list[dict]:
+    # A round trip costs two fresh worker processes per case (encode, then decode), against the runner's 5.5 s
+    # whole-Submit deadline. With the 4 public cases this is 8 cases = 18 processes with the traced replay (was 30),
+    # the same as the biggest one-process bosses. Each case packs several traps, so the list stays short
+    # (runner/tests/test_generated_pack.py caps processes per Submit).
     cases = [
-        {"strs": []},                                         # no messages at all
-        {"strs": [""]},                                       # one empty message
-        {"strs": ["", "", ""]},
-        {"strs": ["a,b", "#", "12#", "3#x", "0"]},            # commas, hash marks and digits inside messages
-        {"strs": ["5#hello", "", "2#"]},                      # messages that look like length headers
-        {"strs": ["ü€😀", "\n", "\x00", "tab\there", " "]},   # any Python characters
-        {"strs": ["#" * 200, "7" * 200, ""]},                 # 200-character messages
-        {"strs": [("x," * 100)[:200 - i % 7] for i in range(200)]},   # 200 messages
-        {"strs": ["same"] * 5},
+        {"strs": [""]},                                       # one empty message (not the same as no messages)
+        # commas, hash marks and digits inside messages, messages that look like length headers, any Python
+        # characters, repeats
+        {"strs": ["a,b", "#", "12#", "3#x", "0", "5#hello", "", "2#", "ü€😀", "\n", "\x00", "tab\there", " ", "same", "same"]},
+        # 200 messages, up to 200 characters each: two-digit and three-digit lengths, and long runs of # and digits
+        {"strs": [("x," * 100)[:200 - i % 7] for i in range(198)] + ["#" * 200, "7" * 200]},
     ]
     alphabet = "ab#,1 \n😀"
-    for _ in range(3):
-        cases.append({"strs": ["".join(rng.choice(alphabet) for _ in range(rng.randint(0, 12))) for _ in range(rng.randint(0, 12))]})
+    cases.append({"strs": ["".join(rng.choice(alphabet) for _ in range(rng.randint(0, 12))) for _ in range(rng.randint(1, 12))]})
     return cases
 
 
