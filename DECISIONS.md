@@ -96,3 +96,9 @@ After that, the first library expansion is linked lists:
 ## Remaining non-blocking questions
 
 No Sprint 1 blockers remain after Eric's Sprint 0 answers. Later sprints still need detailed visual theme choices, account/auth provider choice, deployment target, and production sandbox provider.
+## Hashbury: no fill-in lines (2026-10-12)
+
+**Decision:** Fill-in starters (`# ✏️ your line here`) are a Tutorial Island feature only. Hashbury quests and bosses open
+with a blank editor (the def line only), and there is no optional "Fill-in lines" help for them.
+
+**Why:** Eric dropped the optional help planned on 2026-10-07 (it was never built). Players reach Hashbury after the island.
