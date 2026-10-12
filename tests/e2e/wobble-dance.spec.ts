@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "./fixtures";
+import { expect, test, type Page, expectWorkedExampleBeforeRun, skipIntroAndStory, submitPassing } from "./fixtures";
 import { readFileSync } from "node:fs";
 
 /**
@@ -23,15 +23,13 @@ async function clearUpTo(page: Page, questCount: number) {
   // Wobblesworth opens after the Dragon's boss; its quests are graded in order.
   const items = [...dragon.quests.map((q: { id: string }) => ({ pack: dragon, q })), { pack: dragon, q: dragon.boss }, ...wobble.quests.slice(0, questCount).map((q: { id: string }) => ({ pack: wobble, q }))];
   for (const { pack, q } of items) {
-    const response = await page.request.post("/api/run", { data: { source: q.solution.code, packSlug: pack.slug, challengeId: q.id, mode: "submit" } });
-    expect((await response.json()).passed, q.id).toBe(true);
+    await submitPassing(page, pack.slug, q);
   }
 }
 
 async function openBoss(page: Page) {
   await page.goto(`/?quest=${wobble.boss.id}`);
-  const close = page.getByRole("button", { name: "Close boss intro" });
-  if (await close.isVisible({ timeout: 2_000 }).catch(() => false)) await close.click();
+  await skipIntroAndStory(page);
 }
 
 async function noSideScroll(page: Page) {
@@ -44,12 +42,8 @@ test("the boss previews the example card, then walks it step by step home to the
   await clearUpTo(page, 4);
   await openBoss(page);
 
-  // Preview: the example card and him on his doormat, no answer given away.
-  const preview = page.getByTestId("wobble-scene");
-  await expect(preview).toHaveAttribute("data-kind", "preview");
-  await expect(preview).toHaveAttribute("aria-label", /Example card: 8 steps, U U R D D L L R/);
-  await expect(preview).not.toContainText(/True|False/);
-  await expect(preview.getByTestId("dance-knight")).toHaveCount(1);
+  // Before the first Run the combat log shows the question with its worked example; the scene appears in the replay.
+  await expectWorkedExampleBeforeRun(page, "wobble-scene");
 
   await page.getByLabel("Python solution editor").fill(wobble.boss.solution.code);
   await page.getByRole("button", { name: "Run basic" }).click();
@@ -110,15 +104,15 @@ test("Q2 counts on the card only: the L's it counted light up", async ({ page })
   await signIn(page, "Left Counter");
   await clearUpTo(page, 1);
   await page.goto(`/?quest=${wobble.quests[1].id}`);
-  const preview = page.getByTestId("wobble-scene");
-  await expect(preview).toHaveAttribute("data-mode", "count");
-  await expect(preview).toHaveAttribute("aria-label", /Example card: L U L L R\. Run your code to read it with him and count the L's/);
-  await expect(preview.getByTestId("dance-grid")).toHaveCount(0);
+  await skipIntroAndStory(page);
+  await expectWorkedExampleBeforeRun(page, "wobble-scene");
   await page.getByLabel("Python solution editor").fill(wobble.quests[1].solution.code);
   await page.getByRole("button", { name: "Run basic" }).click();
   await page.getByRole("button", { name: "View Animation" }).click({ timeout: 60_000 });
   await page.getByTestId("combat-log").getByRole("button", { name: "⏭ End" }).click();
   const scene = page.getByTestId("wobble-scene");
+  await expect(scene).toHaveAttribute("data-mode", "count");
+  await expect(scene.getByTestId("dance-grid")).toHaveCount(0);
   await expect(scene.getByTestId("wobble-caption")).toHaveText("Card read: 3 L's. return 3.");
   await expect(scene.locator(".mq-wq-tile.is-lit")).toHaveCount(3);
   await noSideScroll(page);

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "./fixtures";
+import { expect, test, type Page, expectWorkedExampleBeforeRun, skipIntroAndStory, submitPassing } from "./fixtures";
 import { readFileSync } from "node:fs";
 
 /** Tutorial Island · the Numerology Goblin: Grizzle's Cauldron in the combat log (preview, then the real replay). */
@@ -15,19 +15,16 @@ async function signIn(page: Page, name: string) {
 }
 
 async function closeIntro(page: Page) {
-  const close = page.getByRole("button", { name: "Close boss intro" });
-  if (await close.isVisible({ timeout: 2_000 }).catch(() => false)) await close.click();
+  await skipIntroAndStory(page);
 }
 
 /** The Goblin opens after the Dragon; its boss after Quests 1-5. */
 async function clearUpTo(page: Page, goblinQuests: number) {
   for (const item of [...dragon.quests, dragon.boss] as Item[]) {
-    const response = await page.request.post("/api/run", { data: { source: item.solution.code, packSlug: dragon.slug, challengeId: item.id, mode: "submit" } });
-    expect((await response.json()).passed, item.id).toBe(true);
+    await submitPassing(page, dragon.slug, item);
   }
   for (const item of (goblin.quests as Item[]).slice(0, goblinQuests)) {
-    const response = await page.request.post("/api/run", { data: { source: item.solution.code, packSlug: goblin.slug, challengeId: item.id, mode: "submit" } });
-    expect((await response.json()).passed, item.id).toBe(true);
+    await submitPassing(page, goblin.slug, item);
   }
 }
 
@@ -44,12 +41,8 @@ test("the boss previews 9875, then replays every digit, pour and round down to t
   await page.goto(`/?quest=${goblin.boss.id}`);
   await closeIntro(page);
 
-  // Preview: the example's number only, never the answer.
-  const preview = page.getByTestId("goblin-cauldron");
-  await expect(preview).toHaveAttribute("data-kind", "preview");
-  await expect(preview).toHaveAttribute("aria-label", /^Example: 9875 gold in the cauldron\./);
-  await expect(preview).not.toContainText("29");
-  await expect(preview).not.toContainText("lucky");
+  // Before the first Run the combat log shows the question with its worked example; the scene appears in the replay.
+  await expectWorkedExampleBeforeRun(page, "goblin-cauldron");
 
   await runAndWatch(page, goblin.boss.solution.code);
   const scene = page.getByTestId("goblin-cauldron");
@@ -92,8 +85,10 @@ test("Quest 1 reuses the cauldron to peek; Quest 4's tax form keeps the generic 
   await clearUpTo(page, 3);
   const peek = goblin.quests[0];
   await page.goto(`/?quest=${peek.id}`);
-  await expect(page.getByTestId("goblin-cauldron")).toHaveAttribute("data-quest", "peek");
+  await skipIntroAndStory(page);
+  await expectWorkedExampleBeforeRun(page, "goblin-cauldron");
   await runAndWatch(page, peek.solution.code);
+  await expect(page.getByTestId("goblin-cauldron")).toHaveAttribute("data-quest", "peek");
   await page.getByRole("button", { name: "Step ▶" }).click();
   const scene = page.getByTestId("goblin-cauldron");
   await expect(scene).toHaveAttribute("data-kind", "end");
@@ -101,6 +96,7 @@ test("Quest 1 reuses the cauldron to peek; Quest 4's tax form keeps the generic 
 
   const tax = goblin.quests[3];
   await page.goto(`/?quest=${tax.id}`);
+  await skipIntroAndStory(page);
   await expect(page.getByRole("button", { name: "Run basic" })).toBeVisible();
   await expect(page.getByTestId("goblin-cauldron")).toHaveCount(0);
   await runAndWatch(page, tax.solution.code);

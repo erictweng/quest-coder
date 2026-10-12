@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { test as base, type Browser, type BrowserContext } from "@playwright/test";
+import { expect, test as base, type Browser, type BrowserContext } from "@playwright/test";
 
 /**
  * Since Tutorial Island is released, every new player gets the first-login choice ("Where do you want to start?")
@@ -83,4 +83,39 @@ export async function clearHashbury(page: import("@playwright/test").Page) {
       }
     }
   }
+}
+
+type Item = { id: string; solution: { code: string } };
+/**
+ * Seed a clear through the API with the reference solution. The run route allows 30 runs a minute per player, and
+ * island specs seed several questlines, so a 429 is waited out instead of being read as a failed Submit.
+ */
+export async function submitPassing(page: import("@playwright/test").Page, packSlug: string, item: Item) {
+  for (let attempt = 0; ; attempt++) {
+    const r = await page.request.post("/api/run", { data: { source: item.solution.code, packSlug, challengeId: item.id, mode: "submit" } });
+    if (r.status() === 429 && attempt < 8) { await page.waitForTimeout(Math.min(60, Number(r.headers()["retry-after"] ?? 5)) * 1000); continue; }
+    const body = await r.json();
+    if (body.passed !== true) throw new Error(`${item.id} did not pass (${r.status()}): ${JSON.stringify(body).slice(0, 300)}`);
+    return body;
+  }
+}
+
+/**
+ * Every Tutorial Island quest has a story (it plays first in the combat log) and a worked example. Close the boss intro
+ * card if it shows, then skip the story so the combat log shows the question.
+ */
+export async function skipIntroAndStory(page: import("@playwright/test").Page) {
+  const close = page.getByRole("button", { name: "Close boss intro" });
+  if (await close.isVisible({ timeout: 2_000 }).catch(() => false)) await close.click();
+  const skip = page.getByTestId("story-strip").getByRole("button", { name: "Skip", exact: true });
+  if (await skip.isVisible({ timeout: 4_000 }).catch(() => false)) await skip.click();
+}
+
+/**
+ * Before the first Run, a quest with a worked example shows the question card with its worked example
+ * (`tutorial-request`), not the scene's preview: the scene only appears in the replay (app/page.tsx, `!activeTeaching`).
+ */
+export async function expectWorkedExampleBeforeRun(page: import("@playwright/test").Page, sceneTestId: string) {
+  await expect(page.getByTestId("tutorial-request")).toBeVisible();
+  await expect(page.getByTestId(sceneTestId)).toHaveCount(0);
 }
