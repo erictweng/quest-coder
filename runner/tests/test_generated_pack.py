@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT))
 from runner.private_pack import BUNDLE_SCHEMA, load_private_pack, load_private_packs  # noqa: E402
 from scripts.private_pack import generated_pack, ways  # noqa: E402
 
+MAX_SUBMIT_WORKERS = 18  # the biggest one-process bosses: 17 cases + the traced replay
 SERVER_PACK = json.loads((ROOT / "content/server/forest-of-patience-climbing-stairs.json").read_text())
 SOLUTIONS = {item["id"]: item["solution"]["code"] for item in [*SERVER_PACK["quests"], SERVER_PACK["boss"]]}
 
@@ -94,6 +95,16 @@ class GeneratedPrivatePackTests(unittest.TestCase):
                 with self.subTest(item["id"]):
                     payload = self.run_cli(item["solution"]["code"], item["id"], pack_slug=pack["slug"])
                     self.assertTrue(payload["passed"], payload.get("status"))
+
+    def test_no_submit_spawns_more_worker_processes_than_the_deadline_allows(self):
+        # Each Submit case runs in a fresh worker process (two for a round trip: encode, then decode), plus the traced
+        # replay (also two for a round trip), all inside the 5.5 s whole-Submit deadline. A worker costs ~0.2 s to start, so past ~18 processes a
+        # correct answer can run out of time on a busy machine (Coo's boss did at 29). Pack fewer, richer cases instead.
+        for pack in self.bundle["packs"]:
+            for challenge in pack["challenges"]:
+                with self.subTest(challenge["id"]):
+                    per_case = 2 if "roundTrip" in (challenge.get("grading") or {}) else 1
+                    self.assertLessEqual((len(challenge["tests"]["submit"]) + 1) * per_case, MAX_SUBMIT_WORKERS)
 
     def test_forest_reference_solutions_pass(self):
         for challenge_id, source in SOLUTIONS.items():

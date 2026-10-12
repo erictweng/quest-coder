@@ -148,9 +148,11 @@ TRANSPOSE_WALK = '''class Solution:
 
 def fixtures() -> list[dict[str, Any]]:
     codec_grading = {"roundTrip": {"encode": "Codec().encode", "decode": "Codec().decode", "input": "strs"}}
+    # A round trip is two worker processes per case: keep the list short (8 cases + replay = 18 processes, see
+    # test_generated_pack MAX_SUBMIT_WORKERS) so the reference doesn't run out of the 5.5 s deadline on a busy machine.
     codec_cases = [
         ["hi", "", "a#b"], [], [""], ["", ""], ["a,b", "#", "12#", "3#x", "0"],
-        ["ü€😀", "\n", "\x00", "tab\there"], ["x", "x", "x"], ["#" * 200], ["7" * 199, ""],
+        ["ü€😀", "\n", "\x00", "tab\there", "x", "x", "x"], ["#" * 200], ["7" * 199, ""],
     ]
     big = [[r * 100 + c for c in range(100)] for r in range(100)]
     return [
