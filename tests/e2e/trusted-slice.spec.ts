@@ -112,8 +112,8 @@ test("trusted Climbing Stairs journey is submit-gated and durable", async ({ pag
   await expect(page.getByText("Signed in as")).toContainText("E2E Ranger");
   await openCrew(page);
   await page.getByRole("button", { name: "Player card" }).click();
-  // Beating Old Bramblehorn reveals the Spun Vault, so there are now two bosses to count.
-  await expect(page.getByText("1/2 bosses defeated").first()).toBeVisible();
+  // Hashbury is released: the Forest is a side quest and its boss no longer reveals the Spun Vault, so one boss counts.
+  await expect(page.getByText("1/1 bosses defeated").first()).toBeVisible();
   const reloaded = (await (await context.request.get("/api/progress")).json()).progress;
   expect(reloaded.rewards.xp).toBe(300);
   expect(reloaded.reviews[pack.slug].bossId).toBe(pack.boss.id);
@@ -1007,12 +1007,13 @@ test("big moments: level-up pop-up, first-time boss intro, and the three boss fi
 
   // Escape jumps to the last card.
   await page.keyboard.press("Escape");
-  await expect(finale.getByRole("heading", { name: "Next region" })).toBeVisible();
-  await expect(finale.getByTestId("finale-next-region")).toContainText("Next region: The Spun Vault");
+  // Hashbury is released, so the Forest is a side quest: its boss opens no region; the Vault waits on Hashbury's finale.
+  await expect(finale.getByRole("heading", { name: "Side quest" })).toBeVisible();
+  await expect(finale.getByTestId("finale-side-quest")).toContainText("the Spun Vault opens after The Flooded Stepping Stones.");
+  await expect(finale.getByTestId("finale-next-region")).toHaveCount(0);
   await finale.getByRole("button", { name: "Return to campaign" }).click();
   await expect(finale).toHaveCount(0);
-  // Campaigns opens on the region that just appeared.
-  await expect(page.getByRole("heading", { name: "Binary Search: The Spun Vault" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Binary Search: The Spun Vault" })).toHaveCount(0);
 });
 
 /** The castle staircase is the boss's scene (the quests teach recursion, the ledger and root rows on other problems). */

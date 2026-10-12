@@ -1,9 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Locator, type Page } from "./fixtures";
+import { clearHashbury, expect, test, type Locator, type Page } from "./fixtures";
 import { readFileSync } from "node:fs";
 
 /** The Spun Vault as a row of chests in the combat log: a preview before running, the replay after. */
-const forest = JSON.parse(readFileSync("content/server/forest-of-patience-climbing-stairs.json", "utf8"));
 const vault = JSON.parse(readFileSync("content/server/spun-vault-binary-search.json", "utf8"));
 
 async function openVaultBoss(page: Page, name: string) {
@@ -12,9 +11,16 @@ async function openVaultBoss(page: Page, name: string) {
   await page.getByLabel("User name").fill(name);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page.getByText("Signed in as").first()).toContainText(name);
-  const clear = (item: { id: string; solution: { code: string } }, packSlug: string) =>
-    page.request.post("/api/run", { data: { source: item.solution.code, packSlug, challengeId: item.id, mode: "submit" } });
-  for (const item of [...forest.quests, forest.boss]) await clear(item, forest.slug);
+  const clear = async (item: { id: string; solution: { code: string } }, packSlug: string) => {
+    // After clearHashbury the 30-a-minute run limit is nearly spent: wait out a 429 so every Vault quest really clears.
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const r = await page.request.post("/api/run", { data: { source: item.solution.code, packSlug, challengeId: item.id, mode: "submit" } });
+      if (r.status() !== 429) return r;
+      await page.waitForTimeout(Math.min(60, Number(r.headers()["retry-after"] ?? 5)) * 1000);
+    }
+    throw new Error(`rate limit remained for ${item.id}`);
+  };
+  await clearHashbury(page); // the Hashbury finale opens the Vault
   for (const item of vault.quests) await clear(item, vault.slug);
   await page.goto(`/?quest=${vault.boss.id}`);
   await expect(page.getByLabel("Python solution editor")).toBeVisible();
@@ -31,7 +37,7 @@ async function inView(row: Locator, chest: Locator) {
 }
 
 test("before running, the shared question is visible and illustration is opt-in; actual replay is absent", async ({ page }) => {
-  test.setTimeout(60_000);
+  test.setTimeout(240_000);
   await openVaultBoss(page, "Row Preview");
   await expect(page.getByTestId("question-card")).toContainText("position");
   await expect(page.getByTestId("vault-row")).toHaveCount(0);
@@ -44,7 +50,7 @@ test("before running, the shared question is visible and illustration is opt-in;
 });
 
 test("the replay walks the row: lanterns stay in view, chests open, chalk, the seam once revealed, the returned chest", async ({ page }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(270_000);
   await openVaultBoss(page, "Row Replay");
   await page.getByLabel("Python solution editor").fill(vault.boss.solution.code);
   await page.getByRole("button", { name: "Run basic" }).click();
@@ -85,7 +91,7 @@ test("the replay walks the row: lanterns stay in view, chests open, chalk, the s
 });
 
 test("Quest 3 previews with its 3 lockpicks; unknown quest links are ignored", async ({ page }) => {
-  test.setTimeout(60_000);
+  test.setTimeout(240_000);
   await openVaultBoss(page, "Row Stretch");
   await page.goto(`/?quest=${vault.quests[2].id}`);
   await expect(page.getByTestId("story-strip")).toBeVisible();

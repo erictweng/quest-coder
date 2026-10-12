@@ -3,7 +3,7 @@
   "id": "hashbury-pennywhistle",
   "slug": "hashbury-pennywhistle",
   "title": "Exact Change",
-  "status": "preview",
+  "status": "validated",
   "hashbury": {
     "n": 3
   },

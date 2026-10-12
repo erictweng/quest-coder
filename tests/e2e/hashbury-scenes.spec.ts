@@ -3,6 +3,13 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, openMap, test, type Page } from "./fixtures";
 
 /**
+ * Fixture builds only: the server renders the released errands 1 and 2, and the browser then swaps in the fixture errands
+ * with the same n (app/page.tsx E2E_ERRAND_NS). That client-only swap is a React hydration text mismatch (#418) by design.
+ * Production builds have no swap: hashbury-errands.spec.ts still requires zero page errors on the real packs.
+ */
+const FIXTURE_SWAP_HYDRATION = /Minified React error #418\b/;
+
+/**
  * Hashbury scene player end to end on the NON-PRODUCTION fixture errand (n = 1, preview). Needs the fixture servers:
  * the app built with NEXT_PUBLIC_QUEST_CODER_E2E_FIXTURES=1 and started with QUEST_CODER_TEST_PACKS_DIR, the runner
  * with the fixture's private pack (see docs/HASHBURY.md "Scene player"). The spec injects the server's public
@@ -95,7 +102,7 @@ for (const size of ["1920", "390"] as const) {
     const phone = size === "390";
     await page.setViewportSize(phone ? { width: 390, height: 844 } : { width: 1920, height: 1080 });
     await page.emulateMedia({ reducedMotion: "reduce" });
-    const errors: string[] = []; page.on("pageerror", (e) => errors.push(e.message));
+    const errors: string[] = []; page.on("pageerror", (e) => { if (!FIXTURE_SWAP_HYDRATION.test(e.message)) errors.push(e.message); });
     await inject(page);
     await signIn(page, `HbUi${size}${Date.now() % 100000}`);
     await openMap(page);
@@ -254,7 +261,7 @@ for (const size of ["1920", "390"] as const) {
     const phone = size === "390";
     await page.setViewportSize(phone ? { width: 390, height: 844 } : { width: 1920, height: 1080 });
     await page.emulateMedia({ reducedMotion: "reduce" });
-    const errors: string[] = []; page.on("pageerror", (e) => errors.push(e.message));
+    const errors: string[] = []; page.on("pageerror", (e) => { if (!FIXTURE_SWAP_HYDRATION.test(e.message)) errors.push(e.message); });
     await inject(page);
     await signIn(page, `HbPrac${size}${Date.now() % 100000}`);
     const before = await progressNow(page);

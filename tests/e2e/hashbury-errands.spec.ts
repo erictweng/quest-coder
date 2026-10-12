@@ -3,9 +3,8 @@ import { expect, openMap, test, type Page } from "./fixtures";
 import { endSentence } from "../../lib/hashbury";
 
 /**
- * Hashbury errands 1–9 end to end on the REAL preview packs (no fixture build, no test packs): the production build
- * started normally, the runner on the non-production private pack (public Run cases = Submit cases). `/?preview=hashbury`
- * shows the preview errands in this tab only. Reference code is read here from content/server (test-side only; the
+ * Hashbury errands 1–9 end to end on the REAL released packs (no fixture build, no test packs, no preview flag): the
+ * production build started normally, the runner on the non-production private pack (public Run cases = Submit cases). Reference code is read here from content/server (test-side only; the
  * server packs are never in the browser bundle). Not in the default projects: run with a config that serves the app
  * and runner (see .data/hb-errands.config.ts in the Hashbury errands PR notes).
  */
@@ -23,7 +22,7 @@ const SHOTS = process.env.HASHBURY_ERRAND_SHOTS ?? "test-results/hashbury-errand
 mkdirSync(SHOTS, { recursive: true });
 
 async function signIn(page: Page, name: string) {
-  await page.goto("/?preview=hashbury");
+  await page.goto("/");
   await expect(page.getByTestId("session-loading")).toHaveCount(0);
   await page.getByLabel("User name").fill(name);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
@@ -64,7 +63,7 @@ async function clearByApi(page: Page, pack: ServerPack, c: Challenge) {
   expect([c.id, body.passed, body.practice ?? false]).toEqual([c.id, true, false]);
 }
 
-test("errands 1–9 at 1920px: map card → story → worked example → Submit → tick → handoff; every boss plates n of 9; Town Key on 8; no Vault switch in preview", async ({ page }) => {
+test("errands 1–9 at 1920px: map card → story → worked example → Submit → tick → handoff; every boss plates n of 9; Town Key on 8; finale opens the Spun Vault", async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   const errors: string[] = []; page.on("pageerror", (e) => errors.push(e.message));
@@ -85,7 +84,7 @@ test("errands 1–9 at 1920px: map card → story → worked example → Submit 
     const n = i + 1;
     expect(pack.hashbury.n).toBe(n);
     const [q1, q2] = pack.quests;
-    await page.goto("/?preview=hashbury");
+    await page.goto("/");
     await openMap(page);
     const stop = page.getByRole("button", { name: `Hashbury, Boss ${n}${n === 9 ? " (finale)" : ""}, ${BUILDINGS[i]}: ${pack.title}, open`, exact: true });
     await expect(stop, `errand ${n} map stop`).toHaveCount(1);
@@ -133,8 +132,8 @@ test("errands 1–9 at 1920px: map card → story → worked example → Submit 
     await next.click(); await next.click();
     await expect(page.getByTestId("finale-hashbury")).toContainText(`Brass plate ${n} of 9 on the Cubby Wall${n === 8 ? " · the Town Key" : ""}.`);
     if (n !== 8) await expect(page.getByTestId("finale-hashbury")).not.toContainText("Town Key");
-    // Card 3 names the next errand's first quest; after errand 9 (preview) the Vault is still locked, so nothing is named.
-    await expect(page.getByTestId("finale-hashbury")).toContainText(n < 9 ? `Next in Hashbury: ${endSentence(PACKS[n].quests[0].title)}` : "The next errand isn't open yet.");
+    // Card 3 names the next quest: the next errand's first quest, or after errand 9 (released) the Spun Vault's first.
+    await expect(page.getByTestId("finale-hashbury")).toContainText(n < 9 ? `Next in Hashbury: ${endSentence(PACKS[n].quests[0].title)}` : "Next in Hashbury: The keeper's ledger.");
     await page.getByRole("button", { name: "Continue", exact: true }).click();
     const payoff = page.getByTestId("hashbury-payoff");
     await expect(payoff).toHaveAttribute("data-kind", n === 9 ? "finale" : n === 8 ? "key" : "boss");
@@ -143,16 +142,18 @@ test("errands 1–9 at 1920px: map card → story → worked example → Submit 
     await expect(page.getByTestId("hashbury-plates")).toHaveAttribute("data-plates", String(n));
     await noOverflow(page, `${pack.boss.id} payoff`);
     await page.screenshot({ path: `${SHOTS}/e${n}-${pack.boss.id}-payoff-1920.png` });
-    // Handoff: the next errand's quest 1, or (errand 9, preview) back to the map: the Spun Vault is not switched.
-    await expect(page.getByTestId("completion-next")).toHaveText(n < 9 ? `Continue: ${PACKS[n].quests[0].title}` : "Back to the map");
+    // Handoff: the next errand's quest 1, or (errand 9, released) the Spun Vault's first quest: the finale opens the Vault.
+    await expect(page.getByTestId("completion-next")).toHaveText(n < 9 ? `Continue: ${PACKS[n].quests[0].title}` : "Continue: The keeper's ledger");
   }
 
-  // All nine cleared: nine plates and the Town Key on the Cubby Wall; the Vault still waits on the Forest (preview).
-  await page.goto("/?preview=hashbury");
+  // All nine cleared: nine plates and the Town Key on the Cubby Wall; the Vault is open from the finale (no Old Bramblehorn needed).
+  await page.goto("/");
   await openMap(page);
   await expect(page.getByTestId("hashbury-cubby-plates")).toHaveAttribute("data-plates", "9");
   await page.goto("/quests");
-  await expect(page.getByRole("button", { name: /^Practice: .*keeper/i }).first()).toBeVisible();
+  // Released finale: the Vault's first quest is open (no Old Bramblehorn), so it offers Start, not Practice.
+  await expect(page.getByRole("button", { name: /^Start: .*keeper/i }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Practice: .*keeper/i })).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

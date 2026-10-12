@@ -1,8 +1,7 @@
-import { expect, test, openMap, type Page } from "./fixtures";
+import { clearHashbury, expect, test, openMap, type Page } from "./fixtures";
 import { readFileSync } from "node:fs";
 
 /** V2: the Spun Vault pack is gradable (lockpick budgets, the two-chest trap) but stays hidden until V4 releases it. */
-const forest = JSON.parse(readFileSync("content/server/forest-of-patience-climbing-stairs.json", "utf8"));
 const vault = JSON.parse(readFileSync("content/server/spun-vault-binary-search.json", "utf8"));
 const VAULT = vault.slug as string;
 
@@ -15,12 +14,16 @@ async function signIn(page: Page, name: string) {
 }
 
 async function run(page: Page, packSlug: string, challengeId: string, source: string, mode: "run" | "submit" = "submit") {
-  const response = await page.request.post("/api/run", { data: { source, packSlug, challengeId, mode } });
-  return { status: response.status(), body: await response.json() };
+  // clearHashbury spends most of the 30-a-minute run limit, so wait out a 429 instead of reading it as a result.
+  for (let attempt = 0; ; attempt++) {
+    const response = await page.request.post("/api/run", { data: { source, packSlug, challengeId, mode } });
+    if (response.status() === 429 && attempt < 8) { await page.waitForTimeout(Math.min(60, Number(response.headers()["retry-after"] ?? 5)) * 1000); continue; }
+    return { status: response.status(), body: await response.json() };
+  }
 }
 
-test("the vault is locked until Old Bramblehorn falls, then each quest is graded with lockpicks", async ({ page }) => {
-  test.setTimeout(60_000);
+test("the vault is locked until the Hashbury finale falls, then each quest is graded with lockpicks", async ({ page }) => {
+  test.setTimeout(240_000);
   await signIn(page, "Vault Ranger");
   const [ledger, seam, stretch] = vault.quests;
 
@@ -30,9 +33,7 @@ test("the vault is locked until Old Bramblehorn falls, then each quest is graded
   expect([locked.body.passed, locked.body.practice]).toEqual([true, true]);
   expect((await (await page.request.get("/api/progress")).json()).progress.cleared[ledger.id]).toBeFalsy();
 
-  for (const item of [...forest.quests, forest.boss]) {
-    expect((await run(page, forest.slug, item.id, item.solution.code)).body.passed).toBe(true);
-  }
+  await clearHashbury(page);
 
   // A full scan of the 12-chest example runs out of lockpicks (10) before it reaches chest 10.
   const scan = await run(page, VAULT, ledger.id, "def find_chest(nums, target):\n    for i in range(len(nums)):\n        if nums[i] == target:\n            return i\n    return -1\n", "run");
@@ -47,12 +48,13 @@ test("the vault is locked until Old Bramblehorn falls, then each quest is graded
   }
   const progress = (await (await page.request.get("/api/progress")).json()).progress;
   expect(progress.cleared[vault.boss.id]).toBe(true);
-  expect(progress.rewards.shards).toBe(2);
+  expect(progress.rewards.shards).toBe(10); // 9 Hashbury errands + the Vault
 });
 
 test("the Mimic King's two-chest trap catches a strict comparison", async ({ page }) => {
+  test.setTimeout(240_000);
   await signIn(page, "Trap Ranger");
-  for (const item of [...forest.quests, forest.boss]) await run(page, forest.slug, item.id, item.solution.code);
+  await clearHashbury(page);
   for (const item of vault.quests) await run(page, VAULT, item.id, item.solution.code);
   const strict = vault.boss.solution.code.replace("if nums[lo] <= nums[mid]:", "if nums[lo] < nums[mid]:");
   const result = await run(page, VAULT, vault.boss.id, strict, "run");
@@ -60,8 +62,8 @@ test("the Mimic King's two-chest trap catches a strict comparison", async ({ pag
   expect(result.body.cases.find((c: { caseId: string }) => c.caseId === "boss-two-trap").status).toBe("wrong_answer");
 });
 
-test("the vault stays under the fog on the map and Campaigns until Old Bramblehorn falls; Quests lists it as practice meanwhile", async ({ page }) => {
-  test.setTimeout(60_000);
+test("the vault stays under the fog on the map and Campaigns until the Hashbury finale falls; Quests lists it as practice meanwhile", async ({ page }) => {
+  test.setTimeout(240_000);
   await signIn(page, "Fog Ranger");
   await page.getByRole("button", { name: "Campaigns" }).first().click();
   await expect(page.getByTestId("campaign-detail")).toBeVisible();
@@ -71,7 +73,7 @@ test("the vault stays under the fog on the map and Campaigns until Old Brambleho
   await page.getByRole("button", { name: "Quests" }).first().click();
   await expect(page.getByRole("button", { name: "Practice: Quest 1: The keeper's ledger" })).toBeVisible();
 
-  for (const item of [...forest.quests, forest.boss]) await run(page, forest.slug, item.id, item.solution.code);
+  await clearHashbury(page);
   await page.reload();
   await expect(page.getByText("Signed in as").first()).toBeVisible();
 

@@ -88,7 +88,7 @@ import { GoblinCauldron } from "../components/replay/goblin-cauldron";
 import { buildCauldronFrames, cauldronKind, cauldronPreview } from "../lib/goblin-cauldron";
 import { MasqueradeLine } from "../components/replay/masquerade-line";
 import { buildMasqFrames, masqPreview } from "../lib/masquerade-line";
-import { discoveredRegions, hashburyFinaleBossId, regionArt } from "../lib/region-art";
+import { discoveredRegions, hashburyFinaleBossId, isSideQuest, regionArt } from "../lib/region-art";
 import { appendAttempt, attemptFromFailure, attemptFromResult } from "../lib/attempts";
 import { describeBlock, parseSourceBlocked, type SourceBlock } from "../lib/grading";
 import { browserRunInputs, browserRunner, type BrowserRunStatus } from "../lib/browser-runner";
@@ -1204,11 +1204,14 @@ export default function Home() {
                   return target ? { slug: target.slug, title: target.title, blurb: target.metadata.shortDescription, art: target.island ? "banner" as const : regionArt(target.slug).prop } : undefined;
                 }
                 if (hashburyN(activePack) !== null) return undefined;
+                // Once Hashbury's finale is released, a side quest (the Forest) opens no region: the Vault waits on Old Ned.
+                if (HASHBURY_FINALE_BOSS && isSideQuest(activePack.slug)) return undefined;
                 const next = PACKS[PACKS.findIndex((pack) => pack.slug === activePack.slug) + 1];
                 return next ? { slug: next.slug, title: next.title, blurb: next.metadata.shortDescription, art: regionArt(next.slug).prop } : undefined;
               })(),
               levelUp: gained,
               fireworks: regionArt(activePack.slug).fireworks,
+              ...(HASHBURY_FINALE_BOSS && isSideQuest(activePack.slug) && CHALLENGE_BY_ID[HASHBURY_FINALE_BOSS] ? { sideQuest: { opensAfter: `the Spun Vault opens after ${CHALLENGE_BY_ID[HASHBURY_FINALE_BOSS].title.replace(/^(Quest \d+|Boss):\s*/, "")}.` } } : {}),
               ...(hashburyN(activePack) !== null ? { hashbury: (() => {
                 const keysAfter = hashburyKeys(hbErrands, runResult.progress.cleared);
                 const keysBefore = hashburyKeys(hbErrands, { ...runResult.progress.cleared, [activePack.boss.id]: false });

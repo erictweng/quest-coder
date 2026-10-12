@@ -96,6 +96,8 @@ export type Finale = {
   leaderWorld?: string;
   /** Hashbury errand boss: card 3 is the town (brass plate, next errand), and the last button continues to the payoff. */
   hashbury?: { plate: number; townKey: boolean; next: string | null };
+  /** A side quest's boss (the Forest once Hashbury is released): no region opens from it, so the card says where the road goes. */
+  sideQuest?: { opensAfter: string };
 };
 
 export type PartySpoil = { name: string; color: string; you: boolean; leader: boolean; label: string; amounts: string };
@@ -115,7 +117,7 @@ export function BossFinale({ finale, onDone }: { finale: Finale; onDone: () => v
     ...(finale.skillName && finale.skillXp ? [{ key: "skill", icon: "scroll" as const, item: `${finale.skillName} skill`, amount: `+${finale.skillXp} XP` }] : [])
   ];
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => { if (event.key === "Escape" && step < 2) { event.preventDefault(); setStep(2); } };
-  const headings = ["Boss cleared!", "Rewards", finale.leaderWorld ? "Your party's world" : "Next region"];
+  const headings = ["Boss cleared!", "Rewards", finale.leaderWorld ? "Your party's world" : finale.sideQuest ? "Side quest" : "Next region"];
   return (
     <div className="mq-finale-backdrop" data-testid="boss-finale" data-party={finale.party ? "true" : undefined}>
       {finale.fireworks ? <Fireworks theme={finale.fireworks} /> : null}
@@ -171,6 +173,12 @@ export function BossFinale({ finale, onDone }: { finale: Finale; onDone: () => v
             <PixelSprite name="house" scale={5} />
             <p><b>Brass plate {finale.hashbury.plate} of 9 on the Cubby Wall{finale.hashbury.townKey ? " · the Town Key" : ""}.</b></p>
             <p>{finale.hashbury.next ? `Next in Hashbury: ${endSentence(finale.hashbury.next)}` : "The next errand isn't open yet. Hashbury will be waiting."}</p>
+          </div>
+        ) : finale.sideQuest ? (
+          <div className="mq-finale__body" data-testid="finale-side-quest">
+            <PixelSprite name="tree" scale={4} />
+            <p><b>No new region opens from a side quest.</b></p>
+            <p>The road on runs through Hashbury: {finale.sideQuest.opensAfter}</p>
           </div>
         ) : (
           finale.nextRegion ? (
