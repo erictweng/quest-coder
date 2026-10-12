@@ -137,12 +137,5 @@ test("reduced motion: a still per scene, Next steps through, Done ends the intro
   await expect(statement(page)).toBeVisible();
 });
 
-test("a quest without a story keeps the old empty state and no ▶ Story chip", async ({ page }) => {
-  await signIn(page, `Plain${Date.now() % 100000}`);
-  await page.goto("/?quest=dragon-chests-wanted");
-  await expect(page.getByLabel("Python solution editor")).toBeVisible();
-  await expect(strip(page)).toHaveCount(0);
-  await expect(statement(page)).toHaveCount(0);
-  await expect(log(page).getByRole("button", { name: "▶ Story" })).toHaveCount(0);
-  await expect(log(page)).toContainText("Run basic cases or submit the full suite.");
-});
+// No "quest without a story" test: every public quest has an opening story now (island stories, Oct 8), so that
+// empty state can't be reached with real content. tests/unit/every-quest-has-a-story.test.ts keeps that true.
