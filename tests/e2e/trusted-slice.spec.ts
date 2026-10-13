@@ -1,4 +1,4 @@
-import { expect, openCrew, openMap, request as playwrightRequest, skipIntroAndStory, test, type Page } from "./fixtures";
+import { expect, openCrew, openMap, type Page, postRun, request as playwrightRequest, skipIntroAndStory, test } from "./fixtures";
 import { readFileSync } from "node:fs";
 
 /** Submit opens on its animation and the rewards wait for it: skip straight to them. */
@@ -1021,7 +1021,7 @@ test("big moments: level-up pop-up, first-time boss intro, and the three boss fi
 /** The castle staircase is the boss's scene (the quests teach recursion, the ledger and root rows on other problems). */
 async function openBoss(page: Page) {
   for (const item of pack.quests) {
-    const response = await page.request.post("/api/run", { data: { source: item.solution.code, packSlug: pack.slug, challengeId: item.id, mode: "submit" } });
+    const response = await postRun(page.request, { data: { source: item.solution.code, packSlug: pack.slug, challengeId: item.id, mode: "submit" } });
     expect((await response.json()).passed, item.id).toBe(true);
   }
   await page.goto(`/?quest=${pack.boss.id}`);

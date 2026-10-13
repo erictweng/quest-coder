@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
-import { expect, openMap, test, type Page } from "./fixtures";
+import { expect, openMap, type Page, postRun, test } from "./fixtures";
 
 /**
  * Fixture builds only: the server renders the released errands 1 and 2, and the browser then swaps in the fixture errands
@@ -228,7 +228,7 @@ test("a locked errand can't be started from the map; opened directly it is pract
   await expect(page.getByTestId("submit-button")).toBeEnabled();
   await expect(page.getByTestId("story-strip")).toHaveCount(0);
   // The server is the authority: graded for real, flagged practice, nothing recorded.
-  const res = await page.request.post("/api/run", { data: { source: ANSWERS["hashbury-fixture-a"], packSlug: "hashbury-chain-fixture", challengeId: "hashbury-chain-fixture-a", mode: "submit" } });
+  const res = await postRun(page.request, { data: { source: ANSWERS["hashbury-fixture-a"], packSlug: "hashbury-chain-fixture", challengeId: "hashbury-chain-fixture-a", mode: "submit" } });
   expect(res.status()).toBe(200);
   const body = await res.json();
   expect([body.passed, body.practice, body.reward ?? null]).toEqual([true, true, null]);
@@ -341,7 +341,7 @@ for (const size of ["1920", "390"] as const) {
 
     // Clear the requirements for real; the same quest now pays off (stamp + plate 1), no longer practice.
     for (const id of ["hashbury-fixture-a", "hashbury-fixture-b"]) {
-      const res = await page.request.post("/api/run", { data: { source: ANSWERS[id], packSlug: "hashbury-fixture", challengeId: id, mode: "submit" } });
+      const res = await postRun(page.request, { data: { source: ANSWERS[id], packSlug: "hashbury-fixture", challengeId: id, mode: "submit" } });
       const body = await res.json();
       expect([body.passed, body.practice]).toEqual([true, false]);
     }
@@ -404,7 +404,7 @@ test("worked example autoplay at Forest pacing, Pause freezes, keyboard, and axe
   await signIn(page, `HbPlay${Date.now() % 100000}`);
   // Clear quests A and B through the real API so the boss opens (its story then plays on first open).
   for (const id of ["hashbury-fixture-a", "hashbury-fixture-b"]) {
-    const res = await page.request.post("/api/run", { data: { source: ANSWERS[id], packSlug: "hashbury-fixture", challengeId: id, mode: "submit" } });
+    const res = await postRun(page.request, { data: { source: ANSWERS[id], packSlug: "hashbury-fixture", challengeId: id, mode: "submit" } });
     expect((await res.json()).passed, id).toBe(true);
   }
   await page.goto("/quest/boss-hashbury-fixture");

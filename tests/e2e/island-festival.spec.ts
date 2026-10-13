@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, readdirSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
-import { test, expect, type Page } from "./fixtures";
+import { expect, type Page, postRun, test } from "./fixtures";
 import type { TutorialWorkflow } from "../../lib/tutorial-workflow";
 import { festivalPayoff } from "../../lib/island-festival-payoff";
 test.setTimeout(600_000);
@@ -20,7 +20,7 @@ async function signIn(page: Page) {
 }
 async function submit(page: Page, q: typeof all[number]) {
   for (let tries = 0; tries < 3; tries++) {
-    const response = await page.request.post("/api/run", { data: { source: q.solution.code, packSlug: q.packSlug, challengeId: q.id, mode: "submit" } });
+    const response = await postRun(page.request, { data: { source: q.solution.code, packSlug: q.packSlug, challengeId: q.id, mode: "submit" } });
     if (response.status() === 429) { await page.waitForTimeout(Number(response.headers()["retry-after"] ?? 60) * 1000); continue; }
     const body = await response.json(); expect(body.passed, JSON.stringify(body)).toBe(true); return body;
   }
@@ -415,7 +415,7 @@ test("all28: only real passing Submit clears and shows each approved payoff", as
     if (q.id === "boss-big-pick") {
       // The optional Goblin must never gate the main path.
       const next = all.find(item => item.id === "wobble-read-dance-card")!;
-      const wrong = await page.request.post("/api/run", { data: { source: "def count_steps(card):\n    return -99\n", packSlug: next.packSlug, challengeId: next.id, mode: "submit" } });
+      const wrong = await postRun(page.request, { data: { source: "def count_steps(card):\n    return -99\n", packSlug: next.packSlug, challengeId: next.id, mode: "submit" } });
       expect(wrong.status()).not.toBe(403);
     }
   }

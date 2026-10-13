@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
-import { test, expect, clearHashbury, type Page, type Locator } from "./fixtures";
+import { clearHashbury, expect, type Locator, type Page, postRun, test } from "./fixtures";
 import type { VaultLesson, VaultFrame } from "../../lib/spun-vault-teaching";
 
 test.setTimeout(600_000);
@@ -13,7 +13,7 @@ const plain = (s: string) => s.replace(/`/g, "");
 async function progress(page: Page) { return (await (await page.request.get("/api/progress")).json()).progress; }
 async function seed(page: Page, q: typeof quests[number], slug = vault.slug) {
   for (let i = 0; i < 8; i++) {
-    const r = await page.request.post("/api/run", { data: { source: q.solution.code, packSlug: slug, challengeId: q.id, mode: "submit" } });
+    const r = await postRun(page.request, { data: { source: q.solution.code, packSlug: slug, challengeId: q.id, mode: "submit" } });
     const body = await r.json();
     if (r.status() === 429) { await page.waitForTimeout(Math.min(60, Number(r.headers()["retry-after"] ?? 5)) * 1000); continue; }
     expect(body.passed, JSON.stringify(body)).toBe(true); return body;

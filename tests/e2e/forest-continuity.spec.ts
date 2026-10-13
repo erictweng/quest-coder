@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "./fixtures";
+import { expect, type Page, postRun, test } from "./fixtures";
 const pack = JSON.parse(readFileSync("content/server/forest-of-patience-climbing-stairs.json", "utf8"));
 const shots = process.env.FOREST_SHOTS;
 async function signIn(page: Page) {
@@ -13,7 +13,7 @@ async function signIn(page: Page) {
 async function openBoss(page: Page) {
   await signIn(page);
   for (const q of pack.quests) {
-    const response = await page.request.post("/api/run", {data:{source:q.solution.code,packSlug:pack.slug,challengeId:q.id,mode:"submit"}});
+    const response = await postRun(page.request, {data:{source:q.solution.code,packSlug:pack.slug,challengeId:q.id,mode:"submit"}});
     expect((await response.json()).passed).toBe(true);
   }
   await page.goto(`/?quest=${pack.boss.id}`);

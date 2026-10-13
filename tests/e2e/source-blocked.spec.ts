@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { expect, test, type Page } from "./fixtures";
+import { expect, type Page, postRun, test } from "./fixtures";
 
 /**
  * A quest's source rule (`grading.forbid: ["division"]`): code that divides is blocked before anything runs, on Run
@@ -52,7 +52,7 @@ test("division is blocked on Run and Submit, marks the spot and costs no attempt
 
   // The API: both modes answer with the block; nothing cleared, rewarded or dated.
   for (const mode of ["run", "submit"] as const) {
-    const response = await page.request.post("/api/run", { data: { source: DIVIDING, packSlug: pack.slug, challengeId: QUEST, mode, localDate: "2026-10-08" } });
+    const response = await postRun(page.request, { data: { source: DIVIDING, packSlug: pack.slug, challengeId: QUEST, mode, localDate: "2026-10-08" } });
     expect(response.status()).toBe(200);
     const body = await response.json();
     expect(body).toMatchObject({ kind: "source_blocked", status: "source_blocked", passed: false, executed: false, attemptDelta: 0, mode, cases: [], replay: null });

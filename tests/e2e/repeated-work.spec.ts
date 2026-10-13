@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { expect, test, type Page } from "./fixtures";
+import { expect, type Page, postRun, test } from "./fixtures";
 
 /** Forest boss call budget: code that recomputes the same values over and over is stopped early with a plain
  *  "too much repeated work" message, never the old "did not terminate, check base cases" advice. */
@@ -16,7 +16,7 @@ async function openBoss(page: Page, name: string) {
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page.getByText("Signed in as").first()).toContainText(name);
   for (const quest of pack.quests) {
-    const response = await page.request.post("/api/run", { data: { source: quest.solution.code, packSlug: pack.slug, challengeId: quest.id, mode: "submit" } });
+    const response = await postRun(page.request, { data: { source: quest.solution.code, packSlug: pack.slug, challengeId: quest.id, mode: "submit" } });
     expect((await response.json()).passed, quest.id).toBe(true);
   }
   await page.goto(`/?quest=${boss.id}`);
@@ -52,7 +52,7 @@ test("the boss stops repeated work early and says so plainly", async ({ page }) 
   await expect(cases).toContainText("too much repeated work: ways(1) was worked out 3,106 times; stopped after 10,001 calls (limit 10,000).");
 
   // The runner (Submit's referee) grades the same code the same way.
-  const response = await page.request.post("/api/run", { data: { source: REDONE, packSlug: pack.slug, challengeId: boss.id, mode: "run" } });
+  const response = await postRun(page.request, { data: { source: REDONE, packSlug: pack.slug, challengeId: boss.id, mode: "run" } });
   const body = await response.json();
   expect(body.status).toBe("repeated_work");
   const stopped = body.cases.find((item: { status: string }) => item.status === "repeated_work");
@@ -69,6 +69,6 @@ test("the boss stops repeated work early and says so plainly", async ({ page }) 
 test("a real infinite loop on the boss still gets the loop guard", async ({ page }) => {
   test.setTimeout(120_000);
   await openBoss(page, `Loop${Date.now() % 1_000_000}`);
-  const response = await page.request.post("/api/run", { data: { source: "class Solution:\n    def climbStairs(self, n: int) -> int:\n        steps = 1\n        while steps > 0:\n            steps += 1\n", packSlug: pack.slug, challengeId: boss.id, mode: "run" } });
+  const response = await postRun(page.request, { data: { source: "class Solution:\n    def climbStairs(self, n: int) -> int:\n        steps = 1\n        while steps > 0:\n            steps += 1\n", packSlug: pack.slug, challengeId: boss.id, mode: "run" } });
   expect((await response.json()).status).toBe("loop_guard");
 });

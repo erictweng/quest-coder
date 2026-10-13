@@ -1,5 +1,5 @@
 import { mkdirSync, readFileSync } from "node:fs";
-import { expect, openMap, test, type Page } from "./fixtures";
+import { expect, openMap, type Page, postRun, test } from "./fixtures";
 import { endSentence } from "../../lib/hashbury";
 
 /**
@@ -53,10 +53,10 @@ async function submitInEditor(page: Page, code: string) {
 }
 /** Credit a quest through the real run route (unlocked, so not practice), waiting out the run limit like a player. */
 async function clearByApi(page: Page, pack: ServerPack, c: Challenge) {
-  let res = await page.request.post("/api/run", { data: { source: c.solution.code, packSlug: pack.slug, challengeId: c.id, mode: "submit" } });
+  let res = await postRun(page.request, { data: { source: c.solution.code, packSlug: pack.slug, challengeId: c.id, mode: "submit" } });
   for (let attempt = 0; res.status() === 429 && attempt < 4; attempt++) {
     await page.waitForTimeout((Number(res.headers()["retry-after"] ?? "15") + 1) * 1000);
-    res = await page.request.post("/api/run", { data: { source: c.solution.code, packSlug: pack.slug, challengeId: c.id, mode: "submit" } });
+    res = await postRun(page.request, { data: { source: c.solution.code, packSlug: pack.slug, challengeId: c.id, mode: "submit" } });
   }
   expect(res.status(), c.id).toBe(200);
   const body = await res.json();
@@ -75,7 +75,7 @@ test("errands 1–9 at 1920px: map card → story → worked example → Submit 
   const lockedRow = page.locator(".mq-qtable tbody tr").filter({ has: page.getByRole("button", { name: `Practice: ${marta.boss.title}`, exact: true }) });
   await expect(lockedRow).toHaveCount(1);
   await expect(lockedRow).toHaveClass(/is-locked/);
-  const practice = await (await page.request.post("/api/run", { data: { source: marta.boss.solution.code, packSlug: marta.slug, challengeId: marta.boss.id, mode: "submit" } })).json();
+  const practice = await (await postRun(page.request, { data: { source: marta.boss.solution.code, packSlug: marta.slug, challengeId: marta.boss.id, mode: "submit" } })).json();
   expect([practice.passed, practice.practice]).toEqual([true, true]);
   const fresh = (await (await page.request.get("/api/progress")).json()).progress;
   expect(Object.keys(fresh.cleared ?? {})).toEqual([]);

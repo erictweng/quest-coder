@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
+import { type Browser, type BrowserContext, expect, type Page, postRun, test } from "./fixtures";
 
 // Players get their own browser contexts; close them after each test so their pages stop polling the server.
 const contexts: BrowserContext[] = [];
@@ -53,7 +53,7 @@ async function partyOfTwo(a: Page, b: Page) {
 }
 
 const run = (p: Page, q: { id: string; solution: { code: string } }, packSlug: string) =>
-  p.request.post("/api/run", { data: { source: q.solution.code, packSlug, challengeId: q.id, mode: "submit" } });
+  postRun(p.request, { data: { source: q.solution.code, packSlug, challengeId: q.id, mode: "submit" } });
 
 /** The questline card folds itself on phones right after it mounts. */
 async function questline(page: Page) {

@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { readFileSync } from "node:fs";
-import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
+import { type Browser, type BrowserContext, expect, type Page, postRun, test } from "./fixtures";
 
 // Players get their own browser contexts; close them after each test so their pages stop polling the server.
 const contexts: BrowserContext[] = [];
@@ -40,7 +40,7 @@ async function partyAtTheGate(a: Page, b: Page, bName: string, opts: { lastClear
   const clears = [[a, forest.quests[0]], [b, forest.quests[1]], [a, forest.quests[2]]] as const;
   for (const [p, q] of opts.lastClearInUi ? clears.slice(0, 2) : clears) {
     await p.request.post("/api/party", { data: { action: "claim", quest: q.id } });
-    const run = await (await p.request.post("/api/run", { data: { source: q.solution.code, packSlug: forest.slug, challengeId: q.id, mode: "submit" } })).json();
+    const run = await (await postRun(p.request, { data: { source: q.solution.code, packSlug: forest.slug, challengeId: q.id, mode: "submit" } })).json();
     expect(run.passed).toBe(true);
   }
   // Let the "Quests assigned" deal finish so reloads land on the map.

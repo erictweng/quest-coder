@@ -1,5 +1,9 @@
-import { expect, test, type Page } from "./fixtures";
+import { expect, type Page, postRun, test } from "./fixtures";
 import { readFileSync } from "node:fs";
+
+// These tests clear earlier questlines through /api/run first. postRun waits out the per-player run limits
+// (20 s of runner time a minute), which on a busy machine takes a few minutes.
+test.describe.configure({ timeout: 240_000 });
 
 /**
  * T4: Tutorial Island · Questline 3, The Masquerade Ball (preview pack): opens after Sir Wobblesworth's boss, graded in
@@ -19,7 +23,7 @@ async function signIn(page: Page, name: string, path = "/") {
 }
 
 async function run(page: Page, packSlug: string, challengeId: string, source: string, mode: "run" | "submit" = "submit") {
-  const response = await page.request.post("/api/run", { data: { source, packSlug, challengeId, mode } });
+  const response = await postRun(page.request, { data: { source, packSlug, challengeId, mode } });
   return { status: response.status(), body: await response.json() };
 }
 
@@ -46,7 +50,6 @@ async function clear(page: Page, pack: Pack) {
 }
 
 test("the Masquerade opens after Wobblesworth's boss, is graded in order, pays 100 XP / 33 Gold, no Shard, then opens the Joust", async ({ page }) => {
-  test.setTimeout(90_000);
   await signIn(page, "Featherwhistle Herald");
   await clear(page, dragon);
   await expectPractice(page, masq.slug, masq.quests[0]);
@@ -61,7 +64,6 @@ test("the Masquerade opens after Wobblesworth's boss, is graded in order, pays 1
 });
 
 test("looking only ahead of each guest fails The Prize of Originality; a tally book in any style passes", async ({ page }) => {
-  test.setTimeout(60_000);
   await signIn(page, "Short Sighted");
   await clear(page, dragon);
   await clear(page, wobble);
@@ -78,7 +80,6 @@ test("looking only ahead of each guest fails The Prize of Originality; a tally b
 });
 
 test("fill-in quests mark their ✏️ lines; Quest 5 comes with the tally book written; the boss opens with only the def line", async ({ page }) => {
-  test.setTimeout(60_000);
   await signIn(page, "Mask Maker");
   await clear(page, dragon);
   await clear(page, wobble);

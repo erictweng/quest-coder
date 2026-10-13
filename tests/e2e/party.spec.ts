@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { readFileSync } from "node:fs";
-import { expect, openCrew, openMap, test, type Browser, type BrowserContext, type Page } from "./fixtures";
+import { type Browser, type BrowserContext, expect, openCrew, openMap, type Page, postRun, test } from "./fixtures";
 
 // Players get their own browser contexts; close them after each test so their pages stop polling the server.
 const contexts: BrowserContext[] = [];
@@ -214,7 +214,7 @@ test("C3 questline: START, claim a locked quest, clear it in the leader's world,
   expect((await taken.json()).result).toBe("taken");
 
   // Bo's Submit: Ann's campaign clears Q2 (no XP for Ann), Bo gets the rewards but his campaign doesn't move.
-  const submit = () => b.request.post("/api/run", { data: { source: q2.solution.code, packSlug: forest.slug, challengeId: q2.id, mode: "submit" } });
+  const submit = () => postRun(b.request, { data: { source: q2.solution.code, packSlug: forest.slug, challengeId: q2.id, mode: "submit" } });
   const first = await (await submit()).json();
   expect(first.passed).toBe(true);
   expect(first.party).toEqual({ cleared: true, leaderWorld: true });
@@ -230,7 +230,7 @@ test("C3 questline: START, claim a locked quest, clear it in the leader's world,
 
   // Party lock: mid-run Ben can't grade a quest he hasn't claimed, even one that's open in his own campaign...
   const q1 = forest.quests[0];
-  const soloSubmit = () => b.request.post("/api/run", { data: { source: q1.solution.code, packSlug: forest.slug, challengeId: q1.id, mode: "submit" } });
+  const soloSubmit = () => postRun(b.request, { data: { source: q1.solution.code, packSlug: forest.slug, challengeId: q1.id, mode: "submit" } });
   const refused = await soloSubmit();
   expect(refused.status()).toBe(409);
   expect((await refused.json()).code).toBe("party_locked");
