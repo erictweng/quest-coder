@@ -90,10 +90,22 @@ type Item = { id: string; solution: { code: string } };
  * Seed a clear through the API with the reference solution. The run route allows 30 runs a minute per player, and
  * island specs seed several questlines, so a 429 is waited out instead of being read as a failed Submit.
  */
+/**
+ * POST /api/run, waiting out the per-player limits (30 runs a minute, 20 s of runner time a minute) the way a patient
+ * player would: on 429, wait the server's retry-after and try again. Setup that clears several quests in a row through
+ * the API hits these on a busy machine, and a refused run reads as `passed: undefined`.
+ */
+export async function postRun(request: import("@playwright/test").APIRequestContext, options: { data: Record<string, unknown> }) {
+  for (let attempt = 0; ; attempt++) {
+    const response = await request.post("/api/run", options);
+    if (response.status() !== 429 || attempt >= 8) return response;
+    await new Promise((resolve) => setTimeout(resolve, Math.min(60, Number(response.headers()["retry-after"] ?? 5)) * 1000));
+  }
+}
+
 export async function submitPassing(page: import("@playwright/test").Page, packSlug: string, item: Item) {
   for (let attempt = 0; ; attempt++) {
-    const r = await page.request.post("/api/run", { data: { source: item.solution.code, packSlug, challengeId: item.id, mode: "submit" } });
-    if (r.status() === 429 && attempt < 8) { await page.waitForTimeout(Math.min(60, Number(r.headers()["retry-after"] ?? 5)) * 1000); continue; }
+    const r = await postRun(page.request, { data: { source: item.solution.code, packSlug, challengeId: item.id, mode: "submit" } });
     const body = await r.json();
     if (body.passed !== true) throw new Error(`${item.id} did not pass (${r.status()}): ${JSON.stringify(body).slice(0, 300)}`);
     return body;

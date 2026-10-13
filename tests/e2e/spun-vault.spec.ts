@@ -1,4 +1,4 @@
-import { clearHashbury, expect, test, openMap, type Page } from "./fixtures";
+import { clearHashbury, expect, openMap, type Page, postRun, test } from "./fixtures";
 import { readFileSync } from "node:fs";
 
 /** V2: the Spun Vault pack is gradable (lockpick budgets, the two-chest trap) but stays hidden until V4 releases it. */
@@ -16,7 +16,7 @@ async function signIn(page: Page, name: string) {
 async function run(page: Page, packSlug: string, challengeId: string, source: string, mode: "run" | "submit" = "submit") {
   // clearHashbury spends most of the 30-a-minute run limit, so wait out a 429 instead of reading it as a result.
   for (let attempt = 0; ; attempt++) {
-    const response = await page.request.post("/api/run", { data: { source, packSlug, challengeId, mode } });
+    const response = await postRun(page.request, { data: { source, packSlug, challengeId, mode } });
     if (response.status() === 429 && attempt < 8) { await page.waitForTimeout(Math.min(60, Number(response.headers()["retry-after"] ?? 5)) * 1000); continue; }
     return { status: response.status(), body: await response.json() };
   }

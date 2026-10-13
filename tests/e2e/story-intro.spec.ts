@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { readFileSync } from "node:fs";
-import { expect, test, type Page } from "./fixtures";
+import { expect, type Page, postRun, test } from "./fixtures";
 
 /**
  * Story intro + illustrated statement (pack `story`): the first open of Old Bramblehorn plays the 6-beat strip in the
@@ -22,7 +22,7 @@ async function signIn(page: Page, name: string) {
 async function openBoss(page: Page, name: string) {
   await signIn(page, name);
   for (const quest of forest.quests) {
-    const run = await (await page.request.post("/api/run", { data: { source: quest.solution.code, packSlug: forest.slug, challengeId: quest.id, mode: "submit" } })).json();
+    const run = await (await postRun(page.request, { data: { source: quest.solution.code, packSlug: forest.slug, challengeId: quest.id, mode: "submit" } })).json();
     expect(run.passed, `${quest.id} cleared`).toBe(true);
   }
   await page.goto(`/?quest=${BOSS.id}`);

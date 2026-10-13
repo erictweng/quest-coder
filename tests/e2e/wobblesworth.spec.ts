@@ -1,5 +1,9 @@
-import { expect, test, type Page } from "./fixtures";
+import { expect, type Page, postRun, test } from "./fixtures";
 import { readFileSync } from "node:fs";
+
+// These tests clear earlier questlines through /api/run first. postRun waits out the per-player run limits
+// (20 s of runner time a minute), which on a busy machine takes a few minutes.
+test.describe.configure({ timeout: 240_000 });
 
 /**
  * T4: Tutorial Island · Questline 2, Sir Wobblesworth Walks Home (preview pack): opens after the Dragon's boss, graded in
@@ -17,7 +21,7 @@ async function signIn(page: Page, name: string, path = "/") {
 }
 
 async function run(page: Page, packSlug: string, challengeId: string, source: string, mode: "run" | "submit" = "submit") {
-  const response = await page.request.post("/api/run", { data: { source, packSlug, challengeId, mode } });
+  const response = await postRun(page.request, { data: { source, packSlug, challengeId, mode } });
   return { status: response.status(), body: await response.json() };
 }
 
@@ -43,7 +47,6 @@ async function clear(page: Page, pack: { slug: string; quests: Array<{ id: strin
 }
 
 test("Wobblesworth opens after the Dragon's boss, is graded in order and pays 80 XP / 27 Gold, no Shard", async ({ page }) => {
-  test.setTimeout(60_000);
   await signIn(page, "Steady Friend");
   await expectPractice(page, wobble.slug, wobble.quests[0]);
   await clear(page, dragon);

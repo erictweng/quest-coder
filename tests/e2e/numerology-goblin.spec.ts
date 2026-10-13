@@ -1,5 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
+import { postRun } from "./fixtures";
+
+// These tests clear earlier questlines through /api/run first. postRun waits out the per-player run limits
+// (20 s of runner time a minute), which on a busy machine takes a few minutes.
+test.describe.configure({ timeout: 240_000 });
 
 /**
  * T4: Tutorial Island · optional side boss, the Numerology Goblin (preview pack): opens after the Dragon's boss, is
@@ -18,7 +23,7 @@ async function signIn(page: Page, name: string, path = "/") {
 }
 
 async function run(page: Page, packSlug: string, challengeId: string, source: string, mode: "run" | "submit" = "submit") {
-  const response = await page.request.post("/api/run", { data: { source, packSlug, challengeId, mode } });
+  const response = await postRun(page.request, { data: { source, packSlug, challengeId, mode } });
   return { status: response.status(), body: await response.json() };
 }
 
@@ -44,7 +49,6 @@ async function clear(page: Page, pack: { slug: string; quests: Array<{ id: strin
 }
 
 test("the Goblin opens after the Dragon's boss, is graded in order and pays 80 XP / 27 Gold, no Shard", async ({ page }) => {
-  test.setTimeout(60_000);
   await signIn(page, "Goblin Apprentice");
   await expectPractice(page, goblin.slug, goblin.quests[0]);
   await clear(page, dragon);

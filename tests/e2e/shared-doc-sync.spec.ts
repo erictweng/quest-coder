@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { expect, test, type Browser, type BrowserContext, type Page } from "./fixtures";
+import { type Browser, type BrowserContext, expect, type Page, postRun, test } from "./fixtures";
 
 /**
  * Shared-editor sync under concurrent typing: two players in the same document each type ten lines at once and
@@ -37,7 +37,7 @@ async function befriendAndInvite(a: Page, p: Page, name: string) {
 }
 
 async function clear(p: Page, q: { id: string; solution: { code: string } }) {
-  const run = await (await p.request.post("/api/run", { data: { source: q.solution.code, packSlug: forest.slug, challengeId: q.id, mode: "submit" } })).json();
+  const run = await (await postRun(p.request, { data: { source: q.solution.code, packSlug: forest.slug, challengeId: q.id, mode: "submit" } })).json();
   expect(run.passed).toBe(true);
 }
 

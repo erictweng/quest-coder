@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { clearHashbury, expect, test, type Locator, type Page } from "./fixtures";
+import { clearHashbury, expect, type Locator, type Page, postRun, test } from "./fixtures";
 import { readFileSync } from "node:fs";
 
 /** The Spun Vault as a row of chests in the combat log: a preview before running, the replay after. */
@@ -14,7 +14,7 @@ async function openVaultBoss(page: Page, name: string) {
   const clear = async (item: { id: string; solution: { code: string } }, packSlug: string) => {
     // After clearHashbury the 30-a-minute run limit is nearly spent: wait out a 429 so every Vault quest really clears.
     for (let attempt = 0; attempt < 8; attempt++) {
-      const r = await page.request.post("/api/run", { data: { source: item.solution.code, packSlug, challengeId: item.id, mode: "submit" } });
+      const r = await postRun(page.request, { data: { source: item.solution.code, packSlug, challengeId: item.id, mode: "submit" } });
       if (r.status() !== 429) return r;
       await page.waitForTimeout(Math.min(60, Number(r.headers()["retry-after"] ?? 5)) * 1000);
     }

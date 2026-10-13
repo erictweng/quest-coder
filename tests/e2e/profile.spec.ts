@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "./fixtures";
+import { expect, type Page, postRun, test } from "./fixtures";
 
 /** F4: the private profile, the public card, and the streak + training calendar recorded by the server. */
 
@@ -45,7 +45,7 @@ test("a Submit counts as training today: streak, calendar and submissions update
 
 test("the run API ignores a far-off local date", async ({ page }) => {
   await signIn(page, "Clock Ranger");
-  const response = await page.request.post("/api/run", { data: { source: "class Solution:\n    def fib(self, n):\n        return 1\n", packSlug: "forest-of-patience-climbing-stairs", challengeId: "patience-pip-nests", mode: "submit", localDate: "1999-01-01" } });
+  const response = await postRun(page.request, { data: { source: "class Solution:\n    def fib(self, n):\n        return 1\n", packSlug: "forest-of-patience-climbing-stairs", challengeId: "patience-pip-nests", mode: "submit", localDate: "1999-01-01" } });
   expect(response.status()).toBe(200);
   const days = (await response.json()).progress.activeDays;
   expect(Object.keys(days)).toHaveLength(1);

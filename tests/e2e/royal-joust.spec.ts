@@ -1,6 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openMap } from "./fixtures";
+import { openMap, postRun } from "./fixtures";
 import { readdirSync, readFileSync } from "node:fs";
+
+// These tests clear earlier questlines through /api/run first. postRun waits out the per-player run limits
+// (20 s of runner time a minute), which on a busy machine takes a few minutes.
+test.describe.configure({ timeout: 240_000 });
 
 /** Submit opens on its animation and the rewards wait for it: skip straight to them. */
 async function skipToRewards(page: Page) {
@@ -26,7 +30,7 @@ const islandPacks = readdirSync("content/server").filter((f) => f.endsWith(".jso
 async function clearEarlierQuestlines(page: Page) {
   for (const pack of earlier) {
     for (const item of [...pack.quests, pack.boss]) {
-      const response = await page.request.post("/api/run", { data: { source: item.solution.code, packSlug: pack.slug, challengeId: item.id, mode: "submit" } });
+      const response = await postRun(page.request, { data: { source: item.solution.code, packSlug: pack.slug, challengeId: item.id, mode: "submit" } });
       expect((await response.json()).passed, item.id).toBe(true);
     }
   }
@@ -41,7 +45,7 @@ async function signIn(page: Page, name: string, path = "/") {
 }
 
 async function run(page: Page, challengeId: string, source: string, mode: "run" | "submit" = "submit") {
-  const response = await page.request.post("/api/run", { data: { source, packSlug: JOUST, challengeId, mode } });
+  const response = await postRun(page.request, { data: { source, packSlug: JOUST, challengeId, mode } });
   return { status: response.status(), body: await response.json() };
 }
 
@@ -63,7 +67,6 @@ async function expectPractice(page: Page, item: { id: string; solution: { code: 
 }
 
 test("the Joust questline is graded in order and its boss pays the island's only Shard", async ({ page }) => {
-  test.setTimeout(60_000);
   await signIn(page, "Herald Recruit");
   await expectPractice(page, joust.quests[0]);
   await clearEarlierQuestlines(page);
@@ -150,7 +153,7 @@ test("preview mode: Jump right in stays on the map; existing players are never a
   const veteran = await (await browser.newContext()).newPage();
   await signIn(veteran, "Old Hand");
   const forest = JSON.parse(readFileSync("content/server/forest-of-patience-climbing-stairs.json", "utf8"));
-  await veteran.request.post("/api/run", { data: { source: forest.quests[0].solution.code, packSlug: forest.slug, challengeId: forest.quests[0].id, mode: "submit" } });
+  await postRun(veteran.request, { data: { source: forest.quests[0].solution.code, packSlug: forest.slug, challengeId: forest.quests[0].id, mode: "submit" } });
   await veteran.goto("/?preview=island");
   await expect(veteran.getByText("Signed in as").first()).toBeVisible();
   await openMap(veteran);

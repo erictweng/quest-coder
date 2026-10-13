@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "./fixtures";
+import { expect, type Page, postRun, test } from "./fixtures";
 import { readFileSync } from "node:fs";
 
 /** B1: Run basic runs in the browser (Pyodide); Submit stays on the runner and alone counts toward the streak. */
@@ -92,7 +92,7 @@ test("only Submit counts toward the streak; Run basic doesn't", async ({ page })
 
 test("the server's Run fallback no longer counts toward the streak", async ({ page }) => {
   await openFirstQuest(page, "Fallback Streak");
-  const response = await page.request.post("/api/run", { data: { source: firstQuest.solution.code, packSlug: forest.slug, challengeId: firstQuest.id, mode: "run" } });
+  const response = await postRun(page.request, { data: { source: firstQuest.solution.code, packSlug: forest.slug, challengeId: firstQuest.id, mode: "run" } });
   expect(response.status()).toBe(200);
   expect(Object.keys((await response.json()).progress.activeDays ?? {})).toHaveLength(0);
 });

@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { expect, test, type Page } from "./fixtures";
+import { expect, type Page, postRun, test } from "./fixtures";
 
 // The runner records every whole-number local on the replay (not only a fixed name list), and the castle staircase
 // finds the loop's pair by how the values move. These loops used to replay as a knight standing on step 0.
@@ -17,7 +17,7 @@ async function openBoss(page: Page, name: string) {
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page.getByText("Signed in as").first()).toBeVisible();
   for (const item of pack.quests) {
-    const response = await page.request.post("/api/run", { data: { source: item.solution.code, packSlug: pack.slug, challengeId: item.id, mode: "submit" } });
+    const response = await postRun(page.request, { data: { source: item.solution.code, packSlug: pack.slug, challengeId: item.id, mode: "submit" } });
     expect((await response.json()).passed, item.id).toBe(true);
   }
   await page.goto(`/?quest=${pack.boss.id}`);
