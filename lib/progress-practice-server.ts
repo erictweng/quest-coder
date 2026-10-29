@@ -6,7 +6,7 @@
  */
 import { getBossStore } from "./party-boss-store";
 import { getPartyStore, type PartyClaimInfo } from "./party-store";
-import { missingPrerequisites, type QuestChallenge, type QuestPack } from "./quests";
+import { missingPrerequisites, type AnyQuestPack, type QuestChallenge } from "./quests";
 import { creditPlan } from "./progress-practice";
 
 export type PracticeState = {
@@ -26,11 +26,11 @@ export type PracticeState = {
   helpPractice: boolean;
 };
 
-export async function practiceState(progressKey: string, pack: QuestPack, challenge: QuestChallenge, cleared: Record<string, boolean>): Promise<PracticeState> {
+export async function practiceState(progressKey: string, pack: AnyQuestPack, challenge: QuestChallenge, cleared: Record<string, boolean>): Promise<PracticeState> {
   const missing = missingPrerequisites(pack, challenge, cleared);
   let partyClaim: PartyClaimInfo | null = null;
   let partyBoss = false;
-  if (challenge.id !== pack.boss.id) {
+  if (challenge.id !== pack.boss?.id) {
     const store = await getPartyStore();
     const claim = await store.claimFor(progressKey, challenge.id).catch(() => null);
     partyClaim = claim && claim.region === pack.slug ? claim : null;

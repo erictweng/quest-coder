@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
+import type { LeetCodeText } from "../../lib/leetcode-text";
+import { LeetCodeStatement, inline } from "./leetcode-statement";
 import { QuestionCard, withCode } from "./question-card";
 import type { QuestionCardData } from "./question-source";
 import { useStoryOverlay } from "./story-strip";
@@ -15,15 +17,15 @@ export const PHONE_QUESTION_KEY = "quest-coder:phone-question-open";
  * component, same data via `questionCardFor`), so the wording can't drift. The combat-log card
  * stays where it is. Nothing here changes while the player types, so the editor never shifts.
  */
-export function PhoneQuestionStrip({ card }: { card: QuestionCardData }) {
+export function PhoneQuestionStrip({ card, leetcode }: { card?: QuestionCardData | null; /** LeetCode's statement (presentation "interactive") instead of a question card. */ leetcode?: LeetCodeText }) {
   const phone = useStoryOverlay();
   const panelId = useId();
   const [open, setOpen] = useState(false);
   useEffect(() => {
     try { setOpen(sessionStorage.getItem(PHONE_QUESTION_KEY) === "1"); } catch { /* storage blocked: start collapsed */ }
   }, []);
-  if (!phone || !card.challenge.problem) return null;
-  const plain = card.detail?.plain ?? card.plain;
+  if (!phone || (!leetcode && !card?.challenge.problem)) return null;
+  const plain = card ? card.detail?.plain ?? card.plain : undefined;
   const toggle = () => setOpen(value => {
     const next = !value;
     try { sessionStorage.setItem(PHONE_QUESTION_KEY, next ? "1" : "0"); } catch { /* not remembered */ }
@@ -36,9 +38,13 @@ export function PhoneQuestionStrip({ card }: { card: QuestionCardData }) {
       <span className="mq-phone-question__hint" aria-hidden="true">{open ? "Hide ▴" : "Full card ▾"}</span>
     </button>
     <div id={panelId} className="mq-phone-question__body">
-      {open
-        ? <QuestionCard {...card} tone="stone" testId="phone-question-card" />
-        : plain ? <p className="mq-phone-question__plain" data-testid="phone-question-plain"><b>In plain words:</b> {withCode(plain)}</p> : null}
+      {leetcode
+        ? open
+          ? <LeetCodeStatement text={leetcode} tone="stone" testId="phone-lc-statement" />
+          : <p className="mq-phone-question__plain" data-testid="phone-question-plain"><b>{leetcode.number}. {leetcode.title}:</b> {inline(leetcode.statement[0])}</p>
+        : open && card
+          ? <QuestionCard {...card} tone="stone" testId="phone-question-card" />
+          : plain ? <p className="mq-phone-question__plain" data-testid="phone-question-plain"><b>In plain words:</b> {withCode(plain)}</p> : null}
     </div>
   </section>;
 }

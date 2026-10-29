@@ -5,9 +5,23 @@ import { applyClear, emptyProgress, normalizeProgress } from "../../lib/progress
 import { ISLAND_QUESTLINE_REWARDS } from "../../lib/tutorial-island.ts";
 
 type Challenge = { id: string; title: string; difficulty?: number; rewards?: { xp?: number; gold?: number; shards?: number } };
-type Pack = { slug: string; island?: { kind: string; order?: number; finale?: boolean }; quests: Challenge[]; boss: Challenge; rewards: { questline: { xp: number; gold: number; questShare: number }; skill: { id: string; name: string } } };
+type Pack = { slug: string; island?: { kind: string; order?: number; finale?: boolean }; problemSet?: { category: string }; quests: Challenge[]; boss: Challenge; rewards: { questline: { xp: number; gold: number; questShare: number }; skill: { id: string; name: string } } };
 
-const packs: Pack[] = readdirSync("content/server").filter((name) => name.endsWith(".json")).map((name) => JSON.parse(readFileSync(`content/server/${name}`, "utf8")));
+const allPacks: Pack[] = readdirSync("content/server").filter((name) => name.endsWith(".json")).map((name) => JSON.parse(readFileSync(`content/server/${name}`, "utf8")));
+/** Questline packs (quests + boss). Problem sets have no questline split: tested on their own below. */
+const packs = allPacks.filter((pack) => !pack.problemSet);
+
+test("problem sets pay each quest on its own: 40 XP / 15 Gold for a Medium, never a Shard", () => {
+  const sets = allPacks.filter((pack) => pack.problemSet);
+  assert.ok(sets.length > 0);
+  for (const pack of sets) {
+    assert.equal((pack as { boss?: unknown }).boss, undefined);
+    for (const quest of pack.quests) {
+      assert.equal(quest.rewards?.shards ?? 0, 0, `${quest.id} gives no Shard`);
+      if (quest.difficulty === 2) assert.deepEqual(quest.rewards, { xp: 40, gold: 15 }, quest.id);
+    }
+  }
+});
 
 test("every questline pays 30% across its quests and 70% to the boss", () => {
   assert.ok(packs.length > 0);

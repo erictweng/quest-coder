@@ -180,9 +180,10 @@ test("Forest ladder: story, question card = Run case, worked example, Notebook, 
     await shotBlurred(page, `${name}-clear`);
     expect(body.progress?.cleared[q.id]).toBeTruthy();
   }
-  // The boss is unchanged and opens after the three new quests (its own story intro plays).
+  // The boss's grading is unchanged and it opens after the three new quests, now on LeetCode 70's own text
+  // (presentation "interactive", Eric 2026-10-29) instead of a story intro.
   await page.goto(`/?quest=${pack.boss.id}`);
-  await expect(page.getByTestId("story-strip")).toBeVisible();
-  await expect(page.getByTestId("story-strip")).toContainText("Heartwood shrine");
+  await expect(page.getByTestId("combat-log").getByTestId("lc-statement")).toContainText("70. Climbing Stairs");
+  await expect(page.getByTestId("story-strip")).toHaveCount(0);
   expect(errors).toEqual([]);
 });

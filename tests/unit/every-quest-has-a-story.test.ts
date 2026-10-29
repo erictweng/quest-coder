@@ -7,6 +7,8 @@ import { test } from "node:test";
 // every public quest has one, so the solve screen's no-story empty state is no longer reachable with real content
 // (story-intro.spec.ts dropped its "quest without a story" test for that reason). This keeps that true: a new quest
 // without a story fails here, and then the empty state needs its browser test back.
+// Exception (Eric, 2026-10-29): `presentation: "interactive"` challenges show LeetCode's statement word for word instead
+// of any story (lib/leetcode-text.ts); their empty state is that statement (tests/e2e/problem-set.spec.ts, story-intro).
 const read = (path: string) => JSON.parse(readFileSync(path, "utf8"));
 const dir = (path: string) => readdirSync(path).filter((name) => name.endsWith(".json")).map((name) => `${path}/${name}`);
 
@@ -35,7 +37,11 @@ test("every public quest and boss opens with a story", () => {
   const missing: string[] = [];
   for (const file of dir("content/public")) {
     const pack = read(file);
-    for (const item of [...(pack.quests ?? []), pack.boss]) {
+    for (const item of [...(pack.quests ?? []), ...(pack.boss ? [pack.boss] : [])]) {
+      if (item.presentation === "interactive") {
+        assert.ok(item.leetcode?.statement?.length, `${pack.slug}/${item.id}: interactive needs the LeetCode text`);
+        continue;
+      }
       if (!withStory.has(item.id) && !item.story?.intro?.beats?.length) missing.push(`${pack.slug}/${item.id}`);
     }
   }

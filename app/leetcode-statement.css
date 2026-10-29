@@ -1,0 +1,28 @@
+/* LeetCode statement, word for word (components/solve/leetcode-statement.tsx). Sits on the question card's surfaces:
+   stone2 in the combat log, parchment2 in the Quest Notebook. Text colours only from MEDIEVAL_TEXT_PAIRS for those. */
+.mq-lc { display: grid; gap: 8px; }
+.mq-lc p { margin: 0; }
+.mq-lc__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
+.mq-lc__title { font-size: 1.05rem; }
+.mq-lc__diff { font-size: .8rem; font-weight: 700; letter-spacing: .04em; }
+.mq-question-card--stone .mq-lc__diff--easy { color: var(--mq-emerald); }
+.mq-question-card--stone .mq-lc__diff--medium { color: var(--mq-gold); }
+.mq-question-card--stone .mq-lc__diff--hard { color: var(--mq-ruby); }
+.mq-question-card--ink .mq-lc__diff--easy { color: var(--mq-inkEmerald); }
+.mq-question-card--ink .mq-lc__diff--medium { color: var(--mq-inkSapphire); }
+.mq-question-card--ink .mq-lc__diff--hard { color: var(--mq-inkRuby); }
+.mq-lc__statement { display: grid; gap: 8px; }
+.mq-lc__label { font-weight: 700; }
+.mq-question-card--stone .mq-lc__label { color: var(--mq-gold); }
+.mq-question-card--ink .mq-lc__label { color: var(--mq-inkRuby); }
+.mq-lc sup { font-size: .7em; line-height: 0; vertical-align: super; }
+.mq-lc .mq-lc__pre { margin: 4px 0 0; overflow-x: auto; white-space: pre; font-size: 13px; font-variant-ligatures: none; font-feature-settings: "calt" 0; }
+.mq-lc .mq-lc__pre b { color: var(--mq-text); }
+.mq-lc__constraints { margin: 0; padding-left: 1.2rem; display: grid; gap: 4px; list-style: disc outside; }
+.mq-lc__constraints li { display: list-item; }
+.mq-lc__source { font-size: .8rem; }
+.mq-question-card--stone .mq-lc__source { color: var(--mq-textMuted); }
+.mq-question-card--stone .mq-lc__source a { color: var(--mq-sapphire); text-decoration: underline; }
+.mq-question-card--ink .mq-lc__source { color: var(--mq-inkMuted); }
+.mq-question-card--ink .mq-lc__source a { color: var(--mq-inkSapphire); text-decoration: underline; }
+.mq-lc__source a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }

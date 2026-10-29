@@ -1,0 +1,219 @@
+{
+  "schemaVersion": "quest-pack.v0",
+  "id": "problems-graphs",
+  "slug": "problems-graphs",
+  "title": "Graphs",
+  "status": "validated",
+  "problemSet": {
+    "category": "Graphs"
+  },
+  "metadata": {
+    "displayName": "Graphs problem set",
+    "shortDescription": "LeetCode graph problems, shown word for word. Not part of a region: find them on the Quests page.",
+    "difficulty": "medium",
+    "sourceInspiredBy": "LeetCode",
+    "authors": [
+      "Eric Weng",
+      "Hermes"
+    ],
+    "createdAt": "2026-10-29T00:00:00.000Z",
+    "updatedAt": "2026-10-29T00:00:00.000Z",
+    "category": "Graphs",
+    "topic": "Graphs"
+  },
+  "concepts": [
+    "graphs",
+    "grid_traversal",
+    "connected_components",
+    "dfs",
+    "bfs"
+  ],
+  "runtime": {
+    "language": "python",
+    "signature": "class Solution:\n    def numIslands(self, grid: List[List[str]]) -> int:",
+    "entrypoint": "Solution().numIslands",
+    "importsAllowed": [],
+    "timeLimitMs": 2000,
+    "timelineEventCap": 3000
+  },
+  "scene": {
+    "type": "array",
+    "renderer": "generic"
+  },
+  "rewards": {
+    "xp": {
+      "solutionAssistedMultiplier": 0.5
+    }
+  },
+  "quests": [
+    {
+      "id": "lc-200-number-of-islands",
+      "order": 1,
+      "title": "Number of Islands",
+      "brief": "Count the islands in a grid of '1' (land) and '0' (water).",
+      "learningGoal": "Every unvisited land cell starts a new island; visit everything it touches up, down, left and right so it is counted once.",
+      "signature": "class Solution:\n    def numIslands(self, grid: List[List[str]]) -> int:",
+      "entrypoint": "Solution().numIslands",
+      "starterCode": "class Solution:\n    def numIslands(self, grid: List[List[str]]) -> int:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 200,
+        "slug": "number-of-islands",
+        "title": "Number of Islands",
+        "difficulty": "Medium",
+        "statement": [
+          "Given an `m x n` 2D binary grid `grid` which represents a map of `'1'`s (land) and `'0'`s (water), return _the number of islands_.",
+          "An **island** is surrounded by water and is formed by connecting adjacent lands horizontally or vertically. You may assume all four edges of the grid are all surrounded by water."
+        ],
+        "examples": [
+          {
+            "input": "grid = [\n  [\"1\",\"1\",\"1\",\"1\",\"0\"],\n  [\"1\",\"1\",\"0\",\"1\",\"0\"],\n  [\"1\",\"1\",\"0\",\"0\",\"0\"],\n  [\"0\",\"0\",\"0\",\"0\",\"0\"]\n]",
+            "output": "1"
+          },
+          {
+            "input": "grid = [\n  [\"1\",\"1\",\"0\",\"0\",\"0\"],\n  [\"1\",\"1\",\"0\",\"0\",\"0\"],\n  [\"0\",\"0\",\"1\",\"0\",\"0\"],\n  [\"0\",\"0\",\"0\",\"1\",\"1\"]\n]",
+            "output": "3"
+          }
+        ],
+        "constraints": [
+          "`m == grid.length`",
+          "`n == grid[i].length`",
+          "`1 <= m, n <= 300`",
+          "`grid[i][j]` is `'0'` or `'1'`."
+        ]
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "text": "Scan the grid cell by cell. A '1' you have not visited yet belongs to an island you have not counted: count it.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "Right after counting, visit every land cell connected to it (up, down, left, right) and mark each one visited, so the rest of that island is never counted again.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Keep a stack (or queue) of cells to visit: pop a cell, push its unvisited land neighbours. Each cell is pushed at most once, so the whole scan is O(m * n).",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "class Solution:\n    def numIslands(self, grid: List[List[str]]) -> int:\n        rows, cols = len(grid), len(grid[0])\n        seen = [[False] * cols for _ in range(rows)]\n        islands = 0\n        for r in range(rows):\n            for c in range(cols):\n                if grid[r][c] != \"1\" or seen[r][c]:\n                    continue\n                islands += 1\n                seen[r][c] = True\n                stack = [(r, c)]\n                while stack:\n                    i, j = stack.pop()\n                    for x, y in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):\n                        if 0 <= x < rows and 0 <= y < cols and grid[x][y] == \"1\" and not seen[x][y]:\n                            seen[x][y] = True\n                            stack.append((x, y))\n        return islands\n",
+        "explanation": "Each time the scan meets land it has not seen, that is a new island. A stack walk from there marks the whole island seen (four directions only), so later cells of it are skipped. Every cell is visited once: O(m * n) time and space.",
+        "complexity": {
+          "time": "O(m * n)",
+          "space": "O(m * n)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "grid": [
+                [
+                  "1",
+                  "1",
+                  "1",
+                  "1",
+                  "0"
+                ],
+                [
+                  "1",
+                  "1",
+                  "0",
+                  "1",
+                  "0"
+                ],
+                [
+                  "1",
+                  "1",
+                  "0",
+                  "0",
+                  "0"
+                ],
+                [
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0"
+                ]
+              ]
+            },
+            "expected": 1
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "grid": [
+                [
+                  "1",
+                  "1",
+                  "0",
+                  "0",
+                  "0"
+                ],
+                [
+                  "1",
+                  "1",
+                  "0",
+                  "0",
+                  "0"
+                ],
+                [
+                  "0",
+                  "0",
+                  "1",
+                  "0",
+                  "0"
+                ],
+                [
+                  "0",
+                  "0",
+                  "0",
+                  "1",
+                  "1"
+                ]
+              ]
+            },
+            "expected": 3
+          },
+          {
+            "id": "diagonals-dont-connect",
+            "input": {
+              "grid": [
+                [
+                  "1",
+                  "0",
+                  "1"
+                ],
+                [
+                  "0",
+                  "1",
+                  "0"
+                ]
+              ]
+            },
+            "expected": 3
+          }
+        ],
+        "replayCaseId": "diagonals-dont-connect"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2
+    }
+  ]
+}

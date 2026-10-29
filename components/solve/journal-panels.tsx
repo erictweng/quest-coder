@@ -1,5 +1,6 @@
-import type { Challenge } from "../../lib/game-types";
+import { isInteractive, type Challenge } from "../../lib/game-types";
 import { tutorialWorkflow } from "../../lib/tutorial-workflow-content";
+import { LeetCodeStatement } from "./leetcode-statement";
 import { QuestionCard } from "./question-card";
 import { questionCardFor } from "./question-source";
 import { HELP_FREE_LINE, HELP_UNCONFIRMED_LINE, practiceSeenHintLine, SOLUTION_SEEN_FREE_LINE, type HelpCost } from "./practice";
@@ -11,6 +12,20 @@ const INK_MUTED = "text-[var(--mq-inkMuted)]";
 const CARD = "border-2 border-[var(--mq-parchmentEdge)] bg-[var(--mq-parchment2)] p-3";
 
 export function ProblemDetails({ challenge, attempts, helpUsed }: { challenge: Challenge; attempts: number; helpUsed: number }) {
+  // LeetCode's statement word for word: the same component and data as the combat log's copy.
+  if (isInteractive(challenge)) return <div className="space-y-4">
+    <div>
+      <p className={`m-0 text-xs uppercase tracking-[0.2em] ${INK_MUTED}`}>Problem statement</p>
+      <h3 className={`mt-1 text-xl font-bold ${INK}`}>{challenge.title}</h3>
+      <div className="mt-2"><LeetCodeStatement text={challenge.leetcode} tone="ink" /></div>
+    </div>
+    <dl className="m-0 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
+      <InkStat label="Runtime" value="Python 3" />
+      <InkStat label="Attempts" value={`${attempts}`} />
+      <InkStat label="Help used" value={`${helpUsed} hints`} />
+      <InkStat label="Goal" value={challenge.isBoss ? "final solve" : "learning quest"} />
+    </dl>
+  </div>;
   const problem = challenge.problem;
   const teaching = tutorialWorkflow(challenge.id);
   const card = questionCardFor(challenge);

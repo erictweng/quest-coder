@@ -8,7 +8,9 @@ import { PACK_CHALLENGE_IDS, parseRunRequest } from "../../lib/run-contract.ts";
 const dir = (d: string) => readdirSync(d).filter((f) => f.endsWith(".json")).sort();
 const packs = dir("content/server").map((f) => JSON.parse(readFileSync(`content/server/${f}`, "utf8")));
 const fixture = JSON.parse(readFileSync("tests/fixtures/hashbury/hashbury-fixture.json", "utf8"));
-const challengeIds = (pack: { quests: { id: string }[]; boss: { id: string } }) => [...pack.quests, pack.boss].map((c) => c.id);
+/** A region's quests then its boss; a problem set (`problemSet`) has quests only. */
+const challengeIds = (pack: { quests: { id: string }[]; boss?: { id: string } }) => [...pack.quests, ...(pack.boss ? [pack.boss] : [])].map((c) => c.id);
+const regions = packs.filter((p) => !p.problemSet);
 
 test("every region in content/ is registered in the app, the run contract and the runner", () => {
   assert.deepEqual(dir("content/public"), dir("content/server"));
@@ -32,7 +34,7 @@ test("challenge ids are unique across regions (progress is keyed by challenge id
 test("the run contract accepts each region's own challenges only", () => {
   const base = { source: "def f():\n    return 1\n", mode: "run" };
   for (const pack of packs) {
-    const id = pack.boss.id;
+    const id = challengeIds(pack).at(-1)!;
     assert.equal(parseRunRequest({ ...base, packSlug: pack.slug, challengeId: id }).challengeId, id);
   }
   assert.throws(() => parseRunRequest({ ...base, packSlug: "made-up-region", challengeId: "x" }), /unknown pack/);
@@ -43,7 +45,24 @@ test("the run contract accepts each region's own challenges only", () => {
 // ── Hashbury errand packs (0–9 of them; docs/HASHBURY.md "Add an errand") ─────────────────────────────────────
 
 test("registry checks pass on content/: every required id exists, markers and errand rewards are valid", () => {
-  assert.deepEqual(registryProblems(packs as HashburyPackLike[]), []);
+  assert.deepEqual(registryProblems(regions as HashburyPackLike[]), []);
+});
+
+test("problem sets: quests only (no boss, story, island or errand marker), every quest open, ids unique with the regions", () => {
+  const sets = packs.filter((p) => p.problemSet);
+  assert.deepEqual(sets.map((p) => p.slug), ["problems-graphs"]);
+  for (const set of sets) {
+    assert.deepEqual(Object.keys(set.problemSet), ["category"]);
+    for (const key of ["boss", "story", "island", "hashbury", "review"]) assert.equal(set[key], undefined, `${set.slug} has no ${key}`);
+    for (const quest of set.quests) assert.deepEqual(quest.unlock.requiresQuestIds, [], `${quest.id} is open`);
+  }
+  const ids = packs.flatMap(challengeIds);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.deepEqual(PACK_CHALLENGE_IDS["problems-graphs"], ["lc-200-number-of-islands"]);
+  // Problem sets are imported after the island packs and before the Hashbury errands (errand-order test above).
+  const publicPacks = readFileSync("lib/public-packs.ts", "utf8");
+  assert.ok(/PROBLEM_SET_PACKS = \[problemsGraphs\]/.test(publicPacks), "lib/public-packs.ts keeps problem sets out of PUBLIC_PACKS");
+  assert.ok(!/PUBLIC_PACKS = \[[^\]]*problemsGraphs/.test(publicPacks), "a problem set is not a region");
 });
 
 test("Hashbury errands in content/ are registered in errand order, after every other region", () => {
@@ -51,7 +70,7 @@ test("Hashbury errands in content/ are registered in errand order, after every o
   for (const [file, kind] of [["lib/public-packs.ts", "public"], ["lib/quests.ts", "server"]]) {
     const text = readFileSync(file, "utf8");
     const at = (p: { slug: string }) => text.indexOf(`content/${kind}/${p.slug}.json`);
-    if (errands.length) assert.ok(Math.min(...errands.map(at)) > Math.max(...packs.filter((p) => p.hashbury === undefined).map(at)), `${file}: errands after the regions`);
+    if (errands.length) assert.ok(Math.min(...errands.map(at)) > Math.max(...regions.filter((p) => p.hashbury === undefined).map(at)), `${file}: errands after the regions`);
     assert.deepEqual(errands.slice().sort((a, b) => at(a) - at(b)).map((p) => p.hashbury.n), errands.map((p) => p.hashbury.n).sort((a, b) => a - b), `${file}: errand order`);
   }
   assert.equal(errandsFromPacks(packs, { includePreview: true }).length, errands.length);
@@ -61,7 +80,7 @@ test("one errand registered (the test fixture): checks pass, and it grades only 
   assert.equal(fixture.status, "preview");
   assert.deepEqual(fixture.hashbury, { n: 1 });
   // On a test server the fixture stands in for the registered errand 1 (lib/quests.ts shadowedBy).
-  const others = packs.filter((p) => p.hashbury?.n !== 1);
+  const others = regions.filter((p) => p.hashbury?.n !== 1);
   assert.deepEqual(registryProblems([...others, fixture] as HashburyPackLike[]), []);
   const [errand] = errandsFromPacks([...others, fixture], { includePreview: true });
   assert.deepEqual(errand.steps.map((s) => s.challengeId), ["hashbury-fixture-a", "hashbury-fixture-b", "boss-hashbury-fixture"]);

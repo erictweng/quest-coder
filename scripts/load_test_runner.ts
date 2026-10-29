@@ -93,7 +93,7 @@ function loadQuests(root: string): Quest[] {
   const quests: Quest[] = [];
   for (const file of readdirSync(dir).filter((name) => name.endsWith(".json"))) {
     const pack = JSON.parse(readFileSync(join(dir, file), "utf8"));
-    for (const challenge of [...pack.quests, pack.boss]) {
+    for (const challenge of [...pack.quests, ...(pack.boss ? [pack.boss] : [])]) {
       quests.push({ packSlug: pack.slug, challengeId: challenge.id, pass: challenge.solution.code, fail: challenge.starterCode });
     }
   }

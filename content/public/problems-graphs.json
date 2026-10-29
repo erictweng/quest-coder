@@ -1,0 +1,208 @@
+{
+  "schemaVersion": "quest-pack.v0",
+  "id": "problems-graphs",
+  "slug": "problems-graphs",
+  "title": "Graphs",
+  "status": "validated",
+  "problemSet": {
+    "category": "Graphs"
+  },
+  "metadata": {
+    "displayName": "Graphs problem set",
+    "shortDescription": "LeetCode graph problems, shown word for word. Not part of a region: find them on the Quests page.",
+    "difficulty": "medium",
+    "sourceInspiredBy": "LeetCode",
+    "authors": [
+      "Eric Weng",
+      "Hermes"
+    ],
+    "createdAt": "2026-10-29T00:00:00.000Z",
+    "updatedAt": "2026-10-29T00:00:00.000Z",
+    "category": "Graphs",
+    "topic": "Graphs"
+  },
+  "concepts": [
+    "graphs",
+    "grid_traversal",
+    "connected_components",
+    "dfs",
+    "bfs"
+  ],
+  "runtime": {
+    "language": "python",
+    "signature": "class Solution:\n    def numIslands(self, grid: List[List[str]]) -> int:",
+    "entrypoint": "Solution().numIslands",
+    "importsAllowed": [],
+    "timeLimitMs": 2000,
+    "timelineEventCap": 3000
+  },
+  "scene": {
+    "type": "array",
+    "renderer": "generic"
+  },
+  "rewards": {
+    "xp": {
+      "solutionAssistedMultiplier": 0.5
+    }
+  },
+  "quests": [
+    {
+      "id": "lc-200-number-of-islands",
+      "order": 1,
+      "title": "Number of Islands",
+      "brief": "Count the islands in a grid of '1' (land) and '0' (water).",
+      "learningGoal": "Every unvisited land cell starts a new island; visit everything it touches up, down, left and right so it is counted once.",
+      "signature": "class Solution:\n    def numIslands(self, grid: List[List[str]]) -> int:",
+      "entrypoint": "Solution().numIslands",
+      "starterCode": "class Solution:\n    def numIslands(self, grid: List[List[str]]) -> int:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 200,
+        "slug": "number-of-islands",
+        "title": "Number of Islands",
+        "difficulty": "Medium",
+        "statement": [
+          "Given an `m x n` 2D binary grid `grid` which represents a map of `'1'`s (land) and `'0'`s (water), return _the number of islands_.",
+          "An **island** is surrounded by water and is formed by connecting adjacent lands horizontally or vertically. You may assume all four edges of the grid are all surrounded by water."
+        ],
+        "examples": [
+          {
+            "input": "grid = [\n  [\"1\",\"1\",\"1\",\"1\",\"0\"],\n  [\"1\",\"1\",\"0\",\"1\",\"0\"],\n  [\"1\",\"1\",\"0\",\"0\",\"0\"],\n  [\"0\",\"0\",\"0\",\"0\",\"0\"]\n]",
+            "output": "1"
+          },
+          {
+            "input": "grid = [\n  [\"1\",\"1\",\"0\",\"0\",\"0\"],\n  [\"1\",\"1\",\"0\",\"0\",\"0\"],\n  [\"0\",\"0\",\"1\",\"0\",\"0\"],\n  [\"0\",\"0\",\"0\",\"1\",\"1\"]\n]",
+            "output": "3"
+          }
+        ],
+        "constraints": [
+          "`m == grid.length`",
+          "`n == grid[i].length`",
+          "`1 <= m, n <= 300`",
+          "`grid[i][j]` is `'0'` or `'1'`."
+        ]
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "grid": [
+                [
+                  "1",
+                  "1",
+                  "1",
+                  "1",
+                  "0"
+                ],
+                [
+                  "1",
+                  "1",
+                  "0",
+                  "1",
+                  "0"
+                ],
+                [
+                  "1",
+                  "1",
+                  "0",
+                  "0",
+                  "0"
+                ],
+                [
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0"
+                ]
+              ]
+            },
+            "expected": 1
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "grid": [
+                [
+                  "1",
+                  "1",
+                  "0",
+                  "0",
+                  "0"
+                ],
+                [
+                  "1",
+                  "1",
+                  "0",
+                  "0",
+                  "0"
+                ],
+                [
+                  "0",
+                  "0",
+                  "1",
+                  "0",
+                  "0"
+                ],
+                [
+                  "0",
+                  "0",
+                  "0",
+                  "1",
+                  "1"
+                ]
+              ]
+            },
+            "expected": 3
+          },
+          {
+            "id": "diagonals-dont-connect",
+            "input": {
+              "grid": [
+                [
+                  "1",
+                  "0",
+                  "1"
+                ],
+                [
+                  "0",
+                  "1",
+                  "0"
+                ]
+              ]
+            },
+            "expected": 3
+          }
+        ],
+        "replayCaseId": "diagonals-dont-connect"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2
+    }
+  ]
+}

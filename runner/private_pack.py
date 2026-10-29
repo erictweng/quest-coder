@@ -136,6 +136,10 @@ ALLOWED_PACKS: dict[str, frozenset[str]] = {
         "hashbury-ned-268",
         "boss-ned-128",
     }),
+    # Problem sets (no boss, no story; Quests page only): `"problemSet": {"category": ...}` in content/server.
+    "problems-graphs": frozenset({
+        "lc-200-number-of-islands",
+    }),
 }
 
 

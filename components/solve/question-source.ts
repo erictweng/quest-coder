@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import type { Challenge } from "../../lib/game-types";
+import { isInteractive, type Challenge } from "../../lib/game-types";
 import { tutorialCard, tutorialWorkflow } from "../../lib/tutorial-workflow-content";
 import type { QuestionCard } from "./question-card";
 import { spunVaultLesson, spunVaultCard } from "../../lib/spun-vault-teaching-content";
@@ -16,7 +16,8 @@ export type QuestionCardData = Omit<ComponentProps<typeof QuestionCard>, "tone" 
  * surface picks it up. Returns null when the quest has no question card.
  */
 export function questionCardFor(challenge: Challenge): QuestionCardData | null {
-  if (!challenge.problem) return null;
+  // presentation "interactive": LeetCode's own statement replaces the card (components/solve/leetcode-statement.tsx).
+  if (isInteractive(challenge) || !challenge.problem) return null;
   const vault = spunVaultLesson(challenge.id);
   if (vault) return { challenge, plain: vault.card.plain, flavour: vault.card.flavour, detail: spunVaultCard(challenge.id) };
   // Hashbury: the scene file's card is the single source (combat log, Notebook, phone strip).

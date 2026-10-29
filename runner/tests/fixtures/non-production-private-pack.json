@@ -6708,6 +6708,211 @@
     },
     {
       "schemaVersion": "quest-private-pack.v1",
+      "slug": "problems-graphs",
+      "runtime": {
+        "timeLimitMs": 2000,
+        "timelineEventCap": 3000
+      },
+      "challenges": [
+        {
+          "id": "lc-200-number-of-islands",
+          "entrypoint": "Solution().numIslands",
+          "budget": {
+            "enabled": false
+          },
+          "signature": "class Solution:\n    def numIslands(self, grid: List[List[str]]) -> int:",
+          "tests": {
+            "run": [
+              {
+                "id": "example-1",
+                "input": {
+                  "grid": [
+                    [
+                      "1",
+                      "1",
+                      "1",
+                      "1",
+                      "0"
+                    ],
+                    [
+                      "1",
+                      "1",
+                      "0",
+                      "1",
+                      "0"
+                    ],
+                    [
+                      "1",
+                      "1",
+                      "0",
+                      "0",
+                      "0"
+                    ],
+                    [
+                      "0",
+                      "0",
+                      "0",
+                      "0",
+                      "0"
+                    ]
+                  ]
+                },
+                "expected": 1
+              },
+              {
+                "id": "example-2",
+                "input": {
+                  "grid": [
+                    [
+                      "1",
+                      "1",
+                      "0",
+                      "0",
+                      "0"
+                    ],
+                    [
+                      "1",
+                      "1",
+                      "0",
+                      "0",
+                      "0"
+                    ],
+                    [
+                      "0",
+                      "0",
+                      "1",
+                      "0",
+                      "0"
+                    ],
+                    [
+                      "0",
+                      "0",
+                      "0",
+                      "1",
+                      "1"
+                    ]
+                  ]
+                },
+                "expected": 3
+              },
+              {
+                "id": "diagonals-dont-connect",
+                "input": {
+                  "grid": [
+                    [
+                      "1",
+                      "0",
+                      "1"
+                    ],
+                    [
+                      "0",
+                      "1",
+                      "0"
+                    ]
+                  ]
+                },
+                "expected": 3
+              }
+            ],
+            "submit": [
+              {
+                "id": "example-1",
+                "input": {
+                  "grid": [
+                    [
+                      "1",
+                      "1",
+                      "1",
+                      "1",
+                      "0"
+                    ],
+                    [
+                      "1",
+                      "1",
+                      "0",
+                      "1",
+                      "0"
+                    ],
+                    [
+                      "1",
+                      "1",
+                      "0",
+                      "0",
+                      "0"
+                    ],
+                    [
+                      "0",
+                      "0",
+                      "0",
+                      "0",
+                      "0"
+                    ]
+                  ]
+                },
+                "expected": 1
+              },
+              {
+                "id": "example-2",
+                "input": {
+                  "grid": [
+                    [
+                      "1",
+                      "1",
+                      "0",
+                      "0",
+                      "0"
+                    ],
+                    [
+                      "1",
+                      "1",
+                      "0",
+                      "0",
+                      "0"
+                    ],
+                    [
+                      "0",
+                      "0",
+                      "1",
+                      "0",
+                      "0"
+                    ],
+                    [
+                      "0",
+                      "0",
+                      "0",
+                      "1",
+                      "1"
+                    ]
+                  ]
+                },
+                "expected": 3
+              },
+              {
+                "id": "diagonals-dont-connect",
+                "input": {
+                  "grid": [
+                    [
+                      "1",
+                      "0",
+                      "1"
+                    ],
+                    [
+                      "0",
+                      "1",
+                      "0"
+                    ]
+                  ]
+                },
+                "expected": 3
+              }
+            ],
+            "replayCaseId": "diagonals-dont-connect"
+          }
+        }
+      ]
+    },
+    {
+      "schemaVersion": "quest-private-pack.v1",
       "slug": "hashbury-fixture",
       "runtime": {
         "timeLimitMs": 2000,

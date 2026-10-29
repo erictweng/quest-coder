@@ -91,7 +91,7 @@ class GeneratedPrivatePackTests(unittest.TestCase):
     def test_every_reference_solution_passes_the_generated_pack(self):
         for pack in self.bundle["packs"]:
             server = json.loads((ROOT / f"content/server/{pack['slug']}.json").read_text())
-            for item in [*server["quests"], server["boss"]]:
+            for item in [*server["quests"], *([server["boss"]] if "boss" in server else [])]:
                 with self.subTest(item["id"]):
                     payload = self.run_cli(item["solution"]["code"], item["id"], pack_slug=pack["slug"])
                     self.assertTrue(payload["passed"], payload.get("status"))

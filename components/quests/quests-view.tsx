@@ -1,11 +1,11 @@
 "use client";
 
 import { useMemo } from "react";
-import { STATUS_FILTERS, actionWord, filterQuests, summarise, type QuestFilters, type QuestRow } from "../../lib/quest-list";
+import { STATUS_FILTERS, actionWord, categoryOptions, filterQuests, summarise, type QuestFilters, type QuestRow } from "../../lib/quest-list";
 import { DifficultyPips, StatusWord } from "../campaigns/campaigns-view";
 import { PixelSprite } from "../medieval/sprites";
 
-const EMPTY: QuestFilters = { query: "", status: "all", region: "all", difficulty: "all" };
+const EMPTY: QuestFilters = { query: "", status: "all", region: "all", difficulty: "all", category: "all" };
 
 /** Quests: every quest from every region you've found, pinned to the cork board as one searchable table. */
 /** Filters live in the page (and the /quests address), so Refresh and Back keep them. */
@@ -24,6 +24,7 @@ export function QuestsView({ rows, regions, onOpenQuest, filters, onFilters, pra
   const setFilters = onFilters;
   const shown = useMemo(() => filterQuests(rows, filters), [rows, filters]);
   const sum = summarise(rows);
+  const categories = useMemo(() => categoryOptions(rows), [rows]);
   const set = (patch: Partial<QuestFilters>) => setFilters({ ...filters, ...patch });
   const filtered = JSON.stringify(filters) !== JSON.stringify(EMPTY);
 
@@ -61,6 +62,13 @@ export function QuestsView({ rows, regions, onOpenQuest, filters, onFilters, pra
             <option value="all">All</option><option value="1">Easy</option><option value="2">Medium</option><option value="3">Hard</option>
           </select>
         </label>
+        <label className="mq-select">
+          <span>Category</span>
+          <select value={filters.category ?? "all"} onChange={(e) => set({ category: e.target.value })}>
+            <option value="all">All</option>
+            {categories.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+          </select>
+        </label>
       </div>
 
       <p className="mq-qsum" data-testid="quest-summary">
@@ -79,7 +87,7 @@ export function QuestsView({ rows, regions, onOpenQuest, filters, onFilters, pra
               <tr>
                 <th scope="col">Quest</th>
                 <th scope="col" className="mq-hide-sm">Region</th>
-                <th scope="col" className="mq-hide-sm">Topic</th>
+                <th scope="col" className="mq-hide-sm">Category</th>
                 <th scope="col" className="mq-hide-sm">Difficulty</th>
                 <th scope="col" className="mq-hide-sm">Reward</th>
                 <th scope="col" className="mq-hide-sm">Tries</th>
@@ -92,7 +100,7 @@ export function QuestsView({ rows, regions, onOpenQuest, filters, onFilters, pra
                 <tr key={row.id} className={row.state === "locked" ? "is-locked" : undefined}>
                   <th scope="row">{row.title}{row.state === "locked" && (practice[row.id] ?? row.lockedReason) ? <small data-testid={practice[row.id] ? "practice-reason" : undefined}>{practice[row.id] ?? row.lockedReason}</small> : null}</th>
                   <td className="mq-hide-sm">{row.regionLabel ? `${row.regionLabel} · ` : ""}{row.regionTitle}</td>
-                  <td className="mq-hide-sm">{row.topic}</td>
+                  <td className="mq-hide-sm">{row.category}</td>
                   <td className="mq-hide-sm"><DifficultyPips level={row.difficulty} /></td>
                   <td className="mq-hide-sm">{row.xp} XP · {row.gold} Gold{row.shards ? ` · ${row.shards} Shard` : ""}</td>
                   <td className="mq-hide-sm">{row.tries}</td>

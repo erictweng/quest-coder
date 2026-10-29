@@ -3,7 +3,9 @@ import AxeBuilder from '@axe-core/playwright';
 import { readFileSync } from 'node:fs';
 const pack = JSON.parse(readFileSync('content/server/forest-of-patience-climbing-stairs.json', 'utf8'));
 
-for (const quest of ['patience-pip-nests', 'patience-ulla-moths', 'patience-mallow-thorns', 'boss-old-bramblehorn']) {
+// Old Bramblehorn (LeetCode 70) has no opening scenes since Eric's 2026-10-29 decision: it shows LeetCode's statement
+// word for word instead (test below; tests/e2e/story-intro.spec.ts covers the rest of that screen).
+for (const quest of ['patience-pip-nests', 'patience-ulla-moths', 'patience-mallow-thorns']) {
   test(`${quest}: opening scenes can be revisited and paused`, async ({ page }) => {
     test.setTimeout(90000);
     await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -49,6 +51,25 @@ for (const quest of ['patience-pip-nests', 'patience-ulla-moths', 'patience-mall
     await expect(page.getByTestId('open-worked-example')).toBeVisible();
   });
 }
+
+test('boss-old-bramblehorn: no opening scenes; LeetCode 70 word for word, worked example still opt-in', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.goto('/');
+  await expect(page.getByTestId('session-loading')).toHaveCount(0);
+  await page.getByLabel('User name').fill(`Scenes${Date.now()}`);
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page.getByText('Signed in as').first()).toBeVisible();
+  for (const q of pack.quests) {
+    const response = await page.request.post('/api/run', { data: { source: q.solution.code, packSlug: pack.slug, challengeId: q.id, mode: 'submit' } });
+    expect((await response.json()).passed).toBe(true);
+  }
+  await page.goto('/?quest=boss-old-bramblehorn');
+  await expect(page.getByTestId('combat-log').getByTestId('lc-statement')).toBeVisible();
+  await page.waitForTimeout(1000);
+  await expect(page.getByTestId('story-strip')).toHaveCount(0);
+  await expect(page.getByTestId('open-worked-example')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
 
 test('reduced motion keeps Forest scenes still and keyboard navigation works', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });

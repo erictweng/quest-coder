@@ -9,7 +9,7 @@ const dir = (d: string) => readdirSync(d).filter((f) => f.endsWith(".json")).sor
 const load = (d: string) => dir(d).map((f) => JSON.parse(readFileSync(`${d}/${f}`, "utf8")));
 const serverPacks = load("content/server");
 const publicPacks = load("content/public");
-const challengesOf = (pack: any) => [...pack.quests, pack.boss];
+const challengesOf = (pack: any) => [...pack.quests, ...(pack.boss ? [pack.boss] : [])];
 
 test("every story in every pack has the shape the strip can draw; story is optional everywhere", () => {
   for (const pack of [...serverPacks, ...publicPacks]) {

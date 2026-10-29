@@ -9,7 +9,8 @@ test("every screen has an address that round-trips", () => {
     { view: "campaigns", region: "forest-of-patience-climbing-stairs" },
     { view: "solve", quest: "patience-squirrel-chain" },
     { view: "questions", filters: EMPTY_QUEST_FILTERS },
-    { view: "questions", filters: { query: "stairs & owls", status: "inProgress", region: "spun-vault", difficulty: 2 } }
+    { view: "questions", filters: { query: "stairs & owls", status: "inProgress", region: "spun-vault", difficulty: 2, category: "all" } },
+    { view: "questions", filters: { query: "", status: "all", region: "problem-set", difficulty: 2, category: "graphs" } }
   ] as const;
   for (const route of routes) {
     const path = formatRoute(route);
@@ -37,8 +38,8 @@ test("junk falls back to Home instead of breaking", () => {
     assert.deepEqual(parseRoute(path), { view: "hub" }, path);
   }
   assert.deepEqual(parseRoute("/campaigns/..%2f"), { view: "campaigns", region: null });
-  const q = parseRoute("/quests", "?status=evil&difficulty=9&region=%3Cx%3E&q=" + "a".repeat(300));
-  assert.deepEqual(q, { view: "questions", filters: { query: "a".repeat(100), status: "all", region: "all", difficulty: "all" } });
+  const q = parseRoute("/quests", "?status=evil&difficulty=9&region=%3Cx%3E&category=%3Cb%3E&q=" + "a".repeat(300));
+  assert.deepEqual(q, { view: "questions", filters: { query: "a".repeat(100), status: "all", region: "all", difficulty: "all", category: "all" } });
 });
 
 test("a new screen or quest is a Back step; filters and region picks replace", () => {
