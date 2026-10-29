@@ -1,6 +1,6 @@
 /* LeetCode statement, word for word (components/solve/leetcode-statement.tsx). Sits on the question card's surfaces:
    stone2 in the combat log, parchment2 in the Quest Notebook. Text colours only from MEDIEVAL_TEXT_PAIRS for those. */
-.mq-lc { display: grid; gap: 8px; }
+.mq-lc { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); min-width: 0; max-width: 100%; }
 .mq-lc p { margin: 0; }
 .mq-lc__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
 .mq-lc__title { font-size: 1.05rem; }
@@ -16,7 +16,7 @@
 .mq-question-card--stone .mq-lc__label { color: var(--mq-gold); }
 .mq-question-card--ink .mq-lc__label { color: var(--mq-inkRuby); }
 .mq-lc sup { font-size: .7em; line-height: 0; vertical-align: super; }
-.mq-lc .mq-lc__pre { margin: 4px 0 0; overflow-x: auto; white-space: pre; font-size: 13px; font-variant-ligatures: none; font-feature-settings: "calt" 0; }
+.mq-lc .mq-lc__pre { margin: 4px 0 0; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; font-variant-ligatures: none; font-feature-settings: "calt" 0; }
 .mq-lc .mq-lc__pre b { color: var(--mq-text); }
 .mq-lc__constraints { margin: 0; padding-left: 1.2rem; display: grid; gap: 4px; list-style: disc outside; }
 .mq-lc__constraints li { display: list-item; }

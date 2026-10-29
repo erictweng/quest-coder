@@ -150,3 +150,54 @@ test("a problem set never reaches the map or Campaigns", async ({ page }) => {
   await expect(page.getByText("Number of Islands")).toHaveCount(0);
   await expect(page.getByRole("navigation", { name: "Regions" })).not.toContainText("Graphs");
 });
+
+/**
+ * The LeetCode text must stay inside its module however the player sizes things (Eric: "fits in the same module, with
+ * expansion and compression"): every window size, the combat log dragged to its narrowest and widest, and the
+ * Notebook shrunk to its smallest. Long example lines (Two Sum's explanation) wrap instead of widening the card.
+ */
+const fitsCheck = ({ selector, container }: { selector: string; container: string }) => {
+    const el = document.querySelector(selector) as HTMLElement | null;
+    const box = el?.closest(container) as HTMLElement | null;
+    if (!el || !box) return { found: false };
+    const card = el.getBoundingClientRect(), outer = box.getBoundingClientRect();
+    const children = [...el.querySelectorAll("*")].every((child) => {
+      if (child.closest("pre") && child.tagName !== "PRE") return true;
+      const r = child.getBoundingClientRect();
+      return r.width === 0 || (r.left >= card.left - 1 && r.right <= card.right + 1);
+    });
+    const pres = [...el.querySelectorAll("pre")].every((pre) => pre.scrollWidth <= pre.clientWidth + 1);
+    return { found: true, inside: card.left >= outer.left - 1 && card.right <= outer.right + 1, children, pres, pageFits: document.documentElement.scrollWidth <= innerWidth };
+};
+const FITS = { found: true, inside: true, children: true, pres: true, pageFits: true };
+
+for (const id of ["boss-pennywhistle-1", "boss-old-bramblehorn", "lc-200-number-of-islands"]) {
+  test(`LeetCode text stays inside the combat log at every size: ${id}`, async ({ page }) => {
+    test.skip((page.viewportSize()?.width ?? 1280) < 640, "phones: covered by the phone question strip test");
+    test.setTimeout(120_000);
+    await signIn(page, `Fit${Date.now() % 100000}`);
+    for (const [width, height] of [[1280, 800], [1536, 864], [1920, 1080], [2560, 1440]]) {
+      for (const logWidth of [288, 448, 5000]) {
+        await page.setViewportSize({ width, height });
+        await page.evaluate((w) => localStorage.setItem("quest-coder:log-width", String(w)), logWidth);
+        await page.goto(`/quest/${id}`);
+        await expect(page.getByTestId("combat-log").getByTestId("lc-statement")).toBeVisible();
+        const fits = await page.evaluate(fitsCheck, { selector: "[data-testid=combat-log] [data-testid=lc-statement]", container: "[data-testid=combat-log]" });
+        expect(fits, `${id} at ${width}x${height}, log ${logWidth}`).toEqual(FITS);
+      }
+    }
+    // The Notebook shrunk to its smallest (drag the dog-ear far up-left): the same text wraps inside the journal.
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`/quest/${id}`);
+    await page.getByRole("button", { name: "Open quest notebook" }).click();
+    const notebook = page.getByTestId("quest-notebook");
+    await expect(notebook.getByTestId("notebook-lc-statement")).toBeVisible();
+    const grip = await notebook.getByTestId("notebook-resize").boundingBox();
+    await page.mouse.move(grip!.x + grip!.width / 2, grip!.y + grip!.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(10, 10, { steps: 8 });
+    await page.mouse.up();
+    const fits = await page.evaluate(fitsCheck, { selector: "[data-testid=notebook-lc-statement]", container: "[data-testid=quest-notebook]" });
+    expect(fits, `${id} in the smallest Notebook`).toEqual(FITS);
+  });
+}

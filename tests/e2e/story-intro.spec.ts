@@ -71,7 +71,7 @@ test("Old Bramblehorn opens on LeetCode 70 word for word: no story, no boss intr
   const toggle = page.getByRole("button", { name: "Open quest notebook" });
   if ((page.viewportSize()?.width ?? 1280) < 640) await toggle.dispatchEvent("click"); else await toggle.click();
   await expect(page.getByTestId("notebook-lc-statement").getByTestId("lc-paragraphs").locator("p")).toHaveText(BOSS.leetcode.statement.map(say));
-  await page.keyboard.press("Escape");
+  await page.getByTestId("quest-notebook").getByRole("button", { name: "Close" }).first().click();
   await expect(page.getByTestId("quest-notebook")).toHaveCount(0);
 
   // Run basic: the results replace the statement and View Animation shows the castle-stairs replay as before.
