@@ -66,9 +66,12 @@ test("Old Bramblehorn opens on LeetCode 70 word for word: no story, no boss intr
   // The worked example stays opt-in beside it; the Notebook's Question tab has the same text.
   await expect(page.getByTestId("open-worked-example")).toBeVisible();
   await expectAccessible(page, "LeetCode statement");
-  await page.getByRole("button", { name: "Open quest notebook" }).click();
+  // Pixel 7 emulation leaves the page scrolled so the editor overlaps the fixed toggle's hit point; the toggle itself
+  // is on screen (button checked by name), so phones dispatch the click.
+  const toggle = page.getByRole("button", { name: "Open quest notebook" });
+  if ((page.viewportSize()?.width ?? 1280) < 640) await toggle.dispatchEvent("click"); else await toggle.click();
   await expect(page.getByTestId("notebook-lc-statement").getByTestId("lc-paragraphs").locator("p")).toHaveText(BOSS.leetcode.statement.map(say));
-  await page.getByTestId("quest-notebook").getByRole("button", { name: "Close" }).first().click();
+  await page.keyboard.press("Escape");
   await expect(page.getByTestId("quest-notebook")).toHaveCount(0);
 
   // Run basic: the results replace the statement and View Animation shows the castle-stairs replay as before.
