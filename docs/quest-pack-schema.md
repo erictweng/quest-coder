@@ -39,11 +39,47 @@ type QuestPack = {
   island?: IslandSlot;
   /** Hashbury errand packs only (see below). Never together with `island`. */
   hashbury?: { n: number };
+  /** Problem sets only (see below): quests only, no `boss`, `story`, `island`, `hashbury` or `review`. */
+  problemSet?: { category: string };
 };
 ```
 
 `status: "preview"` keeps a pack off the map, Campaigns and Quests while the API still grades it (tests); any other
 status is released.
+
+### Problem set marker
+
+```ts
+problemSet?: { category: string };   // exactly this one key, e.g. { "category": "Graphs" }
+```
+
+A problem set is LeetCode problems shown word for word, without a story: `quests` only, **no `boss`**. It is not a
+region: it never appears on the map, in Campaigns or as a party region; the Quests page lists its quests (Region cell
+"Problem set", Category = `category`). Every quest is open from the start (`unlock.requiresQuestIds: []`) and pays its own
+`rewards` on a passing Submit (no Shard, no review). `scripts/build_pack_projections.py` `validate_problem_set` enforces
+this; every other pack must have a `boss`. Code that walks a pack's challenges uses `[*quests, *boss?]`
+(`packChallenges` in `lib/quests.ts`, `challenges` in the Python scripts).
+
+### LeetCode text (`presentation: "interactive"`)
+
+```ts
+// On any quest or boss:
+presentation?: "interactive";
+leetcode?: {
+  number: number; slug: string; title: string; difficulty: "Easy" | "Medium" | "Hard";
+  statement: string[];                     // paragraphs
+  examples: { input: string; output: string; explanation?: string }[];   // plain text, shown in <pre>
+  constraints: string[];
+  followUp?: string;
+};
+```
+
+The two go together. The solve screen then shows LeetCode's statement word for word where the question card goes (the
+combat log before the first Run, and above stale results) and in the Quest Notebook's Question tab, from this one field
+(`components/solve/leetcode-statement.tsx`). There is no story intro, story card or boss intro card; grading, rewards and
+a boss's finale are unchanged. Text is structured, never HTML: inline marks are `` `code` ``, `**strong**`, `_em_` and
+`^{superscript}` (`lib/leetcode-text.ts`; the projection script refuses raw HTML and unbalanced marks). It is public
+text and reaches `content/public` unchanged.
 
 ### Hashbury errand marker
 

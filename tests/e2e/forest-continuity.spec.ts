@@ -17,7 +17,8 @@ async function openBoss(page: Page) {
     expect((await response.json()).passed).toBe(true);
   }
   await page.goto(`/?quest=${pack.boss.id}`);
-  await page.getByTestId("story-strip").getByRole("button",{name:"Skip"}).click();
+  // LeetCode 70 word for word (presentation "interactive"): no story strip to skip; the worked example stays opt-in.
+  await expect(page.getByTestId("combat-log").getByTestId("lc-statement")).toBeVisible();
   await page.getByTestId("open-worked-example").click();
 }
 async function shot(page: Page, name: string) {

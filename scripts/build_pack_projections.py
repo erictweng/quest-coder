@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -64,8 +65,88 @@ def validate_story(story: Any, where: str) -> None:
             raise ValueError(f"{where}: story.example lines need call and result (and optionally note)")
 
 
+LEETCODE_KEYS = {"number", "slug", "title", "difficulty", "statement", "examples", "constraints", "followUp"}
+LEETCODE_REQUIRED = LEETCODE_KEYS - {"followUp"}
+LEETCODE_SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+HTML_TAG = re.compile(r"<\s*/?\s*[A-Za-z!]")
+
+
+def validate_markup(text: Any, where: str) -> None:
+    """LeetCode text is structured, never raw HTML: `code`, **strong**, _em_ and ^{superscript} only (lib/leetcode-text.ts)."""
+    if not isinstance(text, str) or not text.strip():
+        raise ValueError(f"{where}: must be a non-empty string")
+    if HTML_TAG.search(text):
+        raise ValueError(f"{where}: raw HTML is not allowed (use `code`, **strong**, _em_, ^{{sup}})")
+    if text.count("`") % 2:
+        raise ValueError(f"{where}: unbalanced ` code marks")
+    if text.count("^{") != len(re.findall(r"\^\{[^{}]*\}", text)):
+        raise ValueError(f"{where}: every ^{{ needs its closing }}")
+
+
+def validate_presentation(challenge: dict[str, Any], where: str) -> None:
+    """`presentation: "interactive"` shows LeetCode's statement word for word (no story intro, no story card) from the
+    challenge's structured `leetcode` text; lib/leetcode-text.ts mirrors this check."""
+    presentation = challenge.get("presentation")
+    if presentation not in (None, "interactive"):
+        raise ValueError(f"{where}: presentation must be \"interactive\" when set")
+    lc = challenge.get("leetcode")
+    if (presentation == "interactive") != (lc is not None):
+        raise ValueError(f"{where}: presentation \"interactive\" and leetcode go together")
+    if lc is None:
+        return
+    if not isinstance(lc, dict) or not LEETCODE_REQUIRED <= set(lc) <= LEETCODE_KEYS:
+        raise ValueError(f"{where}: leetcode needs {', '.join(sorted(LEETCODE_REQUIRED))} (and optionally followUp)")
+    if not isinstance(lc["number"], int) or isinstance(lc["number"], bool) or lc["number"] < 1:
+        raise ValueError(f"{where}: leetcode.number must be a positive integer")
+    if not isinstance(lc["slug"], str) or not LEETCODE_SLUG.match(lc["slug"]):
+        raise ValueError(f"{where}: leetcode.slug must be a LeetCode problem slug like two-sum")
+    if not isinstance(lc["title"], str) or not lc["title"].strip():
+        raise ValueError(f"{where}: leetcode.title must be a non-empty string")
+    if lc["difficulty"] not in ("Easy", "Medium", "Hard"):
+        raise ValueError(f"{where}: leetcode.difficulty must be Easy, Medium or Hard")
+    for key in ("statement", "examples", "constraints"):
+        if not isinstance(lc[key], list) or not lc[key]:
+            raise ValueError(f"{where}: leetcode.{key} must be a non-empty list")
+    for i, paragraph in enumerate(lc["statement"]):
+        validate_markup(paragraph, f"{where}: leetcode.statement[{i}]")
+    for i, example in enumerate(lc["examples"]):
+        if not isinstance(example, dict) or not {"input", "output"} <= set(example) <= {"input", "output", "explanation"}:
+            raise ValueError(f"{where}: leetcode.examples[{i}] needs input and output (and optionally explanation)")
+        for key, value in example.items():
+            if not isinstance(value, str) or not value.strip() or HTML_TAG.search(value):
+                raise ValueError(f"{where}: leetcode.examples[{i}].{key} must be plain non-empty text")
+    for i, line in enumerate(lc["constraints"]):
+        validate_markup(line, f"{where}: leetcode.constraints[{i}]")
+    if "followUp" in lc:
+        validate_markup(lc["followUp"], f"{where}: leetcode.followUp")
+
+
+def validate_problem_set(pack: dict[str, Any], where: str) -> None:
+    """A problem set (`"problemSet": {"category": ...}`): quests only, no boss, no story, never on the map or in
+    Campaigns, every quest open from the start. Every other pack is a region with a boss."""
+    if "problemSet" not in pack:
+        if not isinstance(pack.get("boss"), dict):
+            raise ValueError(f"{where}: a region needs a boss (or a problemSet marker)")
+        return
+    marker = pack["problemSet"]
+    category = marker.get("category") if isinstance(marker, dict) else None
+    if not isinstance(marker, dict) or set(marker) != {"category"} or not isinstance(category, str) or not category.strip():
+        raise ValueError(f"{where}: problemSet must be exactly {{\"category\": \"...\"}}")
+    for key in ("boss", "story", "island", "hashbury", "review"):
+        if key in pack:
+            raise ValueError(f"{where}: a problem set has no {key}")
+    if not pack.get("quests"):
+        raise ValueError(f"{where}: a problem set needs at least one quest")
+    for quest in pack["quests"]:
+        if quest.get("unlock", {}).get("requiresQuestIds"):
+            raise ValueError(f"{where}: problem set quest {quest.get('id')} must be open from the start")
+        if "story" in quest:
+            raise ValueError(f"{where}: problem set quest {quest.get('id')} has no story")
+
+
 def challenges(pack: dict[str, Any]) -> list[dict[str, Any]]:
-    return [*pack.get("quests", []), pack["boss"]]
+    """Every gradable challenge: a region's quests then its boss; a problem set's quests (no boss)."""
+    return [*pack.get("quests", []), *([pack["boss"]] if "boss" in pack else [])]
 
 
 def validate_hashbury(pack: dict[str, Any], where: str) -> None:
@@ -84,12 +165,14 @@ def validate_hashbury(pack: dict[str, Any], where: str) -> None:
 
 def validate_server_source(pack: dict[str, Any], source: Path) -> None:
     validate_hashbury(pack, str(source.relative_to(ROOT)))
+    validate_problem_set(pack, str(source.relative_to(ROOT)))
     for challenge in challenges(pack):
         tests = challenge.get("tests", {})
         leaked = [key for key in PRIVATE_TEST_KEYS if key in tests]
         if leaked:
             raise ValueError(f"{source.relative_to(ROOT)} contains private test keys: {', '.join(leaked)}")
         validate_story(challenge.get("story"), f"{source.relative_to(ROOT)} {challenge.get('id')}")
+        validate_presentation(challenge, f"{source.relative_to(ROOT)} {challenge.get('id')}")
         # Same contract check the runner applies to its private pack; the browser's Run basic reads it from here.
         validate_grading(challenge, f"{source.relative_to(ROOT)} {challenge.get('id')}", tests.get("run", []))
     for variant in pack.get("review", {}).get("variants", []):

@@ -20,7 +20,7 @@ MAX_EVENTS = 120        # ~20 s at the replay's pace, with the reference solutio
 def challenges():
     for path in sorted((ROOT / "content/server").glob("*.json")):
         pack = json.loads(path.read_text())
-        for challenge in [*pack["quests"], pack["boss"]]:
+        for challenge in [*pack["quests"], *([pack["boss"]] if "boss" in pack else [])]:
             yield pack, challenge
 
 

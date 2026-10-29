@@ -204,6 +204,11 @@ grun = lambda source: call("/v1/runs", {"source": source, "packSlug": goblin["sl
 checks.append(("island goblin boss: reference passes Submit", grun(goblin["boss"]["solution"]["code"]).get("passed") is True))
 checks.append(("island goblin boss: adding the digits only once fails Submit", grun(goblin["boss"]["solution"]["code"].replace("    while num >= 10:\n", "    if num >= 10:\n")).get("passed") is False))
 checks.append(("island joust boss: a wrong-order combo fails Submit", jrun(joust["boss"]["solution"]["code"].replace("scroll[-1] + scroll[-2]", "scroll[0] + scroll[1]")).get("passed") is False))
+graphs = json.load(open("content/server/problems-graphs.json"))
+islands = graphs["quests"][0]
+irun = lambda source: call("/v1/runs", {"source": source, "packSlug": graphs["slug"], "challengeId": islands["id"], "mode": "submit"})[1]
+checks.append(("problem set graphs (LC 200): reference passes Submit", irun(islands["solution"]["code"]).get("passed") is True))
+checks.append(("problem set graphs (LC 200): counting land cells fails Submit", irun("class Solution:\n    def numIslands(self, grid: List[List[str]]) -> int:\n        return sum(row.count('1') for row in grid)\n").get("passed") is False))
 import glob
 regions = sorted(json.load(open(path))["slug"] for path in glob.glob("content/server/*.json"))
 loaded = call("/ready")[1].get("regions", [])

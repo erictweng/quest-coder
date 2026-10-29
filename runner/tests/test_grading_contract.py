@@ -152,7 +152,7 @@ class ExactTypes(unittest.TestCase):
         checked = 0
         for path in sorted((ROOT / "content/server").glob("*.json")):
             pack = json.loads(path.read_text())
-            for challenge in [*pack["quests"], pack["boss"]]:
+            for challenge in [*pack["quests"], *([pack["boss"]] if "boss" in pack else [])]:
                 if return_shape(challenge) != "any":
                     self.assertEqual(private[challenge["id"]].get("signature"), challenge["signature"], challenge["id"])
                     checked += 1
@@ -555,7 +555,7 @@ class ExistingPacksUnchanged(unittest.TestCase):
     def test_every_reference_still_passes_its_public_run_cases_with_a_contract(self):
         for path in sorted((ROOT / "content/server").glob("*.json")):
             pack = json.loads(path.read_text())
-            for challenge in [*pack["quests"], pack["boss"]]:
+            for challenge in [*pack["quests"], *([pack["boss"]] if "boss" in pack else [])]:
                 with self.subTest(challenge=challenge["id"]):
                     contract = grading_contract(challenge)
                     if "grading" not in challenge:  # Hashbury errands declare theirs (any order, Codec, no division)

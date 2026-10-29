@@ -23,7 +23,7 @@ def server_packs():
 
 class PackRegistryTests(unittest.TestCase):
     def test_allowlist_matches_server_content(self):
-        content = {pack["slug"]: frozenset(c["id"] for c in [*pack["quests"], pack["boss"]]) for pack in server_packs()}
+        content = {pack["slug"]: frozenset(c["id"] for c in [*pack["quests"], *([pack["boss"]] if "boss" in pack else [])]) for pack in server_packs()}
         self.assertEqual(ALLOWED_PACKS, content)
 
     def test_v1_single_pack_still_loads_as_a_bundle_of_one(self):

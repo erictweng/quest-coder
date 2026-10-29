@@ -5,7 +5,7 @@
  *
  *   /                       Home (map + bulletin)
  *   /campaigns/<region>     Campaigns, with that region selected
- *   /quests?q=&status=&region=&difficulty=   the Quests list and its filters
+ *   /quests?q=&status=&region=&difficulty=&category=   the Quests list and its filters
  *   /quest/<id>             the solve screen for one quest
  *   /profile                your private profile
  *
@@ -23,7 +23,7 @@ export type Route =
 /** sessionStorage: the screen to return to after Google sign-in. */
 export const RETURN_TO_KEY = "quest-coder:return-to";
 
-export const EMPTY_QUEST_FILTERS: QuestFilters = { query: "", status: "all", region: "all", difficulty: "all" };
+export const EMPTY_QUEST_FILTERS: QuestFilters = { query: "", status: "all", region: "all", difficulty: "all", category: "all" };
 const STATUSES: StatusFilter[] = ["all", "notStarted", "inProgress", "cleared"];
 const SLUG = /^[a-z0-9][a-z0-9-]{0,99}$/i;
 
@@ -66,7 +66,8 @@ export function parseRoute(pathname: string, search = ""): Route {
         query: (params.get("q") ?? "").slice(0, 100),
         status: status && STATUSES.includes(status) ? status : "all",
         region: segment(params.get("region") ?? undefined) ?? "all",
-        difficulty: [1, 2, 3].includes(difficulty) ? difficulty : "all"
+        difficulty: [1, 2, 3].includes(difficulty) ? difficulty : "all",
+        category: segment(params.get("category") ?? undefined)?.toLowerCase() ?? "all"
       }
     };
   }
@@ -80,12 +81,13 @@ export function formatRoute(route: Route): string {
     case "campaigns": return route.region ? `/campaigns/${encodeURIComponent(route.region)}` : "/campaigns";
     case "solve": return `/quest/${encodeURIComponent(route.quest)}`;
     case "questions": {
-      const { query, status, region, difficulty } = route.filters;
+      const { query, status, region, difficulty, category } = route.filters;
       const params = new URLSearchParams();
       if (query) params.set("q", query);
       if (status !== "all") params.set("status", status);
       if (region !== "all") params.set("region", region);
       if (difficulty !== "all") params.set("difficulty", String(difficulty));
+      if (category && category !== "all") params.set("category", category);
       const search = params.toString();
       return search ? `/quests?${search}` : "/quests";
     }

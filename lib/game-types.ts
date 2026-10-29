@@ -1,5 +1,6 @@
 import type { AttemptRecord } from "./attempts";
 import type { GradingContract } from "./grading";
+import type { LeetCodeText } from "./leetcode-text";
 import type { Story } from "./story-beats";
 
 /** Shapes shared by the page and its components. */
@@ -93,6 +94,17 @@ export type Pack = {
     skill?: { id: string; name: string };
   };
 };
+/**
+ * A problem set (`problemSet: { category }`): quests only (no boss, no story, no review); never on the map, in
+ * Campaigns or in a party; the Quests page lists it.
+ */
+export type ProblemSetPack = Omit<Pack, "boss" | "island" | "review"> & { problemSet: { category: string }; boss?: undefined };
+/** What a solve screen may be showing: a region's pack or a problem set. */
+export type AnyPack = Pack | ProblemSetPack;
+/** A challenge shows LeetCode's statement word for word (no story intro or story card). */
+export const isInteractive = (challenge: { presentation?: string; leetcode?: unknown }): challenge is { presentation: "interactive"; leetcode: LeetCodeText } =>
+  challenge.presentation === "interactive" && Boolean(challenge.leetcode);
+
 export type BaseChallenge = {
   id: string;
   order?: number;
@@ -116,6 +128,12 @@ export type BaseChallenge = {
   tests?: { run: Array<{ id: string; input: Record<string, unknown>; expected: unknown }>; replayCaseId?: string };
   /** Opening story (intro beats) and the illustrated statement (panels); absent or null = none. */
   story?: Story | null;
+  /**
+   * "interactive": LeetCode's own statement, word for word (`leetcode`), where the question card shows: no story intro,
+   * no story card, no boss intro card. Grading, rewards and the boss finale are unchanged.
+   */
+  presentation?: "interactive";
+  leetcode?: LeetCodeText;
 };
 export type PackChallenge = BaseChallenge & {
   packSlug: string;

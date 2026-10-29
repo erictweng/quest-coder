@@ -132,7 +132,9 @@ class PackDirService(unittest.TestCase):
     def test_both_regions_grade_from_their_own_files(self):
         for slug in ALLOWED_PACKS:
             server = json.loads((ROOT / f"content/server/{slug}.json").read_text())
-            status, body = self.call("/v1/runs", {"source": server["boss"]["solution"]["code"], "packSlug": slug, "challengeId": server["boss"]["id"], "mode": "submit"})
+            # Problem sets have no boss: grade their last problem instead.
+            challenge = server.get("boss") or server["quests"][-1]
+            status, body = self.call("/v1/runs", {"source": challenge["solution"]["code"], "packSlug": slug, "challengeId": challenge["id"], "mode": "submit"})
             self.assertEqual(status, 200, body)
             self.assertTrue(body["passed"], slug)
 

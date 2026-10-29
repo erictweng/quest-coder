@@ -16,3 +16,24 @@ A region is one quest pack: 3 quests and a boss. Since V1 the app and the runner
 6. **Budgets:** binary-search regions use `"budget": {"enabled": true, "unit": "array_open", "failureMode": "hard_fail"}` (lockpicks; see `docs/quest-pack-schema.md`).
 7. **Tutorial Island packs** are registered the same way, plus a top-level `"island"` field (`{"kind": "questline", "order": N}` or `{"kind": "side", "after": N}`); they stay off the region chain. Their first quest requires the previous island questline's boss, rewards follow the island scale, and only the island finale gives a Shard. See `docs/TUTORIAL_ISLAND.md`.
 8. **Production:** after merging, redeploy the runner (`scripts/deploy_runner_cloud_run.sh`). Cloud Build draws the new region's hidden tests and bakes them in; the deploy smoke fails if `/ready` doesn't list every region.
+
+## Problem sets
+
+A problem set is LeetCode problems shown word for word (no story, no boss), listed only on the Quests page. The first is
+`content/server/problems-graphs.json` (LeetCode 200, Number of Islands). Schema: `docs/quest-pack-schema.md` § Problem set
+marker and § LeetCode text.
+
+1. **Content:** `content/server/problems-<category>.json` with `"problemSet": {"category": "Graphs"}`, `quests: [...]` and
+   no `boss`. Each quest carries `"presentation": "interactive"` plus the structured `leetcode` text, its LeetCode
+   signature (`class Solution:` …, `List` works in signatures), open unlocks (`"requiresQuestIds": []`) and its own
+   rewards (Medium: 40 XP / 15 Gold, no Shard). Public Run cases: LeetCode's examples plus one small case of your own,
+   last (it is the replay case: keep it under ~120 replay events).
+2. **Register it** like a region: `lib/public-packs.ts` `PROBLEM_SET_PACKS` (not `PUBLIC_PACKS`: a problem set is not a
+   region), `lib/quests.ts` `PROBLEM_SET_PACKS`, `lib/run-contract.ts`, `runner/private_pack.py` `ALLOWED_PACKS`, and the
+   CI fixture (public Run cases only). The category's place in the Category filter is `CATEGORY_ORDER` in
+   `lib/quest-list.ts`.
+3. **Hidden cases:** `scripts/hidden_cases/problems_<category>.py` with an independent oracle, edges first, inside
+   LeetCode's constraints. Each case runs in its own worker process: keep a Submit to about 15 cases in total, and prove
+   the reference (and a plain recursive solution, when recursion is the common answer) passes on the real runner path
+   within the 5.5 s budget (`runner/tests/test_problems_graphs.py` is the model).
+4. **Production:** after merging, redeploy the runner, as for a region.

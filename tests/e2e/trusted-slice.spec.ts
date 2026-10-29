@@ -962,24 +962,26 @@ test("big moments: level-up pop-up, first-time boss intro, and the three boss fi
   await expect(banner).toHaveCount(0, { timeout: 8_000 });
   await page.getByRole("button", { name: "Move to next quest" }).click();
 
-  // Old Bramblehorn has a story intro: it plays in the combat log instead of the boss intro card, without blocking the editor.
+  // Old Bramblehorn shows LeetCode 70 word for word (presentation "interactive", Eric 2026-10-29): no story strip and no
+  // boss intro card, and the editor is usable straight away.
   const intro = page.getByTestId("story-strip");
-  await expect(intro).toContainText("Old Bramblehorn");
+  await expect(page.getByTestId("combat-log").getByTestId("lc-statement")).toContainText("70. Climbing Stairs");
+  await page.waitForTimeout(500);
+  await expect(intro).toHaveCount(0);
   await expect(page.getByTestId("boss-intro")).toHaveCount(0);
   const editor = page.getByLabel("Python solution editor");
   await editor.click();
   await editor.pressSequentially("# ready");
   await expect(editor).toHaveValue(/# ready/);
   await expect(editor).toBeFocused();
-  await intro.getByRole("button", { name: "Skip" }).click();
-  await expect(intro).toHaveCount(0);
 
-  // Only the first time: leaving and coming back doesn't replay it.
+  // Leaving and coming back doesn't bring an intro either.
   await page.getByRole("button", { name: /home/i }).first().click();
   await page.getByRole("button", { name: "Continue Last Quest" }).click();
   await expect(page.getByRole("button", { name: "Submit Boss" })).toBeVisible();
   await page.waitForTimeout(500);
   await expect(intro).toHaveCount(0);
+  await expect(page.getByTestId("boss-intro")).toHaveCount(0);
 
   // First boss clear: three cards, no small pop-ups and no separate banner.
   await setCode(page, pack.boss.solution.code);

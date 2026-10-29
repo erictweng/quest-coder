@@ -1,14 +1,25 @@
 import AxeBuilder from "@axe-core/playwright";
 import { readFileSync } from "node:fs";
 import { expect, type Page, postRun, test } from "./fixtures";
+import { parseInline, plainText } from "../../lib/leetcode-text";
 
 /**
- * Story intro + illustrated statement (pack `story`): the first open of Old Bramblehorn plays the 6-beat strip in the
- * combat log (desktop) or as a card over the editor (phones); Skip leaves the illustrated statement as the log's empty
- * state; the intro plays once per browser; ▶ Story replays it; Run basic swaps the log to the replay as before.
+ * Story intros, and what replaces them.
+ *
+ * Old Bramblehorn (LeetCode 70) is `presentation: "interactive"` since Eric's 2026-10-29 decision: the combat log shows
+ * LeetCode's statement word for word (no story strip, no illustrated statement, no boss intro card, no ▶ Story), Run
+ * basic swaps it for the results and the castle-stairs replay as before, and editing brings it back.
+ *
+ * The story strip itself (first open plays once per browser; Pause; Skip; ▶ Story replays it; a card over the editor
+ * on phones; reduced-motion stills) is checked on Pip's Nests, the Forest's first quest, which keeps its opening story.
+ * The pack-`story` illustrated statement has no live content left (Bramblehorn was its only user); its data shape stays
+ * covered by tests/unit/story-content.test.ts and tests/unit/story-beats.test.ts.
  */
 const forest = JSON.parse(readFileSync("content/server/forest-of-patience-climbing-stairs.json", "utf8"));
 const BOSS = forest.boss;
+const PIP = forest.quests[0];
+const pipLesson = JSON.parse(readFileSync("content/teaching/forest-of-patience.json", "utf8")).find((l: { id: string }) => l.id === PIP.id);
+const say = (text: string) => plainText(parseInline(text));
 
 async function signIn(page: Page, name: string) {
   await page.goto("/");
@@ -31,23 +42,70 @@ async function openBoss(page: Page, name: string) {
 
 const log = (page: Page) => page.getByTestId("combat-log");
 const strip = (page: Page) => page.getByTestId("story-strip");
-const statement = (page: Page) => log(page).getByTestId("illustrated-statement");
 
 async function expectAccessible(page: Page, context: string) {
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
   expect(results.violations, `${context}: ${JSON.stringify(results.violations, null, 2)}`).toEqual([]);
 }
 
-test("first open plays the story once; Skip leaves the illustrated statement; ▶ Story replays it; Run basic shows the replay", async ({ page }) => {
+test("Old Bramblehorn opens on LeetCode 70 word for word: no story, no boss intro; Run basic shows results and the stairs replay", async ({ page }) => {
   test.setTimeout(120_000);
-  const name = `Story${Date.now() % 100000}`;
-  await openBoss(page, name);
+  await openBoss(page, `Lc70${Date.now() % 100000}`);
+  const statement = log(page).getByTestId("lc-statement");
+  await expect(statement).toBeVisible();
+  await page.waitForTimeout(1_000);
+  await expect(strip(page)).toHaveCount(0);
+  await expect(page.getByTestId("boss-intro")).toHaveCount(0);
+  await expect(log(page).getByTestId("illustrated-statement")).toHaveCount(0);
+  await expect(log(page).getByRole("button", { name: "▶ Story" })).toHaveCount(0);
+  await expect(statement.getByTestId("lc-title")).toHaveText("70. Climbing Stairs");
+  await expect(statement.getByTestId("lc-paragraphs").locator("p")).toHaveText(BOSS.leetcode.statement.map(say));
+  await expect(statement.getByTestId("lc-example")).toHaveCount(2);
+  await expect(statement.getByTestId("lc-constraints")).toHaveText("1 <= n <= 45");
+  await expect(statement.getByRole("link", { name: /Open on LeetCode/ })).toHaveAttribute("href", "https://leetcode.com/problems/climbing-stairs/");
+  // The worked example stays opt-in beside it; the Notebook's Question tab has the same text.
+  await expect(page.getByTestId("open-worked-example")).toBeVisible();
+  await expectAccessible(page, "LeetCode statement");
+  // Pixel 7 emulation leaves the page scrolled so the editor overlaps the fixed toggle's hit point; the toggle itself
+  // is on screen (button checked by name), so phones dispatch the click.
+  const toggle = page.getByRole("button", { name: "Open quest notebook" });
+  if ((page.viewportSize()?.width ?? 1280) < 640) await toggle.dispatchEvent("click"); else await toggle.click();
+  await expect(page.getByTestId("notebook-lc-statement").getByTestId("lc-paragraphs").locator("p")).toHaveText(BOSS.leetcode.statement.map(say));
+  await page.getByTestId("quest-notebook").getByRole("button", { name: "Close" }).first().click();
+  await expect(page.getByTestId("quest-notebook")).toHaveCount(0);
+
+  // Run basic: the results replace the statement and View Animation shows the castle-stairs replay as before.
+  const editor = page.getByLabel("Python solution editor");
+  await editor.fill(BOSS.solution.code);
+  await page.getByRole("button", { name: "Run basic" }).click();
+  await expect(log(page).getByTestId("cases-panel")).toBeVisible({ timeout: 60_000 });
+  await expect(statement).toHaveCount(0);
+  await page.getByRole("button", { name: "View Animation" }).click();
+  await expect(log(page).getByTestId("replay-view")).toBeVisible();
+  // Editing pauses the replay and brings the statement back.
+  await editor.press("End");
+  await editor.pressSequentially(" ");
+  await expect(log(page).getByTestId("replay-paused")).toBeVisible();
+  await expect(log(page).getByTestId("lc-statement")).toBeVisible();
+
+  // Opening it again never plays a story either.
+  await page.goto(`/?quest=${BOSS.id}`);
+  await expect(page.getByLabel("Python solution editor")).toBeVisible();
+  await page.waitForTimeout(500);
+  await expect(strip(page)).toHaveCount(0);
+  await expect(log(page).getByTestId("lc-statement")).toBeVisible();
+});
+
+test("first open plays the story once; Pause holds it; Skip shows the question; ▶ Story replays it", async ({ page }) => {
+  test.setTimeout(120_000);
+  await signIn(page, `Story${Date.now() % 100000}`);
+  await page.goto(`/?quest=${PIP.id}`);
+  await expect(page.getByLabel("Python solution editor")).toBeVisible();
   const phone = (page.viewportSize()?.width ?? 1280) < 640;
 
-  // The strip: in the combat log on desktop, a card over the editor on phones. No old boss intro card.
+  // The strip: in the combat log on desktop, a card over the editor on phones.
   await expect(strip(page)).toBeVisible();
   await expect(strip(page)).toHaveAttribute("data-placement", phone ? "overlay" : "log");
-  await expect(page.getByTestId("boss-intro")).toHaveCount(0);
   if (phone) {
     await expect(page.getByTestId("story-overlay")).toBeVisible();
     await expect(strip(page)).toHaveAttribute("role", "dialog");
@@ -60,42 +118,30 @@ test("first open plays the story once; Skip leaves the illustrated statement; �
     await editor.pressSequentially("# ready");
     await expect(editor).toHaveValue(/# ready/);
   }
-  await expect(strip(page)).toContainText("Story · Old Bramblehorn");
-  await expect(page.getByTestId("story-caption")).toContainText("You emerge beside the Heartwood shrine");
+  await expect(page.getByTestId("story-caption")).toHaveText(pipLesson.story[0].caption);
   await expect(page.getByTestId("story-caption")).toHaveAttribute("aria-live", "polite");
-  await expect(strip(page).locator(".mq-story__beats i")).toHaveCount(6);
   await expect(page.getByRole("button", { name: "⏸ Pause" })).toBeVisible();
   await expectAccessible(page, "story strip");
 
-  // It advances by itself: beat 2 (Bramblehorn uproots) after 2.5 s.
-  await expect(strip(page)).toHaveAttribute("data-beat", "1", { timeout: 6_000 });
-  await expect(page.getByTestId("story-caption")).toContainText("Bramblehorn uproots");
-  // Pause holds the beat.
+  // It advances by itself to beat 2, then Pause holds the beat.
+  await expect(strip(page)).toHaveAttribute("data-beat", "1", { timeout: 8_000 });
+  await expect(page.getByTestId("story-caption")).toHaveText(pipLesson.story[1].caption);
   await page.getByRole("button", { name: "⏸ Pause" }).click();
   const beat = await strip(page).getAttribute("data-beat");
   await page.waitForTimeout(1_500);
   await expect(strip(page)).toHaveAttribute("data-beat", beat!);
   await page.getByRole("button", { name: "▶ Play" }).click();
 
-  // Skip → the illustrated statement is the combat log's empty state: 3 panels, the example, the links.
+  // Skip → the question card is the combat log's empty state.
   await strip(page).getByRole("button", { name: "Skip" }).click();
   await expect(strip(page)).toHaveCount(0);
-  await expect(statement(page)).toBeVisible();
-  await expect(statement(page).getByTestId("story-panel")).toHaveCount(3);
-  await expect(statement(page)).toContainText("Count all the ways to reach the top.");
-  await expect(statement(page)).toContainText("Each move goes upward by 1 or 2 steps.");
-  await expect(statement(page)).toContainText("Land exactly on top and stop.");
-  await expect(statement(page).getByTestId("story-example")).toContainText("climbStairs(3) → 3");
-  await expect(statement(page).getByTestId("story-example")).toContainText("climbStairs(5) → 8");
-  await expect(statement(page)).toContainText("Full text: Quest Notebook › Question");
-  await expect(statement(page)).toContainText("Run basic checks the examples; Submit Boss runs every test.");
-  await expectAccessible(page, "illustrated statement");
+  await expect(log(page).getByTestId("question-card")).toBeVisible();
 
   // Seen: opening it again (a fresh page load) doesn't play it, but ▶ Story in the combat log header replays it.
-  expect(await page.evaluate((id) => localStorage.getItem(`quest-coder:story-seen:${id}`), BOSS.id)).toBe("seen");
-  await page.goto(`/?quest=${BOSS.id}`);
+  expect(await page.evaluate((id) => localStorage.getItem(`quest-coder:story-seen:${id}`), PIP.id)).toBe("seen");
+  await page.goto(`/?quest=${PIP.id}`);
   await expect(page.getByLabel("Python solution editor")).toBeVisible();
-  await expect(statement(page)).toBeVisible();
+  await expect(log(page).getByTestId("question-card")).toBeVisible();
   await page.waitForTimeout(500);
   await expect(strip(page)).toHaveCount(0);
   await log(page).getByRole("button", { name: "▶ Story" }).click();
@@ -103,39 +149,27 @@ test("first open plays the story once; Skip leaves the illustrated statement; �
   await expect(strip(page)).toHaveAttribute("data-beat", "0");
   await strip(page).getByRole("button", { name: "Skip" }).click();
   await expect(strip(page)).toHaveCount(0);
-
-  // Run basic: the result replaces the statement and View Animation shows the castle-stairs replay as before.
-  await page.getByLabel("Python solution editor").fill(BOSS.solution.code);
-  await page.getByRole("button", { name: "Run basic" }).click();
-  await expect(log(page).getByTestId("cases-panel")).toBeVisible({ timeout: 60_000 });
-  await expect(statement(page)).toHaveCount(0);
-  await page.getByRole("button", { name: "View Animation" }).click();
-  await expect(log(page).getByTestId("replay-view")).toBeVisible();
 });
 
 test("reduced motion: a still per scene, Next steps through, Done ends the intro", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await openBoss(page, `Still${Date.now() % 100000}`);
+  await signIn(page, `Still${Date.now() % 100000}`);
+  await page.goto(`/?quest=${PIP.id}`);
   await expect(strip(page)).toBeVisible();
   await expect(page.getByRole("button", { name: "⏸ Pause" })).toHaveCount(0);
-  await expect(strip(page)).toContainText("Scene 1 of 6");
+  await expect(strip(page)).toContainText(`Scene 1 of ${pipLesson.story.length}`);
   await page.waitForTimeout(3_000);
   await expect(strip(page)).toHaveAttribute("data-beat", "0");
   const next = strip(page).getByRole("button", { name: "Next ▶" });
-  await next.click();
-  await expect(strip(page)).toHaveAttribute("data-beat", "1");
-  await next.click();
-  await next.click();
-  await expect(page.getByTestId("story-caption")).toHaveClass(/is-taunt/);
-  await expect(page.getByTestId("story-caption")).toContainText("Let’s see whether you’ve learned any patience.");
-  await next.click();
-  await expect(page.getByTestId("story-caption")).toContainText("One step or two");
-  await next.click();
-  await expect(strip(page)).toHaveAttribute("data-beat", "5");
+  for (let i = 1; i < pipLesson.story.length; i++) {
+    await next.click();
+    await expect(strip(page)).toHaveAttribute("data-beat", String(i));
+    await expect(page.getByTestId("story-caption")).toHaveText(pipLesson.story[i].caption);
+  }
   await strip(page).getByRole("button", { name: "Done", exact: true }).click();
   await expect(strip(page)).toHaveCount(0);
-  await expect(statement(page)).toBeVisible();
+  await expect(log(page).getByTestId("question-card")).toBeVisible();
 });
 
-// No "quest without a story" test: every public quest has an opening story now (island stories, Oct 8), so that
-// empty state can't be reached with real content. tests/unit/every-quest-has-a-story.test.ts keeps that true.
+// No "quest without a story" test: every public quest has an opening story or LeetCode's own text (interactive), so
+// the generic empty state can't be reached with real content. tests/unit/every-quest-has-a-story.test.ts keeps that true.

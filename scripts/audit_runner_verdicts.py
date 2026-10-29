@@ -43,7 +43,7 @@ def server_challenges() -> list[tuple[dict[str, Any], dict[str, Any]]]:
     out = []
     for path in sorted(SERVER_DIR.glob("*.json")):
         pack = json.loads(path.read_text())
-        for challenge in [*pack["quests"], pack["boss"]]:
+        for challenge in [*pack["quests"], *([pack["boss"]] if "boss" in pack else [])]:
             out.append((pack, challenge))
     return out
 

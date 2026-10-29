@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { findChallenge, loadQuestPack, runChallengeIds } from "../../../lib/quests";
+import { findChallenge, loadRunPack, runChallengeIds } from "../../../lib/quests";
 import { practiceState } from "../../../lib/progress-practice-server";
 import { applyAuthoritativeClear, creditPartyClear, grantPartyReward, readServerProgress, recordRunActivity, serverOwned, type RewardGrant } from "../../../lib/progress-store";
 import { getPartyStore } from "../../../lib/party-store";
@@ -36,7 +36,8 @@ export async function POST(request: Request) {
     const body = await readCappedJson(request, MAX_RUN_BODY_BYTES);
     const { localDate, ...runBody } = (body && typeof body === "object" && !Array.isArray(body) ? body : {}) as Record<string, unknown>;
     const payload = parseRunRequest(body && typeof body === "object" && !Array.isArray(body) ? runBody : body, runChallengeIds());
-    const pack = loadQuestPack(payload.packSlug);
+    // A region or a problem set (quests only, no boss): lib/quests.ts.
+    const pack = loadRunPack(payload.packSlug);
     const challenge = findChallenge(pack, payload.challengeId);
     const { cleared } = await readServerProgress(session.progressKey);
     // Unlocks (the challenge's own requirements, the Hashbury errand chain, the Spun Vault switch) and the party claim
@@ -108,7 +109,8 @@ export async function POST(request: Request) {
         skill: pack.rewards?.skill?.id,
         hintMultiplier: pack.rewards?.xp?.hintAssistedMultiplier,
         solutionMultiplier: pack.rewards?.xp?.solutionAssistedMultiplier,
-        review: challenge.id === pack.boss.id && pack.review?.enabled ? { packSlug: pack.slug, topic: pack.concepts[0] ?? pack.title, schedule: pack.review.defaultSchedule } : undefined
+        // Rematches are for a region's boss only; a problem set has neither boss nor review.
+        review: pack.boss && challenge.id === pack.boss.id && pack.review?.enabled ? { packSlug: pack.slug, topic: pack.concepts[0] ?? pack.title, schedule: pack.review.defaultSchedule } : undefined
       };
       // Rewards are paid once per player and quest, ever (solo first clear or party reward); clears can repeat.
       const store = await getPartyStore();

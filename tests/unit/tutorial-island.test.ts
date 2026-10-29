@@ -60,7 +60,8 @@ test("only new players are asked where to start, once, and only when there's an 
 });
 
 // Content checks: the order above must match each pack's unlocks (the server only enforces unlock.requiresQuestIds).
-const content = readdirSync("content/server").filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(`content/server/${f}`, "utf8")));
+// Problem sets (quests only, `problemSet`) are neither island packs nor campaign regions: lib/public-packs.ts keeps them apart.
+const content = readdirSync("content/server").filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(`content/server/${f}`, "utf8"))).filter((p) => !p.problemSet);
 
 test("content: island unlocks follow the island order, and the Forest is never locked behind the island", () => {
   const { campaign, island } = splitPacks(content);

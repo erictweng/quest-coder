@@ -633,6 +633,11 @@ def hidden_case_generator(slug: str, directory: Path = HIDDEN_CASES_DIR):
     return generate
 
 
+def pack_challenges(pack: dict) -> list[dict]:
+    """A region's quests then its boss; a problem set (`problemSet`) has quests only."""
+    return [*pack.get("quests", []), *([pack["boss"]] if "boss" in pack else [])]
+
+
 def server_packs() -> list[dict]:
     return [json.loads(path.read_text()) for path in sorted(SERVER_DIR.glob("*.json"))]
 
@@ -651,8 +656,8 @@ def generated_pack(slug: str = FOREST_SLUG) -> dict:
     if generator is None:
         raise SystemExit(f"no hidden-case generator for {slug}; add scripts/hidden_cases/{slug.replace('-', '_')}.py")
     pack = skeleton_pack(public_server)
-    public_runs = {challenge["id"]: challenge["tests"]["run"] for challenge in [*public_server["quests"], public_server["boss"]]}
-    public_replay = {challenge["id"]: challenge["tests"].get("replayCaseId") for challenge in [*public_server["quests"], public_server["boss"]]}
+    public_runs = {challenge["id"]: challenge["tests"]["run"] for challenge in pack_challenges(public_server)}
+    public_replay = {challenge["id"]: challenge["tests"].get("replayCaseId") for challenge in pack_challenges(public_server)}
     rng = secrets.SystemRandom()
     for challenge in pack["challenges"]:
         run_cases = [{"id": case["id"], "input": case["input"], "expected": case["expected"]} for case in public_runs[challenge["id"]]]
@@ -673,7 +678,7 @@ def generated_bundle() -> dict:
 
 
 def skeleton_pack(public_server: dict) -> dict:
-    challenges = [*public_server["quests"], public_server["boss"]]
+    challenges = pack_challenges(public_server)
     return {
         "schemaVersion": PACK_SCHEMA,
         "slug": public_server["slug"],

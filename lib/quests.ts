@@ -16,6 +16,8 @@ import hashburyCoo from "../content/server/hashbury-coo.json";
 import hashburyPepperpot from "../content/server/hashbury-pepperpot.json";
 import hashburyRosalind from "../content/server/hashbury-rosalind.json";
 import hashburyNed from "../content/server/hashbury-ned.json";
+// Problem sets (no boss, no story; Quests page only): `"problemSet": { "category": ... }`.
+import problemsGraphs from "../content/server/problems-graphs.json";
 import type { GradingContract } from "./grading";
 import { errandNumber, missingRequirements, registryProblems, requiredQuestIds, type HashburyPackLike } from "./hashbury-errands";
 import { hintsSeen, solutionSeen, type ServerOwnedProgress } from "./progress";
@@ -50,6 +52,22 @@ export type QuestPack = {
   };
 };
 
+/**
+ * A problem set (`"problemSet": { "category": ... }`): LeetCode problems shown word for word, quests only. No boss, no
+ * story, no review; never on the map, in Campaigns or a party's region list (only the Quests page lists them).
+ */
+export type ProblemSetPack = Omit<QuestPack, "boss" | "island" | "hashbury" | "review"> & { problemSet: { category: string }; boss?: undefined };
+/** Any gradable pack: a region (quests + boss) or a problem set (quests only). */
+export type AnyQuestPack = QuestPack | ProblemSetPack;
+
+/** Every gradable challenge of a pack: a region's quests then its boss; a problem set's quests. */
+export function packChallenges(pack: { quests: QuestChallenge[]; boss?: QuestChallenge }): QuestChallenge[] {
+  return pack.boss ? [...pack.quests, pack.boss] : [...pack.quests];
+}
+
+/** The pack's boss id, or null for a problem set (no boss: no rematch, no boss rules). */
+export const bossIdOf = (pack: AnyQuestPack): string | null => pack.boss?.id ?? null;
+
 export type QuestChallenge = {
   id: string;
   title: string;
@@ -68,6 +86,9 @@ export type QuestChallenge = {
  * Server-side packs, same regions and order as lib/public-packs.ts (Hashbury errand packs go last, in errand order).
  * Errand packs are cast: JSON imports widen a `grading` comparator to `string` (the pack tests check its value).
  */
+/** Problem sets, server side (lib/public-packs.ts PROBLEM_SET_PACKS is the browser-safe list). */
+const PROBLEM_SET_PACKS: ProblemSetPack[] = [problemsGraphs as ProblemSetPack];
+
 const SERVER_PACKS: QuestPack[] = [forestOfPatience, spunVault, royalJoust, pickyDragon, wobblesworth, masquerade, numerologyGoblin, hashburyBramble as QuestPack, hashburyFizzwick as QuestPack, hashburyPennywhistle as QuestPack, hashburyQuill as QuestPack, hashburyMarta as QuestPack, hashburyCoo as QuestPack, hashburyPepperpot as QuestPack, hashburyRosalind as QuestPack, hashburyNed as QuestPack];
 
 /**
@@ -134,15 +155,28 @@ export function loadQuestPack(slug: string): QuestPack {
   return pack;
 }
 
-export function findChallenge(pack: QuestPack, challengeId: string): QuestChallenge {
-  const challenge = [...pack.quests, pack.boss].find((item) => item.id === challengeId);
+/** Regions and problem sets: what /api/run may grade (a problem set is never a party region: see loadQuestPack). */
+export function loadRunPack(slug: string): AnyQuestPack {
+  return PROBLEM_SET_PACKS.find((pack) => pack.slug === slug) ?? loadQuestPack(slug);
+}
+
+export function problemSetPacks(): readonly ProblemSetPack[] {
+  return PROBLEM_SET_PACKS;
+}
+
+export function findChallenge(pack: AnyQuestPack, challengeId: string): QuestChallenge {
+  const challenge = packChallenges(pack).find((item) => item.id === challengeId);
   if (!challenge) throw new Error(`Challenge not found: ${challengeId}`);
   return challenge;
 }
 
-export function findChallengeById(challengeId: string): { pack: QuestPack; challenge: QuestChallenge } | null {
+export function findChallengeById(challengeId: string): { pack: AnyQuestPack; challenge: QuestChallenge } | null {
   for (const pack of registry().packs) {
     const challenge = [...pack.quests, pack.boss].find((item) => item.id === challengeId);
+    if (challenge) return { pack, challenge };
+  }
+  for (const pack of PROBLEM_SET_PACKS) {
+    const challenge = pack.quests.find((item) => item.id === challengeId);
     if (challenge) return { pack, challenge };
   }
   return null;
@@ -153,12 +187,15 @@ export function findChallengeById(challengeId: string): { pack: QuestPack; chall
  * Hashbury errand chain (errand n's first quest needs errand n−1's boss) and the Spun Vault switch
  * (lib/hashbury-errands.ts `requiredQuestIds`).
  */
-export function requiredQuestIdsFor(pack: QuestPack, challenge: QuestChallenge): string[] {
+export function requiredQuestIdsFor(pack: AnyQuestPack, challenge: QuestChallenge): string[] {
+  // Problem sets are open from the start (scripts/build_pack_projections.py refuses requirements there).
+  if (!pack.boss) return [...(challenge.unlock?.requiresQuestIds ?? [])];
   return requiredQuestIds(asLike([pack])[0], challenge, asLike(registry().packs));
 }
 
 /** What the player still has to clear before `challenge` may be run, submitted or helped with (empty = playable). */
-export function missingPrerequisites(pack: QuestPack, challenge: QuestChallenge, cleared: Record<string, boolean>): string[] {
+export function missingPrerequisites(pack: AnyQuestPack, challenge: QuestChallenge, cleared: Record<string, boolean>): string[] {
+  if (!pack.boss) return cleared[challenge.id] ? [] : requiredQuestIdsFor(pack, challenge).filter((id) => !cleared[id]);
   return missingRequirements(asLike([pack])[0], challenge, asLike(registry().packs), cleared);
 }
 
@@ -193,8 +230,8 @@ export function publicTestPack(slug: string): Record<string, unknown> | null {
 export function revealedContent(progress: Pick<ServerOwnedProgress, "hintsOpened" | "solutionOpened" | "practiceRevealed">) {
   const hints: Record<string, string[]> = {};
   const solutions: Record<string, string> = {};
-  for (const pack of registry().packs) {
-    for (const challenge of [...pack.quests, pack.boss]) {
+  for (const pack of [...registry().packs, ...PROBLEM_SET_PACKS]) {
+    for (const challenge of packChallenges(pack)) {
       const opened = hintsSeen(progress, challenge.id);
       if (opened > 0) hints[challenge.id] = (challenge.hints ?? []).slice(0, opened).map((hint) => hint.text);
       if (solutionSeen(progress, challenge.id)) solutions[challenge.id] = challenge.solution.code;

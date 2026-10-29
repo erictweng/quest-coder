@@ -8,6 +8,9 @@ const FOREST = packs.find((p) => p.slug === "forest-of-patience-climbing-stairs"
 const VAULT_QUESTS = packs.filter((p) => p.slug === "spun-vault-binary-search").reduce((n, p) => n + p.quests.length + 1, 0);
 /** Hashbury's nine errands (released): 24 quests + 9 bosses. */
 const HASHBURY_QUESTS = packs.filter((p) => p.hashbury && p.status !== "preview").reduce((n, p) => n + p.quests.length + 1, 0);
+/** Problem sets (quests only, no boss): Number of Islands. */
+const PROBLEM_SET_QUESTS = packs.filter((p) => p.problemSet && p.status !== "preview").reduce((n, p) => n + p.quests.length, 0);
+const ALL_ROWS = 4 + VAULT_QUESTS + ISLAND_QUESTS + HASHBURY_QUESTS + PROBLEM_SET_QUESTS;
 
 /** F3: Campaigns (every region, its questline) and Quests (one searchable, filterable table). */
 
@@ -63,9 +66,11 @@ test("the quest table searches and filters, and says when nothing matches", asyn
   await expect(page.getByRole("heading", { name: "All quests" })).toBeVisible();
   const table = page.getByRole("table");
   const rows = table.locator("tbody tr:not(.mq-qtable__empty)");
-  // Every released region is listed (practice mode, addendum 1): the Forest's 4, the Spun Vault's 4 as practice, the island and Hashbury's 33.
-  await expect(rows).toHaveCount(4 + VAULT_QUESTS + ISLAND_QUESTS + HASHBURY_QUESTS);
-  await expect(page.getByTestId("quest-summary")).toContainText(`0 of ${4 + VAULT_QUESTS + ISLAND_QUESTS + HASHBURY_QUESTS} cleared`);
+  // Every released region is listed (practice mode, addendum 1): the Forest's 4, the Spun Vault's 4 as practice, the
+  // island, Hashbury's 33 and the problem sets.
+  expect(PROBLEM_SET_QUESTS).toBe(1);
+  await expect(rows).toHaveCount(ALL_ROWS);
+  await expect(page.getByTestId("quest-summary")).toContainText(`0 of ${ALL_ROWS} cleared`);
   // The checks below are about the Forest's four quests.
   const region = page.getByLabel("Region");
   await region.selectOption(FOREST.slug);
@@ -84,7 +89,28 @@ test("the quest table searches and filters, and says when nothing matches", asyn
   await expect(rows).toHaveCount(0);
   await expect(table).toContainText("No quests match.");
   await table.getByRole("button", { name: "Clear filters" }).click();
-  await expect(rows).toHaveCount(4 + VAULT_QUESTS + ISLAND_QUESTS + HASHBURY_QUESTS);
+  await expect(rows).toHaveCount(ALL_ROWS);
+
+  // Category: options in the approved order; it narrows on its own and together with Region, and lives in the address.
+  const category = page.getByLabel("Category");
+  await expect(category.locator("option")).toHaveText(["All", "Arrays & Hashing", "1-D DP", "Graphs", "Binary Search", "Basics"]);
+  await category.selectOption({ label: "1-D DP" });
+  await expect(rows).toHaveCount(4);
+  await expect(page).toHaveURL(/\/quests\?category=1-d-dp$/);
+  await category.selectOption({ label: "Arrays & Hashing" });
+  await expect(rows).toHaveCount(HASHBURY_QUESTS);
+  await category.selectOption({ label: "Binary Search" });
+  await expect(rows).toHaveCount(VAULT_QUESTS);
+  await category.selectOption({ label: "Basics" });
+  await expect(rows).toHaveCount(ISLAND_QUESTS);
+  await category.selectOption({ label: "Graphs" });
+  await expect(rows).toHaveCount(PROBLEM_SET_QUESTS);
+  await expect(rows.first()).toContainText("Problem set");
+  await page.reload();
+  await expect(page.getByLabel("Category")).toHaveValue("graphs");
+  await expect(rows).toHaveCount(PROBLEM_SET_QUESTS);
+  await page.getByLabel("Category").selectOption("all");
+  await expect(rows).toHaveCount(ALL_ROWS);
   await region.selectOption(FOREST.slug);
   await expect(rows).toHaveCount(4);
 
