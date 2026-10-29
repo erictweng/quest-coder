@@ -52,7 +52,12 @@ export const MEDIEVAL_TEXT_PAIRS = [
   pair("inkBlue", "parchment2"),
   pair("parchment", "inkRuby"), // friends request count badge
   // The Masquerade Ball: letter masks (stone letters on palette colours).
-  ...(["emerald", "ruby", "sapphire", "amethyst", "ember"] as const).map((bg) => pair("stone", bg))
+  ...(["emerald", "ruby", "sapphire", "amethyst", "ember"] as const).map((bg) => pair("stone", bg)),
+  // Problem playgrounds (components/playground): ink on highlighted boxes, island colours and chips,
+  // "0" on scanned water, and the parchment step number on its ink badge.
+  ...(["gold", "emerald", "ruby", "sapphire", "amethyst", "ember"] as const).map((bg) => pair("ink", bg)),
+  pair("text", "inkSapphire"),
+  pair("parchment", "ink")
 ];
 
 /** Swatches shown on the style tile, with the background each one is checked against. */
