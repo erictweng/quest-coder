@@ -64,8 +64,8 @@ export type StairsState = {
 
 const CLIMB_IDLE = { pos: 0, path: [] as Hop[], found: [] as Hop[][], fresh: -1, toast: { kind: "none" } as StairsToast };
 
-/** LeetCode Example 1: n = 2. */
-export const STAIRS_DEFAULT: StairsState = { n: 2, ...CLIMB_IDLE, guess: "", revealed: false, ...STEP_IDLE };
+/** LeetCode Example 2: n = 3. Example 1 (n = 2) has only two ways and a 2-step climb, too small to explore by hand. */
+export const STAIRS_DEFAULT: StairsState = { n: 3, ...CLIMB_IDLE, guess: "", revealed: false, ...STEP_IDLE };
 
 export type StairsAction =
   | StepAction

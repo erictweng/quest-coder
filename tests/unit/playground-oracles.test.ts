@@ -129,6 +129,11 @@ test("Stairs oracle matches every public Run case of boss-old-bramblehorn", () =
   assert.equal(countWays(STAIRS_MAX_N), 34);
 });
 
+test("Stairs starts on LeetCode Example 2 (n = 3, three ways)", () => {
+  assert.equal(STAIRS_DEFAULT.n, 3);
+  assert.equal(countWays(STAIRS_DEFAULT.n), 3);
+});
+
 test("Stairs hand climb: new way, already found, too far, n capped at 8", () => {
   let s = stairsReduce(STAIRS_DEFAULT, { type: "set-n", n: 3 });
   s = stairsReduce(s, { type: "land", hop: 1 });
