@@ -42,7 +42,8 @@ const BossTogether = dynamic(() => import("../components/party/boss-together"), 
 // Assist: a teammate's quest in the same shared editor (also loaded on demand).
 const AssistTogether = dynamic(() => import("../components/party/assist-together"), { ssr: false, loading: () => <p className="mq-boss-loading" role="status">Loading the shared editor…</p> });
 import type { StatBarData } from "../components/ui-bits";
-import { HintsPanel, ProblemDetails, SolutionGate } from "../components/solve/journal-panels";
+import { HintsPanel, ProblemDetails, SolutionGate, type QuestionPage } from "../components/solve/journal-panels";
+import { hasPlayground, PLAYGROUNDS } from "../components/playground";
 import { ActionBar, CodeEditor } from "../components/solve/action-bar";
 import { firstErrorMark, shiftErrorMark, type ErrorMark } from "../lib/error-mark";
 import { CombatLog } from "../components/solve/combat-log";
@@ -354,6 +355,8 @@ export default function Home() {
   const departureNextRef = useRef<(() => void) | null>(null);
   const [workedOpen, setWorkedOpen] = useState(false);
   const [workedSeen, setWorkedSeen] = useState(false);
+  // Phone Notebook, Question tab of a quest with a playground: which page is showing.
+  const [questionPage, setQuestionPage] = useState<QuestionPage>("problem");
   const workedButton = useRef<HTMLButtonElement>(null);
   const closeWorkedExample = () => {
     safeLocalStorageSet(workedExampleSeenKey(activeChallenge.id), "seen");
@@ -899,6 +902,9 @@ export default function Home() {
   // presentation "interactive": LeetCode's statement word for word replaces the story intro, the story/question card
   // and the boss intro card (grading, rewards and the boss finale stay).
   const activeLeetCode = isInteractive(activeChallenge) ? activeChallenge.leetcode : null;
+  // Interactive problems with a playground (components/playground): compact under the statement in the combat log,
+  // full size on the Notebook's right page. It replaces the Worked example for these quests.
+  const ActivePlayground = activeLeetCode && hasPlayground(activeChallenge.id) ? PLAYGROUNDS[activeChallenge.id] : null;
   const storyIntro = activeLeetCode ? null : hashburyIntro ?? spunVaultIntro(activeChallenge.id) ?? festivalIntro(activeChallenge.id) ?? (hasStoryIntro(activeChallenge.story) ? activeChallenge.story.intro.beats : tutorialIntro(activeChallenge.id));
   const teachingClear = spunVaultPayoff(result) ?? tutorialClearCaption(result);
   // Practice is the server's verdict on the result (never trusted from the browser); before a result, the local lock.
@@ -1840,7 +1846,7 @@ export default function Home() {
                 />
                 {/* Phones: the combat log (with its notice) is below the editor, so practice is also said up here. */}
                 {userName && (isActiveLocked || resultPractice.practice) ? <p className="mq-notice-line mq-notice-line--gold mq-practice-phone" role="note" data-testid="practice-notice-phone"><PixelSprite name="lock" scale={2} /> <b>Practice:</b> {practiceNotice(practiceMissing, titleOfId).replace(/^Practice: /, "")}</p> : null}
-                {activeQuestionCard || activeLeetCode ? <PhoneQuestionStrip key={activeChallenge.id} card={activeQuestionCard} leetcode={activeLeetCode ?? undefined} /> : null}
+                {activeQuestionCard || activeLeetCode ? <PhoneQuestionStrip key={activeChallenge.id} card={activeQuestionCard} leetcode={activeLeetCode ?? undefined} onOpenPlayground={ActivePlayground ? () => { setQuestionPage("playground"); setSolveTab("Question"); setQuestNotebookOpen(true); } : undefined} /> : null}
                 {inPartyFight && party.state?.party ? (
                   <BossTogether partyId={party.state.party.id} myName={userName ?? "You"} onText={setCode} onLeft={() => { void party.refresh(); setSurface("hub"); }}
                     onView={(view, fight) => { setBossView(view); bossFightRef.current = fight; }} onWon={() => { void party.refresh(); }} />
@@ -1870,7 +1876,8 @@ export default function Home() {
                   <button type="button" className="mq-btn mq-btn--secondary mq-notch !min-h-[36px] !px-3 !py-1 text-xs" onClick={() => { setWorkedOpen(false); setPlaying(false); setStoryOpen(true); }}>▶ Story</button>
                 ) : null}
                 notices={<>
-                  {(activeChallenge.id === BRAMBLEHORN_ID || activeTeaching || activeVaultTeaching || activeHashbury) && !storyOpen && !workedOpen ? <button ref={workedButton} type="button" className="mq-btn mq-btn--secondary mq-story__btn" data-testid="open-worked-example" onClick={() => { setPlaying(false); setWorkedOpen(true); }}>{workedSeen ? "Replay worked example" : "Worked example"}</button> : null}
+                  {/* Interactive problems (LeetCode text + playground) have no Worked example: the playground replaces it. */}
+                  {(activeChallenge.id === BRAMBLEHORN_ID || activeTeaching || activeVaultTeaching || activeHashbury) && !activeLeetCode && !storyOpen && !workedOpen ? <button ref={workedButton} type="button" className="mq-btn mq-btn--secondary mq-story__btn" data-testid="open-worked-example" onClick={() => { setPlaying(false); setWorkedOpen(true); }}>{workedSeen ? "Replay worked example" : "Worked example"}</button> : null}
                   {!userName ? <p className="mq-notice-line mq-notice-line--gold" data-testid="signed-out-prompt"><b>Sign in to run code.</b> {authProvider === "supabase" ? "Use Sign in with Google in the top bar" : "Enter a display name in the top bar"}; your drafts and clears are saved to that account.</p> : isActiveLocked || resultPractice.practice ? <p className="mq-notice-line mq-notice-line--gold" role="note" data-testid="practice-notice"><PixelSprite name="lock" scale={2} /> <b>Practice:</b> {practiceNotice(practiceMissing, titleOfId).replace(/^Practice: /, "")}</p> : null}
                   {partyClaim ? <p className="mq-notice-line mq-notice-line--gold mq-party-quest-note" data-testid="party-quest-note"><b>⚔ Party quest.</b> {partyIsLeader ? "Your clear counts for the whole party." : `Your clear counts in ${partyLeaderName ?? "the leader"}'s world. You get the rewards if you haven't earned them for this quest yet.`}</p> : null}
                   {assistHelper && assistRoom ? <p className="mq-notice-line mq-notice-line--gold" data-testid="assist-note-solve"><b>✚ Assisting {assistRoom.ownerName}.</b> Only {assistRoom.ownerName} can submit; they get the rewards. Run basic runs the shared code in your browser.</p> : null}
@@ -1893,10 +1900,20 @@ export default function Home() {
                 {storyOpen && storyIntro && !festivalCinema ? <StoryStrip key={activeChallenge.id} sceneControls={Boolean(activeHashbury) || Boolean(activeVaultTeaching) || Boolean(activeFestival) || activeChallenge.packSlug === "forest-of-patience-climbing-stairs"} title={activeChallenge.title.replace(/^Boss:\s*/, "")} beats={storyIntro} onDone={() => setStoryOpen(false)} formatCaption={activeHashbury ? withCode : undefined} renderPicture={activeHashbury ? (index, u) => <HashburyStoryPicture frame={activeHashbury.story[index]} index={index} u={u} /> : activeVaultTeaching ? (index, u) => <SpunVaultScene frame={activeVaultTeaching.opening[index]} previous={activeVaultTeaching.opening[Math.max(0, index - 1)]} u={Math.min(1, u / STILL_U)} /> : activeFestival ? (index, u) => <FestivalPicture id={activeFestival.id} index={index} scene={activeFestival.openingScenes[index]} u={u} /> : activeTeaching ? (index, u) => <TutorialTeachingScene visual={activeTeaching.story[index].visual} caption={activeTeaching.story[index].caption} u={u} /> : undefined} /> : null}
                 {workedOpen ? activeHashbury ? <HashburyWorkedExample key={activeHashbury.id} scene={activeHashbury} onDone={closeWorkedExample} /> : activeVaultTeaching ? <SpunVaultWorkedExample key={activeVaultTeaching.id} lesson={activeVaultTeaching} onDone={closeWorkedExample} /> : activeTeaching ? <TutorialWorkedExample key={activeTeaching.id} lesson={activeTeaching} onDone={closeWorkedExample} /> : <BramblehornWorkedExample onDone={closeWorkedExample} /> : null}
                 {activeVaultTeaching && activeQuestionCard && !workedOpen && !storyOpen && (!result || !resultMatchesCode) ? <><QuestionCard {...activeQuestionCard} tone="stone" /><SpunVaultRules lesson={activeVaultTeaching} /></> : null}
+                {activeLeetCode ? (() => {
+                  // LeetCode's statement + the compact playground: before the first Run, and back ABOVE the (stale)
+                  // results once the code changes. The playground stays mounted (hidden) while results show, so the
+                  // player's input, guess and step survive Run/Submit.
+                  const lcVisible = !workedOpen && !(storyOpen && storyIntro && !storyOverlay) && (!result || !resultMatchesCode);
+                  return <>
+                    {lcVisible && logView === "animation" && replay ? <p className="mq-notice-line mq-notice-line--amethyst" role="status" data-testid="replay-paused"><b>Replay paused: code changed.</b> Run again to replay this quest line by line.</p> : null}
+                    {lcVisible ? <LeetCodeStatement text={activeLeetCode} tone="stone" /> : null}
+                    {ActivePlayground ? <div key={activeChallenge.id} className="mq-log-playground" data-testid="log-playground" hidden={!lcVisible}><ActivePlayground compact /></div> : null}
+                  </>;
+                })() : null}
                 {workedOpen ? null : storyOpen && storyIntro && !storyOverlay ? null : logView === "animation" && replay && !resultMatchesCode ? (
                   <>
-                    <p className="mq-notice-line mq-notice-line--amethyst" role="status" data-testid="replay-paused"><b>Replay paused: code changed.</b> Run again to replay this quest line by line.</p>
-                    {activeLeetCode ? <LeetCodeStatement text={activeLeetCode} tone="stone" /> : null}
+                    {activeLeetCode ? null : <p className="mq-notice-line mq-notice-line--amethyst" role="status" data-testid="replay-paused"><b>Replay paused: code changed.</b> Run again to replay this quest line by line.</p>}
                     {activeVaultTeaching && result ? <><ResultSummary result={result} onHint={() => { setQuestNotebookOpen(true); setSolveTab("Hints"); }} /><CasesPanel result={result} /></> : null}
                   </>
                 ) : logView === "animation" && replay ? (
@@ -1914,8 +1931,7 @@ export default function Home() {
                 ) : (
                   <>
                     {activeTeaching && result && !resultMatchesCode ? <TutorialRequest lesson={activeTeaching} challenge={activeChallenge} /> : null}
-                    {/* LeetCode's statement: before the first Run, and back ABOVE the results once the code changes. */}
-                    {activeLeetCode && (!result || !resultMatchesCode) ? <LeetCodeStatement text={activeLeetCode} tone="stone" /> : null}
+                    {/* (LeetCode's statement + playground render above this branch.) */}
                     {result ? <ResultSummary result={result} onHint={() => { setQuestNotebookOpen(true); setSolveTab("Hints"); }} /> : null}
                     {!result && !activeVaultTeaching && !activeHashbury && vaultPreview ? <VaultRow values={vaultPreview.values} target={vaultPreview.target} state={null} limit={vaultPreview.limit} caption="example vault" /> : null}
                     {!result && !activeTeaching && !activeHashbury && scrollExample ? <JoustScroll calls={scrollExample.calls} frame={null} previewLines={scrollExample.lines} /> : null}
@@ -1983,6 +1999,7 @@ export default function Home() {
                 onTab={(tab) => { if (tab !== "Solution") setSolutionConfirmOpen(false); setSolveTab(tab as SolveTab); }}
                 docked={notebookDocked}
                 layout={userName ? progress.notebookLayout : guestLayout}
+                wide={Boolean(ActivePlayground)}
                 onLayoutCommit={commitNotebookLayout}
                 lockedTabs={assistHelper && assistRoom ? { Hints: helperLock(assistRoom.ownerName, "hints"), Solution: helperLock(assistRoom.ownerName, "the solution") } : undefined}
                 footer={
@@ -1993,7 +2010,7 @@ export default function Home() {
                   </label>
                 }
               >
-                {solveTab === "Question" ? <ProblemDetails challenge={activeChallenge} attempts={activeAttempts.length} helpUsed={progress.hintsOpened[activeChallenge.id] ?? 0} /> : null}
+                {solveTab === "Question" ? <ProblemDetails challenge={activeChallenge} attempts={activeAttempts.length} helpUsed={progress.hintsOpened[activeChallenge.id] ?? 0} docked={notebookDocked} page={questionPage} onPage={setQuestionPage} /> : null}
                 {solveTab === "Notes" ? <NotesPanel questTitle={activeChallenge.title} value={(userName ? progress.notes : guestNotes)[activeChallenge.id] ?? ""} status={userName ? saveStatus : "local"} onChange={(value) => updateNote(activeChallenge.id, value)} /> : null}
                 {assistHelper && assistRoom && (solveTab === "Hints" || solveTab === "Solution") ? <p className="mq-notice-line" data-testid="assist-locked-tab"><PixelSprite name="lock" scale={2} /> {helperLock(assistRoom.ownerName, solveTab === "Hints" ? "hints" : "the solution")}</p> : null}
                 {solveTab === "Hints" && !assistHelper ? <HintsPanel cost={activeHelpCost} practiceSeen={practiceSeen.hints} recordedCount={progress.hintsOpened[activeChallenge.id] ?? 0} opened={revealed.hints[activeChallenge.id] ?? []} total={activeChallenge.hints?.length ?? 0} signedIn={userName !== null} xpShare={activePack.rewards?.xp?.hintAssistedMultiplier ?? 1} onReveal={() => void progressAction("open_hint", activeChallenge.id)} /> : null}

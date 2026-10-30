@@ -10,6 +10,11 @@ async function signIn(page: Page) {
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page.getByText("Signed in as").first()).toBeVisible();
 }
+/**
+ * Old Bramblehorn is LeetCode 70 word for word (presentation "interactive"): no story strip, and since the playground
+ * integration (tests/e2e/problem-playground.spec.ts) no Worked example either. What stays covered here: the Seed finale
+ * only follows a passing Submit (never a wrong Submit or a passing basic Run), the stairs replay, and idle persistence.
+ */
 async function openBoss(page: Page) {
   await signIn(page);
   for (const q of pack.quests) {
@@ -17,46 +22,23 @@ async function openBoss(page: Page) {
     expect((await response.json()).passed).toBe(true);
   }
   await page.goto(`/?quest=${pack.boss.id}`);
-  // LeetCode 70 word for word (presentation "interactive"): no story strip to skip; the worked example stays opt-in.
   await expect(page.getByTestId("combat-log").getByTestId("lc-statement")).toBeVisible();
-  await page.getByTestId("open-worked-example").click();
 }
 async function shot(page: Page, name: string) {
   if (shots) await page.screenshot({path:`${shots}/${name}-${page.viewportSize()!.width}.png`});
 }
-for (const width of [1920,390]) test(`worked example ${width}: stills, controls, success-only finale and submitted handoff`, async ({page})=>{
+for (const width of [1920,390]) test(`boss ${width}: playground instead of the worked example, success-only Seed finale`, async ({page})=>{
   await page.setViewportSize({width,height:width===390 ? 844 : 1080});
   await page.emulateMedia({reducedMotion:"reduce"});
   const errors: string[]=[]; page.on("pageerror",e=>errors.push(e.message));
   await openBoss(page);
-  const example=page.getByTestId("worked-example");
-  await expect(example).toHaveAttribute("data-playing","false");
-  await expect(example.getByRole("button",{name:"Play",exact:true})).toBeDisabled();
+  await expect(page.getByTestId("open-worked-example")).toHaveCount(0);
+  await expect(page.getByTestId("worked-example")).toHaveCount(0);
+  await expect(page.getByTestId("combat-log").getByTestId("log-playground").getByTestId("playground")).toBeVisible();
   await expect(page.getByTestId("forest-seed-planted")).toHaveCount(0);
-  await shot(page,"rules");
-  for (let i=0;i<8;i++) {
-    await expect(example).toHaveAttribute("data-beat",String(i));
-    await expect(example.locator('[data-testid^="example-stair-"]')).toHaveCount(3);
-    const still=await example.locator("svg").innerHTML(); await page.waitForTimeout(100);
-    expect(await example.locator("svg").innerHTML()).toBe(still);
-    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-    if (width===390) {const b=await example.boundingBox();expect(b!.y).toBeGreaterThanOrEqual(0);expect(b!.y+b!.height).toBeLessThanOrEqual(844);}
-    await shot(page, i>=4 ? `algorithm-${i}` : `journey-${i}`);
-    if(i<7) await example.getByRole("button",{name:"Next →"}).click();
-  }
-  await expect(example).toContainText("return b # 3");
-  await expect(example).not.toContainText("You plant the Seed");
-  expect((await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa"]).analyze()).violations).toEqual([]);
-  await example.getByRole("button",{name:"← Back"}).click();
-  await expect(example).toHaveAttribute("data-beat","6");
-  await example.getByRole("button",{name:"Replay",exact:true}).click();
-  await expect(example).toHaveAttribute("data-beat","0");
-  await example.getByRole("button",{name:"Skip"}).click();
-  await expect(page.getByTestId("open-worked-example")).toHaveText("Replay worked example");
-  await page.goto(`/?quest=${pack.boss.id}`);
-  await expect(page.getByTestId("story-strip")).toHaveCount(0);
-  await expect(page.getByTestId("open-worked-example")).toHaveText("Replay worked example");
-  await expect(example).toHaveCount(0);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  expect((await new AxeBuilder({page}).include("[data-testid=log-playground]").withTags(["wcag2a","wcag2aa"]).analyze()).violations).toEqual([]);
+  await shot(page,"boss-playground");
   // Wrong Submit cannot plant the Seed, nor can a successful basic Run.
   await page.getByLabel("Python solution editor").fill("class Solution:\n    def climbStairs(self, n: int) -> int:\n        return 0\n");
   await page.getByRole("button",{name:"Submit Boss",exact:true}).click();
@@ -68,12 +50,6 @@ for (const width of [1920,390]) test(`worked example ${width}: stills, controls,
   await expect(page.getByTestId("forest-seed-planted")).toHaveCount(0);
   await page.getByRole("button",{name:"View Animation",exact:true}).click();
   await expect(page.getByTestId("stairs-scene")).toBeVisible();
-  const before=await page.getByTestId("stairs-scene").innerHTML();
-  await page.getByTestId("open-worked-example").click();
-  await expect(page.getByTestId("replay-view")).toHaveCount(0);
-  await example.getByRole("button",{name:"Skip"}).click();
-  await expect(page.getByTestId("stairs-scene")).toBeVisible();
-  expect(await page.getByTestId("stairs-scene").innerHTML()).toBe(before);
   await page.getByRole("button",{name:"Submit Boss",exact:true}).click();
   await expect(page.getByTestId("forest-seed-planted")).toBeVisible({timeout:60000});
   await shot(page,"seed-finale");
@@ -81,29 +57,11 @@ for (const width of [1920,390]) test(`worked example ${width}: stills, controls,
   expect(errors).toEqual([]);
 });
 
-test("worked example keyboard loop, Done, focus restoration and idle persistence", async ({page}) => {
-  await page.setViewportSize({width:390,height:844});
+test("boss draft persistence: edits save once, then the solve screen stays idle", async ({page}) => {
+  await page.setViewportSize({width:1920,height:1080});
   await page.emulateMedia({reducedMotion:"reduce"});
   await openBoss(page);
-  const example=page.getByTestId("worked-example");
-  await expect(example.getByRole("button",{name:"Skip"})).toBeFocused();
-  await page.keyboard.press("Shift+Tab");
-  await expect(example.getByRole("button",{name:"Replay",exact:true})).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(example.getByRole("button",{name:"Skip"})).toBeFocused();
-  await page.keyboard.press("Escape");
-  await expect(example).toHaveCount(0);
-  await expect(page.getByTestId("open-worked-example")).toBeFocused();
-  await page.keyboard.press("Enter");
-  for(let i=0;i<7;i++) await example.getByRole("button",{name:"Next →"}).click();
-  await example.getByRole("button",{name:"Done",exact:true}).click();
-  await expect(example).toHaveCount(0);
-  await expect(page.getByTestId("open-worked-example")).toBeFocused();
-  await page.setViewportSize({width:1920,height:1080});
-  await page.getByTestId("open-worked-example").click();
   await page.getByLabel("Python solution editor").fill("# Still my editor\n" + pack.boss.starterCode);
-  await expect(example).toBeVisible();
-  await example.getByRole("button",{name:"Skip"}).click();
   await expect.poll(async()=> (await (await page.request.get("/api/progress")).json()).progress.savedCode[pack.boss.id]).toContain("Still my editor");
   // Let the save acknowledgment/debounce settle before measuring an idle window.
   await page.waitForTimeout(1500);
@@ -111,27 +69,6 @@ test("worked example keyboard loop, Done, focus restoration and idle persistence
   page.on("request", r=>{if(r.method()==="PUT" && r.url().includes("/api/progress")) saves++;});
   await page.waitForTimeout(5500);
   expect(saves).toBe(0);
-});
-
-test("optional Play advances naturally, Pause freezes motion, Replay resets", async({page})=>{
-  await page.setViewportSize({width:1920,height:1080});
-  await openBoss(page);
-  const example=page.getByTestId("worked-example"), scene=example.locator("svg");
-  await example.getByRole("button",{name:"Next →"}).click();
-  await example.getByRole("button",{name:"Play",exact:true}).click();
-  await expect.poll(()=>scene.getAttribute("data-progress")).not.toBe("1");
-  await example.getByRole("button",{name:"Pause",exact:true}).click();
-  await page.waitForTimeout(100); const held=await scene.innerHTML();
-  await page.waitForTimeout(350); expect(await scene.innerHTML()).toBe(held);
-  await example.getByRole("button",{name:"Play",exact:true}).click();
-  await expect(example).toHaveAttribute("data-beat","2",{timeout:6000});
-  await example.getByRole("button",{name:"Replay",exact:true}).click();
-  await expect(example).toHaveAttribute("data-beat","0");
-  await expect(example).toHaveAttribute("data-playing","false");
-  await example.getByRole("button",{name:"Play",exact:true}).click();
-  await expect(example).toHaveAttribute("data-beat","7",{timeout:45000});
-  await expect(example).toHaveAttribute("data-playing","false",{timeout:10000});
-  await expect(example).not.toContainText("You plant the Seed");
 });
 
 test("Forest quest transitions appear after Submit, never basic Run; Mallow shows the cheapest climb",async({page})=>{

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { clampNotebookRect, defaultNotebookRect, keyNudge, layoutToRect, NOTEBOOK_GRAB, NOTEBOOK_MIN_H, NOTEBOOK_MIN_W, rectToLayout } from "../../lib/notebook-layout.ts";
+import { clampNotebookRect, defaultNotebookRect, keyNudge, layoutToRect, NOTEBOOK_DEFAULT_W, NOTEBOOK_GRAB, NOTEBOOK_MIN_H, NOTEBOOK_MIN_W, NOTEBOOK_WIDE_W, rectToLayout } from "../../lib/notebook-layout.ts";
 import { emptyProgress, mergeClientProgress, MAX_NOTE_CHARS, normalizeClientProgress, normalizeNotebookLayout } from "../../lib/progress.ts";
 
 test("the notebook can't shrink below the minimum or grow past the screen", () => {
@@ -33,6 +33,18 @@ test("no saved layout opens on the right, fully on screen", () => {
   const rect = defaultNotebookRect(1920, 1080);
   assert.ok(rect.x + rect.w <= 1920 && rect.x > 960);
   assert.ok(rect.y >= 0 && rect.y + rect.h <= 1080);
+});
+
+test("a quest with a playground opens wide enough for the two-page spread; a saved layout still wins", () => {
+  const wide = defaultNotebookRect(1440, 900, true);
+  assert.equal(wide.w, NOTEBOOK_WIDE_W);
+  assert.ok(wide.x >= 0 && wide.x + wide.w <= 1440);
+  assert.equal(defaultNotebookRect(1440, 900).w, NOTEBOOK_DEFAULT_W);
+  // Never wider than the window (12px margin each side).
+  assert.equal(defaultNotebookRect(900, 700, true).w, 876);
+  assert.deepEqual(layoutToRect(undefined, 1440, 900, true), wide);
+  const saved = { x: 0.5, y: 0.1, w: 0.3, h: 0.6 };
+  assert.deepEqual(layoutToRect(saved, 1440, 900, true), layoutToRect(saved, 1440, 900));
 });
 
 test("arrow keys move and resize; other keys are ignored", () => {

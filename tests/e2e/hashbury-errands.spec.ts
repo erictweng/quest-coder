@@ -170,6 +170,12 @@ test("errands 1–9 at 390px: quest 1 and the boss open (practice where locked) 
       await expect(page.getByTestId("phone-question-plain")).toBeVisible();
       await noOverflow(page, `${c.id} phone coding`);
       await page.screenshot({ path: `${SHOTS}/e${i + 1}-${c.id}-coding-390.png` });
+      if ((c as { presentation?: string }).presentation === "interactive") {
+        // LeetCode's own text + playground (Pennywhistle's Two Sum boss): the playground replaces the worked example.
+        await expect(page.getByTestId("open-worked-example")).toHaveCount(0);
+        await expect(page.getByTestId("phone-open-playground")).toBeVisible();
+        continue;
+      }
       await page.getByTestId("open-worked-example").click();
       const worked = page.getByTestId("hashbury-worked-example");
       await expect(worked).toBeVisible();

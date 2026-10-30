@@ -1,5 +1,6 @@
 import { isInteractive, type Challenge } from "../../lib/game-types";
 import { tutorialWorkflow } from "../../lib/tutorial-workflow-content";
+import { PLAYGROUNDS } from "../playground";
 import { LeetCodeStatement } from "./leetcode-statement";
 import { QuestionCard } from "./question-card";
 import { questionCardFor } from "./question-source";
@@ -11,21 +12,46 @@ const INK = "text-[var(--mq-ink)]";
 const INK_MUTED = "text-[var(--mq-inkMuted)]";
 const CARD = "border-2 border-[var(--mq-parchmentEdge)] bg-[var(--mq-parchment2)] p-3";
 
-export function ProblemDetails({ challenge, attempts, helpUsed }: { challenge: Challenge; attempts: number; helpUsed: number }) {
+export type QuestionPage = "problem" | "playground";
+
+export function ProblemDetails({ challenge, attempts, helpUsed, docked = false, page = "problem", onPage }: { challenge: Challenge; attempts: number; helpUsed: number; /** Phone full-screen Notebook: one page at a time, chosen by the Problem / Playground buttons. */ docked?: boolean; page?: QuestionPage; onPage?: (page: QuestionPage) => void }) {
   // LeetCode's statement word for word: the same component and data as the combat log's copy.
-  if (isInteractive(challenge)) return <div className="space-y-4">
-    <div>
-      <p className={`m-0 text-xs uppercase tracking-[0.2em] ${INK_MUTED}`}>Problem statement</p>
-      <h3 className={`mt-1 text-xl font-bold ${INK}`}>{challenge.title}</h3>
-      <div className="mt-2"><LeetCodeStatement text={challenge.leetcode} tone="ink" /></div>
-    </div>
-    <dl className="m-0 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
-      <InkStat label="Runtime" value="Python 3" />
-      <InkStat label="Attempts" value={`${attempts}`} />
-      <InkStat label="Help used" value={`${helpUsed} hints`} />
-      <InkStat label="Goal" value={challenge.isBoss ? "final solve" : "learning quest"} />
-    </dl>
-  </div>;
+  if (isInteractive(challenge)) {
+    const statement = <div className="space-y-4">
+      <div>
+        <p className={`m-0 text-xs uppercase tracking-[0.2em] ${INK_MUTED}`}>Problem statement</p>
+        <h3 className={`mt-1 text-xl font-bold ${INK}`}>{challenge.title}</h3>
+        <div className="mt-2"><LeetCodeStatement text={challenge.leetcode} tone="ink" /></div>
+      </div>
+      <dl className="m-0 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
+        <InkStat label="Runtime" value="Python 3" />
+        <InkStat label="Attempts" value={`${attempts}`} />
+        <InkStat label="Help used" value={`${helpUsed} hints`} />
+        <InkStat label="Goal" value={challenge.isBoss ? "final solve" : "learning quest"} />
+      </dl>
+    </div>;
+    const Playground = PLAYGROUNDS[challenge.id];
+    if (!Playground) return statement;
+    // Open book (Eric's decision 5a): LeetCode's text on the left page, the playground on the right. A narrow journal
+    // stacks them (container query in app/medieval.css); the phone Notebook shows one page at a time.
+    const showProblem = !docked || page === "problem";
+    const showPlayground = !docked || page === "playground";
+    return <div className="mq-nb-spread" data-testid="notebook-spread" data-docked={docked || undefined}>
+      {docked ? <div className="mq-nb-spread__tabs" role="group" aria-label="Question pages">
+        {(["problem", "playground"] as const).map((p) => (
+          <button key={p} type="button" className={`mq-btn mq-notch !min-h-[40px] text-sm ${page === p ? "mq-btn--primary" : "mq-btn--wood"}`} aria-pressed={page === p} onClick={() => onPage?.(p)}>
+            <span aria-hidden="true">{p === "problem" ? "📜 " : "🧪 "}</span>{p === "problem" ? "Problem" : "Playground"}
+          </button>
+        ))}
+      </div> : null}
+      <div className="mq-nb-spread__book">
+        <section className="mq-nb-spread__page mq-nb-spread__page--left" aria-label="Problem" data-testid="notebook-problem-page" hidden={!showProblem}>{statement}</section>
+        <span className="mq-nb-spread__gutter" aria-hidden="true" />
+        {/* Kept mounted while the phone shows the Problem page, so switching back keeps the playground's state. */}
+        <section className="mq-nb-spread__page mq-nb-spread__page--right" aria-label="Playground" data-testid="notebook-playground" hidden={!showPlayground}><Playground /></section>
+      </div>
+    </div>;
+  }
   const problem = challenge.problem;
   const teaching = tutorialWorkflow(challenge.id);
   const card = questionCardFor(challenge);
