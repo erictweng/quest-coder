@@ -52,7 +52,7 @@ for (const quest of ['patience-pip-nests', 'patience-ulla-moths', 'patience-mall
   });
 }
 
-test('boss-old-bramblehorn: no opening scenes; LeetCode 70 word for word, worked example still opt-in', async ({ page }) => {
+test('boss-old-bramblehorn: no opening scenes; LeetCode 70 word for word, the playground replaces the worked example', async ({ page }) => {
   test.setTimeout(90000);
   await page.goto('/');
   await expect(page.getByTestId('session-loading')).toHaveCount(0);
@@ -67,7 +67,8 @@ test('boss-old-bramblehorn: no opening scenes; LeetCode 70 word for word, worked
   await expect(page.getByTestId('combat-log').getByTestId('lc-statement')).toBeVisible();
   await page.waitForTimeout(1000);
   await expect(page.getByTestId('story-strip')).toHaveCount(0);
-  await expect(page.getByTestId('open-worked-example')).toBeVisible();
+  await expect(page.getByTestId('open-worked-example')).toHaveCount(0);
+  await expect(page.getByTestId('combat-log').getByTestId('log-playground').getByTestId('playground')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 

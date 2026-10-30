@@ -1943,9 +1943,11 @@ body:has(.mq-home:not(.is-open):not(.is-opening)) .mq-friends-toggle { display: 
 /* Islands: the map. Water and land carry their "0"/"1"; claimed land shows its island number. */
 .mq-pg-isl { align-items: flex-start; gap: 14px; }
 .mq-pg-isl__side { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
-.mq-pg-grid { display: inline-grid; gap: 3px; padding: 3px; max-width: 100%; background: var(--mq-inkSapphire); border: 3px solid var(--mq-ink); }
+.mq-pg-grid { display: inline-grid; gap: 3px; padding: 3px; min-width: 0; max-width: 100%; background: var(--mq-inkSapphire); border: 3px solid var(--mq-ink); }
+/* Tiles are --mq-pg-tile squares (44px; 34px compact; 36px on phones) until the module is too narrow (smallest
+   Notebook, narrow combat log, 8 columns): then the columns (minmax(0, tile)) share the width and stay square. */
 .mq-pg-gc {
-  position: relative; width: 44px; height: 44px; padding: 0; border: 0; display: grid; place-items: center;
+  position: relative; width: 100%; min-width: 0; height: auto; aspect-ratio: 1 / 1; padding: 0; border: 0; display: grid; place-items: center;
   font-size: 13px; cursor: pointer;
 }
 .mq-pg-gc:focus-visible { outline: 3px solid var(--mq-gold); outline-offset: -3px; z-index: 3; }
@@ -2009,14 +2011,13 @@ body:has(.mq-home:not(.is-open):not(.is-opening)) .mq-friends-toggle { display: 
 .mq-pg.is-compact .mq-pg-sec h4 { font-size: 15px; }
 .mq-pg.is-compact .mq-pg-cell { width: 48px; height: 44px; }
 .mq-pg.is-compact .mq-pg-cell .mq-pg-num { font-size: 17px; }
-.mq-pg.is-compact .mq-pg-gc { width: 34px; height: 34px; }
+.mq-pg.is-compact { --mq-pg-tile: 34px; }
 .mq-pg.is-compact .mq-pg-caption { font-size: 14px; }
 @media (max-width: 639px) {
-  .mq-pg { padding: 12px 10px 10px; }
+  .mq-pg { padding: 12px 10px 10px; --mq-pg-tile: 36px; }
   .mq-pg-cell { width: 50px; height: 46px; }
   .mq-pg-cell .mq-pg-num { font-size: 17px; }
-  .mq-pg-gc { width: 36px; height: 36px; }
-  .mq-pg.is-compact .mq-pg-gc { width: 34px; height: 34px; }
+  .mq-pg.is-compact { --mq-pg-tile: 34px; }
 }
 
 /* Dev-only preview page (/playground-preview). */
@@ -2029,3 +2030,35 @@ body:has(.mq-home:not(.is-open):not(.is-opening)) .mq-friends-toggle { display: 
 .mq-pg-preview__frame { padding: 10px; background: var(--mq-oak); border: 3px solid var(--mq-oakEdge); max-width: 780px; }
 .mq-pg-preview__frame.is-compact { max-width: 520px; background: var(--mq-stone); border-color: var(--mq-stoneEdge); }
 @media (max-width: 639px) { .mq-pg-preview { padding: 8px 6px 32px; } .mq-pg-preview__frame { padding: 6px; } }
+
+/* ==== playground on the solve screen (combat log + Notebook open book) ==== */
+/* Combat log: the compact playground directly under LeetCode's statement. Hidden (not unmounted) while results show.
+   The bottom padding keeps its last line scrollable clear of the fixed Quest Notebook toggle. */
+.mq-log-playground { min-width: 0; max-width: 100%; margin-top: 12px; padding-bottom: 64px; }
+
+/* Quest Notebook, Question tab: an open book. Left page = LeetCode's text, right page = the full playground, a
+   leather gutter between. The journal's own width decides (container query): narrow journals stack the pages. */
+.mq-nb-spread { container-type: inline-size; min-width: 0; }
+.mq-nb-spread__book { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
+.mq-nb-spread__page { min-width: 0; }
+.mq-nb-spread__page[hidden] { display: none; }
+.mq-nb-spread__gutter { display: none; }
+@container (min-width: 760px) {
+  .mq-nb-spread__book { grid-template-columns: minmax(0, 1fr) 22px minmax(0, 1.15fr); gap: 0; align-items: start; }
+  .mq-nb-spread__page--left { padding-right: 18px; box-shadow: inset -16px 0 18px -14px rgba(90, 50, 24, 0.45); }
+  .mq-nb-spread__page--right { padding-left: 18px; box-shadow: inset 16px 0 18px -14px rgba(90, 50, 24, 0.45); }
+  .mq-nb-spread__gutter {
+    display: block; align-self: stretch; min-height: 100%;
+    background: repeating-linear-gradient(180deg, transparent 0 14px, var(--mq-parchmentEdge) 14px 20px) center / 2px 100% no-repeat, var(--mq-leatherDark);
+    border-inline: 3px solid var(--mq-leatherEdge);
+  }
+}
+/* Phones (full-screen Notebook): one page at a time, chosen by the Problem / Playground buttons. */
+.mq-nb-spread[data-docked] .mq-nb-spread__book { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.mq-nb-spread[data-docked] .mq-nb-spread__gutter { display: none; }
+.mq-nb-spread[data-docked] .mq-nb-spread__page { padding: 0; box-shadow: none; }
+.mq-nb-spread__tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.mq-nb-spread__tabs .mq-btn { flex: 1 1 0; min-width: max-content; padding-inline: 10px; }
+
+/* Phone question strip: the way to the playground (opens the Notebook on its Playground page). */
+.mq-phone-question__pg { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 0 12px 10px; }

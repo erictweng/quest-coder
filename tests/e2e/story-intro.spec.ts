@@ -63,8 +63,10 @@ test("Old Bramblehorn opens on LeetCode 70 word for word: no story, no boss intr
   await expect(statement.getByTestId("lc-example")).toHaveCount(2);
   await expect(statement.getByTestId("lc-constraints")).toHaveText("1 <= n <= 45");
   await expect(statement.getByRole("link", { name: /Open on LeetCode/ })).toHaveAttribute("href", "https://leetcode.com/problems/climbing-stairs/");
-  // The worked example stays opt-in beside it; the Notebook's Question tab has the same text.
-  await expect(page.getByTestId("open-worked-example")).toBeVisible();
+  // The playground replaces the Worked example on interactive problems (tests/e2e/problem-playground.spec.ts); the
+  // Notebook's Question tab has the same text.
+  await expect(page.getByTestId("open-worked-example")).toHaveCount(0);
+  await expect(log(page).getByTestId("log-playground").getByTestId("playground")).toBeVisible();
   await expectAccessible(page, "LeetCode statement");
   // Pixel 7 emulation leaves the page scrolled so the editor overlaps the fixed toggle's hit point; the toggle itself
   // is on screen (button checked by name), so phones dispatch the click.

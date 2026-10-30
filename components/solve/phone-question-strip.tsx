@@ -17,7 +17,7 @@ export const PHONE_QUESTION_KEY = "quest-coder:phone-question-open";
  * component, same data via `questionCardFor`), so the wording can't drift. The combat-log card
  * stays where it is. Nothing here changes while the player types, so the editor never shifts.
  */
-export function PhoneQuestionStrip({ card, leetcode }: { card?: QuestionCardData | null; /** LeetCode's statement (presentation "interactive") instead of a question card. */ leetcode?: LeetCodeText }) {
+export function PhoneQuestionStrip({ card, leetcode, onOpenPlayground }: { card?: QuestionCardData | null; /** LeetCode's statement (presentation "interactive") instead of a question card. */ leetcode?: LeetCodeText; /** The quest has a playground: a button opens it in the Quest Notebook (its Playground page). */ onOpenPlayground?: () => void }) {
   const phone = useStoryOverlay();
   const panelId = useId();
   const [open, setOpen] = useState(false);
@@ -46,5 +46,9 @@ export function PhoneQuestionStrip({ card, leetcode }: { card?: QuestionCardData
           ? <QuestionCard {...card} tone="stone" testId="phone-question-card" />
           : plain ? <p className="mq-phone-question__plain" data-testid="phone-question-plain"><b>In plain words:</b> {withCode(plain)}</p> : null}
     </div>
+    {onOpenPlayground ? <div className="mq-phone-question__pg">
+      <button type="button" className="mq-btn mq-btn--secondary mq-notch !min-h-[40px] !px-3 !py-1 text-sm" data-testid="phone-open-playground" onClick={onOpenPlayground}><span aria-hidden="true">🧪 </span>Open playground</button>
+      <span className="mq-phone-question__hint">change the input, guess, watch</span>
+    </div> : null}
   </section>;
 }

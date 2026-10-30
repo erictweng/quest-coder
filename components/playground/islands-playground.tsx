@@ -58,7 +58,7 @@ export function IslandsPlayground({ compact = false }: { compact?: boolean }) {
 
       <PlaygroundStep n={1} title="Input" sub="tap a tile: land ⇄ water">
         <div className="mq-pg-row mq-pg-isl">
-          <div className="mq-pg-grid" role="group" aria-label={`Map, ${rows} rows by ${cols} columns`} style={{ gridTemplateColumns: `repeat(${cols}, auto)` }}>
+          <div className="mq-pg-grid" role="group" aria-label={`Map, ${rows} rows by ${cols} columns`} style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, var(--mq-pg-tile, 44px)))` }}>
             {tiles}
           </div>
           <div className="mq-pg-isl__side">

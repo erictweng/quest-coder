@@ -17,8 +17,12 @@ export const NOTEBOOK_KEY_STEP_BIG = 64;
 
 export type Rect = { x: number; y: number; w: number; h: number };
 
-export function defaultNotebookRect(vw: number, vh: number): Rect {
-  const w = Math.min(736, vw - 24);
+/** Default width; `wide` (a quest with a playground) opens as a two-page spread instead. */
+export const NOTEBOOK_DEFAULT_W = 736;
+export const NOTEBOOK_WIDE_W = 1120;
+
+export function defaultNotebookRect(vw: number, vh: number, wide = false): Rect {
+  const w = Math.min(wide ? NOTEBOOK_WIDE_W : NOTEBOOK_DEFAULT_W, vw - 24);
   const h = Math.min(Math.round(vh * 0.78), 760);
   return clampNotebookRect({ x: vw - w - 20, y: Math.max(12, vh - h - 88), w, h }, vw, vh);
 }
@@ -31,8 +35,9 @@ export function clampNotebookRect(rect: Rect, vw: number, vh: number): Rect {
   return { x, y, w, h };
 }
 
-export function layoutToRect(layout: NotebookLayout | undefined, vw: number, vh: number): Rect {
-  if (!layout) return defaultNotebookRect(vw, vh);
+/** A saved layout always wins; `wide` only changes the size used when nothing is saved. */
+export function layoutToRect(layout: NotebookLayout | undefined, vw: number, vh: number, wide = false): Rect {
+  if (!layout) return defaultNotebookRect(vw, vh, wide);
   return clampNotebookRect({ x: layout.x * vw, y: layout.y * vh, w: layout.w * vw, h: layout.h * vh }, vw, vh);
 }
 

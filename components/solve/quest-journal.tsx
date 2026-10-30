@@ -24,7 +24,7 @@ function useViewport() {
  * Desktop: floats over the page; drag it by the leather binding, resize it from the dog-ear, and keep
  * coding while it's open. Phones (`docked`): full screen and modal; close it to get back to the editor.
  */
-export function QuestJournal({ dialogRef, onKeyDown, title, subtitle, onClose, path = [], onSelect = () => undefined, tabs, activeTab, tabRefs, onTab, children, footer, docked, layout, onLayoutCommit, idPrefix = "quest-notebook", label = "Quest Notebook", testId = "quest-notebook", lockedTabs }: {
+export function QuestJournal({ dialogRef, onKeyDown, title, subtitle, onClose, path = [], onSelect = () => undefined, tabs, activeTab, tabRefs, onTab, children, footer, docked, layout, onLayoutCommit, idPrefix = "quest-notebook", label = "Quest Notebook", testId = "quest-notebook", lockedTabs, wide = false }: {
   dialogRef: RefObject<HTMLElement | null>;
   onKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
   title: string;
@@ -49,17 +49,19 @@ export function QuestJournal({ dialogRef, onKeyDown, title, subtitle, onClose, p
   testId?: string;
   /** Tabs that can't be opened right now, with the reason (shown in the tab's panel and as its title). */
   lockedTabs?: Partial<Record<string, string>>;
+  /** No saved layout yet: open wide enough for a two-page spread (quests with a playground). */
+  wide?: boolean;
 }) {
   const noun = idPrefix === "quest-notebook" ? "notebook" : label.toLowerCase();
   const viewport = useViewport();
   const [rect, setRect] = useState<Rect | null>(null);
   const drag = useRef<{ mode: "move" | "resize"; startX: number; startY: number; start: Rect } | null>(null);
-  const layoutKey = layout ? `${layout.x},${layout.y},${layout.w},${layout.h}` : "default";
+  const layoutKey = layout ? `${layout.x},${layout.y},${layout.w},${layout.h}` : wide ? "default-wide" : "default";
 
   // Follow the saved layout and the window size, except mid-drag.
   useLayoutEffect(() => {
     if (!viewport || drag.current) return;
-    setRect(layoutToRect(layout, viewport.w, viewport.h));
+    setRect(layoutToRect(layout, viewport.w, viewport.h, wide));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [layoutKey, viewport?.w, viewport?.h]);
 
