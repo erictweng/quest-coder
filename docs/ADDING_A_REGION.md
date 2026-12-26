@@ -37,3 +37,24 @@ marker and § LeetCode text.
    the reference (and a plain recursive solution, when recursion is the common answer) passes on the real runner path
    within the 5.5 s budget (`runner/tests/test_problems_graphs.py` is the model).
 4. **Production:** after merging, redeploy the runner, as for a region.
+
+### Importing problems from pylearn
+
+roycekim99/pylearn (MIT, Royce Kim) has the Blind 75 and the rest of the NeetCode 150 with Royce's own wording, named edge
+cases and worked solutions. `scripts/pylearn_import/import_pylearn.py` turns one pylearn `Pattern:` into one problem set:
+
+```bash
+git clone https://github.com/roycekim99/pylearn ~/src/pylearn && git -C ~/src/pylearn checkout <overrides.PYLEARN_SHA>
+uv run --no-project --python 3.13 scripts/pylearn_import/import_pylearn.py --src ~/src/pylearn   # pylearn needs 3.12+
+npm run build:packs
+PYLEARN_SRC=~/src/pylearn python3 -m unittest runner.tests.test_pylearn_problem_sets   # also proves a re-import is a no-op
+```
+
+It writes the server pack, the hidden-case module (pylearn's checks and hand-written expected values), the CI fixture
+entry and the two id allowlists. Register a new pattern by hand once (step 2 above) and add it to
+`overrides.PATTERNS`. Everything it cannot read from pylearn (LeetCode's method line and difficulty, the comparator,
+inputs too big for the runner's 1 MB result, a `too_slow` answer that the large case must fail) is one reviewed entry
+per problem in `scripts/pylearn_import/overrides.py`. The importer stops on any problem without an entry, and on any
+check the worked solution does not pass under the declared grading. Plan and progress:
+`.hermes/plans/2026-12-25_220000-pylearn-problem-import.md` (local).
+

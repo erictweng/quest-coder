@@ -65,10 +65,13 @@ def validate_story(story: Any, where: str) -> None:
             raise ValueError(f"{where}: story.example lines need call and result (and optionally note)")
 
 
-LEETCODE_KEYS = {"number", "slug", "title", "difficulty", "statement", "examples", "constraints", "followUp"}
-LEETCODE_REQUIRED = LEETCODE_KEYS - {"followUp"}
+LEETCODE_KEYS = {"number", "slug", "title", "difficulty", "statement", "examples", "constraints", "followUp", "credit"}
+LEETCODE_REQUIRED = LEETCODE_KEYS - {"followUp", "credit"}
+# `credit`: who wrote the wording when it is not LeetCode's own (pylearn's problems); absent = LeetCode's text.
+CREDIT_KEYS = {"author", "project", "url", "license"}
 LEETCODE_SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-HTML_TAG = re.compile(r"<\s*/?\s*[A-Za-z!]")
+# A tag starts with `<` right before a letter, `/` or `!` (browsers never read `i < j` as a tag).
+HTML_TAG = re.compile(r"</?[A-Za-z!]")
 
 
 def validate_markup(text: Any, where: str) -> None:
@@ -119,6 +122,15 @@ def validate_presentation(challenge: dict[str, Any], where: str) -> None:
         validate_markup(line, f"{where}: leetcode.constraints[{i}]")
     if "followUp" in lc:
         validate_markup(lc["followUp"], f"{where}: leetcode.followUp")
+    if "credit" in lc:
+        credit = lc["credit"]
+        if not isinstance(credit, dict) or set(credit) != CREDIT_KEYS:
+            raise ValueError(f"{where}: leetcode.credit needs exactly {', '.join(sorted(CREDIT_KEYS))}")
+        for key in sorted(CREDIT_KEYS):
+            if not isinstance(credit[key], str) or not credit[key].strip() or HTML_TAG.search(credit[key]):
+                raise ValueError(f"{where}: leetcode.credit.{key} must be plain non-empty text")
+        if not re.fullmatch(r"https://\S+", credit["url"]):
+            raise ValueError(f"{where}: leetcode.credit.url must be an https URL")
 
 
 def validate_problem_set(pack: dict[str, Any], where: str) -> None:

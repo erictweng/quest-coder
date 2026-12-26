@@ -41,7 +41,10 @@ export function LeetCodeStatement({ text, tone, testId }: { text: LeetCodeText; 
     </ul>
     {text.followUp ? <p className="mq-lc__follow" data-testid="lc-follow-up"><strong>Follow-up:</strong> {inline(text.followUp)}</p> : null}
     <p className="mq-lc__source" data-testid="lc-source">
-      Problem text is LeetCode&apos;s, word for word. <a href={leetcodeUrl(text.slug)} target="_blank" rel="noopener noreferrer">Open on LeetCode<span className="sr-only"> (new tab)</span></a>
+      {text.credit
+        ? <>Problem text by {text.credit.author} (<a href={text.credit.url} target="_blank" rel="noopener noreferrer">{text.credit.project}<span className="sr-only"> (new tab)</span></a>, {text.credit.license}), based on LeetCode {text.number}. </>
+        : <>Problem text is LeetCode&apos;s, word for word. </>}
+      <a href={leetcodeUrl(text.slug)} target="_blank" rel="noopener noreferrer">Open on LeetCode<span className="sr-only"> (new tab)</span></a>
     </p>
   </section>;
 }

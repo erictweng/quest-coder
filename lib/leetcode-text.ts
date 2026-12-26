@@ -20,7 +20,11 @@ export type LeetCodeText = {
   examples: LeetCodeExample[];
   constraints: string[];
   followUp?: string;
+  /** Who wrote the wording when it is not LeetCode's own (e.g. pylearn's problems). Absent = LeetCode's text, word for word. */
+  credit?: LeetCodeCredit;
 };
+export type LeetCodeCredit = { author: string; project: string; url: string; license: string };
+export const CREDIT_KEYS = ["author", "project", "url", "license"] as const;
 
 export type Inline =
   | { kind: "text"; text: string }
@@ -91,14 +95,15 @@ export function plainText(parts: Inline[]): string {
   return parts.map((part) => part.kind === "text" ? part.text : part.kind === "sup" ? `^${part.text}` : plainText(part.parts)).join("");
 }
 
-const HTML_TAG = /<\s*\/?\s*[A-Za-z!]/;
+/** A tag starts with `<` right before a letter, `/` or `!` (browsers never read `i < j` as a tag). */
+const HTML_TAG = /<\/?[A-Za-z!]/;
 
 /** Same rules as scripts/build_pack_projections.py validate_presentation; [] = valid. */
 export function leetcodeProblems(lc: unknown): string[] {
   const problems: string[] = [];
   if (!lc || typeof lc !== "object") return ["leetcode must be an object"];
   const t = lc as Record<string, unknown>;
-  const allowed = new Set(["number", "slug", "title", "difficulty", "statement", "examples", "constraints", "followUp"]);
+  const allowed = new Set(["number", "slug", "title", "difficulty", "statement", "examples", "constraints", "followUp", "credit"]);
   for (const key of Object.keys(t)) if (!allowed.has(key)) problems.push(`unknown key ${key}`);
   if (!Number.isInteger(t.number) || (t.number as number) < 1) problems.push("number must be a positive integer");
   if (typeof t.slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(t.slug)) problems.push("slug must look like two-sum");
@@ -124,5 +129,14 @@ export function leetcodeProblems(lc: unknown): string[] {
     }
   });
   if (t.followUp !== undefined) markup(t.followUp, "followUp");
+  if (t.credit !== undefined) {
+    const c = t.credit as Record<string, unknown>;
+    const keys = c && typeof c === "object" ? Object.keys(c).sort() : [];
+    if (keys.join() !== [...CREDIT_KEYS].sort().join()) problems.push(`credit needs exactly ${CREDIT_KEYS.join(", ")}`);
+    else {
+      for (const key of CREDIT_KEYS) if (typeof c[key] !== "string" || !(c[key] as string).trim() || HTML_TAG.test(c[key] as string)) problems.push(`credit.${key} must be plain text`);
+      if (typeof c.url === "string" && !/^https:\/\/[^\s]+$/.test(c.url)) problems.push("credit.url must be an https URL");
+    }
+  }
   return problems;
 }

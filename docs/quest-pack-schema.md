@@ -71,8 +71,14 @@ leetcode?: {
   examples: { input: string; output: string; explanation?: string }[];   // plain text, shown in <pre>
   constraints: string[];
   followUp?: string;
+  credit?: { author: string; project: string; url: string; license: string };  // wording that is not LeetCode's
 };
 ```
+
+`credit` marks text someone else wrote for a LeetCode problem (the pylearn imports: `{ "author": "Royce Kim", "project":
+"pylearn", "url": "https://github.com/roycekim99/pylearn", "license": "MIT" }`). The source line then reads "Problem text
+by Royce Kim (pylearn, MIT), based on LeetCode N." with both links, instead of "Problem text is LeetCode's, word for
+word." Exactly those four keys, plain text, `url` https.
 
 The two go together. The solve screen then shows LeetCode's statement word for word where the question card goes (the
 combat log before the first Run, and above stale results) and in the Quest Notebook's Question tab, from this one field

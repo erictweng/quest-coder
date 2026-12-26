@@ -24,19 +24,34 @@ test("validation refuses raw HTML, unbalanced marks and missing parts (same rule
   const ok = { number: 1, slug: "two-sum", title: "Two Sum", difficulty: "Easy", statement: ["a `b`"], examples: [{ input: "x", output: "y" }], constraints: ["`1 <= n`"] };
   assert.deepEqual(leetcodeProblems(ok), []);
   assert.notDeepEqual(leetcodeProblems({ ...ok, statement: ["<p>html</p>"] }), []);
+  assert.notDeepEqual(leetcodeProblems({ ...ok, statement: ["a </p> b"] }), []);
+  assert.notDeepEqual(leetcodeProblems({ ...ok, statement: ["<!-- x -->"] }), []);
+  assert.deepEqual(leetcodeProblems({ ...ok, statement: ["positions [i, j] with `i < j`", "i < j and j > i"] }), []);
   assert.notDeepEqual(leetcodeProblems({ ...ok, statement: ["a `b"] }), []);
   assert.notDeepEqual(leetcodeProblems({ ...ok, constraints: ["10^{4"] }), []);
   assert.notDeepEqual(leetcodeProblems({ ...ok, slug: "Two Sum" }), []);
   assert.notDeepEqual(leetcodeProblems({ ...ok, difficulty: "easy" }), []);
+  const credit = { author: "Royce Kim", project: "pylearn", url: "https://github.com/roycekim99/pylearn", license: "MIT" };
+  assert.deepEqual(leetcodeProblems({ ...ok, credit }), []);
+  assert.notDeepEqual(leetcodeProblems({ ...ok, credit: { ...credit, url: "http://x" } }), []);
+  assert.notDeepEqual(leetcodeProblems({ ...ok, credit: { ...credit, license: "" } }), []);
+  assert.notDeepEqual(leetcodeProblems({ ...ok, credit: { author: "Royce Kim" } }), []);
+  assert.notDeepEqual(leetcodeProblems({ ...ok, credit: { ...credit, extra: 1 } }), []);
   assert.notDeepEqual(leetcodeProblems({ ...ok, examples: [] }), []);
   assert.notDeepEqual(leetcodeProblems({ ...ok, examples: [{ input: "x" }] }), []);
   assert.notDeepEqual(leetcodeProblems({ ...ok, extra: 1 }), []);
 });
 
-test("content: Two Sum and Climbing Stairs bosses, Number of Islands and Container With Most Water are interactive, valid, and public", () => {
+test("content: interactive challenges are LeetCode's text (Two Sum, Climbing Stairs, Number of Islands) or credited pylearn text, valid, and public", () => {
   const found = Object.fromEntries(interactive(server).map(({ c }) => [c.id, c.leetcode]));
-  assert.deepEqual(Object.keys(found).sort(), ["boss-old-bramblehorn", "boss-pennywhistle-1", "lc-11-container-with-most-water", "lc-200-number-of-islands"]);
-  assert.deepEqual([found["boss-pennywhistle-1"].number, found["boss-old-bramblehorn"].number, found["lc-200-number-of-islands"].number, found["lc-11-container-with-most-water"].number], [1, 70, 200, 11]);
+  const leetcodeWording = Object.keys(found).filter((id) => !found[id].credit).sort();
+  assert.deepEqual(leetcodeWording, ["boss-old-bramblehorn", "boss-pennywhistle-1", "lc-200-number-of-islands"]);
+  assert.deepEqual([found["boss-pennywhistle-1"].number, found["boss-old-bramblehorn"].number, found["lc-200-number-of-islands"].number], [1, 70, 200]);
+  // Everything else is Royce Kim's wording from pylearn (scripts/pylearn_import), credited on the statement.
+  const twoPointers = server.find((p) => p.slug === "problems-two-pointers");
+  const credited = Object.keys(found).filter((id) => found[id].credit).sort();
+  assert.deepEqual(credited, twoPointers.quests.map((q: any) => q.id).sort());
+  for (const id of credited) assert.deepEqual(found[id].credit, { author: "Royce Kim", project: "pylearn", url: "https://github.com/roycekim99/pylearn", license: "MIT" }, id);
   for (const [id, text] of Object.entries(found)) assert.deepEqual(leetcodeProblems(text), [], id);
   // The public projection carries the same text (it is browser content), with no solution or hint text.
   for (const { pack, c } of interactive(server)) {

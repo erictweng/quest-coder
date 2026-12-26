@@ -141,7 +141,11 @@ ALLOWED_PACKS: dict[str, frozenset[str]] = {
         "lc-200-number-of-islands",
     }),
     "problems-two-pointers": frozenset({
+        "lc-125-valid-palindrome",
         "lc-11-container-with-most-water",
+        "lc-15-three-sum",
+        "lc-167-two-sum-ii-input-array-is-sorted",
+        "lc-42-trapping-rain-water",
     }),
 }
 
