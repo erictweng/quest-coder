@@ -46,9 +46,10 @@ def fixture(challenge_id: str) -> dict:
 
 
 def grade(source: str, challenge: dict, tests: list | None = None, *, isolate: bool = True, mode: str = "submit") -> dict:
+    runtime = challenge.get("runtime", RUNTIME)
     challenge = grading_fixtures.challenge_only(challenge)
     tests = tests if tests is not None else challenge["tests"]["run"]
-    return run_challenge(source, challenge, RUNTIME, tests, replay_test=tests[0] if tests else None, mode=mode, isolate=isolate, total_budget_ms=5_500)
+    return run_challenge(source, challenge, runtime, tests, replay_test=tests[0] if tests else None, mode=mode, isolate=isolate, total_budget_ms=5_500)
 
 
 class FixtureVerdicts(unittest.TestCase):
@@ -89,6 +90,8 @@ class SafeBuiltins(unittest.TestCase):
         self.run_expr("sorted(x, key=lambda v: -v)", [3, 2, 1])
         self.run_expr("[list(p) for p in zip(x, x[1:])]", [[3, 1], [1, 2]])
         self.run_expr("ord('a') + ord('z')", 219)
+        # Everyday LeetCode builtins (added with SAFE_MODULES): chr, divmod, map, iter/next, round...
+        self.run_expr("[chr(65), divmod(7, 2)[1], list(map(abs, [-1])), next(iter(x)), round(2.5)]", ["A", 1, [1], 3, 2])
 
     def test_sorted_still_counts_reads_on_the_input(self):
         execution = execute_case("def f(x):\n    return sorted(x)\n", {"x": [3, 1, 2]}, entrypoint="f", trace=False, timeout_ms=1000, max_events=10)
@@ -96,7 +99,7 @@ class SafeBuiltins(unittest.TestCase):
 
     def test_imports_and_unsafe_names_stay_blocked(self):
         for source in ("import collections\ndef f(x):\n    return 1\n", "from collections import Counter\ndef f(x):\n    return 1\n",
-                       "def f(x):\n    return __import__('os')\n", "def f(x):\n    return chr(65)\n", "def f(x):\n    return open('x')\n"):
+                       "def f(x):\n    return __import__('os')\n", "def f(x):\n    return type(x)\n", "def f(x):\n    return open('x')\n"):
             with self.subTest(source=source):
                 result = grade(source, {"id": "b", "entrypoint": "f"}, [{"id": "c", "input": {"x": []}, "expected": 1}])
                 self.assertEqual(result["status"], "runtime_error")

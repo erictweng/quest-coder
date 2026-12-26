@@ -8,7 +8,7 @@ import os
 from pathlib import Path
 from typing import Any
 
-from runner.quest_runner import contract_case_problem, grading_contract
+from runner.quest_runner import SAFE_MODULES, contract_case_problem, grading_contract
 
 PRIVATE_PACK_ENV = "QUEST_CODER_PRIVATE_PACK_PATH"
 # Production: a read-only folder baked into the runner image with one gzipped pack per region (<slug>.json.gz).
@@ -297,6 +297,10 @@ def validate_private_pack(pack: Any, allowed_ids: frozenset[str] | None = None) 
         value = runtime.get(key)
         if not isinstance(value, int) or isinstance(value, bool) or value <= 0:
             raise PrivatePackError(f"private pack runtime.{key} must be a positive integer")
+    imports = runtime.get("importsAllowed", [])
+    if not isinstance(imports, list) or not all(isinstance(name, str) for name in imports) \
+            or not set(imports) <= set(SAFE_MODULES) or len(set(imports)) != len(imports):
+        raise PrivatePackError(f"private pack runtime.importsAllowed must list distinct modules from {sorted(SAFE_MODULES)}")
     found: dict[str, dict[str, Any]] = {}
     entries = pack.get("challenges")
     if not isinstance(entries, list):

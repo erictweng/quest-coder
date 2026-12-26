@@ -19,7 +19,8 @@ export type BrowserRunChallenge = {
   signature?: string;
   tests: { run: unknown[]; replayCaseId?: string };
 };
-export type BrowserRunRuntime = { timeLimitMs: number; timelineEventCap: number };
+/** `importsAllowed`: the modules player code may import (the engine's SAFE_MODULES); most packs allow none. */
+export type BrowserRunRuntime = { timeLimitMs: number; timelineEventCap: number; importsAllowed?: string[] };
 
 export type BrowserRunOutcome =
   | { kind: "result"; result: RunResult }
@@ -184,6 +185,9 @@ export function browserRunInputs(challenge: { id: string; entrypoint?: string; b
       ...(challenge.signature ? { signature: challenge.signature } : {}),
       tests: { run: challenge.tests.run, replayCaseId: challenge.tests.replayCaseId }
     },
-    runtime: { timeLimitMs: runtime.timeLimitMs, timelineEventCap: runtime.timelineEventCap }
+    runtime: {
+      timeLimitMs: runtime.timeLimitMs, timelineEventCap: runtime.timelineEventCap,
+      ...(runtime.importsAllowed?.length ? { importsAllowed: runtime.importsAllowed } : {}),
+    }
   };
 }

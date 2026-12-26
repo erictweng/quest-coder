@@ -1,6 +1,6 @@
 """Worker process that executes one case of submitted code.
 
-Reads ``{source, inputs, entrypoint, trace, timeoutMs, maxEvents, callLimit?, returns?}`` as JSON on
+Reads ``{source, inputs, entrypoint, trace, timeoutMs, maxEvents, callLimit?, returns?, imports?}`` as JSON on
 stdin and writes the ``execute_case`` result as JSON on stdout. It is never
 given expected values, so it cannot grade and has nothing to leak.
 """
@@ -13,7 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from runner.quest_runner import apply_resource_limits, execute_case
+from runner.quest_runner import allowed_imports, apply_resource_limits, execute_case
 
 
 def main() -> int:
@@ -30,6 +30,7 @@ def main() -> int:
         max_events=int(request["maxEvents"]),
         call_limit=int(call_limit) if call_limit is not None else None,
         returns=request.get("returns", "any"),
+        imports=allowed_imports(request.get("imports") or ()),
     )
     json.dump(result, sys.stdout)
     return 0
