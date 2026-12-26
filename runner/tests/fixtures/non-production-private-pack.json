@@ -7690,6 +7690,732 @@
           }
         }
       ]
+    },
+    {
+      "schemaVersion": "quest-private-pack.v1",
+      "slug": "problems-sliding-window",
+      "runtime": {
+        "timeLimitMs": 2000,
+        "timelineEventCap": 3000
+      },
+      "challenges": [
+        {
+          "id": "lc-121-best-time-to-buy-and-sell-stock",
+          "entrypoint": "Solution().maxProfit",
+          "budget": {
+            "enabled": false
+          },
+          "signature": "class Solution:\n    def maxProfit(self, prices: List[int]) -> int:",
+          "tests": {
+            "run": [
+              {
+                "id": "example-1",
+                "input": {
+                  "prices": [
+                    8,
+                    3,
+                    6,
+                    2,
+                    7
+                  ]
+                },
+                "expected": 5
+              },
+              {
+                "id": "example-2",
+                "input": {
+                  "prices": [
+                    9,
+                    6,
+                    4
+                  ]
+                },
+                "expected": 0
+              },
+              {
+                "id": "one-day",
+                "input": {
+                  "prices": [
+                    5
+                  ]
+                },
+                "expected": 0
+              }
+            ],
+            "submit": [
+              {
+                "id": "example-1",
+                "input": {
+                  "prices": [
+                    8,
+                    3,
+                    6,
+                    2,
+                    7
+                  ]
+                },
+                "expected": 5
+              },
+              {
+                "id": "example-2",
+                "input": {
+                  "prices": [
+                    9,
+                    6,
+                    4
+                  ]
+                },
+                "expected": 0
+              },
+              {
+                "id": "one-day",
+                "input": {
+                  "prices": [
+                    5
+                  ]
+                },
+                "expected": 0
+              }
+            ],
+            "replayCaseId": "one-day"
+          }
+        },
+        {
+          "id": "lc-3-longest-substring-without-repeating-characters",
+          "entrypoint": "Solution().lengthOfLongestSubstring",
+          "budget": {
+            "enabled": false
+          },
+          "signature": "class Solution:\n    def lengthOfLongestSubstring(self, s: str) -> int:",
+          "tests": {
+            "run": [
+              {
+                "id": "example-1",
+                "input": {
+                  "s": "pythonpath"
+                },
+                "expected": 7
+              },
+              {
+                "id": "example-2",
+                "input": {
+                  "s": "zzz"
+                },
+                "expected": 1
+              },
+              {
+                "id": "empty-string",
+                "input": {
+                  "s": ""
+                },
+                "expected": 0
+              }
+            ],
+            "submit": [
+              {
+                "id": "example-1",
+                "input": {
+                  "s": "pythonpath"
+                },
+                "expected": 7
+              },
+              {
+                "id": "example-2",
+                "input": {
+                  "s": "zzz"
+                },
+                "expected": 1
+              },
+              {
+                "id": "empty-string",
+                "input": {
+                  "s": ""
+                },
+                "expected": 0
+              }
+            ],
+            "replayCaseId": "empty-string"
+          }
+        },
+        {
+          "id": "lc-424-longest-repeating-character-replacement",
+          "entrypoint": "Solution().characterReplacement",
+          "budget": {
+            "enabled": false
+          },
+          "signature": "class Solution:\n    def characterReplacement(self, s: str, k: int) -> int:",
+          "tests": {
+            "run": [
+              {
+                "id": "example-1",
+                "input": {
+                  "s": "XXYXZZ",
+                  "k": 1
+                },
+                "expected": 4
+              },
+              {
+                "id": "example-2",
+                "input": {
+                  "s": "QRST",
+                  "k": 0
+                },
+                "expected": 1
+              },
+              {
+                "id": "one-letter",
+                "input": {
+                  "s": "A",
+                  "k": 0
+                },
+                "expected": 1
+              }
+            ],
+            "submit": [
+              {
+                "id": "example-1",
+                "input": {
+                  "s": "XXYXZZ",
+                  "k": 1
+                },
+                "expected": 4
+              },
+              {
+                "id": "example-2",
+                "input": {
+                  "s": "QRST",
+                  "k": 0
+                },
+                "expected": 1
+              },
+              {
+                "id": "one-letter",
+                "input": {
+                  "s": "A",
+                  "k": 0
+                },
+                "expected": 1
+              }
+            ],
+            "replayCaseId": "one-letter"
+          }
+        },
+        {
+          "id": "lc-567-permutation-in-string",
+          "entrypoint": "Solution().checkInclusion",
+          "budget": {
+            "enabled": false
+          },
+          "signature": "class Solution:\n    def checkInclusion(self, s1: str, s2: str) -> bool:",
+          "tests": {
+            "run": [
+              {
+                "id": "example-1",
+                "input": {
+                  "s1": "tea",
+                  "s2": "bigeatery"
+                },
+                "expected": true
+              },
+              {
+                "id": "example-2",
+                "input": {
+                  "s1": "ab",
+                  "s2": "acb"
+                },
+                "expected": false
+              },
+              {
+                "id": "s1-longer-than-s2",
+                "input": {
+                  "s1": "abcd",
+                  "s2": "abc"
+                },
+                "expected": false
+              }
+            ],
+            "submit": [
+              {
+                "id": "example-1",
+                "input": {
+                  "s1": "tea",
+                  "s2": "bigeatery"
+                },
+                "expected": true
+              },
+              {
+                "id": "example-2",
+                "input": {
+                  "s1": "ab",
+                  "s2": "acb"
+                },
+                "expected": false
+              },
+              {
+                "id": "s1-longer-than-s2",
+                "input": {
+                  "s1": "abcd",
+                  "s2": "abc"
+                },
+                "expected": false
+              }
+            ],
+            "replayCaseId": "s1-longer-than-s2"
+          }
+        }
+      ]
+    },
+    {
+      "schemaVersion": "quest-private-pack.v1",
+      "slug": "problems-stack",
+      "runtime": {
+        "timeLimitMs": 2000,
+        "timelineEventCap": 3000
+      },
+      "challenges": [
+        {
+          "id": "lc-20-valid-parentheses",
+          "entrypoint": "Solution().isValid",
+          "budget": {
+            "enabled": false
+          },
+          "signature": "class Solution:\n    def isValid(self, s: str) -> bool:",
+          "tests": {
+            "run": [
+              {
+                "id": "example-1",
+                "input": {
+                  "s": "{[]()}"
+                },
+                "expected": true
+              },
+              {
+                "id": "example-2",
+                "input": {
+                  "s": "([)]"
+                },
+                "expected": false
+              },
+              {
+                "id": "nested-pairs",
+                "input": {
+                  "s": "{[()()]}"
+                },
+                "expected": true
+              }
+            ],
+            "submit": [
+              {
+                "id": "example-1",
+                "input": {
+                  "s": "{[]()}"
+                },
+                "expected": true
+              },
+              {
+                "id": "example-2",
+                "input": {
+                  "s": "([)]"
+                },
+                "expected": false
+              },
+              {
+                "id": "nested-pairs",
+                "input": {
+                  "s": "{[()()]}"
+                },
+                "expected": true
+              }
+            ],
+            "replayCaseId": "nested-pairs"
+          }
+        },
+        {
+          "id": "lc-22-generate-parentheses",
+          "entrypoint": "Solution().generateParenthesis",
+          "budget": {
+            "enabled": false
+          },
+          "signature": "class Solution:\n    def generateParenthesis(self, n: int) -> List[str]:",
+          "grading": {
+            "comparator": "unordered_distinct"
+          },
+          "tests": {
+            "run": [
+              {
+                "id": "example-1",
+                "input": {
+                  "n": 1
+                },
+                "expected": [
+                  "()"
+                ]
+              },
+              {
+                "id": "example-2",
+                "input": {
+                  "n": 2
+                },
+                "expected": [
+                  "(())",
+                  "()()"
+                ]
+              },
+              {
+                "id": "n-3-gives-all-five",
+                "input": {
+                  "n": 3
+                },
+                "expected": [
+                  "((()))",
+                  "(()())",
+                  "(())()",
+                  "()(())",
+                  "()()()"
+                ]
+              }
+            ],
+            "submit": [
+              {
+                "id": "example-1",
+                "input": {
+                  "n": 1
+                },
+                "expected": [
+                  "()"
+                ]
+              },
+              {
+                "id": "example-2",
+                "input": {
+                  "n": 2
+                },
+                "expected": [
+                  "(())",
+                  "()()"
+                ]
+              },
+              {
+                "id": "n-3-gives-all-five",
+                "input": {
+                  "n": 3
+                },
+                "expected": [
+                  "((()))",
+                  "(()())",
+                  "(())()",
+                  "()(())",
+                  "()()()"
+                ]
+              }
+            ],
+            "replayCaseId": "n-3-gives-all-five"
+          }
+        },
+        {
+          "id": "lc-739-daily-temperatures",
+          "entrypoint": "Solution().dailyTemperatures",
+          "budget": {
+            "enabled": false
+          },
+          "signature": "class Solution:\n    def dailyTemperatures(self, temperatures: List[int]) -> List[int]:",
+          "tests": {
+            "run": [
+              {
+                "id": "example-1",
+                "input": {
+                  "temperatures": [
+                    60,
+                    62,
+                    61,
+                    70
+                  ]
+                },
+                "expected": [
+                  1,
+                  2,
+                  1,
+                  0
+                ]
+              },
+              {
+                "id": "example-2",
+                "input": {
+                  "temperatures": [
+                    80,
+                    70,
+                    60
+                  ]
+                },
+                "expected": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "id": "one-day",
+                "input": {
+                  "temperatures": [
+                    55
+                  ]
+                },
+                "expected": [
+                  0
+                ]
+              }
+            ],
+            "submit": [
+              {
+                "id": "example-1",
+                "input": {
+                  "temperatures": [
+                    60,
+                    62,
+                    61,
+                    70
+                  ]
+                },
+                "expected": [
+                  1,
+                  2,
+                  1,
+                  0
+                ]
+              },
+              {
+                "id": "example-2",
+                "input": {
+                  "temperatures": [
+                    80,
+                    70,
+                    60
+                  ]
+                },
+                "expected": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "id": "one-day",
+                "input": {
+                  "temperatures": [
+                    55
+                  ]
+                },
+                "expected": [
+                  0
+                ]
+              }
+            ],
+            "replayCaseId": "one-day"
+          }
+        },
+        {
+          "id": "lc-853-car-fleet",
+          "entrypoint": "Solution().carFleet",
+          "budget": {
+            "enabled": false
+          },
+          "signature": "class Solution:\n    def carFleet(self, target: int, position: List[int], speed: List[int]) -> int:",
+          "tests": {
+            "run": [
+              {
+                "id": "example-1",
+                "input": {
+                  "target": 10,
+                  "position": [
+                    0,
+                    5
+                  ],
+                  "speed": [
+                    2,
+                    1
+                  ]
+                },
+                "expected": 1
+              },
+              {
+                "id": "example-2",
+                "input": {
+                  "target": 10,
+                  "position": [
+                    0,
+                    5
+                  ],
+                  "speed": [
+                    1,
+                    2
+                  ]
+                },
+                "expected": 2
+              },
+              {
+                "id": "cars-given-out-of-order",
+                "input": {
+                  "target": 12,
+                  "position": [
+                    10,
+                    8,
+                    0,
+                    5,
+                    3
+                  ],
+                  "speed": [
+                    2,
+                    4,
+                    1,
+                    1,
+                    3
+                  ]
+                },
+                "expected": 3
+              }
+            ],
+            "submit": [
+              {
+                "id": "example-1",
+                "input": {
+                  "target": 10,
+                  "position": [
+                    0,
+                    5
+                  ],
+                  "speed": [
+                    2,
+                    1
+                  ]
+                },
+                "expected": 1
+              },
+              {
+                "id": "example-2",
+                "input": {
+                  "target": 10,
+                  "position": [
+                    0,
+                    5
+                  ],
+                  "speed": [
+                    1,
+                    2
+                  ]
+                },
+                "expected": 2
+              },
+              {
+                "id": "cars-given-out-of-order",
+                "input": {
+                  "target": 12,
+                  "position": [
+                    10,
+                    8,
+                    0,
+                    5,
+                    3
+                  ],
+                  "speed": [
+                    2,
+                    4,
+                    1,
+                    1,
+                    3
+                  ]
+                },
+                "expected": 3
+              }
+            ],
+            "replayCaseId": "cars-given-out-of-order"
+          }
+        },
+        {
+          "id": "lc-84-largest-rectangle-in-histogram",
+          "entrypoint": "Solution().largestRectangleArea",
+          "budget": {
+            "enabled": false
+          },
+          "signature": "class Solution:\n    def largestRectangleArea(self, heights: List[int]) -> int:",
+          "tests": {
+            "run": [
+              {
+                "id": "example-1",
+                "input": {
+                  "heights": [
+                    3,
+                    4
+                  ]
+                },
+                "expected": 6
+              },
+              {
+                "id": "example-2",
+                "input": {
+                  "heights": [
+                    1,
+                    7,
+                    1
+                  ]
+                },
+                "expected": 7
+              },
+              {
+                "id": "best-rectangle-in-the-middle",
+                "input": {
+                  "heights": [
+                    2,
+                    1,
+                    5,
+                    6,
+                    2,
+                    3
+                  ]
+                },
+                "expected": 10
+              }
+            ],
+            "submit": [
+              {
+                "id": "example-1",
+                "input": {
+                  "heights": [
+                    3,
+                    4
+                  ]
+                },
+                "expected": 6
+              },
+              {
+                "id": "example-2",
+                "input": {
+                  "heights": [
+                    1,
+                    7,
+                    1
+                  ]
+                },
+                "expected": 7
+              },
+              {
+                "id": "best-rectangle-in-the-middle",
+                "input": {
+                  "heights": [
+                    2,
+                    1,
+                    5,
+                    6,
+                    2,
+                    3
+                  ]
+                },
+                "expected": 10
+              }
+            ],
+            "replayCaseId": "best-rectangle-in-the-middle"
+          }
+        }
+      ]
     }
   ]
 }

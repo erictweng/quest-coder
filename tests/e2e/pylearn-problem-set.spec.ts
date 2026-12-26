@@ -8,7 +8,7 @@ import { categoryId } from "../../lib/quest-list";
  * page's Category filter, shows Royce's statement with his credit (not "LeetCode's, word for word") plus the LeetCode
  * link, and its worked solution passes Run basic. One quest per pack also clears on Submit.
  */
-const packs = ["problems-two-pointers"].map((slug) => JSON.parse(readFileSync(`content/server/${slug}.json`, "utf8")));
+const packs = ["problems-two-pointers", "problems-sliding-window", "problems-stack"].map((slug) => JSON.parse(readFileSync(`content/server/${slug}.json`, "utf8")));
 const say = (text: string) => plainText(parseInline(text));
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1280) < 640;
 const nav = (page: Page) => page.getByRole("navigation", { name: isPhone(page) ? "Main (phone)" : "Main", exact: true });

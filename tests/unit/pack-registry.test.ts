@@ -50,7 +50,7 @@ test("registry checks pass on content/: every required id exists, markers and er
 
 test("problem sets: quests only (no boss, story, island or errand marker), every quest open, ids unique with the regions", () => {
   const sets = packs.filter((p) => p.problemSet);
-  assert.deepEqual(sets.map((p) => p.slug).sort(), ["problems-graphs", "problems-two-pointers"]);
+  assert.deepEqual(sets.map((p) => p.slug).sort(), ["problems-graphs", "problems-sliding-window", "problems-stack", "problems-two-pointers"]);
   for (const set of sets) {
     assert.deepEqual(Object.keys(set.problemSet), ["category"]);
     for (const key of ["boss", "story", "island", "hashbury", "review"]) assert.equal(set[key], undefined, `${set.slug} has no ${key}`);

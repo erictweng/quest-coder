@@ -1,0 +1,439 @@
+{
+  "schemaVersion": "quest-pack.v0",
+  "id": "problems-sliding-window",
+  "slug": "problems-sliding-window",
+  "title": "Sliding Window",
+  "status": "validated",
+  "problemSet": {
+    "category": "Sliding Window"
+  },
+  "metadata": {
+    "displayName": "Sliding Window problem set",
+    "shortDescription": "Sliding Window interview problems from pylearn by Royce Kim (MIT). Not part of a region: find them on the Quests page.",
+    "difficulty": "medium",
+    "sourceInspiredBy": "LeetCode; statements, tests and hints from https://github.com/roycekim99/pylearn (MIT, (c) 2026 Royce Kim) at c8ed347",
+    "authors": [
+      "Royce Kim (pylearn)",
+      "Eric Weng",
+      "Hermes"
+    ],
+    "createdAt": "2026-12-26T00:00:00.000Z",
+    "updatedAt": "2026-12-26T00:00:00.000Z",
+    "category": "Sliding Window",
+    "topic": "Sliding Window"
+  },
+  "concepts": [
+    "sliding_window",
+    "hashing"
+  ],
+  "runtime": {
+    "language": "python",
+    "signature": "class Solution:\n    def maxProfit(self, prices: List[int]) -> int:",
+    "entrypoint": "Solution().maxProfit",
+    "importsAllowed": [],
+    "timeLimitMs": 2000,
+    "timelineEventCap": 3000
+  },
+  "scene": {
+    "type": "array",
+    "renderer": "generic"
+  },
+  "rewards": {
+    "xp": {
+      "solutionAssistedMultiplier": 0.5
+    }
+  },
+  "quests": [
+    {
+      "id": "lc-121-best-time-to-buy-and-sell-stock",
+      "order": 1,
+      "title": "Best Time to Buy and Sell Stock",
+      "brief": "Return the largest profit you can make.",
+      "learningGoal": "Practice sliding window in O(n) time.",
+      "signature": "class Solution:\n    def maxProfit(self, prices: List[int]) -> int:",
+      "entrypoint": "Solution().maxProfit",
+      "starterCode": "class Solution:\n    def maxProfit(self, prices: List[int]) -> int:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 121,
+        "slug": "best-time-to-buy-and-sell-stock",
+        "title": "Best Time to Buy and Sell Stock",
+        "difficulty": "Easy",
+        "statement": [
+          "`prices[i]` is the price of one share on day i. You may buy once and sell once, and the sale has to come on a later day than the purchase. Return the largest profit you can make. If no trade makes money, return 0."
+        ],
+        "examples": [
+          {
+            "input": "prices = [8, 3, 6, 2, 7]",
+            "output": "5",
+            "explanation": "Buy at 2, sell at 7."
+          },
+          {
+            "input": "prices = [9, 6, 4]",
+            "output": "0"
+          }
+        ],
+        "constraints": [
+          "`1 <= len(prices) <= 100_000`",
+          "`0 <= prices[i] <= 10_000`"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "prices": [
+                8,
+                3,
+                6,
+                2,
+                7
+              ]
+            },
+            "expected": 5
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "prices": [
+                9,
+                6,
+                4
+              ]
+            },
+            "expected": 0
+          },
+          {
+            "id": "one-day",
+            "input": {
+              "prices": [
+                5
+              ]
+            },
+            "expected": 0
+          }
+        ],
+        "replayCaseId": "one-day"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 25,
+        "gold": 10
+      },
+      "difficulty": 1
+    },
+    {
+      "id": "lc-3-longest-substring-without-repeating-characters",
+      "order": 2,
+      "title": "Longest Substring Without Repeating Characters",
+      "brief": "Return the length of the longest piece of it, with the characters next to each other, in which no character appears twice.",
+      "learningGoal": "Practice sliding window in O(n) time.",
+      "signature": "class Solution:\n    def lengthOfLongestSubstring(self, s: str) -> int:",
+      "entrypoint": "Solution().lengthOfLongestSubstring",
+      "starterCode": "class Solution:\n    def lengthOfLongestSubstring(self, s: str) -> int:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 3,
+        "slug": "longest-substring-without-repeating-characters",
+        "title": "Longest Substring Without Repeating Characters",
+        "difficulty": "Medium",
+        "statement": [
+          "You get a string `s`. Return the length of the longest piece of it, with the characters next to each other, in which no character appears twice."
+        ],
+        "examples": [
+          {
+            "input": "s = \"pythonpath\"",
+            "output": "7",
+            "explanation": "\"ythonpa\"."
+          },
+          {
+            "input": "s = \"zzz\"",
+            "output": "1"
+          }
+        ],
+        "constraints": [
+          "`0 <= len(s) <= 50_000`",
+          "`s` holds English letters, digits, symbols and spaces"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "s": "pythonpath"
+            },
+            "expected": 7
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "s": "zzz"
+            },
+            "expected": 1
+          },
+          {
+            "id": "empty-string",
+            "input": {
+              "s": ""
+            },
+            "expected": 0
+          }
+        ],
+        "replayCaseId": "empty-string"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2
+    },
+    {
+      "id": "lc-424-longest-repeating-character-replacement",
+      "order": 3,
+      "title": "Longest Repeating Character Replacement",
+      "brief": "Return the longest run of one letter you can make by changing at most k letters.",
+      "learningGoal": "Practice sliding window in O(n) time.",
+      "signature": "class Solution:\n    def characterReplacement(self, s: str, k: int) -> int:",
+      "entrypoint": "Solution().characterReplacement",
+      "starterCode": "class Solution:\n    def characterReplacement(self, s: str, k: int) -> int:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 424,
+        "slug": "longest-repeating-character-replacement",
+        "title": "Longest Repeating Character Replacement",
+        "difficulty": "Medium",
+        "statement": [
+          "You get a string `s` of capital letters and a number `k`. You may change at most k characters of s into any other capital letters. Return the length of the longest piece made of one single letter that you can get this way."
+        ],
+        "examples": [
+          {
+            "input": "s = \"XXYXZZ\", k = 1",
+            "output": "4",
+            "explanation": "Change the Y: \"XXXX\"."
+          },
+          {
+            "input": "s = \"QRST\", k = 0",
+            "output": "1"
+          }
+        ],
+        "constraints": [
+          "`1 <= len(s) <= 100_000`",
+          "`s` holds only uppercase English letters",
+          "`0 <= k <= len(s)`"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "s": "XXYXZZ",
+              "k": 1
+            },
+            "expected": 4
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "s": "QRST",
+              "k": 0
+            },
+            "expected": 1
+          },
+          {
+            "id": "one-letter",
+            "input": {
+              "s": "A",
+              "k": 0
+            },
+            "expected": 1
+          }
+        ],
+        "replayCaseId": "one-letter"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2
+    },
+    {
+      "id": "lc-567-permutation-in-string",
+      "order": 4,
+      "title": "Permutation in String",
+      "brief": "Return True if some substring of `s2` (a run of characters next to each other) uses exactly the letters of `s1`, with the same counts, in any order.",
+      "learningGoal": "Practice sliding window in O(26 * n) time.",
+      "signature": "class Solution:\n    def checkInclusion(self, s1: str, s2: str) -> bool:",
+      "entrypoint": "Solution().checkInclusion",
+      "starterCode": "class Solution:\n    def checkInclusion(self, s1: str, s2: str) -> bool:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 567,
+        "slug": "permutation-in-string",
+        "title": "Permutation in String",
+        "difficulty": "Medium",
+        "statement": [
+          "You get two strings `s1` and `s2`. Return True if some substring of `s2` (a run of characters next to each other) uses exactly the letters of `s1`, with the same counts, in any order. Otherwise return False."
+        ],
+        "examples": [
+          {
+            "input": "s1 = \"tea\", s2 = \"bigeatery\"",
+            "output": "True",
+            "explanation": "\"eat\" is inside."
+          },
+          {
+            "input": "s1 = \"ab\", s2 = \"acb\"",
+            "output": "False"
+          }
+        ],
+        "constraints": [
+          "`1 <= len(s1), len(s2) <= 10_000`",
+          "`s1` and `s2` contain lowercase English letters only"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "s1": "tea",
+              "s2": "bigeatery"
+            },
+            "expected": true
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "s1": "ab",
+              "s2": "acb"
+            },
+            "expected": false
+          },
+          {
+            "id": "s1-longer-than-s2",
+            "input": {
+              "s1": "abcd",
+              "s2": "abc"
+            },
+            "expected": false
+          }
+        ],
+        "replayCaseId": "s1-longer-than-s2"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2
+    }
+  ]
+}
