@@ -1,0 +1,148 @@
+{
+  "schemaVersion": "quest-pack.v0",
+  "id": "problems-two-pointers",
+  "slug": "problems-two-pointers",
+  "title": "Two Pointers",
+  "status": "validated",
+  "problemSet": {
+    "category": "Two Pointers"
+  },
+  "metadata": {
+    "displayName": "Two Pointers problem set",
+    "shortDescription": "Two-pointer interview problems from pylearn by Royce Kim (MIT). Not part of a region: find them on the Quests page.",
+    "difficulty": "medium",
+    "sourceInspiredBy": "LeetCode; statements, tests and hints adapted from roycekim99/pylearn (MIT, (c) 2026 Royce Kim) at c8ed347",
+    "authors": [
+      "Royce Kim (pylearn)",
+      "Eric Weng",
+      "Hermes"
+    ],
+    "createdAt": "2026-12-26T00:00:00.000Z",
+    "updatedAt": "2026-12-26T00:00:00.000Z",
+    "category": "Two Pointers",
+    "topic": "Two Pointers"
+  },
+  "concepts": [
+    "two_pointers",
+    "greedy"
+  ],
+  "runtime": {
+    "language": "python",
+    "signature": "class Solution:\n    def maxArea(self, height: List[int]) -> int:",
+    "entrypoint": "Solution().maxArea",
+    "importsAllowed": [],
+    "timeLimitMs": 2000,
+    "timelineEventCap": 3000
+  },
+  "scene": {
+    "type": "array",
+    "renderer": "generic"
+  },
+  "rewards": {
+    "xp": {
+      "solutionAssistedMultiplier": 0.5
+    }
+  },
+  "quests": [
+    {
+      "id": "lc-11-container-with-most-water",
+      "order": 1,
+      "title": "Container With Most Water",
+      "brief": "Pick the two lines that, with the floor, hold the most water.",
+      "learningGoal": "Start with the widest pair and always move the shorter line inwards: keeping the shorter line while the width shrinks can never hold more.",
+      "signature": "class Solution:\n    def maxArea(self, height: List[int]) -> int:",
+      "entrypoint": "Solution().maxArea",
+      "starterCode": "class Solution:\n    def maxArea(self, height: List[int]) -> int:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 11,
+        "slug": "container-with-most-water",
+        "title": "Container With Most Water",
+        "difficulty": "Medium",
+        "statement": [
+          "You get a list `height`. Each item is a vertical line of height `height[i]` standing at position `i`. Pick two lines. Together with the floor they hold water: the width is the distance between their positions and the water can only reach the shorter of the two. Return the largest amount any pair can hold. The lines in between do not get in the way."
+        ],
+        "examples": [
+          {
+            "input": "height = [3, 9, 2, 8]",
+            "output": "16",
+            "explanation": "The 9 and the 8, two apart."
+          },
+          {
+            "input": "height = [5, 5]",
+            "output": "5"
+          }
+        ],
+        "constraints": [
+          "`2 <= len(height) <= 100_000`",
+          "`0 <= height[i] <= 10_000`"
+        ]
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "height": [
+                3,
+                9,
+                2,
+                8
+              ]
+            },
+            "expected": 16
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "height": [
+                5,
+                5
+              ]
+            },
+            "expected": 5
+          },
+          {
+            "id": "best-pair-is-two-neighbours",
+            "input": {
+              "height": [
+                1,
+                100,
+                100,
+                1
+              ]
+            },
+            "expected": 100
+          }
+        ],
+        "replayCaseId": "best-pair-is-two-neighbours"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2
+    }
+  ]
+}

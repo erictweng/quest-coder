@@ -18,6 +18,7 @@ import hashburyRosalind from "../content/server/hashbury-rosalind.json";
 import hashburyNed from "../content/server/hashbury-ned.json";
 // Problem sets (no boss, no story; Quests page only): `"problemSet": { "category": ... }`.
 import problemsGraphs from "../content/server/problems-graphs.json";
+import problemsTwoPointers from "../content/server/problems-two-pointers.json";
 import type { GradingContract } from "./grading";
 import { errandNumber, missingRequirements, registryProblems, requiredQuestIds, type HashburyPackLike } from "./hashbury-errands";
 import { hintsSeen, solutionSeen, type ServerOwnedProgress } from "./progress";
@@ -87,7 +88,7 @@ export type QuestChallenge = {
  * Errand packs are cast: JSON imports widen a `grading` comparator to `string` (the pack tests check its value).
  */
 /** Problem sets, server side (lib/public-packs.ts PROBLEM_SET_PACKS is the browser-safe list). */
-const PROBLEM_SET_PACKS: ProblemSetPack[] = [problemsGraphs as ProblemSetPack];
+const PROBLEM_SET_PACKS: ProblemSetPack[] = [problemsTwoPointers as ProblemSetPack, problemsGraphs as ProblemSetPack];
 
 const SERVER_PACKS: QuestPack[] = [forestOfPatience, spunVault, royalJoust, pickyDragon, wobblesworth, masquerade, numerologyGoblin, hashburyBramble as QuestPack, hashburyFizzwick as QuestPack, hashburyPennywhistle as QuestPack, hashburyQuill as QuestPack, hashburyMarta as QuestPack, hashburyCoo as QuestPack, hashburyPepperpot as QuestPack, hashburyRosalind as QuestPack, hashburyNed as QuestPack];
 

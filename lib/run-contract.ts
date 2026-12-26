@@ -22,7 +22,8 @@ export const PACK_CHALLENGE_IDS: Readonly<Record<string, readonly string[]>> = {
   "hashbury-rosalind": ["hashbury-rosalind-867", "hashbury-rosalind-566", "hashbury-rosalind-2133", "boss-rosalind-36"],
   "hashbury-ned": ["hashbury-ned-485", "hashbury-ned-268", "boss-ned-128"],
   // Problem sets (quests only, no boss).
-  "problems-graphs": ["lc-200-number-of-islands"]
+  "problems-graphs": ["lc-200-number-of-islands"],
+  "problems-two-pointers": ["lc-11-container-with-most-water"]
 };
 
 export type RunMode = "run" | "submit";
