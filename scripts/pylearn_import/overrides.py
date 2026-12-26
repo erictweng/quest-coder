@@ -11,8 +11,9 @@ Entry keys:
   grading     optional runner grading contract (runner/quest_runner.py COMPARATORS), e.g. {"comparator": "unordered_groups"}.
   wrapper     "reviewed" when pylearn's tests wrap `solve` (sorting, list(...)) and the comparator above (or exact)
               grades the raw answer the same way. The importer refuses an unreviewed wrapper.
-  replay      the pylearn check (by name) that is the last public Run case and the replay case. Default: the first
-              non-example check whose input is small.
+  replay      the pylearn check (by name) that is the last public Run case and the replay case, or "example-N" to
+              replay a statement example. Default: the first non-example check whose input is small. The replay must
+              stay under runner/tests/test_replay_watchable.py's event cap.
   shrink      {check name: {"args": {param: expr}, "expected": expr, "why": text}} for an input over the runner's
               size cap (MAX_CASE_BYTES): the case gets this smaller input, built by `expr` (plain Python, builtins only).
   slug        LeetCode's URL slug when it is not the title's (Three Sum is "3sum").
@@ -160,6 +161,7 @@ PROBLEMS: dict[int, dict] = {
         "oracle": {name: valid_parentheses for name in (
             "n = 4: 14 valid and different strings", "n = 5: 42 valid and different strings",
             "largest n = 8: 1430 valid and different strings")},
+        "replay": "example-2",  # n = 3 is 138 trace events, over the replay cap; n = 2 is watchable
     },
     84: {
         "sig": "def largestRectangleArea(self, heights: List[int]) -> int:",

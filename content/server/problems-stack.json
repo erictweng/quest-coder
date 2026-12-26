@@ -230,22 +230,9 @@
               "(())",
               "()()"
             ]
-          },
-          {
-            "id": "n-3-gives-all-five",
-            "input": {
-              "n": 3
-            },
-            "expected": [
-              "((()))",
-              "(()())",
-              "(())()",
-              "()(())",
-              "()()()"
-            ]
           }
         ],
-        "replayCaseId": "n-3-gives-all-five"
+        "replayCaseId": "example-2"
       },
       "budget": {
         "enabled": false

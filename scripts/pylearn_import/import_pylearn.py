@@ -361,13 +361,20 @@ def build_problem(src: Path, problem: Path) -> tuple[dict, list[tuple[str, str, 
         if record["name"] not in entry.get("shrink", {}):
             graded(record["raw"], record["expected"], jsonable(case_input(record)), f"check {record['name']!r}")
 
-    replay_name = entry.get("replay") or next(
+    if (entry.get("replay") or "").startswith("example-"):
+        # A statement example is the replay (every other check is too big to watch): it moves to the end of Run.
+        run.append(run.pop([c["id"] for c in run].index(entry["replay"])))
+        replay = None
+    else:
+        replay = "pick"
+    replay_name = None if replay is None else entry.get("replay") or next(
         (r["name"] for r in records if not r["name"].startswith("example")
          and len(json.dumps(case_input(r))) <= REPLAY_BYTES and jsonable(case_input(r)) not in [c["input"] for c in run]), None)
-    replay = next((r for r in records if r["name"] == replay_name), None)
-    if replay is None:
-        raise ImportProblem(f"LC {number}: no small check for the replay case (set `replay`)")
-    run.append({"id": slugify(replay_name), "input": jsonable(case_input(replay)), "expected": jsonable(replay["expected"])})
+    if replay is not None:
+        replay = next((r for r in records if r["name"] == replay_name), None)
+        if replay is None:
+            raise ImportProblem(f"LC {number}: no small check for the replay case (set `replay`)")
+        run.append({"id": slugify(replay_name), "input": jsonable(case_input(replay)), "expected": jsonable(replay["expected"])})
 
     hidden: list[tuple[str, str, str]] = []
     public_inputs = [c["input"] for c in run]

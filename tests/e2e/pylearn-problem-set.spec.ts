@@ -77,9 +77,17 @@ for (const pack of packs) {
     // One Submit per pack on the real runner path: the hidden cases pass and the quest pays its rewards.
     const quest = pack.quests[0];
     await page.goto(`/quest/${quest.id}`);
-    await page.getByLabel("Python solution editor").fill(quest.solution.code);
+    // Wait for the saved draft to load before typing: filling earlier gets overwritten by the restore, and Submit then
+    // grades the starter code (seen as 3 wrong answers on a phone run).
+    await expect(page.getByTestId("session-loading")).toHaveCount(0);
+    await page.waitForLoadState("networkidle");
+    const editor = page.getByLabel("Python solution editor");
+    await expect(editor).toHaveValue(/class Solution/);
+    await editor.fill(quest.solution.code);
+    await expect(editor).toHaveValue(quest.solution.code);
     const body = await submit(page);
-    expect(body.passed).toBe(true);
+    const failed = (body.cases ?? []).filter((c: { status: string }) => c.status !== "passed").map((c: { caseId: string; status: string; error?: string }) => [c.caseId, c.status, c.error]);
+    expect(body.passed, JSON.stringify({ failed, error: body.error, status: body.status })).toBe(true);
     expect(body.reward).toMatchObject({ challengeId: quest.id, xp: quest.rewards.xp, gold: quest.rewards.gold });
     expect(errors).toEqual([]);
   });
