@@ -1,0 +1,750 @@
+{
+  "schemaVersion": "quest-pack.v0",
+  "id": "problems-advanced-graphs",
+  "slug": "problems-advanced-graphs",
+  "title": "Advanced Graphs",
+  "status": "validated",
+  "problemSet": {
+    "category": "Advanced Graphs"
+  },
+  "metadata": {
+    "displayName": "Advanced Graphs problem set",
+    "shortDescription": "Advanced Graphs interview problems from pylearn by Royce Kim (MIT). Not part of a region: find them on the Quests page.",
+    "difficulty": "medium",
+    "sourceInspiredBy": "LeetCode; statements, tests and hints from https://github.com/roycekim99/pylearn (MIT, (c) 2026 Royce Kim) at c8ed347",
+    "authors": [
+      "Royce Kim (pylearn)",
+      "Eric Weng",
+      "Hermes"
+    ],
+    "createdAt": "2026-12-26T00:00:00.000Z",
+    "updatedAt": "2026-12-26T00:00:00.000Z",
+    "category": "Advanced Graphs",
+    "topic": "Advanced Graphs"
+  },
+  "concepts": [
+    "graphs",
+    "shortest_paths"
+  ],
+  "runtime": {
+    "language": "python",
+    "signature": "class Solution:\n    def networkDelayTime(self, times: List[List[int]], n: int, k: int) -> int:",
+    "entrypoint": "Solution().networkDelayTime",
+    "importsAllowed": [
+      "bisect",
+      "collections",
+      "functools",
+      "heapq",
+      "itertools",
+      "math",
+      "operator",
+      "string",
+      "typing"
+    ],
+    "timeLimitMs": 2000,
+    "timelineEventCap": 3000
+  },
+  "scene": {
+    "type": "array",
+    "renderer": "generic"
+  },
+  "rewards": {
+    "xp": {
+      "solutionAssistedMultiplier": 0.5
+    }
+  },
+  "quests": [
+    {
+      "id": "lc-743-network-delay-time",
+      "order": 1,
+      "title": "Network Delay Time",
+      "brief": "Return the time at which the last machine receives it, or -1 if some machine never does.",
+      "learningGoal": "Practice Advanced Graphs in O(E log E) time.",
+      "signature": "class Solution:\n    def networkDelayTime(self, times: List[List[int]], n: int, k: int) -> int:",
+      "entrypoint": "Solution().networkDelayTime",
+      "starterCode": "class Solution:\n    def networkDelayTime(self, times: List[List[int]], n: int, k: int) -> int:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 743,
+        "slug": "network-delay-time",
+        "title": "Network Delay Time",
+        "difficulty": "Medium",
+        "statement": [
+          "A network has `n` machines numbered 1 to n. Each entry [u, v, w] in `times` is a one-way link: a message from u arrives at v after w time units. You send a message from machine `k`, and every machine passes it on at once. Return the time at which the last machine receives it, or -1 if some machine never does."
+        ],
+        "examples": [
+          {
+            "input": "times = [[1,2,4], [1,3,1], [3,2,1]], n = 3, k = 1",
+            "output": "2"
+          },
+          {
+            "input": "times = [[1,2,1]], n = 2, k = 2",
+            "output": "-1"
+          }
+        ],
+        "constraints": [
+          "`1 <= k <= n <= 100`",
+          "`1 <= len(times) <= 6000`",
+          "`u != v, 0 <= w <= 100, each (u, v) pair appears once`"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "text": "Dijkstra's method.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "Always take the unfinished machine with the earliest arrival time from a heap. That time is final. The answer is the last one taken, if every machine was reached. The usual mistake: plain breadth-first search, which counts links and ignores how long each one takes.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Time O(E log E), space O(E).",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "import heapq\n\nfrom collections import defaultdict\n\nclass Solution:\n    def networkDelayTime(self, times: List[List[int]], n: int, k: int) -> int:\n        links: defaultdict[int, list] = defaultdict(list)\n        for u, v, w in times:\n            links[u].append((v, w))\n        arrived: dict[int, int] = {}\n        heap = [(0, k)]\n        while heap:\n            time, node = heapq.heappop(heap)\n            if node not in arrived:\n                arrived[node] = time\n                for nxt, w in links[node]:\n                    if nxt not in arrived:\n                        heapq.heappush(heap, (time + w, nxt))\n        return max(arrived.values()) if len(arrived) == n else -1\n",
+        "explanation": "Dijkstra's method. Always take the unfinished machine with the earliest arrival time from a heap. That time is final. The answer is the last one taken, if every machine was reached.",
+        "complexity": {
+          "time": "O(E log E)",
+          "space": "O(E)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "times": [
+                [
+                  1,
+                  2,
+                  4
+                ],
+                [
+                  1,
+                  3,
+                  1
+                ],
+                [
+                  3,
+                  2,
+                  1
+                ]
+              ],
+              "n": 3,
+              "k": 1
+            },
+            "expected": 2
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "times": [
+                [
+                  1,
+                  2,
+                  1
+                ]
+              ],
+              "n": 2,
+              "k": 2
+            },
+            "expected": -1
+          },
+          {
+            "id": "one-machine-unreached",
+            "input": {
+              "times": [
+                [
+                  1,
+                  2,
+                  5
+                ]
+              ],
+              "n": 3,
+              "k": 1
+            },
+            "expected": -1
+          }
+        ],
+        "replayCaseId": "one-machine-unreached"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2
+    },
+    {
+      "id": "lc-787-cheapest-flights-within-k-stops",
+      "order": 2,
+      "title": "Cheapest Flights Within K Stops",
+      "brief": "Return the lowest total price to get from `src` to `dst` with at most `k` stops in between, so at most k + 1 flights.",
+      "learningGoal": "Practice Advanced Graphs in O((k + 1) * flights) time.",
+      "signature": "class Solution:\n    def findCheapestPrice(self, n: int, flights: List[List[int]], src: int, dst: int, k: int) -> int:",
+      "entrypoint": "Solution().findCheapestPrice",
+      "starterCode": "class Solution:\n    def findCheapestPrice(self, n: int, flights: List[List[int]], src: int, dst: int, k: int) -> int:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 787,
+        "slug": "cheapest-flights-within-k-stops",
+        "title": "Cheapest Flights Within K Stops",
+        "difficulty": "Medium",
+        "statement": [
+          "There are `n` cities numbered from 0 and a list of one-way flights [from, to, price]. Return the lowest total price to get from `src` to `dst` with at most `k` stops in between, so at most k + 1 flights. Return -1 if you cannot."
+        ],
+        "examples": [
+          {
+            "input": "n = 3, flights = [[0, 1, 100], [1, 2, 100], [0, 2, 500]], src = 0, dst = 2, k = 1",
+            "output": "200",
+            "explanation": "One stop allowed."
+          },
+          {
+            "input": "n = 3, flights = [[0, 1, 100], [1, 2, 100], [0, 2, 500]], src = 0, dst = 2, k = 0",
+            "output": "500",
+            "explanation": "No stops allowed."
+          }
+        ],
+        "constraints": [
+          "`1 <= n <= 100`",
+          "`0 <= len(flights) <= n * (n - 1) / 2`",
+          "`1 <= price <= 10_000, at most one flight from one city to another`",
+          "`0 <= src, dst, k < n, src != dst`"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "text": "Bellman-Ford with a limit.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "After round i you know the cheapest price to each city using at most i flights. Do k + 1 rounds, and in each round read from the previous prices and write into a copy. The usual mistake: updating the prices in place, which lets several flights be taken in one round. Dijkstra's method with one \"visited\" set per city also fails.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Time O((k + 1) * flights), space O(n).",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "class Solution:\n    def findCheapestPrice(self, n: int, flights: List[List[int]], src: int, dst: int, k: int) -> int:\n        prices = [float(\"inf\")] * n\n        prices[src] = 0\n        for _ in range(k + 1):\n            new = prices[:]\n            for a, b, cost in flights:\n                if prices[a] + cost < new[b]:\n                    new[b] = prices[a] + cost\n            prices = new\n        return -1 if prices[dst] == float(\"inf\") else prices[dst]\n",
+        "explanation": "Bellman-Ford with a limit. After round i you know the cheapest price to each city using at most i flights. Do k + 1 rounds, and in each round read from the previous prices and write into a copy.",
+        "complexity": {
+          "time": "O((k + 1) * flights)",
+          "space": "O(n)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "n": 3,
+              "flights": [
+                [
+                  0,
+                  1,
+                  100
+                ],
+                [
+                  1,
+                  2,
+                  100
+                ],
+                [
+                  0,
+                  2,
+                  500
+                ]
+              ],
+              "src": 0,
+              "dst": 2,
+              "k": 1
+            },
+            "expected": 200
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "n": 3,
+              "flights": [
+                [
+                  0,
+                  1,
+                  100
+                ],
+                [
+                  1,
+                  2,
+                  100
+                ],
+                [
+                  0,
+                  2,
+                  500
+                ]
+              ],
+              "src": 0,
+              "dst": 2,
+              "k": 0
+            },
+            "expected": 500
+          },
+          {
+            "id": "no-flights-at-all",
+            "input": {
+              "n": 2,
+              "flights": [],
+              "src": 0,
+              "dst": 1,
+              "k": 1
+            },
+            "expected": -1
+          }
+        ],
+        "replayCaseId": "no-flights-at-all"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2
+    },
+    {
+      "id": "lc-1584-min-cost-to-connect-all-points",
+      "order": 3,
+      "title": "Min Cost to Connect All Points",
+      "brief": "Return the smallest total cost of links such that you can get from any point to any other through them.",
+      "learningGoal": "Practice Advanced Graphs in O(n^2) time.",
+      "signature": "class Solution:\n    def minCostConnectPoints(self, points: List[List[int]]) -> int:",
+      "entrypoint": "Solution().minCostConnectPoints",
+      "starterCode": "class Solution:\n    def minCostConnectPoints(self, points: List[List[int]]) -> int:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 1584,
+        "slug": "min-cost-to-connect-all-points",
+        "title": "Min Cost to Connect All Points",
+        "difficulty": "Medium",
+        "statement": [
+          "You get points [x, y] on a grid. Linking two points costs the Manhattan distance between them, |x1 - x2| + |y1 - y2|. Return the smallest total cost of links such that you can get from any point to any other through them."
+        ],
+        "examples": [
+          {
+            "input": "points = [[0,0], [1,1], [3,0]]",
+            "output": "5"
+          },
+          {
+            "input": "points = [[4,4]]",
+            "output": "0"
+          }
+        ],
+        "constraints": [
+          "`1 <= len(points) <= 1000`",
+          "`-1_000_000 <= x, y <= 1_000_000`",
+          "all `points` are different"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "text": "This is a minimum spanning tree.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "Prim's method grows one connected group. For every point outside it, remember the cheapest link into the group, add the cheapest of those points, and update the rest. The usual mistake: linking each point to its own nearest neighbour, which can leave separate clusters that are never joined.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Time O(n^2), space O(n).",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "class Solution:\n    def minCostConnectPoints(self, points: List[List[int]]) -> int:\n        best = {(x, y): float(\"inf\") for x, y in points}\n        best[tuple(points[0])] = 0\n        total = 0\n        while best:\n            x, y = min(best, key=best.get)\n            total += best.pop((x, y))\n            for (a, b), cost in best.items():\n                d = abs(a - x) + abs(b - y)\n                if d < cost:\n                    best[a, b] = d\n        return total\n",
+        "explanation": "This is a minimum spanning tree. Prim's method grows one connected group. For every point outside it, remember the cheapest link into the group, add the cheapest of those points, and update the rest.",
+        "complexity": {
+          "time": "O(n^2)",
+          "space": "O(n)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ],
+                [
+                  3,
+                  0
+                ]
+              ]
+            },
+            "expected": 5
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "points": [
+                [
+                  4,
+                  4
+                ]
+              ]
+            },
+            "expected": 0
+          },
+          {
+            "id": "two-points-at-opposite-corners",
+            "input": {
+              "points": [
+                [
+                  -1000000,
+                  -1000000
+                ],
+                [
+                  1000000,
+                  1000000
+                ]
+              ]
+            },
+            "expected": 4000000
+          }
+        ],
+        "replayCaseId": "two-points-at-opposite-corners"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2
+    },
+    {
+      "id": "lc-332-reconstruct-itinerary",
+      "order": 4,
+      "title": "Reconstruct Itinerary",
+      "brief": "Return the airports in the order you visit them.",
+      "learningGoal": "Practice Advanced Graphs in O(E log E) time.",
+      "signature": "class Solution:\n    def findItinerary(self, tickets: List[List[str]]) -> List[str]:",
+      "entrypoint": "Solution().findItinerary",
+      "starterCode": "class Solution:\n    def findItinerary(self, tickets: List[List[str]]) -> List[str]:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 332,
+        "slug": "reconstruct-itinerary",
+        "title": "Reconstruct Itinerary",
+        "difficulty": "Hard",
+        "statement": [
+          "You get a pile of plane tickets, each a pair [from, to] of airport codes. The trip starts at \"JFK\" and uses every ticket exactly once. Return the airports in the order you visit them. If more than one order works, return the one that comes first alphabetically when compared airport by airport."
+        ],
+        "examples": [
+          {
+            "input": "tickets = [[\"MUC\", \"LHR\"], [\"JFK\", \"MUC\"], [\"SFO\", \"SJC\"], [\"LHR\", \"SFO\"]]",
+            "output": "[\"JFK\", \"MUC\", \"LHR\", \"SFO\", \"SJC\"]",
+            "explanation": "One possible route."
+          },
+          {
+            "input": "tickets = [[\"JFK\", \"SFO\"], [\"JFK\", \"ATL\"], [\"SFO\", \"ATL\"], [\"ATL\", \"JFK\"], [\"ATL\", \"SFO\"]]",
+            "output": "[\"JFK\", \"ATL\", \"JFK\", \"SFO\", \"ATL\", \"SFO\"]",
+            "explanation": "Pick the alphabetically first route."
+          }
+        ],
+        "constraints": [
+          "`1 <= len(tickets) <= 300`",
+          "airport codes are 3 uppercase English letters",
+          "from != to",
+          "at least one order uses all the `tickets`"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "text": "You need a path that uses every edge once (an Euler path).",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "Keep flying to the alphabetically smallest unused destination. When you get stuck, that airport belongs at the end of what is left, so write it down and step back. Reverse the written list at the end. The usual mistake: always taking the smallest destination and never stepping back, which strands you at a dead end. Plain backtracking is correct but can take exponential time.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Time O(E log E), space O(E).",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "from collections import defaultdict\n\nclass Solution:\n    def findItinerary(self, tickets: List[List[str]]) -> List[str]:\n        flights: defaultdict[str, list[str]] = defaultdict(list)\n        for src, dst in sorted(tickets, reverse=True):\n            flights[src].append(dst)      # smallest destination ends up last\n        stack, route = [\"JFK\"], []\n        while stack:\n            if flights[stack[-1]]:\n                stack.append(flights[stack[-1]].pop())\n            else:\n                route.append(stack.pop())\n        return route[::-1]\n",
+        "explanation": "You need a path that uses every edge once (an Euler path). Keep flying to the alphabetically smallest unused destination. When you get stuck, that airport belongs at the end of what is left, so write it down and step back. Reverse the written list at the end.",
+        "complexity": {
+          "time": "O(E log E)",
+          "space": "O(E)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "tickets": [
+                [
+                  "MUC",
+                  "LHR"
+                ],
+                [
+                  "JFK",
+                  "MUC"
+                ],
+                [
+                  "SFO",
+                  "SJC"
+                ],
+                [
+                  "LHR",
+                  "SFO"
+                ]
+              ]
+            },
+            "expected": [
+              "JFK",
+              "MUC",
+              "LHR",
+              "SFO",
+              "SJC"
+            ]
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "tickets": [
+                [
+                  "JFK",
+                  "SFO"
+                ],
+                [
+                  "JFK",
+                  "ATL"
+                ],
+                [
+                  "SFO",
+                  "ATL"
+                ],
+                [
+                  "ATL",
+                  "JFK"
+                ],
+                [
+                  "ATL",
+                  "SFO"
+                ]
+              ]
+            },
+            "expected": [
+              "JFK",
+              "ATL",
+              "JFK",
+              "SFO",
+              "ATL",
+              "SFO"
+            ]
+          },
+          {
+            "id": "one-ticket",
+            "input": {
+              "tickets": [
+                [
+                  "JFK",
+                  "AAA"
+                ]
+              ]
+            },
+            "expected": [
+              "JFK",
+              "AAA"
+            ]
+          }
+        ],
+        "replayCaseId": "one-ticket"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 60,
+        "gold": 25
+      },
+      "difficulty": 3
+    },
+    {
+      "id": "lc-778-swim-in-rising-water",
+      "order": 5,
+      "title": "Swim in Rising Water",
+      "brief": "Return the earliest time at which you can reach the bottom right cell.",
+      "learningGoal": "Practice Advanced Graphs in O(n^2 log n) time.",
+      "signature": "class Solution:\n    def swimInWater(self, grid: List[List[int]]) -> int:",
+      "entrypoint": "Solution().swimInWater",
+      "starterCode": "class Solution:\n    def swimInWater(self, grid: List[List[int]]) -> int:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 778,
+        "slug": "swim-in-rising-water",
+        "title": "Swim in Rising Water",
+        "difficulty": "Hard",
+        "statement": [
+          "You get an n by n grid where each cell holds the height of the ground there, and all heights are different. At time t the water level is t, and you may move between two cells that touch up, down, left or right if both heights are at most t. Moving takes no time. You start in the top left cell. Return the earliest time at which you can reach the bottom right cell."
+        ],
+        "examples": [
+          {
+            "input": "grid = [[0, 2], [1, 3]]",
+            "output": "3",
+            "explanation": "2 by 2."
+          }
+        ],
+        "constraints": [
+          "`1 <= n <= 50`",
+          "`0 <= grid[r][c] < n * n, all values different`"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "text": "The time for a route is its highest cell, and you want the route where that is lowest.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "Dijkstra's method with a heap does it: always expand the lowest cell on the border of what you have reached, and track the highest one taken. The usual mistake: adding the heights along the route, or only moving right and down.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Time O(n^2 log n), space O(n^2).",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "import heapq\n\nclass Solution:\n    def swimInWater(self, grid: List[List[int]]) -> int:\n        n = len(grid)\n        heap, seen, level = [(grid[0][0], 0, 0)], {(0, 0)}, 0\n        while heap:\n            height, r, c = heapq.heappop(heap)\n            level = max(level, height)\n            if r == c == n - 1:\n                break\n            for y, x in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):\n                if 0 <= y < n and 0 <= x < n and (y, x) not in seen:\n                    seen.add((y, x))\n                    heapq.heappush(heap, (grid[y][x], y, x))\n        return level\n",
+        "explanation": "The time for a route is its highest cell, and you want the route where that is lowest. Dijkstra's method with a heap does it: always expand the lowest cell on the border of what you have reached, and track the highest one taken.",
+        "complexity": {
+          "time": "O(n^2 log n)",
+          "space": "O(n^2)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "grid": [
+                [
+                  0,
+                  2
+                ],
+                [
+                  1,
+                  3
+                ]
+              ]
+            },
+            "expected": 3
+          },
+          {
+            "id": "one-cell",
+            "input": {
+              "grid": [
+                [
+                  0
+                ]
+              ]
+            },
+            "expected": 0
+          }
+        ],
+        "replayCaseId": "one-cell"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 60,
+        "gold": 25
+      },
+      "difficulty": 3
+    }
+  ]
+}

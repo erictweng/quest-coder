@@ -1,0 +1,427 @@
+{
+  "schemaVersion": "quest-pack.v0",
+  "id": "problems-binary-search",
+  "slug": "problems-binary-search",
+  "title": "Binary Search",
+  "status": "validated",
+  "problemSet": {
+    "category": "Binary Search"
+  },
+  "metadata": {
+    "displayName": "Binary Search problem set",
+    "shortDescription": "Binary Search interview problems from pylearn by Royce Kim (MIT). Not part of a region: find them on the Quests page.",
+    "difficulty": "medium",
+    "sourceInspiredBy": "LeetCode; statements, tests and hints from https://github.com/roycekim99/pylearn (MIT, (c) 2026 Royce Kim) at c8ed347",
+    "authors": [
+      "Royce Kim (pylearn)",
+      "Eric Weng",
+      "Hermes"
+    ],
+    "createdAt": "2026-12-26T00:00:00.000Z",
+    "updatedAt": "2026-12-26T00:00:00.000Z",
+    "category": "Binary Search",
+    "topic": "Binary Search"
+  },
+  "concepts": [
+    "binary_search"
+  ],
+  "runtime": {
+    "language": "python",
+    "signature": "class Solution:\n    def searchMatrix(self, matrix: List[List[int]], target: int) -> bool:",
+    "entrypoint": "Solution().searchMatrix",
+    "importsAllowed": [
+      "bisect",
+      "collections",
+      "functools",
+      "heapq",
+      "itertools",
+      "math",
+      "operator",
+      "string",
+      "typing"
+    ],
+    "timeLimitMs": 2000,
+    "timelineEventCap": 3000
+  },
+  "scene": {
+    "type": "array",
+    "renderer": "generic"
+  },
+  "rewards": {
+    "xp": {
+      "solutionAssistedMultiplier": 0.5
+    }
+  },
+  "quests": [
+    {
+      "id": "lc-74-search-a-2d-matrix",
+      "order": 1,
+      "title": "Search a 2D Matrix",
+      "brief": "Return True if `target` is in the grid, otherwise False.",
+      "learningGoal": "Practice Binary Search in O(log(rows * cols)) time.",
+      "signature": "class Solution:\n    def searchMatrix(self, matrix: List[List[int]], target: int) -> bool:",
+      "entrypoint": "Solution().searchMatrix",
+      "starterCode": "class Solution:\n    def searchMatrix(self, matrix: List[List[int]], target: int) -> bool:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 74,
+        "slug": "search-a-2d-matrix",
+        "title": "Search a 2D Matrix",
+        "difficulty": "Medium",
+        "statement": [
+          "You get a grid of integers. Each row is sorted from small to large, and the first number of each row is bigger than the last number of the row above it. Return True if `target` is in the grid, otherwise False. Aim for O(log(rows * columns)) time."
+        ],
+        "examples": [
+          {
+            "input": "matrix = [[1, 3], [6, 8]], target = 6",
+            "output": "True"
+          },
+          {
+            "input": "matrix = [[1, 3], [6, 8]], target = 4",
+            "output": "False"
+          }
+        ],
+        "constraints": [
+          "`1 <= len(matrix), len(matrix[i]) <= 100`",
+          "`-10_000 <= matrix[i][j], target <= 10_000`"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "text": "Read the rows one after another and you have one sorted list of rows * cols numbers.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "Binary search over positions 0 to rows * cols - 1, and turn a position into a cell with divmod(position, cols). The usual mistake: dividing by the number of rows when you need the number of columns. Square test grids hide this.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Time O(log(rows * cols)), space O(1).",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "class Solution:\n    def searchMatrix(self, matrix: List[List[int]], target: int) -> bool:\n        cols = len(matrix[0])\n        low, high = 0, len(matrix) * cols - 1\n        while low <= high:\n            mid = (low + high) // 2\n            row, col = divmod(mid, cols)\n            value = matrix[row][col]\n            if value == target:\n                return True\n            if value < target:\n                low = mid + 1\n            else:\n                high = mid - 1\n        return False\n",
+        "explanation": "Read the rows one after another and you have one sorted list of rows * cols numbers. Binary search over positions 0 to rows * cols - 1, and turn a position into a cell with divmod(position, cols).",
+        "complexity": {
+          "time": "O(log(rows * cols))",
+          "space": "O(1)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "matrix": [
+                [
+                  1,
+                  3
+                ],
+                [
+                  6,
+                  8
+                ]
+              ],
+              "target": 6
+            },
+            "expected": true
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "matrix": [
+                [
+                  1,
+                  3
+                ],
+                [
+                  6,
+                  8
+                ]
+              ],
+              "target": 4
+            },
+            "expected": false
+          },
+          {
+            "id": "one-cell-found",
+            "input": {
+              "matrix": [
+                [
+                  5
+                ]
+              ],
+              "target": 5
+            },
+            "expected": true
+          }
+        ],
+        "replayCaseId": "one-cell-found"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2
+    },
+    {
+      "id": "lc-875-koko-eating-bananas",
+      "order": 2,
+      "title": "Koko Eating Bananas",
+      "brief": "Return the smallest k that lets her eat every banana within h hours.",
+      "learningGoal": "Practice Binary Search in O(n log m) time.",
+      "signature": "class Solution:\n    def minEatingSpeed(self, piles: List[int], h: int) -> int:",
+      "entrypoint": "Solution().minEatingSpeed",
+      "starterCode": "class Solution:\n    def minEatingSpeed(self, piles: List[int], h: int) -> int:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 875,
+        "slug": "koko-eating-bananas",
+        "title": "Koko Eating Bananas",
+        "difficulty": "Medium",
+        "statement": [
+          "Koko has several piles of bananas, listed in `piles`, and `h` hours before the guards come back. She picks one whole-number speed k. Each hour she chooses one pile and eats up to k bananas from it. If the pile has fewer than k left, she finishes it and waits for the next hour. Return the smallest k that lets her eat every banana within h hours."
+        ],
+        "examples": [
+          {
+            "input": "piles = [4, 9], h = 5",
+            "output": "3"
+          },
+          {
+            "input": "piles = [4, 9], h = 2",
+            "output": "9"
+          }
+        ],
+        "constraints": [
+          "`1 <= len(piles) <= 10_000`",
+          "`len(piles) <= h <= 1_000_000_000`",
+          "`1 <= piles[i] <= 1_000_000_000`"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "text": "If a speed is fast enough, every higher speed is too.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "That lets you binary search the speed between 1 and the largest pile. The hours needed at speed k are the sum of each pile divided by k, rounded up. The usual mistake: trying speeds one by one from 1. Another one is dividing the total number of bananas by h, which ignores that each hour covers one pile.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Time O(n log m), where m is the largest pile, space O(1).",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "class Solution:\n    def minEatingSpeed(self, piles: List[int], h: int) -> int:\n        low, high = 1, max(piles)\n        while low < high:\n            speed = (low + high) // 2\n            if sum((pile + speed - 1) // speed for pile in piles) <= h:\n                high = speed\n            else:\n                low = speed + 1\n        return low\n",
+        "explanation": "If a speed is fast enough, every higher speed is too. That lets you binary search the speed between 1 and the largest pile. The hours needed at speed k are the sum of each pile divided by k, rounded up.",
+        "complexity": {
+          "time": "O(n log m), where m is the largest pile",
+          "space": "O(1)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "piles": [
+                4,
+                9
+              ],
+              "h": 5
+            },
+            "expected": 3
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "piles": [
+                4,
+                9
+              ],
+              "h": 2
+            },
+            "expected": 9
+          },
+          {
+            "id": "the-usual-four-piles",
+            "input": {
+              "piles": [
+                3,
+                6,
+                7,
+                11
+              ],
+              "h": 8
+            },
+            "expected": 4
+          }
+        ],
+        "replayCaseId": "the-usual-four-piles"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2
+    },
+    {
+      "id": "lc-4-median-of-two-sorted-arrays",
+      "order": 3,
+      "title": "Median of Two Sorted Arrays",
+      "brief": "Return the median of all their numbers taken together: the middle value, or the average of the two middle values when the total count is even.",
+      "learningGoal": "Practice Binary Search.",
+      "signature": "class Solution:\n    def findMedianSortedArrays(self, nums1: List[int], nums2: List[int]) -> float:",
+      "entrypoint": "Solution().findMedianSortedArrays",
+      "starterCode": "class Solution:\n    def findMedianSortedArrays(self, nums1: List[int], nums2: List[int]) -> float:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 4,
+        "slug": "median-of-two-sorted-arrays",
+        "title": "Median of Two Sorted Arrays",
+        "difficulty": "Hard",
+        "statement": [
+          "You get two lists, `nums1` and `nums2`, each sorted from small to large. Return the median of all their numbers taken together: the middle value, or the average of the two middle values when the total count is even. The goal is O(log(m + n)) time. These tests are too small to measure that, so check your own loop."
+        ],
+        "examples": [
+          {
+            "input": "nums1 = [1, 5], nums2 = [3]",
+            "output": "3.0"
+          },
+          {
+            "input": "nums1 = [1, 9], nums2 = [4, 6]",
+            "output": "5.0"
+          }
+        ],
+        "constraints": [
+          "`0 <= len(nums1), len(nums2) <= 1000`",
+          "`1 <= len(nums1) + len(nums2) <= 2000`",
+          "`-1_000_000 <= nums1[i], nums2[i] <= 1_000_000`"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "text": "Cut both lists so that the two left parts together hold half of the numbers.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "Binary search the cut in the shorter list. The cut in the other list follows from it. The cut is right when each left part ends at or below the start of the other right part. The median comes from the values at the cut. The usual mistake: searching the longer list, which can push the other cut out of range. Another one is forgetting empty sides, handled here with infinities.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Time O(log(min(m, n))), space O(1).",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "class Solution:\n    def findMedianSortedArrays(self, nums1: List[int], nums2: List[int]) -> float:\n        a, b = sorted((nums1, nums2), key=len)\n        total = len(a) + len(b)\n        half = (total + 1) // 2\n        low, high = 0, len(a)\n        while True:\n            i = (low + high) // 2\n            j = half - i\n            a_left = a[i - 1] if i else float(\"-inf\")\n            a_right = a[i] if i < len(a) else float(\"inf\")\n            b_left = b[j - 1] if j else float(\"-inf\")\n            b_right = b[j] if j < len(b) else float(\"inf\")\n            if a_left > b_right:\n                high = i - 1\n            elif b_left > a_right:\n                low = i + 1\n            elif total % 2:\n                return float(max(a_left, b_left))\n            else:\n                return (max(a_left, b_left) + min(a_right, b_right)) / 2\n",
+        "explanation": "Cut both lists so that the two left parts together hold half of the numbers. Binary search the cut in the shorter list. The cut in the other list follows from it. The cut is right when each left part ends at or below the start of the other right part. The median comes from the values at the cut.",
+        "complexity": {
+          "time": "O(log(min(m, n)))",
+          "space": "O(1)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "nums1": [
+                1,
+                5
+              ],
+              "nums2": [
+                3
+              ]
+            },
+            "expected": 3.0
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "nums1": [
+                1,
+                9
+              ],
+              "nums2": [
+                4,
+                6
+              ]
+            },
+            "expected": 5.0
+          },
+          {
+            "id": "even-total-lists-interleave",
+            "input": {
+              "nums1": [
+                1,
+                2
+              ],
+              "nums2": [
+                3,
+                4
+              ]
+            },
+            "expected": 2.5
+          }
+        ],
+        "replayCaseId": "even-total-lists-interleave"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 60,
+        "gold": 25
+      },
+      "difficulty": 3
+    }
+  ]
+}

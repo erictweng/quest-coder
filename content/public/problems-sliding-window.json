@@ -30,7 +30,17 @@
     "language": "python",
     "signature": "class Solution:\n    def maxProfit(self, prices: List[int]) -> int:",
     "entrypoint": "Solution().maxProfit",
-    "importsAllowed": [],
+    "importsAllowed": [
+      "bisect",
+      "collections",
+      "functools",
+      "heapq",
+      "itertools",
+      "math",
+      "operator",
+      "string",
+      "typing"
+    ],
     "timeLimitMs": 2000,
     "timelineEventCap": 3000
   },
@@ -49,7 +59,7 @@
       "order": 1,
       "title": "Best Time to Buy and Sell Stock",
       "brief": "Return the largest profit you can make.",
-      "learningGoal": "Practice sliding window in O(n) time.",
+      "learningGoal": "Practice Sliding Window in O(n) time.",
       "signature": "class Solution:\n    def maxProfit(self, prices: List[int]) -> int:",
       "entrypoint": "Solution().maxProfit",
       "starterCode": "class Solution:\n    def maxProfit(self, prices: List[int]) -> int:\n        pass\n",
@@ -154,7 +164,7 @@
       "order": 2,
       "title": "Longest Substring Without Repeating Characters",
       "brief": "Return the length of the longest piece of it, with the characters next to each other, in which no character appears twice.",
-      "learningGoal": "Practice sliding window in O(n) time.",
+      "learningGoal": "Practice Sliding Window in O(n) time.",
       "signature": "class Solution:\n    def lengthOfLongestSubstring(self, s: str) -> int:",
       "entrypoint": "Solution().lengthOfLongestSubstring",
       "starterCode": "class Solution:\n    def lengthOfLongestSubstring(self, s: str) -> int:\n        pass\n",
@@ -247,7 +257,7 @@
       "order": 3,
       "title": "Longest Repeating Character Replacement",
       "brief": "Return the longest run of one letter you can make by changing at most k letters.",
-      "learningGoal": "Practice sliding window in O(n) time.",
+      "learningGoal": "Practice Sliding Window in O(n) time.",
       "signature": "class Solution:\n    def characterReplacement(self, s: str, k: int) -> int:",
       "entrypoint": "Solution().characterReplacement",
       "starterCode": "class Solution:\n    def characterReplacement(self, s: str, k: int) -> int:\n        pass\n",
@@ -344,7 +354,7 @@
       "order": 4,
       "title": "Permutation in String",
       "brief": "Return True if some substring of `s2` (a run of characters next to each other) uses exactly the letters of `s1`, with the same counts, in any order.",
-      "learningGoal": "Practice sliding window in O(26 * n) time.",
+      "learningGoal": "Practice Sliding Window in O(26 * n) time.",
       "signature": "class Solution:\n    def checkInclusion(self, s1: str, s2: str) -> bool:",
       "entrypoint": "Solution().checkInclusion",
       "starterCode": "class Solution:\n    def checkInclusion(self, s1: str, s2: str) -> bool:\n        pass\n",
@@ -434,6 +444,230 @@
         "gold": 15
       },
       "difficulty": 2
+    },
+    {
+      "id": "lc-76-minimum-window-substring",
+      "order": 5,
+      "title": "Minimum Window Substring",
+      "brief": "Return the shortest piece of `s` that contains every character of `t`, counting repeats: if t has two \"a\", the piece needs at least two.",
+      "learningGoal": "Practice Sliding Window in O(len(s) + len(t)) time.",
+      "signature": "class Solution:\n    def minWindow(self, s: str, t: str) -> str:",
+      "entrypoint": "Solution().minWindow",
+      "starterCode": "class Solution:\n    def minWindow(self, s: str, t: str) -> str:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 76,
+        "slug": "minimum-window-substring",
+        "title": "Minimum Window Substring",
+        "difficulty": "Hard",
+        "statement": [
+          "You get two strings `s` and `t`. Return the shortest piece of `s` that contains every character of `t`, counting repeats: if t has two \"a\", the piece needs at least two. Return \"\" if no piece does. The tests only use inputs with one shortest answer."
+        ],
+        "examples": [
+          {
+            "input": "s = \"xxbyaxab\", t = \"ab\"",
+            "output": "\"ab\""
+          },
+          {
+            "input": "s = \"hello\", t = \"z\"",
+            "output": "\"\""
+          }
+        ],
+        "constraints": [
+          "`1 <= len(s), len(t) <= 100_000`",
+          "`s` and `t` hold uppercase and lowercase English letters"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "s": "xxbyaxab",
+              "t": "ab"
+            },
+            "expected": "ab"
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "s": "hello",
+              "t": "z"
+            },
+            "expected": ""
+          },
+          {
+            "id": "repeats-in-t-must-all-be-covered",
+            "input": {
+              "s": "abxxaca",
+              "t": "aa"
+            },
+            "expected": "aca"
+          }
+        ],
+        "replayCaseId": "repeats-in-t-must-all-be-covered"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 60,
+        "gold": 25
+      },
+      "difficulty": 3
+    },
+    {
+      "id": "lc-239-sliding-window-maximum",
+      "order": 6,
+      "title": "Sliding Window Maximum",
+      "brief": "Return a list with the largest value inside the window at each position.",
+      "learningGoal": "Practice Sliding Window in O(n) time.",
+      "signature": "class Solution:\n    def maxSlidingWindow(self, nums: List[int], k: int) -> List[int]:",
+      "entrypoint": "Solution().maxSlidingWindow",
+      "starterCode": "class Solution:\n    def maxSlidingWindow(self, nums: List[int], k: int) -> List[int]:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 239,
+        "slug": "sliding-window-maximum",
+        "title": "Sliding Window Maximum",
+        "difficulty": "Hard",
+        "statement": [
+          "You get a list of integers `nums` and a window size `k`. The window starts at the left edge and moves right one step at a time until it reaches the end. Return a list with the largest value inside the window at each position."
+        ],
+        "examples": [
+          {
+            "input": "nums = [4, 2, 5, 1, 0], k = 3",
+            "output": "[5, 5, 5]"
+          },
+          {
+            "input": "nums = [9, 8, 7], k = 2",
+            "output": "[9, 8]"
+          }
+        ],
+        "constraints": [
+          "`1 <= len(nums) <= 100_000`",
+          "`-10_000 <= nums[i] <= 10_000`",
+          "`1 <= k <= len(nums)`"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "nums": [
+                4,
+                2,
+                5,
+                1,
+                0
+              ],
+              "k": 3
+            },
+            "expected": [
+              5,
+              5,
+              5
+            ]
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "nums": [
+                9,
+                8,
+                7
+              ],
+              "k": 2
+            },
+            "expected": [
+              9,
+              8
+            ]
+          },
+          {
+            "id": "mixed-signs",
+            "input": {
+              "nums": [
+                1,
+                3,
+                -1,
+                -3,
+                5,
+                3,
+                6,
+                7
+              ],
+              "k": 3
+            },
+            "expected": [
+              3,
+              3,
+              5,
+              5,
+              6,
+              7
+            ]
+          }
+        ],
+        "replayCaseId": "mixed-signs"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 60,
+        "gold": 25
+      },
+      "difficulty": 3
     }
   ]
 }

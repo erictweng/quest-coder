@@ -1,0 +1,1037 @@
+{
+  "schemaVersion": "quest-pack.v0",
+  "id": "problems-greedy",
+  "slug": "problems-greedy",
+  "title": "Greedy",
+  "status": "validated",
+  "problemSet": {
+    "category": "Greedy"
+  },
+  "metadata": {
+    "displayName": "Greedy problem set",
+    "shortDescription": "Greedy interview problems from pylearn by Royce Kim (MIT). Not part of a region: find them on the Quests page.",
+    "difficulty": "medium",
+    "sourceInspiredBy": "LeetCode; statements, tests and hints from https://github.com/roycekim99/pylearn (MIT, (c) 2026 Royce Kim) at c8ed347",
+    "authors": [
+      "Royce Kim (pylearn)",
+      "Eric Weng",
+      "Hermes"
+    ],
+    "createdAt": "2026-12-26T00:00:00.000Z",
+    "updatedAt": "2026-12-26T00:00:00.000Z",
+    "category": "Greedy",
+    "topic": "Greedy"
+  },
+  "concepts": [
+    "greedy"
+  ],
+  "runtime": {
+    "language": "python",
+    "signature": "class Solution:\n    def jump(self, nums: List[int]) -> int:",
+    "entrypoint": "Solution().jump",
+    "importsAllowed": [
+      "bisect",
+      "collections",
+      "functools",
+      "heapq",
+      "itertools",
+      "math",
+      "operator",
+      "string",
+      "typing"
+    ],
+    "timeLimitMs": 2000,
+    "timelineEventCap": 3000
+  },
+  "scene": {
+    "type": "array",
+    "renderer": "generic"
+  },
+  "rewards": {
+    "xp": {
+      "solutionAssistedMultiplier": 0.5
+    }
+  },
+  "quests": [
+    {
+      "id": "lc-45-jump-game-ii",
+      "order": 1,
+      "title": "Jump Game II",
+      "brief": "Return the smallest number of jumps that gets you to the last index.",
+      "learningGoal": "Practice Greedy in O(n) time.",
+      "signature": "class Solution:\n    def jump(self, nums: List[int]) -> int:",
+      "entrypoint": "Solution().jump",
+      "starterCode": "class Solution:\n    def jump(self, nums: List[int]) -> int:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 45,
+        "slug": "jump-game-ii",
+        "title": "Jump Game II",
+        "difficulty": "Medium",
+        "statement": [
+          "You stand on index 0 of a list. From index i you may jump forward by any distance from 1 up to `nums[i]`. Return the smallest number of jumps that gets you to the last index. The input always allows you to get there."
+        ],
+        "examples": [
+          {
+            "input": "nums = [2, 4, 1, 1, 1]",
+            "output": "2",
+            "explanation": "0 to 1, then 1 to 4."
+          },
+          {
+            "input": "nums = [1, 1, 1]",
+            "output": "2"
+          }
+        ],
+        "constraints": [
+          "`1 <= len(nums) <= 10_000`",
+          "`0 <= nums[i] <= 1000`",
+          "the last index is always reachable"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "text": "Think in rounds.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "All positions you can reach with k jumps form one block. While scanning a block, note the farthest index any of its positions reaches. That is where the next block ends. The usual mistake: always jumping as far as possible, or to the biggest number in reach. What counts is the index plus its value.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Time O(n), space O(1).",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "class Solution:\n    def jump(self, nums: List[int]) -> int:\n        jumps = block_end = farthest = 0\n        for i in range(len(nums) - 1):\n            farthest = max(farthest, i + nums[i])\n            if i == block_end:\n                jumps += 1\n                block_end = farthest\n        return jumps\n",
+        "explanation": "Think in rounds. All positions you can reach with k jumps form one block. While scanning a block, note the farthest index any of its positions reaches. That is where the next block ends.",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(1)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "nums": [
+                2,
+                4,
+                1,
+                1,
+                1
+              ]
+            },
+            "expected": 2
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "nums": [
+                1,
+                1,
+                1
+              ]
+            },
+            "expected": 2
+          },
+          {
+            "id": "already-at-the-end",
+            "input": {
+              "nums": [
+                0
+              ]
+            },
+            "expected": 0
+          }
+        ],
+        "replayCaseId": "already-at-the-end"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2
+    },
+    {
+      "id": "lc-53-maximum-subarray",
+      "order": 2,
+      "title": "Maximum Subarray",
+      "brief": "Given a list of integers `nums`, find the run of one or more neighbouring elements with the largest sum, and return that sum.",
+      "learningGoal": "Practice Greedy in O(n) time.",
+      "signature": "class Solution:\n    def maxSubArray(self, nums: List[int]) -> int:",
+      "entrypoint": "Solution().maxSubArray",
+      "starterCode": "class Solution:\n    def maxSubArray(self, nums: List[int]) -> int:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 53,
+        "slug": "maximum-subarray",
+        "title": "Maximum Subarray",
+        "difficulty": "Medium",
+        "statement": [
+          "Given a list of integers `nums`, find the run of one or more neighbouring elements with the largest sum, and return that sum."
+        ],
+        "examples": [
+          {
+            "input": "nums = [-2, 1, -3, 4, -1, 2, 1, -5, 4]",
+            "output": "6",
+            "explanation": "4, -1, 2, 1."
+          },
+          {
+            "input": "nums = [5, 4, -1, 7, 8]",
+            "output": "23"
+          }
+        ],
+        "constraints": [
+          "`1 <= len(nums) <= 100_000`",
+          "`-10_000 <= nums[i] <= 10_000`"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "text": "Walk the list with the sum of the best run ending here.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "If the sum before this element is negative, drop it and start again at this element. The usual mistake: starting the best sum at 0. A list of only negative numbers then returns 0, which is not the sum of any run.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Time O(n), space O(1).",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "class Solution:\n    def maxSubArray(self, nums: List[int]) -> int:\n        best = here = nums[0]\n        for n in nums[1:]:\n            here = max(n, here + n)\n            best = max(best, here)\n        return best\n",
+        "explanation": "Walk the list with the sum of the best run ending here. If the sum before this element is negative, drop it and start again at this element.",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(1)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "nums": [
+                -2,
+                1,
+                -3,
+                4,
+                -1,
+                2,
+                1,
+                -5,
+                4
+              ]
+            },
+            "expected": 6
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "nums": [
+                5,
+                4,
+                -1,
+                7,
+                8
+              ]
+            },
+            "expected": 23
+          },
+          {
+            "id": "one-element",
+            "input": {
+              "nums": [
+                1
+              ]
+            },
+            "expected": 1
+          }
+        ],
+        "replayCaseId": "one-element"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2
+    },
+    {
+      "id": "lc-55-jump-game",
+      "order": 3,
+      "title": "Jump Game",
+      "brief": "Return True if you can reach the last position.",
+      "learningGoal": "Practice Greedy in O(n) time.",
+      "signature": "class Solution:\n    def canJump(self, nums: List[int]) -> bool:",
+      "entrypoint": "Solution().canJump",
+      "starterCode": "class Solution:\n    def canJump(self, nums: List[int]) -> bool:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 55,
+        "slug": "jump-game",
+        "title": "Jump Game",
+        "difficulty": "Medium",
+        "statement": [
+          "You stand on the first position of the list `nums`. The value `nums[i]` is the longest jump you can make from position i, and you may jump any shorter distance too. Return True if you can reach the last position."
+        ],
+        "examples": [
+          {
+            "input": "nums = [2, 3, 1, 1, 4]",
+            "output": "True"
+          },
+          {
+            "input": "nums = [3, 2, 1, 0, 4]",
+            "output": "False",
+            "explanation": "Every route ends on the 0."
+          }
+        ],
+        "constraints": [
+          "`1 <= len(nums) <= 10_000`",
+          "`0 <= nums[i] <= 100_000`"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "text": "Walk forward and keep the farthest position you can reach so far.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "If you arrive at a position beyond it, there is a gap you cannot cross. The usual mistake: always jumping as far as you can. A shorter jump may land on a much bigger number.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Time O(n), space O(1).",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "class Solution:\n    def canJump(self, nums: List[int]) -> bool:\n        reach = 0\n        for i, jump in enumerate(nums):\n            if i > reach:\n                return False\n            reach = max(reach, i + jump)\n        return True\n",
+        "explanation": "Walk forward and keep the farthest position you can reach so far. If you arrive at a position beyond it, there is a gap you cannot cross.",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(1)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "nums": [
+                2,
+                3,
+                1,
+                1,
+                4
+              ]
+            },
+            "expected": true
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "nums": [
+                3,
+                2,
+                1,
+                0,
+                4
+              ]
+            },
+            "expected": false
+          },
+          {
+            "id": "already-at-the-end",
+            "input": {
+              "nums": [
+                0
+              ]
+            },
+            "expected": true
+          }
+        ],
+        "replayCaseId": "already-at-the-end"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2
+    },
+    {
+      "id": "lc-134-gas-station",
+      "order": 4,
+      "title": "Gas Station",
+      "brief": "Return the index of the station where you can start and drive one full lap in the forward direction.",
+      "learningGoal": "Practice Greedy in O(n) time.",
+      "signature": "class Solution:\n    def canCompleteCircuit(self, gas: List[int], cost: List[int]) -> int:",
+      "entrypoint": "Solution().canCompleteCircuit",
+      "starterCode": "class Solution:\n    def canCompleteCircuit(self, gas: List[int], cost: List[int]) -> int:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 134,
+        "slug": "gas-station",
+        "title": "Gas Station",
+        "difficulty": "Medium",
+        "statement": [
+          "Gas stations stand on a circular road. Station i gives you `gas[i]` units of fuel, and driving from station i to the next one uses `cost[i]` units. Your tank starts empty and has no size limit. Return the index of the station where you can start and drive one full lap in the forward direction. Return -1 if no station works. When a start exists, there is only one."
+        ],
+        "examples": [
+          {
+            "input": "gas = [1, 5, 2], cost = [3, 2, 2]",
+            "output": "1"
+          },
+          {
+            "input": "gas = [2, 2], cost = [3, 2]",
+            "output": "-1"
+          }
+        ],
+        "constraints": [
+          "`1 <= len(gas) == len(cost) <= 100_000`",
+          "`0 <= gas[i], cost[i] <= 10_000`"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "text": "If the total fuel covers the total cost, a start exists.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "Walk once. Whenever the tank drops below zero, no station in the stretch you just drove can be the start, so begin again at the next one. The usual mistake: trying a full drive from every station, or picking the station with the largest single surplus.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Time O(n), space O(1).",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "class Solution:\n    def canCompleteCircuit(self, gas: List[int], cost: List[int]) -> int:\n        if sum(gas) < sum(cost):\n            return -1\n        start = tank = 0\n        for i, (g, c) in enumerate(zip(gas, cost)):\n            tank += g - c\n            if tank < 0:\n                start, tank = i + 1, 0\n        return start\n",
+        "explanation": "If the total fuel covers the total cost, a start exists. Walk once. Whenever the tank drops below zero, no station in the stretch you just drove can be the start, so begin again at the next one.",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(1)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "gas": [
+                1,
+                5,
+                2
+              ],
+              "cost": [
+                3,
+                2,
+                2
+              ]
+            },
+            "expected": 1
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "gas": [
+                2,
+                2
+              ],
+              "cost": [
+                3,
+                2
+              ]
+            },
+            "expected": -1
+          },
+          {
+            "id": "one-station-that-works",
+            "input": {
+              "gas": [
+                4
+              ],
+              "cost": [
+                4
+              ]
+            },
+            "expected": 0
+          }
+        ],
+        "replayCaseId": "one-station-that-works"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2
+    },
+    {
+      "id": "lc-678-valid-parenthesis-string",
+      "order": 5,
+      "title": "Valid Parenthesis String",
+      "brief": "Return True if `s`, with each `*` as (, ) or nothing, can be balanced.",
+      "learningGoal": "Practice Greedy in O(n) time.",
+      "signature": "class Solution:\n    def checkValidString(self, s: str) -> bool:",
+      "entrypoint": "Solution().checkValidString",
+      "starterCode": "class Solution:\n    def checkValidString(self, s: str) -> bool:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 678,
+        "slug": "valid-parenthesis-string",
+        "title": "Valid Parenthesis String",
+        "difficulty": "Medium",
+        "statement": [
+          "You get a string made of `(`, `)` and `*`. Each `*` can stand for `(`, for `)`, or for nothing. Decide whether some choice makes the brackets balanced: every `(` has a later `)` and every `)` has an earlier `(`. Return True or False."
+        ],
+        "examples": [
+          {
+            "input": "s = \"(*)\"",
+            "output": "True"
+          },
+          {
+            "input": "s = \"(**\"",
+            "output": "True",
+            "explanation": "One star closes, the other is empty."
+          },
+          {
+            "input": "s = \")*(\"",
+            "output": "False"
+          }
+        ],
+        "constraints": [
+          "`1 <= len(s) <= 100`",
+          "`s`[i] is \"(\", \")\" or \"*\""
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "text": "Track the lowest and highest number of open brackets that are possible.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "A star lowers the low and raises the high. If the high goes below zero you fail. Never let the low go below zero. The usual mistake: only comparing how many stars there are with how many brackets are unmatched, which ignores their order.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Time O(n), space O(1).",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "class Solution:\n    def checkValidString(self, s: str) -> bool:\n        low = high = 0\n        for ch in s:\n            low += 1 if ch == \"(\" else -1\n            high += -1 if ch == \")\" else 1\n            if high < 0:\n                return False\n            low = max(low, 0)\n        return low == 0\n",
+        "explanation": "Track the lowest and highest number of open brackets that are possible. A star lowers the low and raises the high. If the high goes below zero you fail. Never let the low go below zero.",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(1)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "s": "(*)"
+            },
+            "expected": true
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "s": "(**"
+            },
+            "expected": true
+          },
+          {
+            "id": "example-3",
+            "input": {
+              "s": ")*("
+            },
+            "expected": false
+          },
+          {
+            "id": "only-a-star",
+            "input": {
+              "s": "*"
+            },
+            "expected": true
+          }
+        ],
+        "replayCaseId": "only-a-star"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2
+    },
+    {
+      "id": "lc-763-partition-labels",
+      "order": 6,
+      "title": "Partition Labels",
+      "brief": "Cut `s` into as many pieces as possible so each letter is in one piece; return their lengths.",
+      "learningGoal": "Practice Greedy in O(n) time.",
+      "signature": "class Solution:\n    def partitionLabels(self, s: str) -> List[int]:",
+      "entrypoint": "Solution().partitionLabels",
+      "starterCode": "class Solution:\n    def partitionLabels(self, s: str) -> List[int]:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 763,
+        "slug": "partition-labels",
+        "title": "Partition Labels",
+        "difficulty": "Medium",
+        "statement": [
+          "You get a string. Cut it into as many pieces as possible so that each letter appears in only one piece. The pieces joined in order must give the original string back. Return the length of each piece, in order."
+        ],
+        "examples": [
+          {
+            "input": "s = \"abacdc\"",
+            "output": "[3, 3]",
+            "explanation": "\"aba\", \"cdc\"."
+          },
+          {
+            "input": "s = \"xyz\"",
+            "output": "[1, 1, 1]"
+          }
+        ],
+        "constraints": [
+          "`1 <= len(s) <= 500`",
+          "`s` contains only lowercase English letters"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "text": "Note the last position of every letter.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "While scanning, the current piece must reach at least the last position of each letter in it. When you get there, cut. The usual mistake: ending the piece at the last copy of its first letter, without checking the letters inside.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Time O(n), space O(1), since there are only 26 letters.",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "class Solution:\n    def partitionLabels(self, s: str) -> List[int]:\n        last = {ch: i for i, ch in enumerate(s)}\n        sizes, start, end = [], 0, 0\n        for i, ch in enumerate(s):\n            end = max(end, last[ch])\n            if i == end:\n                sizes.append(end - start + 1)\n                start = i + 1\n        return sizes\n",
+        "explanation": "Note the last position of every letter. While scanning, the current piece must reach at least the last position of each letter in it. When you get there, cut.",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(1), since there are only 26 letters"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "s": "abacdc"
+            },
+            "expected": [
+              3,
+              3
+            ]
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "s": "xyz"
+            },
+            "expected": [
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "id": "one-letter",
+            "input": {
+              "s": "q"
+            },
+            "expected": [
+              1
+            ]
+          }
+        ],
+        "replayCaseId": "one-letter"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2
+    },
+    {
+      "id": "lc-846-hand-of-straights",
+      "order": 7,
+      "title": "Hand of Straights",
+      "brief": "Return True if `hand` splits into runs of `groupSize` consecutive cards.",
+      "learningGoal": "Practice Greedy in O(n log n + n * group_size) time.",
+      "signature": "class Solution:\n    def isNStraightHand(self, hand: List[int], groupSize: int) -> bool:",
+      "entrypoint": "Solution().isNStraightHand",
+      "starterCode": "class Solution:\n    def isNStraightHand(self, hand: List[int], groupSize: int) -> bool:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 846,
+        "slug": "hand-of-straights",
+        "title": "Hand of Straights",
+        "difficulty": "Medium",
+        "statement": [
+          "You hold a hand of numbered cards. Decide whether you can arrange all of them into groups of exactly `groupSize` cards, where the values in each group are consecutive. Return True or False."
+        ],
+        "examples": [
+          {
+            "input": "hand = [5, 1, 3, 2, 4, 6], groupSize = 3",
+            "output": "True",
+            "explanation": "123 and 456."
+          },
+          {
+            "input": "hand = [1, 2, 4, 5], groupSize = 4",
+            "output": "False"
+          }
+        ],
+        "constraints": [
+          "`1 <= len(hand) <= 10_000`",
+          "`0 <= hand[i] <= 1_000_000_000`",
+          "`1 <= groupSize <= len(hand)`"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "text": "The smallest card left has to start a group.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "Count the cards, go through the values in order, and take that many groups out of the next `groupSize` values. The usual mistake: removing duplicates with a set, or starting a group from a card that is not the smallest one left.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Time O(n log n + n * groupSize), space O(n).",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "from collections import Counter\n\nclass Solution:\n    def isNStraightHand(self, hand: List[int], groupSize: int) -> bool:\n        group_size = groupSize\n        if len(hand) % group_size:\n            return False\n        left = Counter(hand)\n        for start in sorted(left):\n            groups = left[start]\n            if not groups:\n                continue\n            for card in range(start, start + group_size):\n                if left[card] < groups:\n                    return False\n                left[card] -= groups\n        return True\n",
+        "explanation": "The smallest card left has to start a group. Count the cards, go through the values in order, and take that many groups out of the next `groupSize` values.",
+        "complexity": {
+          "time": "O(n log n + n * group_size)",
+          "space": "O(n)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "hand": [
+                5,
+                1,
+                3,
+                2,
+                4,
+                6
+              ],
+              "groupSize": 3
+            },
+            "expected": true
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "hand": [
+                1,
+                2,
+                4,
+                5
+              ],
+              "groupSize": 4
+            },
+            "expected": false
+          },
+          {
+            "id": "groups-of-one",
+            "input": {
+              "hand": [
+                8,
+                8,
+                2
+              ],
+              "groupSize": 1
+            },
+            "expected": true
+          }
+        ],
+        "replayCaseId": "groups-of-one"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2
+    },
+    {
+      "id": "lc-1899-merge-triplets-to-form-target-triplet",
+      "order": 8,
+      "title": "Merge Triplets to Form Target Triplet",
+      "brief": "Return True if merging some triplets with max() can make `target`.",
+      "learningGoal": "Practice Greedy in O(n) time.",
+      "signature": "class Solution:\n    def mergeTriplets(self, triplets: List[List[int]], target: List[int]) -> bool:",
+      "entrypoint": "Solution().mergeTriplets",
+      "starterCode": "class Solution:\n    def mergeTriplets(self, triplets: List[List[int]], target: List[int]) -> bool:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 1899,
+        "slug": "merge-triplets-to-form-target-triplet",
+        "title": "Merge Triplets to Form Target Triplet",
+        "difficulty": "Medium",
+        "statement": [
+          "You get a list of triplets and a `target` triplet. One operation picks two different positions and replaces one of the two triplets with the larger value at each of the three places. You may do this any number of times, including zero. Decide whether `target` can end up in the list. Return True or False."
+        ],
+        "examples": [
+          {
+            "input": "triplets = [[2, 1, 1], [1, 3, 4]], target = [2, 3, 4]",
+            "output": "True"
+          },
+          {
+            "input": "triplets = [[2, 1, 5], [1, 3, 1]], target = [2, 3, 4]",
+            "output": "False"
+          }
+        ],
+        "constraints": [
+          "`1 <= len(triplets) <= 100_000`",
+          "each triplet and `target` have exactly 3 values",
+          "`1 <= every value <= 1000`"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "text": "A triplet with any value above the target can never be used.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "Merge all the others and see whether each of the three target values shows up. The usual mistake: taking the maximum of each column over every triplet, including ones that overshoot.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Time O(n), space O(1).",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "class Solution:\n    def mergeTriplets(self, triplets: List[List[int]], target: List[int]) -> bool:\n        found = set()\n        for triplet in triplets:\n            if all(v <= t for v, t in zip(triplet, target)):\n                found.update(i for i in range(3) if triplet[i] == target[i])\n        return len(found) == 3\n",
+        "explanation": "A triplet with any value above the target can never be used. Merge all the others and see whether each of the three target values shows up.",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(1)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "triplets": [
+                [
+                  2,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  3,
+                  4
+                ]
+              ],
+              "target": [
+                2,
+                3,
+                4
+              ]
+            },
+            "expected": true
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "triplets": [
+                [
+                  2,
+                  1,
+                  5
+                ],
+                [
+                  1,
+                  3,
+                  1
+                ]
+              ],
+              "target": [
+                2,
+                3,
+                4
+              ]
+            },
+            "expected": false
+          },
+          {
+            "id": "target-already-present",
+            "input": {
+              "triplets": [
+                [
+                  3,
+                  3,
+                  3
+                ]
+              ],
+              "target": [
+                3,
+                3,
+                3
+              ]
+            },
+            "expected": true
+          }
+        ],
+        "replayCaseId": "target-already-present"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2
+    }
+  ]
+}

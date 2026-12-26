@@ -1,0 +1,536 @@
+{
+  "schemaVersion": "quest-pack.v0",
+  "id": "problems-math-geometry",
+  "slug": "problems-math-geometry",
+  "title": "Math & Geometry",
+  "status": "validated",
+  "problemSet": {
+    "category": "Math & Geometry"
+  },
+  "metadata": {
+    "displayName": "Math & Geometry problem set",
+    "shortDescription": "Math & Geometry interview problems from pylearn by Royce Kim (MIT). Not part of a region: find them on the Quests page.",
+    "difficulty": "medium",
+    "sourceInspiredBy": "LeetCode; statements, tests and hints from https://github.com/roycekim99/pylearn (MIT, (c) 2026 Royce Kim) at c8ed347",
+    "authors": [
+      "Royce Kim (pylearn)",
+      "Eric Weng",
+      "Hermes"
+    ],
+    "createdAt": "2026-12-26T00:00:00.000Z",
+    "updatedAt": "2026-12-26T00:00:00.000Z",
+    "category": "Math & Geometry",
+    "topic": "Math & Geometry"
+  },
+  "concepts": [
+    "math",
+    "matrix"
+  ],
+  "runtime": {
+    "language": "python",
+    "signature": "class Solution:\n    def plusOne(self, digits: List[int]) -> List[int]:",
+    "entrypoint": "Solution().plusOne",
+    "importsAllowed": [
+      "bisect",
+      "collections",
+      "functools",
+      "heapq",
+      "itertools",
+      "math",
+      "operator",
+      "string",
+      "typing"
+    ],
+    "timeLimitMs": 2000,
+    "timelineEventCap": 3000
+  },
+  "scene": {
+    "type": "array",
+    "renderer": "generic"
+  },
+  "rewards": {
+    "xp": {
+      "solutionAssistedMultiplier": 0.5
+    }
+  },
+  "quests": [
+    {
+      "id": "lc-66-plus-one",
+      "order": 1,
+      "title": "Plus One",
+      "brief": "Add one to a large integer given as a list of digits.",
+      "learningGoal": "Practice Math & Geometry in O(n) time.",
+      "signature": "class Solution:\n    def plusOne(self, digits: List[int]) -> List[int]:",
+      "entrypoint": "Solution().plusOne",
+      "starterCode": "class Solution:\n    def plusOne(self, digits: List[int]) -> List[int]:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 66,
+        "slug": "plus-one",
+        "title": "Plus One",
+        "difficulty": "Easy",
+        "statement": [
+          "A large non-negative integer is given as a list of its digits, most significant first. Add one to it and return the digits of the result."
+        ],
+        "examples": [
+          {
+            "input": "digits = [4, 1, 7]",
+            "output": "[4, 1, 8]"
+          },
+          {
+            "input": "digits = [2, 9]",
+            "output": "[3, 0]"
+          }
+        ],
+        "constraints": [
+          "`1 <= len(digits) <= 100`",
+          "`0 <= digits[i] <= 9`",
+          "no leading zeros, except for the number 0 itself"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "digits": [
+                4,
+                1,
+                7
+              ]
+            },
+            "expected": [
+              4,
+              1,
+              8
+            ]
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "digits": [
+                2,
+                9
+              ]
+            },
+            "expected": [
+              3,
+              0
+            ]
+          },
+          {
+            "id": "zero",
+            "input": {
+              "digits": [
+                0
+              ]
+            },
+            "expected": [
+              1
+            ]
+          }
+        ],
+        "replayCaseId": "zero"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 25,
+        "gold": 10
+      },
+      "difficulty": 1
+    },
+    {
+      "id": "lc-202-happy-number",
+      "order": 2,
+      "title": "Happy Number",
+      "brief": "Return True if repeatedly summing the squares of the digits of `n` reaches 1.",
+      "learningGoal": "Practice Math & Geometry in O(log n) time.",
+      "signature": "class Solution:\n    def isHappy(self, n: int) -> bool:",
+      "entrypoint": "Solution().isHappy",
+      "starterCode": "class Solution:\n    def isHappy(self, n: int) -> bool:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 202,
+        "slug": "happy-number",
+        "title": "Happy Number",
+        "difficulty": "Easy",
+        "statement": [
+          "Take a positive integer and replace it with the sum of the squares of its digits. Keep doing that. The number is happy if you eventually reach 1. If it is not happy, the values start repeating and never reach 1. Return True or False."
+        ],
+        "examples": [
+          {
+            "input": "n = 13",
+            "output": "True",
+            "explanation": "13, 10, 1."
+          },
+          {
+            "input": "n = 4",
+            "output": "False",
+            "explanation": "4, 16, 37, ... and back to 4."
+          }
+        ],
+        "constraints": [
+          "`1 <= n <= 2**31 - 1`"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "n": 13
+            },
+            "expected": true
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "n": 4
+            },
+            "expected": false
+          },
+          {
+            "id": "one",
+            "input": {
+              "n": 1
+            },
+            "expected": true
+          }
+        ],
+        "replayCaseId": "one"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 25,
+        "gold": 10
+      },
+      "difficulty": 1
+    },
+    {
+      "id": "lc-43-multiply-strings",
+      "order": 3,
+      "title": "Multiply Strings",
+      "brief": "Multiply two non-negative integers given as strings and return the product as a string.",
+      "learningGoal": "Practice Math & Geometry in O(m * n) time.",
+      "signature": "class Solution:\n    def multiply(self, num1: str, num2: str) -> str:",
+      "entrypoint": "Solution().multiply",
+      "starterCode": "class Solution:\n    def multiply(self, num1: str, num2: str) -> str:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 43,
+        "slug": "multiply-strings",
+        "title": "Multiply Strings",
+        "difficulty": "Medium",
+        "statement": [
+          "Two non-negative integers are given as strings of digits. Return their product, also as a string. The point of the exercise is to do the multiplication yourself: do not turn a whole input string into an `int`."
+        ],
+        "examples": [
+          {
+            "input": "num1 = \"12\", num2 = \"11\"",
+            "output": "\"132\""
+          },
+          {
+            "input": "num1 = \"305\", num2 = \"0\"",
+            "output": "\"0\""
+          }
+        ],
+        "constraints": [
+          "`1 <= len(num1), len(num2) <= 200`",
+          "both contain only digits",
+          "neither has a leading zero, except the number \"0\" itself"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "num1": "12",
+              "num2": "11"
+            },
+            "expected": "132"
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "num1": "305",
+              "num2": "0"
+            },
+            "expected": "0"
+          },
+          {
+            "id": "zero-times-zero",
+            "input": {
+              "num1": "0",
+              "num2": "0"
+            },
+            "expected": "0"
+          }
+        ],
+        "replayCaseId": "zero-times-zero"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2
+    },
+    {
+      "id": "lc-54-spiral-matrix",
+      "order": 4,
+      "title": "Spiral Matrix",
+      "brief": "Return all numbers of the grid `matrix` in spiral order: start at the top left, go right along the top, down the right side, left along the bottom, up the left side, and continue inward until every cell has been visited once.",
+      "learningGoal": "Practice Math & Geometry in O(rows * columns * min(rows, columns)) time.",
+      "signature": "class Solution:\n    def spiralOrder(self, matrix: List[List[int]]) -> List[int]:",
+      "entrypoint": "Solution().spiralOrder",
+      "starterCode": "class Solution:\n    def spiralOrder(self, matrix: List[List[int]]) -> List[int]:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 54,
+        "slug": "spiral-matrix",
+        "title": "Spiral Matrix",
+        "difficulty": "Medium",
+        "statement": [
+          "Return all numbers of the grid `matrix` in spiral order: start at the top left, go right along the top, down the right side, left along the bottom, up the left side, and continue inward until every cell has been visited once."
+        ],
+        "examples": [
+          {
+            "input": "matrix = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]",
+            "output": "[1, 2, 3, 6, 9, 8, 7, 4, 5]",
+            "explanation": "Three by three."
+          },
+          {
+            "input": "matrix = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]]",
+            "output": "[1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]",
+            "explanation": "Wider than tall."
+          }
+        ],
+        "constraints": [
+          "`1 <= rows, columns <= 10`",
+          "`-100 <= matrix[i][j] <= 100`"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "matrix": [
+                [
+                  1,
+                  2,
+                  3
+                ],
+                [
+                  4,
+                  5,
+                  6
+                ],
+                [
+                  7,
+                  8,
+                  9
+                ]
+              ]
+            },
+            "expected": [
+              1,
+              2,
+              3,
+              6,
+              9,
+              8,
+              7,
+              4,
+              5
+            ]
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "matrix": [
+                [
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                [
+                  5,
+                  6,
+                  7,
+                  8
+                ],
+                [
+                  9,
+                  10,
+                  11,
+                  12
+                ]
+              ]
+            },
+            "expected": [
+              1,
+              2,
+              3,
+              4,
+              8,
+              12,
+              11,
+              10,
+              9,
+              5,
+              6,
+              7
+            ]
+          },
+          {
+            "id": "taller-than-wide",
+            "input": {
+              "matrix": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  3,
+                  4
+                ],
+                [
+                  5,
+                  6
+                ],
+                [
+                  7,
+                  8
+                ]
+              ]
+            },
+            "expected": [
+              1,
+              2,
+              4,
+              6,
+              8,
+              7,
+              5,
+              3
+            ]
+          }
+        ],
+        "replayCaseId": "taller-than-wide"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2
+    }
+  ]
+}

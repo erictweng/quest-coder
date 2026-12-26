@@ -34,7 +34,15 @@ export type QuestRow = {
  * Categories on the Quests page, in filter order. A row's category comes from its pack (`categoryOf`): a problem set's
  * `problemSet.category`, "Basics" for Tutorial Island, else the pack's `metadata.category` (named like LeetCode's lists).
  */
-export const CATEGORY_ORDER = ["Arrays & Hashing", "Two Pointers", "Sliding Window", "Stack", "1-D DP", "Graphs", "Binary Search", "Basics"] as const;
+/** The approved order (Arrays & Hashing, Two Pointers, 1-D DP, Graphs, Binary Search, Basics), with each newer
+ * category next to its closest one. Categories with no quests yet are left out of the filter. */
+export const CATEGORY_ORDER = [
+  "Arrays & Hashing", "Two Pointers", "Sliding Window", "Stack",
+  "1-D DP", "2-D DP",
+  "Graphs", "Advanced Graphs",
+  "Binary Search", "Tries", "Heap / Priority Queue", "Backtracking", "Greedy", "Intervals", "Math & Geometry", "Bit Manipulation",
+  "Basics",
+] as const;
 /** Older pack metadata spellings → the category's name on the Quests page. */
 const CATEGORY_ALIASES: Record<string, string> = { "1-DP": "1-D DP" };
 

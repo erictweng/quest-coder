@@ -21,6 +21,18 @@ import problemsGraphs from "../content/server/problems-graphs.json";
 import problemsTwoPointers from "../content/server/problems-two-pointers.json";
 import problemsSlidingWindow from "../content/server/problems-sliding-window.json";
 import problemsStack from "../content/server/problems-stack.json";
+import problemsBinarySearch from "../content/server/problems-binary-search.json";
+import problemsIntervals from "../content/server/problems-intervals.json";
+import problemsGreedy from "../content/server/problems-greedy.json";
+import problemsBitManipulation from "../content/server/problems-bit-manipulation.json";
+import problemsMathGeometry from "../content/server/problems-math-geometry.json";
+import problemsHeap from "../content/server/problems-heap.json";
+import problemsBacktracking from "../content/server/problems-backtracking.json";
+import problemsTries from "../content/server/problems-tries.json";
+import problems1dDp from "../content/server/problems-1d-dp.json";
+import problems2dDp from "../content/server/problems-2d-dp.json";
+import problemsGraphsPylearn from "../content/server/problems-graphs-pylearn.json";
+import problemsAdvancedGraphs from "../content/server/problems-advanced-graphs.json";
 import type { GradingContract } from "./grading";
 import { errandNumber, missingRequirements, registryProblems, requiredQuestIds, type HashburyPackLike } from "./hashbury-errands";
 import { hintsSeen, solutionSeen, type ServerOwnedProgress } from "./progress";
@@ -92,6 +104,18 @@ export type QuestChallenge = {
 /** Problem sets, server side (lib/public-packs.ts PROBLEM_SET_PACKS is the browser-safe list). */
 const PROBLEM_SET_PACKS: ProblemSetPack[] = [
   problemsTwoPointers as ProblemSetPack, problemsSlidingWindow as ProblemSetPack, problemsStack as ProblemSetPack, problemsGraphs as ProblemSetPack,
+  problemsBinarySearch as ProblemSetPack,
+  problemsIntervals as ProblemSetPack,
+  problemsGreedy as ProblemSetPack,
+  problemsBitManipulation as ProblemSetPack,
+  problemsMathGeometry as ProblemSetPack,
+  problemsHeap as ProblemSetPack,
+  problemsBacktracking as ProblemSetPack,
+  problemsTries as ProblemSetPack,
+  problems1dDp as ProblemSetPack,
+  problems2dDp as ProblemSetPack,
+  problemsGraphsPylearn as ProblemSetPack,
+  problemsAdvancedGraphs as ProblemSetPack,
 ];
 
 const SERVER_PACKS: QuestPack[] = [forestOfPatience, spunVault, royalJoust, pickyDragon, wobblesworth, masquerade, numerologyGoblin, hashburyBramble as QuestPack, hashburyFizzwick as QuestPack, hashburyPennywhistle as QuestPack, hashburyQuill as QuestPack, hashburyMarta as QuestPack, hashburyCoo as QuestPack, hashburyPepperpot as QuestPack, hashburyRosalind as QuestPack, hashburyNed as QuestPack];

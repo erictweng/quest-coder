@@ -1,0 +1,1313 @@
+{
+  "schemaVersion": "quest-pack.v0",
+  "id": "problems-2d-dp",
+  "slug": "problems-2d-dp",
+  "title": "2-D DP",
+  "status": "validated",
+  "problemSet": {
+    "category": "2-D DP"
+  },
+  "metadata": {
+    "displayName": "2-D DP problem set",
+    "shortDescription": "2-D DP interview problems from pylearn by Royce Kim (MIT). Not part of a region: find them on the Quests page.",
+    "difficulty": "medium",
+    "sourceInspiredBy": "LeetCode; statements, tests and hints from https://github.com/roycekim99/pylearn (MIT, (c) 2026 Royce Kim) at c8ed347",
+    "authors": [
+      "Royce Kim (pylearn)",
+      "Eric Weng",
+      "Hermes"
+    ],
+    "createdAt": "2026-12-26T00:00:00.000Z",
+    "updatedAt": "2026-12-26T00:00:00.000Z",
+    "category": "2-D DP",
+    "topic": "2-D DP"
+  },
+  "concepts": [
+    "dynamic_programming"
+  ],
+  "runtime": {
+    "language": "python",
+    "signature": "class Solution:\n    def uniquePaths(self, m: int, n: int) -> int:",
+    "entrypoint": "Solution().uniquePaths",
+    "importsAllowed": [
+      "bisect",
+      "collections",
+      "functools",
+      "heapq",
+      "itertools",
+      "math",
+      "operator",
+      "string",
+      "typing"
+    ],
+    "timeLimitMs": 2000,
+    "timelineEventCap": 3000
+  },
+  "scene": {
+    "type": "array",
+    "renderer": "generic"
+  },
+  "rewards": {
+    "xp": {
+      "solutionAssistedMultiplier": 0.5
+    }
+  },
+  "quests": [
+    {
+      "id": "lc-62-unique-paths",
+      "order": 1,
+      "title": "Unique Paths",
+      "brief": "Return how many different routes lead to the bottom right cell.",
+      "learningGoal": "Practice 2-D DP in O(m * n) time.",
+      "signature": "class Solution:\n    def uniquePaths(self, m: int, n: int) -> int:",
+      "entrypoint": "Solution().uniquePaths",
+      "starterCode": "class Solution:\n    def uniquePaths(self, m: int, n: int) -> int:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 62,
+        "slug": "unique-paths",
+        "title": "Unique Paths",
+        "difficulty": "Medium",
+        "statement": [
+          "A robot stands in the top left cell of a grid with `m` rows and `n` columns. Each move takes it one cell to the right or one cell down, and it never goes back. Return how many different routes lead to the bottom right cell."
+        ],
+        "examples": [
+          {
+            "input": "m = 3, n = 2",
+            "output": "3",
+            "explanation": "Right-down-down, down-right-down, down-down-right."
+          },
+          {
+            "input": "m = 3, n = 7",
+            "output": "28"
+          }
+        ],
+        "constraints": [
+          "`1 <= m, n <= 100`",
+          "the answer is at most 2 * 10**9"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "text": "You can only reach a cell from above or from the left, so its number of paths is the sum of those two.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "One row of numbers is enough, updated once for each grid row. The usual mistake: walking every path with recursion. The number of paths grows far too fast for that.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Time O(m * n), space O(n).",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "class Solution:\n    def uniquePaths(self, m: int, n: int) -> int:\n        row = [1] * n\n        for _ in range(m - 1):\n            for col in range(1, n):\n                row[col] += row[col - 1]\n        return row[-1]\n",
+        "explanation": "You can only reach a cell from above or from the left, so its number of paths is the sum of those two. One row of numbers is enough, updated once for each grid row.",
+        "complexity": {
+          "time": "O(m * n)",
+          "space": "O(n)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "m": 3,
+              "n": 2
+            },
+            "expected": 3
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "m": 3,
+              "n": 7
+            },
+            "expected": 28
+          },
+          {
+            "id": "rows-and-columns-swapped",
+            "input": {
+              "m": 7,
+              "n": 3
+            },
+            "expected": 28
+          }
+        ],
+        "replayCaseId": "rows-and-columns-swapped"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2
+    },
+    {
+      "id": "lc-72-edit-distance",
+      "order": 2,
+      "title": "Edit Distance",
+      "brief": "Return the smallest number of steps that turns `word1` into `word2`.",
+      "learningGoal": "Practice 2-D DP in O(m * n) time.",
+      "signature": "class Solution:\n    def minDistance(self, word1: str, word2: str) -> int:",
+      "entrypoint": "Solution().minDistance",
+      "starterCode": "class Solution:\n    def minDistance(self, word1: str, word2: str) -> int:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 72,
+        "slug": "edit-distance",
+        "title": "Edit Distance",
+        "difficulty": "Medium",
+        "statement": [
+          "You get two words. In one step you may insert one character, delete one character, or replace one character with another. Return the smallest number of steps that turns `word1` into `word2`."
+        ],
+        "examples": [
+          {
+            "input": "word1 = \"cat\", word2 = \"cart\"",
+            "output": "1",
+            "explanation": "Insert r."
+          },
+          {
+            "input": "word1 = \"flaw\", word2 = \"lawn\"",
+            "output": "2",
+            "explanation": "Delete f, insert n."
+          }
+        ],
+        "constraints": [
+          "`0 <= len(word1), len(word2) <= 500`",
+          "both contain only lowercase English letters"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "text": "Compare prefixes.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "If the last letters match, no step is needed. If not, take the cheapest of replace, delete or insert and add one. Keep one row of the table at a time. The usual mistake: comparing the words position by position. One insert at the front shifts every later letter.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Time O(m * n), space O(n).",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "class Solution:\n    def minDistance(self, word1: str, word2: str) -> int:\n        row = list(range(len(word2) + 1))\n        for i, a in enumerate(word1, 1):\n            diagonal, row[0] = row[0], i\n            for j, b in enumerate(word2, 1):\n                best = diagonal if a == b else 1 + min(diagonal, row[j], row[j - 1])\n                diagonal, row[j] = row[j], best\n        return row[-1]\n",
+        "explanation": "Compare prefixes. If the last letters match, no step is needed. If not, take the cheapest of replace, delete or insert and add one. Keep one row of the table at a time.",
+        "complexity": {
+          "time": "O(m * n)",
+          "space": "O(n)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "word1": "cat",
+              "word2": "cart"
+            },
+            "expected": 1
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "word1": "flaw",
+              "word2": "lawn"
+            },
+            "expected": 2
+          },
+          {
+            "id": "both-empty",
+            "input": {
+              "word1": "",
+              "word2": ""
+            },
+            "expected": 0
+          }
+        ],
+        "replayCaseId": "both-empty"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2
+    },
+    {
+      "id": "lc-97-interleaving-string",
+      "order": 3,
+      "title": "Interleaving String",
+      "brief": "Return True if `s3` interleaves `s1` and `s2`, keeping each one's order.",
+      "learningGoal": "Practice 2-D DP in O(m * n) time.",
+      "signature": "class Solution:\n    def isInterleave(self, s1: str, s2: str, s3: str) -> bool:",
+      "entrypoint": "Solution().isInterleave",
+      "starterCode": "class Solution:\n    def isInterleave(self, s1: str, s2: str, s3: str) -> bool:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 97,
+        "slug": "interleaving-string",
+        "title": "Interleaving String",
+        "difficulty": "Medium",
+        "statement": [
+          "You get three strings. Decide whether `s3` can be built by merging `s1` and `s2`: you repeatedly take the next unused character from either one, until both are used up. The characters of each string keep their own order. Return True or False."
+        ],
+        "examples": [
+          {
+            "input": "s1 = \"abc\", s2 = \"xy\", s3 = \"axbyc\"",
+            "output": "True"
+          },
+          {
+            "input": "s1 = \"abc\", s2 = \"xy\", s3 = \"acbxy\"",
+            "output": "False"
+          }
+        ],
+        "constraints": [
+          "`0 <= len(s1), len(s2) <= 100`",
+          "`0 <= len(s3) <= 200`",
+          "all three contain only lowercase English letters"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "text": "After using i characters of s1 and j of s2 you have built i + j characters of s3.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "Mark which (i, j) pairs can be reached, one row at a time. The usual mistake: walking with two pointers and always preferring s1. When both strings offer the same letter you have to keep both options.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Time O(m * n), space O(n).",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "class Solution:\n    def isInterleave(self, s1: str, s2: str, s3: str) -> bool:\n        if len(s1) + len(s2) != len(s3):\n            return False\n        row = [False] * (len(s2) + 1)\n        for i in range(len(s1) + 1):\n            for j in range(len(s2) + 1):\n                if i == 0 and j == 0:\n                    row[j] = True\n                    continue\n                from_s1 = i > 0 and row[j] and s1[i - 1] == s3[i + j - 1]\n                from_s2 = j > 0 and row[j - 1] and s2[j - 1] == s3[i + j - 1]\n                row[j] = from_s1 or from_s2\n        return row[-1]\n",
+        "explanation": "After using i characters of s1 and j of s2 you have built i + j characters of s3. Mark which (i, j) pairs can be reached, one row at a time.",
+        "complexity": {
+          "time": "O(m * n)",
+          "space": "O(n)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "s1": "abc",
+              "s2": "xy",
+              "s3": "axbyc"
+            },
+            "expected": true
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "s1": "abc",
+              "s2": "xy",
+              "s3": "acbxy"
+            },
+            "expected": false
+          },
+          {
+            "id": "all-empty",
+            "input": {
+              "s1": "",
+              "s2": "",
+              "s3": ""
+            },
+            "expected": true
+          }
+        ],
+        "replayCaseId": "all-empty"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2
+    },
+    {
+      "id": "lc-309-best-time-to-buy-and-sell-stock-with-cooldown",
+      "order": 4,
+      "title": "Best Time to Buy and Sell Stock with Cooldown",
+      "brief": "Return the largest total profit.",
+      "learningGoal": "Practice 2-D DP in O(n) time.",
+      "signature": "class Solution:\n    def maxProfit(self, prices: List[int]) -> int:",
+      "entrypoint": "Solution().maxProfit",
+      "starterCode": "class Solution:\n    def maxProfit(self, prices: List[int]) -> int:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 309,
+        "slug": "best-time-to-buy-and-sell-stock-with-cooldown",
+        "title": "Best Time to Buy and Sell Stock with Cooldown",
+        "difficulty": "Medium",
+        "statement": [
+          "`prices[i]` is the price of one share on day i. You may buy and sell as many times as you like, holding at most one share at a time. After you sell, you must wait one whole day before you may buy again. Return the largest total profit."
+        ],
+        "examples": [
+          {
+            "input": "prices = [1, 3, 5, 0, 4]",
+            "output": "6",
+            "explanation": "Buy 1, sell 3, rest, buy 0, sell 4."
+          },
+          {
+            "input": "prices = [5, 4, 3]",
+            "output": "0",
+            "explanation": "Never buy."
+          }
+        ],
+        "constraints": [
+          "`1 <= len(prices) <= 5000`",
+          "`0 <= prices[i] <= 1000`"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "text": "At the end of a day you are in one of three states: holding a share, just sold, or free to buy.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "Each state's best money comes from the previous day's states. The usual mistake: adding up every rise in price, which ignores the day of rest after a sale.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Time O(n), space O(1).",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "class Solution:\n    def maxProfit(self, prices: List[int]) -> int:\n        holding, sold, free = float(\"-inf\"), float(\"-inf\"), 0\n        for p in prices:\n            holding, sold, free = max(holding, free - p), holding + p, max(free, sold)\n        return max(sold, free)\n",
+        "explanation": "At the end of a day you are in one of three states: holding a share, just sold, or free to buy. Each state's best money comes from the previous day's states.",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(1)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "prices": [
+                1,
+                3,
+                5,
+                0,
+                4
+              ]
+            },
+            "expected": 6
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "prices": [
+                5,
+                4,
+                3
+              ]
+            },
+            "expected": 0
+          },
+          {
+            "id": "one-day",
+            "input": {
+              "prices": [
+                9
+              ]
+            },
+            "expected": 0
+          }
+        ],
+        "replayCaseId": "one-day"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2
+    },
+    {
+      "id": "lc-494-target-sum",
+      "order": 5,
+      "title": "Target Sum",
+      "brief": "Return how many different ways of choosing the signs give `target`.",
+      "learningGoal": "Practice 2-D DP in O(n * total) time.",
+      "signature": "class Solution:\n    def findTargetSumWays(self, nums: List[int], target: int) -> int:",
+      "entrypoint": "Solution().findTargetSumWays",
+      "starterCode": "class Solution:\n    def findTargetSumWays(self, nums: List[int], target: int) -> int:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 494,
+        "slug": "target-sum",
+        "title": "Target Sum",
+        "difficulty": "Medium",
+        "statement": [
+          "You get a list of non-negative integers and a `target`. Put a `+` or a `-` in front of every number and add them up. Return how many different ways of choosing the signs give `target`. Signs on different positions count as different ways, even when the numbers are equal."
+        ],
+        "examples": [
+          {
+            "input": "nums = [2, 2, 2], target = 2",
+            "output": "3"
+          },
+          {
+            "input": "nums = [5], target = 3",
+            "output": "0"
+          }
+        ],
+        "constraints": [
+          "`1 <= len(nums) <= 20`",
+          "`0 <= nums[i] <= 1000`",
+          "`0 <= sum(nums) <= 1000`",
+          "`-1000 <= target <= 1000`"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "text": "Keep a dict that maps each running total to the number of ways to get it.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "Each new number moves every total up and down. The usual mistake: keeping a set of totals, which loses how many ways reach each one. Another is treating +0 and -0 as a single choice.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Time O(n * total), space O(total).",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "from collections import Counter\n\nclass Solution:\n    def findTargetSumWays(self, nums: List[int], target: int) -> int:\n        ways = Counter({0: 1})\n        for n in nums:\n            step = Counter()\n            for total, count in ways.items():\n                step[total + n] += count\n                step[total - n] += count\n            ways = step\n        return ways[target]\n",
+        "explanation": "Keep a dict that maps each running total to the number of ways to get it. Each new number moves every total up and down.",
+        "complexity": {
+          "time": "O(n * total)",
+          "space": "O(total)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "nums": [
+                2,
+                2,
+                2
+              ],
+              "target": 2
+            },
+            "expected": 3
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "nums": [
+                5
+              ],
+              "target": 3
+            },
+            "expected": 0
+          },
+          {
+            "id": "negative-target",
+            "input": {
+              "nums": [
+                4
+              ],
+              "target": -4
+            },
+            "expected": 1
+          }
+        ],
+        "replayCaseId": "negative-target"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2
+    },
+    {
+      "id": "lc-518-coin-change-ii",
+      "order": 6,
+      "title": "Coin Change II",
+      "brief": "Return how many different combinations of coins add up to `amount`.",
+      "learningGoal": "Practice 2-D DP in O(len(coins) * amount) time.",
+      "signature": "class Solution:\n    def change(self, amount: int, coins: List[int]) -> int:",
+      "entrypoint": "Solution().change",
+      "starterCode": "class Solution:\n    def change(self, amount: int, coins: List[int]) -> int:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 518,
+        "slug": "coin-change-ii",
+        "title": "Coin Change II",
+        "difficulty": "Medium",
+        "statement": [
+          "You get a target `amount` and a list of different coin values. You have as many coins of each value as you want. Return how many different combinations of coins add up to `amount`. Order does not matter: 1+2 and 2+1 are one combination. There is one way to make 0 (use no coins). The answer fits in a signed 32-bit integer."
+        ],
+        "examples": [
+          {
+            "input": "amount = 4, coins = [1, 2, 3]",
+            "output": "4",
+            "explanation": "1111, 112, 22, 13."
+          },
+          {
+            "input": "amount = 7, coins = [2, 4]",
+            "output": "0"
+          }
+        ],
+        "constraints": [
+          "`1 <= len(coins) <= 300`",
+          "`1 <= coins[i] <= 5000, all values different`",
+          "`0 <= amount <= 5000`"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "text": "`ways[a]` is the number of combinations that make amount a.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "Take one coin value at a time and add `ways[a - coin]` into `ways[a]`. The usual mistake: looping over amounts on the outside and coins on the inside. That counts 1+2 and 2+1 separately.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Time O(len(coins) * amount), space O(amount).",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "class Solution:\n    def change(self, amount: int, coins: List[int]) -> int:\n        ways = [1] + [0] * amount\n        for coin in coins:\n            for a in range(coin, amount + 1):\n                ways[a] += ways[a - coin]\n        return ways[amount]\n",
+        "explanation": "`ways[a]` is the number of combinations that make amount a. Take one coin value at a time and add `ways[a - coin]` into `ways[a]`.",
+        "complexity": {
+          "time": "O(len(coins) * amount)",
+          "space": "O(amount)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "amount": 4,
+              "coins": [
+                1,
+                2,
+                3
+              ]
+            },
+            "expected": 4
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "amount": 7,
+              "coins": [
+                2,
+                4
+              ]
+            },
+            "expected": 0
+          },
+          {
+            "id": "amount-zero",
+            "input": {
+              "amount": 0,
+              "coins": [
+                5
+              ]
+            },
+            "expected": 1
+          }
+        ],
+        "replayCaseId": "amount-zero"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2
+    },
+    {
+      "id": "lc-1143-longest-common-subsequence",
+      "order": 7,
+      "title": "Longest Common Subsequence",
+      "brief": "Return the length of the longest common subsequence of `text1` and `text2`.",
+      "learningGoal": "Practice 2-D DP in O(len1 * len2) time.",
+      "signature": "class Solution:\n    def longestCommonSubsequence(self, text1: str, text2: str) -> int:",
+      "entrypoint": "Solution().longestCommonSubsequence",
+      "starterCode": "class Solution:\n    def longestCommonSubsequence(self, text1: str, text2: str) -> int:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 1143,
+        "slug": "longest-common-subsequence",
+        "title": "Longest Common Subsequence",
+        "difficulty": "Medium",
+        "statement": [
+          "A subsequence of a string is what is left after you delete some characters (possibly none) without reordering the rest. Given `text1` and `text2`, return the length of the longest string that is a subsequence of both. Return 0 if they share nothing."
+        ],
+        "examples": [
+          {
+            "input": "text1 = \"abcde\", text2 = \"ace\"",
+            "output": "3",
+            "explanation": "\"ace\"."
+          },
+          {
+            "input": "text1 = \"abc\", text2 = \"def\"",
+            "output": "0"
+          }
+        ],
+        "constraints": [
+          "`1 <= len(text1), len(text2) <= 1000`",
+          "both contain only lowercase English letters"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "text": "Fill a table where cell (i, j) is the answer for the first i letters of one string and the first j of the other.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "If the two letters match, add 1 to the cell up and to the left. If not, take the larger of the cell above and the cell to the left. You only need the previous row. The usual mistake: matching greedily, taking the first partner you find for each letter. That can use up the rest of the other string too early.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Time O(len1 * len2), space O(len2).",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "class Solution:\n    def longestCommonSubsequence(self, text1: str, text2: str) -> int:\n        previous = [0] * (len(text2) + 1)\n        for a in text1:\n            current = [0]\n            for j, b in enumerate(text2):\n                current.append(previous[j] + 1 if a == b else max(previous[j + 1], current[j]))\n            previous = current\n        return previous[-1]\n",
+        "explanation": "Fill a table where cell (i, j) is the answer for the first i letters of one string and the first j of the other. If the two letters match, add 1 to the cell up and to the left. If not, take the larger of the cell above and the cell to the left. You only need the previous row.",
+        "complexity": {
+          "time": "O(len1 * len2)",
+          "space": "O(len2)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "text1": "abcde",
+              "text2": "ace"
+            },
+            "expected": 3
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "text1": "abc",
+              "text2": "def"
+            },
+            "expected": 0
+          },
+          {
+            "id": "one-character-each",
+            "input": {
+              "text1": "a",
+              "text2": "a"
+            },
+            "expected": 1
+          }
+        ],
+        "replayCaseId": "one-character-each"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2
+    },
+    {
+      "id": "lc-10-regular-expression-matching",
+      "order": 8,
+      "title": "Regular Expression Matching",
+      "brief": "Return True if pattern `p`, with `.` and `*`, matches all of `s`.",
+      "learningGoal": "Practice 2-D DP in O(len(s) * len(p)) time.",
+      "signature": "class Solution:\n    def isMatch(self, s: str, p: str) -> bool:",
+      "entrypoint": "Solution().isMatch",
+      "starterCode": "class Solution:\n    def isMatch(self, s: str, p: str) -> bool:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 10,
+        "slug": "regular-expression-matching",
+        "title": "Regular Expression Matching",
+        "difficulty": "Hard",
+        "statement": [
+          "Write a small pattern matcher. In the pattern `p`, a `.` matches any one character, and `x*` matches zero or more copies of the element x just before the star (x may be `.`). The pattern has to match the whole of `s`, not only a part. Return True or False. Do not use the `re` module."
+        ],
+        "examples": [
+          {
+            "input": "s = \"aaa\", p = \"a*\"",
+            "output": "True"
+          },
+          {
+            "input": "s = \"abc\", p = \"a.c\"",
+            "output": "True"
+          },
+          {
+            "input": "s = \"abc\", p = \"ab\"",
+            "output": "False"
+          }
+        ],
+        "constraints": [
+          "`1 <= len(s) <= 20`",
+          "`1 <= len(p) <= 20`",
+          "`s` has only lowercase English letters",
+          "`p` has only lowercase letters, \".\" and \"*\"",
+          "every \"*\" has a letter or \".\" before it"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "text": "`match(i, j)` asks whether s from i matches p from j.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "With a star ahead you either skip the pair, or use it on one character and stay on the same pair. Cache the answers. The usual mistake: letting a star take as many characters as it can and never giving any back.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Time O(len(s) * len(p)), space O(len(s) * len(p)).",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "from functools import cache\n\nclass Solution:\n    def isMatch(self, s: str, p: str) -> bool:\n        @cache\n        def match(i: int, j: int) -> bool:\n            if j == len(p):\n                return i == len(s)\n            first = i < len(s) and p[j] in (s[i], \".\")\n            if p[j + 1:j + 2] == \"*\":\n                return match(i, j + 2) or (first and match(i + 1, j))\n            return first and match(i + 1, j + 1)\n\n        return match(0, 0)\n",
+        "explanation": "`match(i, j)` asks whether s from i matches p from j. With a star ahead you either skip the pair, or use it on one character and stay on the same pair. Cache the answers.",
+        "complexity": {
+          "time": "O(len(s) * len(p))",
+          "space": "O(len(s) * len(p))"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "s": "aaa",
+              "p": "a*"
+            },
+            "expected": true
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "s": "abc",
+              "p": "a.c"
+            },
+            "expected": true
+          },
+          {
+            "id": "example-3",
+            "input": {
+              "s": "abc",
+              "p": "ab"
+            },
+            "expected": false
+          },
+          {
+            "id": "star-can-mean-zero-copies",
+            "input": {
+              "s": "b",
+              "p": "a*b"
+            },
+            "expected": true
+          }
+        ],
+        "replayCaseId": "star-can-mean-zero-copies"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 60,
+        "gold": 25
+      },
+      "difficulty": 3
+    },
+    {
+      "id": "lc-115-distinct-subsequences",
+      "order": 9,
+      "title": "Distinct Subsequences",
+      "brief": "Return how many different ways you can delete characters from `s` so that exactly `t` is left.",
+      "learningGoal": "Practice 2-D DP in O(len(s) * len(t)) time.",
+      "signature": "class Solution:\n    def numDistinct(self, s: str, t: str) -> int:",
+      "entrypoint": "Solution().numDistinct",
+      "starterCode": "class Solution:\n    def numDistinct(self, s: str, t: str) -> int:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 115,
+        "slug": "distinct-subsequences",
+        "title": "Distinct Subsequences",
+        "difficulty": "Hard",
+        "statement": [
+          "You get two strings `s` and `t`. A subsequence of `s` is what is left after you delete any number of characters without reordering the rest. Return how many different ways you can delete characters from `s` so that exactly `t` is left. Two ways are different when they keep different positions. The answer fits in a signed 32-bit integer."
+        ],
+        "examples": [
+          {
+            "input": "s = \"baaa\", t = \"baa\"",
+            "output": "3"
+          },
+          {
+            "input": "s = \"abc\", t = \"abd\"",
+            "output": "0"
+          }
+        ],
+        "constraints": [
+          "`1 <= len(s), len(t) <= 1000`",
+          "both contain only English letters"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "text": "`ways[j]` counts how often the first j letters of t appear in the part of s read so far.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "A new letter of s extends every shorter match that needs it. The usual mistake: updating `ways` from left to right, which lets one letter of s be used twice. Go from right to left.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Time O(len(s) * len(t)), space O(len(t)).",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "class Solution:\n    def numDistinct(self, s: str, t: str) -> int:\n        ways = [1] + [0] * len(t)\n        for ch in s:\n            for j in range(len(t), 0, -1):\n                if t[j - 1] == ch:\n                    ways[j] += ways[j - 1]\n        return ways[-1]\n",
+        "explanation": "`ways[j]` counts how often the first j letters of t appear in the part of s read so far. A new letter of s extends every shorter match that needs it.",
+        "complexity": {
+          "time": "O(len(s) * len(t))",
+          "space": "O(len(t))"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "s": "baaa",
+              "t": "baa"
+            },
+            "expected": 3
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "s": "abc",
+              "t": "abd"
+            },
+            "expected": 0
+          },
+          {
+            "id": "same-string",
+            "input": {
+              "s": "python",
+              "t": "python"
+            },
+            "expected": 1
+          }
+        ],
+        "replayCaseId": "same-string"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 60,
+        "gold": 25
+      },
+      "difficulty": 3
+    },
+    {
+      "id": "lc-312-burst-balloons",
+      "order": 10,
+      "title": "Burst Balloons",
+      "brief": "Return the most coins you can collect by bursting every balloon.",
+      "learningGoal": "Practice 2-D DP in O(n^3) time.",
+      "signature": "class Solution:\n    def maxCoins(self, nums: List[int]) -> int:",
+      "entrypoint": "Solution().maxCoins",
+      "starterCode": "class Solution:\n    def maxCoins(self, nums: List[int]) -> int:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 312,
+        "slug": "burst-balloons",
+        "title": "Burst Balloons",
+        "difficulty": "Hard",
+        "statement": [
+          "Balloons stand in a row and balloon i has the number `nums[i]`. You pop all of them, one at a time. When you pop a balloon you earn its number times the numbers of the balloons that are its neighbours at that moment. A missing neighbour at either end counts as 1. Popped balloons leave the row, so their neighbours become adjacent. Return the most you can earn."
+        ],
+        "examples": [
+          {
+            "input": "nums = [2, 3]",
+            "output": "9",
+            "explanation": "Pop 2 for 1*2*3, then 3 for 1*3*1."
+          },
+          {
+            "input": "nums = [4, 1, 5]",
+            "output": "45"
+          }
+        ],
+        "constraints": [
+          "`1 <= len(nums) <= 300`",
+          "`0 <= nums[i] <= 100`"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "text": "Choose which balloon is popped last inside a range.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "Its neighbours are then the two ends of the range, and the left and right parts no longer affect each other. The usual mistake: choosing which balloon to pop first. Then the two sides share neighbours and cannot be solved on their own.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Time O(n^3), space O(n^2).",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "class Solution:\n    def maxCoins(self, nums: List[int]) -> int:\n        row = [1, *nums, 1]\n        size = len(row)\n        best = [[0] * size for _ in range(size)]\n        for width in range(2, size):\n            for left in range(size - width):\n                right = left + width\n                ends = row[left] * row[right]\n                best[left][right] = max(best[left][k] + best[k][right] + ends * row[k]\n                                        for k in range(left + 1, right))\n        return best[0][-1]\n",
+        "explanation": "Choose which balloon is popped last inside a range. Its neighbours are then the two ends of the range, and the left and right parts no longer affect each other.",
+        "complexity": {
+          "time": "O(n^3)",
+          "space": "O(n^2)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "nums": [
+                2,
+                3
+              ]
+            },
+            "expected": 9
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "nums": [
+                4,
+                1,
+                5
+              ]
+            },
+            "expected": 45
+          },
+          {
+            "id": "one-balloon",
+            "input": {
+              "nums": [
+                7
+              ]
+            },
+            "expected": 7
+          }
+        ],
+        "replayCaseId": "one-balloon"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 60,
+        "gold": 25
+      },
+      "difficulty": 3
+    },
+    {
+      "id": "lc-329-longest-increasing-path-in-a-matrix",
+      "order": 11,
+      "title": "Longest Increasing Path in a Matrix",
+      "brief": "Return the length of the longest strictly increasing path in the grid.",
+      "learningGoal": "Practice 2-D DP in O(rows * cols) time.",
+      "signature": "class Solution:\n    def longestIncreasingPath(self, matrix: List[List[int]]) -> int:",
+      "entrypoint": "Solution().longestIncreasingPath",
+      "starterCode": "class Solution:\n    def longestIncreasingPath(self, matrix: List[List[int]]) -> int:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 329,
+        "slug": "longest-increasing-path-in-a-matrix",
+        "title": "Longest Increasing Path in a Matrix",
+        "difficulty": "Hard",
+        "statement": [
+          "You get a grid of integers. A path moves up, down, left or right between neighbouring cells, and each cell must hold a strictly larger value than the one before it. You may start anywhere. You cannot move diagonally or wrap around an edge. Return the number of cells in the longest such path."
+        ],
+        "examples": [
+          {
+            "input": "matrix = [[1, 2, 3], [8, 9, 4], [7, 6, 5]]",
+            "output": "9",
+            "explanation": "Spiral."
+          },
+          {
+            "input": "matrix = [[5, 5], [5, 5]]",
+            "output": "1",
+            "explanation": "All equal."
+          }
+        ],
+        "constraints": [
+          "`1 <= rows, columns <= 200`",
+          "`0 <= matrix[r][c] <= 2**31 - 1`"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "text": "Work through the grid in layers.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "First take every cell with no smaller neighbour. Remove them, then take the cells that now have none left, and so on. The number of layers is the length of the longest path. The usual mistake: running a fresh search from every cell without remembering results. A cache on a recursive search fixes that, but a very long path can then hit Python's recursion limit.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Time O(rows * cols), space O(rows * cols).",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "class Solution:\n    def longestIncreasingPath(self, matrix: List[List[int]]) -> int:\n        rows, cols = len(matrix), len(matrix[0])\n\n        def neighbours(r, c):\n            for y, x in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):\n                if 0 <= y < rows and 0 <= x < cols:\n                    yield y, x\n\n        waiting = {(r, c): sum(matrix[y][x] < matrix[r][c] for y, x in neighbours(r, c))\n                   for r in range(rows) for c in range(cols)}\n        layer = [cell for cell, count in waiting.items() if count == 0]\n        length = 0\n        while layer:\n            length += 1\n            following = []\n            for r, c in layer:\n                for y, x in neighbours(r, c):\n                    if matrix[y][x] > matrix[r][c]:\n                        waiting[y, x] -= 1\n                        if waiting[y, x] == 0:\n                            following.append((y, x))\n            layer = following\n        return length\n",
+        "explanation": "Work through the grid in layers. First take every cell with no smaller neighbour. Remove them, then take the cells that now have none left, and so on. The number of layers is the length of the longest path.",
+        "complexity": {
+          "time": "O(rows * cols)",
+          "space": "O(rows * cols)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "matrix": [
+                [
+                  1,
+                  2,
+                  3
+                ],
+                [
+                  8,
+                  9,
+                  4
+                ],
+                [
+                  7,
+                  6,
+                  5
+                ]
+              ]
+            },
+            "expected": 9
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "matrix": [
+                [
+                  5,
+                  5
+                ],
+                [
+                  5,
+                  5
+                ]
+              ]
+            },
+            "expected": 1
+          },
+          {
+            "id": "one-cell",
+            "input": {
+              "matrix": [
+                [
+                  0
+                ]
+              ]
+            },
+            "expected": 1
+          }
+        ],
+        "replayCaseId": "one-cell"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 60,
+        "gold": 25
+      },
+      "difficulty": 3
+    }
+  ]
+}

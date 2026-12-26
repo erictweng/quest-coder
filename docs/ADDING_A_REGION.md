@@ -54,10 +54,15 @@ It writes the server pack, the hidden-case module (pylearn's checks and hand-wri
 entry and the two id allowlists. Register a new pattern by hand once (step 2 above) and add it to
 `overrides.PATTERNS`. Everything it cannot read from pylearn (LeetCode's method line and difficulty, the comparator,
 inputs too big for the runner's 1 MB result, a `too_slow` answer that the large case must fail) is one reviewed entry
-per problem in `scripts/pylearn_import/overrides.py`: `skip` with a reason (the importer prints every skip),
-`oracle` (a brute force) where pylearn checks a property rather than a value. The importer stops on any problem without an entry, and on any
+per problem in `scripts/pylearn_import/overrides.py`: `skip` with a reason (the importer prints every skip; a
+problem another region already teaches is skipped, the game never teaches one twice), `oracle` (a brute force) where
+pylearn checks a property rather than a value, `split` for a sweep check (one call per expected item), `drop` for a
+check that cannot be one case, `examples: "checks"` when the docstring's examples are multi-line, `cast: "float"`,
+and `rewrite` for a line the runner refuses (every rewrite says why). The importer stops on any problem without an entry, and on any
 check the worked solution does not pass under the declared grading, and on any worked solution the runner would
-refuse (an import, or a builtin outside the runner's namespace). Large cases must fit both the 1 MB result cap and
-the region's 48 KiB gzipped cap: lists of distinct numbers barely compress, so they shrink the most. Plan and progress:
+refuse (an import, or a builtin outside the runner's namespace). Large cases must fit the runner's 150 KB input cap and 1 MB result
+cap (a failed Submit echoes the input, the answer and the player's answer), and the pack its gzipped cap: 64 KiB per
+problem for a problem set (48 KiB for a region). Submit's cases run untraced, so a large case needs about 10,000
+items before an O(n²) `too_slow` fails on time; the test proves each one does. Plan and progress:
 `.hermes/plans/2026-12-25_220000-pylearn-problem-import.md` (local).
 

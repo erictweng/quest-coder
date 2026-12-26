@@ -1,0 +1,1060 @@
+{
+  "schemaVersion": "quest-pack.v0",
+  "id": "problems-graphs-pylearn",
+  "slug": "problems-graphs-pylearn",
+  "title": "Graphs",
+  "status": "validated",
+  "problemSet": {
+    "category": "Graphs"
+  },
+  "metadata": {
+    "displayName": "Graphs problem set",
+    "shortDescription": "Graphs interview problems from pylearn by Royce Kim (MIT). Not part of a region: find them on the Quests page.",
+    "difficulty": "medium",
+    "sourceInspiredBy": "LeetCode; statements, tests and hints from https://github.com/roycekim99/pylearn (MIT, (c) 2026 Royce Kim) at c8ed347",
+    "authors": [
+      "Royce Kim (pylearn)",
+      "Eric Weng",
+      "Hermes"
+    ],
+    "createdAt": "2026-12-26T00:00:00.000Z",
+    "updatedAt": "2026-12-26T00:00:00.000Z",
+    "category": "Graphs",
+    "topic": "Graphs"
+  },
+  "concepts": [
+    "graphs",
+    "bfs",
+    "dfs"
+  ],
+  "runtime": {
+    "language": "python",
+    "signature": "class Solution:\n    def canFinish(self, numCourses: int, prerequisites: List[List[int]]) -> bool:",
+    "entrypoint": "Solution().canFinish",
+    "importsAllowed": [
+      "bisect",
+      "collections",
+      "functools",
+      "heapq",
+      "itertools",
+      "math",
+      "operator",
+      "string",
+      "typing"
+    ],
+    "timeLimitMs": 2000,
+    "timelineEventCap": 3000
+  },
+  "scene": {
+    "type": "array",
+    "renderer": "generic"
+  },
+  "rewards": {
+    "xp": {
+      "solutionAssistedMultiplier": 0.5
+    }
+  },
+  "quests": [
+    {
+      "id": "lc-207-course-schedule",
+      "order": 1,
+      "title": "Course Schedule",
+      "brief": "Return True if there is some order in which you can finish every course.",
+      "learningGoal": "Practice Graphs in O(courses + pairs) time.",
+      "signature": "class Solution:\n    def canFinish(self, numCourses: int, prerequisites: List[List[int]]) -> bool:",
+      "entrypoint": "Solution().canFinish",
+      "starterCode": "class Solution:\n    def canFinish(self, numCourses: int, prerequisites: List[List[int]]) -> bool:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 207,
+        "slug": "course-schedule",
+        "title": "Course Schedule",
+        "difficulty": "Medium",
+        "statement": [
+          "There are `numCourses` courses, numbered from 0. A pair [a, b] in `prerequisites` means you must finish course b before you can take course a. Return True if there is some order in which you can finish every course."
+        ],
+        "examples": [
+          {
+            "input": "numCourses = 2, prerequisites = [[1, 0]]",
+            "output": "True"
+          },
+          {
+            "input": "numCourses = 2, prerequisites = [[1, 0], [0, 1]]",
+            "output": "False"
+          }
+        ],
+        "constraints": [
+          "`1 <= numCourses <= 2_000`",
+          "`0 <= len(prerequisites) <= 5_000`",
+          "`0 <= a, b < numCourses`",
+          "all pairs are different"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "numCourses": 2,
+              "prerequisites": [
+                [
+                  1,
+                  0
+                ]
+              ]
+            },
+            "expected": true
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "numCourses": 2,
+              "prerequisites": [
+                [
+                  1,
+                  0
+                ],
+                [
+                  0,
+                  1
+                ]
+              ]
+            },
+            "expected": false
+          },
+          {
+            "id": "no-prerequisites",
+            "input": {
+              "numCourses": 3,
+              "prerequisites": []
+            },
+            "expected": true
+          }
+        ],
+        "replayCaseId": "no-prerequisites"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2
+    },
+    {
+      "id": "lc-261-graph-valid-tree",
+      "order": 2,
+      "title": "Graph Valid Tree",
+      "brief": "Return True if together they form a tree: every node can reach every other node, and there is no loop.",
+      "learningGoal": "Practice Graphs in O(n + edges) time.",
+      "signature": "class Solution:\n    def validTree(self, n: int, edges: List[List[int]]) -> bool:",
+      "entrypoint": "Solution().validTree",
+      "starterCode": "class Solution:\n    def validTree(self, n: int, edges: List[List[int]]) -> bool:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 261,
+        "slug": "graph-valid-tree",
+        "title": "Graph Valid Tree",
+        "difficulty": "Medium",
+        "statement": [
+          "There are `n` nodes numbered 0 to n - 1, and a list of undirected `edges`. Return True if together they form a tree: every node can reach every other node, and there is no loop."
+        ],
+        "examples": [
+          {
+            "input": "n = 5, edges = [[0, 1], [0, 2], [0, 3], [1, 4]]",
+            "output": "True"
+          },
+          {
+            "input": "n = 5, edges = [[0, 1], [1, 2], [2, 3], [1, 3], [1, 4]]",
+            "output": "False"
+          }
+        ],
+        "constraints": [
+          "`1 <= n <= 2_000`",
+          "`0 <= len(edges) <= 5_000`",
+          "`0 <= a, b < n and a != b`",
+          "no edge appears twice"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "n": 5,
+              "edges": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  2
+                ],
+                [
+                  0,
+                  3
+                ],
+                [
+                  1,
+                  4
+                ]
+              ]
+            },
+            "expected": true
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "n": 5,
+              "edges": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  3
+                ],
+                [
+                  1,
+                  3
+                ],
+                [
+                  1,
+                  4
+                ]
+              ]
+            },
+            "expected": false
+          },
+          {
+            "id": "a-single-node",
+            "input": {
+              "n": 1,
+              "edges": []
+            },
+            "expected": true
+          }
+        ],
+        "replayCaseId": "a-single-node"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2
+    },
+    {
+      "id": "lc-323-number-of-connected-components-in-an-undirected-graph",
+      "order": 3,
+      "title": "Number of Connected Components in an Undirected Graph",
+      "brief": "Return how many connected components the undirected graph has.",
+      "learningGoal": "Practice Graphs.",
+      "signature": "class Solution:\n    def countComponents(self, n: int, edges: List[List[int]]) -> int:",
+      "entrypoint": "Solution().countComponents",
+      "starterCode": "class Solution:\n    def countComponents(self, n: int, edges: List[List[int]]) -> int:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 323,
+        "slug": "number-of-connected-components-in-an-undirected-graph",
+        "title": "Number of Connected Components in an Undirected Graph",
+        "difficulty": "Medium",
+        "statement": [
+          "There are `n` nodes numbered 0 to n - 1, and a list of undirected `edges`, each one a pair [a, b]. A connected component is a group of nodes that can all reach each other. Return how many components there are. A node with no edges is a component by itself."
+        ],
+        "examples": [
+          {
+            "input": "n = 5, edges = [[0, 1], [1, 2], [3, 4]]",
+            "output": "2"
+          },
+          {
+            "input": "n = 3, edges = []",
+            "output": "3"
+          }
+        ],
+        "constraints": [
+          "`1 <= n <= 2_000`",
+          "`0 <= len(edges) <= 5_000`",
+          "`0 <= a, b < n and a != b`",
+          "no edge appears twice"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "n": 5,
+              "edges": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  2
+                ],
+                [
+                  3,
+                  4
+                ]
+              ]
+            },
+            "expected": 2
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "n": 3,
+              "edges": []
+            },
+            "expected": 3
+          },
+          {
+            "id": "a-single-node",
+            "input": {
+              "n": 1,
+              "edges": []
+            },
+            "expected": 1
+          }
+        ],
+        "replayCaseId": "a-single-node"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2
+    },
+    {
+      "id": "lc-417-pacific-atlantic-water-flow",
+      "order": 4,
+      "title": "Pacific Atlantic Water Flow",
+      "brief": "Return the [row, column] of every cell whose water can reach both oceans, in any order.",
+      "learningGoal": "Practice Graphs in O(rows * cols) time.",
+      "signature": "class Solution:\n    def pacificAtlantic(self, heights: List[List[int]]) -> List[List[int]]:",
+      "entrypoint": "Solution().pacificAtlantic",
+      "starterCode": "class Solution:\n    def pacificAtlantic(self, heights: List[List[int]]) -> List[List[int]]:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 417,
+        "slug": "pacific-atlantic-water-flow",
+        "title": "Pacific Atlantic Water Flow",
+        "difficulty": "Medium",
+        "statement": [
+          "An island is a grid `heights`, one number per cell. The Pacific touches the top and left edges, the Atlantic touches the bottom and right edges. Rain water can move up, down, left or right to a cell that is the same height or lower, and from an edge cell into the ocean on that edge. Return the [row, column] of every cell whose water can reach both oceans, in any order."
+        ],
+        "examples": [
+          {
+            "input": "heights = [[1, 2, 2, 3, 5], [3, 2, 3, 4, 4], [2, 4, 5, 3, 1], [6, 7, 1, 4, 5], [5, 1, 1, 2, 4]]",
+            "output": "[[0, 4], [1, 3], [1, 4], [2, 2], [3, 0], [3, 1], [4, 0]]",
+            "explanation": "Five by five."
+          }
+        ],
+        "constraints": [
+          "`1 <= rows, columns <= 200`",
+          "`0 <= heights[r][c] <= 100_000`"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "heights": [
+                [
+                  1,
+                  2,
+                  2,
+                  3,
+                  5
+                ],
+                [
+                  3,
+                  2,
+                  3,
+                  4,
+                  4
+                ],
+                [
+                  2,
+                  4,
+                  5,
+                  3,
+                  1
+                ],
+                [
+                  6,
+                  7,
+                  1,
+                  4,
+                  5
+                ],
+                [
+                  5,
+                  1,
+                  1,
+                  2,
+                  4
+                ]
+              ]
+            },
+            "expected": [
+              [
+                0,
+                4
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                1,
+                4
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                3,
+                0
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                4,
+                0
+              ]
+            ]
+          },
+          {
+            "id": "a-single-cell",
+            "input": {
+              "heights": [
+                [
+                  0
+                ]
+              ]
+            },
+            "expected": [
+              [
+                0,
+                0
+              ]
+            ]
+          }
+        ],
+        "replayCaseId": "a-single-cell"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2,
+      "grading": {
+        "comparator": "unordered_distinct"
+      }
+    },
+    {
+      "id": "lc-684-redundant-connection",
+      "order": 5,
+      "title": "Redundant Connection",
+      "brief": "Return an edge you can remove so that the graph is a tree again.",
+      "learningGoal": "Practice Graphs.",
+      "signature": "class Solution:\n    def findRedundantConnection(self, edges: List[List[int]]) -> List[int]:",
+      "entrypoint": "Solution().findRedundantConnection",
+      "starterCode": "class Solution:\n    def findRedundantConnection(self, edges: List[List[int]]) -> List[int]:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 684,
+        "slug": "redundant-connection",
+        "title": "Redundant Connection",
+        "difficulty": "Medium",
+        "statement": [
+          "A tree with nodes 1 to n had one extra edge added to it, which made exactly one cycle. You get the n edges as pairs [a, b]. Return an edge you can remove so that the graph is a tree again. If several edges would work, return the one that appears last in the list."
+        ],
+        "examples": [
+          {
+            "input": "edges = [[1,2], [1,3], [2,3]]",
+            "output": "[2, 3]"
+          },
+          {
+            "input": "edges = [[1,2], [2,3], [3,4], [1,4], [1,5]]",
+            "output": "[1, 4]"
+          }
+        ],
+        "constraints": [
+          "`3 <= n <= 1000, where n = len(edges)`",
+          "`1 <= a < b <= n`",
+          "no edge is repeated and the graph is connected"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "edges": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  1,
+                  3
+                ],
+                [
+                  2,
+                  3
+                ]
+              ]
+            },
+            "expected": [
+              2,
+              3
+            ]
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "edges": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  3
+                ],
+                [
+                  3,
+                  4
+                ],
+                [
+                  1,
+                  4
+                ],
+                [
+                  1,
+                  5
+                ]
+              ]
+            },
+            "expected": [
+              1,
+              4
+            ]
+          },
+          {
+            "id": "the-last-edge-in-the-list-is-not-on-the-cycle",
+            "input": {
+              "edges": [
+                [
+                  1,
+                  2
+                ],
+                [
+                  1,
+                  3
+                ],
+                [
+                  2,
+                  3
+                ],
+                [
+                  3,
+                  4
+                ],
+                [
+                  4,
+                  5
+                ]
+              ]
+            },
+            "expected": [
+              2,
+              3
+            ]
+          }
+        ],
+        "replayCaseId": "the-last-edge-in-the-list-is-not-on-the-cycle"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2
+    },
+    {
+      "id": "lc-695-max-area-of-island",
+      "order": 6,
+      "title": "Max Area of Island",
+      "brief": "Return the number of cells in the largest island, or 0 if there is no land.",
+      "learningGoal": "Practice Graphs in O(m * n) time.",
+      "signature": "class Solution:\n    def maxAreaOfIsland(self, grid: List[List[int]]) -> int:",
+      "entrypoint": "Solution().maxAreaOfIsland",
+      "starterCode": "class Solution:\n    def maxAreaOfIsland(self, grid: List[List[int]]) -> int:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 695,
+        "slug": "max-area-of-island",
+        "title": "Max Area of Island",
+        "difficulty": "Medium",
+        "statement": [
+          "You get a grid of 0s (water) and 1s (land). An island is a group of land cells joined up, down, left or right. Diagonal neighbours do not count. Return the number of cells in the largest island, or 0 if there is no land."
+        ],
+        "examples": [
+          {
+            "input": "grid = [[1, 1, 0], [0, 1, 0], [0, 0, 1]]",
+            "output": "3",
+            "explanation": "Diagonal land is separate."
+          }
+        ],
+        "constraints": [
+          "`rows m and columns n: 1 <= m, n <= 50`",
+          "`grid`[r][c] is 0 or 1"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "grid": [
+                [
+                  1,
+                  1,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  1
+                ]
+              ]
+            },
+            "expected": 3
+          },
+          {
+            "id": "no-land",
+            "input": {
+              "grid": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            },
+            "expected": 0
+          }
+        ],
+        "replayCaseId": "no-land"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2
+    },
+    {
+      "id": "lc-994-rotting-oranges",
+      "order": 7,
+      "title": "Rotting Oranges",
+      "brief": "Return the number of minutes until no fresh orange is left.",
+      "learningGoal": "Practice Graphs in O(m * n) time.",
+      "signature": "class Solution:\n    def orangesRotting(self, grid: List[List[int]]) -> int:",
+      "entrypoint": "Solution().orangesRotting",
+      "starterCode": "class Solution:\n    def orangesRotting(self, grid: List[List[int]]) -> int:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 994,
+        "slug": "rotting-oranges",
+        "title": "Rotting Oranges",
+        "difficulty": "Medium",
+        "statement": [
+          "A grid holds 0 (empty), 1 (fresh orange) or 2 (rotten orange). Every minute, each fresh orange that is directly above, below, left or right of a rotten one turns rotten. Return the number of minutes until no fresh orange is left. If some orange can never rot, return -1."
+        ],
+        "examples": [
+          {
+            "input": "grid = [[2, 1, 1], [1, 1, 0], [0, 1, 1]]",
+            "output": "4",
+            "explanation": "Spreads in four minutes."
+          },
+          {
+            "input": "grid = [[2, 0, 1]]",
+            "output": "-1",
+            "explanation": "An orange cut off."
+          }
+        ],
+        "constraints": [
+          "`rows m and columns n: 1 <= m, n <= 10`",
+          "`grid`[r][c] is 0, 1 or 2"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "grid": [
+                [
+                  2,
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  1,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  1
+                ]
+              ]
+            },
+            "expected": 4
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "grid": [
+                [
+                  2,
+                  0,
+                  1
+                ]
+              ]
+            },
+            "expected": -1
+          },
+          {
+            "id": "no-fresh-oranges-at-all",
+            "input": {
+              "grid": [
+                [
+                  0,
+                  2
+                ]
+              ]
+            },
+            "expected": 0
+          }
+        ],
+        "replayCaseId": "no-fresh-oranges-at-all"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2
+    },
+    {
+      "id": "lc-127-word-ladder",
+      "order": 8,
+      "title": "Word Ladder",
+      "brief": "Return the number of words in the shortest chain from beginWord to endWord, counting both ends.",
+      "learningGoal": "Practice Graphs in O(words * length^2) time.",
+      "signature": "class Solution:\n    def ladderLength(self, beginWord: str, endWord: str, wordList: List[str]) -> int:",
+      "entrypoint": "Solution().ladderLength",
+      "starterCode": "class Solution:\n    def ladderLength(self, beginWord: str, endWord: str, wordList: List[str]) -> int:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 127,
+        "slug": "word-ladder",
+        "title": "Word Ladder",
+        "difficulty": "Hard",
+        "statement": [
+          "You get a `beginWord`, an `endWord` and a list of allowed words. In one step you change exactly one letter, and the new word must be in the list. Return the number of words in the shortest chain from beginWord to endWord, counting both ends. Return 0 if there is no chain. beginWord does not have to be in the list."
+        ],
+        "examples": [
+          {
+            "input": "beginWord = \"cold\", endWord = \"warm\", wordList = [\"cord\", \"card\", \"ward\", \"warm\", \"wold\"]",
+            "output": "5",
+            "explanation": "Five words."
+          }
+        ],
+        "constraints": [
+          "`1 <= len(beginWord) <= 10`",
+          "endWord and every listed word have that same length",
+          "`1 <= len(words) <= 5000`",
+          "lowercase English letters only",
+          "beginWord != endWord, and the listed words are all different"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "beginWord": "cold",
+              "endWord": "warm",
+              "wordList": [
+                "cord",
+                "card",
+                "ward",
+                "warm",
+                "wold"
+              ]
+            },
+            "expected": 5
+          },
+          {
+            "id": "one-letter-words",
+            "input": {
+              "beginWord": "a",
+              "endWord": "c",
+              "wordList": [
+                "a",
+                "b",
+                "c"
+              ]
+            },
+            "expected": 2
+          }
+        ],
+        "replayCaseId": "one-letter-words"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 60,
+        "gold": 25
+      },
+      "difficulty": 3
+    }
+  ]
+}

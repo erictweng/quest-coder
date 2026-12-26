@@ -1,0 +1,224 @@
+{
+  "schemaVersion": "quest-pack.v0",
+  "id": "problems-tries",
+  "slug": "problems-tries",
+  "title": "Tries",
+  "status": "validated",
+  "problemSet": {
+    "category": "Tries"
+  },
+  "metadata": {
+    "displayName": "Tries problem set",
+    "shortDescription": "Tries interview problems from pylearn by Royce Kim (MIT). Not part of a region: find them on the Quests page.",
+    "difficulty": "medium",
+    "sourceInspiredBy": "LeetCode; statements, tests and hints from https://github.com/roycekim99/pylearn (MIT, (c) 2026 Royce Kim) at c8ed347",
+    "authors": [
+      "Royce Kim (pylearn)",
+      "Eric Weng",
+      "Hermes"
+    ],
+    "createdAt": "2026-12-26T00:00:00.000Z",
+    "updatedAt": "2026-12-26T00:00:00.000Z",
+    "category": "Tries",
+    "topic": "Tries"
+  },
+  "concepts": [
+    "trie"
+  ],
+  "runtime": {
+    "language": "python",
+    "signature": "class Solution:\n    def findWords(self, board: List[List[str]], words: List[str]) -> List[str]:",
+    "entrypoint": "Solution().findWords",
+    "importsAllowed": [
+      "bisect",
+      "collections",
+      "functools",
+      "heapq",
+      "itertools",
+      "math",
+      "operator",
+      "string",
+      "typing"
+    ],
+    "timeLimitMs": 2000,
+    "timelineEventCap": 3000
+  },
+  "scene": {
+    "type": "array",
+    "renderer": "generic"
+  },
+  "rewards": {
+    "xp": {
+      "solutionAssistedMultiplier": 0.5
+    }
+  },
+  "quests": [
+    {
+      "id": "lc-212-word-search-ii",
+      "order": 1,
+      "title": "Word Search II",
+      "brief": "Return every word you can spell by walking the grid, stepping up, down, left or right, without using a cell twice in the same word.",
+      "learningGoal": "Practice Tries in O(rows * cols * 3^10) time.",
+      "signature": "class Solution:\n    def findWords(self, board: List[List[str]], words: List[str]) -> List[str]:",
+      "entrypoint": "Solution().findWords",
+      "starterCode": "class Solution:\n    def findWords(self, board: List[List[str]], words: List[str]) -> List[str]:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 212,
+        "slug": "word-search-ii",
+        "title": "Word Search II",
+        "difficulty": "Hard",
+        "statement": [
+          "You get a grid of letters `board` and a list of `words`. Return every word you can spell by walking the grid, stepping up, down, left or right, without using a cell twice in the same word. List each found word once, in any order."
+        ],
+        "examples": [
+          {
+            "input": "board = [[\"o\", \"a\", \"a\", \"n\"], [\"e\", \"t\", \"a\", \"e\"], [\"i\", \"h\", \"k\", \"r\"], [\"i\", \"f\", \"l\", \"v\"]], words = [\"oath\", \"pea\", \"eat\", \"rain\"]",
+            "output": "[\"eat\", \"oath\"]",
+            "explanation": "Two of four words."
+          },
+          {
+            "input": "board = [[\"a\", \"b\"], [\"c\", \"d\"]], words = [\"abcb\"]",
+            "output": "[]",
+            "explanation": "No cell twice."
+          }
+        ],
+        "constraints": [
+          "`1 <= rows, columns <= 12`",
+          "`1 <= len(words) <= 30_000`",
+          "`1 <= len(words[i]) <= 10`",
+          "`board` and `words` hold lowercase English letters, all `words` are different"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "text": "Put all the words in one trie and walk the board and the trie together.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "A step is allowed only if the trie has that letter next, so thousands of words are searched in a single pass. When you find a word, remove it from the trie, and drop branches that have nothing left in them. The usual mistake: running Word Search once per word. It repeats the same walk thousands of times.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Time O(rows * cols * 3^10) in the worst case, plus the letters in the words, space O(total letters in the words).",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "END = \"$\"\n\nclass Solution:\n    def findWords(self, board: List[List[str]], words: List[str]) -> List[str]:\n        root: dict = {}\n        for word in words:\n            node = root\n            for ch in word:\n                node = node.setdefault(ch, {})\n            node[END] = word\n\n        rows, cols = len(board), len(board[0])\n        found: list[str] = []\n\n        def walk(r: int, c: int, parent: dict) -> None:\n            ch = board[r][c]\n            node = parent.get(ch)\n            if node is None:\n                return\n            if END in node:\n                found.append(node.pop(END))\n            board[r][c] = \"#\"\n            for y, x in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):\n                if 0 <= y < rows and 0 <= x < cols:\n                    walk(y, x, node)\n            board[r][c] = ch\n            if not node:\n                del parent[ch]\n\n        for r in range(rows):\n            for c in range(cols):\n                walk(r, c, root)\n        return found\n",
+        "explanation": "Put all the words in one trie and walk the board and the trie together. A step is allowed only if the trie has that letter next, so thousands of words are searched in a single pass. When you find a word, remove it from the trie, and drop branches that have nothing left in them.",
+        "complexity": {
+          "time": "O(rows * cols * 3^10) in the worst case, plus the letters in the words",
+          "space": "O(total letters in the words)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "board": [
+                [
+                  "o",
+                  "a",
+                  "a",
+                  "n"
+                ],
+                [
+                  "e",
+                  "t",
+                  "a",
+                  "e"
+                ],
+                [
+                  "i",
+                  "h",
+                  "k",
+                  "r"
+                ],
+                [
+                  "i",
+                  "f",
+                  "l",
+                  "v"
+                ]
+              ],
+              "words": [
+                "oath",
+                "pea",
+                "eat",
+                "rain"
+              ]
+            },
+            "expected": [
+              "eat",
+              "oath"
+            ]
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "board": [
+                [
+                  "a",
+                  "b"
+                ],
+                [
+                  "c",
+                  "d"
+                ]
+              ],
+              "words": [
+                "abcb"
+              ]
+            },
+            "expected": []
+          },
+          {
+            "id": "one-cell",
+            "input": {
+              "board": [
+                [
+                  "a"
+                ]
+              ],
+              "words": [
+                "a",
+                "b",
+                "aa"
+              ]
+            },
+            "expected": [
+              "a"
+            ]
+          }
+        ],
+        "replayCaseId": "one-cell"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 60,
+        "gold": 25
+      },
+      "difficulty": 3,
+      "grading": {
+        "comparator": "unordered_distinct"
+      }
+    }
+  ]
+}

@@ -50,6 +50,7 @@ class ReplayWatchableTests(unittest.TestCase):
                 challenge["solution"]["code"], [case], quest_id=challenge["id"], entrypoint=challenge["entrypoint"],
                 mode="run", replay_test=case, contract=contract,
                 isolate=contract["roundTrip"] is not None,  # a round trip only grades in the runner's fresh workers
+                imports=tuple(pack["runtime"].get("importsAllowed") or ()),  # problem sets allow the standard modules
             )
             self.assertTrue(result["replay"]["passed"], challenge["id"])
             events = len(result["replay"]["events"])

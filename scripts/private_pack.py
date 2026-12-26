@@ -119,8 +119,18 @@ def forest_hidden_cases(challenge_id: str, public_inputs: list[dict], rng: secre
 VAULT_SLUG = "spun-vault-binary-search"
 VAULT_MAX_N = 1000
 # Production bakes one gzipped file per region into the runner image (no Secret Manager, so no 64 KiB cap on the
-# whole bundle). Each region's file still has a ceiling so a runaway generator fails loudly instead of bloating it.
+# whole bundle). Each region's file still has a ceiling so a runaway generator fails loudly instead of bloating it:
+# 48 KiB for a region. A problem set (slug "problems-...") holds up to ~14 LeetCode problems, each with one large case
+# a brute force must fail on time (Submit's cases run untraced, so that takes ~10,000 items): 64 KiB per problem, the
+# gzipped size of about two cases at the runner's 150 KB input cap.
 REGION_LIMIT_BYTES = 49_152
+PROBLEM_LIMIT_BYTES = 65_536
+
+
+def region_limit(pack: dict) -> int:
+    if str(pack.get("slug", "")).startswith("problems-"):
+        return max(REGION_LIMIT_BYTES, PROBLEM_LIMIT_BYTES * len(pack.get("challenges", [])))
+    return REGION_LIMIT_BYTES
 
 
 def region_bytes(pack: dict) -> bytes:
@@ -129,8 +139,8 @@ def region_bytes(pack: dict) -> bytes:
 
 def check_region_size(pack: dict, data: bytes | None = None) -> bytes:
     data = region_bytes(pack) if data is None else data
-    if len(data) > REGION_LIMIT_BYTES:
-        raise SystemExit(f"{pack['slug']} is {len(data)} bytes gzipped; a region may use {REGION_LIMIT_BYTES}. Trim its hidden cases.")
+    if len(data) > region_limit(pack):
+        raise SystemExit(f"{pack['slug']} is {len(data)} bytes gzipped; it may use {region_limit(pack)}. Trim its hidden cases.")
     return data
 
 
