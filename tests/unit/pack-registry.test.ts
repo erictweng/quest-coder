@@ -59,7 +59,7 @@ test("problem sets: quests only (no boss, story, island or errand marker), every
   const ids = packs.flatMap(challengeIds);
   assert.equal(new Set(ids).size, ids.length);
   assert.deepEqual(PACK_CHALLENGE_IDS["problems-graphs"], ["lc-200-number-of-islands"]);
-  assert.deepEqual(PACK_CHALLENGE_IDS["problems-two-pointers"], ["lc-11-container-with-most-water"]);
+  for (const set of sets) assert.deepEqual(PACK_CHALLENGE_IDS[set.slug], set.quests.map((q: any) => q.id), `${set.slug} ids`);
   // Problem sets are imported after the island packs and before the Hashbury errands (errand-order test above).
   const publicPacks = readFileSync("lib/public-packs.ts", "utf8");
   assert.ok(/PROBLEM_SET_PACKS = \[[^\]]*problemsGraphs[^\]]*\]/.test(publicPacks), "lib/public-packs.ts keeps problem sets out of PUBLIC_PACKS");

@@ -9,9 +9,9 @@
   },
   "metadata": {
     "displayName": "Two Pointers problem set",
-    "shortDescription": "Two-pointer interview problems from pylearn by Royce Kim (MIT). Not part of a region: find them on the Quests page.",
+    "shortDescription": "Two Pointers interview problems from pylearn by Royce Kim (MIT). Not part of a region: find them on the Quests page.",
     "difficulty": "medium",
-    "sourceInspiredBy": "LeetCode; statements, tests and hints adapted from roycekim99/pylearn (MIT, (c) 2026 Royce Kim) at c8ed347",
+    "sourceInspiredBy": "LeetCode; statements, tests and hints from https://github.com/roycekim99/pylearn (MIT, (c) 2026 Royce Kim) at c8ed347",
     "authors": [
       "Royce Kim (pylearn)",
       "Eric Weng",
@@ -28,8 +28,8 @@
   ],
   "runtime": {
     "language": "python",
-    "signature": "class Solution:\n    def maxArea(self, height: List[int]) -> int:",
-    "entrypoint": "Solution().maxArea",
+    "signature": "class Solution:\n    def isPalindrome(self, s: str) -> bool:",
+    "entrypoint": "Solution().isPalindrome",
     "importsAllowed": [],
     "timeLimitMs": 2000,
     "timelineEventCap": 3000
@@ -45,11 +45,103 @@
   },
   "quests": [
     {
-      "id": "lc-11-container-with-most-water",
+      "id": "lc-125-valid-palindrome",
       "order": 1,
+      "title": "Valid Palindrome",
+      "brief": "Return True if what is left reads the same forwards and backwards.",
+      "learningGoal": "Solve it with two pointers in O(n) time.",
+      "signature": "class Solution:\n    def isPalindrome(self, s: str) -> bool:",
+      "entrypoint": "Solution().isPalindrome",
+      "starterCode": "class Solution:\n    def isPalindrome(self, s: str) -> bool:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 125,
+        "slug": "valid-palindrome",
+        "title": "Valid Palindrome",
+        "difficulty": "Easy",
+        "statement": [
+          "You get a string `s`. Keep only its letters and digits and ignore upper or lower case. Return True if what is left reads the same forwards and backwards. A string with no letters or digits counts as a palindrome."
+        ],
+        "examples": [
+          {
+            "input": "s = \"No lemon, no melon!\"",
+            "output": "True"
+          },
+          {
+            "input": "s = \"Python\"",
+            "output": "False"
+          }
+        ],
+        "constraints": [
+          "`1 <= len(s) <= 200_000`",
+          "`s` holds only printable ASCII characters"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "s": "No lemon, no melon!"
+            },
+            "expected": true
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "s": "Python"
+            },
+            "expected": false
+          },
+          {
+            "id": "only-a-space",
+            "input": {
+              "s": " "
+            },
+            "expected": true
+          }
+        ],
+        "replayCaseId": "only-a-space"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 25,
+        "gold": 10
+      },
+      "difficulty": 1
+    },
+    {
+      "id": "lc-11-container-with-most-water",
+      "order": 2,
       "title": "Container With Most Water",
-      "brief": "Pick the two lines that, with the floor, hold the most water.",
-      "learningGoal": "Start with the widest pair and always move the shorter line inwards: keeping the shorter line while the width shrinks can never hold more.",
+      "brief": "Return the largest amount any pair can hold.",
+      "learningGoal": "Solve it with two pointers in O(n) time.",
       "signature": "class Solution:\n    def maxArea(self, height: List[int]) -> int:",
       "entrypoint": "Solution().maxArea",
       "starterCode": "class Solution:\n    def maxArea(self, height: List[int]) -> int:\n        pass\n",
@@ -60,7 +152,7 @@
         "title": "Container With Most Water",
         "difficulty": "Medium",
         "statement": [
-          "You get a list `height`. Each item is a vertical line of height `height[i]` standing at position `i`. Pick two lines. Together with the floor they hold water: the width is the distance between their positions and the water can only reach the shorter of the two. Return the largest amount any pair can hold. The lines in between do not get in the way."
+          "You get a list `height`. Each item is a vertical line of height height[i] standing at position i. Pick two lines. Together with the floor they hold water: the width is the distance between their positions and the water can only reach the shorter of the two. Return the largest amount any pair can hold. The lines in between do not get in the way."
         ],
         "examples": [
           {
@@ -76,7 +168,13 @@
         "constraints": [
           "`2 <= len(height) <= 100_000`",
           "`0 <= height[i] <= 10_000`"
-        ]
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
       },
       "hints": [
         {
@@ -117,7 +215,7 @@
             "expected": 5
           },
           {
-            "id": "best-pair-is-two-neighbours",
+            "id": "the-best-pair-is-two-neighbours",
             "input": {
               "height": [
                 1,
@@ -129,7 +227,7 @@
             "expected": 100
           }
         ],
-        "replayCaseId": "best-pair-is-two-neighbours"
+        "replayCaseId": "the-best-pair-is-two-neighbours"
       },
       "budget": {
         "enabled": false
@@ -143,6 +241,361 @@
         "gold": 15
       },
       "difficulty": 2
+    },
+    {
+      "id": "lc-15-three-sum",
+      "order": 3,
+      "title": "Three Sum",
+      "brief": "Find every group of three numbers, taken from three different positions, that adds up to 0.",
+      "learningGoal": "Solve it with two pointers in O(n * n) time.",
+      "signature": "class Solution:\n    def threeSum(self, nums: List[int]) -> List[List[int]]:",
+      "entrypoint": "Solution().threeSum",
+      "starterCode": "class Solution:\n    def threeSum(self, nums: List[int]) -> List[List[int]]:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 15,
+        "slug": "3sum",
+        "title": "Three Sum",
+        "difficulty": "Medium",
+        "statement": [
+          "You get a list of integers `nums`. Find every group of three numbers, taken from three different positions, that adds up to 0. Return them as a list of triplets. Each set of three values appears only once, even if it can be picked from several positions. The order of the triplets and inside them is free."
+        ],
+        "examples": [
+          {
+            "input": "nums = [-4, 1, 3, 2, 0]",
+            "output": "[[-4, 1, 3]]"
+          },
+          {
+            "input": "nums = [1, 2, 3]",
+            "output": "[]"
+          }
+        ],
+        "constraints": [
+          "`3 <= len(nums) <= 3_000`",
+          "`-100_000 <= nums[i] <= 100_000`"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "nums": [
+                -4,
+                1,
+                3,
+                2,
+                0
+              ]
+            },
+            "expected": [
+              [
+                -4,
+                1,
+                3
+              ]
+            ]
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "nums": [
+                1,
+                2,
+                3
+              ]
+            },
+            "expected": []
+          },
+          {
+            "id": "many-zeros-give-one-triplet",
+            "input": {
+              "nums": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "expected": [
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          }
+        ],
+        "replayCaseId": "many-zeros-give-one-triplet"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2,
+      "grading": {
+        "comparator": "unordered_groups"
+      }
+    },
+    {
+      "id": "lc-167-two-sum-ii-input-array-is-sorted",
+      "order": 4,
+      "title": "Two Sum II - Input Array Is Sorted",
+      "brief": "Find the two numbers that add up to `target` and return their positions as [i, j] with i < j.",
+      "learningGoal": "Solve it with two pointers in O(n) time.",
+      "signature": "class Solution:\n    def twoSum(self, numbers: List[int], target: int) -> List[int]:",
+      "entrypoint": "Solution().twoSum",
+      "starterCode": "class Solution:\n    def twoSum(self, numbers: List[int], target: int) -> List[int]:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 167,
+        "slug": "two-sum-ii-input-array-is-sorted",
+        "title": "Two Sum II - Input Array Is Sorted",
+        "difficulty": "Medium",
+        "statement": [
+          "You get a list of integers `numbers` sorted from smallest to largest, and an integer `target`. Find the two numbers that add up to `target` and return their positions as [i, j] with `i < j`. Positions start at 1 here, so the first element is at position 1. Exactly one pair works, and you cannot use one element twice. Try to use only a constant amount of extra memory."
+        ],
+        "examples": [
+          {
+            "input": "numbers = [1, 4, 6, 9], target = 10",
+            "output": "[1, 4]"
+          },
+          {
+            "input": "numbers = [2, 3, 8], target = 11",
+            "output": "[2, 3]"
+          }
+        ],
+        "constraints": [
+          "`2 <= len(numbers) <= 30_000`",
+          "`-1000 <= numbers[i] <= 1000`",
+          "`-1000 <= target <= 1000`"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "numbers": [
+                1,
+                4,
+                6,
+                9
+              ],
+              "target": 10
+            },
+            "expected": [
+              1,
+              4
+            ]
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "numbers": [
+                2,
+                3,
+                8
+              ],
+              "target": 11
+            },
+            "expected": [
+              2,
+              3
+            ]
+          },
+          {
+            "id": "only-two-elements",
+            "input": {
+              "numbers": [
+                -1,
+                0
+              ],
+              "target": -1
+            },
+            "expected": [
+              1,
+              2
+            ]
+          }
+        ],
+        "replayCaseId": "only-two-elements"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2
+    },
+    {
+      "id": "lc-42-trapping-rain-water",
+      "order": 5,
+      "title": "Trapping Rain Water",
+      "brief": "Return how many units of water are held in total.",
+      "learningGoal": "Solve it with two pointers in O(n) time.",
+      "signature": "class Solution:\n    def trap(self, height: List[int]) -> int:",
+      "entrypoint": "Solution().trap",
+      "starterCode": "class Solution:\n    def trap(self, height: List[int]) -> int:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 42,
+        "slug": "trapping-rain-water",
+        "title": "Trapping Rain Water",
+        "difficulty": "Hard",
+        "statement": [
+          "You get a list `height` of non-negative integers. Each number is the height of a bar of width 1, and the bars stand side by side. After rain, water stays in the dips between bars. Return how many units of water are held in total."
+        ],
+        "examples": [
+          {
+            "input": "height = [3, 0, 2]",
+            "output": "2"
+          },
+          {
+            "input": "height = [4, 1, 0, 2, 3]",
+            "output": "6"
+          }
+        ],
+        "constraints": [
+          "`1 <= len(height) <= 20_000`",
+          "`0 <= height[i] <= 100_000`"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "height": [
+                3,
+                0,
+                2
+              ]
+            },
+            "expected": 2
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "height": [
+                4,
+                1,
+                0,
+                2,
+                3
+              ]
+            },
+            "expected": 6
+          },
+          {
+            "id": "several-dips-of-different-depth",
+            "input": {
+              "height": [
+                0,
+                1,
+                0,
+                2,
+                1,
+                0,
+                1,
+                3,
+                2,
+                1,
+                2,
+                1
+              ]
+            },
+            "expected": 6
+          }
+        ],
+        "replayCaseId": "several-dips-of-different-depth"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 60,
+        "gold": 25
+      },
+      "difficulty": 3
     }
   ]
 }

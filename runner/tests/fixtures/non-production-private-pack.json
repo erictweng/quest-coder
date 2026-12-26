@@ -6920,6 +6920,63 @@
       },
       "challenges": [
         {
+          "id": "lc-125-valid-palindrome",
+          "entrypoint": "Solution().isPalindrome",
+          "budget": {
+            "enabled": false
+          },
+          "signature": "class Solution:\n    def isPalindrome(self, s: str) -> bool:",
+          "tests": {
+            "run": [
+              {
+                "id": "example-1",
+                "input": {
+                  "s": "No lemon, no melon!"
+                },
+                "expected": true
+              },
+              {
+                "id": "example-2",
+                "input": {
+                  "s": "Python"
+                },
+                "expected": false
+              },
+              {
+                "id": "only-a-space",
+                "input": {
+                  "s": " "
+                },
+                "expected": true
+              }
+            ],
+            "submit": [
+              {
+                "id": "example-1",
+                "input": {
+                  "s": "No lemon, no melon!"
+                },
+                "expected": true
+              },
+              {
+                "id": "example-2",
+                "input": {
+                  "s": "Python"
+                },
+                "expected": false
+              },
+              {
+                "id": "only-a-space",
+                "input": {
+                  "s": " "
+                },
+                "expected": true
+              }
+            ],
+            "replayCaseId": "only-a-space"
+          }
+        },
+        {
           "id": "lc-11-container-with-most-water",
           "entrypoint": "Solution().maxArea",
           "budget": {
@@ -6951,7 +7008,7 @@
                 "expected": 5
               },
               {
-                "id": "best-pair-is-two-neighbours",
+                "id": "the-best-pair-is-two-neighbours",
                 "input": {
                   "height": [
                     1,
@@ -6987,7 +7044,7 @@
                 "expected": 5
               },
               {
-                "id": "best-pair-is-two-neighbours",
+                "id": "the-best-pair-is-two-neighbours",
                 "input": {
                   "height": [
                     1,
@@ -6999,7 +7056,331 @@
                 "expected": 100
               }
             ],
-            "replayCaseId": "best-pair-is-two-neighbours"
+            "replayCaseId": "the-best-pair-is-two-neighbours"
+          }
+        },
+        {
+          "id": "lc-15-three-sum",
+          "entrypoint": "Solution().threeSum",
+          "budget": {
+            "enabled": false
+          },
+          "signature": "class Solution:\n    def threeSum(self, nums: List[int]) -> List[List[int]]:",
+          "grading": {
+            "comparator": "unordered_groups"
+          },
+          "tests": {
+            "run": [
+              {
+                "id": "example-1",
+                "input": {
+                  "nums": [
+                    -4,
+                    1,
+                    3,
+                    2,
+                    0
+                  ]
+                },
+                "expected": [
+                  [
+                    -4,
+                    1,
+                    3
+                  ]
+                ]
+              },
+              {
+                "id": "example-2",
+                "input": {
+                  "nums": [
+                    1,
+                    2,
+                    3
+                  ]
+                },
+                "expected": []
+              },
+              {
+                "id": "many-zeros-give-one-triplet",
+                "input": {
+                  "nums": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ]
+                },
+                "expected": [
+                  [
+                    0,
+                    0,
+                    0
+                  ]
+                ]
+              }
+            ],
+            "submit": [
+              {
+                "id": "example-1",
+                "input": {
+                  "nums": [
+                    -4,
+                    1,
+                    3,
+                    2,
+                    0
+                  ]
+                },
+                "expected": [
+                  [
+                    -4,
+                    1,
+                    3
+                  ]
+                ]
+              },
+              {
+                "id": "example-2",
+                "input": {
+                  "nums": [
+                    1,
+                    2,
+                    3
+                  ]
+                },
+                "expected": []
+              },
+              {
+                "id": "many-zeros-give-one-triplet",
+                "input": {
+                  "nums": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ]
+                },
+                "expected": [
+                  [
+                    0,
+                    0,
+                    0
+                  ]
+                ]
+              }
+            ],
+            "replayCaseId": "many-zeros-give-one-triplet"
+          }
+        },
+        {
+          "id": "lc-167-two-sum-ii-input-array-is-sorted",
+          "entrypoint": "Solution().twoSum",
+          "budget": {
+            "enabled": false
+          },
+          "signature": "class Solution:\n    def twoSum(self, numbers: List[int], target: int) -> List[int]:",
+          "tests": {
+            "run": [
+              {
+                "id": "example-1",
+                "input": {
+                  "numbers": [
+                    1,
+                    4,
+                    6,
+                    9
+                  ],
+                  "target": 10
+                },
+                "expected": [
+                  1,
+                  4
+                ]
+              },
+              {
+                "id": "example-2",
+                "input": {
+                  "numbers": [
+                    2,
+                    3,
+                    8
+                  ],
+                  "target": 11
+                },
+                "expected": [
+                  2,
+                  3
+                ]
+              },
+              {
+                "id": "only-two-elements",
+                "input": {
+                  "numbers": [
+                    -1,
+                    0
+                  ],
+                  "target": -1
+                },
+                "expected": [
+                  1,
+                  2
+                ]
+              }
+            ],
+            "submit": [
+              {
+                "id": "example-1",
+                "input": {
+                  "numbers": [
+                    1,
+                    4,
+                    6,
+                    9
+                  ],
+                  "target": 10
+                },
+                "expected": [
+                  1,
+                  4
+                ]
+              },
+              {
+                "id": "example-2",
+                "input": {
+                  "numbers": [
+                    2,
+                    3,
+                    8
+                  ],
+                  "target": 11
+                },
+                "expected": [
+                  2,
+                  3
+                ]
+              },
+              {
+                "id": "only-two-elements",
+                "input": {
+                  "numbers": [
+                    -1,
+                    0
+                  ],
+                  "target": -1
+                },
+                "expected": [
+                  1,
+                  2
+                ]
+              }
+            ],
+            "replayCaseId": "only-two-elements"
+          }
+        },
+        {
+          "id": "lc-42-trapping-rain-water",
+          "entrypoint": "Solution().trap",
+          "budget": {
+            "enabled": false
+          },
+          "signature": "class Solution:\n    def trap(self, height: List[int]) -> int:",
+          "tests": {
+            "run": [
+              {
+                "id": "example-1",
+                "input": {
+                  "height": [
+                    3,
+                    0,
+                    2
+                  ]
+                },
+                "expected": 2
+              },
+              {
+                "id": "example-2",
+                "input": {
+                  "height": [
+                    4,
+                    1,
+                    0,
+                    2,
+                    3
+                  ]
+                },
+                "expected": 6
+              },
+              {
+                "id": "several-dips-of-different-depth",
+                "input": {
+                  "height": [
+                    0,
+                    1,
+                    0,
+                    2,
+                    1,
+                    0,
+                    1,
+                    3,
+                    2,
+                    1,
+                    2,
+                    1
+                  ]
+                },
+                "expected": 6
+              }
+            ],
+            "submit": [
+              {
+                "id": "example-1",
+                "input": {
+                  "height": [
+                    3,
+                    0,
+                    2
+                  ]
+                },
+                "expected": 2
+              },
+              {
+                "id": "example-2",
+                "input": {
+                  "height": [
+                    4,
+                    1,
+                    0,
+                    2,
+                    3
+                  ]
+                },
+                "expected": 6
+              },
+              {
+                "id": "several-dips-of-different-depth",
+                "input": {
+                  "height": [
+                    0,
+                    1,
+                    0,
+                    2,
+                    1,
+                    0,
+                    1,
+                    3,
+                    2,
+                    1,
+                    2,
+                    1
+                  ]
+                },
+                "expected": 6
+              }
+            ],
+            "replayCaseId": "several-dips-of-different-depth"
           }
         }
       ]
