@@ -685,6 +685,8 @@ def skeleton_pack(public_server: dict) -> dict:
         "runtime": {
             "timeLimitMs": public_server["runtime"]["timeLimitMs"],
             "timelineEventCap": public_server["runtime"]["timelineEventCap"],
+            # The modules player code may import (runner/quest_runner.py SAFE_MODULES); most packs allow none.
+            **({"importsAllowed": public_server["runtime"]["importsAllowed"]} if public_server["runtime"].get("importsAllowed") else {}),
         },
         "challenges": [
             {

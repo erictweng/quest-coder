@@ -68,6 +68,37 @@ _NOT_A_PLAYER_CALL_FLAGS = 0x20 | 0x80 | 0x200  # CO_GENERATOR | CO_COROUTINE | 
 NOT_RUN_MESSAGE = "not run: the time limit was already used up by an earlier case"
 BLOCKED_SOURCE_NAMES = {"open", "eval", "exec", "compile", "input", "globals", "locals", "vars", "dir", "getattr", "setattr", "delattr", "__import__"}
 BLOCKED_ATTRIBUTE_ROOTS = {"os", "sys", "socket", "subprocess", "pathlib", "shutil"}
+# Attributes that reach a frame, and through it real module globals (a library generator's gi_frame.f_globals has the
+# full builtins). Never needed to solve a problem, so blocked by name like the dunders.
+BLOCKED_ATTRIBUTES = {
+    "gi_frame", "gi_code", "cr_frame", "cr_code", "ag_frame", "ag_code",
+    "f_globals", "f_builtins", "f_locals", "f_back", "f_code", "tb_frame", "tb_next",
+}
+# Standard modules a pack may allow (runtime.importsAllowed; most packs allow none). Code never gets the real module:
+# `import heapq` binds a stand-in that holds only these public names, so nothing reaches the module's own globals, sys
+# or os. Every name is a C function or class, a constant, or plain Python with no generators; library generators
+# (heapq.merge) are left out, and so is anything that looks attributes up by string (operator.attrgetter/methodcaller).
+SAFE_MODULES: Dict[str, Tuple[str, ...]] = {
+    "bisect": ("bisect", "bisect_left", "bisect_right", "insort", "insort_left", "insort_right"),
+    "collections": ("Counter", "OrderedDict", "defaultdict", "deque", "namedtuple"),
+    "functools": ("cache", "cmp_to_key", "lru_cache", "partial", "reduce"),
+    "heapq": ("heapify", "heappop", "heappush", "heappushpop", "heapreplace", "nlargest", "nsmallest"),
+    "itertools": (
+        "accumulate", "chain", "combinations", "combinations_with_replacement", "count", "cycle", "dropwhile",
+        "groupby", "islice", "pairwise", "permutations", "product", "repeat", "starmap", "takewhile", "zip_longest",
+    ),
+    "math": (
+        "ceil", "comb", "copysign", "e", "exp", "fabs", "factorial", "floor", "gcd", "hypot", "inf", "isclose",
+        "isinf", "isnan", "isqrt", "lcm", "log", "log10", "log2", "nan", "perm", "pi", "pow", "prod", "sqrt", "trunc",
+    ),
+    "operator": (
+        "add", "and_", "eq", "floordiv", "ge", "gt", "itemgetter", "le", "lt", "mod", "mul", "ne", "neg", "or_", "pow",
+        "sub", "truediv", "xor",
+    ),
+    "string": ("ascii_letters", "ascii_lowercase", "ascii_uppercase", "digits"),
+    # LeetCode's signatures say `List[int]`; the names are no-op placeholders here, as without the import.
+    "typing": ("Deque", "Dict", "List", "Optional", "Set", "Tuple"),
+}
 # Replays also record whole-number locals under ANY name (prev2/prev1, one/two...), so scenes can find the loop's
 # values by behaviour instead of by a name list. Bounded per event: at most this many extra ints, each within what a
 # browser number holds exactly (2**53 - 1); bigger ints are left out rather than rounded.
@@ -1117,14 +1148,39 @@ def deadline_tracer(timeout_ms: int, inner: Optional[Callable[[FrameType, str, A
     return tracer
 
 
-def validate_public_source(source: str) -> None:
-    """Block public-unsafe Python capabilities before compilation."""
+def allowed_imports(names: Iterable[str]) -> Tuple[str, ...]:
+    """A pack's runtime.importsAllowed, checked against SAFE_MODULES (a name outside it is a pack error, not ignored)."""
+    out = tuple(names)
+    unknown = sorted(set(out) - set(SAFE_MODULES))
+    if unknown:
+        raise ValueError(f"importsAllowed has modules the runner does not offer: {unknown}")
+    return out
+
+
+def _import_problem(module: str, imports: Tuple[str, ...]) -> str:
+    if not imports:
+        return "imports are disabled in the public runner"
+    return f"import {module} is not available here (you can import {', '.join(sorted(imports))})"
+
+
+def validate_public_source(source: str, imports: Tuple[str, ...] = ()) -> None:
+    """Block public-unsafe Python capabilities before compilation. ``imports``: the modules this pack allows."""
     if len(source.encode("utf-8")) > 24_000:
         raise ValueError("source exceeds public size limit")
     tree = ast.parse(source, filename=USER_FILENAME)
     for node in ast.walk(tree):
-        if isinstance(node, (ast.Import, ast.ImportFrom)):
-            raise ValueError("imports are disabled in the public runner")
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.name not in imports:
+                    raise ValueError(_import_problem(alias.name, imports))
+        if isinstance(node, ast.ImportFrom):
+            if node.level or node.module not in imports:
+                raise ValueError(_import_problem("." * node.level + (node.module or ""), imports))
+            for alias in node.names:
+                if alias.name not in SAFE_MODULES[node.module]:
+                    raise ValueError(f"{node.module}.{alias.name} is not available here")
+        if isinstance(node, ast.Attribute) and node.attr in BLOCKED_ATTRIBUTES:
+            raise ValueError(f"{node.attr} access is disabled in the public runner")
         if isinstance(node, ast.Name) and node.id in BLOCKED_SOURCE_NAMES:
             raise ValueError(f"{node.id} is disabled in the public runner")
         if isinstance(node, ast.Attribute) and node.attr.startswith("__"):
@@ -1149,8 +1205,32 @@ def apply_resource_limits(timeout_ms: int) -> None:
         pass
 
 
-def build_namespace(source: str) -> Dict[str, Any]:
-    validate_public_source(source)
+def _stand_in(module: str) -> Any:
+    """What `import <module>` binds: a plain object with the listed public names only (never the module itself)."""
+    import importlib
+    import types
+
+    if module == "typing":
+        return types.SimpleNamespace(**{name: DummySubscriptable() for name in SAFE_MODULES["typing"]})
+    real = importlib.import_module(module)
+    return types.SimpleNamespace(**{name: getattr(real, name) for name in SAFE_MODULES[module] if hasattr(real, name)})
+
+
+def _safe_importer(imports: Tuple[str, ...]) -> Callable[..., Any]:
+    stand_ins: Dict[str, Any] = {}
+
+    def safe_import(name: str, globals: Any = None, locals: Any = None, fromlist: Any = (), level: int = 0) -> Any:
+        if level or name not in imports:
+            raise ImportError(_import_problem(name, imports))
+        if name not in stand_ins:
+            stand_ins[name] = _stand_in(name)
+        return stand_ins[name]
+
+    return safe_import
+
+
+def build_namespace(source: str, imports: Tuple[str, ...] = ()) -> Dict[str, Any]:
+    validate_public_source(source, imports)
     namespace: Dict[str, Any] = {
         "List": DummySubscriptable(),
         "Optional": DummySubscriptable(),
@@ -1181,8 +1261,24 @@ def build_namespace(source: str) -> Dict[str, Any]:
             "zip": zip,
             "ValueError": ValueError,
             "IndexError": IndexError,
+            # Everyday LeetCode builtins (pure functions of their arguments; nothing reaches the interpreter).
+            "bin": bin,
+            "chr": chr,
+            "divmod": divmod,
+            "filter": filter,
+            "frozenset": frozenset,
+            "isinstance": isinstance,
+            "iter": iter,
+            "map": map,
+            "next": next,
+            "pow": pow,
+            "round": round,
+            "KeyError": KeyError,
+            "StopIteration": StopIteration,
         },
     }
+    if imports:
+        namespace["__builtins__"]["__import__"] = _safe_importer(imports)
     compiled = compile(source, USER_FILENAME, "exec")
     exec(compiled, namespace)
     return namespace
@@ -1271,6 +1367,7 @@ def execute_case(
     max_events: int,
     call_limit: Optional[int] = None,
     returns: Any = "any",
+    imports: Tuple[str, ...] = (),
 ) -> Dict[str, Any]:
     """Execute submitted code on one input and report what it did.
 
@@ -1287,7 +1384,7 @@ def execute_case(
     error: Optional[Dict[str, Any]] = None
 
     try:
-        namespace = build_namespace(source)
+        namespace = build_namespace(source, imports)
         fn = resolve_entrypoint(namespace, entrypoint)
         arg_values = list(wrap_inputs(inputs, recorder).values())
 
@@ -1360,6 +1457,7 @@ def execute_case_isolated(
     max_events: int,
     call_limit: Optional[int] = None,
     returns: Any = "any",
+    imports: Tuple[str, ...] = (),
 ) -> Dict[str, Any]:
     """Run ``execute_case`` in a throwaway worker process.
 
@@ -1371,6 +1469,8 @@ def execute_case_isolated(
         payload["callLimit"] = call_limit  # a count, never an expected value
     if returns != "any":
         payload["returns"] = returns  # from the public signature, never from an expected value
+    if imports:
+        payload["imports"] = list(imports)  # the pack's importsAllowed (module names, already checked)
     request = json.dumps(payload)
     started = time.time()
     try:
@@ -1463,6 +1563,7 @@ def run_one_case(
     budget_unit: str = "array_read",
     contract: Optional[Dict[str, Any]] = None,
     time_left_ms: Optional[Callable[[], Optional[int]]] = None,
+    imports: Tuple[str, ...] = (),
 ) -> Dict[str, Any]:
     """Execute one case and grade the outcome against the expected value (with the challenge's grading contract).
 
@@ -1477,7 +1578,7 @@ def run_one_case(
     grading_inputs = copy.deepcopy(inputs) if contract["comparator"] == "group_partition" and not isolate else inputs
 
     def run(case_inputs: Dict[str, Any], case_entrypoint: str, limit_ms: int, returns: Any = "any") -> Dict[str, Any]:
-        options = dict(entrypoint=case_entrypoint, trace=trace, timeout_ms=limit_ms, max_events=max_events, call_limit=call_limit, returns=returns)
+        options = dict(entrypoint=case_entrypoint, trace=trace, timeout_ms=limit_ms, max_events=max_events, call_limit=call_limit, returns=returns, imports=imports)
         if isolate:
             return execute_case_isolated(source, case_inputs, **options)
         # Same cleaning as the isolated path, so in-process runs (the browser's Run) have the identical shape.
@@ -1632,6 +1733,7 @@ def run_submission(
     isolate: bool = False,
     total_budget_ms: Optional[int] = None,
     contract: Optional[Dict[str, Any]] = None,
+    imports: Tuple[str, ...] = (),
 ) -> Dict[str, Any]:
     """Run source against tests, then replay one case with tracing enabled.
 
@@ -1667,6 +1769,7 @@ def run_submission(
             skip_reason=skip_reason,
             contract=contract,
             time_left_ms=case_timeout_ms,
+            imports=imports,
         )
 
     fast_cases: PyList[Dict[str, Any]] = []
@@ -1779,5 +1882,6 @@ def run_challenge(
         isolate=isolate,
         total_budget_ms=total_budget_ms,
         contract=contract,
+        imports=allowed_imports(runtime.get("importsAllowed") or ()),
     )
 
