@@ -33,10 +33,10 @@ test("validation refuses raw HTML, unbalanced marks and missing parts (same rule
   assert.notDeepEqual(leetcodeProblems({ ...ok, extra: 1 }), []);
 });
 
-test("content: Two Sum and Climbing Stairs bosses and Number of Islands are interactive, valid, and public", () => {
+test("content: Two Sum and Climbing Stairs bosses, Number of Islands and Container With Most Water are interactive, valid, and public", () => {
   const found = Object.fromEntries(interactive(server).map(({ c }) => [c.id, c.leetcode]));
-  assert.deepEqual(Object.keys(found).sort(), ["boss-old-bramblehorn", "boss-pennywhistle-1", "lc-200-number-of-islands"]);
-  assert.deepEqual([found["boss-pennywhistle-1"].number, found["boss-old-bramblehorn"].number, found["lc-200-number-of-islands"].number], [1, 70, 200]);
+  assert.deepEqual(Object.keys(found).sort(), ["boss-old-bramblehorn", "boss-pennywhistle-1", "lc-11-container-with-most-water", "lc-200-number-of-islands"]);
+  assert.deepEqual([found["boss-pennywhistle-1"].number, found["boss-old-bramblehorn"].number, found["lc-200-number-of-islands"].number, found["lc-11-container-with-most-water"].number], [1, 70, 200, 11]);
   for (const [id, text] of Object.entries(found)) assert.deepEqual(leetcodeProblems(text), [], id);
   // The public projection carries the same text (it is browser content), with no solution or hint text.
   for (const { pack, c } of interactive(server)) {

@@ -50,7 +50,7 @@ test("registry checks pass on content/: every required id exists, markers and er
 
 test("problem sets: quests only (no boss, story, island or errand marker), every quest open, ids unique with the regions", () => {
   const sets = packs.filter((p) => p.problemSet);
-  assert.deepEqual(sets.map((p) => p.slug), ["problems-graphs"]);
+  assert.deepEqual(sets.map((p) => p.slug).sort(), ["problems-graphs", "problems-two-pointers"]);
   for (const set of sets) {
     assert.deepEqual(Object.keys(set.problemSet), ["category"]);
     for (const key of ["boss", "story", "island", "hashbury", "review"]) assert.equal(set[key], undefined, `${set.slug} has no ${key}`);
@@ -59,9 +59,10 @@ test("problem sets: quests only (no boss, story, island or errand marker), every
   const ids = packs.flatMap(challengeIds);
   assert.equal(new Set(ids).size, ids.length);
   assert.deepEqual(PACK_CHALLENGE_IDS["problems-graphs"], ["lc-200-number-of-islands"]);
+  assert.deepEqual(PACK_CHALLENGE_IDS["problems-two-pointers"], ["lc-11-container-with-most-water"]);
   // Problem sets are imported after the island packs and before the Hashbury errands (errand-order test above).
   const publicPacks = readFileSync("lib/public-packs.ts", "utf8");
-  assert.ok(/PROBLEM_SET_PACKS = \[problemsGraphs\]/.test(publicPacks), "lib/public-packs.ts keeps problem sets out of PUBLIC_PACKS");
+  assert.ok(/PROBLEM_SET_PACKS = \[[^\]]*problemsGraphs[^\]]*\]/.test(publicPacks), "lib/public-packs.ts keeps problem sets out of PUBLIC_PACKS");
   assert.ok(!/PUBLIC_PACKS = \[[^\]]*problemsGraphs/.test(publicPacks), "a problem set is not a region");
 });
 

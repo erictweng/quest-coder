@@ -140,6 +140,9 @@ ALLOWED_PACKS: dict[str, frozenset[str]] = {
     "problems-graphs": frozenset({
         "lc-200-number-of-islands",
     }),
+    "problems-two-pointers": frozenset({
+        "lc-11-container-with-most-water",
+    }),
 }
 
 

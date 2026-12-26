@@ -6913,6 +6913,99 @@
     },
     {
       "schemaVersion": "quest-private-pack.v1",
+      "slug": "problems-two-pointers",
+      "runtime": {
+        "timeLimitMs": 2000,
+        "timelineEventCap": 3000
+      },
+      "challenges": [
+        {
+          "id": "lc-11-container-with-most-water",
+          "entrypoint": "Solution().maxArea",
+          "budget": {
+            "enabled": false
+          },
+          "signature": "class Solution:\n    def maxArea(self, height: List[int]) -> int:",
+          "tests": {
+            "run": [
+              {
+                "id": "example-1",
+                "input": {
+                  "height": [
+                    3,
+                    9,
+                    2,
+                    8
+                  ]
+                },
+                "expected": 16
+              },
+              {
+                "id": "example-2",
+                "input": {
+                  "height": [
+                    5,
+                    5
+                  ]
+                },
+                "expected": 5
+              },
+              {
+                "id": "best-pair-is-two-neighbours",
+                "input": {
+                  "height": [
+                    1,
+                    100,
+                    100,
+                    1
+                  ]
+                },
+                "expected": 100
+              }
+            ],
+            "submit": [
+              {
+                "id": "example-1",
+                "input": {
+                  "height": [
+                    3,
+                    9,
+                    2,
+                    8
+                  ]
+                },
+                "expected": 16
+              },
+              {
+                "id": "example-2",
+                "input": {
+                  "height": [
+                    5,
+                    5
+                  ]
+                },
+                "expected": 5
+              },
+              {
+                "id": "best-pair-is-two-neighbours",
+                "input": {
+                  "height": [
+                    1,
+                    100,
+                    100,
+                    1
+                  ]
+                },
+                "expected": 100
+              }
+            ],
+            "replayCaseId": "best-pair-is-two-neighbours"
+          }
+        }
+      ]
+    },
+    {
+      "schemaVersion": "quest-private-pack.v1",
       "slug": "hashbury-fixture",
       "runtime": {
         "timeLimitMs": 2000,

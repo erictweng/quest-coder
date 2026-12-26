@@ -13,6 +13,7 @@ import masquerade from "../content/public/tutorial-island-masquerade.json";
 import numerologyGoblin from "../content/public/tutorial-island-numerology-goblin.json";
 // Problem sets: no boss, no story, never on the map or in Campaigns; only the Quests page lists them.
 import problemsGraphs from "../content/public/problems-graphs.json";
+import problemsTwoPointers from "../content/public/problems-two-pointers.json";
 // Hashbury errands (Region 1, off the region chain; lib/hashbury-errands.ts), in errand order.
 import hashburyBramble from "../content/public/hashbury-bramble.json";
 import hashburyFizzwick from "../content/public/hashbury-fizzwick.json";
@@ -27,7 +28,7 @@ import hashburyNed from "../content/public/hashbury-ned.json";
 export const PUBLIC_PACKS = [forestOfPatience, spunVault, royalJoust, pickyDragon, wobblesworth, masquerade, numerologyGoblin, hashburyBramble, hashburyFizzwick, hashburyPennywhistle, hashburyQuill, hashburyMarta, hashburyCoo, hashburyPepperpot, hashburyRosalind, hashburyNed] as const;
 
 /** Problem sets (`problemSet: { category }`), in Quests-page order. Not regions: kept out of PUBLIC_PACKS. */
-export const PROBLEM_SET_PACKS = [problemsGraphs] as const;
+export const PROBLEM_SET_PACKS = [problemsTwoPointers, problemsGraphs] as const;
 
 /** Regions players can see. A pack with status "preview" can be run through the API (for tests) but isn't shown yet. */
 export const RELEASED_PACKS = PUBLIC_PACKS.filter((pack) => pack.status !== "preview");
