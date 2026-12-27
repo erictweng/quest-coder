@@ -2,7 +2,7 @@
 
 Shared by runner/tests/test_grading_contract.py (CPython, isolated workers and in-process) and
 tests/unit/browser-grading-parity.test.ts (Pyodide), so Run in the browser and Run/Submit on the runner must agree on
-every verdict here, except round trips, which only the runner grades (the browser refuses them and Run uses the
+every verdict here (a fixture may carry its own `runtime`, e.g. importsAllowed), except round trips, which only the runner grades (the browser refuses them and Run uses the
 server). Each source names the status it must get, and optionally text its `mismatch` note must contain.
 
     python3 runner/tests/grading_fixtures.py           # the fixtures as JSON
@@ -330,11 +330,30 @@ def fixtures() -> list[dict[str, Any]]:
                 "dict_with_int_key": src("def letter_index(letter):\n    return {ord(letter): 1}\n", "wrong_answer", "dict key"),
             },
         },
+        {
+            # A pack that allows imports (runtime.importsAllowed): the same stand-in modules in Pyodide and CPython.
+            "id": "fixture-safe-imports", "entrypoint": "smallest",
+            "runtime": {**RUNTIME, "importsAllowed": ["collections", "heapq", "typing"]},
+            "tests": {"run": [
+                case("a", 1, nums=[3, 1, 2]),
+                case("b", -4, nums=[-4, 9]),
+            ], "replayCaseId": "a"},
+            "sources": {
+                "heapq": src("import heapq\ndef smallest(nums):\n    h = list(nums)\n    heapq.heapify(h)\n    return heapq.heappop(h)\n", "passed"),
+                "counter_and_typing": src("from collections import Counter\nfrom typing import List\ndef smallest(nums: List[int]) -> int:\n    return min(Counter(nums))\n", "passed"),
+                "new_builtins": src("def smallest(nums):\n    return next(iter(sorted(map(int, nums))))\n", "passed"),
+                "module_not_allowed": src("import bisect\ndef smallest(nums):\n    return min(nums)\n", "runtime_error"),
+                "os": src("import os\ndef smallest(nums):\n    return min(nums)\n", "runtime_error"),
+                "name_not_listed": src("from heapq import merge\ndef smallest(nums):\n    return min(nums)\n", "runtime_error"),
+                "private_name": src("import collections\ndef smallest(nums):\n    return collections._sys\n", "runtime_error"),
+                "frame": src("def smallest(nums):\n    g = (x for x in nums)\n    return g.gi_frame\n", "runtime_error"),
+            },
+        },
     ]
 
 
 def challenge_only(fixture: dict[str, Any]) -> dict[str, Any]:
-    return {key: value for key, value in fixture.items() if key != "sources"}
+    return {key: value for key, value in fixture.items() if key not in ("sources", "runtime")}
 
 
 def grade_all(isolate: bool = True) -> list[dict[str, Any]]:
@@ -347,7 +366,7 @@ def grade_all(isolate: bool = True) -> list[dict[str, Any]]:
         tests = challenge["tests"]["run"]
         replay = next(test for test in tests if test["id"] == challenge["tests"]["replayCaseId"])
         for name, source in fixture["sources"].items():
-            result = run_challenge(source["code"], challenge, RUNTIME, tests, replay_test=replay, mode="run", isolate=isolate, total_budget_ms=5_500)
+            result = run_challenge(source["code"], challenge, fixture.get("runtime", RUNTIME), tests, replay_test=replay, mode="run", isolate=isolate, total_budget_ms=5_500)
             rows.append({"challenge": fixture["id"], "source": name, "result": result})
     return rows
 

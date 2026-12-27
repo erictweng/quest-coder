@@ -12,7 +12,7 @@ import { loadPyodide } from "pyodide";
 const ROOT = process.cwd();
 type Json = Record<string, unknown>;
 type Source = { code: string; want: string; mismatch?: string; phase?: string };
-type Fixture = { id: string; sources: Record<string, Source> } & Json;
+type Fixture = { id: string; sources: Record<string, Source>; runtime?: Json } & Json;
 type Case = { caseId: string; status: string; passed: boolean; actual?: unknown; mismatch?: string; phase?: string; error?: { kind: string; line?: number } | null };
 type Result = { status: string; kind?: string; block?: Json; cases: Case[] };
 
@@ -46,9 +46,9 @@ test("grading-contract verdicts: browser (Pyodide) matches runner (isolated CPyt
 
   let compared = 0;
   for (const fixture of fixtures) {
-    const { sources, ...challenge } = fixture;
+    const { sources, runtime: own, ...challenge } = fixture;
     for (const [name, source] of Object.entries(sources)) {
-      const browser = JSON.parse(runPublic(source.code, JSON.stringify(challenge), JSON.stringify(runtime))) as Result;
+      const browser = JSON.parse(runPublic(source.code, JSON.stringify(challenge), JSON.stringify(own ?? runtime))) as Result;
       const server = runner.find((row) => row.challenge === fixture.id && row.source === name)!.result;
       if ((challenge.grading as Json | undefined)?.roundTrip) {
         // Round trips are graded only by the runner (two fresh processes): the browser engine refuses without running

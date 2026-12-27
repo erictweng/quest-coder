@@ -157,6 +157,15 @@ type RuntimeSpec = {
 
 Initial MVP supports Python only.
 
+`importsAllowed` lists the standard modules player code may import; `[]` (most packs) refuses every import. Only
+modules in `runner/quest_runner.py` `SAFE_MODULES` are accepted (`bisect`, `collections`, `functools`, `heapq`,
+`itertools`, `math`, `operator`, `string`, `typing`), and an import binds a stand-in with the listed public names
+only, never the module itself. A budgeted quest (`budget.enabled`) should allow none: library code reads the input
+without the player's read count seeing it. The runner gets the list from its private pack (`runtime.importsAllowed`),
+the browser from the public pack, and both refuse a module outside `SAFE_MODULES`. Every pack also gets the
+everyday builtins: `abs all any bin bool chr dict divmod enumerate filter float frozenset int isinstance iter len
+list map max min next ord pow range reversed round set sorted str sum tuple zip`.
+
 ## Story spec
 
 ```ts
