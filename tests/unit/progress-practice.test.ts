@@ -56,11 +56,16 @@ test("the run route asks the plan before every progress write and no longer refu
   const activityAt = route.indexOf("if (plan.activity)");
   const clearAt = route.indexOf("if (plan.clear)");
   assert.ok(activityAt > 0 && clearAt > activityAt, "both writes are gated");
-  const writes = ["recordRunActivity(", "applyAuthoritativeClear(", "creditPartyClear(", "grantPartyReward(", "store.recordClear(", "store.rewarded("];
+  const writes = ["recordRunActivity(", "settleRunClear("];
   for (const call of writes) {
     const at = route.indexOf(call, route.indexOf("export async function POST"));
     assert.ok(at > 0, `${call} is still called`);
     assert.ok(at > (call === "recordRunActivity(" ? activityAt : clearAt), `${call} runs only inside its plan gate`);
+  }
+  // The clear's writes live in lib/run-clear.ts, which the route reaches only through settleRunClear.
+  const settle = readFileSync("lib/run-clear.ts", "utf8");
+  for (const call of ["deps.applyAuthoritativeClear(", "deps.creditPartyClear(", "deps.grantPartyReward(", "deps.party.recordClear(", "deps.party.rewarded("]) {
+    assert.ok(settle.includes(call), `${call} is still called by settleRunClear`);
   }
   assert.match(route, /\.\.\.practiceFields\(plan\)/, "the graded response carries practice/missing");
   assert.match(route, /\.\.\.practiceFields\(practice\(payload\.mode, false\)\)/, "a source-blocked response carries them too");

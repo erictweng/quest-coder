@@ -13,6 +13,7 @@ import { RunnerBoundaryError, submitToRunner } from "../../../lib/runner-client"
 import { currentSession } from "../../../lib/session";
 import { JsonRequestError, readCappedJson } from "../../../lib/read-json-request";
 import { creditPlan, practiceFields } from "../../../lib/progress-practice";
+import { settleRunClear } from "../../../lib/run-clear";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -112,25 +113,12 @@ export async function POST(request: Request) {
         // Rematches are for a region's boss only; a problem set has neither boss nor review.
         review: pack.boss && challenge.id === pack.boss.id && pack.review?.enabled ? { packSlug: pack.slug, topic: pack.concepts[0] ?? pack.title, schedule: pack.review.defaultSchedule } : undefined
       };
-      // Rewards are paid once per player and quest, ever (solo first clear or party reward); clears can repeat.
-      const store = await getPartyStore();
-      const rewardedInParty = await store.rewarded(session.progressKey, challenge.id).catch(() => false);
-      const partyClear = partyClaim ? await store.recordClear(session.progressKey, challenge.id) : null;
-      if (partyClear && partyClear.leader !== session.progressKey) {
-        // A member in the leader's world: the clear moves the leader's campaign; the solver gets the rewards
-        // unless they already had them, and their own campaign stays where it is.
-        await creditPartyClear(partyClear.leader, challenge.id);
-        reward = partyClear.firstReward && !cleared[challenge.id] ? await grantPartyReward(session.progressKey, clear) : null;
-        party = { cleared: true, leaderWorld: true };
-      } else if (rewardedInParty && !cleared[challenge.id]) {
-        // Already rewarded in a party: this clear counts in your campaign, without paying again.
-        await creditPartyClear(session.progressKey, challenge.id);
-        if (partyClear) party = { cleared: true, leaderWorld: false };
-      } else {
-        reward = (await applyAuthoritativeClear(session.progressKey, clear)).grant;
-        if (partyClear) party = { cleared: true, leaderWorld: false };
-      }
-      if (partyClear) await pingTopics(partyClear.topics);
+      // Rewards are paid once per player and quest, ever (solo first clear or party reward); clears can repeat:
+      // lib/run-clear.ts.
+      ({ reward, party } = await settleRunClear(
+        { party: store, applyAuthoritativeClear, grantPartyReward, creditPartyClear, pingTopics },
+        { progressKey: session.progressKey, clear, cleared, partyClaim }
+      ));
     }
     return NextResponse.json({
       ...result,
