@@ -68,7 +68,10 @@ test("Quests → Category Graphs → Number of Islands: LeetCode's text word for
   await nav(page).getByRole("button", { name: "Quests" }).click();
   await page.getByLabel("Category").selectOption({ label: "Graphs" });
   await expect(page).toHaveURL(/\/quests\?category=graphs$/);
-  const rows = page.getByRole("table").locator("tbody tr:not(.mq-qtable__empty)");
+  // Graphs also holds the pylearn Graphs set (problems-graphs-pylearn): Number of Islands is one row of them.
+  const allRows = page.getByRole("table").locator("tbody tr:not(.mq-qtable__empty)");
+  await expect(allRows).toHaveCount(1 + JSON.parse(readFileSync("content/server/problems-graphs-pylearn.json", "utf8")).quests.length);
+  const rows = allRows.filter({ hasText: "Number of Islands" });
   await expect(rows).toHaveCount(1);
   await expect(rows.first()).toContainText("Number of Islands");
   await expect(rows.first()).toContainText("Not started");

@@ -1,0 +1,1298 @@
+{
+  "schemaVersion": "quest-pack.v0",
+  "id": "problems-backtracking",
+  "slug": "problems-backtracking",
+  "title": "Backtracking",
+  "status": "validated",
+  "problemSet": {
+    "category": "Backtracking"
+  },
+  "metadata": {
+    "displayName": "Backtracking problem set",
+    "shortDescription": "Backtracking interview problems from pylearn by Royce Kim (MIT). Not part of a region: find them on the Quests page.",
+    "difficulty": "medium",
+    "sourceInspiredBy": "LeetCode; statements, tests and hints from https://github.com/roycekim99/pylearn (MIT, (c) 2026 Royce Kim) at c8ed347",
+    "authors": [
+      "Royce Kim (pylearn)",
+      "Eric Weng",
+      "Hermes"
+    ],
+    "createdAt": "2026-12-26T00:00:00.000Z",
+    "updatedAt": "2026-12-26T00:00:00.000Z",
+    "category": "Backtracking",
+    "topic": "Backtracking"
+  },
+  "concepts": [
+    "backtracking",
+    "recursion"
+  ],
+  "runtime": {
+    "language": "python",
+    "signature": "class Solution:\n    def letterCombinations(self, digits: str) -> List[str]:",
+    "entrypoint": "Solution().letterCombinations",
+    "importsAllowed": [
+      "bisect",
+      "collections",
+      "functools",
+      "heapq",
+      "itertools",
+      "math",
+      "operator",
+      "string",
+      "typing"
+    ],
+    "timeLimitMs": 2000,
+    "timelineEventCap": 3000
+  },
+  "scene": {
+    "type": "array",
+    "renderer": "generic"
+  },
+  "rewards": {
+    "xp": {
+      "solutionAssistedMultiplier": 0.5
+    }
+  },
+  "quests": [
+    {
+      "id": "lc-17-letter-combinations-of-a-phone-number",
+      "order": 1,
+      "title": "Letter Combinations of a Phone Number",
+      "brief": "Return every string you can make by picking one letter for each digit, keeping the digit order.",
+      "learningGoal": "Practice Backtracking in O(n * 4^n) time.",
+      "signature": "class Solution:\n    def letterCombinations(self, digits: str) -> List[str]:",
+      "entrypoint": "Solution().letterCombinations",
+      "starterCode": "class Solution:\n    def letterCombinations(self, digits: str) -> List[str]:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 17,
+        "slug": "letter-combinations-of-a-phone-number",
+        "title": "Letter Combinations of a Phone Number",
+        "difficulty": "Medium",
+        "statement": [
+          "On an old phone keypad each digit from 2 to 9 stands for a few letters: 2 abc 3 def 4 ghi 5 jkl 6 mno 7 pqrs 8 tuv 9 wxyz You get a string of such digits. Return every string you can make by picking one letter for each digit, keeping the digit order. Any order is accepted. For an empty input return an empty list."
+        ],
+        "examples": [
+          {
+            "input": "digits = \"2\"",
+            "output": "[\"a\", \"b\", \"c\"]"
+          },
+          {
+            "input": "digits = \"34\"",
+            "output": "[\"dg\",\"dh\",\"di\",\"eg\",\"eh\",\"ei\",\"fg\",\"fh\",\"fi\"]"
+          }
+        ],
+        "constraints": [
+          "`0 <= len(digits) <= 4`",
+          "each digit is between \"2\" and \"9\""
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "text": "Start with one empty string.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "For each digit, extend every string you have with each of that digit's letters. The usual mistake: returning [\"\"] for an empty input.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Time O(n * 4^n), space O(n * 4^n) for the answer.",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "KEYS = {\"2\": \"abc\", \"3\": \"def\", \"4\": \"ghi\", \"5\": \"jkl\",\n        \"6\": \"mno\", \"7\": \"pqrs\", \"8\": \"tuv\", \"9\": \"wxyz\"}\n\nclass Solution:\n    def letterCombinations(self, digits: str) -> List[str]:\n        if not digits:\n            return []\n        found = [\"\"]\n        for d in digits:\n            found = [start + letter for start in found for letter in KEYS[d]]\n        return found\n",
+        "explanation": "Start with one empty string. For each digit, extend every string you have with each of that digit's letters.",
+        "complexity": {
+          "time": "O(n * 4^n)",
+          "space": "O(n * 4^n) for the answer"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "digits": "2"
+            },
+            "expected": [
+              "a",
+              "b",
+              "c"
+            ]
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "digits": "34"
+            },
+            "expected": [
+              "dg",
+              "dh",
+              "di",
+              "eg",
+              "eh",
+              "ei",
+              "fg",
+              "fh",
+              "fi"
+            ]
+          },
+          {
+            "id": "empty-input-gives-an-empty-list",
+            "input": {
+              "digits": ""
+            },
+            "expected": []
+          }
+        ],
+        "replayCaseId": "empty-input-gives-an-empty-list"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2,
+      "grading": {
+        "comparator": "unordered_distinct"
+      }
+    },
+    {
+      "id": "lc-39-combination-sum",
+      "order": 2,
+      "title": "Combination Sum",
+      "brief": "Return every combination of candidates that adds up to `target`.",
+      "learningGoal": "Practice Backtracking.",
+      "signature": "class Solution:\n    def combinationSum(self, candidates: List[int], target: int) -> List[List[int]]:",
+      "entrypoint": "Solution().combinationSum",
+      "starterCode": "class Solution:\n    def combinationSum(self, candidates: List[int], target: int) -> List[List[int]]:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 39,
+        "slug": "combination-sum",
+        "title": "Combination Sum",
+        "difficulty": "Medium",
+        "statement": [
+          "You get a list of different positive integers `candidates` and a `target`. Return every combination of candidates that adds up to `target`. You may use the same candidate as many times as you like. Two combinations are the same if they use each number the same number of times, so list each one only once. The order of the combinations, and of the numbers inside one, does not matter."
+        ],
+        "examples": [
+          {
+            "input": "candidates = [2, 3, 6, 7], target = 7",
+            "output": "[[2, 2, 3], [7]]"
+          },
+          {
+            "input": "candidates = [2], target = 1",
+            "output": "[]"
+          }
+        ],
+        "constraints": [
+          "`1 <= len(candidates) <= 30`",
+          "`2 <= candidates[i] <= 40, all different`",
+          "`1 <= target <= 40`",
+          "the inputs are chosen so there are fewer than 150 combinations"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "text": "Build a combination one number at a time.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "Each step may pick the current candidate or any later one, never an earlier one, so every combination is built in only one order. Sorting lets you stop as soon as a candidate is too big. The usual mistake: restarting the loop at index 0 on each step, which gives you [2, 2, 3] and [3, 2, 2] as two answers. The other one is appending `path` itself instead of a copy.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Time grows exponentially with target / smallest candidate, space O(target / smallest candidate) for the path, plus the answers.",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "class Solution:\n    def combinationSum(self, candidates: List[int], target: int) -> List[List[int]]:\n        ordered = sorted(candidates)\n        found: list[list[int]] = []\n        path: list[int] = []\n\n        def extend(start: int, left: int) -> None:\n            if left == 0:\n                found.append(path.copy())\n                return\n            for i in range(start, len(ordered)):\n                if ordered[i] > left:\n                    break\n                path.append(ordered[i])\n                extend(i, left - ordered[i])\n                path.pop()\n\n        extend(0, target)\n        return found\n",
+        "explanation": "Build a combination one number at a time. Each step may pick the current candidate or any later one, never an earlier one, so every combination is built in only one order. Sorting lets you stop as soon as a candidate is too big.",
+        "complexity": {
+          "time": "grows exponentially with target / smallest candidate",
+          "space": "O(target / smallest candidate) for the path, plus the answers"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "candidates": [
+                2,
+                3,
+                6,
+                7
+              ],
+              "target": 7
+            },
+            "expected": [
+              [
+                2,
+                2,
+                3
+              ],
+              [
+                7
+              ]
+            ]
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "candidates": [
+                2
+              ],
+              "target": 1
+            },
+            "expected": []
+          },
+          {
+            "id": "target-large-enough-but-unreachable",
+            "input": {
+              "candidates": [
+                4,
+                6
+              ],
+              "target": 11
+            },
+            "expected": []
+          }
+        ],
+        "replayCaseId": "target-large-enough-but-unreachable"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2,
+      "grading": {
+        "comparator": "unordered_groups"
+      }
+    },
+    {
+      "id": "lc-40-combination-sum-ii",
+      "order": 3,
+      "title": "Combination Sum II",
+      "brief": "Return every different combination of them that adds up to `target`.",
+      "learningGoal": "Practice Backtracking in O(n * 2^n) time.",
+      "signature": "class Solution:\n    def combinationSum2(self, candidates: List[int], target: int) -> List[List[int]]:",
+      "entrypoint": "Solution().combinationSum2",
+      "starterCode": "class Solution:\n    def combinationSum2(self, candidates: List[int], target: int) -> List[List[int]]:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 40,
+        "slug": "combination-sum-ii",
+        "title": "Combination Sum II",
+        "difficulty": "Medium",
+        "statement": [
+          "You get a list of positive integers `candidates` and a `target`. Return every different combination of them that adds up to `target`. Each position in the list can be used at most once. Equal values at different positions may both be used, but the same combination of values must be listed only once. Any order is accepted."
+        ],
+        "examples": [
+          {
+            "input": "candidates = [10,1,2,7,6,1,5], target = 8",
+            "output": "[[1,1,6], [1,2,5], [1,7], [2,6]]"
+          },
+          {
+            "input": "candidates = [2,5,2,1,2], target = 5",
+            "output": "[[1,2,2], [5]]"
+          }
+        ],
+        "constraints": [
+          "`1 <= len(candidates) <= 100`",
+          "`1 <= candidates[i] <= 50`",
+          "`1 <= target <= 30`"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "text": "Sort the candidates.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "At each depth pick the next one from a later position, skip a value you already tried at this depth, and stop as soon as a value is larger than what is left. The usual mistake: collecting every answer in a set to remove repeats. The search still walks all of them and never finishes on long runs of equal values.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Time O(n * 2^n) in the worst case, far less with the cuts, space O(target).",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "class Solution:\n    def combinationSum2(self, candidates: List[int], target: int) -> List[List[int]]:\n        nums = sorted(candidates)\n        found: list[list[int]] = []\n        path: list[int] = []\n\n        def walk(start: int, left: int) -> None:\n            if left == 0:\n                found.append(path[:])\n                return\n            for i in range(start, len(nums)):\n                if nums[i] > left:\n                    break\n                if i > start and nums[i] == nums[i - 1]:\n                    continue\n                path.append(nums[i])\n                walk(i + 1, left - nums[i])\n                path.pop()\n\n        walk(0, target)\n        return found\n",
+        "explanation": "Sort the candidates. At each depth pick the next one from a later position, skip a value you already tried at this depth, and stop as soon as a value is larger than what is left.",
+        "complexity": {
+          "time": "O(n * 2^n) in the worst case, far less with the cuts",
+          "space": "O(target)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "candidates": [
+                10,
+                1,
+                2,
+                7,
+                6,
+                1,
+                5
+              ],
+              "target": 8
+            },
+            "expected": [
+              [
+                1,
+                1,
+                6
+              ],
+              [
+                1,
+                2,
+                5
+              ],
+              [
+                1,
+                7
+              ],
+              [
+                2,
+                6
+              ]
+            ]
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "candidates": [
+                2,
+                5,
+                2,
+                1,
+                2
+              ],
+              "target": 5
+            },
+            "expected": [
+              [
+                1,
+                2,
+                2
+              ],
+              [
+                5
+              ]
+            ]
+          },
+          {
+            "id": "no-combination-works",
+            "input": {
+              "candidates": [
+                3,
+                5,
+                7
+              ],
+              "target": 4
+            },
+            "expected": []
+          }
+        ],
+        "replayCaseId": "no-combination-works"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2,
+      "grading": {
+        "comparator": "unordered_groups"
+      }
+    },
+    {
+      "id": "lc-46-permutations",
+      "order": 4,
+      "title": "Permutations",
+      "brief": "Return every possible ordering of all of them.",
+      "learningGoal": "Practice Backtracking in O(n * n!) time.",
+      "signature": "class Solution:\n    def permute(self, nums: List[int]) -> List[List[int]]:",
+      "entrypoint": "Solution().permute",
+      "starterCode": "class Solution:\n    def permute(self, nums: List[int]) -> List[List[int]]:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 46,
+        "slug": "permutations",
+        "title": "Permutations",
+        "difficulty": "Medium",
+        "statement": [
+          "You get a list of different integers. Return every possible ordering of all of them. Each ordering appears once. The orderings can be returned in any order."
+        ],
+        "examples": [
+          {
+            "input": "nums = [1, 2]",
+            "output": "[[1,2], [2,1]]"
+          },
+          {
+            "input": "nums = [5]",
+            "output": "[[5]]"
+          }
+        ],
+        "constraints": [
+          "`1 <= len(nums) <= 6`",
+          "`-10 <= nums[i] <= 10`",
+          "all values are different"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "text": "Build one ordering position by position.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "At each step try every number that is not used yet, recurse, then take it back out. The usual mistake: saving `path` itself instead of a copy of it. It is emptied as the recursion unwinds, and so is every saved entry.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Time O(n * n!), space O(n) apart from the answer.",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "class Solution:\n    def permute(self, nums: List[int]) -> List[List[int]]:\n        found: list[list[int]] = []\n        path: list[int] = []\n\n        def walk() -> None:\n            if len(path) == len(nums):\n                found.append(path[:])\n                return\n            for n in nums:\n                if n not in path:\n                    path.append(n)\n                    walk()\n                    path.pop()\n\n        walk()\n        return found\n",
+        "explanation": "Build one ordering position by position. At each step try every number that is not used yet, recurse, then take it back out.",
+        "complexity": {
+          "time": "O(n * n!)",
+          "space": "O(n) apart from the answer"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "example-2",
+            "input": {
+              "nums": [
+                5
+              ]
+            },
+            "expected": [
+              [
+                5
+              ]
+            ]
+          },
+          {
+            "id": "example-1",
+            "input": {
+              "nums": [
+                1,
+                2
+              ]
+            },
+            "expected": [
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                1
+              ]
+            ]
+          }
+        ],
+        "replayCaseId": "example-1"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2,
+      "grading": {
+        "comparator": "unordered_distinct"
+      }
+    },
+    {
+      "id": "lc-78-subsets",
+      "order": 5,
+      "title": "Subsets",
+      "brief": "Return every subset of it, including the empty one and the whole list.",
+      "learningGoal": "Practice Backtracking in O(n * 2^n) time.",
+      "signature": "class Solution:\n    def subsets(self, nums: List[int]) -> List[List[int]]:",
+      "entrypoint": "Solution().subsets",
+      "starterCode": "class Solution:\n    def subsets(self, nums: List[int]) -> List[List[int]]:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 78,
+        "slug": "subsets",
+        "title": "Subsets",
+        "difficulty": "Medium",
+        "statement": [
+          "You get a list of different integers. Return every subset of it, including the empty one and the whole list. No subset may appear twice. The order of the subsets, and of the numbers inside each one, does not matter."
+        ],
+        "examples": [
+          {
+            "input": "nums = [1, 2, 3]",
+            "output": "[[], [1], [2], [3], [1,2], [1,3], [2,3], [1,2,3]]"
+          },
+          {
+            "input": "nums = [0]",
+            "output": "[[], [0]]"
+          }
+        ],
+        "constraints": [
+          "`1 <= len(nums) <= 10`",
+          "`-10 <= nums[i] <= 10`",
+          "all values are different"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "text": "Start with only the empty subset.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "For each number, copy every subset you already have and add the number to the copy. The usual mistake: with recursion, appending the working list itself instead of a copy, so every entry in the answer ends up as the same list.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Time O(n * 2^n), space O(n * 2^n) for the answer.",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "class Solution:\n    def subsets(self, nums: List[int]) -> List[List[int]]:\n        found: list[list[int]] = [[]]\n        for n in nums:\n            found += [s + [n] for s in found]\n        return found\n",
+        "explanation": "Start with only the empty subset. For each number, copy every subset you already have and add the number to the copy.",
+        "complexity": {
+          "time": "O(n * 2^n)",
+          "space": "O(n * 2^n) for the answer"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "nums": [
+                1,
+                2,
+                3
+              ]
+            },
+            "expected": [
+              [],
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                1,
+                2,
+                3
+              ]
+            ]
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "nums": [
+                0
+              ]
+            },
+            "expected": [
+              [],
+              [
+                0
+              ]
+            ]
+          },
+          {
+            "id": "two-elements",
+            "input": {
+              "nums": [
+                7,
+                4
+              ]
+            },
+            "expected": [
+              [],
+              [
+                4
+              ],
+              [
+                4,
+                7
+              ],
+              [
+                7
+              ]
+            ]
+          }
+        ],
+        "replayCaseId": "two-elements"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2,
+      "grading": {
+        "comparator": "unordered_groups"
+      }
+    },
+    {
+      "id": "lc-79-word-search",
+      "order": 6,
+      "title": "Word Search",
+      "brief": "Return True if you can spell `word` by walking the grid: start on any cell, then keep stepping up, down, left or right.",
+      "learningGoal": "Practice Backtracking in O(rows * cols * 3^len(word)) time.",
+      "signature": "class Solution:\n    def exist(self, board: List[List[str]], word: str) -> bool:",
+      "entrypoint": "Solution().exist",
+      "starterCode": "class Solution:\n    def exist(self, board: List[List[str]], word: str) -> bool:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 79,
+        "slug": "word-search",
+        "title": "Word Search",
+        "difficulty": "Medium",
+        "statement": [
+          "You get a grid of letters `board` and a string `word`. Return True if you can spell `word` by walking the grid: start on any cell, then keep stepping up, down, left or right. One cell can be used only once in a single walk."
+        ],
+        "examples": [
+          {
+            "input": "board = [[\"A\", \"B\", \"C\", \"E\"], [\"S\", \"F\", \"C\", \"S\"], [\"A\", \"D\", \"E\", \"E\"]], word = \"ABCCED\"",
+            "output": "True",
+            "explanation": "A path that turns."
+          },
+          {
+            "input": "board = [[\"A\", \"B\", \"C\", \"E\"], [\"S\", \"F\", \"C\", \"S\"], [\"A\", \"D\", \"E\", \"E\"]], word = \"SEE\"",
+            "output": "True",
+            "explanation": "Short word in the corner."
+          }
+        ],
+        "constraints": [
+          "`1 <= rows, columns <= 6`",
+          "`1 <= len(word) <= 15`",
+          "`board` and `word` hold only upper and lower case English letters"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "text": "From every cell, try to match the word letter by letter.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "Mark the cell you are standing on so the walk cannot return to it, try the four neighbours, then put the letter back before you leave. The usual mistake: never putting the letter back, so a failed attempt blocks cells that a later attempt needs.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Time O(rows * cols * 3^len(word)), space O(len(word)) for the recursion.",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "class Solution:\n    def exist(self, board: List[List[str]], word: str) -> bool:\n        rows, cols = len(board), len(board[0])\n\n        def walk(r: int, c: int, i: int) -> bool:\n            if not (0 <= r < rows and 0 <= c < cols) or board[r][c] != word[i]:\n                return False\n            if i == len(word) - 1:\n                return True\n            board[r][c] = \"#\"\n            found = (walk(r + 1, c, i + 1) or walk(r - 1, c, i + 1)\n                     or walk(r, c + 1, i + 1) or walk(r, c - 1, i + 1))\n            board[r][c] = word[i]\n            return found\n\n        return any(walk(r, c, 0) for r in range(rows) for c in range(cols))\n",
+        "explanation": "From every cell, try to match the word letter by letter. Mark the cell you are standing on so the walk cannot return to it, try the four neighbours, then put the letter back before you leave.",
+        "complexity": {
+          "time": "O(rows * cols * 3^len(word))",
+          "space": "O(len(word)) for the recursion"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "board": [
+                [
+                  "A",
+                  "B",
+                  "C",
+                  "E"
+                ],
+                [
+                  "S",
+                  "F",
+                  "C",
+                  "S"
+                ],
+                [
+                  "A",
+                  "D",
+                  "E",
+                  "E"
+                ]
+              ],
+              "word": "ABCCED"
+            },
+            "expected": true
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "board": [
+                [
+                  "A",
+                  "B",
+                  "C",
+                  "E"
+                ],
+                [
+                  "S",
+                  "F",
+                  "C",
+                  "S"
+                ],
+                [
+                  "A",
+                  "D",
+                  "E",
+                  "E"
+                ]
+              ],
+              "word": "SEE"
+            },
+            "expected": true
+          },
+          {
+            "id": "one-cell-matching-letter",
+            "input": {
+              "board": [
+                [
+                  "a"
+                ]
+              ],
+              "word": "a"
+            },
+            "expected": true
+          }
+        ],
+        "replayCaseId": "one-cell-matching-letter"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2
+    },
+    {
+      "id": "lc-90-subsets-ii",
+      "order": 7,
+      "title": "Subsets II",
+      "brief": "Return every different subset.",
+      "learningGoal": "Practice Backtracking in O(n * 2^n) time.",
+      "signature": "class Solution:\n    def subsetsWithDup(self, nums: List[int]) -> List[List[int]]:",
+      "entrypoint": "Solution().subsetsWithDup",
+      "starterCode": "class Solution:\n    def subsetsWithDup(self, nums: List[int]) -> List[List[int]]:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 90,
+        "slug": "subsets-ii",
+        "title": "Subsets II",
+        "difficulty": "Medium",
+        "statement": [
+          "You get a list of integers that may contain repeated values. Return every different subset. Two subsets with the same values in the same amounts count as one, so [1, 2] is listed once even if there are two 2s to pick from. A subset may still hold a value as many times as the list does. Any order is accepted."
+        ],
+        "examples": [
+          {
+            "input": "nums = [1, 2, 2]",
+            "output": "[[], [1], [2], [1,2], [2,2], [1,2,2]]"
+          },
+          {
+            "input": "nums = [0]",
+            "output": "[[], [0]]"
+          }
+        ],
+        "constraints": [
+          "`1 <= len(nums) <= 10`",
+          "`-10 <= nums[i] <= 10`"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "text": "Sort first so equal values sit together.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "When you choose the next value at one depth, skip a value equal to the one you just tried there. The usual mistake: forgetting to sort, so [2, 1, 2] produces [2, 1] and [1, 2].",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Time O(n * 2^n), space O(n) apart from the answer.",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "class Solution:\n    def subsetsWithDup(self, nums: List[int]) -> List[List[int]]:\n        nums = sorted(nums)\n        found: list[list[int]] = []\n        path: list[int] = []\n\n        def walk(start: int) -> None:\n            found.append(path[:])\n            for i in range(start, len(nums)):\n                if i > start and nums[i] == nums[i - 1]:\n                    continue\n                path.append(nums[i])\n                walk(i + 1)\n                path.pop()\n\n        walk(0)\n        return found\n",
+        "explanation": "Sort first so equal values sit together. When you choose the next value at one depth, skip a value equal to the one you just tried there.",
+        "complexity": {
+          "time": "O(n * 2^n)",
+          "space": "O(n) apart from the answer"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "nums": [
+                1,
+                2,
+                2
+              ]
+            },
+            "expected": [
+              [],
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                1,
+                2,
+                2
+              ]
+            ]
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "nums": [
+                0
+              ]
+            },
+            "expected": [
+              [],
+              [
+                0
+              ]
+            ]
+          },
+          {
+            "id": "all-values-equal",
+            "input": {
+              "nums": [
+                3,
+                3,
+                3
+              ]
+            },
+            "expected": [
+              [],
+              [
+                3
+              ],
+              [
+                3,
+                3
+              ],
+              [
+                3,
+                3,
+                3
+              ]
+            ]
+          }
+        ],
+        "replayCaseId": "all-values-equal"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2,
+      "grading": {
+        "comparator": "unordered_groups"
+      }
+    },
+    {
+      "id": "lc-131-palindrome-partitioning",
+      "order": 8,
+      "title": "Palindrome Partitioning",
+      "brief": "Return every way to cut `s` into pieces that are all palindromes.",
+      "learningGoal": "Practice Backtracking in O(n * 2^n) time.",
+      "signature": "class Solution:\n    def partition(self, s: str) -> List[List[str]]:",
+      "entrypoint": "Solution().partition",
+      "starterCode": "class Solution:\n    def partition(self, s: str) -> List[List[str]]:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 131,
+        "slug": "palindrome-partitioning",
+        "title": "Palindrome Partitioning",
+        "difficulty": "Medium",
+        "statement": [
+          "Cut a string into pieces so that every piece is a palindrome (it reads the same in both directions). Return every way of doing that, each as the list of pieces from left to right. The ways can be returned in any order."
+        ],
+        "examples": [
+          {
+            "input": "s = \"aab\"",
+            "output": "[[\"a\",\"a\",\"b\"], [\"aa\",\"b\"]]"
+          },
+          {
+            "input": "s = \"z\"",
+            "output": "[[\"z\"]]"
+          }
+        ],
+        "constraints": [
+          "`1 <= len(s) <= 16`",
+          "`s` holds lowercase English letters only"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "text": "Choose where the first piece ends.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "If that piece is a palindrome, solve the rest of the string the same way and put the piece in front of each result. The usual mistake: only cutting off the longest palindrome at each step, which misses all the shorter cuts.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Time O(n * 2^n), space O(n * 2^n) with the cached results.",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "from functools import cache\n\nclass Solution:\n    def partition(self, s: str) -> List[List[str]]:\n        @cache\n        def ways(start: int) -> list[list[str]]:\n            if start == len(s):\n                return [[]]\n            found = []\n            for end in range(start + 1, len(s) + 1):\n                piece = s[start:end]\n                if piece == piece[::-1]:\n                    found += [[piece] + rest for rest in ways(end)]\n            return found\n\n        return ways(0)\n",
+        "explanation": "Choose where the first piece ends. If that piece is a palindrome, solve the rest of the string the same way and put the piece in front of each result.",
+        "complexity": {
+          "time": "O(n * 2^n)",
+          "space": "O(n * 2^n) with the cached results"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "s": "aab"
+            },
+            "expected": [
+              [
+                "a",
+                "a",
+                "b"
+              ],
+              [
+                "aa",
+                "b"
+              ]
+            ]
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "s": "z"
+            },
+            "expected": [
+              [
+                "z"
+              ]
+            ]
+          },
+          {
+            "id": "no-longer-palindrome",
+            "input": {
+              "s": "abc"
+            },
+            "expected": [
+              [
+                "a",
+                "b",
+                "c"
+              ]
+            ]
+          }
+        ],
+        "replayCaseId": "no-longer-palindrome"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2,
+      "grading": {
+        "comparator": "unordered_distinct"
+      }
+    },
+    {
+      "id": "lc-51-n-queens",
+      "order": 9,
+      "title": "N-Queens",
+      "brief": "Return every way to place `n` queens on an n x n board so none attack each other.",
+      "learningGoal": "Practice Backtracking in O(n!) time.",
+      "signature": "class Solution:\n    def solveNQueens(self, n: int) -> List[List[str]]:",
+      "entrypoint": "Solution().solveNQueens",
+      "starterCode": "class Solution:\n    def solveNQueens(self, n: int) -> List[List[str]]:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 51,
+        "slug": "n-queens",
+        "title": "N-Queens",
+        "difficulty": "Hard",
+        "statement": [
+          "Place `n` queens on an n by n chessboard so that no two share a row, a column or a diagonal. Return every possible placement. A placement is a list of n strings, one per row, with \"Q\" for a queen and \".\" for an empty square. Any order of placements is accepted."
+        ],
+        "examples": [
+          {
+            "input": "n = 4",
+            "output": "[[\".Q..\",\"...Q\",\"Q...\",\"..Q.\"], [\"..Q.\",\"Q...\",\"...Q\",\".Q..\"]]"
+          },
+          {
+            "input": "n = 1",
+            "output": "[[\"Q\"]]"
+          }
+        ],
+        "constraints": [
+          "`1 <= n <= 9`"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "text": "Put one queen in each row, top to bottom.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "Keep sets of the columns and both diagonal directions already taken: row + col is the same along one kind, row - col along the other. The usual mistake: only checking the neighbouring squares on the diagonals. A queen attacks the whole diagonal.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Time O(n!), space O(n) apart from the answer.",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "class Solution:\n    def solveNQueens(self, n: int) -> List[List[str]]:\n        found: list[list[str]] = []\n        placed: list[int] = []\n        cols: set[int] = set()\n        down: set[int] = set()\n        up: set[int] = set()\n\n        def walk(row: int) -> None:\n            if row == n:\n                found.append([\".\" * c + \"Q\" + \".\" * (n - c - 1) for c in placed])\n                return\n            for col in range(n):\n                if col in cols or row - col in down or row + col in up:\n                    continue\n                cols.add(col)\n                down.add(row - col)\n                up.add(row + col)\n                placed.append(col)\n                walk(row + 1)\n                placed.pop()\n                cols.remove(col)\n                down.remove(row - col)\n                up.remove(row + col)\n\n        walk(0)\n        return found\n",
+        "explanation": "Put one queen in each row, top to bottom. Keep sets of the columns and both diagonal directions already taken: row + col is the same along one kind, row - col along the other.",
+        "complexity": {
+          "time": "O(n!)",
+          "space": "O(n) apart from the answer"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "n": 4
+            },
+            "expected": [
+              [
+                ".Q..",
+                "...Q",
+                "Q...",
+                "..Q."
+              ],
+              [
+                "..Q.",
+                "Q...",
+                "...Q",
+                ".Q.."
+              ]
+            ]
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "n": 1
+            },
+            "expected": [
+              [
+                "Q"
+              ]
+            ]
+          },
+          {
+            "id": "n-2-has-no-placement",
+            "input": {
+              "n": 2
+            },
+            "expected": []
+          }
+        ],
+        "replayCaseId": "n-2-has-no-placement"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 60,
+        "gold": 25
+      },
+      "difficulty": 3,
+      "grading": {
+        "comparator": "unordered_distinct"
+      }
+    }
+  ]
+}

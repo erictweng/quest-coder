@@ -30,7 +30,17 @@
     "language": "python",
     "signature": "class Solution:\n    def isValid(self, s: str) -> bool:",
     "entrypoint": "Solution().isValid",
-    "importsAllowed": [],
+    "importsAllowed": [
+      "bisect",
+      "collections",
+      "functools",
+      "heapq",
+      "itertools",
+      "math",
+      "operator",
+      "string",
+      "typing"
+    ],
     "timeLimitMs": 2000,
     "timelineEventCap": 3000
   },
@@ -49,7 +59,7 @@
       "order": 1,
       "title": "Valid Parentheses",
       "brief": "Return True if it is well formed: every opening bracket is closed by the same kind, in the right order, and no closing bracket appears without its opening one.",
-      "learningGoal": "Practice stack in O(n) time.",
+      "learningGoal": "Practice Stack in O(n) time.",
       "signature": "class Solution:\n    def isValid(self, s: str) -> bool:",
       "entrypoint": "Solution().isValid",
       "starterCode": "class Solution:\n    def isValid(self, s: str) -> bool:\n        pass\n",
@@ -152,7 +162,7 @@
       "order": 2,
       "title": "Generate Parentheses",
       "brief": "Return every string made of n opening and n closing round brackets where the brackets match up correctly.",
-      "learningGoal": "Practice stack.",
+      "learningGoal": "Practice Stack.",
       "signature": "class Solution:\n    def generateParenthesis(self, n: int) -> List[str]:",
       "entrypoint": "Solution().generateParenthesis",
       "starterCode": "class Solution:\n    def generateParenthesis(self, n: int) -> List[str]:\n        pass\n",
@@ -251,11 +261,132 @@
       }
     },
     {
-      "id": "lc-739-daily-temperatures",
+      "id": "lc-150-evaluate-reverse-polish-notation",
       "order": 3,
+      "title": "Evaluate Reverse Polish Notation",
+      "brief": "Return the value of the whole expression.",
+      "learningGoal": "Practice Stack in O(n) time.",
+      "signature": "class Solution:\n    def evalRPN(self, tokens: List[str]) -> int:",
+      "entrypoint": "Solution().evalRPN",
+      "starterCode": "class Solution:\n    def evalRPN(self, tokens: List[str]) -> int:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 150,
+        "slug": "evaluate-reverse-polish-notation",
+        "title": "Evaluate Reverse Polish Notation",
+        "difficulty": "Medium",
+        "statement": [
+          "You get a list of strings `tokens` that writes a calculation with each operator after its two operands. For example [\"2\", \"3\", \"+\"] means 2 + 3. The operators are \"+\", \"-\", \"*\" and \"/\". Division drops the fraction, so the result moves toward zero. Return the value of the whole expression."
+        ],
+        "examples": [
+          {
+            "input": "tokens = [\"2\", \"3\", \"+\", \"4\", \"*\"]",
+            "output": "20",
+            "explanation": "(2 + 3) * 4."
+          },
+          {
+            "input": "tokens = [\"10\", \"6\", \"2\", \"/\", \"-\"]",
+            "output": "7",
+            "explanation": "10 - 6 / 2."
+          }
+        ],
+        "constraints": [
+          "`1 <= len(tokens) <= 10_000`",
+          "each token is an operator or an integer from -200 to 200",
+          "the expression is always valid and never divides by zero",
+          "every value along the way fits in a 32-bit integer"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "text": "Push numbers on a stack.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "When you meet an operator, pop two values, apply it and push the result. The first value you pop is the right-hand operand. The usual mistake: using //, which rounds down, so -7 // 2 gives -4 and the answer here is -3. int(a / b) drops the fraction. Also, \"-11\".isdigit() is False, so test for the operators and treat everything else as a number.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Time O(n), space O(n).",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "from operator import add, mul, sub\n\nclass Solution:\n    def evalRPN(self, tokens: List[str]) -> int:\n        operations = {\"+\": add, \"-\": sub, \"*\": mul, \"/\": lambda a, b: int(a / b)}\n        stack: list[int] = []\n        for token in tokens:\n            if token in operations:\n                right = stack.pop()\n                left = stack.pop()\n                stack.append(operations[token](left, right))\n            else:\n                stack.append(int(token))\n        return stack[-1]\n",
+        "explanation": "Push numbers on a stack. When you meet an operator, pop two values, apply it and push the result. The first value you pop is the right-hand operand.",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(n)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "tokens": [
+                "2",
+                "3",
+                "+",
+                "4",
+                "*"
+              ]
+            },
+            "expected": 20
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "tokens": [
+                "10",
+                "6",
+                "2",
+                "/",
+                "-"
+              ]
+            },
+            "expected": 7
+          },
+          {
+            "id": "a-single-number",
+            "input": {
+              "tokens": [
+                "-42"
+              ]
+            },
+            "expected": -42
+          }
+        ],
+        "replayCaseId": "a-single-number"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2
+    },
+    {
+      "id": "lc-739-daily-temperatures",
+      "order": 4,
       "title": "Daily Temperatures",
       "brief": "Return a list of the same length where position i holds the number of days you wait after day i until a strictly warmer day.",
-      "learningGoal": "Practice stack in O(n) time.",
+      "learningGoal": "Practice Stack in O(n) time.",
       "signature": "class Solution:\n    def dailyTemperatures(self, temperatures: List[int]) -> List[int]:",
       "entrypoint": "Solution().dailyTemperatures",
       "starterCode": "class Solution:\n    def dailyTemperatures(self, temperatures: List[int]) -> List[int]:\n        pass\n",
@@ -377,10 +508,10 @@
     },
     {
       "id": "lc-853-car-fleet",
-      "order": 4,
+      "order": 5,
       "title": "Car Fleet",
       "brief": "Return how many fleets reach the finish.",
-      "learningGoal": "Practice stack in O(n log n) time.",
+      "learningGoal": "Practice Stack in O(n log n) time.",
       "signature": "class Solution:\n    def carFleet(self, target: int, position: List[int], speed: List[int]) -> int:",
       "entrypoint": "Solution().carFleet",
       "starterCode": "class Solution:\n    def carFleet(self, target: int, position: List[int], speed: List[int]) -> int:\n        pass\n",
@@ -514,10 +645,10 @@
     },
     {
       "id": "lc-84-largest-rectangle-in-histogram",
-      "order": 5,
+      "order": 6,
       "title": "Largest Rectangle in Histogram",
       "brief": "Return the area of the biggest rectangle that fits completely inside the bars.",
-      "learningGoal": "Practice stack in O(n) time.",
+      "learningGoal": "Practice Stack in O(n) time.",
       "signature": "class Solution:\n    def largestRectangleArea(self, heights: List[int]) -> int:",
       "entrypoint": "Solution().largestRectangleArea",
       "starterCode": "class Solution:\n    def largestRectangleArea(self, heights: List[int]) -> int:\n        pass\n",

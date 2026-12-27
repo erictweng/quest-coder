@@ -40,7 +40,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import overrides  # noqa: E402
-from runner.quest_runner import build_namespace, grade_answer, grading_contract  # noqa: E402
+from runner.quest_runner import SAFE_MODULES, build_namespace, grade_answer, grading_contract, run_submission  # noqa: E402
 from scripts.build_pack_projections import validate_presentation  # noqa: E402
 
 MAX_CASE_BYTES = 150_000   # one case's input as JSON. A failed Submit echoes it twice plus trace events under the
@@ -48,7 +48,12 @@ MAX_CASE_BYTES = 150_000   # one case's input as JSON. A failed Submit echoes it
 LITERAL_BYTES = 2_000      # above this a case is written as pylearn's expression, not a literal
 MAX_CASES = 15             # public + hidden: each case is its own worker process (docs/ADDING_A_REGION.md)
 REPLAY_BYTES = 300         # the replay case stays small (it is traced event by event)
+MAX_REPLAY_EVENTS = 120    # runner/tests/test_replay_watchable.py MAX_EVENTS: about 20 s of animation
 SENTENCE_VERBS = ("Return", "Find", "Count", "Decide", "Pick", "Check", "Build", "Merge", "Remove")
+
+
+# Problem sets allow every module the runner offers (LeetCode's Python has them all); regions keep allowing none.
+IMPORTS = tuple(sorted(SAFE_MODULES))
 
 
 class ImportProblem(Exception):
@@ -130,17 +135,20 @@ class Recorder:
         return raw
 
     def check(self, name, fn, expected, *args, timed=False, limit=None):
-        if callable(expected) and not isinstance(expected, type):
-            raise ImportProblem(f"check {name!r} uses a predicate; it needs an override (not supported yet)")
-        record = {"name": name, "expected": expected, "check_args": copy.deepcopy(args), "calls": [], "timed": timed,
-                  "direct": fn is self.proxy}
+        # A predicate check ("any valid answer", "about 1e-5 away") or one that calls solve several times has no single
+        # expected value: it is recorded with its problem, and build_problem needs a reviewed `oracle` or `drop` for it.
+        predicate = callable(expected) and not isinstance(expected, type)
+        record = {"name": name, "expected": None if predicate else expected, "check_args": copy.deepcopy(args),
+                  "calls": [], "timed": timed, "direct": fn is self.proxy, "problem": None}
         self.current = record
         got = fn(*args)
         self.current = None
-        if got != expected:
-            raise ImportProblem(f"check {name!r}: pylearn's worked solution gives {got!r}, pylearn expects {expected!r}")
-        if len(record["calls"]) != 1:
-            raise ImportProblem(f"check {name!r} calls solve {len(record['calls'])} times; one call per case is supported")
+        if not (expected(got) if predicate else got == expected):
+            raise ImportProblem(f"check {name!r}: pylearn's worked solution gives {got!r}, which pylearn rejects")
+        if predicate:
+            record["problem"] = "checks a property (a predicate), not a value"
+        elif len(record["calls"]) != 1:
+            record["problem"] = f"calls solve {len(record['calls'])} times"
         self.records.append(record)
 
     def check_fast(self, name, fn, expected, *args, limit=1.0):
@@ -213,9 +221,10 @@ def lc_signature(entry: dict, fn_params: list[str]) -> tuple[str, str, list[str]
     return f"class Solution:\n    {sig}", m.group(1), params
 
 
-def solution_code(solution_source: str, fn_name: str, signature: str) -> str:
+def solution_code(solution_source: str, fn_name: str, signature: str, renames: dict[str, str] | None = None) -> str:
     """pylearn's worked solution as a LeetCode class: helpers and imports stay at module level, the function becomes
-    the method (same body)."""
+    the method (same body). A parameter LeetCode names differently gets one alias line (`word_dict = wordDict`), so
+    Royce's body stays word for word."""
     tree = ast.parse(solution_source)
     lines = solution_source.splitlines()
     out: list[str] = []
@@ -224,16 +233,21 @@ def solution_code(solution_source: str, fn_name: str, signature: str) -> str:
         if isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
             continue  # module docstring
         segment = "\n".join(lines[(node.decorator_list[0].lineno if getattr(node, "decorator_list", None) else node.lineno) - 1:node.end_lineno])
-        if isinstance(node, (ast.Import, ast.ImportFrom)):
-            names = node.module if isinstance(node, ast.ImportFrom) else ", ".join(a.name for a in node.names)
-            raise ImportProblem(f"the worked solution imports {names}; the runner allows no imports (skip it)")
         if isinstance(node, ast.FunctionDef) and node.name == fn_name:
             if any(isinstance(n, ast.Name) and n.id == fn_name for n in ast.walk(node)):
                 raise ImportProblem(f"{fn_name} calls itself by name; needs an override")
-            body = "\n".join(lines[node.body[0].lineno - 1:node.end_lineno])
-            if isinstance(node.body[0], ast.Expr) and isinstance(node.body[0].value, ast.Constant):
-                body = "\n".join(lines[node.body[0].end_lineno:node.end_lineno])
-            method = signature + "\n" + textwrap.indent(textwrap.dedent(body), " " * 8)
+            def start(stmt):  # a decorated statement starts at its first decorator (`@cache` above `def match`)
+                return min([stmt.lineno, *[d.lineno for d in getattr(stmt, "decorator_list", [])]])
+
+            statements = node.body
+            if isinstance(statements[0], ast.Expr) and isinstance(statements[0].value, ast.Constant) and len(statements) > 1:
+                statements = statements[1:]  # the function's docstring
+            body = "\n".join(lines[start(statements[0]) - 1:node.end_lineno])
+            decorators = sum(len(getattr(n, "decorator_list", [])) for n in ast.walk(node)) - len(node.decorator_list)
+            if sum(len(getattr(n, "decorator_list", [])) for n in ast.walk(ast.parse(textwrap.dedent(body)))) != decorators:
+                raise ImportProblem(f"{fn_name}: a decorator inside the function was lost when it became the method")
+            aliases = "".join(f"{old} = {new}\n" for old, new in (renames or {}).items())
+            method = signature + "\n" + textwrap.indent(aliases + textwrap.dedent(body), " " * 8)
         else:
             out.append(segment)
     if method is None:
@@ -243,11 +257,12 @@ def solution_code(solution_source: str, fn_name: str, signature: str) -> str:
     tree = ast.parse(code)
     defined = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name) and not isinstance(n.ctx, ast.Load)} \
         | {n.name for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.ClassDef))} \
-        | {a.arg for n in ast.walk(tree) if isinstance(n, ast.arguments) for a in [*n.args, *n.posonlyargs, *n.kwonlyargs]}
+        | {a.arg for n in ast.walk(tree) if isinstance(n, ast.arguments) for a in [*n.args, *n.posonlyargs, *n.kwonlyargs, *([n.vararg] if n.vararg else []), *([n.kwarg] if n.kwarg else [])]} \
+        | {(a.asname or a.name).split(".")[0] for n in ast.walk(tree) if isinstance(n, (ast.Import, ast.ImportFrom)) for a in n.names}
     missing = sorted({n.id for n in ast.walk(tree) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load)} - allowed - defined)
     if missing:
         raise ImportProblem(f"the worked solution uses {missing}, which the runner does not provide (skip it)")
-    build_namespace(code)  # the runner's own source rules (no dunders, no blocked names)
+    build_namespace(code, IMPORTS)  # the runner's own source rules: allowed imports only, no dunders, no blocked names
     return code
 
 
@@ -293,10 +308,54 @@ def parse_example(line: str, params: list[str]) -> tuple[dict, Any, dict[str, st
     return inputs, ast.literal_eval(m.group("rhs")), shown
 
 
+def rename_in(text: str, renames: dict[str, str]) -> str:
+    """pylearn's parameter names -> LeetCode's in public text: `code marks` and `name =` always, bare names only when
+    they cannot be English (word_dict), never a plain word like "words"."""
+    for old, new in renames.items():
+        text = text.replace(f"`{old}`", f"`{new}`")
+        text = re.sub(rf"\b{re.escape(old)}(?= = )", new, text)
+        if "_" in old:
+            text = re.sub(rf"\b{re.escape(old)}\b", new, text)
+    return text
+
+
+def renamed_text(quest: dict, renames: dict[str, str]) -> None:
+    if not renames:
+        return
+    lc = quest["leetcode"]
+    lc["statement"] = [rename_in(p, renames) for p in lc["statement"]]
+    lc["constraints"] = [rename_in(c, renames) for c in lc["constraints"]]
+    lc["examples"] = [{k: rename_in(v, renames) for k, v in ex.items()} for ex in lc["examples"]]
+    quest["brief"] = rename_in(quest["brief"], renames)
+    for hint in quest["hints"]:
+        hint["text"] = rename_in(hint["text"], renames)
+    quest["solution"]["explanation"] = rename_in(quest["solution"]["explanation"], renames)
+
+
 def learning_goal(pattern: str, time: str) -> str:
     """Public one-liner: the pattern and the target bound only (the Idea text is hint material, kept server-side)."""
     big_o = re.match(r"O\([^()]*(?:\([^()]*\)[^()]*)*\)", time)
-    return f"Practice {pattern.lower()}" + (f" in {big_o.group(0)} time." if big_o else ".")
+    return f"Practice {pattern}" + (f" in {big_o.group(0)} time." if big_o else ".")
+
+
+def show(value: Any) -> str:
+    """A value the way the statement shows it: Python literals with double-quoted strings, like Royce's examples."""
+    if isinstance(value, str):
+        return json.dumps(value, ensure_ascii=False)
+    if isinstance(value, list):
+        return "[" + ", ".join(show(v) for v in value) + "]"
+    return repr(value)
+
+
+def example_override(example: dict, params: list[str]) -> tuple[dict, Any, dict[str, str]]:
+    """An `examples` override entry: {"args": {param: value}, "expected": value, "why"?: explanation}. Used when the
+    docstring's examples are not one `name = value -> result` line each (multi-line grids, shorthand names)."""
+    if list(example["args"]) != params:
+        raise ImportProblem(f"examples override gives {list(example['args'])}, the method takes {params}")
+    shown = {"input": ", ".join(f"{p} = {show(v)}" for p, v in example["args"].items()), "output": show(example["expected"])}
+    if example.get("why"):
+        shown["explanation"] = sentence(example["why"])
+    return dict(example["args"]), example["expected"], shown
 
 
 def slugify(text: str) -> str:
@@ -315,15 +374,42 @@ def brief_of(statement: list[str]) -> str:
 
 def build_problem(src: Path, problem: Path) -> tuple[dict, list[tuple[str, str, str]]] | str:
     """(server quest, hidden cases as (input source, expected source, comment)), or the reason it is skipped."""
+    head = re.match(r'\s*"""\s*(.+?) \(LeetCode (\d+)\)', problem.read_text(encoding="utf-8"))
+    if head and overrides.PROBLEMS.get(int(head.group(2)), {}).get("skip"):  # skipped before its docstring is read
+        return f"LC {head.group(2)} {head.group(1)}: {overrides.PROBLEMS[int(head.group(2))]['skip']}"
     doc = parse_problem_doc(problem)
     number = doc["number"]
     entry = overrides.PROBLEMS.get(number)
     if entry is None:
         raise ImportProblem(f"LC {number} {doc['title']}: no entry in overrides.PROBLEMS")
-    if entry.get("skip"):
-        return f"LC {number} {doc['title']}: {entry['skip']}"
     sol_doc = parse_solution_doc(problem.parent.parent / "solutions" / problem.name)
     records, solution, solution_source = record_problem(src, problem)
+    for old, (new, _why) in entry.get("rewrite", {}).items():
+        # A line the runner refuses (a dunder, a blocked name) gets a reviewed equivalent; the PR lists every rewrite.
+        if solution_source.count(old) != 1:
+            raise ImportProblem(f"LC {number} rewrite: {old!r} must appear exactly once in the worked solution")
+        solution_source = solution_source.replace(old, new)
+    for name in entry.get("drop", {}):
+        if name not in [r["name"] for r in records]:
+            raise ImportProblem(f"LC {number} drop names no check {name!r}")
+    records = [r for r in records if r["name"] not in entry.get("drop", {})]
+    for name, picks in entry.get("split", {}).items():
+        # A check that calls solve once per item and expects one value per call (a sweep): chosen calls become cases.
+        record = next((r for r in records if r["name"] == name), None)
+        if record is None or not isinstance(record["expected"], (list, tuple)) or len(record["expected"]) != len(record["calls"]):
+            raise ImportProblem(f"LC {number} split {name!r}: needs a check whose expected list matches its calls")
+        at = records.index(record)
+        records[at:at + 1] = [{**record, "name": f"{name} ({i + 1} of {len(record['calls'])})", "calls": [record["calls"][i]],
+                               "expected": record["expected"][i], "problem": None, "direct": True, "check_args": record["calls"][i]}
+                              for i in picks]
+    if entry.get("cast") == "float":
+        # LeetCode's answer is a float (a median): pylearn's == accepts 2 for 2.0, the runner's exact types do not.
+        for record in records:
+            if isinstance(record["expected"], int) and not isinstance(record["expected"], bool):
+                record["expected"] = float(record["expected"])
+    for record in records:
+        if record["problem"] and record["name"] not in entry.get("oracle", {}):
+            raise ImportProblem(f"LC {number} check {record['name']!r} {record['problem']}: needs an `oracle` or a `drop`")
     for name, oracle in entry.get("oracle", {}).items():
         record = next((r for r in records if r["name"] == name), None)
         if record is None:
@@ -344,37 +430,75 @@ def build_problem(src: Path, problem: Path) -> tuple[dict, list[tuple[str, str, 
             raise ImportProblem(f"LC {number} {where}: the worked solution fails under {contract['comparator']}: {why}")
 
     # Public Run cases: the statement's examples, then the replay case.
+    def case_input(record):
+        return {params[j]: v for j, v in enumerate(record["calls"][0])}
+
     run, shown_examples = [], []
-    for i, line in enumerate(doc["examples"], 1):
-        inputs, expected, shown = parse_example(line, fn_params)
+    if entry.get("examples") == "checks":
+        # The docstring's examples are multi-line or use shorthand names: show pylearn's own "example: ..." checks
+        # (the same inputs, Royce's expected values) LeetCode's way, with the check's wording as the explanation.
+        example_rows = [example_override({"args": case_input(r), "expected": r["expected"], "why": r["name"].partition(": ")[2]}, params)
+                        for r in records if r["name"].startswith("example")]
+        if not example_rows:
+            raise ImportProblem(f"LC {number}: examples = 'checks', but pylearn has no 'example: ...' checks")
+    elif "examples" in entry:
+        example_rows = [example_override(x, params) for x in entry["examples"]]
+    else:
+        example_rows = [parse_example(line, fn_params) for line in doc["examples"]]
+    for i, (inputs, expected, shown) in enumerate(example_rows, 1):
         inputs = {params[j]: v for j, v in enumerate(inputs.values())}
+        if entry.get("cast") == "float" and isinstance(expected, int) and not isinstance(expected, bool):
+            expected = float(expected)
         graded(solution(*copy.deepcopy(list(inputs.values()))), expected, inputs, f"example {i}")
         run.append({"id": f"example-{i}", "input": jsonable(inputs), "expected": jsonable(expected)})
         shown_examples.append(shown)
-
-    def case_input(record):
-        return {params[j]: v for j, v in enumerate(record["calls"][0])}
 
     for record in records:
         if not record["direct"] and entry.get("wrapper") != "reviewed":
             raise ImportProblem(f"LC {number} check {record['name']!r}: pylearn wraps solve; review it and set wrapper")
         if record["name"] not in entry.get("shrink", {}):
-            graded(record["raw"], record["expected"], jsonable(case_input(record)), f"check {record['name']!r}")
+            raw = solution(*copy.deepcopy(record["calls"][0])) if "(" in record["name"] and record["name"].rsplit("(", 1)[0].strip() in entry.get("split", {}) else record["raw"]
+            graded(raw, record["expected"], jsonable(case_input(record)), f"check {record['name']!r}")
 
+    code = solution_code(solution_source, solution.__name__, signature, entry.get("args"))
+    entrypoint = f"Solution().{method}"
+
+    def replay_events(case: dict) -> int | None:
+        """How many events the reference's traced replay of this case has (None if it does not pass)."""
+        result = run_submission(code, [case], quest_id=challenge_id, entrypoint=entrypoint, mode="run", replay_test=case,
+                                contract=contract, imports=IMPORTS)
+        return len(result["replay"]["events"]) if result["replay"] and result["replay"]["passed"] else None
+
+    def watchable(case: dict) -> bool:
+        events = replay_events(case)
+        return events is not None and events <= MAX_REPLAY_EVENTS
+
+    # The replay case is the last Run case: the first small check whose replay fits the watchable cap, else the first
+    # statement example that does (moved to the end of Run). `replay` names one instead.
+    replay = None
     if (entry.get("replay") or "").startswith("example-"):
-        # A statement example is the replay (every other check is too big to watch): it moves to the end of Run.
         run.append(run.pop([c["id"] for c in run].index(entry["replay"])))
-        replay = None
     else:
-        replay = "pick"
-    replay_name = None if replay is None else entry.get("replay") or next(
-        (r["name"] for r in records if not r["name"].startswith("example")
-         and len(json.dumps(case_input(r))) <= REPLAY_BYTES and jsonable(case_input(r)) not in [c["input"] for c in run]), None)
-    if replay is not None:
-        replay = next((r for r in records if r["name"] == replay_name), None)
-        if replay is None:
-            raise ImportProblem(f"LC {number}: no small check for the replay case (set `replay`)")
-        run.append({"id": slugify(replay_name), "input": jsonable(case_input(replay)), "expected": jsonable(replay["expected"])})
+        names = [entry["replay"]] if entry.get("replay") else [
+            r["name"] for r in records if not r["name"].startswith("example")
+            and len(json.dumps(case_input(r))) <= REPLAY_BYTES and jsonable(case_input(r)) not in [c["input"] for c in run]]
+        for name in names:
+            record = next((r for r in records if r["name"] == name), None)
+            if record is None:
+                raise ImportProblem(f"LC {number}: replay names no check {name!r}")
+            case = {"id": slugify(name), "input": jsonable(case_input(record)), "expected": jsonable(record["expected"])}
+            if entry.get("replay") or watchable(case):
+                replay = record
+                run.append(case)
+                break
+        else:
+            fits = next((c for c in run if watchable(c)), None)
+            if fits is None:
+                raise ImportProblem(f"LC {number}: no small check or example replays in {MAX_REPLAY_EVENTS} events (set `replay`)")
+            run.append(run.pop(run.index(fits)))
+    events = replay_events(run[-1])
+    if events is None or events > MAX_REPLAY_EVENTS:
+        raise ImportProblem(f"LC {number}: the replay case {run[-1]['id']!r} has {events} events (cap {MAX_REPLAY_EVENTS})")
 
     hidden: list[tuple[str, str, str]] = []
     public_inputs = [c["input"] for c in run]
@@ -426,8 +550,8 @@ def build_problem(src: Path, problem: Path) -> tuple[dict, list[tuple[str, str, 
         "id": challenge_id, "order": 0, "title": doc["title"],
         "brief": entry.get("brief") or brief_of(doc["statement"]),
         # Public text: never the Idea (that is the solution explanation and the hints, which stay server-side).
-        "learningGoal": learning_goal(doc["pattern"], sol_doc["time"]),
-        "signature": signature, "entrypoint": f"Solution().{method}", "starterCode": signature + "\n        pass\n",
+        "learningGoal": learning_goal(overrides.PATTERNS[doc["pattern"]]["category"], sol_doc["time"]),
+        "signature": signature, "entrypoint": entrypoint, "starterCode": signature + "\n        pass\n",
         "presentation": "interactive",
         "leetcode": {
             "number": number, "slug": entry.get("slug") or slugify(doc["title"]), "title": doc["title"], "difficulty": difficulty,
@@ -440,7 +564,7 @@ def build_problem(src: Path, problem: Path) -> tuple[dict, list[tuple[str, str, 
             {"id": "h2", "text": " ".join(x for x in (sentence(rest) if rest else "", "The usual mistake: " + sol_doc["Usual mistake"][0].lower() + sol_doc["Usual mistake"][1:]) if x), "cost": "free"},
             {"id": "h3", "text": f"Time {sol_doc['time']}, space {sol_doc['space']}.", "cost": "free"},
         ],
-        "solution": {"code": solution_code(solution_source, solution.__name__, signature), "explanation": sentence(idea),
+        "solution": {"code": code, "explanation": sentence(idea),
                      "complexity": {"time": sol_doc["time"], "space": sol_doc["space"]}},
         "tests": {"run": run, "replayCaseId": run[-1]["id"]},
         "budget": {"enabled": False}, "unlock": {"requiresQuestIds": [], "requiresPassed": True},
@@ -448,6 +572,7 @@ def build_problem(src: Path, problem: Path) -> tuple[dict, list[tuple[str, str, 
     }
     if grading:
         quest["grading"] = grading
+    renamed_text(quest, entry.get("args", {}))
     validate_presentation(quest, f"LC {number}")  # the projection script's own check, so bad text fails here
     return quest, hidden
 
@@ -476,7 +601,7 @@ def pack_for(pattern: str, quests: list[dict], sha: str) -> dict:
         },
         "concepts": meta["concepts"],
         "runtime": {"language": "python", "signature": first["signature"], "entrypoint": first["entrypoint"],
-                    "importsAllowed": [], "timeLimitMs": 2000, "timelineEventCap": 3000},
+                    "importsAllowed": list(IMPORTS), "timeLimitMs": 2000, "timelineEventCap": 3000},
         "scene": {"type": "array", "renderer": "generic"},
         "rewards": {"xp": {"solutionAssistedMultiplier": 0.5}},
         "quests": quests,
@@ -540,7 +665,8 @@ def synced_registries(pack: dict) -> dict[Path, str]:
     slug, ids = pack["slug"], [q["id"] for q in pack["quests"]]
     fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
     entry = {"schemaVersion": "quest-private-pack.v1", "slug": slug,
-             "runtime": {"timeLimitMs": pack["runtime"]["timeLimitMs"], "timelineEventCap": pack["runtime"]["timelineEventCap"]},
+             "runtime": {"timeLimitMs": pack["runtime"]["timeLimitMs"], "timelineEventCap": pack["runtime"]["timelineEventCap"],
+                         "importsAllowed": pack["runtime"]["importsAllowed"]},
              "challenges": [{"id": q["id"], "entrypoint": q["entrypoint"], "budget": q["budget"], "signature": q["signature"],
                              **({"grading": q["grading"]} if "grading" in q else {}),
                              "tests": {"run": q["tests"]["run"], "submit": q["tests"]["run"], "replayCaseId": q["tests"]["replayCaseId"]}}

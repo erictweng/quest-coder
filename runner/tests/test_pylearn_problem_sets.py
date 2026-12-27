@@ -59,7 +59,7 @@ class PylearnProblemSetTests(unittest.TestCase):
         return result, time.perf_counter() - started
 
     def test_there_is_at_least_one_pylearn_pack(self):
-        self.assertEqual(sorted(p["slug"] for p in PACKS), ["problems-sliding-window", "problems-stack", "problems-two-pointers"])
+        self.assertEqual(sorted(p["slug"] for p in PACKS), ["problems-1d-dp", "problems-2d-dp", "problems-advanced-graphs", "problems-backtracking", "problems-binary-search", "problems-bit-manipulation", "problems-graphs-pylearn", "problems-greedy", "problems-heap", "problems-intervals", "problems-math-geometry", "problems-sliding-window", "problems-stack", "problems-tries", "problems-two-pointers"])
 
     def test_shape_registration_credit_and_rewards(self):
         for pack in PACKS:

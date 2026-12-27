@@ -1,0 +1,738 @@
+{
+  "schemaVersion": "quest-pack.v0",
+  "id": "problems-bit-manipulation",
+  "slug": "problems-bit-manipulation",
+  "title": "Bit Manipulation",
+  "status": "validated",
+  "problemSet": {
+    "category": "Bit Manipulation"
+  },
+  "metadata": {
+    "displayName": "Bit Manipulation problem set",
+    "shortDescription": "Bit Manipulation interview problems from pylearn by Royce Kim (MIT). Not part of a region: find them on the Quests page.",
+    "difficulty": "medium",
+    "sourceInspiredBy": "LeetCode; statements, tests and hints from https://github.com/roycekim99/pylearn (MIT, (c) 2026 Royce Kim) at c8ed347",
+    "authors": [
+      "Royce Kim (pylearn)",
+      "Eric Weng",
+      "Hermes"
+    ],
+    "createdAt": "2026-12-26T00:00:00.000Z",
+    "updatedAt": "2026-12-26T00:00:00.000Z",
+    "category": "Bit Manipulation",
+    "topic": "Bit Manipulation"
+  },
+  "concepts": [
+    "bit_manipulation"
+  ],
+  "runtime": {
+    "language": "python",
+    "signature": "class Solution:\n    def singleNumber(self, nums: List[int]) -> int:",
+    "entrypoint": "Solution().singleNumber",
+    "importsAllowed": [
+      "bisect",
+      "collections",
+      "functools",
+      "heapq",
+      "itertools",
+      "math",
+      "operator",
+      "string",
+      "typing"
+    ],
+    "timeLimitMs": 2000,
+    "timelineEventCap": 3000
+  },
+  "scene": {
+    "type": "array",
+    "renderer": "generic"
+  },
+  "rewards": {
+    "xp": {
+      "solutionAssistedMultiplier": 0.5
+    }
+  },
+  "quests": [
+    {
+      "id": "lc-136-single-number",
+      "order": 1,
+      "title": "Single Number",
+      "brief": "Every number appears twice except one: return that single number.",
+      "learningGoal": "Practice Bit Manipulation in O(n) time.",
+      "signature": "class Solution:\n    def singleNumber(self, nums: List[int]) -> int:",
+      "entrypoint": "Solution().singleNumber",
+      "starterCode": "class Solution:\n    def singleNumber(self, nums: List[int]) -> int:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 136,
+        "slug": "single-number",
+        "title": "Single Number",
+        "difficulty": "Easy",
+        "statement": [
+          "In a list of integers, every value appears exactly twice, except one value that appears once. Return that one. Try to do it in linear time with constant extra memory."
+        ],
+        "examples": [
+          {
+            "input": "nums = [6, 3, 6]",
+            "output": "3"
+          },
+          {
+            "input": "nums = [1, 9, 4, 9, 1]",
+            "output": "4"
+          }
+        ],
+        "constraints": [
+          "`1 <= len(nums) <= 30_000`",
+          "`-30_000 <= nums[i] <= 30_000`",
+          "every value appears twice except one"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "nums": [
+                6,
+                3,
+                6
+              ]
+            },
+            "expected": 3
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "nums": [
+                1,
+                9,
+                4,
+                9,
+                1
+              ]
+            },
+            "expected": 4
+          },
+          {
+            "id": "one-element",
+            "input": {
+              "nums": [
+                8
+              ]
+            },
+            "expected": 8
+          }
+        ],
+        "replayCaseId": "one-element"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 25,
+        "gold": 10
+      },
+      "difficulty": 1
+    },
+    {
+      "id": "lc-190-reverse-bits",
+      "order": 2,
+      "title": "Reverse Bits",
+      "brief": "Return `n` with its 32 bits in reverse order.",
+      "learningGoal": "Practice Bit Manipulation in O(32) time.",
+      "signature": "class Solution:\n    def reverseBits(self, n: int) -> int:",
+      "entrypoint": "Solution().reverseBits",
+      "starterCode": "class Solution:\n    def reverseBits(self, n: int) -> int:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 190,
+        "slug": "reverse-bits",
+        "title": "Reverse Bits",
+        "difficulty": "Easy",
+        "statement": [
+          "Treat `n` as a 32-bit unsigned integer, with leading zeros filling it up to 32 bits. Reverse the order of those bits and return the resulting number."
+        ],
+        "examples": [
+          {
+            "input": "n = 1",
+            "output": "2147483648",
+            "explanation": "The lowest bit becomes the highest."
+          },
+          {
+            "input": "n = 43261596",
+            "output": "964176192"
+          }
+        ],
+        "constraints": [
+          "`0 <= n <= 2**32 - 1`"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "n": 1
+            },
+            "expected": 2147483648
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "n": 43261596
+            },
+            "expected": 964176192
+          },
+          {
+            "id": "zero",
+            "input": {
+              "n": 0
+            },
+            "expected": 0
+          }
+        ],
+        "replayCaseId": "zero"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 25,
+        "gold": 10
+      },
+      "difficulty": 1
+    },
+    {
+      "id": "lc-191-number-of-1-bits",
+      "order": 3,
+      "title": "Number of 1 Bits",
+      "brief": "Given a positive integer `n`, return how many 1s appear when you write it in binary.",
+      "learningGoal": "Practice Bit Manipulation in O(number of 1 bits) time.",
+      "signature": "class Solution:\n    def hammingWeight(self, n: int) -> int:",
+      "entrypoint": "Solution().hammingWeight",
+      "starterCode": "class Solution:\n    def hammingWeight(self, n: int) -> int:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 191,
+        "slug": "number-of-1-bits",
+        "title": "Number of 1 Bits",
+        "difficulty": "Easy",
+        "statement": [
+          "Given a positive integer `n`, return how many 1s appear when you write it in binary."
+        ],
+        "examples": [
+          {
+            "input": "n = 11",
+            "output": "3",
+            "explanation": "Binary 1011."
+          },
+          {
+            "input": "n = 128",
+            "output": "1",
+            "explanation": "Binary 10000000."
+          }
+        ],
+        "constraints": [
+          "`1 <= n <= 2**31 - 1`"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "n": 11
+            },
+            "expected": 3
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "n": 128
+            },
+            "expected": 1
+          },
+          {
+            "id": "smallest-input",
+            "input": {
+              "n": 1
+            },
+            "expected": 1
+          }
+        ],
+        "replayCaseId": "smallest-input"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 25,
+        "gold": 10
+      },
+      "difficulty": 1
+    },
+    {
+      "id": "lc-268-missing-number",
+      "order": 4,
+      "title": "Missing Number",
+      "brief": "`nums` holds n distinct numbers from 0..n: return the one that is missing.",
+      "learningGoal": "Practice Bit Manipulation in O(n) time.",
+      "signature": "class Solution:\n    def missingNumber(self, nums: List[int]) -> int:",
+      "entrypoint": "Solution().missingNumber",
+      "starterCode": "class Solution:\n    def missingNumber(self, nums: List[int]) -> int:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 268,
+        "slug": "missing-number",
+        "title": "Missing Number",
+        "difficulty": "Easy",
+        "statement": [
+          "The list `nums` holds n different numbers, all taken from 0 to n. Exactly one number from that range is not in the list. Return it."
+        ],
+        "examples": [
+          {
+            "input": "nums = [3, 0, 1]",
+            "output": "2"
+          },
+          {
+            "input": "nums = [0, 1]",
+            "output": "2"
+          }
+        ],
+        "constraints": [
+          "`1 <= n == len(nums) <= 10_000`",
+          "`0 <= nums[i] <= n`",
+          "all numbers are different"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "nums": [
+                3,
+                0,
+                1
+              ]
+            },
+            "expected": 2
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "nums": [
+                0,
+                1
+              ]
+            },
+            "expected": 2
+          },
+          {
+            "id": "zero-is-missing",
+            "input": {
+              "nums": [
+                1
+              ]
+            },
+            "expected": 0
+          }
+        ],
+        "replayCaseId": "zero-is-missing"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 25,
+        "gold": 10
+      },
+      "difficulty": 1
+    },
+    {
+      "id": "lc-338-counting-bits",
+      "order": 5,
+      "title": "Counting Bits",
+      "brief": "For every i from 0 to `n`, return how many 1 bits i has.",
+      "learningGoal": "Practice Bit Manipulation in O(n) time.",
+      "signature": "class Solution:\n    def countBits(self, n: int) -> List[int]:",
+      "entrypoint": "Solution().countBits",
+      "starterCode": "class Solution:\n    def countBits(self, n: int) -> List[int]:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 338,
+        "slug": "counting-bits",
+        "title": "Counting Bits",
+        "difficulty": "Easy",
+        "statement": [
+          "For every whole number from 0 up to `n`, count the 1s in its binary form. Return the counts as a list of length n + 1, so the entry at index i belongs to the number i."
+        ],
+        "examples": [
+          {
+            "input": "n = 2",
+            "output": "[0, 1, 1]"
+          },
+          {
+            "input": "n = 5",
+            "output": "[0, 1, 1, 2, 1, 2]"
+          }
+        ],
+        "constraints": [
+          "`0 <= n <= 100_000`"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "n": 2
+            },
+            "expected": [
+              0,
+              1,
+              1
+            ]
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "n": 5
+            },
+            "expected": [
+              0,
+              1,
+              1,
+              2,
+              1,
+              2
+            ]
+          },
+          {
+            "id": "n-is-0",
+            "input": {
+              "n": 0
+            },
+            "expected": [
+              0
+            ]
+          }
+        ],
+        "replayCaseId": "n-is-0"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 25,
+        "gold": 10
+      },
+      "difficulty": 1
+    },
+    {
+      "id": "lc-7-reverse-integer",
+      "order": 6,
+      "title": "Reverse Integer",
+      "brief": "Reverse the digits of a signed integer and keep its sign.",
+      "learningGoal": "Practice Bit Manipulation in O(number of digits) time.",
+      "signature": "class Solution:\n    def reverse(self, x: int) -> int:",
+      "entrypoint": "Solution().reverse",
+      "starterCode": "class Solution:\n    def reverse(self, x: int) -> int:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 7,
+        "slug": "reverse-integer",
+        "title": "Reverse Integer",
+        "difficulty": "Medium",
+        "statement": [
+          "Reverse the digits of a signed integer and keep its sign. If the result does not fit in the signed 32-bit range, from -2**31 to 2**31 - 1, return 0."
+        ],
+        "examples": [
+          {
+            "input": "x = 481",
+            "output": "184"
+          },
+          {
+            "input": "x = -250",
+            "output": "-52"
+          }
+        ],
+        "constraints": [
+          "`-2**31 <= x <= 2**31 - 1`"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "x": 481
+            },
+            "expected": 184
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "x": -250
+            },
+            "expected": -52
+          },
+          {
+            "id": "zero",
+            "input": {
+              "x": 0
+            },
+            "expected": 0
+          }
+        ],
+        "replayCaseId": "zero"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2
+    },
+    {
+      "id": "lc-371-sum-of-two-integers",
+      "order": 7,
+      "title": "Sum of Two Integers",
+      "brief": "Return the sum of `a` and `b` without using + or -.",
+      "learningGoal": "Practice Bit Manipulation in O(32) time.",
+      "signature": "class Solution:\n    def getSum(self, a: int, b: int) -> int:",
+      "entrypoint": "Solution().getSum",
+      "starterCode": "class Solution:\n    def getSum(self, a: int, b: int) -> int:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 371,
+        "slug": "sum-of-two-integers",
+        "title": "Sum of Two Integers",
+        "difficulty": "Medium",
+        "statement": [
+          "Work out the sum of the integers `a` and `b` and return it. Your code may not use the + or - operators. The checks cannot see which operators you use, so that rule is on your honour. Python integers have no fixed width, so think about what happens with negative numbers."
+        ],
+        "examples": [
+          {
+            "input": "a = 1, b = 2",
+            "output": "3"
+          },
+          {
+            "input": "a = 2, b = 3",
+            "output": "5"
+          }
+        ],
+        "constraints": [
+          "`-1000 <= a, b <= 1000`"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "cost": "free"
+        }
+      ],
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "a": 1,
+              "b": 2
+            },
+            "expected": 3
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "a": 2,
+              "b": 3
+            },
+            "expected": 5
+          },
+          {
+            "id": "both-zero",
+            "input": {
+              "a": 0,
+              "b": 0
+            },
+            "expected": 0
+          }
+        ],
+        "replayCaseId": "both-zero"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2
+    }
+  ]
+}

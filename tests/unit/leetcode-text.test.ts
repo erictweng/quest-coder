@@ -48,7 +48,8 @@ test("content: interactive challenges are LeetCode's text (Two Sum, Climbing Sta
   assert.deepEqual(leetcodeWording, ["boss-old-bramblehorn", "boss-pennywhistle-1", "lc-200-number-of-islands"]);
   assert.deepEqual([found["boss-pennywhistle-1"].number, found["boss-old-bramblehorn"].number, found["lc-200-number-of-islands"].number], [1, 70, 200]);
   // Everything else is Royce Kim's wording from pylearn (scripts/pylearn_import), credited on the statement.
-  const pylearnSets = server.filter((p) => ["problems-two-pointers", "problems-sliding-window", "problems-stack"].includes(p.slug));
+  const pylearnSets = server.filter((p) => p.metadata?.sourceInspiredBy?.includes("roycekim99/pylearn"));
+  assert.equal(pylearnSets.length, 15);
   const credited = Object.keys(found).filter((id) => found[id].credit).sort();
   assert.deepEqual(credited, pylearnSets.flatMap((p) => p.quests.map((q: any) => q.id)).sort());
   for (const id of credited) assert.deepEqual(found[id].credit, { author: "Royce Kim", project: "pylearn", url: "https://github.com/roycekim99/pylearn", license: "MIT" }, id);

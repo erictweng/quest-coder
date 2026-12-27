@@ -24,8 +24,20 @@ export const PACK_CHALLENGE_IDS: Readonly<Record<string, readonly string[]>> = {
   // Problem sets (quests only, no boss).
   "problems-graphs": ["lc-200-number-of-islands"],
   "problems-two-pointers": ["lc-125-valid-palindrome", "lc-11-container-with-most-water", "lc-15-three-sum", "lc-167-two-sum-ii-input-array-is-sorted", "lc-42-trapping-rain-water"],
-  "problems-sliding-window": ["lc-121-best-time-to-buy-and-sell-stock", "lc-3-longest-substring-without-repeating-characters", "lc-424-longest-repeating-character-replacement", "lc-567-permutation-in-string"],
-  "problems-stack": ["lc-20-valid-parentheses", "lc-22-generate-parentheses", "lc-739-daily-temperatures", "lc-853-car-fleet", "lc-84-largest-rectangle-in-histogram"]
+  "problems-sliding-window": ["lc-121-best-time-to-buy-and-sell-stock", "lc-3-longest-substring-without-repeating-characters", "lc-424-longest-repeating-character-replacement", "lc-567-permutation-in-string", "lc-76-minimum-window-substring", "lc-239-sliding-window-maximum"],
+  "problems-stack": ["lc-20-valid-parentheses", "lc-22-generate-parentheses", "lc-150-evaluate-reverse-polish-notation", "lc-739-daily-temperatures", "lc-853-car-fleet", "lc-84-largest-rectangle-in-histogram"],
+  "problems-binary-search": ["lc-74-search-a-2d-matrix", "lc-875-koko-eating-bananas"],
+  "problems-intervals": ["lc-252-meeting-rooms", "lc-56-merge-intervals", "lc-57-insert-interval", "lc-253-meeting-rooms-ii", "lc-435-non-overlapping-intervals", "lc-1851-minimum-interval-to-include-each-query"],
+  "problems-greedy": ["lc-45-jump-game-ii", "lc-53-maximum-subarray", "lc-55-jump-game", "lc-134-gas-station", "lc-678-valid-parenthesis-string", "lc-763-partition-labels", "lc-846-hand-of-straights", "lc-1899-merge-triplets-to-form-target-triplet"],
+  "problems-bit-manipulation": ["lc-136-single-number", "lc-190-reverse-bits", "lc-191-number-of-1-bits", "lc-268-missing-number", "lc-338-counting-bits", "lc-7-reverse-integer", "lc-371-sum-of-two-integers"],
+  "problems-math-geometry": ["lc-66-plus-one", "lc-202-happy-number", "lc-43-multiply-strings", "lc-54-spiral-matrix"],
+  "problems-heap": ["lc-1046-last-stone-weight", "lc-215-kth-largest-element-in-an-array", "lc-621-task-scheduler", "lc-973-k-closest-points-to-origin"],
+  "problems-backtracking": ["lc-17-letter-combinations-of-a-phone-number", "lc-39-combination-sum", "lc-40-combination-sum-ii", "lc-46-permutations", "lc-78-subsets", "lc-79-word-search", "lc-90-subsets-ii", "lc-131-palindrome-partitioning", "lc-51-n-queens"],
+  "problems-tries": ["lc-212-word-search-ii"],
+  "problems-1d-dp": ["lc-91-decode-ways", "lc-139-word-break", "lc-152-maximum-product-subarray", "lc-198-house-robber", "lc-213-house-robber-ii", "lc-300-longest-increasing-subsequence", "lc-322-coin-change", "lc-416-partition-equal-subset-sum", "lc-647-palindromic-substrings"],
+  "problems-2d-dp": ["lc-62-unique-paths", "lc-72-edit-distance", "lc-97-interleaving-string", "lc-309-best-time-to-buy-and-sell-stock-with-cooldown", "lc-494-target-sum", "lc-518-coin-change-ii", "lc-1143-longest-common-subsequence", "lc-10-regular-expression-matching", "lc-115-distinct-subsequences", "lc-312-burst-balloons", "lc-329-longest-increasing-path-in-a-matrix"],
+  "problems-graphs-pylearn": ["lc-207-course-schedule", "lc-261-graph-valid-tree", "lc-323-number-of-connected-components-in-an-undirected-graph", "lc-417-pacific-atlantic-water-flow", "lc-684-redundant-connection", "lc-695-max-area-of-island", "lc-994-rotting-oranges", "lc-127-word-ladder"],
+  "problems-advanced-graphs": ["lc-743-network-delay-time", "lc-787-cheapest-flights-within-k-stops", "lc-1584-min-cost-to-connect-all-points", "lc-332-reconstruct-itinerary", "lc-778-swim-in-rising-water"]
 };
 
 export type RunMode = "run" | "submit";

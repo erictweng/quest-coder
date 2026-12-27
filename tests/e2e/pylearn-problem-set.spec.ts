@@ -8,7 +8,7 @@ import { categoryId } from "../../lib/quest-list";
  * page's Category filter, shows Royce's statement with his credit (not "LeetCode's, word for word") plus the LeetCode
  * link, and its worked solution passes Run basic. One quest per pack also clears on Submit.
  */
-const packs = ["problems-two-pointers", "problems-sliding-window", "problems-stack"].map((slug) => JSON.parse(readFileSync(`content/server/${slug}.json`, "utf8")));
+const packs = ["problems-two-pointers", "problems-sliding-window", "problems-stack", "problems-binary-search", "problems-intervals", "problems-greedy", "problems-bit-manipulation", "problems-math-geometry", "problems-heap", "problems-backtracking", "problems-tries", "problems-1d-dp", "problems-2d-dp", "problems-graphs-pylearn", "problems-advanced-graphs"].map((slug) => JSON.parse(readFileSync(`content/server/${slug}.json`, "utf8")));
 const say = (text: string) => plainText(parseInline(text));
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1280) < 640;
 const nav = (page: Page) => page.getByRole("navigation", { name: isPhone(page) ? "Main (phone)" : "Main", exact: true });
@@ -40,15 +40,18 @@ for (const pack of packs) {
     await signIn(page, `Py${Date.now() % 100000}`);
     await nav(page).getByRole("button", { name: "Quests" }).click();
     await page.getByLabel("Category").selectOption({ label: pack.problemSet.category });
+    // A category can also hold region quests and other packs (Graphs, 1-D DP, Binary Search): every quest of this pack
+    // has its own row there.
     const rows = page.getByRole("table").locator("tbody tr:not(.mq-qtable__empty)");
-    await expect(rows).toHaveCount(pack.quests.length);
+    const start = (title: string) => page.getByRole("button", { name: `Start: ${title}`, exact: true });
+    for (const quest of pack.quests) await expect(rows.filter({ has: start(quest.title) })).toHaveCount(1);
 
     for (const [i, quest] of pack.quests.entries()) {
       const lc = quest.leetcode;
       await test.step(quest.id, async () => {
         // The solve screen has no main nav: come back to the filtered Quests page by URL.
         if (i > 0) await page.goto(`/quests?category=${categoryId(pack.problemSet.category)}`);
-        await rows.filter({ hasText: quest.title }).getByRole("button", { name: `Start: ${quest.title}` }).click();
+        await start(quest.title).click();
         await expect(page).toHaveURL(new RegExp(`/quest/${quest.id}$`));
         const editor = page.getByLabel("Python solution editor");
         await expect(editor).toHaveValue(quest.starterCode);

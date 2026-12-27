@@ -1,0 +1,588 @@
+{
+  "schemaVersion": "quest-pack.v0",
+  "id": "problems-heap",
+  "slug": "problems-heap",
+  "title": "Heap / Priority Queue",
+  "status": "validated",
+  "problemSet": {
+    "category": "Heap / Priority Queue"
+  },
+  "metadata": {
+    "displayName": "Heap / Priority Queue problem set",
+    "shortDescription": "Heap / Priority Queue interview problems from pylearn by Royce Kim (MIT). Not part of a region: find them on the Quests page.",
+    "difficulty": "medium",
+    "sourceInspiredBy": "LeetCode; statements, tests and hints from https://github.com/roycekim99/pylearn (MIT, (c) 2026 Royce Kim) at c8ed347",
+    "authors": [
+      "Royce Kim (pylearn)",
+      "Eric Weng",
+      "Hermes"
+    ],
+    "createdAt": "2026-12-26T00:00:00.000Z",
+    "updatedAt": "2026-12-26T00:00:00.000Z",
+    "category": "Heap / Priority Queue",
+    "topic": "Heap / Priority Queue"
+  },
+  "concepts": [
+    "heap"
+  ],
+  "runtime": {
+    "language": "python",
+    "signature": "class Solution:\n    def lastStoneWeight(self, stones: List[int]) -> int:",
+    "entrypoint": "Solution().lastStoneWeight",
+    "importsAllowed": [
+      "bisect",
+      "collections",
+      "functools",
+      "heapq",
+      "itertools",
+      "math",
+      "operator",
+      "string",
+      "typing"
+    ],
+    "timeLimitMs": 2000,
+    "timelineEventCap": 3000
+  },
+  "scene": {
+    "type": "array",
+    "renderer": "generic"
+  },
+  "rewards": {
+    "xp": {
+      "solutionAssistedMultiplier": 0.5
+    }
+  },
+  "quests": [
+    {
+      "id": "lc-1046-last-stone-weight",
+      "order": 1,
+      "title": "Last Stone Weight",
+      "brief": "Return the weight of the last stone, or 0 if none is left.",
+      "learningGoal": "Practice Heap / Priority Queue in O(n log n) time.",
+      "signature": "class Solution:\n    def lastStoneWeight(self, stones: List[int]) -> int:",
+      "entrypoint": "Solution().lastStoneWeight",
+      "starterCode": "class Solution:\n    def lastStoneWeight(self, stones: List[int]) -> int:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 1046,
+        "slug": "last-stone-weight",
+        "title": "Last Stone Weight",
+        "difficulty": "Easy",
+        "statement": [
+          "You have a pile of stones, each with a weight. In every round you take the two heaviest stones and smash them together. If they weigh the same, both are gone. Otherwise the lighter one is gone and the heavier one goes back in the pile with the difference as its new weight. Return the weight of the last stone, or 0 if none is left."
+        ],
+        "examples": [
+          {
+            "input": "stones = [2, 7, 4, 1, 8, 1]",
+            "output": "1"
+          },
+          {
+            "input": "stones = [3]",
+            "output": "3"
+          }
+        ],
+        "constraints": [
+          "`1 <= len(stones) <= 30`",
+          "`1 <= stones[i] <= 1000`"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "text": "You keep asking for the largest item while the pile changes, which is what a heap is for.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "Heapq only gives the smallest, so store negated weights. The usual mistake: sorting once and pairing neighbours. The leftover stone has to go back into the pile, and it may be heavier than the next pair.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Time O(n log n), space O(n).",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "import heapq\n\nclass Solution:\n    def lastStoneWeight(self, stones: List[int]) -> int:\n        heap = [-s for s in stones]\n        heapq.heapify(heap)\n        while len(heap) > 1:\n            first, second = -heapq.heappop(heap), -heapq.heappop(heap)\n            if first != second:\n                heapq.heappush(heap, second - first)\n        return -heap[0] if heap else 0\n",
+        "explanation": "You keep asking for the largest item while the pile changes, which is what a heap is for. heapq only gives the smallest, so store negated weights.",
+        "complexity": {
+          "time": "O(n log n)",
+          "space": "O(n)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "stones": [
+                2,
+                7,
+                4,
+                1,
+                8,
+                1
+              ]
+            },
+            "expected": 1
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "stones": [
+                3
+              ]
+            },
+            "expected": 3
+          },
+          {
+            "id": "two-equal-stones-leave-nothing",
+            "input": {
+              "stones": [
+                9,
+                9
+              ]
+            },
+            "expected": 0
+          }
+        ],
+        "replayCaseId": "two-equal-stones-leave-nothing"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 25,
+        "gold": 10
+      },
+      "difficulty": 1
+    },
+    {
+      "id": "lc-215-kth-largest-element-in-an-array",
+      "order": 2,
+      "title": "Kth Largest Element in an Array",
+      "brief": "Return the k-th largest value in `nums`.",
+      "learningGoal": "Practice Heap / Priority Queue in O(n log k) time.",
+      "signature": "class Solution:\n    def findKthLargest(self, nums: List[int], k: int) -> int:",
+      "entrypoint": "Solution().findKthLargest",
+      "starterCode": "class Solution:\n    def findKthLargest(self, nums: List[int], k: int) -> int:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 215,
+        "slug": "kth-largest-element-in-an-array",
+        "title": "Kth Largest Element in an Array",
+        "difficulty": "Medium",
+        "statement": [
+          "Return the k-th largest value in `nums`. Think of the list sorted from big to small and take position k, counting from 1. Repeated values each take their own position."
+        ],
+        "examples": [
+          {
+            "input": "nums = [3, 2, 1, 5, 6, 4], k = 2",
+            "output": "5"
+          },
+          {
+            "input": "nums = [3, 2, 3, 1, 2, 4, 5, 5, 6], k = 4",
+            "output": "4"
+          }
+        ],
+        "constraints": [
+          "`1 <= k <= len(nums) <= 100_000`",
+          "`-10_000 <= nums[i] <= 10_000`"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "text": "Keep a min-heap holding the k largest values seen.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "When it grows past k, drop the smallest. At the end the smallest in the heap is your answer. The usual mistake: removing duplicates with set() first. Repeated values count.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Time O(n log k), space O(k). Sorting is O(n log n) and also fine here, and quickselect is O(n) on average.",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "import heapq\n\nclass Solution:\n    def findKthLargest(self, nums: List[int], k: int) -> int:\n        heap = nums[:k]\n        heapq.heapify(heap)\n        for n in nums[k:]:\n            heapq.heappushpop(heap, n)\n        return heap[0]\n",
+        "explanation": "Keep a min-heap holding the k largest values seen. When it grows past k, drop the smallest. At the end the smallest in the heap is your answer.",
+        "complexity": {
+          "time": "O(n log k)",
+          "space": "O(k). Sorting is O(n log n) and also fine here, and quickselect is O(n) on average"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "nums": [
+                3,
+                2,
+                1,
+                5,
+                6,
+                4
+              ],
+              "k": 2
+            },
+            "expected": 5
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "nums": [
+                3,
+                2,
+                3,
+                1,
+                2,
+                4,
+                5,
+                5,
+                6
+              ],
+              "k": 4
+            },
+            "expected": 4
+          },
+          {
+            "id": "one-element",
+            "input": {
+              "nums": [
+                7
+              ],
+              "k": 1
+            },
+            "expected": 7
+          }
+        ],
+        "replayCaseId": "one-element"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2
+    },
+    {
+      "id": "lc-621-task-scheduler",
+      "order": 3,
+      "title": "Task Scheduler",
+      "brief": "Return the smallest number of slots that finishes all of them.",
+      "learningGoal": "Practice Heap / Priority Queue in O(len(tasks)) time.",
+      "signature": "class Solution:\n    def leastInterval(self, tasks: List[str], n: int) -> int:",
+      "entrypoint": "Solution().leastInterval",
+      "starterCode": "class Solution:\n    def leastInterval(self, tasks: List[str], n: int) -> int:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 621,
+        "slug": "task-scheduler",
+        "title": "Task Scheduler",
+        "difficulty": "Medium",
+        "statement": [
+          "A processor has a list of tasks, each named by a capital letter. Running one task takes one time slot. Two tasks with the same letter need at least `n` slots between them. In each slot the processor either runs a task or sits idle, and you can pick any order for the tasks. Return the smallest number of slots that finishes all of them."
+        ],
+        "examples": [
+          {
+            "input": "tasks = [\"A\",\"A\",\"A\",\"B\",\"B\",\"B\"], n = 2",
+            "output": "8",
+            "explanation": "A B idle A B idle A B."
+          },
+          {
+            "input": "tasks = [\"A\",\"C\",\"A\",\"B\"], n = 1",
+            "output": "4",
+            "explanation": "A B A C."
+          }
+        ],
+        "constraints": [
+          "`1 <= len(tasks) <= 10_000`",
+          "`tasks`[i] is an uppercase English letter",
+          "`0 <= n <= 100`"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "text": "The most common letter sets the shape.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "If it appears `top` times, you need top - 1 blocks of n + 1 slots, then one last slot for each letter that appears `top` times. If there are more tasks than that, no idle slot is needed and the answer is just the number of tasks. The usual mistake: returning the formula without the max, which is too small when there are many different letters.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Time O(len(tasks)), space O(1), since there are 26 letters.",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "from collections import Counter\n\nclass Solution:\n    def leastInterval(self, tasks: List[str], n: int) -> int:\n        counts = Counter(tasks).values()\n        top = max(counts)\n        tied = sum(1 for c in counts if c == top)\n        return max(len(tasks), (top - 1) * (n + 1) + tied)\n",
+        "explanation": "The most common letter sets the shape. If it appears `top` times, you need top - 1 blocks of n + 1 slots, then one last slot for each letter that appears `top` times. If there are more tasks than that, no idle slot is needed and the answer is just the number of tasks.",
+        "complexity": {
+          "time": "O(len(tasks))",
+          "space": "O(1), since there are 26 letters"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "tasks": [
+                "A",
+                "A",
+                "A",
+                "B",
+                "B",
+                "B"
+              ],
+              "n": 2
+            },
+            "expected": 8
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "tasks": [
+                "A",
+                "C",
+                "A",
+                "B"
+              ],
+              "n": 1
+            },
+            "expected": 4
+          },
+          {
+            "id": "n-0-means-no-waiting",
+            "input": {
+              "tasks": [
+                "A",
+                "A",
+                "A",
+                "B",
+                "B",
+                "B"
+              ],
+              "n": 0
+            },
+            "expected": 6
+          }
+        ],
+        "replayCaseId": "n-0-means-no-waiting"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2
+    },
+    {
+      "id": "lc-973-k-closest-points-to-origin",
+      "order": 4,
+      "title": "K Closest Points to Origin",
+      "brief": "Return the `k` points nearest to (0, 0), using straight-line distance.",
+      "learningGoal": "Practice Heap / Priority Queue in O(n log k) time.",
+      "signature": "class Solution:\n    def kClosest(self, points: List[List[int]], k: int) -> List[List[int]]:",
+      "entrypoint": "Solution().kClosest",
+      "starterCode": "class Solution:\n    def kClosest(self, points: List[List[int]], k: int) -> List[List[int]]:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 973,
+        "slug": "k-closest-points-to-origin",
+        "title": "K Closest Points to Origin",
+        "difficulty": "Medium",
+        "statement": [
+          "You get a list of points [x, y] on a flat plane and a number `k`. Return the `k` points nearest to (0, 0), using straight-line distance. You can return them in any order. The set of points that belongs in the answer is always unique."
+        ],
+        "examples": [
+          {
+            "input": "points = [[1, 3], [-2, 2]], k = 1",
+            "output": "[[-2, 2]]"
+          },
+          {
+            "input": "points = [[3, 3], [5, -1], [-2, 4]], k = 2",
+            "output": "[[3, 3], [-2, 4]]"
+          }
+        ],
+        "constraints": [
+          "`1 <= k <= len(points) <= 10_000`",
+          "`-10_000 <= x, y <= 10_000`"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "text": "Compare squared distances, x*x + y*y.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "The order is the same as with the square root. heapq.nsmallest keeps a heap of size k for you. The usual mistake: using abs(x) + abs(y) as the distance. That is a different measure and picks different points.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Time O(n log k), space O(k).",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "import heapq\n\nclass Solution:\n    def kClosest(self, points: List[List[int]], k: int) -> List[List[int]]:\n        return heapq.nsmallest(k, points, key=lambda p: p[0] * p[0] + p[1] * p[1])\n",
+        "explanation": "Compare squared distances, x*x + y*y. The order is the same as with the square root. heapq.nsmallest keeps a heap of size k for you.",
+        "complexity": {
+          "time": "O(n log k)",
+          "space": "O(k)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "points": [
+                [
+                  1,
+                  3
+                ],
+                [
+                  -2,
+                  2
+                ]
+              ],
+              "k": 1
+            },
+            "expected": [
+              [
+                -2,
+                2
+              ]
+            ]
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "points": [
+                [
+                  3,
+                  3
+                ],
+                [
+                  5,
+                  -1
+                ],
+                [
+                  -2,
+                  4
+                ]
+              ],
+              "k": 2
+            },
+            "expected": [
+              [
+                3,
+                3
+              ],
+              [
+                -2,
+                4
+              ]
+            ]
+          },
+          {
+            "id": "k-equals-the-number-of-points",
+            "input": {
+              "points": [
+                [
+                  1,
+                  0
+                ],
+                [
+                  0,
+                  1
+                ]
+              ],
+              "k": 2
+            },
+            "expected": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                0
+              ]
+            ]
+          }
+        ],
+        "replayCaseId": "k-equals-the-number-of-points"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2,
+      "grading": {
+        "comparator": "unordered_distinct"
+      }
+    }
+  ]
+}

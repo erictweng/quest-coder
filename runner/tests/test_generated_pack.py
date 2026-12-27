@@ -135,8 +135,9 @@ if __name__ == "__main__":
 class GeneratedPackSizeTest(unittest.TestCase):
     def test_generated_pack_is_gzipped_and_every_region_fits_its_file(self):
         # Production bakes one <slug>.json.gz per region into the runner image (not one Secret Manager secret), so the
-        # limit is per region: each must stay well under REGION_LIMIT_BYTES so a new hidden case never trips a deploy.
-        from scripts.private_pack import REGION_LIMIT_BYTES, region_bytes
+        # limit is per region: each must stay well under region_limit (48 KiB a region, 64 KiB a problem in a problem
+        # set) so a new hidden case never trips a deploy.
+        from scripts.private_pack import region_bytes, region_limit
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "pack.json"
             subprocess.run([sys.executable, "scripts/private_pack.py", "generate-cases", str(path)], cwd=ROOT, check=True, capture_output=True)
@@ -145,5 +146,5 @@ class GeneratedPackSizeTest(unittest.TestCase):
             bundle = json.loads(gzip.decompress(data))
             self.assertEqual(bundle["schemaVersion"], "quest-private-packs.v2")
             for pack in bundle["packs"]:
-                self.assertLess(len(region_bytes(pack)), REGION_LIMIT_BYTES * 0.9, pack["slug"])
+                self.assertLess(len(region_bytes(pack)), region_limit(pack) * 0.9, pack["slug"])
 
