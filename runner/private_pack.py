@@ -147,6 +147,19 @@ ALLOWED_PACKS: dict[str, frozenset[str]] = {
         "lc-167-two-sum-ii-input-array-is-sorted",
         "lc-42-trapping-rain-water",
     }),
+    "problems-sliding-window": frozenset({
+        "lc-121-best-time-to-buy-and-sell-stock",
+        "lc-3-longest-substring-without-repeating-characters",
+        "lc-424-longest-repeating-character-replacement",
+        "lc-567-permutation-in-string",
+    }),
+    "problems-stack": frozenset({
+        "lc-20-valid-parentheses",
+        "lc-22-generate-parentheses",
+        "lc-739-daily-temperatures",
+        "lc-853-car-fleet",
+        "lc-84-largest-rectangle-in-histogram",
+    }),
 }
 
 

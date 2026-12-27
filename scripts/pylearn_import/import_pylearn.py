@@ -40,7 +40,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import overrides  # noqa: E402
-from runner.quest_runner import grade_answer, grading_contract  # noqa: E402
+from runner.quest_runner import build_namespace, grade_answer, grading_contract  # noqa: E402
 from scripts.build_pack_projections import validate_presentation  # noqa: E402
 
 MAX_CASE_BYTES = 150_000   # one case's input as JSON. A failed Submit echoes it twice plus trace events under the
@@ -86,6 +86,10 @@ def parse_solution_doc(path: Path) -> dict[str, str]:
     fields: dict[str, str] = {}
     for block in re.split(r"\n\s*\n", doc):
         flat = " ".join(block.split())
+        if flat.startswith("Time and space:"):  # one shared bound ("proportional to the answers times n")
+            both = flat[len("Time and space:"):].strip().rstrip(".")
+            fields["Time"] = f"{both}. Space: {both}."
+            continue
         for key in ("Idea", "Usual mistake", "Time"):
             if flat.startswith(key + ":"):
                 fields[key] = flat[len(key) + 1:].strip()
@@ -220,6 +224,9 @@ def solution_code(solution_source: str, fn_name: str, signature: str) -> str:
         if isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
             continue  # module docstring
         segment = "\n".join(lines[(node.decorator_list[0].lineno if getattr(node, "decorator_list", None) else node.lineno) - 1:node.end_lineno])
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            names = node.module if isinstance(node, ast.ImportFrom) else ", ".join(a.name for a in node.names)
+            raise ImportProblem(f"the worked solution imports {names}; the runner allows no imports (skip it)")
         if isinstance(node, ast.FunctionDef) and node.name == fn_name:
             if any(isinstance(n, ast.Name) and n.id == fn_name for n in ast.walk(node)):
                 raise ImportProblem(f"{fn_name} calls itself by name; needs an override")
@@ -231,7 +238,17 @@ def solution_code(solution_source: str, fn_name: str, signature: str) -> str:
             out.append(segment)
     if method is None:
         raise ImportProblem(f"worked solution has no function {fn_name}")
-    return "\n\n".join([*out, method]).strip() + "\n"
+    code = "\n\n".join([*out, method]).strip() + "\n"
+    allowed = set(build_namespace("")["__builtins__"]) | set(build_namespace(""))
+    tree = ast.parse(code)
+    defined = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name) and not isinstance(n.ctx, ast.Load)} \
+        | {n.name for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.ClassDef))} \
+        | {a.arg for n in ast.walk(tree) if isinstance(n, ast.arguments) for a in [*n.args, *n.posonlyargs, *n.kwonlyargs]}
+    missing = sorted({n.id for n in ast.walk(tree) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load)} - allowed - defined)
+    if missing:
+        raise ImportProblem(f"the worked solution uses {missing}, which the runner does not provide (skip it)")
+    build_namespace(code)  # the runner's own source rules (no dunders, no blocked names)
+    return code
 
 
 def code_comparisons(text: str) -> str:
@@ -260,13 +277,26 @@ def parse_example(line: str, params: list[str]) -> tuple[dict, Any, dict[str, st
     if not m:
         raise ImportProblem(f"example {line!r} is not 'name = value -> result'")
     call = ast.parse(f"f({m.group('lhs')})", mode="eval").body
-    inputs = {kw.arg: ast.literal_eval(kw.value) for kw in call.keywords}
-    if list(inputs) != params or call.args:
-        raise ImportProblem(f"example {line!r} names {list(inputs)}, the function takes {params}")
-    shown = {"input": m.group("lhs").strip(), "output": m.group("rhs").strip()}
+    shown_input = m.group("lhs").strip()
+    if len(call.args) == 1 and not call.keywords and len(params) == 1:
+        # One parameter, written bare ("[3, 4] -> 6"): shown the way LeetCode does ("heights = [3, 4]").
+        inputs = {params[0]: ast.literal_eval(call.args[0])}
+        shown_input = f"{params[0]} = {shown_input}"
+    else:
+        inputs = {kw.arg: ast.literal_eval(kw.value) for kw in call.keywords}
+        if list(inputs) != params or call.args:
+            raise ImportProblem(f"example {line!r} names {list(inputs)}, the function takes {params}")
+    shown_input = re.sub(r",\s{2,}(?=\w+ = )", ", ", shown_input)  # column alignment in the docstring
+    shown = {"input": shown_input, "output": m.group("rhs").strip()}
     if m.group("why"):
         shown["explanation"] = sentence(m.group("why"))
     return inputs, ast.literal_eval(m.group("rhs")), shown
+
+
+def learning_goal(pattern: str, time: str) -> str:
+    """Public one-liner: the pattern and the target bound only (the Idea text is hint material, kept server-side)."""
+    big_o = re.match(r"O\([^()]*(?:\([^()]*\)[^()]*)*\)", time)
+    return f"Practice {pattern.lower()}" + (f" in {big_o.group(0)} time." if big_o else ".")
 
 
 def slugify(text: str) -> str:
@@ -283,15 +313,24 @@ def brief_of(statement: list[str]) -> str:
     return sentences[0]
 
 
-def build_problem(src: Path, problem: Path) -> tuple[dict, list[tuple[str, str, str]]]:
-    """(server quest, hidden cases as (input source, expected source, comment))."""
+def build_problem(src: Path, problem: Path) -> tuple[dict, list[tuple[str, str, str]]] | str:
+    """(server quest, hidden cases as (input source, expected source, comment)), or the reason it is skipped."""
     doc = parse_problem_doc(problem)
     number = doc["number"]
     entry = overrides.PROBLEMS.get(number)
     if entry is None:
         raise ImportProblem(f"LC {number} {doc['title']}: no entry in overrides.PROBLEMS")
+    if entry.get("skip"):
+        return f"LC {number} {doc['title']}: {entry['skip']}"
     sol_doc = parse_solution_doc(problem.parent.parent / "solutions" / problem.name)
     records, solution, solution_source = record_problem(src, problem)
+    for name, oracle in entry.get("oracle", {}).items():
+        record = next((r for r in records if r["name"] == name), None)
+        if record is None:
+            raise ImportProblem(f"LC {number} oracle names no check {name!r}")
+        # pylearn checks a property here (e.g. "all valid and different"), so the expected answer comes from the
+        # override's brute-force oracle, never from the worked solution.
+        record["expected"] = oracle(*copy.deepcopy(record["calls"][0]))
     import inspect
     fn_params = list(inspect.signature(solution).parameters)
     signature, method, params = lc_signature(entry, fn_params)
@@ -322,13 +361,20 @@ def build_problem(src: Path, problem: Path) -> tuple[dict, list[tuple[str, str, 
         if record["name"] not in entry.get("shrink", {}):
             graded(record["raw"], record["expected"], jsonable(case_input(record)), f"check {record['name']!r}")
 
-    replay_name = entry.get("replay") or next(
+    if (entry.get("replay") or "").startswith("example-"):
+        # A statement example is the replay (every other check is too big to watch): it moves to the end of Run.
+        run.append(run.pop([c["id"] for c in run].index(entry["replay"])))
+        replay = None
+    else:
+        replay = "pick"
+    replay_name = None if replay is None else entry.get("replay") or next(
         (r["name"] for r in records if not r["name"].startswith("example")
          and len(json.dumps(case_input(r))) <= REPLAY_BYTES and jsonable(case_input(r)) not in [c["input"] for c in run]), None)
-    replay = next((r for r in records if r["name"] == replay_name), None)
-    if replay is None:
-        raise ImportProblem(f"LC {number}: no small check for the replay case (set `replay`)")
-    run.append({"id": slugify(replay_name), "input": jsonable(case_input(replay)), "expected": jsonable(replay["expected"])})
+    if replay is not None:
+        replay = next((r for r in records if r["name"] == replay_name), None)
+        if replay is None:
+            raise ImportProblem(f"LC {number}: no small check for the replay case (set `replay`)")
+        run.append({"id": slugify(replay_name), "input": jsonable(case_input(replay)), "expected": jsonable(replay["expected"])})
 
     hidden: list[tuple[str, str, str]] = []
     public_inputs = [c["input"] for c in run]
@@ -353,10 +399,18 @@ def build_problem(src: Path, problem: Path) -> tuple[dict, list[tuple[str, str, 
             raise ImportProblem(f"LC {number} check {record['name']!r}: input is {size} bytes (cap {MAX_CASE_BYTES}); add a shrink")
         elif size > LITERAL_BYTES:
             found = check_call_expressions(problem, record["name"])
-            if not found or not record["direct"] and record["check_args"] != record["calls"][0]:
-                raise ImportProblem(f"LC {number} check {record['name']!r}: large input without a plain pylearn expression")
+            if not found or not record["direct"] and record["check_args"] != record["calls"][0] \
+                    or record["name"] in entry.get("oracle", {}):
+                # pylearn builds this input in its wrapper (text.split(), ...): no expression gives solve's argument.
+                hidden.append((render(inputs), render(jsonable(record["expected"])), record["name"]))
+                continue
             arg_sources, expected_source = found
-            if [evaluate(a) for a in arg_sources] != list(record["check_args"]) or evaluate(expected_source) != record["expected"]:
+            try:
+                rebuilt = [evaluate(a) for a in arg_sources], evaluate(expected_source)
+            except NameError:  # built with a seeded random.Random or a helper: no builtins-only expression
+                hidden.append((render(inputs), render(jsonable(record["expected"])), record["name"]))
+                continue
+            if rebuilt[0] != list(record["check_args"]) or rebuilt[1] != record["expected"]:
                 raise ImportProblem(f"LC {number} check {record['name']!r}: pylearn's expressions do not rebuild the recorded case")
             source = "{" + ", ".join(f"{json.dumps(p)}: {a}" for p, a in zip(params, arg_sources)) + "}"
             hidden.append((source, expected_source, record["name"]))
@@ -372,7 +426,7 @@ def build_problem(src: Path, problem: Path) -> tuple[dict, list[tuple[str, str, 
         "id": challenge_id, "order": 0, "title": doc["title"],
         "brief": entry.get("brief") or brief_of(doc["statement"]),
         # Public text: never the Idea (that is the solution explanation and the hints, which stay server-side).
-        "learningGoal": f"Solve it with {doc['pattern'].lower()} in {sol_doc['time']} time.",
+        "learningGoal": learning_goal(doc["pattern"], sol_doc["time"]),
         "signature": signature, "entrypoint": f"Solution().{method}", "starterCode": signature + "\n        pass\n",
         "presentation": "interactive",
         "leetcode": {
@@ -456,7 +510,11 @@ def hidden_module(pattern: str, cases: dict[str, list[tuple[str, str, str]]], sh
 def import_pattern(src: Path, pattern: str, sha: str) -> dict[Path, str]:
     quests, cases = [], {}
     for problem in problem_files(src, pattern):
-        quest, hidden = build_problem(src, problem)
+        built = build_problem(src, problem)
+        if isinstance(built, str):
+            print(f"skipped: {built}")
+            continue
+        quest, hidden = built
         quests.append(quest)
         cases[quest["id"]] = hidden
     quests.sort(key=lambda q: (q["difficulty"], q["leetcode"]["number"]))

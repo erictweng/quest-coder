@@ -23,7 +23,9 @@ export const PACK_CHALLENGE_IDS: Readonly<Record<string, readonly string[]>> = {
   "hashbury-ned": ["hashbury-ned-485", "hashbury-ned-268", "boss-ned-128"],
   // Problem sets (quests only, no boss).
   "problems-graphs": ["lc-200-number-of-islands"],
-  "problems-two-pointers": ["lc-125-valid-palindrome", "lc-11-container-with-most-water", "lc-15-three-sum", "lc-167-two-sum-ii-input-array-is-sorted", "lc-42-trapping-rain-water"]
+  "problems-two-pointers": ["lc-125-valid-palindrome", "lc-11-container-with-most-water", "lc-15-three-sum", "lc-167-two-sum-ii-input-array-is-sorted", "lc-42-trapping-rain-water"],
+  "problems-sliding-window": ["lc-121-best-time-to-buy-and-sell-stock", "lc-3-longest-substring-without-repeating-characters", "lc-424-longest-repeating-character-replacement", "lc-567-permutation-in-string"],
+  "problems-stack": ["lc-20-valid-parentheses", "lc-22-generate-parentheses", "lc-739-daily-temperatures", "lc-853-car-fleet", "lc-84-largest-rectangle-in-histogram"]
 };
 
 export type RunMode = "run" | "submit";

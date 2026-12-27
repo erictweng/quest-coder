@@ -1,0 +1,635 @@
+{
+  "schemaVersion": "quest-pack.v0",
+  "id": "problems-stack",
+  "slug": "problems-stack",
+  "title": "Stack",
+  "status": "validated",
+  "problemSet": {
+    "category": "Stack"
+  },
+  "metadata": {
+    "displayName": "Stack problem set",
+    "shortDescription": "Stack interview problems from pylearn by Royce Kim (MIT). Not part of a region: find them on the Quests page.",
+    "difficulty": "medium",
+    "sourceInspiredBy": "LeetCode; statements, tests and hints from https://github.com/roycekim99/pylearn (MIT, (c) 2026 Royce Kim) at c8ed347",
+    "authors": [
+      "Royce Kim (pylearn)",
+      "Eric Weng",
+      "Hermes"
+    ],
+    "createdAt": "2026-12-26T00:00:00.000Z",
+    "updatedAt": "2026-12-26T00:00:00.000Z",
+    "category": "Stack",
+    "topic": "Stack"
+  },
+  "concepts": [
+    "stack",
+    "monotonic_stack"
+  ],
+  "runtime": {
+    "language": "python",
+    "signature": "class Solution:\n    def isValid(self, s: str) -> bool:",
+    "entrypoint": "Solution().isValid",
+    "importsAllowed": [],
+    "timeLimitMs": 2000,
+    "timelineEventCap": 3000
+  },
+  "scene": {
+    "type": "array",
+    "renderer": "generic"
+  },
+  "rewards": {
+    "xp": {
+      "solutionAssistedMultiplier": 0.5
+    }
+  },
+  "quests": [
+    {
+      "id": "lc-20-valid-parentheses",
+      "order": 1,
+      "title": "Valid Parentheses",
+      "brief": "Return True if it is well formed: every opening bracket is closed by the same kind, in the right order, and no closing bracket appears without its opening one.",
+      "learningGoal": "Practice stack in O(n) time.",
+      "signature": "class Solution:\n    def isValid(self, s: str) -> bool:",
+      "entrypoint": "Solution().isValid",
+      "starterCode": "class Solution:\n    def isValid(self, s: str) -> bool:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 20,
+        "slug": "valid-parentheses",
+        "title": "Valid Parentheses",
+        "difficulty": "Easy",
+        "statement": [
+          "You get a string `s` made only of the brackets ()[]{}. Return True if it is well formed: every opening bracket is closed by the same kind, in the right order, and no closing bracket appears without its opening one."
+        ],
+        "examples": [
+          {
+            "input": "s = \"{[]()}\"",
+            "output": "True"
+          },
+          {
+            "input": "s = \"([)]\"",
+            "output": "False"
+          }
+        ],
+        "constraints": [
+          "`1 <= len(s) <= 10_000`",
+          "`s` holds only the characters ()[]{}"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "text": "Push every opening bracket on a stack.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "A closing bracket must match the one on top. At the end the stack must be empty. The usual mistake: counting each kind of bracket, which accepts \"([)]\". Also check that the stack is not empty before popping, and that nothing is left at the end.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Time O(n), space O(n).",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "class Solution:\n    def isValid(self, s: str) -> bool:\n        opener = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\n        stack: list[str] = []\n        for char in s:\n            if char not in opener:\n                stack.append(char)\n            elif not stack or stack.pop() != opener[char]:\n                return False\n        return not stack\n",
+        "explanation": "Push every opening bracket on a stack. A closing bracket must match the one on top. At the end the stack must be empty.",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(n)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "s": "{[]()}"
+            },
+            "expected": true
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "s": "([)]"
+            },
+            "expected": false
+          },
+          {
+            "id": "nested-pairs",
+            "input": {
+              "s": "{[()()]}"
+            },
+            "expected": true
+          }
+        ],
+        "replayCaseId": "nested-pairs"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 25,
+        "gold": 10
+      },
+      "difficulty": 1
+    },
+    {
+      "id": "lc-22-generate-parentheses",
+      "order": 2,
+      "title": "Generate Parentheses",
+      "brief": "Return every string made of n opening and n closing round brackets where the brackets match up correctly.",
+      "learningGoal": "Practice stack.",
+      "signature": "class Solution:\n    def generateParenthesis(self, n: int) -> List[str]:",
+      "entrypoint": "Solution().generateParenthesis",
+      "starterCode": "class Solution:\n    def generateParenthesis(self, n: int) -> List[str]:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 22,
+        "slug": "generate-parentheses",
+        "title": "Generate Parentheses",
+        "difficulty": "Medium",
+        "statement": [
+          "You get an integer `n`. Return every string made of n opening and n closing round brackets where the brackets match up correctly. Each string appears once, and the list can be in any order."
+        ],
+        "examples": [
+          {
+            "input": "n = 1",
+            "output": "[\"()\"]"
+          },
+          {
+            "input": "n = 2",
+            "output": "[\"(())\", \"()()\"]"
+          }
+        ],
+        "constraints": [
+          "`1 <= n <= 8`"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "text": "Build the string one bracket at a time.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "You may add \"(\" while you have used fewer than n of them. You may add \")\" while there is an open bracket waiting for it. Every string built this way is valid. The usual mistake: starting from the answers for n - 1 and wrapping or joining them. That misses strings such as \"(())(())\" and can make repeats.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Time proportional to the number of answers times n, space proportional to the number of answers times n.",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "class Solution:\n    def generateParenthesis(self, n: int) -> List[str]:\n        out: list[str] = []\n\n        def build(text: str, opened: int, closed: int) -> None:\n            if closed == n:\n                out.append(text)\n                return\n            if opened < n:\n                build(text + \"(\", opened + 1, closed)\n            if closed < opened:\n                build(text + \")\", opened, closed + 1)\n\n        build(\"\", 0, 0)\n        return out\n",
+        "explanation": "Build the string one bracket at a time. You may add \"(\" while you have used fewer than n of them. You may add \")\" while there is an open bracket waiting for it. Every string built this way is valid.",
+        "complexity": {
+          "time": "proportional to the number of answers times n",
+          "space": "proportional to the number of answers times n"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "n": 1
+            },
+            "expected": [
+              "()"
+            ]
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "n": 2
+            },
+            "expected": [
+              "(())",
+              "()()"
+            ]
+          }
+        ],
+        "replayCaseId": "example-2"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2,
+      "grading": {
+        "comparator": "unordered_distinct"
+      }
+    },
+    {
+      "id": "lc-739-daily-temperatures",
+      "order": 3,
+      "title": "Daily Temperatures",
+      "brief": "Return a list of the same length where position i holds the number of days you wait after day i until a strictly warmer day.",
+      "learningGoal": "Practice stack in O(n) time.",
+      "signature": "class Solution:\n    def dailyTemperatures(self, temperatures: List[int]) -> List[int]:",
+      "entrypoint": "Solution().dailyTemperatures",
+      "starterCode": "class Solution:\n    def dailyTemperatures(self, temperatures: List[int]) -> List[int]:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 739,
+        "slug": "daily-temperatures",
+        "title": "Daily Temperatures",
+        "difficulty": "Medium",
+        "statement": [
+          "You get a list `temperatures` with one reading per day. Return a list of the same length where position i holds the number of days you wait after day i until a strictly warmer day. Put 0 if no warmer day comes."
+        ],
+        "examples": [
+          {
+            "input": "temperatures = [60, 62, 61, 70]",
+            "output": "[1, 2, 1, 0]"
+          },
+          {
+            "input": "temperatures = [80, 70, 60]",
+            "output": "[0, 0, 0]"
+          }
+        ],
+        "constraints": [
+          "`1 <= len(temperatures) <= 100_000`",
+          "`30 <= temperatures[i] <= 100`"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "text": "Keep a stack of days that are still waiting for a warmer one.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "Their temperatures never rise from bottom to top. When today is warmer than the day on top, that day has its answer, so pop it and write down the gap. The usual mistake: scanning forward from every day, which is O(n^2). Another one is popping on equal temperatures, but equal is not warmer.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Time O(n), because each day is pushed and popped at most once, space O(n).",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "class Solution:\n    def dailyTemperatures(self, temperatures: List[int]) -> List[int]:\n        wait = [0] * len(temperatures)\n        waiting: list[int] = []\n        for day, temp in enumerate(temperatures):\n            while waiting and temperatures[waiting[-1]] < temp:\n                earlier = waiting.pop()\n                wait[earlier] = day - earlier\n            waiting.append(day)\n        return wait\n",
+        "explanation": "Keep a stack of days that are still waiting for a warmer one. Their temperatures never rise from bottom to top. When today is warmer than the day on top, that day has its answer, so pop it and write down the gap.",
+        "complexity": {
+          "time": "O(n), because each day is pushed and popped at most once",
+          "space": "O(n)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "temperatures": [
+                60,
+                62,
+                61,
+                70
+              ]
+            },
+            "expected": [
+              1,
+              2,
+              1,
+              0
+            ]
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "temperatures": [
+                80,
+                70,
+                60
+              ]
+            },
+            "expected": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "one-day",
+            "input": {
+              "temperatures": [
+                55
+              ]
+            },
+            "expected": [
+              0
+            ]
+          }
+        ],
+        "replayCaseId": "one-day"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2
+    },
+    {
+      "id": "lc-853-car-fleet",
+      "order": 4,
+      "title": "Car Fleet",
+      "brief": "Return how many fleets reach the finish.",
+      "learningGoal": "Practice stack in O(n log n) time.",
+      "signature": "class Solution:\n    def carFleet(self, target: int, position: List[int], speed: List[int]) -> int:",
+      "entrypoint": "Solution().carFleet",
+      "starterCode": "class Solution:\n    def carFleet(self, target: int, position: List[int], speed: List[int]) -> int:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 853,
+        "slug": "car-fleet",
+        "title": "Car Fleet",
+        "difficulty": "Medium",
+        "statement": [
+          "Cars drive along a one-lane road toward a finish line at mile `target`. Car i starts at mile position[i] and drives at speed[i] miles per hour. No car can pass another. A faster car that catches a slower one slows down and they drive on together as one group, called a fleet. A car that catches up exactly at the finish line also joins that fleet. A car alone is a fleet too. Return how many fleets reach the finish."
+        ],
+        "examples": [
+          {
+            "input": "target = 10, position = [0, 5], speed = [2, 1]",
+            "output": "1",
+            "explanation": "They meet at 10."
+          },
+          {
+            "input": "target = 10, position = [0, 5], speed = [1, 2]",
+            "output": "2",
+            "explanation": "Never meet."
+          }
+        ],
+        "constraints": [
+          "`1 <= len(position) == len(speed) <= 100_000`",
+          "`0 < target <= 1_000_000`",
+          "`0 <= position[i] < target, all positions are different`",
+          "`0 < speed[i] <= 1_000_000`"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "text": "Sort the cars from nearest to the finish to farthest.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "For each car, compute the time it would need if the road were empty. If that is longer than the time of the fleet ahead, it never catches up and starts a new fleet. Otherwise it joins the fleet ahead. The usual mistake: comparing speeds only, or comparing a car with the single car ahead of it. A car that was slowed down arrives at the time of its fleet.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Time O(n log n) for the sort, space O(n).",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "class Solution:\n    def carFleet(self, target: int, position: List[int], speed: List[int]) -> int:\n        fleets = 0\n        slowest = 0.0\n        for start, rate in sorted(zip(position, speed), reverse=True):\n            hours = (target - start) / rate\n            if hours > slowest:\n                fleets += 1\n                slowest = hours\n        return fleets\n",
+        "explanation": "Sort the cars from nearest to the finish to farthest. For each car, compute the time it would need if the road were empty. If that is longer than the time of the fleet ahead, it never catches up and starts a new fleet. Otherwise it joins the fleet ahead.",
+        "complexity": {
+          "time": "O(n log n) for the sort",
+          "space": "O(n)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "target": 10,
+              "position": [
+                0,
+                5
+              ],
+              "speed": [
+                2,
+                1
+              ]
+            },
+            "expected": 1
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "target": 10,
+              "position": [
+                0,
+                5
+              ],
+              "speed": [
+                1,
+                2
+              ]
+            },
+            "expected": 2
+          },
+          {
+            "id": "cars-given-out-of-order",
+            "input": {
+              "target": 12,
+              "position": [
+                10,
+                8,
+                0,
+                5,
+                3
+              ],
+              "speed": [
+                2,
+                4,
+                1,
+                1,
+                3
+              ]
+            },
+            "expected": 3
+          }
+        ],
+        "replayCaseId": "cars-given-out-of-order"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 40,
+        "gold": 15
+      },
+      "difficulty": 2
+    },
+    {
+      "id": "lc-84-largest-rectangle-in-histogram",
+      "order": 5,
+      "title": "Largest Rectangle in Histogram",
+      "brief": "Return the area of the biggest rectangle that fits completely inside the bars.",
+      "learningGoal": "Practice stack in O(n) time.",
+      "signature": "class Solution:\n    def largestRectangleArea(self, heights: List[int]) -> int:",
+      "entrypoint": "Solution().largestRectangleArea",
+      "starterCode": "class Solution:\n    def largestRectangleArea(self, heights: List[int]) -> int:\n        pass\n",
+      "presentation": "interactive",
+      "leetcode": {
+        "number": 84,
+        "slug": "largest-rectangle-in-histogram",
+        "title": "Largest Rectangle in Histogram",
+        "difficulty": "Hard",
+        "statement": [
+          "You get a list `heights` for the bars of a histogram. The bars stand side by side and each has width 1. Return the area of the biggest rectangle that fits completely inside the bars."
+        ],
+        "examples": [
+          {
+            "input": "heights = [3, 4]",
+            "output": "6",
+            "explanation": "Height 3 across both bars."
+          },
+          {
+            "input": "heights = [1, 7, 1]",
+            "output": "7",
+            "explanation": "The middle bar alone."
+          }
+        ],
+        "constraints": [
+          "`1 <= len(heights) <= 100_000`",
+          "`0 <= heights[i] <= 10_000`"
+        ],
+        "credit": {
+          "author": "Royce Kim",
+          "project": "pylearn",
+          "url": "https://github.com/roycekim99/pylearn",
+          "license": "MIT"
+        }
+      },
+      "hints": [
+        {
+          "id": "h1",
+          "text": "Keep a stack of (start, height) with rising heights.",
+          "cost": "free"
+        },
+        {
+          "id": "h2",
+          "text": "When a lower bar arrives, every taller bar on the stack has to end here, so measure it and pop it. The new bar can reach back to where the last popped one started. A final bar of height 0 empties the stack. The usual mistake: forgetting the bars still on the stack at the end, or giving the new bar its own position as the start.",
+          "cost": "free"
+        },
+        {
+          "id": "h3",
+          "text": "Time O(n), space O(n).",
+          "cost": "free"
+        }
+      ],
+      "solution": {
+        "code": "class Solution:\n    def largestRectangleArea(self, heights: List[int]) -> int:\n        best = 0\n        stack: list[tuple[int, int]] = []\n        for i, height in enumerate([*heights, 0]):\n            start = i\n            while stack and stack[-1][1] >= height:\n                start, taller = stack.pop()\n                best = max(best, taller * (i - start))\n            stack.append((start, height))\n        return best\n",
+        "explanation": "Keep a stack of (start, height) with rising heights. When a lower bar arrives, every taller bar on the stack has to end here, so measure it and pop it. The new bar can reach back to where the last popped one started. A final bar of height 0 empties the stack.",
+        "complexity": {
+          "time": "O(n)",
+          "space": "O(n)"
+        }
+      },
+      "tests": {
+        "run": [
+          {
+            "id": "example-1",
+            "input": {
+              "heights": [
+                3,
+                4
+              ]
+            },
+            "expected": 6
+          },
+          {
+            "id": "example-2",
+            "input": {
+              "heights": [
+                1,
+                7,
+                1
+              ]
+            },
+            "expected": 7
+          },
+          {
+            "id": "best-rectangle-in-the-middle",
+            "input": {
+              "heights": [
+                2,
+                1,
+                5,
+                6,
+                2,
+                3
+              ]
+            },
+            "expected": 10
+          }
+        ],
+        "replayCaseId": "best-rectangle-in-the-middle"
+      },
+      "budget": {
+        "enabled": false
+      },
+      "unlock": {
+        "requiresQuestIds": [],
+        "requiresPassed": true
+      },
+      "rewards": {
+        "xp": 60,
+        "gold": 25
+      },
+      "difficulty": 3
+    }
+  ]
+}

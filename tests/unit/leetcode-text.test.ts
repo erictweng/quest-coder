@@ -48,9 +48,9 @@ test("content: interactive challenges are LeetCode's text (Two Sum, Climbing Sta
   assert.deepEqual(leetcodeWording, ["boss-old-bramblehorn", "boss-pennywhistle-1", "lc-200-number-of-islands"]);
   assert.deepEqual([found["boss-pennywhistle-1"].number, found["boss-old-bramblehorn"].number, found["lc-200-number-of-islands"].number], [1, 70, 200]);
   // Everything else is Royce Kim's wording from pylearn (scripts/pylearn_import), credited on the statement.
-  const twoPointers = server.find((p) => p.slug === "problems-two-pointers");
+  const pylearnSets = server.filter((p) => ["problems-two-pointers", "problems-sliding-window", "problems-stack"].includes(p.slug));
   const credited = Object.keys(found).filter((id) => found[id].credit).sort();
-  assert.deepEqual(credited, twoPointers.quests.map((q: any) => q.id).sort());
+  assert.deepEqual(credited, pylearnSets.flatMap((p) => p.quests.map((q: any) => q.id)).sort());
   for (const id of credited) assert.deepEqual(found[id].credit, { author: "Royce Kim", project: "pylearn", url: "https://github.com/roycekim99/pylearn", license: "MIT" }, id);
   for (const [id, text] of Object.entries(found)) assert.deepEqual(leetcodeProblems(text), [], id);
   // The public projection carries the same text (it is browser content), with no solution or hint text.
