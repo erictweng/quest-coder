@@ -69,7 +69,7 @@ ALREADY = "already taught in {} (the game does not teach a problem twice)"
 DESIGN_CLASS = "a design class (several method calls per case); needs the M4 design-class contract"
 IN_PLACE = "changes its input in place and returns nothing; needs an in-place contract (grade the input afterwards, M3)"
 ANY_ANSWER = "several different answers are right; needs an any-valid-answer check (a runner contract)"
-FLOAT = "the answer is a float; needs a tolerance comparator (a runner contract)"
+FLOAT = "the answer is a float; needs a float-aware comparator (a runner contract: tolerance, and 3.0 == 3 after JSON)"
 GRAPH_NODE = "takes and returns graph node objects; needs the M4 node contract"
 
 
@@ -264,13 +264,7 @@ PROBLEMS: dict[int, dict] = {
 """,
     },
     # --- Binary search -----------------------------------------------------------------------------------------------
-    4: {
-        "sig": "def findMedianSortedArrays(self, nums1: List[int], nums2: List[int]) -> float:",
-        "difficulty": "Hard",
-        "wrapper": "reviewed",  # pylearn's run(a, b) just calls solve(a, b)
-        "drop": {"many small random pairs (shows a failing pair)": "297 random pairs in one check (one Submit case each would be 297); the named edge cases stay"},
-        "cast": "float",  # LeetCode returns the median as a float (2.0); pylearn writes 2
-    },
+    4: {"skip": FLOAT},  # medians like 3.0: JSON in the browser can't tell 3.0 from 3, so Run basic misgrades them
     33: {"skip": ALREADY.format("the Spun Vault (its boss, the Mimic King)")},
     74: {
         "sig": "def searchMatrix(self, matrix: List[List[int]], target: int) -> bool:",

@@ -40,15 +40,18 @@ for (const pack of packs) {
     await signIn(page, `Py${Date.now() % 100000}`);
     await nav(page).getByRole("button", { name: "Quests" }).click();
     await page.getByLabel("Category").selectOption({ label: pack.problemSet.category });
+    // A category can also hold region quests and other packs (Graphs, 1-D DP, Binary Search): every quest of this pack
+    // has its own row there.
     const rows = page.getByRole("table").locator("tbody tr:not(.mq-qtable__empty)");
-    await expect(rows).toHaveCount(pack.quests.length);
+    const start = (title: string) => page.getByRole("button", { name: `Start: ${title}`, exact: true });
+    for (const quest of pack.quests) await expect(rows.filter({ has: start(quest.title) })).toHaveCount(1);
 
     for (const [i, quest] of pack.quests.entries()) {
       const lc = quest.leetcode;
       await test.step(quest.id, async () => {
         // The solve screen has no main nav: come back to the filtered Quests page by URL.
         if (i > 0) await page.goto(`/quests?category=${categoryId(pack.problemSet.category)}`);
-        await rows.filter({ hasText: quest.title }).getByRole("button", { name: `Start: ${quest.title}` }).click();
+        await start(quest.title).click();
         await expect(page).toHaveURL(new RegExp(`/quest/${quest.id}$`));
         const editor = page.getByLabel("Python solution editor");
         await expect(editor).toHaveValue(quest.starterCode);

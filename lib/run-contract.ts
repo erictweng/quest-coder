@@ -26,7 +26,7 @@ export const PACK_CHALLENGE_IDS: Readonly<Record<string, readonly string[]>> = {
   "problems-two-pointers": ["lc-125-valid-palindrome", "lc-11-container-with-most-water", "lc-15-three-sum", "lc-167-two-sum-ii-input-array-is-sorted", "lc-42-trapping-rain-water"],
   "problems-sliding-window": ["lc-121-best-time-to-buy-and-sell-stock", "lc-3-longest-substring-without-repeating-characters", "lc-424-longest-repeating-character-replacement", "lc-567-permutation-in-string", "lc-76-minimum-window-substring", "lc-239-sliding-window-maximum"],
   "problems-stack": ["lc-20-valid-parentheses", "lc-22-generate-parentheses", "lc-150-evaluate-reverse-polish-notation", "lc-739-daily-temperatures", "lc-853-car-fleet", "lc-84-largest-rectangle-in-histogram"],
-  "problems-binary-search": ["lc-74-search-a-2d-matrix", "lc-875-koko-eating-bananas", "lc-4-median-of-two-sorted-arrays"],
+  "problems-binary-search": ["lc-74-search-a-2d-matrix", "lc-875-koko-eating-bananas"],
   "problems-intervals": ["lc-252-meeting-rooms", "lc-56-merge-intervals", "lc-57-insert-interval", "lc-253-meeting-rooms-ii", "lc-435-non-overlapping-intervals", "lc-1851-minimum-interval-to-include-each-query"],
   "problems-greedy": ["lc-45-jump-game-ii", "lc-53-maximum-subarray", "lc-55-jump-game", "lc-134-gas-station", "lc-678-valid-parenthesis-string", "lc-763-partition-labels", "lc-846-hand-of-straights", "lc-1899-merge-triplets-to-form-target-triplet"],
   "problems-bit-manipulation": ["lc-136-single-number", "lc-190-reverse-bits", "lc-191-number-of-1-bits", "lc-268-missing-number", "lc-338-counting-bits", "lc-7-reverse-integer", "lc-371-sum-of-two-integers"],

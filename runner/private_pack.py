@@ -166,7 +166,6 @@ ALLOWED_PACKS: dict[str, frozenset[str]] = {
     "problems-binary-search": frozenset({
         "lc-74-search-a-2d-matrix",
         "lc-875-koko-eating-bananas",
-        "lc-4-median-of-two-sorted-arrays",
     }),
     "problems-intervals": frozenset({
         "lc-252-meeting-rooms",

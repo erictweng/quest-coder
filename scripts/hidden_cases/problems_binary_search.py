@@ -36,20 +36,6 @@ CASES = {
         # huge piles and few hours (smaller than pylearn's: pylearn uses 10,000 piles; the reference's 30 passes over them took 0.6 s of the 2 s case limit in the runner (which counts every read))
         ({"piles": [1_000_000_000] * 4_000, "h": 4_000}, 1_000_000_000),
     ],
-    "lc-4-median-of-two-sorted-arrays": [
-        # first list empty
-        ({'nums1': [], 'nums2': [1]}, 1.0),
-        # second list empty, even count
-        ({'nums1': [2, 3], 'nums2': []}, 2.5),
-        # all of one list comes before the other
-        ({'nums1': [7, 8, 9], 'nums2': [1, 2, 6]}, 6.5),
-        # very different lengths
-        ({'nums1': [100], 'nums2': [1, 2, 3, 4, 5, 6, 7, 8, 9]}, 5.5),
-        # duplicates across both lists
-        ({'nums1': [2, 2, 2], 'nums2': [2, 2]}, 2.0),
-        # values at the limits
-        ({'nums1': [-1000000], 'nums2': [1000000]}, 0.0),
-    ],
 }
 
 
