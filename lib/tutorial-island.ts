@@ -103,6 +103,16 @@ export function isStartChoice(value: unknown): value is StartChoice {
 }
 
 /**
+ * Where Continue and "Up next" point for a player who chose the island and hasn't opened a quest yet: the first open
+ * step of the first open questline. `null` = no island choice (or nothing open there), so the caller's default stands.
+ */
+export function islandStartQuest<T extends IslandPackLike>(choice: unknown, packs: readonly T[], cleared: Record<string, boolean>): string | null {
+  if (choice !== "island") return null;
+  const line = islandEntries(packs, cleared).find((entry) => !entry.side && entry.state === "open");
+  return line ? [...line.pack.quests, line.pack.boss].find((item) => !cleared[item.id])?.id ?? null : null;
+}
+
+/**
  * Ask "Tutorial Island or jump right in?" only once, only to new players, and only when there is an island to play.
  * New = nothing cleared, no attempts, no XP. Existing players keep their state and are never asked.
  */

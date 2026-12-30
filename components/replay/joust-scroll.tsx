@@ -2,6 +2,7 @@
 
 import { PixelSprite } from "../medieval/sprites";
 import { describeFrame, type ScrollFrame } from "../../lib/joust-scroll";
+import { pythonText } from "../../lib/python-value";
 
 /** The call bar: every call of the day, done ones dimmed by colour (never opacity), the current one gold. */
 function CallBar({ calls, current }: { calls: string[]; current: number | null }) {
@@ -46,7 +47,7 @@ export function JoustScroll({ calls, frame, previewLines, step }: {
     return "";
   };
   const vars = frame && frame.lines
-    ? `${frame.call !== null ? `call = "${frame.call}" · ` : ""}scroll = [${frame.lines.join(", ")}]${frame.kind === "end" ? ` · return ${JSON.stringify(frame.total)}` : ""}`
+    ? `${frame.call !== null ? `call = "${frame.call}" · ` : ""}scroll = [${frame.lines.join(", ")}]${frame.kind === "end" ? ` · return ${pythonText(frame.total)}` : ""}`
     : null;
   return (
     <figure className="mq-js" data-testid="joust-scroll" data-kind={frame?.kind ?? "preview"} aria-label={label}>

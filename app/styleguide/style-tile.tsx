@@ -64,7 +64,7 @@ export function StyleTile() {
         </div>
       </Section>
 
-      <Section id="type" title="Type" note="One pixel font (Pixelify Sans) for all UI text. Code stays monospace.">
+      <Section id="type" title="Type" note="Nunito for reading and buttons, Jersey 10 (pixel) for the logo and main titles. Code stays monospace.">
         <div className="grid gap-4 lg:grid-cols-2">
           <Panel tone="stone">
             <p className="m-0 text-4xl" style={{ color: "var(--mq-gold)" }}>Old Bramblehorn</p>

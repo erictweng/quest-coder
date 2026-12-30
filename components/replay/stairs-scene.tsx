@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import type { ReplayCase, TimelineEvent } from "../../lib/game-types";
 import { BEATS, BEAT_LABEL, buildCallTree, splitPairAssignment, type Beat, type CallNode, type CallTree, type StairsFrame } from "../../lib/stairs-beats";
 import { buildStairs, formatCount, ways, type StairsModel } from "../../lib/stairs-replay";
+import { pythonText } from "../../lib/python-value";
 import { PixelSprite } from "../medieval/sprites";
 
 /**
@@ -27,7 +28,7 @@ export function StairsScene({ replay, events, cursor, frames, frameIndex, source
   const crumbling = model.mode === "loop" && model.view === "stairs";
   const beat = crumbling && model.jump ? frame?.beat ?? null : null;
   const tree = model.mode === "recursion" ? buildCallTree(events, cursor) : null;
-  const call = Object.entries(replay.arguments ?? {}).map(([name, value]) => `${name}=${formatCount(typeof value === "number" ? value : null) || JSON.stringify(value)}`).join(", ");
+  const call = Object.entries(replay.arguments ?? {}).map(([name, value]) => `${name}=${formatCount(typeof value === "number" ? value : null) || pythonText(value)}`).join(", ");
   const caption = beat ? beatCaption(model, beat) : tree?.caption ?? model.caption;
   return (
     <div className="mq-stairs" data-testid="stairs-scene" data-mode={model.mode} data-view={model.view} data-beat={beat ?? undefined}>
@@ -243,7 +244,7 @@ function Change({ name, from, to }: { name: string; from: unknown; to: unknown }
   return <span className="mq-chip" data-testid={`change-${name}`}>{name} <s>{show(from)}</s> <span aria-label="becomes">→</span> <em>{show(to)}</em></span>;
 }
 
-const show = (value: unknown) => (value === undefined ? "—" : typeof value === "number" ? formatCount(value) : JSON.stringify(value));
+const show = (value: unknown) => (value === undefined ? "—" : typeof value === "number" ? formatCount(value) : pythonText(value));
 
 // ---------------------------------------------------------------- recursion call tree
 
@@ -398,4 +399,4 @@ function Pouch({ model, cursor }: { model: StairsModel; cursor: number }) {
 }
 
 const numberOr = (value: unknown) => (typeof value === "number" ? value : null);
-const formatAny = (value: unknown) => (typeof value === "number" ? formatCount(value) : JSON.stringify(value));
+const formatAny = (value: unknown) => (typeof value === "number" ? formatCount(value) : pythonText(value));

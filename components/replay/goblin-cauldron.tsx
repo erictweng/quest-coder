@@ -2,6 +2,7 @@
 
 import { PixelSprite } from "../medieval/sprites";
 import { describeFrame, type CauldronFrame, type CauldronKind } from "../../lib/goblin-cauldron";
+import { pythonText } from "../../lib/python-value";
 
 /** Digit tiles: the live number (green), then the digits snipped this round (struck through; the newest gold). */
 function Tiles({ frame, kind, value }: { frame: CauldronFrame | null; kind: CauldronKind; value: number | null }) {
@@ -75,7 +76,7 @@ export function GoblinCauldron({ kind, frame, preview, step }: {
         stewShown && frame.total !== null && !(end && kind === "spell") ? `total = ${frame.total}` : null,
         kind === "divide" && frame.copy && !end ? `${frame.copy.name} = ${frame.copy.value}` : null,
         kind === "divide" && frame.count !== null && frame.count !== undefined ? `count = ${frame.count}` : null,
-        end ? `return ${JSON.stringify(frame.returned)}` : null
+        end ? `return ${pythonText(frame.returned)}` : null
       ].filter(Boolean).join(" · ")
     : null;
   return (
@@ -101,7 +102,7 @@ export function GoblinCauldron({ kind, frame, preview, step }: {
           ) : null}
           {kind === "divide" && frame ? <div className="mq-gc-lbl"><span>count = <b className="mq-gc-sum">{frame.count ?? 0}</b></span></div> : null}
           {(kind === "peek" || kind === "snip") && end ? (
-            <div className="mq-gc-lbl"><span>return <b className={frame.outcome === "bad" ? "mq-gc-ret is-bad" : "mq-gc-ret"}>{JSON.stringify(frame.returned)}</b></span></div>
+            <div className="mq-gc-lbl"><span>return <b className={frame.outcome === "bad" ? "mq-gc-ret is-bad" : "mq-gc-ret"}>{pythonText(frame.returned)}</b></span></div>
           ) : null}
           {kind === "spell" ? (
             <div className="mq-gc-hist" data-testid="goblin-history">

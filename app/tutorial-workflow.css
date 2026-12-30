@@ -61,7 +61,7 @@
 /* Numbered steps: the app's CSS reset strips list markers, so restore them explicitly. */
 .mq-question-card__steps { margin: 0; padding-left: 1.4rem; display: grid; gap: 4px; list-style: decimal outside; }
 .mq-question-card__steps li { display: list-item; padding-left: 2px; }
-.mq-question-card__steps li::marker { color: var(--mq-gold); font-family: var(--mq-digits), var(--mq-font), monospace; }
+.mq-question-card__steps li::marker { color: var(--mq-gold); font-family: var(--mq-font), monospace; }
 .mq-question-card--ink .mq-question-card__steps li::marker { color: var(--mq-inkRuby); }
 .mq-question-card ul { list-style: disc outside; }
 .mq-question-card ul li { display: list-item; }

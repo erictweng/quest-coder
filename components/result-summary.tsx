@@ -1,6 +1,7 @@
 "use client";
 
 import { repeatedWorkMessage, type RepeatedWorkError } from "../lib/repeated-work";
+import type { Unfinished } from "../lib/unfinished-starter";
 
 export type ResultStatus = "passed" | "wrong_answer" | "compile_error" | "runtime_error" | "over_budget" | "loop_guard" | "off_end_read" | "repeated_work" | "internal_error";
 
@@ -22,6 +23,14 @@ const GUIDANCE: Record<ResultStatus, string> = {
   repeated_work: repeatedWorkMessage(null),
   internal_error: "The runner could not grade this attempt. Retry shortly or check service health."
 };
+
+/** The player ran a quest before writing its line: say what to do, not that Python found an error. */
+export function YourTurn({ kind, onHint }: { kind: Unfinished; onHint: () => void }) {
+  return <div className="mq-notice-line mq-notice-line--gold" role="status" data-testid="your-turn">
+    <p className="m-0 w-full"><b>Your turn!</b> {kind === "fill-in" ? "Replace the ✏️ line in the editor with your own code, then run it again." : "Nothing to run yet. Write your code under the def line, then run it again."}</p>
+    <button type="button" className="mq-btn mq-btn--secondary mq-notch !min-h-[36px] !px-3 !py-1 text-sm" onClick={onHint}>Open a hint</button>
+  </div>;
+}
 
 export function ResultSummary({ result, onHint }: { result: ResultLike; onHint: () => void }) {
   if (result.passed) return null;

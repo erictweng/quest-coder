@@ -102,3 +102,10 @@ No Sprint 1 blockers remain after Eric's Sprint 0 answers. Later sprints still n
 with a blank editor (the def line only), and there is no optional "Fill-in lines" help for them.
 
 **Why:** Eric dropped the optional help planned on 2026-10-07 (it was never built). Players reach Hashbury after the island.
+
+## Fonts: pixel for titles, plain for reading (2026-12-30)
+
+**Decision:** Jersey 10 (pixel) for the logo and main titles; Nunito for instructions, labels and buttons. Code stays
+monospace. This replaces Pixelify Sans everywhere.
+
+**Why:** In the UX audit Pixelify's C read as O and its B as G ("QUEST OODER"), and long instructions were tiring.

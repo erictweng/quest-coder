@@ -10,12 +10,13 @@ import { BossFinale, BossIntro, LevelUpToast, type Finale } from "../components/
 import { levelUpBetween, type LevelUp } from "../lib/levels";
 import { isNotebookShortcut } from "../lib/shortcuts";
 import { buildStairsFrames } from "../lib/stairs-beats";
-import { ResultSummary } from "../components/result-summary";
+import { ResultSummary, YourTurn } from "../components/result-summary";
+import { FILL_IN_MARK, unfinishedStarter } from "../lib/unfinished-starter";
 import { PixelSprite } from "../components/medieval/sprites";
 import { HomeView, type MapIsland, type MapRegion } from "../components/hub/home-view";
 import { CampaignsView, type CampaignIsland, type CampaignRegion } from "../components/campaigns/campaigns-view";
 import { StartChoiceCard } from "../components/hub/start-choice";
-import { TUTORIAL_ISLAND, islandEntries, shouldAskStart, splitPacks, visibleIslandPacks, type StartChoice } from "../lib/tutorial-island";
+import { TUTORIAL_ISLAND, islandEntries, islandStartQuest, shouldAskStart, splitPacks, visibleIslandPacks, type StartChoice } from "../lib/tutorial-island";
 import { QuestsView } from "../components/quests/quests-view";
 import { HASHBURY_QUESTS_REGION, PROBLEM_SET_REGION, categoryOf, difficultyOf, hashburyQuestRows, type QuestRow } from "../lib/quest-list";
 import { localDayKey, normalizeActiveDays, withAttemptDays } from "../lib/activity";
@@ -203,7 +204,6 @@ const CHALLENGE_IDS = new Set([...CHALLENGES, ...ALL_CHALLENGES.filter((challeng
   .concat(RELEASED_PROBLEM_SETS.flatMap((pack) => pack.quests.map((quest) => quest.id))));
 const PLAY_SPEEDS = [0.5, 1, 2, 4];
 /** Tutorial Island mini quests mark the lines to write with this comment. */
-const FILL_IN_MARK = "✏️ your line here";
 const EMPTY_REWARDS: RewardWallet = { xp: 0, shards: 0, gold: 0, skills: {}, grants: [], shopPreviewUnlocked: false };
 const EMPTY_REVEALED: Revealed = { hints: {}, solutions: {} };
 const SESSION_NAME_KEY = "quest-coder:session";
@@ -697,6 +697,8 @@ export default function Home() {
     return activePath[index + 1] ? CHALLENGE_BY_ID[activePath[index + 1].id] : null;
   }, [activePath, activeChallenge.id]);
   const resultMatchesCode = result !== null && ranSource === code;
+  // Ran before writing the quest's line: "Your turn", not a syntax error (lib/unfinished-starter.ts).
+  const unfinished = useMemo(() => unfinishedStarter(result, ranSource, activeChallenge.starterCode), [result, ranSource, activeChallenge]);
   // Error marks: set from each Run / Submit result, then moved or cleared by edits (see lib/error-mark.ts).
   const [errorMark, setErrorMark] = useState<ErrorMark | null>(null);
   const markedCodeRef = useRef(code);
@@ -704,8 +706,15 @@ export default function Home() {
   const [sourceBlock, setSourceBlock] = useState<{ block: SourceBlock; source: string } | null>(null);
   useEffect(() => {
     // A new result marks its first error, mapped onto whatever was typed while it ran.
-    setErrorMark(result ? shiftErrorMark(firstErrorMark(result.cases), ranSource, markedCodeRef.current) : null);
-  }, [result, ranSource]);
+    setErrorMark(result && !unfinished ? shiftErrorMark(firstErrorMark(result.cases), ranSource, markedCodeRef.current) : null);
+  }, [result, ranSource, unfinished]);
+  // Where the results sit under the editor (phones, narrow windows) a run ends off screen: bring them into view.
+  useEffect(() => {
+    if (!result && !runError && !sourceBlock) return;
+    const log = document.querySelector<HTMLElement>('[data-testid="combat-log"]');
+    if (!log || log.getBoundingClientRect().top < window.innerHeight * 0.6) return;
+    log.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }, [result, runError, sourceBlock]);
   useEffect(() => {
     if (!sourceBlock) return;
     const { block, source } = sourceBlock;
@@ -786,7 +795,9 @@ export default function Home() {
     const requested = parseRoute(window.location.pathname, window.location.search);
     const restoredId = requested.view === "solve" && CHALLENGE_BY_ID[requested.quest]
       ? requested.quest : validLastChallengeId(loaded.lastChallengeId, CHALLENGE_IDS);
-    const challenge = restoredId ? CHALLENGE_BY_ID[restoredId] : activeChallengeRef.current;
+    // Chose Tutorial Island but hasn't opened a quest yet: Continue and "Up next" start there, not in the Forest.
+    const islandId = restoredId ? null : islandStartQuest(loaded.startChoice ?? safeLocalStorageGet(`${START_CHOICE_KEY}:${displayName}`), visibleIslandPacks(ALL_PACKS, false), loaded.cleared);
+    const challenge = CHALLENGE_BY_ID[restoredId ?? islandId ?? ""] ?? activeChallengeRef.current;
     serverVersionRef.current = Math.max(serverVersionRef.current, loaded.version);
     setUserName(displayName);
     setUserNameDraft(displayName);
@@ -1932,15 +1943,15 @@ export default function Home() {
                   <>
                     {activeTeaching && result && !resultMatchesCode ? <TutorialRequest lesson={activeTeaching} challenge={activeChallenge} /> : null}
                     {/* (LeetCode's statement + playground render above this branch.) */}
-                    {result ? <ResultSummary result={result} onHint={() => { setQuestNotebookOpen(true); setSolveTab("Hints"); }} /> : null}
+                    {result ? unfinished ? <YourTurn kind={unfinished} onHint={() => { setQuestNotebookOpen(true); setSolveTab("Hints"); }} /> : <ResultSummary result={result} onHint={() => { setQuestNotebookOpen(true); setSolveTab("Hints"); }} /> : null}
                     {!result && !activeVaultTeaching && !activeHashbury && vaultPreview ? <VaultRow values={vaultPreview.values} target={vaultPreview.target} state={null} limit={vaultPreview.limit} caption="example vault" /> : null}
                     {!result && !activeTeaching && !activeHashbury && scrollExample ? <JoustScroll calls={scrollExample.calls} frame={null} previewLines={scrollExample.lines} /> : null}
                     {!result && !activeTeaching && !activeHashbury && danceExample ? <WobbleDance mode={danceExample.mode} card={danceExample.card} letter={danceExample.letter} frame={null} previewStart={danceExample.start} previewCaption={danceExample.caption} /> : null}
                     {!result && !activeTeaching && !activeHashbury && queueExample ? <DragonQueue mode={queueExample.mode} rows={queueExample.rows} given={queueExample.given} frame={null} previewCaption={queueExample.caption} /> : null}
                     {!result && !activeTeaching && !activeHashbury && cauldronExample ? <GoblinCauldron kind={cauldronExample.kind} frame={null} preview={cauldronExample} /> : null}
                     {!result && !activeTeaching && !activeHashbury && masqExample ? <MasqueradeLine kase={masqExample} frame={null} /> : null}
-                    {result ? <CasesPanel result={result} /> : activeLeetCode || activeVaultTeaching ? null : activeHashbury && activeQuestionCard ? <QuestionCard {...activeQuestionCard} tone="stone" /> : activeTeaching ? <TutorialRequest lesson={activeTeaching} challenge={activeChallenge} /> : hasStoryPanels(activeChallenge.story) ? <IllustratedStatement panels={activeChallenge.story.panels} example={activeChallenge.story.example} submitLabel={activeChallenge.isBoss ? "Submit Boss" : "Submit all"} /> : <p className="m-0 text-sm text-[var(--mq-textMuted)]">Run basic cases or submit the full suite. Open the Quest Notebook for the prompt, examples, hints, or solution gate.</p>}
-                    {result?.replay && resultMatchesCode ? <button type="button" className="mq-btn mq-btn--secondary mq-notch mt-3 !min-h-[40px] text-sm" onClick={() => { setCursor(0); setLogView("animation"); }}>View Animation</button> : null}
+                    {result ? unfinished ? null : <CasesPanel result={result} /> : activeLeetCode || activeVaultTeaching ? null : activeHashbury && activeQuestionCard ? <QuestionCard {...activeQuestionCard} tone="stone" /> : activeTeaching ? <TutorialRequest lesson={activeTeaching} challenge={activeChallenge} /> : hasStoryPanels(activeChallenge.story) ? <IllustratedStatement panels={activeChallenge.story.panels} example={activeChallenge.story.example} submitLabel={activeChallenge.isBoss ? "Submit Boss" : "Submit all"} /> : <p className="m-0 text-sm text-[var(--mq-textMuted)]">Run basic cases or submit the full suite. Open the Quest Notebook for the prompt, examples, hints, or solution gate.</p>}
+                    {result?.replay && resultMatchesCode && !unfinished ? <button type="button" className="mq-btn mq-btn--secondary mq-notch mt-3 !min-h-[40px] text-sm" onClick={() => { setCursor(0); setLogView("animation"); }}>View Animation</button> : null}
                   </>
                 )}
               </CombatLog>

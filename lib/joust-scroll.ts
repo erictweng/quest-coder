@@ -7,6 +7,7 @@
  * the wrong number. Pure module (unit-tested); the component is components/replay/joust-scroll.tsx.
  */
 import type { ReplayCase, TimelineEvent } from "./game-types";
+import { pythonText } from "./python-value.ts";
 
 /** Names the player's scroll may go by (the runner tracks these). The first one found wins. */
 export const SCROLL_NAMES = ["scroll", "stack", "scores", "score_list", "record", "records", "points", "st", "res", "result", "ans"] as const;
@@ -133,7 +134,7 @@ export function buildScrollFrames(replay: ReplayCase): ScrollFrame[] | null {
     let caption: string;
     if (error) caption = `The scroll tore: ${error}`;
     else if (callsName === "operations") caption = passed ? `Sunset. Pip reads the King the total: ${lines && lines.length ? lines.join(" + ") : "nothing"} = ${String(total)}.` : `Sunset. You read the King ${String(total)}, but the scroll adds up to ${String(replay.expected)}. The King counts on his fingers…`;
-    else caption = passed ? `Pip hands the King the scroll: ${lines ? describe(lines) : String(total)}.` : `The King expected ${JSON.stringify(replay.expected)}, but got ${JSON.stringify(total)}.`;
+    else caption = passed ? `Pip hands the King the scroll: ${lines ? describe(lines) : String(total)}.` : `The King expected ${pythonText(replay.expected)}, but got ${pythonText(total)}.`;
     return { event: last, line: undefined, callIndex: null, call: null, kind: "end", lines, read: lines && callsName === "operations" ? lines.map((_, i) => i) : [], added: false, torn: null, total, caption, mismatch: !passed, ms: MS.end };
   };
 

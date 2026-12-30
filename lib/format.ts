@@ -1,6 +1,7 @@
 import type { ReplayCase } from "./game-types";
+import { pythonText } from "./python-value.ts";
 
-export function formatValue(value: unknown) { if (value === undefined) return "—"; try { return JSON.stringify(value); } catch { return String(value); } }
+export function formatValue(value: unknown) { return value === undefined ? "—" : pythonText(value); }
 export function formatCaseArguments(testCase: ReplayCase) {
   const args = testCase.arguments;
   if (args && Object.keys(args).length > 0) return Object.entries(args).map(([name, value]) => `${name}=${formatValue(value)}`).join(", ");

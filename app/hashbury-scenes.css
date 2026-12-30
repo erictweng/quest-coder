@@ -4,7 +4,7 @@
 .mq-hb-stage { display: grid; gap: 6px; margin: 0; min-width: 0; }
 .mq-hb-stage__title { margin: 0; color: var(--mq-gold); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
 .mq-hb-svg, .mq-story__stage .mq-hb-stage .mq-hb-svg { position: static; inset: auto; display: block; width: 100%; height: auto; max-height: min(52vh, 420px); background: #0B0A10; border: 2px solid #2A2231; image-rendering: pixelated; }
-.mq-hb-svg text { font-family: var(--mq-digits), var(--mq-font), ui-monospace, monospace; font-variant-ligatures: no-common-ligatures; }
+.mq-hb-svg text { font-family: var(--mq-font), ui-monospace, monospace; font-variant-ligatures: no-common-ligatures; }
 .mq-hb-return { margin: 0; padding: 6px 10px; justify-self: start; background: #18251E; border: 2px solid #3D6B52; color: var(--mq-text); font-size: 15px; }
 .mq-hb-return code { font-family: ui-monospace, "JetBrains Mono", monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; overflow-wrap: anywhere; }
 .mq-hb-input { margin: 0; color: var(--mq-textMuted); font-size: 13px; overflow-wrap: anywhere; }

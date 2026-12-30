@@ -66,15 +66,16 @@ test("focused signed-in solve flow works without viewport overflow", async ({ pa
   await isolated.close();
 });
 
-test("numbers use the plain digit font in every browser, and quest titles aren't doubled", async ({ page }, testInfo) => {
+test("the reading and title fonts load in every browser, and quest titles aren't doubled", async ({ page }, testInfo) => {
   await signIn(page, `Digits ${testInfo.project.name}`);
-  // The digits-only face (unicode-range 0-9) loads and is first in the UI font stack.
+  // Plain face for everything players read (numbers included), the pixel face for the main titles; both really load.
   await expect.poll(() => page.evaluate(async () => {
     await document.fonts.ready;
-    return [...document.fonts].some((face) => /U\+3[0-9]-39|U\+30-39/i.test(face.unicodeRange) && face.status === "loaded");
-  })).toBe(true);
-  const stack = await page.evaluate(() => getComputedStyle(document.body).fontFamily);
-  expect(stack.split(",")[0]).toMatch(/digits/i);
+    const first = (el: Element) => getComputedStyle(el).fontFamily.split(",")[0].replace(/["']/g, "").trim();
+    const loaded = (family: string) => [...document.fonts].some((face) => face.family.replace(/["']/g, "") === family && face.status === "loaded");
+    const reading = first(document.body), title = first(document.querySelector("h1, h2")!);
+    return { reading: /nunito/i.test(reading) && loaded(reading), title: title !== reading && loaded(title) };
+  })).toEqual({ reading: true, title: true });
 
   await page.getByRole("button", { name: "Quests", exact: true }).first().click();
   await expect(page.getByText(`${firstQuest.title}`, { exact: true })).toBeVisible();
