@@ -10,6 +10,7 @@
  * Everything is derived from the recorded run, so the animation still fails where the code fails.
  */
 import type { ReplayCase, TimelineEvent } from "./game-types";
+import { pythonText } from "./python-value.ts";
 import { STAIRS_MAX_VISIBLE, detectMode, detectPairNames, formatCount, loopJumpEvents } from "./stairs-replay.ts";
 
 export const BEATS = ["add", "slide", "forget", "store"] as const;
@@ -116,7 +117,7 @@ const callLabel = (event: TimelineEvent) => {
   // A call is about its numbers (`go(3)`): shared tables a call can see (a memo dict, a closure list) are left out of
   // the name whenever a number is there, so `go(3)` reads the same however full the memo is.
   const shown = values.some((value) => typeof value === "number") ? values.filter((value) => value === null || typeof value !== "object") : values;
-  const args = shown.map((value) => (typeof value === "number" ? formatCount(value) : JSON.stringify(value)));
+  const args = shown.map((value) => (typeof value === "number" ? formatCount(value) : pythonText(value)));
   return `${event.fn ?? "call"}(${args.join(", ")})`;
 };
 

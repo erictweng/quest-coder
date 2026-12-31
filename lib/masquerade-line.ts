@@ -12,6 +12,7 @@
  * (decision 9a). Pure module (unit-tested); the component is components/replay/masquerade-line.tsx.
  */
 import type { ReplayCase, TimelineEvent } from "./game-types";
+import { pythonText } from "./python-value.ts";
 
 /** Lines up to this many guests draw every guest; longer lines squash the stretch already walked (as the vault row). */
 export const LINE_ALL_GUESTS_MAX = 24;
@@ -229,7 +230,7 @@ function foldPass(frames: MasqFrame[], what: string): MasqFrame[] {
 const word = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const showBook = (book: Record<string, unknown>) => {
   const entries = Object.entries(book);
-  return entries.length ? `{${entries.map(([k, v]) => `${k}: ${JSON.stringify(v)}`).join(", ")}}` : "{}";
+  return entries.length ? `{${entries.map(([k, v]) => `${k}: ${pythonText(v)}`).join(", ")}}` : "{}";
 };
 
 /**
@@ -276,10 +277,10 @@ export function buildMasqFrames(replay: ReplayCase): MasqFrame[] | null {
         const was = changed !== null ? before[changed] : undefined;
         let caption: string;
         if (changed === null) caption = `Guest ${guest ?? k} wears ${U(mask)}. Your code left the book as it was.`;
-        else if (changed !== mask) caption = `Guest ${guest ?? k} wears ${U(mask)}, but your code wrote book["${changed}"] = ${JSON.stringify(value)}.`;
+        else if (changed !== mask) caption = `Guest ${guest ?? k} wears ${U(mask)}, but your code wrote book["${changed}"] = ${pythonText(value)}.`;
         else if (value === 1 && was === undefined) caption = `Guest ${guest ?? k} wears ${U(mask)}. A new mask: book["${mask}"] = 1.`;
         else if (typeof value === "number" && typeof was === "number" && value === was + 1) caption = `Guest ${guest ?? k} wears ${U(mask)}. Copied! book["${mask}"] is now ${value}.`;
-        else caption = `Guest ${guest ?? k} wears ${U(mask)}. Your code writes book["${mask}"] = ${JSON.stringify(value)}.`;
+        else caption = `Guest ${guest ?? k} wears ${U(mask)}. Your code writes book["${mask}"] = ${pythonText(value)}.`;
         counted = Math.max(counted, (guest ?? k) + 1);
         book = after;
         pass.push(frame({ event: span[1], line: actionLine(events, span, bookLoop.header), kind: "write", pass: 1, guest: guest ?? k, book: after, hot: changed, counted, caption, off: changed === null || changed !== mask, ms: MS.write }));
@@ -341,7 +342,7 @@ export function buildMasqFrames(replay: ReplayCase): MasqFrame[] | null {
         const tail = kase.mode === "found"
           ? added ? ` found.append(${guest}): guest ${guest} goes on the list.` : value === 1 ? " Your code didn't add them to found." : " Copied. Next!"
           : value === 1 ? " Nobody copied this mask!" : " Copied. Next!";
-        const caption = `Pass 2, guest ${guest}: the book says ${U(mask)} = ${value === undefined ? "nothing" : JSON.stringify(value)}.${tail}`;
+        const caption = `Pass 2, guest ${guest}: the book says ${U(mask)} = ${value === undefined ? "nothing" : pythonText(value)}.${tail}`;
         const uniq = value === 1;
         pass.push(frame({ event: span[1], line, kind: "look", pass: 2, guest, book: nowBook, look: mask, counted, seen, marked, caption, ms: uniq ? MS.uniq : MS.look }));
       } else {
@@ -367,12 +368,12 @@ export function buildMasqFrames(replay: ReplayCase): MasqFrame[] | null {
   let missed: number | null = null;
   const truncated = replay.summary?.truncated && outcome < 0 ? " (The line was too long to film to the end.)" : "";
   if (error) caption = `Your code dropped the tray: ${error}`;
-  else if (kase.mode === "count") caption = passed ? `count = ${JSON.stringify(got)}: ${word(Number(got), "guest wears", "guests wear")} ${U(kase.mask ?? "")}.` : `Your code counted ${JSON.stringify(got)}, but ${word(truth[kase.mask ?? ""] ?? 0, "guest wears", "guests wear")} ${U(kase.mask ?? "")}.`;
-  else if (kase.mode === "tally") caption = passed ? `The tally book is full: ${showBook(got as Record<string, unknown>)}. One walk counted every mask.` : `Your book says ${isBook(got) ? showBook(got) : JSON.stringify(got)}, but the line has ${showBook(want as Record<string, unknown>)}.`;
+  else if (kase.mode === "count") caption = passed ? `count = ${pythonText(got)}: ${word(Number(got), "guest wears", "guests wear")} ${U(kase.mask ?? "")}.` : `Your code counted ${pythonText(got)}, but ${word(truth[kase.mask ?? ""] ?? 0, "guest wears", "guests wear")} ${U(kase.mask ?? "")}.`;
+  else if (kase.mode === "tally") caption = passed ? `The tally book is full: ${showBook(got as Record<string, unknown>)}. One walk counted every mask.` : `Your book says ${isBook(got) ? showBook(got) : pythonText(got)}, but the line has ${showBook(want as Record<string, unknown>)}.`;
   else if (kase.mode === "found") {
     const list = Array.isArray(got) ? (got as unknown[]).filter((x): x is number => asGuest(x, n) !== null) : [];
     if (Array.isArray(got)) marked = list;
-    caption = passed ? `found = ${JSON.stringify(got)}: ${list.length ? "the guests nobody copied." : "everyone was copied."}` : `Your code found ${JSON.stringify(got)}, but the one-of-a-kind guests are ${JSON.stringify(want)}.`;
+    caption = passed ? `found = ${pythonText(got)}: ${list.length ? "the guests nobody copied." : "everyone was copied."}` : `Your code found ${pythonText(got)}, but the one-of-a-kind guests are ${pythonText(want)}.`;
     if (!passed) copies = list.filter((g) => truth[s[g]] !== 1);
   } else if (passed) {
     winner = asGuest(got, n);
@@ -383,15 +384,15 @@ export function buildMasqFrames(replay: ReplayCase): MasqFrame[] | null {
     copies = [...s].map((c, j) => (c === mask && j !== winner ? j : -1)).filter((j) => j >= 0);
     const nearest = copies.reduce((a, b) => (Math.abs(b - winner!) < Math.abs(a - winner!) ? b : a), copies[0]);
     const others = copies.length === 1 ? `guest ${copies[0]} wears` : copies.length <= 3 ? `guests ${copies.join(", ")} wear` : `guest ${nearest} and ${copies.length - 1} more wear`;
-    const answer = want === -1 ? "Everyone came in pairs, so the answer is -1." : asGuest(want, n) !== null ? `The first one of a kind is guest ${String(want)}.` : `The answer is ${JSON.stringify(want)}.`;
+    const answer = want === -1 ? "Everyone came in pairs, so the answer is -1." : asGuest(want, n) !== null ? `The first one of a kind is guest ${String(want)}.` : `The answer is ${pythonText(want)}.`;
     if (copies.length) caption = `Your code crowned guest ${winner} (${U(mask)}), but ${others} ${U(mask)} too… ${answer}`;
     else {
       missed = asGuest(want, n);
-      caption = missed !== null ? `Your code crowned guest ${winner} (${U(mask)}). Nobody copied that mask, but guest ${missed} came first.` : `Your code crowned guest ${winner} (${U(mask)}), but the answer is ${JSON.stringify(want)}.`;
+      caption = missed !== null ? `Your code crowned guest ${winner} (${U(mask)}). Nobody copied that mask, but guest ${missed} came first.` : `Your code crowned guest ${winner} (${U(mask)}), but the answer is ${pythonText(want)}.`;
     }
   } else {
     missed = asGuest(want, n);
-    caption = got === -1 && missed !== null ? `Your code returned -1, but nobody copied guest ${missed}'s mask (${U(s[missed])}).` : `Your code returned ${JSON.stringify(got)}, but the answer is ${JSON.stringify(want)}.`;
+    caption = got === -1 && missed !== null ? `Your code returned -1, but nobody copied guest ${missed}'s mask (${U(s[missed])}).` : `Your code returned ${pythonText(got)}, but the answer is ${pythonText(want)}.`;
   }
   caption += truncated;
   // The one walk stops where the code returned: say so on the guest it stopped at.
@@ -469,7 +470,7 @@ export function masqPreview(input: Record<string, unknown> | undefined, expected
 /** The scene in words (aria-label and screen-reader caption say the same as the picture). */
 export function describeMasq(frame: MasqFrame, guests: string): string {
   const passName = frame.pass === 1 ? "Pass 1, filling the book." : frame.pass === 2 ? "Pass 2, looking for a 1." : frame.single ? "One walk, counting one mask." : "One walk, no book.";
-  const entries = frame.book ? Object.entries(frame.book).map(([k, v]) => `${U(k)} ${JSON.stringify(v)}`).join(", ") : null;
+  const entries = frame.book ? Object.entries(frame.book).map(([k, v]) => `${U(k)} ${pythonText(v)}`).join(", ") : null;
   const book = frame.single ? `Count: ${entries}.` : entries === null ? "No tally book in your code." : `Tally book: ${entries || "empty"}.`;
   return `${passName} ${frame.caption} ${book} Line of ${guests.length} guests.`;
 }
@@ -477,12 +478,12 @@ export function describeMasq(frame: MasqFrame, guests: string): string {
 /** The vars line under the caption, from the recorded values. */
 export function masqVars(frame: MasqFrame, kase: MasqCase): string {
   const s = kase.guests;
-  if (frame.kind === "end") return frame.returned === undefined ? "" : `return ${JSON.stringify(frame.returned)}`;
-  if (frame.guest === null) return frame.book ? (frame.single ? `count = ${JSON.stringify(Object.values(frame.book)[0])}` : `book = ${showBook(frame.book)}`) : "";
+  if (frame.kind === "end") return frame.returned === undefined ? "" : `return ${pythonText(frame.returned)}`;
+  if (frame.guest === null) return frame.book ? (frame.single ? `count = ${pythonText(Object.values(frame.book)[0])}` : `book = ${showBook(frame.book)}`) : "";
   const g = frame.guest;
   const mask = s[g];
-  if (frame.kind === "write") return `mask = "${mask}" · ${frame.hot !== null ? `book["${frame.hot}"] = ${JSON.stringify(frame.book?.[frame.hot])}` : "book unchanged"}`;
-  if (frame.kind === "look") return `i = ${g} · mask = "${mask}" · book["${mask}"] = ${JSON.stringify(frame.book?.[mask])}`;
-  if (frame.kind === "count") return `g = "${mask}" · count = ${JSON.stringify(Object.values(frame.book ?? {})[0])}`;
+  if (frame.kind === "write") return `mask = "${mask}" · ${frame.hot !== null ? `book["${frame.hot}"] = ${pythonText(frame.book?.[frame.hot])}` : "book unchanged"}`;
+  if (frame.kind === "look") return `i = ${g} · mask = "${mask}" · book["${mask}"] = ${pythonText(frame.book?.[mask])}`;
+  if (frame.kind === "count") return `g = "${mask}" · count = ${pythonText(Object.values(frame.book ?? {})[0])}`;
   return `i = ${g} · s[i] = "${mask}"`;
 }

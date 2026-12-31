@@ -2,6 +2,7 @@
 
 import { PixelSprite } from "../medieval/sprites";
 import { describeQueue, short, villager, visibleRows, type QueueFrame, type QueueMode } from "../../lib/dragon-queue";
+import { pythonText } from "../../lib/python-value";
 
 /** Chests with more pouches than this show a window of coins around the one being counted. */
 const COIN_WINDOW = 8;
@@ -51,7 +52,7 @@ export function DragonQueue({ mode, rows, given, frame, previewCaption, step }: 
     frame.total !== null ? `total = ${frame.total}` : null,
     eyeMode && frame.richest !== null ? `richest = ${frame.richest}` : null,
     mode === "list" && frame.list ? `totals = [${short(frame.list)}]` : null,
-    frame.kind === "end" ? `return ${Array.isArray(frame.got) ? `[${short(frame.got as number[])}]` : JSON.stringify(frame.got)}` : null
+    frame.kind === "end" ? `return ${Array.isArray(frame.got) ? `[${short(frame.got as number[])}]` : pythonText(frame.got)}` : null
   ].filter(Boolean).join(" · ") : null;
   return (
     <figure className="mq-dq" data-testid="dragon-queue" data-kind={frame?.kind ?? "preview"} data-mode={mode} aria-label={label}>

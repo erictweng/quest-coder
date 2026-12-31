@@ -122,6 +122,6 @@ test("mini quests reuse the scene: the tally book quest fills its book, one-of-a
   await page.getByRole("button", { name: "Run basic" }).click();
   await page.getByRole("button", { name: "View Animation" }).click({ timeout: 60_000 });
   await page.getByTestId("replay-view").getByRole("button", { name: /End/ }).first().click();
-  await expect(scene).toContainText("found = [0,3,4,5,6]");
+  await expect(scene).toContainText("found = [0, 3, 4, 5, 6]");
   await expect(scene.locator(".mq-mb-g.is-uniq")).toHaveCount(5);
 });

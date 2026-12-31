@@ -1,15 +1,24 @@
 import type { Metadata } from "next";
-import { Pixelify_Sans } from "next/font/google";
+import { Nunito } from "next/font/google";
 import localFont from "next/font/local";
 import { MEDIEVAL } from "../components/medieval/tokens";
 import "./globals.css";
 
-// One pixel font for all UI text (OFL). next/font self-hosts it, so browsers never call Google Fonts.
+// Two faces (Eric, 2026-12-30): Nunito for everything players read or press, Jersey 10 (pixel) for the logo and main
+// titles only. Both OFL and self-hosted, so browsers never call Google Fonts.
 // Code keeps the system monospace font (see globals.css).
-const pixelify = Pixelify_Sans({ subsets: ["latin"], display: "swap", variable: "--mq-font" });
-// Digits only (0-9), from JetBrains Mono (OFL, app/fonts/OFL-JetBrainsMono.txt): the pixel font draws 5 like S
-// and 3 like 8, so numbers everywhere use these plain glyphs. unicode-range means letters still come from
-// Pixelify; the two files are ~1 KB each.
+const reading = Nunito({ subsets: ["latin"], display: "swap", variable: "--mq-font" });
+// Jersey 10 draws small for its size; size-adjust lets titles keep the sizes the layout was built with.
+const title = localFont({
+  src: "./fonts/jersey-10-latin.woff2",
+  weight: "400",
+  display: "swap",
+  variable: "--mq-title",
+  adjustFontFallback: false,
+  declarations: [{ prop: "size-adjust", value: "145%" }]
+});
+// Digits only (0-9), from JetBrains Mono (OFL, app/fonts/OFL-JetBrainsMono.txt): even-width numbers for
+// replay scenes (indexes, tallies, timers) that line up in columns. ~1 KB each.
 const digits = localFont({
   src: [
     { path: "./fonts/qc-digits-regular.woff2", weight: "400", style: "normal" },
@@ -39,7 +48,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body className={`${pixelify.variable} ${digits.variable}`} style={paletteVars}>{children}</body>
+      <body className={`${reading.variable} ${title.variable} ${digits.variable}`} style={paletteVars}>{children}</body>
     </html>
   );
 }

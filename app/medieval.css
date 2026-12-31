@@ -10,10 +10,9 @@
     linear-gradient(90deg, rgba(0, 0, 0, 0.25) 2px, transparent 2px);
   background-size: 48px 24px, 48px 48px; /* faint stone-block wall */
   color: var(--mq-text);
-  font-family: var(--mq-digits), var(--mq-font), system-ui, sans-serif;
+  font-family: var(--mq-font), system-ui, sans-serif;
   font-size: 18px;
   line-height: 1.5;
-  -webkit-font-smoothing: none;
 }
 
 /* In Tailwind's base layer so utility classes (mt-5, mb-2...) can override it. Unlayered rules would always win. */
@@ -261,7 +260,7 @@ body.mq-resizing { cursor: col-resize; user-select: none; }
 .mq-loot__bar { margin-left: -6px; min-width: 15rem; max-width: calc(100vw - 92px); padding: 8px 22px 8px 16px;
   background: var(--mq-parchment); border: 4px solid var(--mq-oakEdge); border-left-width: 0; border-radius: 0 18px 18px 0;
   box-shadow: inset 0 3px 0 var(--mq-oakLight), inset 0 -3px 0 var(--mq-oakLight), inset -3px 0 0 var(--mq-oakLight), 0 3px 0 rgba(0,0,0,.35);
-  color: var(--mq-ink); font-family: var(--mq-digits), var(--mq-font), system-ui, sans-serif; font-size: 18px; line-height: 1.2; white-space: nowrap; }
+  color: var(--mq-ink); font-family: var(--mq-font), system-ui, sans-serif; font-size: 18px; line-height: 1.2; white-space: nowrap; }
 .mq-loot__bar b { color: var(--mq-ink); }
 @media (prefers-reduced-motion: no-preference) {
   .mq-loot { transform: translateX(-24px); transition: opacity 260ms ease-out, transform 260ms steps(4); }
@@ -1173,7 +1172,7 @@ body { font-variant-ligatures: no-common-ligatures; }
 .mq-draft__num { display: inline-grid; place-items: center; width: 48px; height: 48px; background: var(--mq-gold); border: 4px solid #0F0E13; font-size: 22px; color: #17151C; }
 .mq-draft__title { font-size: 26px; line-height: 1.1; }
 .mq-draft__goal { font-size: 16px; line-height: 1.35; }
-.mq-draft__rew { margin-top: auto; display: flex; gap: 10px; font-size: 16px; font-family: var(--mq-digits), var(--mq-font); }
+.mq-draft__rew { margin-top: auto; display: flex; gap: 10px; font-size: 16px; font-family: var(--mq-font); }
 .mq-draft__owner { position: absolute; left: -5px; right: -5px; bottom: -5px; padding: 6px 10px; background: var(--c); color: #17151C; border: 5px solid #0F0E13; font-size: 18px; text-align: center; }
 .mq-draft__owner.is-open { background: #24222B; color: var(--mq-parchment); font-size: 15px; }
 .mq-draft__card.is-back { background: repeating-linear-gradient(45deg, #7A1E25 0 12px, #9E1F2A 12px 24px); border-color: #0F0E13; box-shadow: inset 0 0 0 4px var(--mq-gold), 6px 6px 0 rgba(0, 0, 0, 0.5); }
@@ -1848,7 +1847,7 @@ body:has(.mq-home:not(.is-open):not(.is-opening)) .mq-friends-toggle { display: 
 .mq-pg {
   min-width: 0; max-width: 100%; padding: 14px 16px 12px;
   background: var(--mq-parchment); color: var(--mq-ink); border: 3px solid var(--mq-parchmentEdge);
-  font-family: var(--mq-digits), var(--mq-font), system-ui, sans-serif; font-size: 16px; line-height: 1.45;
+  font-family: var(--mq-font), system-ui, sans-serif; font-size: 16px; line-height: 1.45;
   font-variant-ligatures: no-common-ligatures; overflow-wrap: anywhere;
 }
 .mq-pg *, .mq-pg *::before, .mq-pg *::after { box-sizing: border-box; }
@@ -1964,7 +1963,7 @@ body:has(.mq-home:not(.is-open):not(.is-opening)) .mq-friends-toggle { display: 
 .mq-pg-gc.is-c4 { background: var(--mq-gold); }
 .mq-pg-gc.is-cur { box-shadow: inset 0 0 0 3px var(--mq-ink); }
 .mq-pg-gc small { font-size: 11px; }
-.mq-pg-tag { font-family: var(--mq-digits), var(--mq-font), system-ui, sans-serif; font-size: 15px; }
+.mq-pg-tag { font-family: var(--mq-font), system-ui, sans-serif; font-size: 15px; }
 @media (prefers-reduced-motion: no-preference) {
   .mq-pg-gc { transition: background-color 0.25s; }
   /* Flood: each cell drops in by its BFS distance, overshoots a touch and settles (the thud). */
@@ -1987,7 +1986,7 @@ body:has(.mq-home:not(.is-open):not(.is-opening)) .mq-friends-toggle { display: 
 .mq-pg-st-flag { font-family: var(--mq-font), system-ui, sans-serif; font-size: 15px; fill: var(--mq-ink); }
 .mq-pg-st-head { fill: var(--mq-ink); }
 .mq-pg-arc path { fill: none; stroke-width: 3; stroke-dasharray: 6 4; }
-.mq-pg-arc text { font-family: var(--mq-digits), var(--mq-font), system-ui, sans-serif; font-size: 15px; font-weight: 700; }
+.mq-pg-arc text { font-family: var(--mq-font), system-ui, sans-serif; font-size: 15px; font-weight: 700; }
 .mq-pg-arc.is-h1 path { stroke: var(--mq-inkRuby); }
 .mq-pg-arc.is-h1 text { fill: var(--mq-inkRuby); }
 .mq-pg-arc.is-h2 path { stroke: var(--mq-inkSapphire); }
@@ -2062,3 +2061,10 @@ body:has(.mq-home:not(.is-open):not(.is-opening)) .mq-friends-toggle { display: 
 
 /* Phone question strip: the way to the playground (opens the Notebook on its Playground page). */
 .mq-phone-question__pg { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 0 12px 10px; }
+
+/* A finished run scrolls here when the results sit under the editor; clear the sticky header (sm and up). */
+.mq-combat-log { scroll-margin-top: 12px; }
+@media (min-width: 640px) { .mq-combat-log { scroll-margin-top: 80px; } }
+
+/* The pixel face is for titles only: everything a player reads or presses uses the plain face (--mq-font). */
+h1, h2, .mq-brand__name { font-family: var(--mq-title), var(--mq-font), system-ui, sans-serif; font-weight: 400; letter-spacing: 0.02em; }

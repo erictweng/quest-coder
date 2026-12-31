@@ -12,6 +12,7 @@
  * Pure module (unit-tested); the component is components/replay/goblin-cauldron.tsx.
  */
 import type { ReplayCase, TimelineEvent } from "./game-types";
+import { pythonText } from "./python-value.ts";
 
 /** Which picture a challenge gets, by its function name (the runner records it on the call event). */
 export type CauldronKind = "peek" | "snip" | "stew" | "divide" | "spell";
@@ -322,23 +323,23 @@ export function buildCauldronFrames(replay: ReplayCase): CauldronFrame[] | null 
       caption = done > 0
         ? `Your code returned ${got}: still ${String(got).length} digits. The spell stopped after ${rounds(done)} (${history.join(" → ")}); it has to go again while num >= 10.`
         : `Your code returned ${got}: still ${String(got).length} digits. The spell has to go again while num >= 10.`;
-    } else caption = `Your code returned ${JSON.stringify(got)}, but the lucky number is ${JSON.stringify(want)}.`;
+    } else caption = `Your code returned ${pythonText(got)}, but the lucky number is ${pythonText(want)}.`;
   } else if (kind === "stew") {
-    caption = passed ? `Every digit is in the stew: total = ${String(got)}.` : `Your code returned ${JSON.stringify(got)}, but the digits of ${start.value} add up to ${JSON.stringify(want)}.`;
+    caption = passed ? `Every digit is in the stew: total = ${String(got)}.` : `Your code returned ${pythonText(got)}, but the digits of ${start.value} add up to ${pythonText(want)}.`;
     endValue = value;
     endSnipped = snipped;
     endChips = hasTotal ? chips.map((chip) => ({ ...chip, fresh: false })) : null;
     outcome = passed ? "plain" : "bad";
   } else if (kind === "divide") {
-    caption = passed ? `${String(got)} of the digits of ${start.value} divide it.` : `Your code returned ${JSON.stringify(got)}, but ${JSON.stringify(want)} of the digits of ${start.value} divide it.`;
+    caption = passed ? `${String(got)} of the digits of ${start.value} divide it.` : `Your code returned ${pythonText(got)}, but ${pythonText(want)} of the digits of ${start.value} divide it.`;
     endValue = start.value;
     outcome = passed ? "plain" : "bad";
   } else if (kind === "peek") {
-    caption = passed ? `Peek! The last coin of ${start.value} is ${String(got)}: n % 10.` : `Your code returned ${JSON.stringify(got)}, but the last digit of ${start.value} is ${JSON.stringify(want)}.`;
+    caption = passed ? `Peek! The last coin of ${start.value} is ${String(got)}: n % 10.` : `Your code returned ${pythonText(got)}, but the last digit of ${start.value} is ${pythonText(want)}.`;
     endValue = start.value;
     outcome = passed ? "plain" : "bad";
   } else {
-    caption = passed ? `Snip! ${start.value} → ${String(got)}: n // 10.` : `Your code returned ${JSON.stringify(got)}, but snipping the last digit off ${start.value} leaves ${JSON.stringify(want)}.`;
+    caption = passed ? `Snip! ${start.value} → ${String(got)}: n // 10.` : `Your code returned ${pythonText(got)}, but snipping the last digit off ${start.value} leaves ${pythonText(want)}.`;
     if (passed) { endValue = Math.floor(start.value / 10); endSnipped = startDigits.slice(-1); outcome = "plain"; }
     else endValue = start.value;
   }
@@ -367,7 +368,7 @@ export function cauldronPreview(entrypoint: string | undefined, input: Record<st
 /** The scene in words: the aria-label says the caption plus what the picture shows. */
 export function describeFrame(frame: CauldronFrame): string {
   const parts = [frame.caption];
-  if (frame.value === null) parts.push(`Your code returned ${JSON.stringify(frame.returned)}.`);
+  if (frame.value === null) parts.push(`Your code returned ${pythonText(frame.returned)}.`);
   else parts.push(`In the cauldron: ${frame.name} = ${frame.value}${frame.snipped ? `, snipped ${frame.snipped.split("").join(", ")}` : ""}.`);
   if (frame.chips) parts.push(frame.chips.length ? `Stew, newest first: ${frame.chips.map((chip) => chip.value).join(" + ")} = ${frame.chips.reduce((sum, chip) => sum + chip.value, 0)}.` : "Stew: empty.");
   if (frame.marks && frame.value !== null) {

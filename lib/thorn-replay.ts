@@ -5,6 +5,7 @@
  * Codes that keep no marks list (two variables, a loop with prev/curr) get no chalk; the generic trace still plays.
  */
 import type { ReplayCase, TimelineEvent } from "./game-types";
+import { pythonText } from "./python-value.ts";
 
 export const THORN_QUEST_ID = "patience-mallow-thorns";
 export const THORN_WINDOW = 12;
@@ -79,8 +80,8 @@ export function thornStateAt(replay: ReplayCase, events: TimelineEvent[], cursor
   if (last) {
     if (replay.status === "repeated_work") outcome = { kind: "repeated", text: `Stopped: too much repeated work${replay.error?.repeatedCall ? ` (${replay.error.repeatedCall} was worked out ${replay.error.repeatedCount?.toLocaleString("en-US")} times)` : ""}. Chalk each step once and reuse the mark.` };
     else if (replay.error) outcome = { kind: "crash", text: `Your code stopped: ${replay.error.message}` };
-    else if (replay.passed) outcome = { kind: "passed", text: `Return ${JSON.stringify(replay.actual)}: the fewest pricks to reach the landing.` };
-    else outcome = { kind: "wrong", text: `Returned ${JSON.stringify(replay.actual)}, but the cheapest climb costs ${JSON.stringify(replay.expected)}.` };
+    else if (replay.passed) outcome = { kind: "passed", text: `Return ${pythonText(replay.actual)}: the fewest pricks to reach the landing.` };
+    else outcome = { kind: "wrong", text: `Returned ${pythonText(replay.actual)}, but the cheapest climb costs ${pythonText(replay.expected)}.` };
   }
   const name = current?.name ?? null;
   const caption = outcome ? outcome.text

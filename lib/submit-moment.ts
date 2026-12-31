@@ -1,4 +1,5 @@
 import type { RunResult } from "./game-types.ts";
+import { pythonText } from "./python-value.ts";
 
 /**
  * Submit's moment (Eric, 2026-10-06): after Submit the combat log opens on the animation, not the case list.
@@ -32,8 +33,8 @@ export function failedReplayLabel(result: Result | null | undefined): string | n
 }
 
 const show = (value: unknown) => {
-  try { const text = JSON.stringify(value); return text === undefined ? String(value) : text.length > 120 ? `${text.slice(0, 117)}…` : text; }
-  catch { return String(value); }
+  const text = pythonText(value);
+  return text.length > 120 ? `${text.slice(0, 117)}…` : text;
 };
 
 /** What went wrong on the replayed case, in one line ("Expected 89, got 55." / the error message). */

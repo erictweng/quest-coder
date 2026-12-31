@@ -160,7 +160,7 @@ The hub is now the screen from the style tile, built from real progress data:
 - **Quest Notebook** (`quest-journal.tsx`): oak-bound journal, clickable quest path with icons, ribbon tabs, parchment pages. Problem and hint text is 17px ink on parchment; replays and logs sit in a stone tray.
 - Switching screens now starts at the top of the page.
 
-**Decision still open:** problem text currently uses Pixelify Sans (one font everywhere). Switch to a plain font if long statements prove tiring.
+**Decided (Eric, 2026-12-30):** Pixelify Sans is gone; its C read as O and B as G. Nunito for reading text and buttons, Jersey 10 (pixel) for the logo and main titles (h1, h2) only. Mentions of Pixelify elsewhere in this file are history.
 
 ## 9. M5a: rewards and reward pop-ups
 

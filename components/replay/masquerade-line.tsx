@@ -2,6 +2,7 @@
 
 import { PixelSprite } from "../medieval/sprites";
 import { U, describeMasq, guestState, lineLayout, masqVars, type MasqCase, type MasqFrame } from "../../lib/masquerade-line";
+import { pythonText } from "../../lib/python-value";
 
 /** Mask colours: palette tokens only (stone text on each is in MEDIEVAL_TEXT_PAIRS). The Duke's D is gold. */
 const MASK_COLOURS = ["var(--mq-amethyst)", "var(--mq-sapphire)", "var(--mq-emerald)", "var(--mq-ember)", "var(--mq-ruby)", "var(--mq-gold)"];
@@ -68,7 +69,7 @@ function Book({ frame, kase }: { frame: MasqFrame | null; kase: MasqCase }) {
               <li key={`${key}-${frame?.event ?? "p"}`} className={cls} data-key={key}>
                 <b>{U(key)}</b>
                 <span className="mq-mb-tm">{marks}</span>
-                <span className="mq-mb-n">{JSON.stringify(value)}</span>
+                <span className="mq-mb-n">{pythonText(value)}</span>
               </li>
             );
           })}
