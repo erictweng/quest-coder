@@ -1,6 +1,9 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Browser, type Page } from "./fixtures";
 
+// Not about stories: quests open straight on the editor.
+test.use({ stories: "seen" });
+
 /** Submit opens on the animation (Eric, 2026-10-06): rewards wait for its end + a hold; a fail replays where it failed. */
 const forest = JSON.parse(readFileSync("content/server/forest-of-patience-climbing-stairs.json", "utf8"));
 const Q1 = forest.quests[0];

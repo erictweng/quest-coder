@@ -10,6 +10,8 @@ const packs = readdirSync("content/server").filter(name => name.startsWith("tuto
 const all = packs.flatMap(pack => [...pack.quests, pack.boss].map(q => ({ ...q, packSlug: pack.slug })));
 const evidence = ".data/tutorial-workflow-evidence";
 mkdirSync(evidence, { recursive: true });
+/** The app's phone layout (under 640px), whichever Playwright project runs this. */
+const isPhone = (page: Page) => page.viewportSize()!.width < 640;
 
 async function signIn(page: Page) {
   await page.goto("/"); await expect(page.getByTestId("session-loading")).toHaveCount(0);
@@ -74,7 +76,7 @@ test("all28: integrated semantic frames, Notebook, gate, no progress, overflow a
     await expect(page.getByTestId("cases-panel")).toHaveCount(0);
     // Phones: the compact Question strip sits above the editor with this quest's plain line; desktop has none.
     const strip = page.getByTestId("phone-question-strip");
-    if (info.project.name === "tutorial-phone") {
+    if (isPhone(page)) {
       await expect(strip.getByTestId("phone-question-plain")).toContainText(plainText(detail.plain));
       const [stripBox, editorBox] = [await strip.boundingBox(), await page.getByLabel("Python solution editor").boundingBox()];
       expect(stripBox!.y + stripBox!.height).toBeLessThanOrEqual(editorBox!.y);
@@ -124,7 +126,7 @@ test("all28: integrated semantic frames, Notebook, gate, no progress, overflow a
   expect(errors).toEqual([]);
 });
 
-test("phone Question strip: above the editor, same card as the combat log, remembered per session", async ({ page }, info) => {
+test("phone Question strip: above the editor, same card as the combat log, remembered per session", async ({ page }) => {
   const shots = `${evidence}/phone-question-strip`; mkdirSync(shots, { recursive: true });
   const id = "dragon-chests-wanted";
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -132,7 +134,7 @@ test("phone Question strip: above the editor, same card as the combat log, remem
   const strip = page.getByTestId("phone-question-strip");
   const logCard = page.getByTestId("question-card");
   const editor = page.getByLabel("Python solution editor");
-  if (info.project.name !== "tutorial-phone") {
+  if (!isPhone(page)) {
     // Desktop layout unchanged: no strip, the combat-log card beside the editor.
     await expect(strip).toHaveCount(0);
     await expect(logCard).toBeVisible();
@@ -198,11 +200,11 @@ test("phone Question strip: above the editor, same card as the combat log, remem
   await page.screenshot({ path: `${shots}/phone-typing.png` });
 });
 
-test("keyboard, reduced motion, pause, focus return, persistence and idle saves", async ({ page }, info) => {
+test("keyboard, reduced motion, pause, focus return, persistence and idle saves", async ({ page }) => {
   await signIn(page); await open(page, "dragon-chests-wanted");
   await page.getByTestId("open-worked-example").click();
   const player = page.getByTestId("tutorial-worked-example");
-  if (info.project.name === "tutorial-phone") {
+  if (isPhone(page)) {
     await expect(player.getByRole("button", { name: "Skip" })).toBeFocused();
     await page.keyboard.press("Shift+Tab"); await expect(player.locator("summary")).toBeFocused();
     await page.keyboard.press("Tab"); await expect(player.getByRole("button", { name: "Skip" })).toBeFocused();

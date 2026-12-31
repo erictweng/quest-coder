@@ -1,6 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openMap, postRun } from "./fixtures";
+import { openMap, postRun, storiesSeen } from "./fixtures";
 import { readdirSync, readFileSync } from "node:fs";
+
+// Not about stories: quests open straight on the editor.
+test.beforeEach(({ context }) => context.addInitScript(storiesSeen));
 
 // These tests clear earlier questlines through /api/run first. postRun waits out the per-player run limits
 // (20 s of runner time a minute), which on a busy machine takes a few minutes.

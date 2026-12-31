@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { postRun } from "./fixtures";
+import { postRun, skipIntroAndStory } from "./fixtures";
 
 // These tests clear earlier questlines through /api/run first. postRun waits out the per-player run limits
 // (20 s of runner time a minute), which on a busy machine takes a few minutes.
@@ -97,8 +97,7 @@ test("fill-in quests mark their ✏️ lines in blue; the boss opens with only t
   await page.goto(`/?quest=${dragon.quests[3].id}`);
   await expect(page.getByTestId("editor-todo-lines")).toHaveAttribute("data-lines", "5,6");
   await page.goto(`/?quest=${dragon.boss.id}`);
-  const close = page.getByRole("button", { name: "Close boss intro" });
-  if (await close.isVisible({ timeout: 2_000 }).catch(() => false)) await close.click();
+  await skipIntroAndStory(page);
   await expect(editor).toHaveValue(dragon.boss.starterCode);
   await expect(page.getByTestId("editor-todo-lines")).toHaveCount(0);
   await editor.fill(dragon.boss.solution.code);

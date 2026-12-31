@@ -1,6 +1,9 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "./fixtures";
 
+// Not about stories: quests open straight on the editor.
+test.use({ stories: "seen" });
+
 /**
  * Every open of a quest is a fresh attempt (starter code): map, Campaigns, Quests, Replay. Continue picks the last
  * attempt back up, and so does a reload of the quest's page (/quest/<id>). Past attempts stay in the Log.

@@ -1,6 +1,9 @@
 import { readFileSync } from "node:fs";
 import { type Browser, type BrowserContext, expect, type Page, postRun, test } from "./fixtures";
 
+// Not about stories: quests open straight on the editor.
+test.use({ stories: "seen" });
+
 // Players get their own browser contexts; close them after each test so their pages stop polling the server.
 const contexts: BrowserContext[] = [];
 test.afterEach(async () => { await Promise.all(contexts.splice(0).map((c) => c.close())); });

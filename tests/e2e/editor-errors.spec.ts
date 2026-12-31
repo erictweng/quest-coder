@@ -1,5 +1,8 @@
 import { expect, test, type Page } from "./fixtures";
 
+// Not about stories: quests open straight on the editor.
+test.use({ stories: "seen" });
+
 /** Error marks: after Run / Submit the first error gets a red bar on its line and a squiggle under the exact spot. */
 
 async function openFirstQuest(page: Page, name: string) {

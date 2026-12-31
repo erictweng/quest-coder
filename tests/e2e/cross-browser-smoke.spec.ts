@@ -1,6 +1,9 @@
 import { expect, test, type Page } from "./fixtures";
 import { readFileSync } from "node:fs";
 
+// Not about stories: quests open straight on the editor.
+test.use({ stories: "seen" });
+
 const BASE_URL = "http://localhost:3170";
 const pack = JSON.parse(readFileSync("content/server/forest-of-patience-climbing-stairs.json", "utf8"));
 const firstQuest = pack.quests[0];
@@ -33,7 +36,11 @@ test("focused signed-in solve flow works without viewport overflow", async ({ pa
   const saveResponse = await saved;
   expect(saveResponse.status(), await saveResponse.text()).toBe(200);
 
+  // A reload stays on the quest with the draft; so does going home and pressing Continue.
   await page.reload();
+  await expect(editor).toHaveValue(marker);
+  await expect(page.getByTestId("solve-hud")).toContainText(`Smoke ${testInfo.project.name}`);
+  await page.getByRole("button", { name: "Quest Coder home" }).first().click();
   await expect(page.locator("header").getByText("Signed in as").first()).toContainText(`Smoke ${testInfo.project.name}`);
   await page.getByRole("button", { name: "Continue Last Quest" }).click();
   await expect(editor).toHaveValue(marker);
