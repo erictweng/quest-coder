@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { expect, test, type Page } from "./fixtures";
+import { CATEGORY_ORDER } from "../../lib/quest-list";
 
 // The Quests table lists every visible quest: released regions plus the released Tutorial Island packs.
 const packs = readdirSync("content/server").filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(`content/server/${f}`, "utf8")));
@@ -8,8 +9,13 @@ const FOREST = packs.find((p) => p.slug === "forest-of-patience-climbing-stairs"
 const VAULT_QUESTS = packs.filter((p) => p.slug === "spun-vault-binary-search").reduce((n, p) => n + p.quests.length + 1, 0);
 /** Hashbury's nine errands (released): 24 quests + 9 bosses. */
 const HASHBURY_QUESTS = packs.filter((p) => p.hashbury && p.status !== "preview").reduce((n, p) => n + p.quests.length + 1, 0);
-/** Problem sets (quests only, no boss): Number of Islands. */
-const PROBLEM_SET_QUESTS = packs.filter((p) => p.problemSet && p.status !== "preview").reduce((n, p) => n + p.quests.length, 0);
+/** Problem sets (quests only, no boss), one pack per category. Counted from the packs, so importing more doesn't break this. */
+const problemSets = packs.filter((p) => p.problemSet && p.status !== "preview");
+const problemsIn = (category: string) => problemSets.filter((p) => p.problemSet.category === category).reduce((n, p) => n + p.quests.length, 0);
+const PROBLEM_SET_QUESTS = problemSets.reduce((n, p) => n + p.quests.length, 0);
+/** Categories the regions fill themselves; problem sets add theirs. */
+const REGION_CATEGORIES = ["Arrays & Hashing", "1-D DP", "Binary Search", "Basics"];
+const CATEGORIES = CATEGORY_ORDER.filter((c) => REGION_CATEGORIES.includes(c) || problemsIn(c) > 0);
 const ALL_ROWS = 4 + VAULT_QUESTS + ISLAND_QUESTS + HASHBURY_QUESTS + PROBLEM_SET_QUESTS;
 
 /** F3: Campaigns (every region, its questline) and Quests (one searchable, filterable table). */
@@ -68,7 +74,7 @@ test("the quest table searches and filters, and says when nothing matches", asyn
   const rows = table.locator("tbody tr:not(.mq-qtable__empty)");
   // Every released region is listed (practice mode, addendum 1): the Forest's 4, the Spun Vault's 4 as practice, the
   // island, Hashbury's 33 and the problem sets.
-  expect(PROBLEM_SET_QUESTS).toBe(1);
+  expect(problemsIn("Graphs")).toBeGreaterThan(0);
   await expect(rows).toHaveCount(ALL_ROWS);
   await expect(page.getByTestId("quest-summary")).toContainText(`0 of ${ALL_ROWS} cleared`);
   // The checks below are about the Forest's four quests.
@@ -93,22 +99,22 @@ test("the quest table searches and filters, and says when nothing matches", asyn
 
   // Category: options in the approved order; it narrows on its own and together with Region, and lives in the address.
   const category = page.getByLabel("Category");
-  await expect(category.locator("option")).toHaveText(["All", "Arrays & Hashing", "1-D DP", "Graphs", "Binary Search", "Basics"]);
+  await expect(category.locator("option")).toHaveText(["All", ...CATEGORIES]);
   await category.selectOption({ label: "1-D DP" });
-  await expect(rows).toHaveCount(4);
+  await expect(rows).toHaveCount(4 + problemsIn("1-D DP"));
   await expect(page).toHaveURL(/\/quests\?category=1-d-dp$/);
   await category.selectOption({ label: "Arrays & Hashing" });
-  await expect(rows).toHaveCount(HASHBURY_QUESTS);
+  await expect(rows).toHaveCount(HASHBURY_QUESTS + problemsIn("Arrays & Hashing"));
   await category.selectOption({ label: "Binary Search" });
-  await expect(rows).toHaveCount(VAULT_QUESTS);
+  await expect(rows).toHaveCount(VAULT_QUESTS + problemsIn("Binary Search"));
   await category.selectOption({ label: "Basics" });
   await expect(rows).toHaveCount(ISLAND_QUESTS);
   await category.selectOption({ label: "Graphs" });
-  await expect(rows).toHaveCount(PROBLEM_SET_QUESTS);
+  await expect(rows).toHaveCount(problemsIn("Graphs"));
   await expect(rows.first()).toContainText("Problem set");
   await page.reload();
   await expect(page.getByLabel("Category")).toHaveValue("graphs");
-  await expect(rows).toHaveCount(PROBLEM_SET_QUESTS);
+  await expect(rows).toHaveCount(problemsIn("Graphs"));
   await page.getByLabel("Category").selectOption("all");
   await expect(rows).toHaveCount(ALL_ROWS);
   await region.selectOption(FOREST.slug);

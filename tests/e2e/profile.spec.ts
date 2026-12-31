@@ -1,5 +1,8 @@
 import { expect, type Page, postRun, test } from "./fixtures";
 
+// Not about stories: quests open straight on the editor.
+test.use({ stories: "seen" });
+
 /** F4: the private profile, the public card, and the streak + training calendar recorded by the server. */
 
 async function signIn(page: Page, name: string) {

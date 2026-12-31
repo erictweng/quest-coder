@@ -1,6 +1,9 @@
 import { expect, type Page, postRun, test } from "./fixtures";
 import { readFileSync } from "node:fs";
 
+// Not about stories: quests open straight on the editor.
+test.use({ stories: "seen" });
+
 /** B1: Run basic runs in the browser (Pyodide); Submit stays on the runner and alone counts toward the streak. */
 const forest = JSON.parse(readFileSync("content/server/forest-of-patience-climbing-stairs.json", "utf8"));
 const firstQuest = forest.quests[0];

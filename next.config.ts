@@ -11,6 +11,9 @@ const SECURITY_HEADERS = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // `next dev` runs every effect twice (Strict Mode), and a second page setup drops the draft a reload should resume.
+  // Production never does that, so the browser tests' dev server (playwright.config.ts) runs effects once, like production.
+  reactStrictMode: process.env.QUEST_CODER_E2E_DEV_SERVER !== "1",
   // Every screen has its own address (lib/route.ts); one client page draws them all, so these paths serve `/`
   // and the browser keeps the address. Keep in sync with APP_PATH_SOURCES in lib/route.ts.
   rewrites() {

@@ -2,6 +2,9 @@ import AxeBuilder from "@axe-core/playwright";
 import { readFileSync } from "node:fs";
 import { expect, openCrew, test, type Browser, type BrowserContext, type Page } from "./fixtures";
 
+// Not about stories: quests open straight on the editor.
+test.use({ stories: "seen" });
+
 // Players get their own browser contexts; close them after each test so their pages stop polling the server.
 const contexts: BrowserContext[] = [];
 test.afterEach(async () => { await Promise.all(contexts.splice(0).map((c) => c.close())); });

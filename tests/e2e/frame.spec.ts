@@ -1,5 +1,8 @@
 import { expect, test, type Page } from "./fixtures";
 
+// Not about stories: quests open straight on the editor.
+test.use({ stories: "seen" });
+
 /** F1 frame: one top bar on every screen, a slim solve header, the phone tab bar, Log out in Profile › Settings. */
 
 async function signIn(page: Page, name: string) {

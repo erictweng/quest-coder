@@ -15,16 +15,31 @@ function skipStartChoice() {
   };
 }
 
-async function prepare(context: BrowserContext) {
+/**
+ * Every quest plays a story the first time it's opened. On phones it covers the whole screen, so nothing under it can
+ * be pressed. Specs that aren't about stories start as a player who has seen them all: `test.use({ stories: "seen" })`
+ * (or `context.addInitScript(storiesSeen)` for specs that import `test` from @playwright/test).
+ */
+export function storiesSeen() {
+  const getItem = Storage.prototype.getItem;
+  Storage.prototype.getItem = function (this: Storage, key: string) {
+    const value = getItem.call(this, key);
+    return value === null && (key.startsWith("quest-coder:story-seen:") || key === "quest-coder:festival-arrival") ? "seen" : value;
+  };
+}
+
+async function prepare(context: BrowserContext, stories: "play" | "seen") {
   await context.addInitScript(skipStartChoice);
+  if (stories === "seen") await context.addInitScript(storiesSeen);
   return context;
 }
 
-export const test = base.extend<object, { browser: Browser }>({
+export const test = base.extend<object, { browser: Browser; stories: "play" | "seen" }>({
+  stories: ["play", { scope: "worker", option: true }],
   // Contexts the spec opens itself (multi-player specs) get the same treatment as the default one.
-  browser: [async ({ browser }, use) => {
+  browser: [async ({ browser, stories }, use) => {
     const newContext = browser.newContext.bind(browser);
-    browser.newContext = async (options) => prepare(await newContext(options));
+    browser.newContext = async (options) => prepare(await newContext(options), stories);
     browser.newPage = async (options) => (await browser.newContext(options)).newPage();
     await use(browser);
   }, { scope: "worker" }]
@@ -46,6 +61,17 @@ export async function openMap(page: import("@playwright/test").Page) {
   }
   await base.expect(pull).toHaveAttribute("aria-expanded", "true");
   await base.expect(page.locator(".mq-home.is-open")).toHaveCount(1);
+  // It lands with a small bounce that moves every pin: a click during it can miss. Wait until it has stopped.
+  await page.locator(".mq-hm-sheet").evaluate((sheet) => new Promise<void>((resolve) => {
+    let last = "", still = 0;
+    const tick = () => {
+      const now = (sheet as HTMLElement).style.transform;
+      still = now === last ? still + 1 : 0;
+      last = now;
+      if (still >= 12) resolve(); else requestAnimationFrame(tick);
+    };
+    tick();
+  }));
 }
 
 /**
@@ -117,10 +143,18 @@ export async function submitPassing(page: import("@playwright/test").Page, packS
  * card if it shows, then skip the story so the combat log shows the question.
  */
 export async function skipIntroAndStory(page: import("@playwright/test").Page) {
+  // They open a moment after the page does, and one can follow another: wait for each (isVisible() never waits).
   const close = page.getByRole("button", { name: "Close boss intro" });
-  if (await close.isVisible({ timeout: 2_000 }).catch(() => false)) await close.click();
   const skip = page.getByTestId("story-strip").getByRole("button", { name: "Skip", exact: true });
-  if (await skip.isVisible({ timeout: 4_000 }).catch(() => false)) await skip.click();
+  await base.expect(page.getByLabel("Python solution editor")).toBeVisible();
+  for (let i = 0; i < 4; i++) {
+    const next = close.or(skip).first();
+    if (!(await next.waitFor({ state: "visible", timeout: i ? 1_000 : 3_000 }).then(() => true, () => false))) break;
+    // The boss intro also closes by itself: a click that lost that race is fine, the check below has the last word.
+    await next.click({ timeout: 2_000 }).catch(() => undefined);
+  }
+  await base.expect(close).toHaveCount(0);
+  await base.expect(skip).toHaveCount(0);
 }
 
 /**

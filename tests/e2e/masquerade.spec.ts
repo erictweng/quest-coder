@@ -1,6 +1,9 @@
 import { expect, type Page, postRun, test } from "./fixtures";
 import { readFileSync } from "node:fs";
 
+// Not about stories: quests open straight on the editor.
+test.use({ stories: "seen" });
+
 // These tests clear earlier questlines through /api/run first. postRun waits out the per-player run limits
 // (20 s of runner time a minute), which on a busy machine takes a few minutes.
 test.describe.configure({ timeout: 240_000 });
