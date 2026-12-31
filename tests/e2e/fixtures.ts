@@ -61,6 +61,17 @@ export async function openMap(page: import("@playwright/test").Page) {
   }
   await base.expect(pull).toHaveAttribute("aria-expanded", "true");
   await base.expect(page.locator(".mq-home.is-open")).toHaveCount(1);
+  // It lands with a small bounce that moves every pin: a click during it can miss. Wait until it has stopped.
+  await page.locator(".mq-hm-sheet").evaluate((sheet) => new Promise<void>((resolve) => {
+    let last = "", still = 0;
+    const tick = () => {
+      const now = (sheet as HTMLElement).style.transform;
+      still = now === last ? still + 1 : 0;
+      last = now;
+      if (still >= 12) resolve(); else requestAnimationFrame(tick);
+    };
+    tick();
+  }));
 }
 
 /**
